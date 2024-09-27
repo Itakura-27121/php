@@ -655,10 +655,10 @@ function asControlEnableFilter_loadMeisai() {
     const $button = $("#actionEnableFilter_loadMeisai");
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xCalenderCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -674,10 +674,10 @@ function asControlLoadLayer_loadMeisai() {
     const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xSelectionCount > 0 || xCalenderCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -691,10 +691,10 @@ function asControlDelete_loadMeisai() {
     const $button = $("#actionDelete_loadMeisai");
     const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
     if (xSelectionCount > 0) {
-        //活性クラスを付与
+        //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
-        //活性クラスを除去
+        //非活性クラスを付与
         $button.addClass("disabled-button").prop("disabled", true);
     }
 }
@@ -729,7 +729,7 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return $("input[name='checkRow[]']:checked").length === 1;
+    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
 }
 
 /**
@@ -1345,9 +1345,6 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
  */
 function asOnClick_delete_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
 
     //入力内容を検証する
     if (!afValidate_deleteMeisai()) {
@@ -1356,6 +1353,8 @@ function asOnClick_delete_loadMeisai() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
+    //一番上にスクロールさせる
+    aspit.scrollTop();
 
     //取得実行
     as_getValidationDeleteMeisai(aspit.getFormData(meisaiForm, null, null));
@@ -1364,16 +1363,15 @@ function asOnClick_delete_loadMeisai() {
 /**
  * 明細画面：削除対象データを検証する。
  *
- * TODO 未実装
- *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_deleteMeisai() {
-    //TODO 必須チェック 設定対象選択テーブル
-    // if (!afValidateMeisai_loadMeisai()) {
-    //     return false;
-    // }
-    //チェックOK
+    //設定済み：必須チェック
+    if ($("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "休日設定／追加配送設定／締時間設定のいずれか"));
+        return false;
+    }
+    // チェックOK
     return true;
 }
 
@@ -1452,32 +1450,12 @@ function asOnClick_update_loadLayerMultiple() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateMultiple()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
 
     //取得実行
     as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
-}
-
-/**
- * 一括設定レイヤ：更新対象データを検証する。
- *
- * TODO 未実装
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateMultiple() {
-    //TODO 必須チェック カレンダー、設定対象選択テーブル
-    // if (!afValidateMeisai_loadMeisai()) {
-    //     return false;
-    // }
-    //チェックOK
-    return true;
 }
 
 //endregion
