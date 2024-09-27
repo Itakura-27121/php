@@ -150,14 +150,16 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionCheckSelection_loadMeisai":
                 //設定対象選択：全選択
                 asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, true);
-                //ボタン活性制御
+                //活性制御
+                asControlRowInSelection_loadMeisai();
                 asControlLoadLayer_loadMeisai();
                 asControlDelete_loadMeisai();
                 break;
             case "actionUncheckSelection_loadMeisai":
                 //設定対象選択：全選択解除
                 asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, false);
-                //ボタン活性制御
+                //活性制御
+                asControlRowInSelection_loadMeisai();
                 asControlLoadLayer_loadMeisai();
                 asControlDelete_loadMeisai();
                 break;
@@ -328,11 +330,13 @@ function afOnloadOnce() { // jshint ignore:line
     //設定対象選択：設定対象行
     $(document).on("change", "#selectionContainer_loadMeisai input[name='checkSelection[]']", (event) => {
         //活性制御
+        asControlRowInSelection_loadMeisai(event.currentTarget);
         asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
     });
     //設定対象選択：設定済み行
     $(document).on("change", "#selectionContainer_loadMeisai input[name='checkRow[]']", (event) => {
-        //活性制御
+        //ボタン活性制御
         asControlLoadLayer_loadMeisai();
         asControlDelete_loadMeisai();
     });
@@ -389,18 +393,29 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * 設定対象選択テーブルイベント割り当て
+     * 設定対象選択イベント割り当て
      */
     //設定対象選択：設定対象行
     $(document).on("click", "table.selection-table tbody tr:has(input[name='checkSelection[]'])", (event) => {
-        //TODO 未実装
-        //TODO その行のチェックボックスをトグル
-        //TODO 配下の設定済み行をチェックして非活性
+        //divを押下してチェックボックスをトグルする
+        const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
+        if (event.target.type !== "checkbox") {
+            //セル（チェックボックス外）押下時は、チェックを切り替える
+            $checkbox.prop("checked", !$checkbox.prop("checked"));
+            //設定対象行チェックボックス変更時処理
+            $checkbox.change();
+        }
     });
     //設定対象選択：設定済み行
     $(document).on("click", "table.selection-table tbody tr:has(input[name='checkRow[]'])", (event) => {
-        //TODO 未実装
-        //TODO その行のチェックボックスをトグル
+        //divを押下してチェックボックスをトグルする
+        const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
+        if (event.target.type !== "checkbox") {
+            //セル（チェックボックス外）押下時は、チェックを切り替える
+            $checkbox.prop("checked", !$checkbox.prop("checked"));
+            //設定済み行チェックボックス変更時処理
+            $checkbox.change();
+        }
     });
 
     return true;
@@ -650,6 +665,33 @@ function asOnClick_filter_loadMeisai(vFilter) {
 }
 
 /**
+ * 設定済みチェックボックス活性制御処理
+ *
+ * - 指定した設定対象行から次の設定対象行の間の設定済み行が制御対象になる
+ *
+ * @param {Object} vCheckbox checkboxオブジェクト
+ */
+function asControlRowInSelection_loadMeisai(vCheckbox) {
+    let $array;
+    if (vCheckbox && $(vCheckbox).is("input[type=checkbox]")) {
+        //配列に変換する
+        $array = Array.from($(vCheckbox));
+    } else {
+        //全ての設定対象チェックボックスを取得する
+        $array = $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']").toArray();
+    }
+    $array.forEach((elem) => {
+        const $checkbox = $(elem);
+        const $untilTr = $checkbox.closest("tr").nextUntil("tr:has(input[name='checkSelection[]'])");
+        const xChecked = $checkbox.prop("checked");
+        //設定済み行をチェックON・OFFして、非活性・活性する
+        $untilTr.find("input[type=checkbox]").prop("checked", xChecked).prop("disabled", xChecked);
+        //押下イベントを無効化
+        $untilTr.prop("disabled", xChecked);
+    });
+}
+
+/**
  * 「選択日で設定を絞り込み」活性制御処理
  *
  * - カレンダーの日付チェックが1件以上の場合、活性する
@@ -674,7 +716,7 @@ function asControlEnableFilter_loadMeisai() {
  */
 function asControlLoadLayer_loadMeisai() {
     const $button = $("#actionLoadLayer_loadMeisai");
-    const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
+    const xSelectionCount = $("#selectionContainer_loadMeisai").find("input[type=checkbox]:checked").length;
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xSelectionCount > 0 || xCalenderCount > 0) {
         //非活性クラスを除去
@@ -692,8 +734,8 @@ function asControlLoadLayer_loadMeisai() {
  */
 function asControlDelete_loadMeisai() {
     const $button = $("#actionDelete_loadMeisai");
-    const xSelectionCount = $("#selectionContainer_loadMeisai .selection-table").find("input[type=checkbox]:checked").length;
-    if (xSelectionCount > 0) {
+    const xRowCount = $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length;
+    if (xRowCount > 0) {
         //非活性クラスを除去
         $button.removeClass("disabled-button").prop("disabled", false);
     } else {
@@ -860,7 +902,7 @@ function asControlOperationTable_loadLayer() {
     //個別設定レイヤの締時間の場合はhidden、それ以外radio
     const $operation = $layer.find("input[name=operation_loadLayer]");
     let xValue;
-    if ($operation.attr("type") === "hidden") {
+    if ($operation.is("input[type=hidden]")) {
         xValue = $operation.val();
     } else {
         xValue = $operation.filter(":checked").val();
@@ -894,7 +936,7 @@ function asControlOperationTable_loadLayer() {
 }
 
 /**
- * 設定対象選択テーブルの表示制御処理
+ * 設定対象選択画面の表示制御処理
  *
  * TODO 未実装
  * TODO ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示']
@@ -1315,7 +1357,7 @@ function asOnClick_allCheckCalender(vLoadType, vFlg) {
 }
 
 /**
- * 設定対象選択テーブルの全選択・全選択解除
+ * 設定対象選択の全選択・全選択解除
  *
  * @param vLoadType 読込タイプ
  * @param {boolean} vFlg チェックON・OFF
@@ -1456,9 +1498,6 @@ function asOnClick_update_loadLayerMultiple() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-
-    //送信情報に含めるために一時的に活性にする
-    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", false);
 
     //取得実行
     as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
@@ -1605,10 +1644,6 @@ function as_getValidationUpdateMultiple(vData) {
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
         , error: as_getValidation_error_loadLayer
-        , complete: () => {
-            //ajax通信前に活性したので非活性に戻す
-            $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", true);
-        }
     });
 }
 

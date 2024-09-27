@@ -222,7 +222,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['checkRow' => []];
         $dao = new Tmf880Dao($this);
         $singleData = [];
         $holidayList = [];
@@ -259,7 +259,10 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + [
+                'checkSelection' => [],
+                'checkCell'      => [],
+            ];
         $dao = new Tmf880Dao($this);
         $haisouPatternList = [];
         $holidayList = [];

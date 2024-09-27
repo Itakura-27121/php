@@ -137,6 +137,10 @@ class Tmf880Dao extends BaseAspitFoodDao
      */
     public function selectSingleData(array $criteria): array
     {
+        if (!$this->notEmpty($criteria['checkRow'])) {
+            //想定外エラー：画面から渡されてない
+            throw new AspitDatabaseUnexpectedException();
+        }
         $rowKey = $criteria['checkRow'][0];
         //更新・削除処理時のキー情報として引き継ぐ
         $data['rowKey'] = $rowKey;
