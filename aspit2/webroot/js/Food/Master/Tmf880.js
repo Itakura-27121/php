@@ -371,7 +371,7 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
     $(document).on("change", "div.calender-grid-layout div.calender-cell input[type=checkbox]", (event) => {
-        //活性制御
+        //ボタン活性制御
         asControlEnableFilter_loadMeisai();
         asControlLoadLayer_loadMeisai();
     });
@@ -1093,7 +1093,10 @@ function asControlElementToBack() {
 /**
  * カレンダーのページネーション開始処理。（明細用）
  *
- * TODO 説明コメント書く
+ * - 明細画面表示処理の正常終了時と「6週前へ」ボタン押下時などで呼ばれる。
+ * - "カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - 上記の処理が全て正常終了だったとき表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
  * @param {numeric} vAddWeek 加算する週
  */
@@ -1108,16 +1111,18 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
     ];
     const xData = aspit.getFormData(meisaiForm, xMergeData, null);
 
+    //並列実行：カレンダー表示処理、設定対象選択画面表示処理
     jQuery.when(
         dfd_loadCalender(xType, xData),
         dfd_loadSelection(xType, xData)
     ).then(() => {
-        //正常表示
+        //・正常終了
+        //ボタン活性制御
         asControlEnableFilter_loadMeisai();
         asControlLoadLayer_loadMeisai();
         asControlDelete_loadMeisai();
     }).fail(() => {
-        //Ajaxエラー
+        //・エラー時
         //明細Divを非表示・メッセージ表示
         $("#resultContainer").empty().hide();
         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -1132,7 +1137,11 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
 /**
  * カレンダーのページネーション開始処理。（一括設定レイヤ用）
  *
- * TODO 説明コメント書く
+ * - 一括設定レイヤ表示処理の正常終了時（初期表示）と「6週前へ」ボタン押下時など（ページング）で呼ばれる。
+ * - 初期表示時は、"カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - ページング時は、"カレンダー画面表示処理"のみ呼び出す。
+ * - 上記の処理が全て終わったタイミングで表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
  * @param {number} vAddWeek 加算する週
  */
@@ -1149,15 +1158,16 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
 
     let xPromise;
     if (vAddWeek === 0) {
-        //初期表示時
+        //初期表示：カレンダー表示処理、設定対象選択画面表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
     } else {
+        //ページング：カレンダー表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData));
     }
     xPromise.then(() => {
-        //正常表示
+        //・正常終了
     }).fail(() => {
-        //Ajaxエラー
+        //・エラー時
         //レイヤ本体を非表示・メッセージ表示
         $("#detailArea_loadLayer").empty().hide();
         asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
@@ -1168,14 +1178,15 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
 }
 
 /**
- * カレンダー表示処理。
+ * カレンダー画面表示処理。
  *
- * TODO 説明コメント書く
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - ページングにより更新された対象日付をフォームに上書き
  *
  * @param vLoadType 読込タイプ
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} カレンダー画面表示用のDeferredオブジェクト
  */
 function dfd_loadCalender(vLoadType, vData) {
     const xDeferred = $.Deferred();
@@ -1205,11 +1216,11 @@ function dfd_loadCalender(vLoadType, vData) {
         , data: vData
         , success: () => {
             if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
-                //・対象期間の更新
+                //対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
-                //・曜日チェックボックス：チェックOFFにする
+                //曜日チェックボックス：チェックOFFにする
                 $container.find("input[name='checkHeader[]']").prop("checked", false);
-                //・日付チェックボックス：チェック状態を保持する
+                //日付チェックボックス：チェック状態を保持する
                 $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
                 xDeferred.resolve();
             } else {
@@ -1224,14 +1235,15 @@ function dfd_loadCalender(vLoadType, vData) {
 }
 
 /**
- * 設定対象テーブル表示処理。
+ * 設定対象選択画面表示処理。
  *
- * TODO 説明コメント書く
- * TODO 明細または一括設定レイヤから呼び出される
- * TODO 呼び出し元により色々分岐させる
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - 固定見出しの作成判定
  *
  * @param vLoadType 読込タイプ
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} 設定対象選択画面表示用のDeferredオブジェクト
  */
 function dfd_loadSelection(vLoadType, vData) {
     const xDeferred = $.Deferred();

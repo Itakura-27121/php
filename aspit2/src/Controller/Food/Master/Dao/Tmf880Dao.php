@@ -655,7 +655,6 @@ SQL;
         //[
         //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
         //   'text'    => 営業所名,
-        //   'count'   => kigyoList + tenpoList + rowList,
         //   'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
         //   'kigyoList' => [
         //     'key'     => 設定対象キー(店舗CD=0),
@@ -684,14 +683,12 @@ SQL;
                 $carry[$key1] = [
                     'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, '0', '0'),
                     'text'      => $item['営業所CD'] > 0 ? "{$item['営業所CD']}：{$item['営業所名']}" : $item['営業所名'],
-                    'count'     => 0,
                     'rowList'   => [],
                     'kigyoList' => [],
                 ];
                 if ($isGetRowData) {
                     $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
                 }
             }
             if (!array_key_exists($key2, $carry[$key1]['kigyoList'])) {
@@ -701,11 +698,9 @@ SQL;
                     'rowList'   => [],
                     'tenpoList' => [],
                 ];
-                $carry[$key1]['count'] += 1; //企業行分を加算
                 if ($isGetRowData && $item['設定件数']) {
                     $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['kigyoList'][$key2]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
                 }
             }
             if (!array_key_exists($key3, $carry[$key1]['kigyoList'][$key2]['tenpoList'])) {
@@ -714,11 +709,9 @@ SQL;
                     'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
                     'rowList' => [],
                 ];
-                $carry[$key1]['count'] += 1; //店舗行分を加算
                 if ($isGetRowData && $item['設定件数']) {
                     $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3, $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
                 }
             }
             return $carry;
