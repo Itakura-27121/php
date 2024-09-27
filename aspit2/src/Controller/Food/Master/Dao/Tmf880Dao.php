@@ -137,21 +137,28 @@ class Tmf880Dao extends BaseAspitFoodDao
      */
     public function selectSingleData(array $criteria): array
     {
-        //キー配列取得
         $rowKey = $criteria['checkRow'][0];
-        $keyData = $this->getSplitKeyByRowKey($rowKey);
         //更新・削除処理時のキー情報として引き継ぐ
         $data['rowKey'] = $rowKey;
+        //キー配列取得
+        $keyData = $this->getSplitKeyByRowKey($rowKey);
+        $operation = $keyData['operation'];
+        $shiiresakiCode = $keyData['shiiresakiCode'];
+        $eigyoshoCode = $keyData['eigyoshoCode'];
+        $kigyoCode = $keyData['kigyoCode'];
+        $tenpoCode = $keyData['tenpoCode'];
+        $haisouPatternCode = $keyData['haisouPatternCode'];
+        $targetDate = $keyData['targetDate'];
 
         //取得項目の取得
         //・営業所名
-        if ($keyData['eigyoshoCode'] > 0) {
+        if ($eigyoshoCode > 0) {
             try {
                 $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('shiiresakiCode', $keyData['shiiresakiCode']);
-                $stmt->bindIntValue('eigyoshoCode', $keyData['eigyoshoCode']);
+                $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+                $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
                 //単一項目取得
                 $eigyoshoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
@@ -164,12 +171,12 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         //・企業名
         $kigyoName = '';
-        if ($keyData['kigyoCode'] > 0) {
+        if ($kigyoCode > 0) {
             try {
                 $sql = "SELECT [企業略称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode";
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
+                $stmt->bindIntValue('kigyoCode', $kigyoCode);
                 //単一項目取得
                 $kigyoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
@@ -179,13 +186,13 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         //・店舗名
         $tenpoName = '';
-        if ($keyData['tenpoCode'] > 0) {
+        if ($tenpoCode > 0) {
             try {
                 $sql = "SELECT [店舗名称] FROM [M_店舗] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode";
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
-                $stmt->bindIntValue('tenpoCode', $keyData['tenpoCode']);
+                $stmt->bindIntValue('kigyoCode', $kigyoCode);
+                $stmt->bindIntValue('tenpoCode', $tenpoCode);
                 //単一項目取得
                 $tenpoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
@@ -194,7 +201,7 @@ class Tmf880Dao extends BaseAspitFoodDao
         }
 
         //・配送パターン名
-        switch ($keyData['haisouPatternCode']) {
+        switch ($haisouPatternCode) {
             case 0:
                 $haisouPatternName = '基本配送';
                 break;
@@ -206,9 +213,9 @@ class Tmf880Dao extends BaseAspitFoodDao
                     $sql = "SELECT [配送ﾊﾟﾀｰﾝ名称] FROM [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [仕入先CD] = :shiiresakiCode AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode";
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $stmt->bindIntValue('kigyoCode', $keyData['kigyoCode']);
-                    $stmt->bindIntValue('shiiresakiCode', $keyData['shiiresakiCode']);
-                    $stmt->bindIntValue('haisouPatternCode', $keyData['haisouPatternCode']);
+                    $stmt->bindIntValue('kigyoCode', $kigyoCode);
+                    $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+                    $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
                     //単一項目取得
                     $haisouPatternName = $stmt->selectFirstData();
                 } catch (AspitNoRecordException $e) {
@@ -221,41 +228,41 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         //・処理対象
         //営業所 + 企業 + 店舗
-        if ($keyData['eigyoshoCode'] > 0) {
-            $targetName = "{$keyData['eigyoshoCode']}：$eigyoshoName";
+        if ($eigyoshoCode > 0) {
+            $targetName = "{$eigyoshoCode}：$eigyoshoName";
         } else {
             //全営業所の場合、コード表示なし
             $targetName = $eigyoshoName;
         }
-        if ($keyData['kigyoCode'] > 0) {
-            $targetName .= "　{$keyData['kigyoCode']}：$kigyoName";
+        if ($kigyoCode > 0) {
+            $targetName .= "　{$kigyoCode}：$kigyoName";
         }
-        if ($keyData['tenpoCode'] > 0) {
-            $targetName .= "　{$keyData['tenpoCode']}：$tenpoName";
+        if ($tenpoCode > 0) {
+            $targetName .= "　{$tenpoCode}：$tenpoName";
         }
         $data['処理対象'] = $targetName;
 
         //・設定操作
-        $data['設定操作'] = $keyData['operation'];
+        $data['設定操作'] = $operation;
 
         //・対象日付
-        $data['対象日付'] = $keyData['targetDate'];
+        $data['対象日付'] = $targetDate;
 
-        switch ($keyData['operation']) {
+        switch ($operation) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                $data['休日期間'] = $this->selectSingleData_holiday($keyData);
-                $data['リードタイム'] = 0;
+                $data['休日期間'] = $this->selectSingleData_holiday($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                $data['リードタイム'] = '0';
                 $data['締時間'] = '';
                 break;
             case Tmf880Define::OPERATION_HAISOU:
-                $data['休日期間'] = 1;
-                $data['リードタイム'] = $this->selectSingleData_leadTime($keyData);
-                $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
+                $data['休日期間'] = '1';
+                $data['リードタイム'] = $this->selectSingleData_leadTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                $data['締時間'] = $this->selectSingleData_shimeTimeByHaisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
-                $data['休日期間'] = 1;
-                $data['リードタイム'] = 0;
-                $data['締時間'] = $this->selectSingleData_shimeTime($keyData);
+                $data['休日期間'] = '1';
+                $data['リードタイム'] = '0';
+                $data['締時間'] = $this->selectSingleData_shimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             default:
                 //想定外エラー
@@ -269,83 +276,204 @@ class Tmf880Dao extends BaseAspitFoodDao
     /**
      * 休日期間取得処理。
      *
-     *  TODO 未実装
-     *
-     * @param array $keyData キー配列
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $kigyoCode         企業CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDate        対象日付
      * @return string 休日期間
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_holiday(array $keyData): string
+    private function selectSingleData_holiday(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT '31' AS 休日期間
+SELECT COUNT(*) AS 休日期間
+ FROM
+(SELECT
+ [日付]
+,ROW_NUMBER() OVER (ORDER BY [日付]) - 1 AS 行番号
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [営業所CD] = :eigyoshoCode
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [日付] >= :targetDate_1
+ AND [休日区分] = 0
+) AS TMP
+WHERE DATEDIFF(DAY, :targetDate_2, TMP.[日付]) = TMP.[行番号]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        //単一項目取得
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        //数値型単一項目取得
         try {
-            return $stmt->selectFirstData();
+            $data = $stmt->selectCaluculateFirst();
+            //最大日数に変換
+            if ($data > Tmf880Controller::HOLIDAY_MAX_DAYS) {
+                $data = Tmf880Controller::HOLIDAY_MAX_DAYS;
+            }
         } catch (AspitNoRecordException $e) {
             //初期値
-            return '1';
+            $data = 1;
         }
+
+        return (string)$data;
     }
 
     /**
      * リードタイム取得処理。
      *
-     *  TODO 未実装
-     *
-     * @param array $keyData キー配列
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $kigyoCode         企業CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDate        対象日付
      * @return string リードタイム
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_leadTime(array $keyData): string
+    private function selectSingleData_leadTime(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT '14' AS リードタイム
+SELECT DATEDIFF(DAY, [発注日], [納品日])
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [営業所CD] = :eigyoshoCode
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [日付] = :targetDate
+ AND [休日区分] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        //単一項目取得
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        //数値型単一項目取得
         try {
-            return $stmt->selectFirstData();
+            $data = $stmt->selectCaluculateFirst();
         } catch (AspitNoRecordException $e) {
             //初期値
-            return '-1';
+            $data = 0;
         }
+
+        return (string)$data;
+    }
+
+    /**
+     * 配送に紐づく締時間取得処理。
+     *
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $kigyoCode         企業CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDate        対象日付
+     * @return string 締時間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSingleData_shimeTimeByHaisou(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [発注締時間]
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [営業所CD] = :eigyoshoCode
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [発注曜日] = 0
+ AND [当日納品区分] = 0
+ AND EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = [M_発注締時間].[仕入先CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] = [M_発注締時間].[営業所CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] = [M_発注締時間].[企業CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] = [M_発注締時間].[店舗CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = [M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[発注日] = [M_発注締時間].[発注日]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[日付] = :targetDate
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        //単一項目取得
+        try {
+            $data = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //初期値
+            $data = '';
+        }
+
+        return $data;
     }
 
     /**
      * 締時間取得処理。
      *
-     * TODO 未実装
-     *
-     * @param array $keyData キー配列
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $kigyoCode         企業CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDate        対象日付
      * @return string 締時間
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_shimeTime(array $keyData): string
+    private function selectSingleData_shimeTime(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
     {
         //SQL構築
         $sql = <<<SQL
-SELECT '00:00' AS 締時間
+SELECT [発注締時間]
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+ AND [営業所CD] = :eigyoshoCode
+ AND [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND [発注日] = :targetDate
+ AND [発注曜日] = 0
+ AND [当日納品区分] = 0
 SQL;
-        //TODO 配送のとき、M_仕入先ｶﾚﾝﾀﾞに紐づく締時間を取得
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        // $stmt->bindIntValue('prototypeCode', $requestData['code']);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
         //単一項目取得
         try {
-            return $stmt->selectFirstData();
+            $data = $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
             //初期値
-            return '';
+            $data = '';
         }
+
+        return $data;
     }
 
     //endregion
@@ -997,7 +1125,7 @@ SQL;
     public function selectHolidayPeriodList(): array
     {
         $options = [];
-        for ($i = 1; $i <= 31; $i++) {
+        for ($i = 1; $i <= Tmf880Controller::HOLIDAY_MAX_DAYS; $i++) {
             $options[$i] = mb_convert_kana("{$i}日間", 'n');
         }
         return $options;

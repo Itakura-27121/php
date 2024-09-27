@@ -67,6 +67,8 @@ class Tmf880Controller extends BaseAspitMasterController
     const MEISAI_MAX_COUNT = 10000;
     /** カレンダーに表示する週数 */
     const CALENDER_WEEKS = 6;
+    /** 休日期間の最大日数 */
+    const HOLIDAY_MAX_DAYS = 31;
     //endregion
 
     /** @var string FCMode。 */
