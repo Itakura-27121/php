@@ -505,8 +505,8 @@ SELECT
  AND SUB.[休日区分] = 1
  AND EXISTS
 (SELECT * FROM (SELECT 0 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
- WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
- AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
 )
 ) THEN 1 ELSE 0 END AS 配送設定有無
 ,CASE WHEN EXISTS
@@ -516,8 +516,8 @@ SELECT
  AND SUB.[休日区分] = 0
  AND EXISTS
 (SELECT * FROM (SELECT 1 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
- WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
- AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
 )
 ) THEN 1 ELSE 0 END AS 休日設定有無
 ,CASE WHEN EXISTS
@@ -526,10 +526,20 @@ SELECT
  AND SUB.[発注日] = [Z_年月日].[年月日]
  AND SUB.[発注曜日] = 0
  AND SUB.[当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = SUB.[仕入先CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] = SUB.[営業所CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] = SUB.[企業CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] = SUB.[店舗CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = SUB.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
+)
  AND EXISTS
 (SELECT * FROM (SELECT 2 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
- WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
- AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
 )
 ) THEN 1 ELSE 0 END AS 締時間設定有無
  FROM [Z_年月日] WITH(NOLOCK)
@@ -641,9 +651,6 @@ SQL;
         //設定対象のレコードを取得する
         $data = $this->selectSelectionData($criteria);
 
-        //設定済み行は、明細画面から読み込まれたとき表示する
-        $isGetRowData = $criteria['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI;
-
         //★グループ行出力の為、構造を組み替える。以下のような構造
         //[
         //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
@@ -661,7 +668,14 @@ SQL;
         //     ]
         //  ]
         //];
-        return array_reduce($data, function ($carry, $item) use ($isGetRowData) {
+        return array_reduce($data, function ($carry, $item) use ($criteria) {
+            //検索条件
+            $haisouPattern = $criteria['haisouPattern'];
+            $targetDateFrom = $criteria['targetDateFrom'];
+            $targetDateTo = $criteria['targetDateTo'];
+            //設定済み行は、明細画面から読み込まれたとき表示する
+            $isGetRowData = $criteria['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI;
+
             $key0 = $item['仕入先CD'];
             $key1 = $item['営業所CD'];
             $key2 = $item['企業CD'];
@@ -675,7 +689,7 @@ SQL;
                     'kigyoList' => [],
                 ];
                 if ($isGetRowData) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0');
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['rowList'] = $rowData;
                     $carry[$key1]['count'] += count($rowData);
                 }
@@ -689,7 +703,7 @@ SQL;
                 ];
                 $carry[$key1]['count'] += 1; //企業行分を加算
                 if ($isGetRowData && $item['設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0');
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['kigyoList'][$key2]['rowList'] = $rowData;
                     $carry[$key1]['count'] += count($rowData);
                 }
@@ -702,7 +716,7 @@ SQL;
                 ];
                 $carry[$key1]['count'] += 1; //店舗行分を加算
                 if ($isGetRowData && $item['設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3);
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3, $haisouPattern, $targetDateFrom, $targetDateTo);
                     $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3]['rowList'] = $rowData;
                     $carry[$key1]['count'] += count($rowData);
                 }
@@ -714,14 +728,11 @@ SQL;
     /**
      * 設定対象情報のレコード取得処理。
      *
-     * TODO 未実装
-     *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectSelectionData(array $criteria): array
     {
-        //TODO 設定件数=対象期間のうち、M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間の件数を取得する
         //SQL構築
         $sql = <<<SQL
 SELECT DISTINCT
@@ -732,7 +743,38 @@ SELECT DISTINCT
 ,CASE WHEN TMP.[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE '全営業所' END AS [営業所名]
 ,[M_企業].[企業略称] AS [企業名]
 ,[M_店舗].[店舗名称] AS [店舗名]
-,1 AS [設定件数]
+,(SELECT COUNT(*)
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = TMP.[仕入先CD]
+ AND SUB.[営業所CD] = TMP.[営業所CD]
+ AND SUB.[企業CD] IN (0, TMP.[企業CD])
+ AND SUB.[店舗CD] IN (0, TMP.[店舗CD])
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1
+ AND SUB.[日付] >= :targetDateFrom_1
+ AND SUB.[日付] <= :targetDateTo_1
+) +
+(SELECT COUNT(*)
+ FROM [M_発注締時間] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = TMP.[仕入先CD]
+ AND SUB.[営業所CD] = TMP.[営業所CD]
+ AND SUB.[企業CD] IN (0, TMP.[企業CD])
+ AND SUB.[店舗CD] IN (0, TMP.[店舗CD])
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2
+ AND SUB.[発注日] >= :targetDateFrom_2
+ AND SUB.[発注日] <= :targetDateTo_2
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = SUB.[仕入先CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] = SUB.[営業所CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] = SUB.[企業CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] = SUB.[店舗CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = SUB.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
+)
+) AS [設定件数]
 FROM
 (SELECT
  [M_企業選択].[仕入先CD]
@@ -774,6 +816,10 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addStrValue('targetDateFrom_1', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateFrom_2', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo_1', $criteria['targetDateTo']);
+        $parameterInfoList->addStrValue('targetDateTo_2', $criteria['targetDateTo']);
 
         //店舗サブクエリの絞り込み
         $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
@@ -801,8 +847,9 @@ SQL;
         // 企業名
         //--------------------
         if ($criteria['kigyo'] > 0) {
-            $sql .= ' AND TMP.[企業CD] = :kigyoCode';
-            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+            $parameter = ':kigyoCode';
+            $sql .= " AND TMP.[企業CD] = $parameter";
+            $parameterInfoList->addIntValue($parameter, $criteria['kigyo']);
         }
 
         //--------------------
@@ -816,6 +863,17 @@ SQL;
                 $partsList[] = $parameter;
             }
             $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, TMP.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, TMP.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 配送パターン名
+        //--------------------
+        if ($criteria['haisouPattern'] > '') {
+            $parameterInfoList->addIntValue('haisouPattern_1', $criteria['haisouPattern']);
+            $parameterInfoList->addIntValue('haisouPattern_2', $criteria['haisouPattern']);
+        } else {
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1", '', $sql);
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2", '', $sql);
         }
 
         //--------------------
@@ -834,15 +892,16 @@ SQL;
     /**
      * 休日・追加配送・締時間の取得処理。
      *
-     * TODO: 未実装
-     *
-     * @param string $shiiresakiCode 仕入先CD
-     * @param string $eigyoshoCode   営業所CD
-     * @param string $kigyoCode      企業CD
-     * @param string $tenpoCode      店舗CD
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $kigyoCode         企業CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDateFrom    対象日付From
+     * @param string $targetDateTo      対象日付To
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectRowDataInSelection(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode): array
+    public function selectRowDataInSelection(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDateFrom, string $targetDateTo): array
     {
         //定数を展開する
         $def = function ($s) {
@@ -851,80 +910,120 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-SELECT *
-FROM
+SELECT
+ TMP.[設定区分]
+,TMP.[対象日付]
+,TMP.[配送パターンCD]
+,CASE TMP.[配送パターンCD]
+ WHEN 0 THEN '基本配送'
+ WHEN 99999 THEN '全配送'
+ ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
+ END AS 配送パターン名
+,TMP.[納品日]
+,TMP.[発注日]
+,TMP.[締時間]
+ FROM
 (SELECT
  {$def(Tmf880Define::OPERATION_HOLIDAY)} AS [設定区分]
-,'' AS [対象日付]
-,'0' AS [配送パターンCD]
-,'' AS [配送パターン名]
-,'' AS [納品日]
+,[仕入先CD]
+,[営業所CD]
+,[企業CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[日付] AS [対象日付]
+,[日付] AS [納品日]
 ,'' AS [発注日]
 ,'' AS [締時間]
-FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
-UNION ALL
+,1 AS ソート用
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [休日区分] = 0
+ UNION ALL
 SELECT
  {$def(Tmf880Define::OPERATION_HAISOU)} AS [設定区分]
-,'' AS [対象日付]
-,'0' AS [配送パターンCD]
-,'' AS [配送パターン名]
-,'' AS [納品日]
-,'' AS [発注日]
-,'' AS [締時間]
+,[仕入先CD]
+,[営業所CD]
+,[企業CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[日付] AS [対象日付]
+,[納品日]
+,ISNULL([発注日], '') AS [発注日]
+,ISNULL((SELECT [発注締時間]
+ FROM [M_発注締時間] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
+ AND SUB.[営業所CD] = [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD]
+ AND SUB.[企業CD] = [M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
+ AND SUB.[店舗CD] = [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+ AND SUB.[発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+), '') AS [締時間]
+,1 AS ソート用
 FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [休日区分] = 1
 UNION ALL
 SELECT
  {$def(Tmf880Define::OPERATION_SHIME_TIME)} AS [設定区分]
-,'' AS [対象日付]
-,'0' AS [配送パターンCD]
-,'' AS [配送パターン名]
+,[仕入先CD]
+,[営業所CD]
+,[企業CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[発注日] AS [対象日付]
 ,'' AS [納品日]
-,'' AS [発注日]
-,'' AS [締時間]
-FROM [M_発注締時間] WITH(NOLOCK)
+,[発注日]
+,[発注締時間] AS [締時間]
+,2 AS ソート用
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [発注曜日] = 0
+ AND [当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = [M_発注締時間].[仕入先CD]
+ AND SUB.[営業所CD] = [M_発注締時間].[営業所CD]
+ AND SUB.[企業CD] = [M_発注締時間].[企業CD]
+ AND SUB.[店舗CD] = [M_発注締時間].[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = [M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
+ AND SUB.[発注日] = [M_発注締時間].[発注日]
+ AND SUB.[休日区分] = 1
+)
 ) AS TMP
+ LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
+ AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = TMP.[仕入先CD]
+ AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
+ WHERE TMP.[仕入先CD] = :shiiresakiCode
+ AND TMP.[営業所CD] = :eigyoshoCode
+ AND TMP.[企業CD] = :kigyoCode
+ AND TMP.[店舗CD] = :tenpoCode
+ AND TMP.[配送パターンCD] = :haisouPatternCode
+ AND TMP.[対象日付] >= :targetDateFrom
+ AND TMP.[対象日付] <= :targetDateTo
+ ORDER BY TMP.ソート用, TMP.[対象日付], TMP.[配送パターンCD]
 SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('shiiresakiCode', $shiiresakiCode);
+        $parameterInfoList->addIntValue('eigyoshoCode', $eigyoshoCode);
+        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+        $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+        $parameterInfoList->addStrValue('targetDateFrom', $targetDateFrom);
+        $parameterInfoList->addStrValue('targetDateTo', $targetDateTo);
+        if ($haisouPatternCode > '') {
+            $parameterInfoList->addIntValue('haisouPatternCode', $haisouPatternCode);
+        } else {
+            $sql = str_replace('AND TMP.[配送パターンCD] = :haisouPatternCode', '', $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        //return $stmt->selectArrayData();
-        //TODO ↓ダミー
-        $data = [];
-        for ($o = 1; $o <= 3; $o++) {
-            $operation = (string)$o;
-            for ($i = 0; $i < rand(0, 1); $i++) {
-                $row = [];
-                $haisouPatternCode = '0';
-                $targetDate = date_create_immutable('today')->modify('+' . $i . ' day');
-                $row['key'] = $this->getCombineKeyByRowKey($operation, $shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate->format('Ymd'));
-                $row['対象日付'] = $targetDate->format(DateTimeUtility::DATE);
-                $row['設定区分'] = $operation;
-                $row['設定区分表示'] = Tmf880Define::getOperationList123()[$operation];
-                $row['配送パターンCD'] = $haisouPatternCode;
-                $row['配送パターン名'] = '基本配送';
-                switch ($operation) {
-                    case Tmf880Define::OPERATION_HOLIDAY:
-                        $row['納品日'] = '';
-                        $row['発注日'] = '';
-                        $row['締時間'] = '';
-                        break;
-                    case Tmf880Define::OPERATION_HAISOU:
-                        $row['納品日'] = $targetDate->format(DateTimeUtility::DATE);
-                        $row['発注日'] = date_create_immutable('today')->format(DateTimeUtility::DATE);
-                        $row['締時間'] = '28:00(04:00)';
-                        break;
-                    case Tmf880Define::OPERATION_SHIME_TIME:
-                        $row['納品日'] = '';
-                        $row['発注日'] = $targetDate->format(DateTimeUtility::DATE);
-                        $row['締時間'] = '28:00(04:00)';
-                        break;
-                    default:
-                        //想定外エラー
-                        throw new AspitDatabaseUnexpectedException();
-                }
-                $data[] = $row;
-            }
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        foreach ($data as &$row) {
+            $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $row['配送パターンCD'], $row['対象日付']);
+            $row['設定区分表示'] = Tmf880Define::getOperationList123()[$row['設定区分']];
         }
-        //TODO ↑ダミー
         return $data;
     }
 
@@ -1027,13 +1126,13 @@ SQL;
      * @param string $key3 企業CD
      * @param string $key4 店舗CD
      * @param string $key5 配送パターンCD
-     * @param string $key6 対象日付(Ymd)
+     * @param string $key6 対象日付
      * @return string キー文字列
      */
     private function getCombineKeyByRowKey(string $key0, string $key1, string $key2, string $key3, string $key4, string $key5, string $key6): string
     {
         //設定区分 + 仕入先CD + 営業所CD + 企業CD + 店舗CD + 配送パターンCD + 対象日付(Ymd)
-        $parts = [$key0, $key1, $key2, $key3, $key4, $key5, $key6];
+        $parts = [$key0, $key1, $key2, $key3, $key4, $key5, date_create_immutable($key6)->format('Ymd')];
         $lengths = [1, 8, 4, 8, 4, 5, 8];
         return $this->combine($parts, $lengths);
     }

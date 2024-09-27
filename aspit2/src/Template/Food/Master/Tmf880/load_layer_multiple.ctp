@@ -44,7 +44,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">設定操作</td>
                     <td>
-                        <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList123(), ['val' => Tmf880Define::OPERATION_HOLIDAY]); ?>
+                        <?= $this->AspitFood->radio('operation_loadLayer', Tmf880Define::getOperationList123(), ['val' => Tmf880Define::OPERATION_HOLIDAY]); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -56,7 +56,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
-                        <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('haisouPattern_loadLayer', $haisouPatternList, ['class' => 'width-full']) ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -65,7 +65,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
                         選択日から
-                        <?= $this->AspitFood->select('holiday', $holidayList); ?>
+                        <?= $this->AspitFood->select('holiday_loadLayer', $holidayList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -73,7 +73,7 @@ use App\View\AspitFoodView;
                 <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
-                        <?= $this->AspitFood->select('leadTime', $leadTimeList); ?>
+                        <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -81,7 +81,7 @@ use App\View\AspitFoodView;
                 <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
-                        <?= $this->AspitFood->select('shimeTime', $shimeTimeList); ?>
+                        <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>

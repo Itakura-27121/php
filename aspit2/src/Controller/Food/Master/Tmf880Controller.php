@@ -179,6 +179,13 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
 
+        //対象期間の算出
+        $targetDate = date_create_immutable($requestData['targetDate']);
+        $requestData += [
+            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+        ];
+
         try {
             //・検索結果の件数を取得する
             $this->logger->debug('Tmf880Controller->loadMeisai：検索結果の件数を取得');
@@ -336,7 +343,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $selectionData = [];
 
         //対象期間の算出
-        $targetDate = date_create_immutable($requestData['modifiedTargetDate']);
+        $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
             'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),

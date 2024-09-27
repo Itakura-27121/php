@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['aspitDummy'];
+        $nameList = ['aspitDummy', 'targetDateFrom', 'targetDateTo'];
         if (in_array($name, $nameList)) {
             return true;
         }
