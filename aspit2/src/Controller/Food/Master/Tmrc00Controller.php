@@ -33,12 +33,13 @@ use App\Controller\Food\Master\Item\Tmrc00Define;
  * @version  Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version  Rev 24.9.4   V2A9-1115 配送確認カレンダーが検索できない件の対応 by 松本
  * @version  Rev 24.9.17   V2A9-516 配送締め時間設定の簡素化について（s-1231） by 伊藤
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  */
 class Tmrc00Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.9.17';
+    const REVISION = '24.9.19';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
