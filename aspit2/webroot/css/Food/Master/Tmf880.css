@@ -83,6 +83,24 @@
     width: 80px;
 }
 
+/* ボタン非活性 */
+#actionEnableFilter_loadMeisai.disabled-button,
+#actionDelete_loadMeisai.disabled-button {
+    background-color: #9a9999;
+    border-color: #9a9999;
+    cursor: default;
+}
+
+#actionLoadLayer_loadMeisai.disabled-button {
+    background-color: #c2c1c1;
+    color: #737373;
+    cursor: default;
+}
+
+.disabled-button:hover {
+    opacity: 1;
+}
+
 /*endregion*/
 
 /*region loadLayerSingle用（個別設定レイヤ） */
@@ -105,14 +123,14 @@
 
 /*レイヤ全体*/
 #layerContainer_loadLayerMultiple {
-    width: 1010px;
+    width: 1024px;
     height: auto;
     padding: 10px;
 }
 
 /*設定対象選択領域*/
 #selectionArea_loadLayerMultiple {
-    width: 400px;
+    width: 420px;
 }
 
 #selectionContainer_loadLayerMultiple {

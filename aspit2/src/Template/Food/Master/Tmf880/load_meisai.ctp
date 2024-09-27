@@ -10,13 +10,12 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var int           $meisaiCount
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<?php if ($meisaiCount > 0): ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
 
     <?php /* ▼▼▼ カレンダー領域 ▼▼▼ */ ?>

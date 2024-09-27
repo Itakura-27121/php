@@ -56,7 +56,12 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
         <?php foreach ($selectionData as $eigyoshoRow): ?>
             <tr>
                 <td class="check selection-eigyosho">
-                    <?= $this->AspitFood->checkbox('checkSelection[]', ['value' => $eigyoshoRow['key'], 'checked' => false]); ?>
+                    <?= $this->AspitFood->checkbox('checkSelection[]', [
+                        'value'      => $eigyoshoRow['key'],
+                        'checked'    => false,
+                        'data-name'  => $eigyoshoRow['text'],
+                        'data-class' => 'selection-eigyosho',
+                    ]); ?>
                 </td>
                 <td class="name selection-eigyosho" colspan="6">
                     <?= h($eigyoshoRow['text']) ?>
@@ -88,7 +93,12 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <td class="dummy selection-eigyosho" rowspan="<?= h($eigyoshoRow['count']) ?>"></td>
                     <?php endif; ?>
                     <td class="check selection-kigyo">
-                        <?= $this->AspitFood->checkbox('checkSelection[]', ['value' => $kigyoRow['key'], 'checked' => false]); ?>
+                        <?= $this->AspitFood->checkbox('checkSelection[]', [
+                            'value'      => $kigyoRow['key'],
+                            'checked'    => false,
+                            'data-name'  => "{$eigyoshoRow['text']}　{$kigyoRow['text']}",
+                            'data-class' => 'selection-kigyo',
+                        ]); ?>
                     </td>
                     <td class="name selection-kigyo" colspan="5">
                         <?= h($kigyoRow['text']) ?>
@@ -112,7 +122,12 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <?php foreach ($kigyoRow['tenpoList'] as $tenpoRow): ?>
                     <tr>
                         <td class="check selection-tenpo">
-                            <?= $this->AspitFood->checkbox('checkSelection[]', ['value' => $tenpoRow['key'], 'checked' => false]); ?>
+                            <?= $this->AspitFood->checkbox('checkSelection[]', [
+                                'value'      => $tenpoRow['key'],
+                                'checked'    => false,
+                                'data-name'  => "{$eigyoshoRow['text']}　{$kigyoRow['text']}　{$tenpoRow['text']}",
+                                'data-class' => 'selection-tenpo',
+                            ]); ?>
                         </td>
                         <td class="name selection-tenpo" colspan="5">
                             <?= h($tenpoRow['text']) ?>

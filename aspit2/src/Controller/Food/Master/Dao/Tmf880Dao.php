@@ -15,12 +15,14 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Master\Item\Tmf880Define;
+use App\Controller\Food\Master\Tmf880Controller;
 
 
 /**
@@ -89,6 +91,37 @@ class Tmf880Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxEigyoshoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    //endregion
+
+    //region loadMeisaiでの利用を想定したメソッド
+
+    /**
+     * 検索結果件数取得処理。
+     *
+     * - 設定対象選択画面に表示する営業所・企業・店舗の件数を取得する
+     * - 設定件数(M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間)が最大表示件数を超えた場合、超過エラーとする
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 検索結果件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitRecordLimitOverException 最大表示件数超過時
+     */
+    public function selectMeisaiCount(array $criteria): int
+    {
+        //設定対象のレコードを取得する
+        $data = $this->selectSelectionData($criteria);
+
+        //設定件数が最大表示件数を超える場合、エラー
+        $count = array_reduce($data, function ($carry, $item) {
+            return $carry + $item['設定件数'];
+        }, 0);
+        if ($count > Tmf880Controller::MEISAI_MAX_COUNT) {
+            throw new AspitRecordLimitOverException(Tmf880Controller::MEISAI_MAX_COUNT);
+        }
+        //件数を返却
+        return count($data);
     }
 
     //endregion
@@ -332,37 +365,233 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [年月日]
-,0 AS 祝祭日真偽
-,1 AS 配送設定有無
-,1 AS 締時間設定有無
-,1 AS 休日設定有無
-FROM [Z_年月日] WITH(NOLOCK)
-WHERE [年月日] >= :targetDateFrom
-AND [年月日] <= :targetDateTo
-ORDER BY [年月日]
+ [Z_年月日].[年月日]
+,CASE WHEN EXISTS
+(SELECT * FROM [M_祝祭日] WITH(NOLOCK)
+ WHERE [M_祝祭日].[年月日] = [Z_年月日].[年月日]
+) THEN 1 ELSE DATEPART(WEEKDAY, [Z_年月日].[年月日]) END AS 曜日
+,CASE WHEN EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_0
+ AND SUB.[日付] = [Z_年月日].[年月日]
+ AND SUB.[休日区分] = 1
+ AND EXISTS
+(SELECT * FROM (SELECT 0 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 配送設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_1
+ AND SUB.[日付] = [Z_年月日].[年月日]
+ AND SUB.[休日区分] = 0
+ AND EXISTS
+(SELECT * FROM (SELECT 1 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 休日設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_発注締時間] AS SUB WITH(NOLOCK)
+ WHERE SUB.[仕入先CD] = :shiiresakiCode_2
+ AND SUB.[発注日] = [Z_年月日].[年月日]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND EXISTS
+(SELECT * FROM (SELECT 2 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = SUB.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = SUB.[店舗CD]
+)
+) THEN 1 ELSE 0 END AS 締時間設定有無
+ FROM [Z_年月日] WITH(NOLOCK)
+ WHERE [年月日] >= :targetDateFrom
+ AND [年月日] <= :targetDateTo
+ ORDER BY [年月日]
 SQL;
-        //TODO 抽出条件
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+
+        //---------------------------------------------------------
+        // サブクエリ分のパラメータを用意する
+        //---------------------------------------------------------
+        for ($i = 0; $i < 3; $i++) {
+            // 仕入先
+            $parameter = ":shiiresakiCode_$i";
+            $where = " SUB.[仕入先CD] = $parameter ";
+            $parameterInfoList->addIntValue($parameter, $aspitSession->workComCode());
+
+            //--------------------
+            // 営業所名
+            //--------------------
+            if (!in_array(0, $criteria['eigyosho'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
+                    $parameter = ":eigyoshoCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND SUB.[営業所CD] IN (" . implode(',', $partsList) . ') ';
+            }
+
+            //--------------------
+            // 企業名
+            //--------------------
+            if ($criteria['kigyo'] > 0) {
+                $parameter = ":kigyoCode_$i";
+                $where .= " AND SUB.[企業CD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['kigyo']);
+            }
+
+            //--------------------
+            // 店舗名
+            //--------------------
+            if (!in_array(0, $criteria['tenpo'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $parameter = ":tenpoPkey_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['tenpo'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND RIGHT('00000000' + CONVERT(VARCHAR, SUB.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, SUB.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+            }
+
+            //--------------------
+            // 配送パターン名
+            //--------------------
+            if ($criteria['haisouPattern'] > '') {
+                $parameter = ":haisouPattern_$i";
+                $where .= " AND SUB.[配送ﾊﾟﾀｰﾝCD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['haisouPattern']);
+            }
+
+            //WHERE句を置換
+            $sql = str_replace("SUB.[仕入先CD] = :shiiresakiCode_$i", $where, $sql);
+
+            //店舗サブクエリの絞り込み
+            $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i", []);
+            $sql = str_replace("SELECT $i AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD", $subQuery, $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('targetDateFrom', $criteria['targetDateFrom']);
-        $stmt->bindStrValue('targetDateTo', $criteria['targetDateTo']);
-        return $stmt->selectArrayData();
+        $stmt->bindParameterInfoList($parameterInfoList);
+        for ($i = 0; $i < 3; $i++) {
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], "prefix_$i", $aspitSession->workComCode(), $aspitSession->workBrcCode());
+        }
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        //$dataの加工
+        foreach ($data as &$row) {
+            $targetDate = date_create_immutable($row['年月日']);
+            if ($row === reset($data) || $targetDate->format('j') === '1') {
+                //カレンダーの最初または月初の場合、月を表示
+                $row['年月日表示'] = $targetDate->format('n/j');
+            } else {
+                $row['年月日表示'] = $targetDate->format('j');
+            }
+        }
+
+        return $data;
     }
 
     //endregion
 
     //region loadSelectionでの利用を想定したメソッド
+
     /**
      * 設定対象選択情報の取得処理。
-     *
-     * TODO: 未実装
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectSelection(array $criteria): array
+    {
+        //設定対象のレコードを取得する
+        $data = $this->selectSelectionData($criteria);
+
+        //設定済み行は、明細画面から読み込まれたとき表示する
+        $isGetRowData = $criteria['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI;
+
+        //★グループ行出力の為、構造を組み替える。以下のような構造
+        //[
+        //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
+        //   'text'    => 営業所名,
+        //   'count'   => kigyoList + tenpoList + rowList,
+        //   'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //   'kigyoList' => [
+        //     'key'     => 設定対象キー(店舗CD=0),
+        //     'text'    => 企業名,
+        //     'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //     'tenpoList' => [
+        //       'key'     => 設定対象キー,
+        //       'text'    => 店舗名,
+        //       'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
+        //     ]
+        //  ]
+        //];
+        return array_reduce($data, function ($carry, $item) use ($isGetRowData) {
+            $key0 = $item['仕入先CD'];
+            $key1 = $item['営業所CD'];
+            $key2 = $item['企業CD'];
+            $key3 = $item['店舗CD'];
+            if (!array_key_exists($key1, $carry)) {
+                $carry[$key1] = [
+                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, '0', '0'),
+                    'text'      => $item['営業所CD'] > 0 ? "{$item['営業所CD']}：{$item['営業所名']}" : $item['営業所名'],
+                    'count'     => 0,
+                    'rowList'   => [],
+                    'kigyoList' => [],
+                ];
+                if ($isGetRowData) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0');
+                    $carry[$key1]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            if (!array_key_exists($key2, $carry[$key1]['kigyoList'])) {
+                $carry[$key1]['kigyoList'][$key2] = [
+                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, '0'),
+                    'text'      => "{$item['企業CD']}：{$item['企業名']}",
+                    'rowList'   => [],
+                    'tenpoList' => [],
+                ];
+                $carry[$key1]['count'] += 1; //企業行分を加算
+                if ($isGetRowData && $item['設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0');
+                    $carry[$key1]['kigyoList'][$key2]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            if (!array_key_exists($key3, $carry[$key1]['kigyoList'][$key2]['tenpoList'])) {
+                $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3] = [
+                    'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $key3),
+                    'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
+                    'rowList' => [],
+                ];
+                $carry[$key1]['count'] += 1; //店舗行分を加算
+                if ($isGetRowData && $item['設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3);
+                    $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3]['rowList'] = $rowData;
+                    $carry[$key1]['count'] += count($rowData);
+                }
+            }
+            return $carry;
+        }, []);
+    }
+
+    /**
+     * 設定対象情報のレコード取得処理。
+     *
+     * TODO 未実装
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSelectionData(array $criteria): array
     {
         //TODO 設定件数=対象期間のうち、M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間の件数を取得する
         //SQL構築
@@ -471,73 +700,7 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $aspitSession->workBrcCode());
         //複数項目取得
-        $data = $stmt->selectArrayData();
-        //グループ行出力の為、構造を組み替える。以下のような構造
-        //[
-        //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
-        //   'text'    => 営業所名,
-        //   'count'   => kigyoList + tenpoList + rowList,
-        //   'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
-        //   'kigyoList' => [
-        //     'key'     => 設定対象キー(店舗CD=0),
-        //     'text'    => 企業名,
-        //     'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
-        //     'tenpoList' => [
-        //       'key'     => 設定対象キー,
-        //       'text'    => 店舗名,
-        //       'rowList' => [M_仕入先ｶﾚﾝﾀﾞ, M_発注締時間],
-        //     ]
-        //  ]
-        //];
-        $isGetRowData = $criteria['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI;
-        return array_reduce($data, function ($carry, $item) use ($isGetRowData) {
-            $key0 = $item['仕入先CD'];
-            $key1 = $item['営業所CD'];
-            $key2 = $item['企業CD'];
-            $key3 = $item['店舗CD'];
-            if (!array_key_exists($key1, $carry)) {
-                $carry[$key1] = [
-                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, '0', '0'),
-                    'text'      => $item['営業所CD'] > 0 ? "{$item['営業所CD']}：{$item['営業所名']}" : $item['営業所名'],
-                    'count'     => 0,
-                    'rowList'   => [],
-                    'kigyoList' => [],
-                ];
-                if ($isGetRowData) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0');
-                    $carry[$key1]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
-                }
-            }
-            if (!array_key_exists($key2, $carry[$key1]['kigyoList'])) {
-                $carry[$key1]['kigyoList'][$key2] = [
-                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, '0'),
-                    'text'      => "{$item['企業CD']}：{$item['企業名']}",
-                    'rowList'   => [],
-                    'tenpoList' => [],
-                ];
-                $carry[$key1]['count'] += 1;
-                if ($isGetRowData && $item['設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0');
-                    $carry[$key1]['kigyoList'][$key2]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
-                }
-            }
-            if (!array_key_exists($key3, $carry[$key1]['kigyoList'][$key2]['tenpoList'])) {
-                $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3] = [
-                    'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $key3),
-                    'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
-                    'rowList' => [],
-                ];
-                $carry[$key1]['count'] += 1;
-                if ($isGetRowData && $item['設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $key3);
-                    $carry[$key1]['kigyoList'][$key2]['tenpoList'][$key3]['rowList'] = $rowData;
-                    $carry[$key1]['count'] += count($rowData);
-                }
-            }
-            return $carry;
-        }, []);
+        return $stmt->selectArrayData();
     }
 
     /**
