@@ -345,7 +345,7 @@ function afOnloadOnce() { // jshint ignore:line
      * レイヤ部イベント割り当て
      */
     //レイヤ部：設定操作
-    $(document).on("change", "input[name=operation]", asControlOperationTable_loadLayer);
+    $(document).on("change", "input[name=operation_loadLayer]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
     $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
     //レイヤ部フォーム：編集フラグの有効可
@@ -858,7 +858,7 @@ function asControlOperationTable_loadLayer() {
     const $shimeTime = $layer.find(".operation-shime-time");
 
     //個別設定レイヤの締時間の場合はhidden、それ以外radio
-    const $operation = $layer.find("input[name=operation]");
+    const $operation = $layer.find("input[name=operation_loadLayer]");
     let xValue;
     if ($operation.attr("type") === "hidden") {
         xValue = $operation.val();
@@ -959,23 +959,23 @@ function asControlElementToConfirm() {
     //-----------------------------
     let $obj;
     //設定操作：ラベル表示
-    $obj = $layer.find("input[name=operation]:checked");
+    $obj = $layer.find("input[name=operation_loadLayer]:checked");
     $obj.closest("td").find("label").addClass("display-none");
     $obj.closest("td").find("span").removeClass("display-none").text($obj.parent().text());
     //配送パターン名：ラベル表示
-    $obj = $layer.find("select[name=haisouPattern]");
+    $obj = $layer.find("select[name=haisouPattern_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //休日期間：ラベル表示
-    $obj = $layer.find("select[name=holiday]");
+    $obj = $layer.find("select[name=holiday_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //リードタイム：ラベル表示
-    $obj = $layer.find("select[name=leadTime]");
+    $obj = $layer.find("select[name=leadTime_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
     //締時間：ラベル表示
-    $obj = $layer.find("select[name=shimeTime]");
+    $obj = $layer.find("select[name=shimeTime_loadLayer]");
     $obj.next("span").removeClass("display-none").text($obj.find(":selected").text());
     $obj.addClass("display-none");
 
@@ -1035,23 +1035,23 @@ function asControlElementToBack() {
     //-----------------------------
     let $obj;
     //設定操作：ラジオボタン表示
-    $obj = $layer.find("input[name=operation]:checked");
+    $obj = $layer.find("input[name=operation_loadLayer]:checked");
     $obj.closest("td").find("label").removeClass("display-none");
     $obj.closest("td").find("span").addClass("display-none").text("");
     //配送パターン名：セレクトボックス表示
-    $obj = $layer.find("select[name=haisouPattern]");
+    $obj = $layer.find("select[name=haisouPattern_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //休日期間：セレクトボックス表示
-    $obj = $layer.find("select[name=holiday]");
+    $obj = $layer.find("select[name=holiday_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //リードタイム：セレクトボックス表示
-    $obj = $layer.find("select[name=leadTime]");
+    $obj = $layer.find("select[name=leadTime_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
     //締時間：セレクトボックス表示
-    $obj = $layer.find("select[name=shimeTime]");
+    $obj = $layer.find("select[name=shimeTime_loadLayer]");
     $obj.next("span").addClass("display-none").text("");
     $obj.removeClass("display-none");
 
@@ -1457,6 +1457,9 @@ function asOnClick_update_loadLayerMultiple() {
         return;
     }
 
+    //送信情報に含めるために一時的に活性にする
+    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", false);
+
     //取得実行
     as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
 }
@@ -1602,6 +1605,10 @@ function as_getValidationUpdateMultiple(vData) {
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
         , error: as_getValidation_error_loadLayer
+        , complete: () => {
+            //ajax通信前に活性したので非活性に戻す
+            $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']").prop("disabled", true);
+        }
     });
 }
 

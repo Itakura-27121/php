@@ -45,9 +45,9 @@ use App\View\AspitFoodView;
                     <td>
                         <?php if ($singleData['設定操作'] === Tmf880Define::OPERATION_SHIME_TIME): ?>
                             <?= h(Tmf880Define::getOperationList123()[$singleData['設定操作']]) ?>
-                            <input type="hidden" name="operation" value="<?= h($singleData['設定操作']) ?>"/>
+                            <input type="hidden" name="operation_loadLayer" value="<?= h($singleData['設定操作']) ?>"/>
                         <?php else: ?>
-                            <?= $this->AspitFood->radio('operation', Tmf880Define::getOperationList12(), ['val' => $singleData['設定操作']]); ?>
+                            <?= $this->AspitFood->radio('operation_loadLayer', Tmf880Define::getOperationList12(), ['val' => $singleData['設定操作']]); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -83,19 +83,19 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
                         選択日から
-                        <?= $this->AspitFood->select('holiday', $holidayList, ['val' => $singleData['休日期間']]); ?>
+                        <?= $this->AspitFood->select('holiday_loadLayer', $holidayList, ['val' => $singleData['休日期間']]); ?>
                     </td>
                 </tr>
                 <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
-                        <?= $this->AspitFood->select('leadTime', $leadTimeList, ['val' => $singleData['リードタイム']]); ?>
+                        <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList, ['val' => $singleData['リードタイム']]); ?>
                     </td>
                 </tr>
                 <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
-                        <?= $this->AspitFood->select('shimeTime', $shimeTimeList, ['val' => $singleData['締時間']]); ?>
+                        <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList, ['val' => $singleData['締時間']]); ?>
                     </td>
                 </tr>
                 </tbody>

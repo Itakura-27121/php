@@ -483,8 +483,6 @@ SQL;
     /**
      * カレンダー情報の取得処理。
      *
-     * TODO: 未実装
-     *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -1570,7 +1568,7 @@ SQL;
         //TODO どうするか検討中・・・
         foreach ($requestData['checkSelection'] as $selectionKey) {
             //引継ぎ値からキー情報を取得
-            $keyData = $this->getSplitKeyByRowKey($selectionKey);
+            $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
             $shiiresakiCode = $keyData['shiiresakiCode'];
             $eigyoshoCode = $keyData['eigyoshoCode'];
             $kigyoCode = $keyData['kigyoCode'];
