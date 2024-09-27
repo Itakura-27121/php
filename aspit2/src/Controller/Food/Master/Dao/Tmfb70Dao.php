@@ -2481,6 +2481,11 @@ SQL;
             throw new AspitException($message, CODE_UPDATE_FAILED);
         }
 
+        if ($result === 0) {
+            //[M_配送部門用配送基本2014]INSERTの場合、成功しても$resultが0となるため上書き
+            $result = 1;
+        }
+
         return $result;
     }
 
@@ -2629,13 +2634,8 @@ SQL;
         for ($i = 1; $i <= 7; $i++) {
             $stmt->bindIntValue("leadTime_$i", $mergeData["leadTime_$i"] ?? '-1');
         }
-        try {
-            //SQL実行
-            $stmt->executeSql();
-            return 1;
-        } catch (AspitDatabaseException $ignore) {
-            return 0;
-        }
+        //SQL実行
+        return $stmt->executeSql();
     }
 
     /**
