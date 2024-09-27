@@ -319,6 +319,23 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 明細部イベント割り当て
      */
+    //カレンダー：日付セル
+    $(document).on("change", "#calenderContainer_loadMeisai input[name='checkCell[]']", (event) => {
+        //ボタン活性制御
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
+    });
+    //設定対象選択：設定対象行
+    $(document).on("change", "#selectionContainer_loadMeisai input[name='checkSelection[]']", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+    });
+    //設定対象選択：設定済み行
+    $(document).on("change", "#selectionContainer_loadMeisai input[name='checkRow[]']", (event) => {
+        //活性制御
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
+    });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -339,7 +356,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * カレンダーイベント割り当て
      */
-    //カレンダー：曜日セル（チェックボックス）
+    //カレンダー：曜日セル（チェックボックスの変更も含む）
     $(document).on("click", "div.calender-grid-layout div.calender-header", (event) => {
         //div上を押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
@@ -357,11 +374,11 @@ function afOnloadOnce() { // jshint ignore:line
             };
         })($checkbox.prop("checked"), $checkbox.val()));
         //日付チェックボックス変更時処理
-        $($cells[0]).find("input[name='checkCell[]']").change();
+        $cells.find("input[name='checkCell[]']").first().change();
     });
-    //カレンダー：日付セル
+    //カレンダー：日付セル（チェックボックスの変更も含む）
     $(document).on("click", "div.calender-grid-layout div.calender-cell", (event) => {
-        //div上を押下してチェックボックスをトグルする
+        //divを押下してチェックボックスをトグルする
         const $checkbox = $(event.currentTarget).find("input[type=checkbox]");
         if (event.target.type !== "checkbox") {
             //セル（チェックボックス外）押下時は、チェックを切り替える
@@ -370,34 +387,20 @@ function afOnloadOnce() { // jshint ignore:line
             $checkbox.change();
         }
     });
-    $(document).on("change", "div.calender-grid-layout div.calender-cell input[type=checkbox]", (event) => {
-        //ボタン活性制御
-        asControlEnableFilter_loadMeisai();
-        asControlLoadLayer_loadMeisai();
-    });
 
     /*--------------------
      * 設定対象選択テーブルイベント割り当て
      */
-    //設定対象選択テーブル：設定対象行
-    $(document).on("click", "table.selection-table tbody tr:has(td.name)", (event) => {
+    //設定対象選択：設定対象行
+    $(document).on("click", "table.selection-table tbody tr:has(input[name='checkSelection[]'])", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
         //TODO 配下の設定済み行をチェックして非活性
     });
-    $(document).on("change", "table.selection-table tbody tr:has(td.name) input[type=checkbox]", (event) => {
-        //活性制御
-        asControlLoadLayer_loadMeisai();
-    });
-    //設定対象選択テーブル：設定済み行
-    $(document).on("click", "table.selection-table tbody tr:not(:has(td.name))", (event) => {
+    //設定対象選択：設定済み行
+    $(document).on("click", "table.selection-table tbody tr:has(input[name='checkRow[]'])", (event) => {
         //TODO 未実装
         //TODO その行のチェックボックスをトグル
-    });
-    $(document).on("change", "table.selection-table tbody tr:not(:has(td.name)) input[type=checkbox]", (event) => {
-        //活性制御
-        asControlLoadLayer_loadMeisai();
-        asControlDelete_loadMeisai();
     });
 
     return true;
@@ -920,7 +923,7 @@ function asOnClick_confirm_loadLayerMultiple() {
  */
 function afValidate_confirm_loadLayerMultiple() {
     //設定対象選択：必須チェック
-    if ($("#selectionContainer_loadLayerMultiple").find("input[type=checkbox]:checked").length === 0) {
+    if ($("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked").length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "設定対象"));
         return false;
     }
@@ -981,7 +984,7 @@ function asControlElementToConfirm() {
     //-----------------------------
     const $container = $("#selectionContainer_loadLayerMultiple");
     const $listTable = $("#selectedListTable_loadLayerMultiple");
-    const $checked = $container.find("input[type=checkbox]:checked");
+    const $checked = $container.find("input[name='checkSelection[]']:checked");
     //設定対象：チェックボックス非表示
     $container.addClass("display-none");
     //表示区分：非表示
