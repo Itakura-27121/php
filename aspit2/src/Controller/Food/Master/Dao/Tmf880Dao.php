@@ -1548,11 +1548,11 @@ SQL;
                 //-----------------
                 // 入力チェック
                 //-----------------
-                $eigyoshoCode = implode(',', array_unique($key2List['eigyoshoList']));
-                $kigyoCode = implode(',', array_unique($key2List['kigyoList']));
-                $tenpoCode = implode(',', array_unique($key2List['tenpoList']));
+                $eigyoshoList = array_unique($key2List['eigyoshoList']);
+                $kigyoList = array_unique($key2List['kigyoList']);
+                $tenpoList = array_unique($key2List['tenpoList']);
                 //不正な締時間の存在チェック
-                $message = $this->validateExistIncorrectShimeTimeAndGetMessage((string)$shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, (string)$haisouPatternCode);
+                $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, $eigyoshoList, $kigyoList, $tenpoList, $haisouPatternCode);
                 if ($this->notEmpty($message)) {
                     //チェックNGの場合、ロールバックさせる
                     throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1633,8 +1633,11 @@ SQL;
                 throw new AspitDatabaseUnexpectedException();
         }
 
-        //・不正な締時間の存在チェック
-        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, $kigyoCode, $shiiresakiEigyoshoCode, $tenpoCode, $haisouPatternCode);
+        //-----------------
+        // 入力チェック
+        //-----------------
+        //不正な締時間の存在チェック
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$shiiresakiEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる
             throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1686,8 +1689,11 @@ SQL;
                 throw new AspitDatabaseUnexpectedException();
         }
 
-        //・不正な締時間の存在チェック
-        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, $kigyoCode, $shiiresakiEigyoshoCode, $tenpoCode, $haisouPatternCode);
+        //-----------------
+        // 入力チェック
+        //-----------------
+        //不正な締時間の存在チェック
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$shiiresakiEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる
             throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1804,11 +1810,11 @@ SQL;
             //-----------------
             // 入力チェック
             //-----------------
-            $eigyoshoCode = implode(',', array_unique($key1List['eigyoshoList']));
-            $kigyoCode = implode(',', array_unique($key1List['kigyoList']));
-            $tenpoCode = implode(',', array_unique($key1List['tenpoList']));
+            $eigyoshoList = array_unique($key1List['eigyoshoList']);
+            $kigyoList = array_unique($key1List['kigyoList']);
+            $tenpoList = array_unique($key1List['tenpoList']);
             //不正な締時間の存在チェック
-            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, $haisouPatternCode);
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, $eigyoshoList, $kigyoList, $tenpoList, $haisouPatternCode);
             if ($this->notEmpty($message)) {
                 //チェックNGの場合、ロールバックさせる
                 throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -2244,19 +2250,19 @@ SQL;
      * - ワークテーブル[WM_配送締時間設定_仕入先]は後続処理で不要なので、登録した分はデータ取得後に即レコード削除する。
      *
      * @param string $shiiresakiCode    仕入先CD
-     * @param string $kigyoCode         企業CD（カンマ区切り）
-     * @param string $eigyoshoCode      営業所CD（カンマ区切り）
-     * @param string $tenpoCode         店舗CD（カンマ区切り）
+     * @param array  $eigyoshoList      営業所CDリスト
+     * @param array  $kigyoList         企業CDリスト
+     * @param array  $tenpoList         店舗CDリスト
      * @param string $haisouPatternCode 配送パターンCD
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistIncorrectShimeTimeAndGetMessage(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode): string
+    private function validateExistIncorrectShimeTimeAndGetMessage(string $shiiresakiCode, array $eigyoshoList, array $kigyoList, array $tenpoList, string $haisouPatternCode): string
     {
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //１．プロシージャ[PM_WM_配送締時間設定_仕入先作成]実行
-        $this->executePMWMHaisouShimeTimeCreateShiiresaki($createDateTime, $shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, $haisouPatternCode);
+        $this->executePMWMHaisouShimeTimeCreateShiiresaki($createDateTime, $shiiresakiCode, $eigyoshoList, $kigyoList, $tenpoList, $haisouPatternCode);
         //２．[WM_配送締時間設定_仕入先]取得（店舗名、配送パターン名、納品日の翌日）
         $data = $this->selectWMHaisouShimeTimeCreateShiiresaki($createDateTime);
         //３．[WM_配送締時間設定_仕入先]削除
@@ -2277,30 +2283,40 @@ SQL;
     /**
      * プロシージャ[PM_WM_配送締時間設定_仕入先作成]の実行処理。
      *
-     * TODO kigyoCode, eigyoshoCode, tenpoCode に0が含まれる場合の動きについて調査
-     *
      * @param string $createDateTime    作成日時
      * @param string $shiiresakiCode    仕入先CD
-     * @param string $kigyoCode         企業CD
-     * @param string $eigyoshoCode      営業所CD
-     * @param string $tenpoCode         店舗CD
+     * @param array  $eigyoshoList      営業所CDリスト
+     * @param array  $kigyoList         企業CDリスト
+     * @param array  $tenpoList         店舗CDリスト
      * @param string $haisouPatternCode 配送パターンCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function executePMWMHaisouShimeTimeCreateShiiresaki(string $createDateTime, string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode)
+    private function executePMWMHaisouShimeTimeCreateShiiresaki(string $createDateTime, string $shiiresakiCode, array $eigyoshoList, array $kigyoList, array $tenpoList, string $haisouPatternCode)
     {
         $sql = <<<SQL
 EXECUTE [dbo].[PM_WM_配送締時間設定_仕入先作成]
- :createDateTime, :aspitId, :shiiresakiCode, :kigyoCode, :eigyoshoCode, :tenpoCode, :haisouPatternCode
+ :createDateTime, :aspitId, :shiiresakiCode, :kigyoCodes, :eigyoshoCodes, :tenpoCodes, :haisouPatternCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('eigyoshoCode', $eigyoshoCode);
-        $stmt->bindStrValue('tenpoCode', $tenpoCode);
+        if (!in_array(0, $kigyoList)) {
+            $stmt->bindStrValue('kigyoCodes', implode(',', $kigyoList));
+        } else {
+            $stmt->bindStrValue('kigyoCodes', '');
+        }
+        if (!in_array(0, $eigyoshoList)) {
+            $stmt->bindStrValue('eigyoshoCodes', implode(',', $eigyoshoList));
+        } else {
+            $stmt->bindStrValue('eigyoshoCodes', '');
+        }
+        if (!in_array(0, $tenpoList)) {
+            $stmt->bindStrValue('tenpoCodes', implode(',', $tenpoList));
+        } else {
+            $stmt->bindStrValue('tenpoCodes', '');
+        }
         $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
         //SQL実行
         $stmt->executeSql();
