@@ -26,6 +26,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
  * @version  Rev 22.11.10 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.10.16 V2A9-450 レスポンス向上対応 第2フェーズ タイムアウト対応 by 山下
+ * @version  Rev 24.9.26 V2A9-450 【保守対応】勤務中従業員照会にて同じ従業員が2行表示される原因が知りたい(help-12402) by 高柳
  */
 class Tbr240Dao extends KintaiDao
 {
@@ -385,6 +386,7 @@ sql;
          OR (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_04 AND WK_出勤中.企業CD IS NOT NULL)
      )
  AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_03
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = :tenpoCode_08
  AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11)
  ORDER BY
      CASE WHEN
@@ -413,7 +415,7 @@ sql;
         $stmt->bindStrValue('yesterday_02', $yesterday);
         $stmt->bindStrValue('yesterday_03', $yesterday);
         $stmt->bindStrValue('yesterday_04', $yesterday);
-        for ($i = 1; $i <= 7; $i++) {
+        for ($i = 1; $i <= 8; $i++) {
             $stmt->bindStrValue('tenpoCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $tenpoCode);
         }
         for ($i = 1; $i <= 5; $i++) {
@@ -586,6 +588,10 @@ sql;
                             $tmpStatusLabel = "休憩中";
                             $tmpStatusKubun = 1;
                             $tmpOrder = 1;
+                        } else {
+                            $tmpStatusLabel = "勤務中";
+                            $tmpStatusKubun = 0;
+                            $tmpOrder = 0;
                         }
                         $tmpRestStartCount += 1;
                         $tmpRestEndCount += 1;
