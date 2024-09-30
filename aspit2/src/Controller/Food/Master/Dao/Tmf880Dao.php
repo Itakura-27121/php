@@ -252,33 +252,31 @@ class Tmf880Dao extends BaseAspitFoodDao
         //・対象日付
         $data['対象日付'] = $targetDate;
 
+        //・休日期間、リードタイム、締時間の取得
         switch ($operation) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                $data['休日期間'] = $this->selectSingleData_holiday($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
-                $data['リードタイム'] = '0';
-                $data['締時間'] = '';
+                [$val1, $val2, $val3] = $this->selectSingleData_holiday($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmf880Define::OPERATION_HAISOU:
-                $data['休日期間'] = '1';
-                $data['リードタイム'] = $this->selectSingleData_leadTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
-                $data['締時間'] = $this->selectSingleData_shimeTimeByHaisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_haisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
-                $data['休日期間'] = '1';
-                $data['リードタイム'] = '0';
-                $data['締時間'] = $this->selectSingleData_shimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_shimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             default:
                 //想定外エラー
                 throw new AspitDatabaseUnexpectedException();
         }
+        $data['休日期間'] = $val1;
+        $data['リードタイム'] = $val2;
+        $data['締時間'] = $val3;
 
         //画面表示用データを返却
         return $data;
     }
 
     /**
-     * 休日期間取得処理。
+     * 個別設定：休日情報取得処理。
      *
      * @param string $shiiresakiCode    仕入先CD
      * @param string $eigyoshoCode      営業所CD
@@ -286,10 +284,10 @@ class Tmf880Dao extends BaseAspitFoodDao
      * @param string $tenpoCode         店舗CD
      * @param string $haisouPatternCode 配送パターンCD
      * @param string $targetDate        対象日付
-     * @return string 休日期間
+     * @return array [休日期間, リードタイム, 締時間]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_holiday(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
+    private function selectSingleData_holiday(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -320,21 +318,21 @@ SQL;
         $stmt->bindStrValue('targetDate_2', $targetDate);
         //数値型単一項目取得
         try {
-            $data = $stmt->selectCaluculateFirst();
+            $holiday = $stmt->selectCaluculateFirst();
             //最大日数に変換
-            if ($data > Tmf880Controller::HOLIDAY_MAX_DAYS) {
-                $data = Tmf880Controller::HOLIDAY_MAX_DAYS;
+            if ($holiday > Tmf880Controller::HOLIDAY_MAX_DAYS) {
+                $holiday = Tmf880Controller::HOLIDAY_MAX_DAYS;
             }
         } catch (AspitNoRecordException $e) {
             //初期値
-            $data = 1;
+            $holiday = 1;
         }
-
-        return (string)$data;
+        //[休日期間, リードタイム(初期値), 締時間(初期値)]
+        return [(string)$holiday, '0', ''];
     }
 
     /**
-     * リードタイム取得処理。
+     * 個別設定：配送情報取得処理。
      *
      * @param string $shiiresakiCode    仕入先CD
      * @param string $eigyoshoCode      営業所CD
@@ -342,10 +340,10 @@ SQL;
      * @param string $tenpoCode         店舗CD
      * @param string $haisouPatternCode 配送パターンCD
      * @param string $targetDate        対象日付
-     * @return string リードタイム
+     * @return array [休日期間, リードタイム, 締時間]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_leadTime(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
+    private function selectSingleData_haisou(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -369,33 +367,16 @@ SQL;
         $stmt->bindStrValue('targetDate', $targetDate);
         //数値型単一項目取得
         try {
-            $data = $stmt->selectCaluculateFirst();
+            $leadTime = $stmt->selectCaluculateFirst();
             //最大日数に変換
-            if ($data > Tmf880Controller::LEAD_TIME_MAX_DAYS) {
-                $data = Tmf880Controller::LEAD_TIME_MAX_DAYS;
+            if ($leadTime > Tmf880Controller::LEAD_TIME_MAX_DAYS) {
+                $leadTime = Tmf880Controller::LEAD_TIME_MAX_DAYS;
             }
         } catch (AspitNoRecordException $e) {
             //初期値
-            $data = 0;
+            $leadTime = 0;
         }
 
-        return (string)$data;
-    }
-
-    /**
-     * 配送に紐づく締時間取得処理。
-     *
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $eigyoshoCode      営業所CD
-     * @param string $kigyoCode         企業CD
-     * @param string $tenpoCode         店舗CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @param string $targetDate        対象日付
-     * @return string 締時間
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectSingleData_shimeTimeByHaisou(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
-    {
         //SQL構築
         $sql = <<<SQL
 SELECT [発注締時間]
@@ -429,13 +410,14 @@ SQL;
         $stmt->bindStrValue('targetDate', $targetDate);
         //単一項目取得
         try {
-            $data = $stmt->selectFirstData();
+            $shimeTime = $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
             //初期値
-            $data = '';
+            $shimeTime = '';
         }
 
-        return $data;
+        //[休日期間(初期値), リードタイム, 締時間]
+        return ['1', (string)$leadTime, $shimeTime];
     }
 
     /**
@@ -447,10 +429,10 @@ SQL;
      * @param string $tenpoCode         店舗CD
      * @param string $haisouPatternCode 配送パターンCD
      * @param string $targetDate        対象日付
-     * @return string 締時間
+     * @return array [休日期間, リードタイム, 締時間]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSingleData_shimeTime(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): string
+    private function selectSingleData_shimeTime(string $shiiresakiCode, string $eigyoshoCode, string $kigyoCode, string $tenpoCode, string $haisouPatternCode, string $targetDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -475,13 +457,13 @@ SQL;
         $stmt->bindStrValue('targetDate', $targetDate);
         //単一項目取得
         try {
-            $data = $stmt->selectFirstData();
+            $shimeTime = $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
             //初期値
-            $data = '';
+            $shimeTime = '';
         }
-
-        return $data;
+        //[休日期間(初期値), リードタイム(初期値), 締時間]
+        return ['1', '0', $shimeTime];
     }
 
     //endregion

@@ -50,7 +50,10 @@ $today = date_create_immutable('today')->format(DateTimeUtility::DATE)
                 <div class="date-check">
                     <span><?= h($row['年月日表示']) ?></span>
                     <?php if ($row['年月日'] >= $today): ?>
-                        <?= $this->AspitFood->checkbox('checkCell[]', ['value' => $row['年月日']]); ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', [
+                            'value'   => $row['年月日'],
+                            'checked' => in_array($row['年月日'], $requestData['meisaiCell']),
+                        ]); ?>
                     <?php endif; ?>
                 </div>
                 <?php if ($row['配送設定有無']): ?>

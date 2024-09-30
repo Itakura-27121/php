@@ -1204,7 +1204,19 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
     let xPromise;
     if (vAddWeek === 0) {
         //初期表示：カレンダー表示処理、設定対象選択画面表示処理
-        xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
+        //・明細画面のチェック状況を引き継ぐ
+        const xTmpData1 = [];
+        const xTmpData2 = [];
+        $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").each((index, elem) => {
+            xTmpData1.push({name: "meisaiCell[]", value: elem.value});
+        });
+        $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']:checked").each((index, elem) => {
+            xTmpData2.push({name: "meisaiSelection[]", value: elem.value});
+        });
+        xPromise = jQuery.when(
+            dfd_loadCalender(xType, xData.concat(xTmpData1)),
+            dfd_loadSelection(xType, xData.concat(xTmpData2))
+        );
     } else {
         //ページング：カレンダー表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData));
