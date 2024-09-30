@@ -1747,15 +1747,16 @@ function as_deleteMeisai(vData) {
              */
             switch (+json.resultCode) {
                 case CODE_DELETE_SUCCESSFUL:
-                    //明細Divを非表示・メッセージ表示
-                    $("#resultContainer").empty().hide();
+                    //メッセージ表示
                     asShowMainMessage(json.resultMessage);
                     //明細を描画更新する
-                    asStartPaginationCalender_loadMeisai(aspit.getFormData(meisaiForm, null, null));
+                    asStartPaginationCalender_loadMeisai();
                     break;
                 case CODE_DELETE_FAILED:
                     //更新削除 or 削除失敗
                     alert(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
                     break;
                 default:
                     //想定外エラー
@@ -1767,8 +1768,6 @@ function as_deleteMeisai(vData) {
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1785,6 +1784,8 @@ function as_deleteMeisai_error(responseText, textStatus, jqXHR) {
     //明細Divを非表示・メッセージ表示
     $("#resultContainer").empty().hide();
     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 /**
@@ -1807,10 +1808,6 @@ function as_updateSingle(vData) {
             as_ajaxUpdateOrDelete_success_loadLayer(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error_loadLayer
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
     });
 }
 
@@ -1825,7 +1822,7 @@ function as_deleteSingle(vData) {
         name: "as_deleteSingle"
         , url: URL_DELETE_SINGLE
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
              * @property {number} resultCode
@@ -1834,10 +1831,6 @@ function as_deleteSingle(vData) {
             as_ajaxUpdateOrDelete_success_loadLayer(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error_loadLayer
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
     });
 }
 
@@ -1861,10 +1854,6 @@ function as_updateMultiple(vData) {
             as_ajaxUpdateOrDelete_success_loadLayer(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error_loadLayer
-        , complete: () => { // 共通後処理
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
     });
 }
 
@@ -1880,14 +1869,16 @@ function as_ajaxUpdateOrDelete_success_loadLayer(vResultCode, vResultMessage) {
         case CODE_DELETE_SUCCESSFUL:
             //レイヤ本体を非表示・メッセージ表示
             $("#detailArea_loadLayer").empty().hide();
-            asShowMainMessage(vResultMessage);
-            //明細を描画更新する
-            as_loadMeisai(aspit.getFormData(meisaiForm, null, null));
+            asShowMainMessage_loadLayer(vResultMessage);
+            //カレンダー画面・設定対象選択画面 表示
+            asStartPaginationCalender_loadMeisai();
             break;
         case CODE_UPDATE_FAILED:
         case CODE_DELETE_FAILED:
             //更新削除 or 削除失敗
             alert(vResultMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         default:
             //想定外エラー
@@ -1908,6 +1899,8 @@ function as_ajaxUpdateOrDelete_error_loadLayer(responseText, textStatus, jqXHR) 
     //レイヤ本体を非表示・メッセージ表示
     $("#detailArea_loadLayer").empty().hide();
     asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
