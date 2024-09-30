@@ -123,7 +123,7 @@ class Tmfb70Controller extends BaseAspitMasterController
 
             //配送パターンセレクトボックス用データ取得
             $haisouPatternList = $dao->selectHaisouPatternList();
-            array_unshift($haisouPatternList, '基本設定');
+            array_unshift($haisouPatternList, '基本配送');
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb70', 'loadMeisai');

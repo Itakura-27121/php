@@ -652,7 +652,7 @@ SQL;
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加発注が存在する場合NG
-            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受追加発注設定があるので削除できません。"];
+            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受け追加発注設定があるので削除できません。"];
         }
 
         //OK（確認）
@@ -1084,7 +1084,7 @@ UPDATE TMP SET
  AND 個別配送.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
  LEFT JOIN [M_配送部門用配送基本2014] AS 地区配送 WITH(NOLOCK)
  ON 地区配送.[企業CD] = TMP.[企業CD]
- AND 地区配送.[地区CD] = TMP.[地区CD]
+ AND 地区配送.[地区CD] = TMP.[上位地区CD]
  AND 地区配送.[地区CD] <> 0
  AND 地区配送.[店舗CD] = 0
  AND 地区配送.[配送部門CD] = TMP.[配送部門CD]
@@ -1103,6 +1103,7 @@ UPDATE TMP SET
  AND 配送ピッキング日.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
  LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日] AS 地区ピッキング日 WITH(NOLOCK)
  ON 地区ピッキング日.[企業CD] = TMP.[企業CD]
+ AND 地区ピッキング日.[地区CD] = TMP.[上位地区CD]
  AND 地区ピッキング日.[地区CD] <> 0
  AND 地区ピッキング日.[店舗CD] = 0
  AND 地区ピッキング日.[配送部門CD] = TMP.[配送部門CD]
@@ -1121,7 +1122,7 @@ UPDATE TMP SET
  AND 個別配送_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
  LEFT JOIN [M_配送部門用配送基本2014_追加] AS 地区配送_追加 WITH(NOLOCK)
  ON 地区配送_追加.[企業CD] = TMP.[企業CD]
- AND 地区配送_追加.[地区CD] = TMP.[地区CD]
+ AND 地区配送_追加.[地区CD] = TMP.[上位地区CD]
  AND 地区配送_追加.[地区CD] <> 0
  AND 地区配送_追加.[店舗CD] = 0
  AND 地区配送_追加.[配送部門CD] = TMP.[配送部門CD]
@@ -1140,6 +1141,7 @@ UPDATE TMP SET
  AND 配送ピッキング日_追加.[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
  LEFT JOIN [M_配送ﾋﾟｯｷﾝｸﾞ日_追加] AS 地区ピッキング日_追加 WITH(NOLOCK)
  ON 地区ピッキング日_追加.[企業CD] = TMP.[企業CD]
+ AND 地区ピッキング日_追加.[地区CD]  = TMP.[上位地区CD]
  AND 地区ピッキング日_追加.[地区CD] <> 0
  AND 地区ピッキング日_追加.[店舗CD] = 0
  AND 地区ピッキング日_追加.[配送部門CD] = TMP.[配送部門CD]
@@ -1174,9 +1176,9 @@ PARTS;
                 $parts = <<<PARTS
  CASE WHEN 個別配送.[企業CD] > 0
         OR 個別配送_追加.[企業CD] > 0
-        OR 地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] IS NULL THEN 個別配送_追加.[納品日$i]
+        OR (地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] IS NULL) THEN 個別配送_追加.[納品日$i]
       WHEN 地区配送_追加.[企業CD] > 0 THEN 地区配送_追加.[納品日$i]
-      ELSE 地区配送_追加.[納品日$i]
+      ELSE 基本配送_追加.[納品日$i]
  END
 PARTS;
             }
@@ -1199,7 +1201,7 @@ PARTS;
                 $parts = <<<PARTS
  CASE WHEN 個別配送.[企業CD] > 0
         OR 個別配送_追加.[企業CD] > 0
-        OR 地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] IS NULL THEN 配送ピッキング日_追加.[ﾋﾟｯｷﾝｸﾞ日]
+        OR (地区配送.[企業CD] > 0 AND 地区配送_追加.[企業CD] IS NULL) THEN 配送ピッキング日_追加.[ﾋﾟｯｷﾝｸﾞ日]
       WHEN 地区配送_追加.[企業CD] > 0 THEN 地区ピッキング日_追加.[ﾋﾟｯｷﾝｸﾞ日]
       ELSE 基本ピッキング日_追加.[ﾋﾟｯｷﾝｸﾞ日]
  END
@@ -2479,6 +2481,11 @@ SQL;
             throw new AspitException($message, CODE_UPDATE_FAILED);
         }
 
+        if ($result === 0) {
+            //[M_配送部門用配送基本2014]INSERTの場合、成功しても$resultが0となるため上書き
+            $result = 1;
+        }
+
         return $result;
     }
 
@@ -2627,13 +2634,8 @@ SQL;
         for ($i = 1; $i <= 7; $i++) {
             $stmt->bindIntValue("leadTime_$i", $mergeData["leadTime_$i"] ?? '-1');
         }
-        try {
-            //SQL実行
-            $stmt->executeSql();
-            return 1;
-        } catch (AspitDatabaseException $ignore) {
-            return 0;
-        }
+        //SQL実行
+        return $stmt->executeSql();
     }
 
     /**

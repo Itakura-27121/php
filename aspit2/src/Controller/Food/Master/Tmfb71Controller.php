@@ -120,7 +120,7 @@ class Tmfb71Controller extends BaseAspitMasterController
 
             //配送パターンセレクトボックス用データ取得
             $haisouPatternList = $dao->selectHaisouPatternList();
-            array_unshift($haisouPatternList, '基本設定');
+            array_unshift($haisouPatternList, '基本配送');
 
             //リードタイムリスト（曜日ごと）
             for ($i = 1; $i <= 7; $i++) {
