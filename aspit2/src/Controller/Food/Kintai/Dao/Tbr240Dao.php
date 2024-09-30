@@ -385,6 +385,7 @@ sql;
          OR (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.年月日 = :yesterday_04 AND WK_出勤中.企業CD IS NOT NULL)
      )
  AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_03
+ AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.入力店舗CD = :tenpoCode_08
  AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11)
  ORDER BY
      CASE WHEN
@@ -413,7 +414,7 @@ sql;
         $stmt->bindStrValue('yesterday_02', $yesterday);
         $stmt->bindStrValue('yesterday_03', $yesterday);
         $stmt->bindStrValue('yesterday_04', $yesterday);
-        for ($i = 1; $i <= 7; $i++) {
+        for ($i = 1; $i <= 8; $i++) {
             $stmt->bindStrValue('tenpoCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $tenpoCode);
         }
         for ($i = 1; $i <= 5; $i++) {
@@ -586,6 +587,10 @@ sql;
                             $tmpStatusLabel = "休憩中";
                             $tmpStatusKubun = 1;
                             $tmpOrder = 1;
+                        } else {
+                            $tmpStatusLabel = "勤務中";
+                            $tmpStatusKubun = 0;
+                            $tmpOrder = 0;
                         }
                         $tmpRestStartCount += 1;
                         $tmpRestEndCount += 1;

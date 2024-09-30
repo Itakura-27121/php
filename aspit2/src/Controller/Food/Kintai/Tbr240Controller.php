@@ -34,11 +34,12 @@ use App\Controller\Food\Kintai\Dao\Tbr240Dao;
  * @version  Rev 20.8.20  【保守対応】タイムアウト対応（help-5883） by tamura
  * @version  Rev 22.11.15 V2A9-405 レスポンス向上対応 検索上限超えた場合のメッセージ表示正常化 by 白水
  * @version  Rev 23.10.16 V2A9-450 レスポンス向上対応 第2フェーズ タイムアウト対応 by 山下
+ * @version  Rev 24.9.26 V2A9-450 【保守対応】勤務中従業員照会にて同じ従業員が2行表示される原因が知りたい(help-12402) by 高柳
  */
 class Tbr240Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '23.10.16';
+    const REVISION = '24.9.26';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 結果コード：検索データ過多 */
