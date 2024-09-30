@@ -758,10 +758,14 @@ function asOnClick_loadLayer() {
 
     //個別設定レイヤ表示判定
     if (af_isLoadLayerSingle()) {
-        //個別設定レイヤ
-        as_loadLayerSingle(aspit.getFormData(meisaiForm, null, null));
+        //個別設定レイヤを表示
+        //・設定済み行が非活性になっていることを考慮し、チェックONの行をマージする。
+        const xMergeData = [
+            {name: "checkRow[]", value: $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").val()},
+        ];
+        as_loadLayerSingle(aspit.getFormData(meisaiForm, xMergeData, null));
     } else {
-        //一括設定レイヤ
+        //一括設定レイヤを表示
         as_loadLayerMultiple(aspit.getFormData(meisaiForm, null, null));
     }
 }
@@ -1413,8 +1417,14 @@ function asOnClick_delete_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //取得実行
-    as_getValidationDeleteMeisai(aspit.getFormData(meisaiForm, null, null));
+    //明細削除前チェック -> 明細削除
+    //・設定済み行が非活性になっていることを考慮し、明細フォームから除去・チェックONの行だけ取得して追加する。
+    let xData = [];
+    $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").each((index, elem) => {
+        xData.push({name: "checkRow[]", value: elem.value});
+    });
+    xData = aspit.getFormData(meisaiForm, null, null).filter(item => item.name !== "checkRow[]").concat(xData);
+    as_getValidationDeleteMeisai(xData);
 }
 
 /**
@@ -1511,8 +1521,14 @@ function asOnClick_update_loadLayerMultiple() {
         return;
     }
 
-    //取得実行
-    as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
+    //一括更新前チェック -> 一括更新
+    //・カレンダーが非活性になっていることを考慮し、一括設定レイヤフォームから除去・チェックONのセルだけ取得して追加する。
+    let xData = [];
+    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").each((index, elem) => {
+        xData.push({name: "checkCell[]", value: elem.value});
+    });
+    xData = aspit.getFormData(layerForm_loadLayer, null, null).filter(item => item.name !== "checkCell[]").concat(xData);
+    as_getValidationUpdateMultiple(xData);
 }
 
 //endregion
@@ -1546,7 +1562,7 @@ function as_getValidationDeleteMeisai(vData) {
                     isModified_meisaiForm = false;
                     as_deleteMeisai(vData);
                 };
-            })(aspit.getFormData(meisaiForm, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadMeisai();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1581,7 +1597,7 @@ function as_getValidationUpdateSingle(vData) {
                     isModified_layerForm = false;
                     as_updateSingle(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1616,7 +1632,7 @@ function as_getValidationDeleteSingle(vData) {
                     isModified_layerForm = false;
                     as_deleteSingle(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1651,7 +1667,7 @@ function as_getValidationUpdateMultiple(vData) {
                     isModified_layerForm = false;
                     as_updateMultiple(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
