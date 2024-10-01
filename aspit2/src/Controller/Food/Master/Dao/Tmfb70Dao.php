@@ -1690,7 +1690,17 @@ SQL;
         //$dataの加工
         foreach ($data as &$row) {
             $row['配送休日表示'] = $this->getHolidaysString($row['配送休日']);
-            $row['上位設定参照'] = $row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC ? '' : "※{$row['上位名称']}の設定と同じになります。";
+            switch ($row['参照区分']) {
+                case Tmfb70Define::ROW_TYPE_BASIC:
+                    $row['上位設定参照'] = '';
+                    break;
+                case Tmfb70Define::ROW_TYPE_CHIKU:
+                    $row['上位設定参照'] = '※基本設定と同じになります。';
+                    break;
+                case Tmfb70Define::ROW_TYPE_TENPO:
+                    $row['上位設定参照'] = "※{$row['上位名称']}の設定と同じになります。";
+                    break;
+            }
         }
 
         $pagingData->data = $data;
