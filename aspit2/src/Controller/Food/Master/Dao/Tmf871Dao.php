@@ -328,7 +328,7 @@ SQL;
             //追加受注 → 通常受注が存在しない場合NG
             $errMsg = "企業コード「{$copyToList['企業CD']}」";
             if ($copyToList['営業所CD'] === '0' && $copyToList['店舗CD'] === '0') {
-                $errMsg = "の企業基本設定";
+                $errMsg = $errMsg . "の企業基本設定";
             } else {
                 if ($copyToList['営業所CD']) {
                     $errMsg = $errMsg . "・営業所コード「{$copyToList['営業所CD']}」";
@@ -358,7 +358,7 @@ SQL;
                     //NG
                     $errMsg = "企業コード「{$copyToList['企業CD']}」";
                     if ($copyToList['営業所CD'] === '0' && $copyToList['店舗CD'] === '0') {
-                        $errMsg = "の企業基本設定";
+                        $errMsg = $errMsg . "の企業基本設定";
                     } else {
                         if ($copyToList['営業所CD']) {
                             $errMsg = $errMsg . "・営業所コード「{$copyToList['営業所CD']}」";
