@@ -41,106 +41,108 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
         <div class="sample-text">：店舗</div>
     </div>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
-    <div class="criteria-group-header">
-        複写先
-    </div>
-    <div class="criteria-group-content">
-        <table id="detailTable_loadMeisai" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code description">
-                    コード
-                    <input type="hidden" class="id" value="description_code">
-                </td>
-                <td class="name">名称</td>
-                <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
-                <td class="weekday sunday">日</td>
-                <td class="weekday">月</td>
-                <td class="weekday">火</td>
-                <td class="weekday">水</td>
-                <td class="weekday">木</td>
-                <td class="weekday">金</td>
-                <td class="weekday saturday">土</td>
-                <?php if ($isHaisouSearch): ?>
-                    <td class="picking description">
-                        ﾋﾟｯｷﾝｸﾞ日
-                        <input type="hidden" class="id" value="description_picking">
+    <div class="criteria-none-tab">
+        <div class="criteria-group-header">
+            複写先
+        </div>
+        <div class="criteria-group-content">
+            <table id="detailTable_loadMeisai" class="detail-table">
+                <thead>
+                <tr>
+                    <td class="code description">
+                        コード
+                        <input type="hidden" class="id" value="description_code">
                     </td>
-                    <td class="holiday description">
-                        その他休日設定
-                        <input type="hidden" class="id" value="description_holiday">
-                    </td>
-                <?php endif; ?>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($resultData as $key => $row): ?>
-                <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
-
-                switch ($row['参照区分']) {
-                    case '1': //基本設定
-                        $trClass = 'hacchu-basic';
-                        break;
-                    case '2': //地区
-                        $trClass = 'hacchu-chiku';
-                        break;
-                    case '3': //店舗
-                        $trClass = 'hacchu-tenpo';
-                        break;
-                    default:
-                        $trClass = '';
-                        break;
-                }
-                ?>
-                <tr class="<?= h($trClass) ?>">
-                    <?php if ($row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
-                        <td class="name" colspan="2">
-                            <?= h($row['名称']) ?>
-                        </td>
-                    <?php else: ?>
-                        <td class="code">
-                            <?= h($row['コード']) ?>
-                        </td>
-                        <td class="name">
-                            <?= h($row['名称']) ?>
-                        </td>
-                    <?php endif; ?>
+                    <td class="name">名称</td>
+                    <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '発注曜日') ?></td>
+                    <td class="weekday sunday">日</td>
+                    <td class="weekday">月</td>
+                    <td class="weekday">火</td>
+                    <td class="weekday">水</td>
+                    <td class="weekday">木</td>
+                    <td class="weekday">金</td>
+                    <td class="weekday saturday">土</td>
                     <?php if ($isHaisouSearch): ?>
-                        <td class="date description">
-                            発注日
-                            <input type="hidden" class="id" value="description_hacchuDate">
+                        <td class="picking description">
+                            ﾋﾟｯｷﾝｸﾞ日
+                            <input type="hidden" class="id" value="description_picking">
                         </td>
-                        <?php if ($isShowMultiRows): ?>
-                            <?php for ($i = 1; $i <= 7; $i++): ?>
-                                <td class="weekday">
-                                    <?= h($leadTimeList[$i][$row["納品日$i"]]) ?>
-                                </td>
-                            <?php endfor; ?>
-                            <td class="picking"><?= h($pickingList[$row["ピッキング日"]]) ?></td>
-                            <td class="holiday"><?= h($row['配送休日表示']) ?></td>
-                        <?php else: ?>
-                            <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
-                        <?php endif; ?>
-                    <?php else: ?>
-                        <td class="date description">
-                            発注締時間
-                            <input type="hidden" class="id" value="description_shimeTime">
+                        <td class="holiday description">
+                            その他休日設定
+                            <input type="hidden" class="id" value="description_holiday">
                         </td>
-                        <?php if ($isShowMultiRows): ?>
-                            <?php for ($i = 1; $i <= 7; $i++): ?>
-                                <td class="weekday">
-                                    <?= h($shimeTimeList[$row["締時間$i"]]) ?>
-                                </td>
-                            <?php endfor; ?>
-                        <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
-                        <?php endif; ?>
                     <?php endif; ?>
                 </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                <?php foreach ($resultData as $key => $row): ?>
+                    <?php
+                    $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
+
+                    switch ($row['参照区分']) {
+                        case '1': //基本設定
+                            $trClass = 'hacchu-basic';
+                            break;
+                        case '2': //地区
+                            $trClass = 'hacchu-chiku';
+                            break;
+                        case '3': //店舗
+                            $trClass = 'hacchu-tenpo';
+                            break;
+                        default:
+                            $trClass = '';
+                            break;
+                    }
+                    ?>
+                    <tr class="<?= h($trClass) ?>">
+                        <?php if ($row['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC): ?>
+                            <td class="name" colspan="2">
+                                <?= h($row['名称']) ?>
+                            </td>
+                        <?php else: ?>
+                            <td class="code">
+                                <?= h($row['コード']) ?>
+                            </td>
+                            <td class="name">
+                                <?= h($row['名称']) ?>
+                            </td>
+                        <?php endif; ?>
+                        <?php if ($isHaisouSearch): ?>
+                            <td class="date description">
+                                発注日
+                                <input type="hidden" class="id" value="description_hacchuDate">
+                            </td>
+                            <?php if ($isShowMultiRows): ?>
+                                <?php for ($i = 1; $i <= 7; $i++): ?>
+                                    <td class="weekday">
+                                        <?= h($leadTimeList[$i][$row["納品日$i"]]) ?>
+                                    </td>
+                                <?php endfor; ?>
+                                <td class="picking"><?= h($pickingList[$row["ピッキング日"]]) ?></td>
+                                <td class="holiday"><?= h($row['配送休日表示']) ?></td>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <td class="date description">
+                                発注締時間
+                                <input type="hidden" class="id" value="description_shimeTime">
+                            </td>
+                            <?php if ($isShowMultiRows): ?>
+                                <?php for ($i = 1; $i <= 7; $i++): ?>
+                                    <td class="weekday">
+                                        <?= h($shimeTimeList[$row["締時間$i"]]) ?>
+                                    </td>
+                                <?php endfor; ?>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php endif; ?>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>

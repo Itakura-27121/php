@@ -7,6 +7,35 @@
 
 
 /*region index用 */
+/*複写元テーブル*/
+#requestContainer #detailTable_loadMeisai {
+    width: auto;
+}
+
+#requestContainer #detailTable_loadMeisai thead tr td.code {
+    width: 50px;
+}
+
+#requestContainer #detailTable_loadMeisai thead tr td.name {
+    width: 100px;
+}
+
+#requestContainer #detailTable_loadMeisai tbody tr td.date {
+    width: 70px;
+}
+
+#requestContainer #detailTable_loadMeisai thead tr td.weekday {
+    width: 60px;
+}
+
+#requestContainer #detailTable_loadMeisai thead tr td.picking {
+    width: 70px;
+}
+
+#requestContainer #detailTable_loadMeisai thead tr td.holiday {
+    width: 100px;
+}
+
 #criteriaTable {
     width: 99%; /*iOS～5.1、Android～4.3*/
     width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
@@ -141,6 +170,16 @@
     border-right: 20px solid transparent;
     border-top: 20px solid #ea5c52;
     margin-right: 10px;
+}
+
+/*複写先テーブル*/
+#confirmForm .criteria-none-tab {
+    min-width: 1310px;
+}
+
+/*確認画面 凡例用*/
+#resultContainer .sample-container {
+    padding: 0 20px;
 }
 
 /*endregion*/
