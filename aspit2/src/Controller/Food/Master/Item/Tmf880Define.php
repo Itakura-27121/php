@@ -85,9 +85,6 @@ class Tmf880Define
     }
     //endregion
 
-    //region TODO なにかしら追加予定
-    //endregion
-
     //region 参照区分
 
     /** 営業所 */

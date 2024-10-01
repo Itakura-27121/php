@@ -26,8 +26,6 @@
 /*global FixedMidashi: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「配送・締時間設定(臨時)」画面用JavaScriptファイル
  *
@@ -57,6 +55,10 @@ const LOAD_TYPE_LAYER = "2";
 const OPERATION_HOLIDAY = "1";
 const OPERATION_HAISOU = "2";
 const OPERATION_SHIME_TIME = "3";
+//・表示区分
+const SELECTION_FILTER_EIGYOSHO = "1";
+const SELECTION_FILTER_EIGYOSHO_KIGYO = "2";
+const SELECTION_FILTER_ALL = "9";
 
 
 //DateObj
@@ -166,10 +168,20 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionEnableFilter_loadMeisai":
                 //明細画面：選択日で設定を絞り込み
                 asOnClick_filter_loadMeisai(true);
+                asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, false);
+                //活性制御
+                asControlRowInSelection_loadMeisai();
+                asControlLoadLayer_loadMeisai();
+                asControlDelete_loadMeisai();
                 break;
             case "actionDisableFilter_loadMeisai":
                 //明細画面：検索実行直後の明細表示
                 asOnClick_filter_loadMeisai(false);
+                asOnClick_allCheckSelection(LOAD_TYPE_MEISAI, false);
+                //活性制御
+                asControlRowInSelection_loadMeisai();
+                asControlLoadLayer_loadMeisai();
+                asControlDelete_loadMeisai();
                 break;
             case "actionLoadLayer_loadMeisai":
                 //明細画面：休日・追加配送・締時間設定
@@ -531,7 +543,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -652,16 +663,23 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * 「選択日で設定を絞り込み」「検索実行直後の明細表示」押下時処理
  *
- * ・カレンダーのチェック済み日付をもとに設定対象選択テーブルの設定済み行を表示制御する
- * TODO 未実装
+ * ・カレンダーのチェック済み日付をもとに設定対象選択の設定済み行を表示制御する
  *
  * @param {boolean} vFilter 絞り込みON・OFF
  */
 function asOnClick_filter_loadMeisai(vFilter) {
-    //TODO カレンダーのチェック日付をもとに対象日付（隠し項目）を絞り込み（display-none）
-    //TODO 対象日付：target-date
-    const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked")).map(elem => $(elem).val());
-    $("#selectionContainer_loadMeisai").find(".selection-table").find(".target-date");
+    const $container = $("#selectionContainer_loadMeisai");
+    //全て表示
+    $container.find("tr").removeClass("display-none");
+    if (vFilter) {
+        //チェックした日付で表示制御
+        const xDateList = Array.from($("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked")).map(elem => elem.value);
+        $container.find(".target-date").filter(((vDateList) => {
+            return (index, elem) => {
+                return $.inArray(elem.value, vDateList) === -1;
+            };
+        })(xDateList)).closest("tr").addClass("display-none");
+    }
 }
 
 /**
@@ -758,10 +776,14 @@ function asOnClick_loadLayer() {
 
     //個別設定レイヤ表示判定
     if (af_isLoadLayerSingle()) {
-        //個別設定レイヤ
-        as_loadLayerSingle(aspit.getFormData(meisaiForm, null, null));
+        //個別設定レイヤを表示
+        //・設定済み行が非活性になっていることを考慮し、チェックONの行をマージする。
+        const xMergeData = [
+            {name: "checkRow[]", value: $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").val()},
+        ];
+        as_loadLayerSingle(aspit.getFormData(meisaiForm, xMergeData, null));
     } else {
-        //一括設定レイヤ
+        //一括設定レイヤを表示
         as_loadLayerMultiple(aspit.getFormData(meisaiForm, null, null));
     }
 }
@@ -769,7 +791,7 @@ function asOnClick_loadLayer() {
 /**
  * 個別設定レイヤ表示判定。
  *
- * ・設定済み行を単一チェック時
+ * - 設定済み行を単一チェックしている場合、個別設定レイヤを表示
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
@@ -937,25 +959,88 @@ function asControlOperationTable_loadLayer() {
 
 /**
  * 設定対象選択画面の表示制御処理
- *
- * TODO 未実装
- * TODO ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示']
  */
 function asControlSelectionTable_loadLayerMultiple() {
-    //TODO selection-eigyosho, selection-kigyo, selection-tenpo
-    //$(".selection-eigyosho").closest("tr").removeClass("display-none");
+    const $container = $("#selectionContainer_loadLayerMultiple");
+    switch ($("input[name=selectionFilter]:checked").val()) {
+        case SELECTION_FILTER_EIGYOSHO:
+            $container.find(".selection-eigyosho").closest("tr").removeClass("display-none");
+            $container.find(".selection-kigyo").closest("tr").addClass("display-none");
+            $container.find(".selection-tenpo").closest("tr").addClass("display-none");
+            break;
+        case SELECTION_FILTER_EIGYOSHO_KIGYO:
+            $container.find(".selection-eigyosho").closest("tr").removeClass("display-none");
+            $container.find(".selection-kigyo").closest("tr").removeClass("display-none");
+            $container.find(".selection-tenpo").closest("tr").addClass("display-none");
+            break;
+        case SELECTION_FILTER_ALL:
+            $container.find(".selection-eigyosho").closest("tr").removeClass("display-none");
+            $container.find(".selection-kigyo").closest("tr").removeClass("display-none");
+            $container.find(".selection-tenpo").closest("tr").removeClass("display-none");
+            break;
+        default:
+            break;
+    }
 }
 
 /**
  * 「更新確認」押下時処理
  */
 function asOnClick_confirm_loadLayerMultiple() {
-    //入力内容を検証する
+    //入力内容を検証する（レイヤ共通）
+    if (!afValidate_update_loadLayer()) {
+        return;
+    }
+    //入力内容を検証する（一括設定レイヤ用）
     if (!afValidate_confirm_loadLayerMultiple()) {
         return;
     }
     //表示制御
     asControlElementToConfirm();
+}
+
+/**
+ * レイヤ：更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_update_loadLayer() {
+    const $layer = $("#layerLevel1Container");
+    let xValue;
+
+    //個別設定レイヤの締時間の場合はhidden、それ以外radio
+    const $operation = $layer.find("input[name=operation_loadLayer]");
+    if ($operation.is("input[type=hidden]")) {
+        xValue = $operation.val();
+    } else {
+        xValue = $operation.filter(":checked").val();
+    }
+
+    //・設定操作毎のチェック
+    switch (xValue) {
+        case OPERATION_HOLIDAY:
+            //・休日期間：必須チェック
+            if (!aspit.validateSelected($("#holiday_loadLayer"), "休日期間", [""])) {
+                return false;
+            }
+            break;
+        case OPERATION_HAISOU:
+            //・リードタイム：必須チェック
+            if (!aspit.validateSelected($("#leadTime_loadLayer"), "リードタイム", [""])) {
+                return false;
+            }
+            break;
+        case OPERATION_SHIME_TIME:
+            //・締時間：必須チェック
+            if (!aspit.validateSelected($("#shimeTime_loadLayer"), "締時間", [""])) {
+                return false;
+            }
+            break;
+        default:
+            break;
+    }
+    //チェックOK
+    return true;
 }
 
 /**
@@ -966,7 +1051,7 @@ function asOnClick_confirm_loadLayerMultiple() {
 function afValidate_confirm_loadLayerMultiple() {
     //設定対象選択：必須チェック
     if ($("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked").length === 0) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "設定対象"));
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "営業所／企業／店舗"));
         return false;
     }
     //カレンダーの日付：必須チェック
@@ -1204,7 +1289,19 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
     let xPromise;
     if (vAddWeek === 0) {
         //初期表示：カレンダー表示処理、設定対象選択画面表示処理
-        xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
+        //・明細画面のチェック状況を引き継ぐ
+        const xTmpData1 = [];
+        const xTmpData2 = [];
+        $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").each((index, elem) => {
+            xTmpData1.push({name: "meisaiCell[]", value: elem.value});
+        });
+        $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']:checked").each((index, elem) => {
+            xTmpData2.push({name: "meisaiSelection[]", value: elem.value});
+        });
+        xPromise = jQuery.when(
+            dfd_loadCalender(xType, xData.concat(xTmpData1)),
+            dfd_loadSelection(xType, xData.concat(xTmpData2))
+        );
     } else {
         //ページング：カレンダー表示処理
         xPromise = jQuery.when(dfd_loadCalender(xType, xData));
@@ -1401,8 +1498,14 @@ function asOnClick_delete_loadMeisai() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //取得実行
-    as_getValidationDeleteMeisai(aspit.getFormData(meisaiForm, null, null));
+    //明細削除前チェック -> 明細削除
+    //・設定済み行が非活性になっていることを考慮し、明細フォームから除去・チェックONの行だけ取得して追加する。
+    let xData = [];
+    $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").each((index, elem) => {
+        xData.push({name: "checkRow[]", value: elem.value});
+    });
+    xData = aspit.getFormData(meisaiForm, null, null).filter(item => item.name !== "checkRow[]").concat(xData);
+    as_getValidationDeleteMeisai(xData);
 }
 
 /**
@@ -1425,34 +1528,19 @@ function afValidate_deleteMeisai() {
  */
 function asOnClick_update_loadLayerSingle() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateSingle()) {
+    //入力内容を検証する（レイヤ共通）
+    if (!afValidate_update_loadLayer()) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
 
-    //取得実行
+    //個別更新前チェック -> 個別更新
     as_getValidationUpdateSingle(aspit.getFormData(layerForm_loadLayer, null, null));
-}
-
-/**
- * 個別設定レイヤ：更新対象データを検証する。
- *
- * TODO 未実装
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateSingle() {
-    //TODO 各セレクトボックスの必須チェック
-    //TODO 配送の場合の締時間は空欄可
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1460,7 +1548,6 @@ function afValidate_updateSingle() {
  */
 function asOnClick_delete_loadLayerSingle() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1472,7 +1559,7 @@ function asOnClick_delete_loadLayerSingle() {
         return;
     }
 
-    //取得実行
+    //個別削除前チェック -> 個別削除
     as_getValidationDeleteSingle(aspit.getFormData(layerForm_loadLayer, null, null));
 }
 
@@ -1491,7 +1578,6 @@ function afValidate_deleteSingle() {
  */
 function asOnClick_update_loadLayerMultiple() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1499,8 +1585,14 @@ function asOnClick_update_loadLayerMultiple() {
         return;
     }
 
-    //取得実行
-    as_getValidationUpdateMultiple(aspit.getFormData(layerForm_loadLayer, null, null));
+    //一括更新前チェック -> 一括更新
+    //・カレンダーが非活性になっていることを考慮し、一括設定レイヤフォームから除去・チェックONのセルだけ取得して追加する。
+    let xData = [];
+    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").each((index, elem) => {
+        xData.push({name: "checkCell[]", value: elem.value});
+    });
+    xData = aspit.getFormData(layerForm_loadLayer, null, null).filter(item => item.name !== "checkCell[]").concat(xData);
+    as_getValidationUpdateMultiple(xData);
 }
 
 //endregion
@@ -1534,7 +1626,7 @@ function as_getValidationDeleteMeisai(vData) {
                     isModified_meisaiForm = false;
                     as_deleteMeisai(vData);
                 };
-            })(aspit.getFormData(meisaiForm, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadMeisai();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1569,7 +1661,7 @@ function as_getValidationUpdateSingle(vData) {
                     isModified_layerForm = false;
                     as_updateSingle(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1604,7 +1696,7 @@ function as_getValidationDeleteSingle(vData) {
                     isModified_layerForm = false;
                     as_deleteSingle(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1639,7 +1731,7 @@ function as_getValidationUpdateMultiple(vData) {
                     isModified_layerForm = false;
                     as_updateMultiple(vData);
                 };
-            })(aspit.getFormData(layerForm_loadLayer, null, null));
+            })(vData);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
