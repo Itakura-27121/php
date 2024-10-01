@@ -147,8 +147,8 @@ class Tmf880Dao extends BaseAspitFoodDao
         $keyData = $this->getSplitKeyByRowKey($rowKey);
         $operation = $keyData['operation'];
         $shiiresakiCode = $keyData['shiiresakiCode'];
-        $shiiresakiEigyoshoCode = $keyData['shiiresakiEigyoshoCode'];
-        $eigyoshoCode = $keyData['eigyoshoCode'];
+        $masterEigyoshoCode = $keyData['masterEigyoshoCode'];
+        $linkedEigyoshoCode = $keyData['linkedEigyoshoCode'];
         $kigyoCode = $keyData['kigyoCode'];
         $tenpoCode = $keyData['tenpoCode'];
         $haisouPatternCode = $keyData['haisouPatternCode'];
@@ -156,13 +156,13 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         //取得項目の取得
         //・営業所名
-        if ($shiiresakiEigyoshoCode > 0) {
+        if ($masterEigyoshoCode > 0) {
             try {
                 $sql = "SELECT [営業所略称] FROM [M_仕入先営業所] WITH(NOLOCK) WHERE [仕入先CD] = :shiiresakiCode AND [営業所CD] = :eigyoshoCode";
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-                $stmt->bindIntValue('eigyoshoCode', $shiiresakiEigyoshoCode);
+                $stmt->bindIntValue('eigyoshoCode', $masterEigyoshoCode);
                 //単一項目取得
                 $eigyoshoName = $stmt->selectFirstData();
             } catch (AspitNoRecordException $e) {
@@ -232,8 +232,8 @@ class Tmf880Dao extends BaseAspitFoodDao
 
         //・処理対象
         //営業所 + 企業 + 店舗
-        if ($shiiresakiEigyoshoCode > 0) {
-            $targetName = "{$shiiresakiEigyoshoCode}：$eigyoshoName";
+        if ($masterEigyoshoCode > 0) {
+            $targetName = "{$masterEigyoshoCode}：$eigyoshoName";
         } else {
             //全営業所の場合、コード表示なし
             $targetName = $eigyoshoName;
@@ -255,13 +255,13 @@ class Tmf880Dao extends BaseAspitFoodDao
         //・休日期間、リードタイム、締時間の取得
         switch ($operation) {
             case Tmf880Define::OPERATION_HOLIDAY:
-                [$val1, $val2, $val3] = $this->selectSingleData_holiday($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_holiday($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmf880Define::OPERATION_HAISOU:
-                [$val1, $val2, $val3] = $this->selectSingleData_haisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_haisou($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
-                [$val1, $val2, $val3] = $this->selectSingleData_shimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_shimeTime($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDate);
                 break;
             default:
                 //想定外エラー
@@ -819,7 +819,7 @@ SELECT
  AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
 )
 ) END AS [店舗設定件数]
-FROM
+ FROM
 (SELECT
  [M_企業選択].[仕入先CD]
 ,0 AS [営業所CD]
@@ -1092,13 +1092,14 @@ SQL;
     /**
      * 設定対象キーをキー配列に変換する処理。
      *
-     * - 0:仕入先CD
-     * - 1:営業所CD
-     * - 2:企業CD
-     * - 3:店舗CD
-     *
      * @param string $key 設定対象キー
-     * @return array キー配列
+     * @return array キー配列 [
+     *                    shiiresakiCode     :仕入先CD,
+     *                    masterEigyoshoCode :営業所CD（マスタテーブルに登録されている営業所CD）,
+     *                    linkedEigyoshoCode :営業所CD（トランザクションテーブルに登録する営業所CD）,
+     *                    kigyoCode          :企業CD,
+     *                    tenpoCode          :店舗CD,
+     *                    ]
      * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyBySelectionKey(string $key): array
@@ -1106,29 +1107,29 @@ SQL;
         //仕入先CD + 営業所CD + 企業CD + 店舗CD
         $lengths = [8, 4, 8, 4];
         $result = $this->split($key, $lengths);
-        //店舗設定(店舗CD>0)は、DBに営業所CD=0で登録されるため、営業所CD=0として取得する。
         return [
-            'shiiresakiCode'         => (string)intval($result[0]),
-            'shiiresakiEigyoshoCode' => (string)intval($result[1]),
-            'eigyoshoCode'           => $result[3] > 0 ? '0' : (string)intval($result[1]),
-            'kigyoCode'              => (string)intval($result[2]),
-            'tenpoCode'              => (string)intval($result[3]),
+            'shiiresakiCode'     => (string)intval($result[0]),
+            'masterEigyoshoCode' => (string)intval($result[1]),
+            'linkedEigyoshoCode' => $result[3] > 0 ? '0' : (string)intval($result[1]),
+            'kigyoCode'          => (string)intval($result[2]),
+            'tenpoCode'          => (string)intval($result[3]),
         ];
     }
 
     /**
      * 設定済みキーをキー配列に変換する処理。
      *
-     * - 0:設定区分
-     * - 1:仕入先CD
-     * - 2:営業所CD
-     * - 3:企業CD
-     * - 4:店舗CD
-     * - 5:配送パターンCD
-     * - 6:対象日付(Ymd)
-     *
      * @param string $key 設定済みキー
-     * @return array キー配列
+     * @return array キー配列 [
+     *                    operation          :設定区分,
+     *                    shiiresakiCode     :仕入先CD,
+     *                    masterEigyoshoCode :営業所CD（マスタテーブルに登録されている営業所CD）,
+     *                    linkedEigyoshoCode :営業所CD（トランザクションテーブルに登録する営業所CD）,
+     *                    kigyoCode          :企業CD,
+     *                    tenpoCode          :店舗CD,
+     *                    haisouPatternCode  :配送パターンCD,
+     *                    targetDate         :対象日付（yyyy/MM/dd）,
+     *                    ]
      * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
     private function getSplitKeyByRowKey(string $key): array
@@ -1136,16 +1137,15 @@ SQL;
         //設定区分 + 仕入先CD + 営業所CD + 企業CD + 店舗CD + 配送パターンCD + 対象日付(Ymd)
         $lengths = [1, 8, 4, 8, 4, 5, 8];
         $result = $this->split($key, $lengths);
-        //店舗設定(店舗CD>0)は、DBに営業所CD=0で登録されるため、営業所CD=0として取得する。
         return [
-            'operation'              => $result[0],
-            'shiiresakiCode'         => (string)intval($result[1]),
-            'shiiresakiEigyoshoCode' => (string)intval($result[2]),
-            'eigyoshoCode'           => $result[4] > 0 ? '0' : (string)intval($result[2]),
-            'kigyoCode'              => (string)intval($result[3]),
-            'tenpoCode'              => (string)intval($result[4]),
-            'haisouPatternCode'      => (string)intval($result[5]),
-            'targetDate'             => date_create_immutable($result[6])->format(DateTimeUtility::DATE),
+            'operation'          => $result[0],
+            'shiiresakiCode'     => (string)intval($result[1]),
+            'masterEigyoshoCode' => (string)intval($result[2]),
+            'linkedEigyoshoCode' => $result[4] > 0 ? '0' : (string)intval($result[2]),
+            'kigyoCode'          => (string)intval($result[3]),
+            'tenpoCode'          => (string)intval($result[4]),
+            'haisouPatternCode'  => (string)intval($result[5]),
+            'targetDate'         => date_create_immutable($result[6])->format(DateTimeUtility::DATE),
         ];
     }
 
@@ -1461,7 +1461,7 @@ SQL;
             $key0 = $keyData['shiiresakiCode'];
             $key1 = $keyData['haisouPatternCode'];
             $key2 = $keyData['operation'];
-            $key3 = $keyData['eigyoshoCode'];
+            $key3 = $keyData['linkedEigyoshoCode'];
             $key4 = $keyData['kigyoCode'];
             $key5 = $keyData['tenpoCode'];
 
@@ -1488,7 +1488,7 @@ SQL;
             if (!array_key_exists($key5, $carry[$key0][$key1]['list'][$key2][$key3][$key4])) {
                 $carry[$key0][$key1]['list'][$key2][$key3][$key4][$key5] = [];
             }
-            $carry[$key0][$key1]['eigyoshoList'][] = $keyData['shiiresakiEigyoshoCode'];
+            $carry[$key0][$key1]['eigyoshoList'][] = $keyData['masterEigyoshoCode'];
             $carry[$key0][$key1]['kigyoList'][] = $keyData['kigyoCode'];
             $carry[$key0][$key1]['tenpoList'][] = $keyData['tenpoCode'];
             $carry[$key0][$key1]['list'][$key2][$key3][$key4][$key5][] = $keyData['targetDate'];
@@ -1567,8 +1567,8 @@ SQL;
         //引継ぎ値からキー情報を取得
         $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
         $shiiresakiCode = $keyData['shiiresakiCode'];
-        $shiiresakiEigyoshoCode = $keyData['shiiresakiEigyoshoCode'];
-        $eigyoshoCode = $keyData['eigyoshoCode'];
+        $masterEigyoshoCode = $keyData['masterEigyoshoCode'];
+        $linkedEigyoshoCode = $keyData['linkedEigyoshoCode'];
         $kigyoCode = $keyData['kigyoCode'];
         $tenpoCode = $keyData['tenpoCode'];
         $haisouPatternCode = $keyData['haisouPatternCode'];
@@ -1592,24 +1592,24 @@ SQL;
         switch ($operation) {
             case Tmf880Define::OPERATION_HOLIDAY:
                 //削除：M_発注締時間 -> M_仕入先ｶﾚﾝﾀﾞ
-                $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
+                $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
 
                 //登録：M_仕入先ｶﾚﾝﾀﾞ
-                $count += $this->insertMShiiresakiCalender_holiday($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $updateDateTime);
+                $count += $this->insertMShiiresakiCalender_holiday($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $updateDateTime);
                 break;
             case Tmf880Define::OPERATION_HAISOU:
                 //削除：M_発注締時間 -> M_仕入先ｶﾚﾝﾀﾞ
-                $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
+                $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
 
                 //登録：M_仕入先ｶﾚﾝﾀﾞ -> M_発注締時間
-                $count += $this->insertMShiiresakiCalender_haisou($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $leadTime, $shimeTime, $updateDateTime);
+                $count += $this->insertMShiiresakiCalender_haisou($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $leadTime, $shimeTime, $updateDateTime);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
                 //削除：M_発注締時間
-                $this->deleteMHacchuShimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
+                $this->deleteMHacchuShimeTime($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
 
                 //登録：M_発注締時間
-                $count += $this->insertMHacchuShimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $shimeTime, $updateDateTime);
+                $count += $this->insertMHacchuShimeTime($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList, $shimeTime, $updateDateTime);
                 break;
             default:
                 //想定外エラー
@@ -1620,7 +1620,7 @@ SQL;
         // 入力チェック
         //-----------------
         //不正な締時間の存在チェック
-        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$shiiresakiEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$masterEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる
             throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1643,8 +1643,8 @@ SQL;
         $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
         $operation = $keyData['operation'];
         $shiiresakiCode = $keyData['shiiresakiCode'];
-        $shiiresakiEigyoshoCode = $keyData['shiiresakiEigyoshoCode'];
-        $eigyoshoCode = $keyData['eigyoshoCode'];
+        $masterEigyoshoCode = $keyData['masterEigyoshoCode'];
+        $linkedEigyoshoCode = $keyData['linkedEigyoshoCode'];
         $kigyoCode = $keyData['kigyoCode'];
         $tenpoCode = $keyData['tenpoCode'];
         $haisouPatternCode = $keyData['haisouPatternCode'];
@@ -1660,11 +1660,11 @@ SQL;
             case Tmf880Define::OPERATION_HOLIDAY:
             case Tmf880Define::OPERATION_HAISOU:
                 //削除：M_発注締時間 -> M_仕入先ｶﾚﾝﾀﾞ
-                $count += $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
+                $count += $this->deleteMHacchuShimeTimeAndMShiiresakiCalender($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
                 break;
             case Tmf880Define::OPERATION_SHIME_TIME:
                 //削除：M_発注締時間
-                $count += $this->deleteMHacchuShimeTime($shiiresakiCode, $eigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
+                $count += $this->deleteMHacchuShimeTime($shiiresakiCode, $linkedEigyoshoCode, $kigyoCode, $tenpoCode, $haisouPatternCode, $targetDateList);
                 break;
             default:
                 //想定外エラー
@@ -1675,7 +1675,7 @@ SQL;
         // 入力チェック
         //-----------------
         //不正な締時間の存在チェック
-        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$shiiresakiEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
+        $message = $this->validateExistIncorrectShimeTimeAndGetMessage($shiiresakiCode, [$masterEigyoshoCode], [$kigyoCode], [$tenpoCode], $haisouPatternCode);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる
             throw new AspitException($message, CODE_UPDATE_FAILED);
@@ -1727,7 +1727,7 @@ SQL;
             //引継ぎ値からキー情報を取得
             $keyData = $this->getSplitKeyBySelectionKey($item);
             $key0 = $keyData['shiiresakiCode'];
-            $key1 = $keyData['eigyoshoCode'];
+            $key1 = $keyData['linkedEigyoshoCode'];
             $key2 = $keyData['kigyoCode'];
 
             if (!array_key_exists($key0, $carry)) {
@@ -1744,7 +1744,7 @@ SQL;
             if (!array_key_exists($key2, $carry[$key0]['list'][$key1])) {
                 $carry[$key0]['list'][$key1][$key2] = [];
             }
-            $carry[$key0]['eigyoshoList'][] = $keyData['shiiresakiEigyoshoCode'];
+            $carry[$key0]['eigyoshoList'][] = $keyData['masterEigyoshoCode'];
             $carry[$key0]['kigyoList'][] = $keyData['kigyoCode'];
             $carry[$key0]['tenpoList'][] = $keyData['tenpoCode'];
             $carry[$key0]['list'][$key1][$key2][] = $keyData['tenpoCode'];
