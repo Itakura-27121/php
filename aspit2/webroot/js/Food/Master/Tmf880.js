@@ -26,8 +26,6 @@
 /*global FixedMidashi: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「配送・締時間設定(臨時)」画面用JavaScriptファイル
  *
@@ -545,7 +543,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -794,7 +791,7 @@ function asOnClick_loadLayer() {
 /**
  * 個別設定レイヤ表示判定。
  *
- * ・設定済み行を単一チェック時
+ * - 設定済み行を単一チェックしている場合、個別設定レイヤを表示
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
@@ -1531,7 +1528,6 @@ function afValidate_deleteMeisai() {
  */
 function asOnClick_update_loadLayerSingle() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1543,7 +1539,7 @@ function asOnClick_update_loadLayerSingle() {
         return;
     }
 
-    //取得実行
+    //個別更新前チェック -> 個別更新
     as_getValidationUpdateSingle(aspit.getFormData(layerForm_loadLayer, null, null));
 }
 
@@ -1552,7 +1548,6 @@ function asOnClick_update_loadLayerSingle() {
  */
 function asOnClick_delete_loadLayerSingle() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1564,7 +1559,7 @@ function asOnClick_delete_loadLayerSingle() {
         return;
     }
 
-    //取得実行
+    //個別削除前チェック -> 個別削除
     as_getValidationDeleteSingle(aspit.getFormData(layerForm_loadLayer, null, null));
 }
 
@@ -1583,7 +1578,6 @@ function afValidate_deleteSingle() {
  */
 function asOnClick_update_loadLayerMultiple() {
     asHideMainMessage_loadLayer();
-    //TODO：aspit.scrollTop() などの実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
