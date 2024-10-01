@@ -431,7 +431,7 @@ SQL;
             //追加発注 → 通常発注が存在しない場合NG
             $errMsg = "配送部門コード「{$copyToList['配送部門CD']}」";
             if ($copyToList['地区CD'] === '0' && $copyToList['店舗CD'] === '0') {
-                $errMsg = "の基本設定";
+                $errMsg = $errMsg . "の基本設定";
             } else {
                 if ($copyToList['地区CD']) {
                     $errMsg = $errMsg . "・地区コード「{$copyToList['地区CD']}」";
@@ -461,7 +461,7 @@ SQL;
                     //NG
                     $errMsg = "配送部門コード「{$copyToList['配送部門CD']}」";
                     if ($copyToList['地区CD'] === '0' && $copyToList['店舗CD'] === '0') {
-                        $errMsg = "の基本設定";
+                        $errMsg = $errMsg . "の基本設定";
                     } else {
                         if ($copyToList['地区CD']) {
                             $errMsg = $errMsg . "・地区コード「{$copyToList['地区CD']}」";
