@@ -1444,6 +1444,8 @@ SQL;
     /**
      * 明細画面：「設定削除」によるレコード更新処理。
      *
+     * - 「設定区分(休日/配送/締時間)・営業所・企業・店舗・配送パターン」違いで一括削除が可能であるため、ネストの深いループでSQLを発行する。
+     *
      * @param array $requestData 画面からのリクエストデータ
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -1563,7 +1565,6 @@ SQL;
         $shimeTime = $requestData['shimeTime_loadLayer'];
 
         //引継ぎ値からキー情報を取得
-        //・店舗設定(店舗CD>0)は、営業所CD=0で登録されるため、営業所CD=0としてキーを調整する。
         $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
         $shiiresakiCode = $keyData['shiiresakiCode'];
         $shiiresakiEigyoshoCode = $keyData['shiiresakiEigyoshoCode'];
@@ -1639,7 +1640,6 @@ SQL;
     public function deleteSingle(array $requestData): int
     {
         //引継ぎ値からキー情報を取得
-        //・店舗設定(店舗CD>0)は、営業所CD=0で登録されるため、営業所CD=0としてキーを調整する。
         $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
         $operation = $keyData['operation'];
         $shiiresakiCode = $keyData['shiiresakiCode'];
@@ -1686,6 +1686,8 @@ SQL;
 
     /**
      * 一括設定レイヤ：「更新」によるレコード更新処理。
+     *
+     *  - 「営業所・企業・店舗」違いで一括更新が可能であるため、ネストの深いループでSQLを発行する。
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日時

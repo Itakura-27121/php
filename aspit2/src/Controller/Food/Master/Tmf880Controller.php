@@ -145,7 +145,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-            //-->店舗リストの存在チェック
+            //-->営業所リストの存在チェック
             if (!$dao->selectExistEigyoshoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '営業所'));
