@@ -97,7 +97,7 @@ div.sample-text {
     font-weight: bold;
 }
 
-#detailTable_loadMeisai tbody tr td.weekday {
+#detailTable_loadMeisai thead tr td.weekday {
     width: 72px;
 }
 
@@ -105,7 +105,7 @@ div.sample-text {
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.holiday {
+#detailTable_loadMeisai thead tr td.holiday {
     width: 148px;
 }
 

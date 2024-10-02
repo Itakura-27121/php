@@ -58,7 +58,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="check selection-eigyosho">
                     <?= $this->AspitFood->checkbox('checkSelection[]', [
                         'value'      => $eigyoshoRow['key'],
-                        'checked'    => false,
+                        'checked'    => in_array($eigyoshoRow['key'], $requestData['meisaiSelection']),
                         'data-name'  => $eigyoshoRow['text'],
                         'data-class' => 'selection-eigyosho',
                     ]); ?>
@@ -89,7 +89,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <td class="check selection-kigyo">
                         <?= $this->AspitFood->checkbox('checkSelection[]', [
                             'value'      => $kigyoRow['key'],
-                            'checked'    => false,
+                            'checked'    => in_array($kigyoRow['key'], $requestData['meisaiSelection']),
                             'data-name'  => "{$eigyoshoRow['text']}　{$kigyoRow['text']}",
                             'data-class' => 'selection-kigyo',
                         ]); ?>
@@ -120,7 +120,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <td class="check selection-tenpo">
                             <?= $this->AspitFood->checkbox('checkSelection[]', [
                                 'value'      => $tenpoRow['key'],
-                                'checked'    => false,
+                                'checked'    => in_array($tenpoRow['key'], $requestData['meisaiSelection']),
                                 'data-name'  => "{$eigyoshoRow['text']}　{$kigyoRow['text']}　{$tenpoRow['text']}",
                                 'data-class' => 'selection-tenpo',
                             ]); ?>

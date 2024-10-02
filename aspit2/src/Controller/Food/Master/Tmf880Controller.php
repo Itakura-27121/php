@@ -69,6 +69,8 @@ class Tmf880Controller extends BaseAspitMasterController
     const CALENDER_WEEKS = 6;
     /** 休日期間の最大日数 */
     const HOLIDAY_MAX_DAYS = 31;
+    /** リードタイムの最大日数 */
+    const LEAD_TIME_MAX_DAYS = 14;
     //endregion
 
     /** @var string FCMode。 */
@@ -125,16 +127,28 @@ class Tmf880Controller extends BaseAspitMasterController
             ];
 
             //・必須マスタ存在チェック
-            //TODO 未実装
-            //TODO: daoには用意してあるので呼ぶだけ
-            //TODO: 企業リストの存在チェック
-            //TODO: 店舗リストの存在チェック
-            //TODO: 営業所リストの存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+            ];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             //-->店舗リストの存在チェック
             if (!$dao->selectExistTenpoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+            //-->営業所リストの存在チェック
+            if (!$dao->selectExistEigyoshoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '営業所'));
                 return;
             }
 
@@ -222,7 +236,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['checkRow' => []];
         $dao = new Tmf880Dao($this);
         $singleData = [];
         $holidayList = [];
@@ -235,7 +249,7 @@ class Tmf880Controller extends BaseAspitMasterController
 
             //セレクトボックス用リスト取得
             $holidayList = $dao->selectHolidayPeriodList();
-            $leadTimeList = $dao->selectPreviousDaysList();
+            $leadTimeList = $dao->selectLeadTimeList();
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
@@ -270,7 +284,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //セレクトボックス用リスト取得
             $haisouPatternList = $dao->selectDeliveryPatternList($requestData);
             $holidayList = $dao->selectHolidayPeriodList();
-            $leadTimeList = $dao->selectPreviousDaysList();
+            $leadTimeList = $dao->selectLeadTimeList();
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
@@ -297,6 +311,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData = $this->request->getData() + [
                 'modifiedTargetDate' => '',
                 'addWeek'            => 0,
+                'meisaiCell'          => [],
             ];
         $dao = new Tmf880Dao($this);
         $calenderData = [];
@@ -338,7 +353,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['meisaiSection' => []];
         $dao = new Tmf880Dao($this);
         $selectionData = [];
 

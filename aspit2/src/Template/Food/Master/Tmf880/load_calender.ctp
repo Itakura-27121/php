@@ -32,10 +32,10 @@ $getWeekdayClass = function (string $weekday) {
     }
 };
 
-//レイヤ表示判定
-$isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 0;
 //システム日付(yyyy/MM/dd)
-$today = date_create_immutable('today')->format(DateTimeUtility::DATE)
+$today = date_create_immutable('today')->format(DateTimeUtility::DATE);
+
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI ? 1 : 0;
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
@@ -50,21 +50,24 @@ $today = date_create_immutable('today')->format(DateTimeUtility::DATE)
                 <div class="date-check">
                     <span><?= h($row['年月日表示']) ?></span>
                     <?php if ($row['年月日'] >= $today): ?>
-                        <?= $this->AspitFood->checkbox('checkCell[]', ['value' => $row['年月日']]); ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', [
+                            'value'   => $row['年月日'],
+                            'checked' => in_array($row['年月日'], $requestData['meisaiCell']),
+                        ]); ?>
                     <?php endif; ?>
                 </div>
                 <?php if ($row['配送設定有無']): ?>
-                    <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>
+                    <div class="exist-haisou"><?= h($isLoadMeisai ? '配送設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
                 <?php if ($row['締時間設定有無']): ?>
-                    <div class="exist-shime-time"><?= h(!$isLayer ? '締時間設定あり' : '') ?></div>
+                    <div class="exist-shime-time"><?= h($isLoadMeisai ? '締時間設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
                 <?php if ($row['休日設定有無']): ?>
-                    <div class="exist-holiday"><?= h(!$isLayer ? '休日設定あり' : '') ?></div>
+                    <div class="exist-holiday"><?= h($isLoadMeisai ? '休日設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
