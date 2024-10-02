@@ -19,6 +19,7 @@
 /*global URL_LOAD_LAYER_SINGLE: false */
 /*global URL_LOAD_LAYER_MULTIPLE: false */
 /*global layerForm_loadLayerSingle: false */
+/*global layerForm_loadLayer: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -40,6 +41,16 @@
  * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
  */
+
+//定数
+//・結果タイプ
+//・読込タイプ
+const LOAD_TYPE_MEISAI = "1";
+const LOAD_TYPE_LAYER = "2";
+//・設定操作
+const OPERATION_HOLIDAY = "1";
+const OPERATION_HAISOU = "2";
+const OPERATION_SHIME_TIME = "3";
 
 //DateObj
 //編集フラグ
@@ -65,43 +76,18 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
-    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
+    $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", (event) => {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
         //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
-        switch (this.id) {
-            case "commandLoadLayerSingle":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerSingle();
-                break;
+        switch (event.currentTarget.id) {
             case "commandGotoTmrc00":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmrc00();
                 break;
-            case "commandUpdateSingle":
-                //更新（コマンドリスト）
-                asOnClick_updateSingle();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
-            case "commandToggleCriteria":
-                //条件表示（コマンドリスト）
-                asToggleSearchBlock(true);
-                break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
-                if (aspit.isSmartphone()) {
-                    asToggleSearchBlock(false);
-                } else {
-                    asToggleSearchBlock();
-                }
+                asToggleSearchBlock();
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -113,11 +99,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
+            case "actionLoadLayer_loadMeisai":
+                //明細画面：休日・追加配送・締時間設定
+                asOnClick_loadLayer();
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -204,9 +188,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $("#dummy_loadMeisai").click(function () {
         asOnClick_loadMeisai();
-    });
-    $("#dummy_loadCalender").click(function () {
-        asOnClick_loadCalender();
     });
     $("#dummy_loadSelection").click(function () {
         asOnClick_loadSelection();
@@ -423,7 +404,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -701,10 +682,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
-            //コマンドボタンを表示
-            $("#commandUpdateSingle").removeClass("display-none");
+            //カレンダー画面・設定対象選択画面 表示
+            asStartPaginationCalender_loadMeisai();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -837,37 +816,373 @@ function as_loadMeisai_forAppend_error(code) {
 
 //endregion
 
-//region loadCalender用の関数（カレンダー画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadCalender = false;
+//region loadLayerXXX用の関数（個別設定レイヤ・一括設定レイヤ）
 
 /**
- * loadCalenderボタン押下時処理。
+ *  休日・追加配送・締時間設定ボタン押下時処理。
  */
-function asOnClick_loadCalender() {
+function asOnClick_loadLayer() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadCalender() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力検索条件を検証する
-    if (!afValidate_loadCalender()) {
-        return;
+    //個別設定レイヤ表示判定
+    if (af_isLoadLayerSingle()) {
+        //個別設定レイヤ
+        as_loadLayerSingle(aspit.getFormData(meisaiForm, null, null));
+    } else {
+        //一括設定レイヤ
+        as_loadLayerMultiple(aspit.getFormData(meisaiForm, null, null));
     }
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
-
-    //クッキー値保存
-    aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-
-    //検索実行
-    as_loadCalender(aspit.getFormData(searchForm, null, null));
 }
+
+/**meisaiForm
+ * 個別設定レイヤ表示判定。
+ *
+ * ・設定済み行を単一チェック時
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function af_isLoadLayerSingle() {
+    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
+}
+
+/**
+ * レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerSingle(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerSingle"
+        , url: URL_LOAD_LAYER_SINGLE
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerSingle").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                //レイヤ表示初期処理
+                asInitialize_loadLayer();
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 一括設定レイヤ表示処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_loadLayerMultiple(vData) {
+    const xLayerLevel = 1;
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //メッセージを非表示・レイヤラッパーをクリア
+    asHideMainMessage();
+    $("#layerLevel1Container").empty();
+    //Ajax呼び出し
+    aspit.load({
+        selector: "#layerLevel1Container"
+        , name: "as_loadLayerMultiple"
+        , url: URL_LOAD_LAYER_MULTIPLE
+        , data: vData
+        , success: () => {
+            const resultCode = +$("#resultCode_loadLayerMultiple").val();
+            if (resultCode === CODE_SUCCESSFUL) {
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                //レイヤ表示初期処理
+                asInitialize_loadLayer();
+                //カレンダー画面・設定対象選択画面 表示
+                asStartPaginationCalender_loadLayerMultiple();
+            } else {
+                asShowMainMessage(getAspitMessage(resultCode));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+            }
+        }
+        , error: () => {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * レイヤ表示初期処理。
+ */
+function asInitialize_loadLayer() {
+    asControlOperationTable_loadLayer();
+}
+
+//endregion
+
+//region レイヤ用の関数（個別設定レイヤ・一括設定レイヤ）
+
+/**
+ * 設定操作テーブルの表示制御処理
+ */
+function asControlOperationTable_loadLayer() {
+    const $layer = $("#layerLevel1Container");
+    const $span = $layer.find(".message-operation > span");
+    const $text = $layer.find(".message-operation-haisou");
+    const $holiday = $layer.find(".operation-holiday");
+    const $leadTime = $layer.find(".operation-lead-time");
+    const $shimeTime = $layer.find(".operation-shime-time");
+
+    //個別設定レイヤの締時間の場合はhidden、それ以外radio
+    const $operation = $layer.find("input[name=operation_loadLayer]");
+    let xValue;
+    if ($operation.attr("type") === "hidden") {
+        xValue = $operation.val();
+    } else {
+        xValue = $operation.filter(":checked").val();
+    }
+
+    switch (xValue) {
+        case OPERATION_HOLIDAY:
+            $span.text("休日");
+            $text.addClass("display-none");
+            $holiday.removeClass("display-none");
+            $leadTime.addClass("display-none");
+            $shimeTime.addClass("display-none");
+            break;
+        case OPERATION_HAISOU:
+            $span.text("配送");
+            $text.removeClass("display-none");
+            $holiday.addClass("display-none");
+            $leadTime.removeClass("display-none");
+            $shimeTime.removeClass("display-none");
+            break;
+        case OPERATION_SHIME_TIME:
+            $span.text("締時間");
+            $text.addClass("display-none");
+            $holiday.addClass("display-none");
+            $leadTime.addClass("display-none");
+            $shimeTime.removeClass("display-none");
+            break;
+        default:
+            break;
+    }
+}
+
+//endregion
+
+//region loadCalender・loadSelection用の関数（カレンダー画面・設定対象選択画面）
+
+/**
+ * カレンダーのページネーション開始処理。（明細用）
+ *
+ * - 明細画面表示処理の正常終了時と「6週前へ」ボタン押下時などで呼ばれる。
+ * - "カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - 上記の処理が全て正常終了だったとき表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
+ *
+ * @param {numeric} vAddWeek 加算する週
+ */
+function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    const xType = LOAD_TYPE_MEISAI;
+    const xMergeData = [
+        {name: "loadTypeFrom", value: xType},
+        {name: "addWeek", value: vAddWeek},
+    ];
+    const xData = aspit.getFormData(meisaiForm, xMergeData, null);
+
+    //並列実行：カレンダー表示処理、設定対象選択画面表示処理
+    jQuery.when(
+        dfd_loadCalender(xType, xData),
+        dfd_loadSelection(xType, xData)
+    ).then(() => {
+        //・正常終了
+    }).fail(() => {
+        //・エラー時
+        //明細Divを非表示・メッセージ表示
+        $("#resultContainer").empty().hide();
+        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    }).always(() => {
+        //検索条件入力部非表示化
+        asToggleSearchBlock(false);
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    });
+}
+
+/**
+ * カレンダーのページネーション開始処理。（一括設定レイヤ用）
+ *
+ * - 一括設定レイヤ表示処理の正常終了時（初期表示）と「6週前へ」ボタン押下時など（ページング）で呼ばれる。
+ * - 初期表示時は、"カレンダー画面表示処理"と"設定対象選択画面表示処理"を並列で呼び出す。
+ * - ページング時は、"カレンダー画面表示処理"のみ呼び出す。
+ * - 上記の処理が全て終わったタイミングで表示制御処理を行う。
+ * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
+ *
+ * @param {number} vAddWeek 加算する週
+ */
+function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    const xType = LOAD_TYPE_LAYER;
+    const xMergeData = [
+        {name: "loadTypeFrom", value: xType},
+        {name: "addWeek", value: vAddWeek},
+    ];
+    const xData = aspit.getFormData(layerForm_loadLayer, xMergeData, null);
+
+    let xPromise;
+    if (vAddWeek === 0) {
+        //初期表示：カレンダー表示処理、設定対象選択画面表示処理
+        xPromise = jQuery.when(dfd_loadCalender(xType, xData), dfd_loadSelection(xType, xData));
+    } else {
+        //ページング：カレンダー表示処理
+        xPromise = jQuery.when(dfd_loadCalender(xType, xData));
+    }
+    xPromise.then(() => {
+        //・正常終了
+    }).fail(() => {
+        //・エラー時
+        //レイヤ本体を非表示・メッセージ表示
+        $("#detailArea_loadLayer").empty().hide();
+        asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
+    }).always(() => {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    });
+}
+
+/**
+ * カレンダー画面表示処理。
+ *
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - ページングにより更新された対象日付をフォームに上書き
+ *
+ * @param vLoadType 読込タイプ
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} カレンダー画面表示用のDeferredオブジェクト
+ */
+function dfd_loadCalender(vLoadType, vData) {
+    const xDeferred = $.Deferred();
+    let $modifiedTargetDate;
+    let xSelector;
+    switch (vLoadType) {
+        case LOAD_TYPE_MEISAI:
+            $modifiedTargetDate = $("#modifiedTargetDate_loadMeisai");
+            xSelector = "#calenderContainer_loadMeisai";
+            break;
+        case LOAD_TYPE_LAYER:
+            $modifiedTargetDate = $("#modifiedTargetDate_loadLayerMultiple");
+            xSelector = "#calenderContainer_loadLayerMultiple";
+            break;
+        default:
+            //想定外エラー
+            return xDeferred.reject().promise();
+    }
+
+    const $container = $(xSelector);
+    const xCheckedList = Array.from($container.find("input[name='checkCell[]']:checked")).map(elem => elem.value);
+    //Ajax呼び出し
+    aspit.load({
+        selector: xSelector
+        , name: "dfd_loadCalender"
+        , url: URL_LOAD_CALENDER
+        , data: vData
+        , success: () => {
+            if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+                //対象期間の更新
+                $modifiedTargetDate.val($container.find(".modified-target-date").val());
+                //曜日チェックボックス：チェックOFFにする
+                $container.find("input[name='checkHeader[]']").prop("checked", false);
+                //日付チェックボックス：チェック状態を保持する
+                $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
+                xDeferred.resolve();
+            } else {
+                xDeferred.reject();
+            }
+        }
+        , error: () => {
+            xDeferred.reject();
+        }
+    });
+    return xDeferred.promise();
+}
+
+/**
+ * 設定対象選択画面表示処理。
+ *
+ * - 呼び出し元（明細画面 or 一括設定レイヤ）により、処理を分岐させる
+ *   - Ajaxロードするセレクタ
+ *   - 固定見出しの作成判定
+ *
+ * @param vLoadType 読込タイプ
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @return {Promise} 設定対象選択画面表示用のDeferredオブジェクト
+ */
+function dfd_loadSelection(vLoadType, vData) {
+    const xDeferred = $.Deferred();
+    let xSelector;
+    let xIsFixedMidashi = false;
+    switch (vLoadType) {
+        case LOAD_TYPE_MEISAI:
+            xSelector = "#selectionContainer_loadMeisai";
+            xIsFixedMidashi = true;
+            break;
+        case LOAD_TYPE_LAYER:
+            xSelector = "#selectionContainer_loadLayerMultiple";
+            break;
+        default:
+            //想定外エラー
+            return xDeferred.reject().promise();
+    }
+
+    //Ajax呼び出し
+    aspit.load({
+        selector: xSelector
+        , name: "dfd_loadSelection"
+        , url: URL_LOAD_SELECTION
+        , data: vData
+        , success: () => {
+            if ($(xSelector).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+                if (xIsFixedMidashi) {
+                    //固定見出しを再作成
+                    //FixedMidashi.create();
+                }
+                xDeferred.resolve();
+            } else {
+                xDeferred.reject();
+            }
+        }
+        , error: () => {
+            xDeferred.reject();
+        }
+    });
+    return xDeferred.promise();
+}
+
 
 /**
  * 入力検索条件を検証する。
@@ -2198,14 +2513,9 @@ function afValidate_loadLayerMultiple() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerMultiple(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -2220,15 +2530,19 @@ function as_loadLayerMultiple(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                //レイヤ表示初期処理
+                asInitialize_loadLayer();
+                //カレンダー画面・設定対象選択画面 表示
+                asStartPaginationCalender_loadLayerMultiple();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             }
         }
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
