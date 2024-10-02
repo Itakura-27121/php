@@ -47,12 +47,14 @@ class MntServiceUseByProgramDao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT * FROM [MNT_画面別サービス利用可否] WITH(NOLOCK)
  WHERE [ProgramId] = :programId
+ AND [利用者区分] = :userType
  AND [サービス区分] = :serviceKubun
  AND [利用可否] = 1
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('programId', $programId);
+        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('serviceKubun', $serviceKubun);
         return $stmt->selectExistData();
     }
