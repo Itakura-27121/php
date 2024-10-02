@@ -113,11 +113,6 @@
     padding: 10px;
 }
 
-/*メッセージ領域*/
-#messageContainer_loadLayerSingle {
-    padding: 40px 0;
-}
-
 /*endregion*/
 
 /*region loadLayerMultiple用（一括設定レイヤ） */
@@ -152,17 +147,22 @@ table.layer-selection-table tr td:nth-child(1) {
 
 /*region 個別設定レイヤ・一括設定レイヤ - 共通 */
 
+/*メッセージ領域*/
+#messageContainer_loadLayer {
+    padding: 40px 0;
+}
+
 /*登録内容設定テーブル*/
-table.layer-operation-table {
+.layer-operation-table {
     margin: 10px 0;
 }
 
-table.layer-operation-table tr td:nth-child(1) {
+.layer-operation-table tr td:nth-child(1) {
     width: 120px;
 }
 
 /* 下部のボタン群 */
-div.layer-bottom-container div.text-button {
+.layer-bottom-container div.text-button {
     width: 100px;
     height: 25px;
     margin: 15px;
@@ -245,79 +245,6 @@ div.sample-calender-grid-layout div.sample-color {
 
 /*endregion*/
 
-/*region loadSelection用 */
-
-.selection-table tr td {
-    white-space: nowrap;
-}
-
-.selection-table tbody tr td {
-    cursor: pointer;
-}
-
-/*ダミー（地区のrowspan部分）*/
-.selection-table tbody tr td.dummy {
-    width: 20px;
-}
-
-/*選択*/
-.selection-table tbody tr td.check {
-    text-align: center;
-    width: 20px;
-}
-
-/*設定区分*/
-.selection-table tbody tr td.operation {
-    text-align: center;
-    width: 80px;
-    font-weight: bold;
-}
-
-/*日別(納品日)*/
-.selection-table tbody tr td.nouhin-date {
-    text-align: center;
-    width: 90px;
-}
-
-/*発注日*/
-.selection-table tbody tr td.hacchu-date {
-    text-align: center;
-    width: 80px;
-}
-
-/*締時間*/
-.selection-table tbody tr td.shime-time {
-    text-align: center;
-    width: 80px
-}
-
-/*配送パターン名*/
-.selection-table tbody tr td.haisou-pattern {
-    text-align: center;
-}
-
-/*ボーダーラインを削除*/
-.selection-table tbody tr td.selection-chiku.dummy {
-    border-top: none;
-    border-bottom: none;
-}
-
-.selection-table tbody tr td.selection-chiku.check {
-    border-bottom: none;
-}
-
-.selection-table tbody tr td.selection-chiku.check,
-.selection-table tbody tr td.selection-tenpo.check {
-    border-right: none;
-}
-
-.selection-table tbody tr td.selection-chiku.name,
-.selection-table tbody tr td.selection-tenpo.name {
-    border-left: none;
-}
-
-/*endregion*/
-
 /*region loadCalender用（カレンダー画面） */
 
 /*カレンダー：グリッドレイアウト*/
@@ -379,12 +306,18 @@ div.sample-calender-grid-layout div.sample-color {
 
 /*region loadSelection用（設定対象選択画面） */
 
+/*固定見出し用*/
 .selection-table tr td {
     white-space: nowrap;
 }
 
+/*セル押下でチェックする*/
 .selection-table tbody tr td {
     cursor: pointer;
+}
+
+.selection-table tbody tr:hover {
+    opacity: 0.75;
 }
 
 /*ダミー（営業所のrowspan部分）*/

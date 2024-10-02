@@ -151,6 +151,8 @@ class Tmfb80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmfb80', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmfb80', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmfb80', 'loadLayerMultiple');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
