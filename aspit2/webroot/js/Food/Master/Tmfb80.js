@@ -46,7 +46,6 @@
  */
 
 //定数
-//・結果タイプ
 //・読込タイプ
 const LOAD_TYPE_MEISAI = "1";
 const LOAD_TYPE_LAYER = "2";
