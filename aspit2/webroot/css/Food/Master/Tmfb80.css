@@ -25,23 +25,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
-}
-
 #requestAdditionFlexContainer {
     margin-top: 20px;
     /* .flexbox-space-between も指定*/
@@ -54,176 +37,505 @@
 
 /*endregion*/
 
-/*region loadMeisai用 */
+/*region loadMeisai用（明細画面） */
 
-#paginationArea_loadMeisai {
-    width: 1000px;
+/*カレンダー領域*/
+#calenderArea_loadMeisai {
+    width: 860px;
 }
 
-#loadMeisai_preview {
-    width: 70px;}
-
-#detailTable_loadMeisai {
-    width: 1000px;
-    /*table.detail-table 指定*/
+/*カレンダー下部のボタン領域*/
+#calenderBottomContainer_loadMeisai {
+    margin: 16px 0 32px 0;
 }
 
-#detailTable_loadMeisai tbody td {
-    text-align: center;
+#calenderBottomContainer_loadMeisai div.text-button {
+    margin: 0 16px;
+    width: 180px;
+    height: 30px;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+/*設定対象選択領域*/
+#selectionArea_loadMeisai {
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#selectionContainer_loadMeisai {
+    width: 680px;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
+/*設定対象選択下部のボタン領域*/
+#selectionBottomContainer_loadMeisai {
+    position: sticky;
+    bottom: 0;
+    padding: 16px 0;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+#selectionBottomContainer_loadMeisai div.text-button {
+    margin: 0 16px;
+    height: 40px;
+}
+
+#actionLoadLayer_loadMeisai {
     width: 180px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#actionDelete_loadMeisai {
+    width: 80px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+/* ボタン非活性 */
+#actionEnableFilter_loadMeisai.disabled-button,
+#actionDelete_loadMeisai.disabled-button {
+    background-color: #9a9999;
+    border-color: #9a9999;
+    cursor: default;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+#actionLoadLayer_loadMeisai.disabled-button {
+    background-color: #c2c1c1;
+    color: #737373;
+    cursor: default;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+.disabled-button:hover {
+    opacity: 1;
 }
 
 /*endregion*/
 
-/*region loadCalender用 */
+/*region loadLayerSingle用（個別設定レイヤ） */
 
-#paginationArea_loadCalender {
-    width: 1000px;
-}
-
-#loadCalender_preview {
-    width: 70px;}
-
-#detailTable_loadCalender {
-    width: 1000px;
-    /*table.detail-table 指定*/
-}
-
-#detailTable_loadCalender tbody td {
-    text-align: center;
-}
-
-#detailTable_loadCalender tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadCalender tbody tr td.name {
-}
-
-#detailTable_loadCalender tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadCalender tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadCalender tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadCalender tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadCalender tbody tr td.delete {
-    width: 40px;
-}
-
-/*endregion*/
-
-/*region loadSelection用 */
-
-#paginationArea_loadSelection {
-    width: 1000px;
-}
-
-#loadSelection_preview {
-    width: 70px;}
-
-#detailTable_loadSelection {
-    width: 1000px;
-    /*table.detail-table 指定*/
-}
-
-#detailTable_loadSelection tbody td {
-    text-align: center;
-}
-
-#detailTable_loadSelection tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadSelection tbody tr td.name {
-}
-
-#detailTable_loadSelection tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadSelection tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadSelection tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadSelection tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadSelection tbody tr td.delete {
-    width: 40px;
-}
-
-/*endregion*/
-
-/*region loadLayerSingle用 */
+/*レイヤ全体*/
 #layerContainer_loadLayerSingle {
     width: 600px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerSingle {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+/*メッセージ領域*/
+#messageContainer_loadLayerSingle {
+    padding: 40px 0;
 }
 
 /*endregion*/
 
-/*region loadLayerMultiple用 */
+/*region loadLayerMultiple用（一括設定レイヤ） */
+
+/*レイヤ全体*/
 #layerContainer_loadLayerMultiple {
-    width: 600px;
+    width: 1024px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerMultiple {
-    width: 80px;
+/*設定対象選択領域*/
+#selectionArea_loadLayerMultiple {
+    width: 420px;
+}
+
+#selectionContainer_loadLayerMultiple {
+    overflow-y: auto; /* スクロールバーを表示 */
+    height: 509px; /* コンテナの高さ */
+}
+
+table.layer-selection-table tr td:nth-child(1) {
+    width: 76px;
+}
+
+/*カレンダー領域*/
+#calenderArea_loadLayerMultiple {
+    width: 600px;
+}
+
+/*endregion*/
+
+/*region 個別設定レイヤ・一括設定レイヤ - 共通 */
+
+/*登録内容設定テーブル*/
+table.layer-operation-table {
+    margin: 10px 0;
+}
+
+table.layer-operation-table tr td:nth-child(1) {
+    width: 120px;
+}
+
+/* 下部のボタン群 */
+div.layer-bottom-container div.text-button {
+    width: 100px;
     height: 25px;
     margin: 15px;
+}
+
+/*固定メッセージ*/
+.message-operation,
+.message-operation-haisou {
+    color: red;
+}
+
+/*endregion*/
+
+/*region 明細画面・一括設定レイヤ - 共通 */
+
+/*カレンダー凡例*/
+div.sample-calender-grid-layout {
+    padding: 6px 0;
+    display: grid;
+    grid-template-rows: repeat(4, minmax(14px, 1fr)) 4px 1fr;
+    grid-template-columns: minmax(86px, auto) 1fr;
+    column-gap: 4px;
+}
+
+div.sample-calender-grid-layout div {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+}
+
+div.sample-calender-grid-layout div.sample-color {
+    padding: 0 10px;
+    justify-content: center;
+}
+
+/*設定対象選択凡例*/
+div.sample-selection-grid-layout {
+    padding: 6px 0;
+    display: grid;
+    grid-template-rows: 20px;
+    grid-template-columns: repeat(3, 40px 60px);
+    grid-column-gap: 4px;
+}
+
+div.sample-selection-grid-layout div {
+    display: flex;
+    justify-content: start;
+    align-items: center;
+}
+
+div.sample-selection-grid-layout div.sample-color {
+    border: 1px #bbbbbb solid;
+}
+
+/*全選択・全選択解除*/
+div.toggle-checkbox-button {
+    width: 80px;
+}
+
+/*6週前へ・1週前へ・1週後へ・6週後へ*/
+div.calender-paging-button {
+    width: 80px;
+    margin: 5px;
+    border: 1px solid #cacaca;
+    padding: 3px;
+    border-radius: 3px;
+    color: black;
+    background-color: #ffffff;
+    font-weight: bold;
+}
+
+/*配送設定あり・締時間設定あり・休日設定あり・文字*/
+div.exist-haisou, div.exist-shime-time, div.exist-holiday,
+div.sample-calender-grid-layout div.sample-color {
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    font-size: 9pt;
+}
+
+/*endregion*/
+
+/*region loadSelection用 */
+
+.selection-table tr td {
+    white-space: nowrap;
+}
+
+.selection-table tbody tr td {
+    cursor: pointer;
+}
+
+/*ダミー（地区のrowspan部分）*/
+.selection-table tbody tr td.dummy {
+    width: 20px;
+}
+
+/*選択*/
+.selection-table tbody tr td.check {
+    text-align: center;
+    width: 20px;
+}
+
+/*設定区分*/
+.selection-table tbody tr td.operation {
+    text-align: center;
+    width: 80px;
+    font-weight: bold;
+}
+
+/*日別(納品日)*/
+.selection-table tbody tr td.nouhin-date {
+    text-align: center;
+    width: 90px;
+}
+
+/*発注日*/
+.selection-table tbody tr td.hacchu-date {
+    text-align: center;
+    width: 80px;
+}
+
+/*締時間*/
+.selection-table tbody tr td.shime-time {
+    text-align: center;
+    width: 80px
+}
+
+/*配送パターン名*/
+.selection-table tbody tr td.haisou-pattern {
+    text-align: center;
+}
+
+/*ボーダーラインを削除*/
+.selection-table tbody tr td.selection-chiku.dummy {
+    border-top: none;
+    border-bottom: none;
+}
+
+.selection-table tbody tr td.selection-chiku.check {
+    border-bottom: none;
+}
+
+.selection-table tbody tr td.selection-chiku.check,
+.selection-table tbody tr td.selection-tenpo.check {
+    border-right: none;
+}
+
+.selection-table tbody tr td.selection-chiku.name,
+.selection-table tbody tr td.selection-tenpo.name {
+    border-left: none;
+}
+
+/*endregion*/
+
+/*region loadCalender用（カレンダー画面） */
+
+/*カレンダー：グリッドレイアウト*/
+.calender-grid-layout {
+    display: grid;
+    grid-template-rows: 28px repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
+}
+
+/*ヘッダ・セル*/
+.calender-grid-layout > div {
+    border: 1px solid #cccccc;
+    cursor: pointer;
+}
+
+.calender-grid-layout > div:hover {
+    opacity: 0.75;
+}
+
+/*ヘッダ*/
+.calender-grid-layout .calender-header {
+    padding: 6px 0;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+}
+
+/*セル内グリッドレイアウト*/
+.calender-grid-layout .calender-cell {
+    display: grid;
+    grid-template-rows: repeat(4, minmax(18px, 1fr));
+}
+
+/* 日付・チェックボックス */
+.calender-grid-layout div:has(input[type=checkbox]) {
+    position: relative;
+}
+
+.calender-grid-layout div input[type=checkbox] {
+    position: absolute;
+    top: 0;
+    right: 0;
+}
+
+/* セル内グリッドレイアウト：１～４行目 */
+.calender-grid-layout .calender-cell div.date-check span {
+    position: absolute;
+    margin: 2px;
+    font-weight: bold;
+}
+
+.calender-grid-layout .calender-cell div:not(.date-check) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/*endregion*/
+
+/*region loadSelection用（設定対象選択画面） */
+
+.selection-table tr td {
+    white-space: nowrap;
+}
+
+.selection-table tbody tr td {
+    cursor: pointer;
+}
+
+/*ダミー（営業所のrowspan部分）*/
+.selection-table tbody tr td.dummy {
+    width: 20px;
+}
+
+/*選択*/
+.selection-table tbody tr td.check {
+    text-align: center;
+    width: 20px;
+}
+
+/*設定区分*/
+.selection-table tbody tr td.operation {
+    text-align: center;
+    width: 80px;
+    font-weight: bold;
+}
+
+/*日別(納品日)*/
+.selection-table tbody tr td.nouhin-date {
+    text-align: center;
+    width: 90px;
+}
+
+/*発注日*/
+.selection-table tbody tr td.hacchu-date {
+    text-align: center;
+    width: 80px;
+}
+
+/*締時間*/
+.selection-table tbody tr td.shime-time {
+    text-align: center;
+    width: 80px
+}
+
+/*配送パターン名*/
+.selection-table tbody tr td.haisou-pattern {
+    text-align: center;
+}
+
+/*ボーダーラインを削除*/
+.selection-table tbody tr td.selection-chiku.dummy {
+    border-top: none;
+    border-bottom: none;
+}
+
+.selection-table tbody tr td.selection-chiku.check {
+    border-bottom: none;
+}
+
+.selection-table tbody tr td.selection-chiku.check,
+.selection-table tbody tr td.selection-tenpo.check {
+    border-right: none;
+}
+
+.selection-table tbody tr td.selection-chiku.name,
+.selection-table tbody tr td.selection-tenpo.name {
+    border-left: none;
+}
+
+/*endregion*/
+
+/*region 文字色・背景色 */
+
+/*設定対象行 -> 地区*/
+td.selection-chiku,
+div.sample-selection-chiku {
+    background-color: #ee8888 !important;
+}
+
+/*設定対象行 -> 店舗*/
+td.selection-tenpo,
+div.sample-selection-tenpo {
+    background-color: #fbcb7c !important;
+}
+
+/*カレンダー -> ヘッダ -> 日曜日*/
+.calender-grid-layout .calender-header.sunday {
+    background-color: #ff3333;
+}
+
+/*カレンダー -> ヘッダ -> 平日*/
+.calender-grid-layout .calender-header.normal {
+    background-color: #ea5c52;
+}
+
+/*カレンダー -> ヘッダ -> 土曜日*/
+.calender-grid-layout .calender-header.saturday {
+    background-color: #3333ff;
+}
+
+/*カレンダー -> セル -> 日曜日（祝祭日）*/
+.calender-grid-layout .calender-cell.sunday,
+div.sample-calender-public-holiday {
+    background-color: #ffc0cb;
+}
+
+div.sample-calender-public-holiday + div > span {
+    color: #ffc0cb;
+}
+
+/*カレンダー -> セル -> 平日*/
+.calender-grid-layout .calender-cell.normal {
+    background-color: white;
+}
+
+/*カレンダー -> セル -> 土曜日*/
+.calender-grid-layout .calender-cell.saturday {
+    background-color: #87ceeb;
+}
+
+/*カレンダー -> セル -> チェック時*/
+.calender-grid-layout .calender-cell div:has(input[type=checkbox]:checked),
+div.sample-calender-check {
+    background-color: #ffff00;
+}
+
+/*配送設定あり*/
+.calender-grid-layout div.exist-haisou,
+div.sample-calender-haisou {
+    background-color: #00affe;
+}
+
+.selection-table span.operation-haisou,
+div.sample-calender-haisou + div > span {
+    color: #00affe;
+}
+
+/*締時間設定あり*/
+.calender-grid-layout div.exist-shime-time,
+div.sample-calender-shime-time {
+    background-color: #00c800;
+}
+
+.selection-table span.operation-shime-time,
+div.sample-calender-shime-time + div > span {
+    color: #00c800;
+}
+
+/*休日設定あり*/
+.calender-grid-layout div.exist-holiday,
+div.sample-calender-holiday {
+    background-color: #ff0000;
+}
+
+.selection-table span.operation-holiday,
+div.sample-calender-holiday + div > span {
+    color: #ff0000;
 }
 
 /*endregion*/

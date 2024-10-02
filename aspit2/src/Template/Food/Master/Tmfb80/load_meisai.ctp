@@ -1,7 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
-use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
@@ -9,67 +7,90 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
- * ・コントローラーで設定したView変数
+ *  ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
- * @var PagingItem    $pagingData
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<?php if ($pagingData->total > 0): ?>
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+    <?php /* ▼▼▼ カレンダー領域 ▼▼▼ */ ?>
+    <div id="calenderArea_loadMeisai">
+        <?php /* 凡例 */ ?>
+        <span>【カレンダー内の情報説明】</span>
+        <div class="sample-calender-grid-layout">
+            <div class="sample-color sample-calender-check"></div>
+            <div>：日付を選択時に背景色が変更されます。</div>
+            <div class="sample-color sample-calender-haisou">配送設定あり</div>
+            <div>：<span>臨時に配送可能に設定</span>している場合に表示されます。</div>
+            <div class="sample-color sample-calender-shime-time">締時間設定あり</div>
+            <div>：<span>締時間のみ設定</span>している場合に表示されます。</div>
+            <div class="sample-color sample-calender-holiday">休日設定あり</div>
+            <div>：<span>臨時に休日設定</span>している場合に表示されます。</div>
+            <div></div><?php //行間空け用要素 ?>
+            <div></div><?php //行間空け用要素 ?>
+            <div class="sample-color sample-calender-public-holiday"></div>
+            <div>：<span>祝日</span>は背景色が日曜と同等になります。</div>
+        </div>
+        <div id="calenderTopContainer_loadMeisai" class="flexbox-space-between">
+            <div class="flexbox-flex-start">
+                <div id="actionPagingPrev6_loadMeisai" class="calender-paging-button text-button">≪ 6週前へ</div>
+                <div id="actionPagingPrev1_loadMeisai" class="calender-paging-button text-button">< 1週前へ</div>
+            </div>
+            <div class="flexbox-center">
+                <div id="actionCheckCalender_loadMeisai" class="toggle-checkbox-button text-button">全選択</div>
+                <div id="actionUncheckCalender_loadMeisai" class="toggle-checkbox-button text-button">全選択解除</div>
+            </div>
+            <div class="flexbox-flex-end">
+                <div id="actionPagingNext1_loadMeisai" class="calender-paging-button text-button">1週後へ ></div>
+                <div id="actionPagingNext6_loadMeisai" class="calender-paging-button text-button">6週後へ ≫</div>
+            </div>
+        </div>
+
+        <?php /* ★ load_calender.ctp ロード ★ */ ?>
+        <div id="calenderContainer_loadMeisai"></div>
+
+        <div id="calenderBottomContainer_loadMeisai" class="flexbox-center">
+            <div id="actionEnableFilter_loadMeisai" class="request-action-button text-button">
+                選択日で設定を絞り込み
+            </div>
+            <div id="actionDisableFilter_loadMeisai" class="request-action-button text-button">
+                検索実行直後の明細表示
+            </div>
         </div>
     </div>
-    <div id="detailArea_loadMeisai">
-        <table id="detailTable_loadMeisai" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
+    <?php /* ▲▲▲ カレンダー領域 ▲▲▲ */ ?>
+
+    <?php /* ▼▼▼ 設定対象選択領域 ▼▼▼ */ ?>
+    <div id="selectionArea_loadMeisai">
+        <?php /* 凡例 */ ?>
+        <div class="sample-selection-grid-layout">
+            <div class="sample-color sample-selection-chiku"></div>
+            <div>：地区</div>
+            <div class="sample-color sample-selection-tenpo"></div>
+            <div>：店舗</div>
+        </div>
+        <div class="flexbox-flex-start">
+            <div id="actionCheckSelection_loadMeisai" class="toggle-checkbox-button text-button">全選択</div>
+            <div id="actionUncheckSelection_loadMeisai" class="toggle-checkbox-button text-button">全選択解除</div>
+        </div>
+
+        <?php /* ★ load_selection.ctp ロード ★ */ ?>
+        <div id="selectionContainer_loadMeisai"></div>
+
+        <div id="selectionBottomContainer_loadMeisai" class="flexbox-center">
+            <div id="actionLoadLayer_loadMeisai" class="normal-button text-button">
+                休日・追加配送・締時間<br>設定
+            </div>
+            <div id="actionDelete_loadMeisai" class="normal-button text-button base-color base-color-border">
+                設定削除
+            </div>
+        </div>
     </div>
+    <?php /* ▲▲▲ 設定対象選択領域 ▲▲▲ */ ?>
 
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
@@ -80,27 +101,27 @@ use App\View\AspitFoodView;
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['aspitDummy', 'targetDateFrom', 'targetDateTo'];
         if (in_array($name, $nameList)) {
             return true;
-        }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
-            }
         }
         return false;
     };
     ?>
     <?php foreach ($requestData as $name => $value): ?>
         <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php if (is_array($value)): ?>
+                <?php foreach ($value as $item): ?>
+                    <input type="hidden" name="<?= h("{$name}[]") ?>" value="<?= h($item) ?>"/>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+            <?php endif; ?>
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadMeisai', 'val' => $requestData['targetDate']]) ?>
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>

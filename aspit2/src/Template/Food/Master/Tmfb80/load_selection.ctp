@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -16,92 +16,112 @@ use App\View\AspitFoodView;
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-?>
 
-<?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadSelection" class="flexbox-flex-start">
-        <div id="loadSelection_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadSelection_', 'ページ内'); ?>
-        </div>
-    </div>
-    <div id="detailArea_loadSelection">
-        <table id="detailTable_loadSelection" class="detail-table">
-            <thead>
-            <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
-            </tr>
-            </thead>
-            <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
-                    </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
-                    </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
-                    </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
-                    </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-            </tbody>
-        </table>
-    </div>
-
-    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
-    <?php
-    /**
-     * meisaiFormに含まれる名称かどうか判定
-     *
-     * @param string $name 名称
-     * @return bool meisaiFormに含まれる名称の場合true
-     */
-    $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
-        if (in_array($name, $nameList)) {
-            return true;
+//TODO ダミーデータ
+$isLayer = false;
+$today = date_create_immutable('today');
+$selectionData = [];
+for ($i = 0; $i < 6; $i++) {
+    $data = [];
+    $data['type'] = 1;
+    $data['code'] = $i;
+    $data['name'] = ($i === 0) ? '全地区' : "{$i}：地区名＿$i";
+    $data['dataList'] = [];
+    if (!$isLayer) {
+        for ($j = 0; $j < rand(0, 5); $j++) {
+            $tmp = [];
+            $tmp['kubun'] = '休日';
+            $tmp['kubunClass'] = 'operation-holiday';
+            $tmp['targetDate'] = $today->modify('+' . ($i + 1) . ' day')->format(DateTimeUtility::DATE);
+            $tmp['hacchuDate'] = '';
+            $tmp['shimeTime'] = '';
+            $tmp['haisouPattern'] = '基本配送';
+            $data['dataList'][] = $tmp;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
-        foreach ($prefixList as $prefix) {
-            if (strpos($name, $prefix) === 0) {
-                return true;
+    }
+    for ($k = 0; $k < rand(1, 3); $k++) {
+        $tmp = [];
+        $tmp['type'] = 3;
+        $tmp['trClass'] = 'selection-tenpo';
+        $tmp['code'] = $i . $k;
+        $tmp['name'] = $i . $k . "：店舗名＿" . $i . $k;
+        $data['dataList'][] = $tmp;
+        if (!$isLayer) {
+            for ($k = 0; $k < rand(0, 3); $k++) {
+                $tmp = [];
+                $tmp['kubun'] = '締時間';
+                $tmp['kubunClass'] = 'operation-shime-time';
+                $tmp['targetDate'] = '';
+                $tmp['hacchuDate'] = $today->modify('+' . ($k + 1) . ' day')->format(DateTimeUtility::DATE);
+                $tmp['shimeTime'] = '28:00(04:00)';
+                $tmp['haisouPattern'] = '基本配送';
+                $data['dataList'][] = $tmp;
             }
         }
-        return false;
-    };
-    ?>
-    <?php foreach ($requestData as $name => $value): ?>
-        <?php if (!$includeFormName($name)): ?>
-            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+    }
+    $data['dataCount'] = count($data['dataList']);
+    $selectionData[] = $data;
+}
+
+?>
+
+<?php if ($resultCode === CODE_SUCCESSFUL): ?>
+    <table class="selection-table detail-table">
+        <?php if (!$isLayer): ?>
+            <thead>
+            <tr>
+                <td class="check" colspan="2">選択</td>
+                <td class="kubun">設定区分</td>
+                <td class="target-date">日別(納品日)</td>
+                <td class="hacchu-date">発注日</td>
+                <td class="shime-time">締時間</td>
+                <td class="haisou-pattern">配送パターン名</td>
+            </tr>
+            </thead>
         <?php endif; ?>
-    <?php endforeach; ?>
-    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
-    <?= $this->AspitFood->formEnd(); ?>
+        <tbody>
+        <?php /* TODO ダミーデータをべた書き */ ?>
+        <?php foreach ($selectionData as $key1 => $row1): ?>
+            <tr>
+                <td class="check selection-chiku">
+                    <label>
+                        <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                    </label>
+                </td>
+                <td class="name selection-chiku" colspan="6">
+                    <?= h($row1['name']) ?>
+                </td>
+            </tr>
+            <?php foreach ($row1['dataList'] as $key2 => $row2): ?>
+                <tr>
+                    <?php if (array_key_exists('type', $row2)): ?>
+                        <td class="dummy selection-chiku"></td>
+                        <td class="check <?= h($row2['trClass']) ?>">
+                            <label>
+                                <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                            </label>
+                        </td>
+                        <td class="name <?= h($row2['trClass']) ?>" colspan="5">
+                            <?= h($row2['name']) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="dummy selection-chiku"></td>
+                        <td class="check <?= h($row2['trClass']) ?>">
+                            <?= $this->AspitFood->checkbox('checkRow[]', ['checked' => false]); ?>
+                            <input type="hidden" class="target-date" value="<?= h($row2['targetDate']) ?>"/>
+                        </td>
+                        <td class="operation">
+                            <span class="<?= h($row2['kubunClass']) ?>"><?= h($row2['kubun']) ?></span>
+                        </td>
+                        <td class="nouhin-date"><?= h($row2['targetDate']) ?></td>
+                        <td class="hacchu-date"><?= h($row2['hacchuDate']) ?></td>
+                        <td class="shime-time"><?= h($row2['shimeTime']) ?></td>
+                        <td class="haisou-pattern"><?= h($row2['haisouPattern']) ?></td>
+                    <?php endif; ?>
+                </tr>
+            <?php endforeach; ?>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 <?php endif; ?>
-<input type="hidden" id="resultCode_loadSelection" value="<?= h($resultCode) ?>"/>
-
+<input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>
