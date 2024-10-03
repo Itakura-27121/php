@@ -45,7 +45,6 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
  * @version  Rev 24.9.3   V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺
- * @version  Rev 24.10.3  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺
  */
 class Tjf040Dao extends JuchuDao
 {
