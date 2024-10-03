@@ -42,7 +42,8 @@ use Cake\Http\Response;
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  * @version  Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version  Rev 24.9.3   V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺
- * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.10.3  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺
  */
 class Tjf040Controller extends BaseAspitJuchuController
 {
