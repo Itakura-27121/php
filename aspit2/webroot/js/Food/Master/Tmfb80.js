@@ -21,6 +21,8 @@
 
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global isLogonHaisou: false */
+/*global logonTenpoCode: false */
 
 /*global FixedMidashi: false */
 
@@ -405,13 +407,25 @@ function asInitialize(vResetFlg) {
         $("#commandGotoBackUrl, #commandGotoTmrc00").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    jQuery.when(
-        dfd_haisouBumon(),
-        dfd_chiku().then(() => jQuery.when(dfd_tenpo()))
-    ).fail(() => {
-        asToggleSearchBlock(false);
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    }).always(aspit.closeLoadingWait);
+    if (isLogonHaisou) {
+        //作業ユーザが配送部門の場合
+        jQuery.when(
+            dfd_chiku().then(() => jQuery.when(dfd_tenpo()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    } else {
+        //作業ユーザが本部の場合
+        jQuery.when(
+            dfd_haisouBumon(),
+            dfd_chiku().then(() => jQuery.when(dfd_tenpo()))
+        ).fail(() => {
+            asToggleSearchBlock(false);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }).always(aspit.closeLoadingWait);
+    }
+
 }
 
 /**
@@ -519,9 +533,28 @@ function afValidate_loadMeisai() {
     if (!aspit.validateSelected($("#chiku"), "地区名", [])) {
         return false;
     }
+    const $tenpo = $("#tenpo");
     //・店舗名：必須チェック
-    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
+    if (!aspit.validateSelected($tenpo, "店舗名", [])) {
         return false;
+    }
+    //配送部門名と店舗名の同一チェック
+    if ($tenpo.val().length === 1) {
+        const xErrMessage = "配送部門と同一の店舗は選択できません。";
+        if (isLogonHaisou) {
+            //作業ユーザが配送部門の場合
+            const xSelectedTenpoCode = $("#tenpo :selected").val().slice(-4);
+            if (xSelectedTenpoCode - 0 === logonTenpoCode) {
+                alert(xErrMessage);
+                return false;
+            }
+        } else {
+            //作業ユーザが本部の場合
+            if ($("#tenpo :selected").val() === $("#haisouBumon :selected").val()) {
+                alert(xErrMessage);
+                return false;
+            }
+        }
     }
     //チェックOK
     return true;

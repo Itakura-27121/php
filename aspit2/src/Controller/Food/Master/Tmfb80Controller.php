@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -61,10 +62,14 @@ class Tmfb80Controller extends BaseAspitMasterController
     //region 定数
     /** 画面Revision。 */
     const REVISION = '24.10.1';
-    /** 表示件数初期値。 */
-    const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果表示件数上限値 */
+    const MEISAI_MAX_COUNT = 10000;
     /** カレンダーに表示する週数 */
     const CALENDER_WEEKS = 6;
+    /** 休日期間の最大日数 */
+    const HOLIDAY_MAX_DAYS = 31;
+    /** リードタイムの最大日数 */
+    const LEAD_TIME_MAX_DAYS = 14;
     //endregion
 
     /** @var string FCMode。 */
@@ -109,6 +114,7 @@ class Tmfb80Controller extends BaseAspitMasterController
                 $requestData['backUrl'] = AspitPath::getBaseUrlOfPhp() . '/food/master/' . $requestData['backProgramId'];
             }
             $dao = new Tmfb80Dao($this);
+            $daoKigyo = new MKigyoDao($this);
             $today = date_create_immutable('today');
             $searchFormData = [
                 'calenderWeeks' => self::CALENDER_WEEKS,
@@ -117,21 +123,55 @@ class Tmfb80Controller extends BaseAspitMasterController
                 'targetDate'    => $today->format(DateTimeUtility::DATE),
             ];
 
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //・企業マスタ存在チェック
+            if (!$daoKigyo->selectExistData($this->getWorkComCode())) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //本部または配送センターかのチェック
+            $isLogonHaisou = $dao->selectExistKigyoHaisouList();
+
+            //・必須マスタ存在チェック
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate()
+            ];
+
+            //作業ユーザが本部または配送センターかのチェック
+            if ($this->isTenpo() && !$isLogonHaisou) {
+                //店舗の場合
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '本部または配送センター以外は利用できません');
+                return;
+            }
+
+            //-->地区リストの存在チェック
+            if (!$dao->selectExistChikuList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '地区'));
+                return;
+            }
+
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+
+            $criteria['tenpoKubun'] = TenpoKubun::HAISOU;
+            //-->配送部門リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '配送部門'));
+                return;
+            }
+
+            //配送パターンセレクトボックス用データ取得
+            $haisouPatternList = $dao->selectHaisouPatternList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -151,16 +191,13 @@ class Tmfb80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmfb80', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmfb80', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmfb80', 'loadLayerMultiple');
+            $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
+            $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
-
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'requestData'));
+            $this->set(compact('searchFormData', 'requestData', 'isLogonHaisou', 'haisouPatternList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfb80Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -179,8 +216,6 @@ class Tmfb80Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfb80Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $dao = new Tmfb80Dao($this);
 
@@ -194,13 +229,16 @@ class Tmfb80Controller extends BaseAspitMasterController
         try {
             //・検索結果の件数を取得する
             $this->logger->debug('Tmf880Controller->loadMeisai：検索結果の件数を取得');
-            //TODO 検索結果件数取得処理
-//            $rowCount = $dao->selectMeisaiCount($requestData + [
-//                    'kigyoTenpo' => $this->getKigyoTenpo(),
-//                    'tenpoKubun' => $this->getTenpoKubun(),
-//                    'baseDate'   => $this->getBaseDate()
-//                ]);
-            $resultCode = CODE_SUCCESSFUL;
+            $rowCount = $dao->selectMeisaiCount($requestData + [
+                    'fcmode'     => $this->getFCMode(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
+            if ($rowCount > 0) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                $resultCode = CODE_NO_RECORD;
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -208,56 +246,6 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfb80/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tmfb80Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmfb80Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfb80Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfb80Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -272,11 +260,10 @@ class Tmfb80Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfb80Controller->loadCalender：カレンダー画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData() + [
                 'modifiedTargetDate' => '',
                 'addWeek'            => 0,
+                'meisaiCell'         => [],
             ];
         $dao = new Tmfb80Dao($this);
         $calenderData = [];
@@ -292,6 +279,12 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         try {
             //TODO カレンダー情報の取得処理
+            //対象期間をもとにレコード取得
+            $calenderData = $dao->selectCalender($requestData + [
+                    'fcmode'     => $this->getFCMode(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadCalender：ワーク操作処理エラー', $e);
@@ -300,56 +293,6 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'calenderData', 'requestData'));
-    }
-
-    /**
-     * カレンダー画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfb80/loadCalenderForAppend で呼ばれる。
-     */
-    public function loadCalenderForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('カレンダー画面追加HTML読み込み処理');
-        $this->logger->debug('Tmfb80Controller->loadCalenderForAppend：カレンダー画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmfb80Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfb80Controller->loadCalender：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfb80Controller->loadCalenderForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -379,6 +322,12 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         try {
             //TODO 設定対象選択情報の取得処理。
+            //設定対象選択情報の取得
+            $selectionData = $dao->selectSelection($requestData + [
+                    'fcmode'     => $this->getFCMode(),
+                    'tenpoKubun' => $this->getTenpoKubun(),
+                    'baseDate'   => $this->getBaseDate()
+                ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadSelection：ワーク操作処理エラー', $e);
@@ -796,32 +745,10 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -831,14 +758,10 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -849,7 +772,6 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -862,15 +784,12 @@ class Tmfb80Controller extends BaseAspitMasterController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            $dao = new MKigyoDao($this);
+            try {
+                $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
+            } catch (AspitException $e) {
+                $this->baseDate = '';
+            }
         }
         return $this->baseDate;
     }

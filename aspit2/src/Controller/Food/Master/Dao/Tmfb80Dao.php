@@ -19,12 +19,15 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxChikuDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use App\Controller\Food\Master\Item\Tmfb80Define;
+use App\Controller\Food\Master\Tmfb80Controller;
 use DateTimeImmutable;
-
 
 /**
  * 「配送部門用配送・締時間設定(臨時)」画面のDAOクラス。
@@ -53,12 +56,48 @@ class Tmfb80Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
+
+    /**
+     * ログオン店舗が配送センターかのチェック処理。
+     *
+     * @return bool true:配送、false:本部または店舗
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoHaisouList(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_店舗]
+WHERE [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+  AND [店舗区分] = 2
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('tenpoCode', $aspitSession->workBrcCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 地区リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistChikuList(array $criteria): bool
+    {
+        $dao = new SelectboxChikuDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
 
     /**
      * 店舗リストの存在チェック処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -66,9 +105,48 @@ class Tmfb80Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 配送パターンセレクトボックス用データの取得処理。
+     *
+     * @return array 配送パターンセレクトボックス用データ
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectHaisouPatternList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+FROM
+[M_配送ﾊﾟﾀｰﾝ]
+WHERE [企業CD] = :kigyoCode
+  AND [配送部門CD] = 0
+UNION ALL
+SELECT
+0
+,'基本配送'
+UNION ALL
+SELECT
+99999
+,'全配送'
+UNION ALL
+SELECT
+-999
+,'選択無し'
+ORDER BY
+ [配送ﾊﾟﾀｰﾝCD]
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+        //複数項目取得
+        return $stmt->selectKeyValueData();
     }
 
     /**
@@ -129,6 +207,642 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
+    //endregion
+
+    //region loadMeisaiでの利用を想定したメソッド
+
+    /**
+     * 検索結果件数取得処理。
+     *
+     * - 設定対象選択画面に表示する営業所・企業・店舗の件数を取得する
+     * - 設定件数(M_配送ｶﾚﾝﾀﾞ、M_発注締時間)が最大表示件数を超えた場合、超過エラーとする
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @return int 検索結果件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitRecordLimitOverException 最大表示件数超過時
+     */
+    public function selectMeisaiCount(array $criteria): int
+    {
+        //設定対象のレコードを取得する
+        $data = $this->selectSelectionData($criteria);
+
+        //設定件数が最大表示件数を超える場合、エラー
+        $count = array_reduce($data, function ($carry, $item) {
+            return $carry + $item['地区設定件数'] + $item['店舗設定件数'];
+        }, 0);
+        if ($count > Tmfb80Controller::MEISAI_MAX_COUNT) {
+            throw new AspitRecordLimitOverException(Tmfb80Controller::MEISAI_MAX_COUNT);
+        }
+        //件数を返却
+        return count($data);
+    }
+
+    //endregion
+
+    //region loadSelectionでの利用を想定したメソッド
+
+    /**
+     * 設定対象選択情報の取得処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSelection(array $criteria): array
+    {
+        //設定対象のレコードを取得する
+        $data = $this->selectSelectionData($criteria);
+
+        //★グループ行出力の為、構造を組み替える。以下のような構造
+        //[
+        //  ['key'     => 設定対象キー(企業CD=0,店舗CD=0),
+        //   'text'    => 地区名,
+        //   'rowList' => [M_配送ｶﾚﾝﾀﾞ, M_発注締時間配送],
+        //     'tenpoList' => [
+        //       'key'     => 設定対象キー,
+        //       'text'    => 店舗名,
+        //       'rowList' => [M_配送ｶﾚﾝﾀﾞ, M_発注締時間配送],
+        //     ]
+        //  ]
+        //];
+        return array_reduce($data, function ($carry, $item) use ($criteria) {
+            //検索条件
+            $haisouBumon = substr($criteria['haisouBumon'], -4);
+            $haisouPattern = $criteria['haisouPattern'];
+            $targetDateFrom = $criteria['targetDateFrom'];
+            $targetDateTo = $criteria['targetDateTo'];
+            //設定済み行は、明細画面から読み込まれたとき表示する
+            $isGetRowData = $criteria['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI;
+
+            $key0 = $item['企業CD'];
+            $key1 = $item['地区CD'];
+            $key2 = $item['店舗CD'];
+            if (!array_key_exists($key1, $carry)) {
+                $carry[$key1] = [
+                    'key'       => $this->getCombineKeyBySelectionKey($key0, $key1, '0', '0'),
+                    'text'      => $item['地区CD'] > 0 ? "{$item['地区CD']}：{$item['地区名']}" : $item['地区名'],
+                    'rowList'   => [],
+                    'tenpoList' => [],
+                ];
+                if ($isGetRowData && $item['地区設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
+                    foreach ($rowData as &$row) {
+                        $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, '0', '0', $row['配送パターンCD'], $row['対象日付']);
+                    }
+                    $carry[$key1]['rowList'] = $rowData;
+                }
+            }
+            if (!array_key_exists($key2, $carry[$key1]['tenpoList'])) {
+                $carry[$key1]['tenpoList'][$key2] = [
+                    'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $haisouBumon),
+                    'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
+                    'rowList' => [],
+                ];
+                if ($isGetRowData && $item['店舗設定件数']) {
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
+                    foreach ($rowData as &$row) {
+                        $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, $key2, $haisouBumon, $row['配送パターンCD'], $row['対象日付']);
+                    }
+                    $carry[$key1]['tenpoList'][$key2]['rowList'] = $rowData;
+                }
+            }
+            return $carry;
+        }, []);
+    }
+
+    /**
+     * 設定対象情報のレコード取得処理。
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectSelectionData(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ TMP.[企業CD]
+,TMP.[地区CD]
+,TMP.[店舗CD]
+,CASE WHEN TMP.[地区CD] > 0 THEN ISNULL([M_地区].[地区名称], '') ELSE '全地区' END AS [地区名]
+,[M_店舗].[店舗名称] AS [店舗名]
+,(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = TMP.[企業CD]
+ AND SUB.[配送部門CD] = :haisouBumon_1
+ AND SUB.[地区CD] = TMP.[地区CD]
+ AND SUB.[店舗CD] = 0
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1
+ AND SUB.[納品日] >= 対象期間.[日付FROM]
+ AND SUB.[納品日] <= 対象期間.[日付TO]
+) +
+(SELECT COUNT(*) FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = TMP.[企業CD]
+ AND SUB.[配送部門CD] = :haisouBumon_2
+ AND SUB.[地区CD] = TMP.[地区CD]
+ AND SUB.[店舗CD] = 0
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2
+ AND SUB.[発注日] >= 対象期間.[日付FROM]
+ AND SUB.[発注日] <= 対象期間.[日付TO]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_配送ｶﾚﾝﾀﾞ].[企業CD] = SUB.[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送部門CD] = SUB.[配送部門CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[地区CD] = SUB.[地区CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = SUB.[店舗CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = SUB.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] <> ''
+)
+) AS [地区設定件数]
+,(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = TMP.[企業CD]
+ AND SUB.[配送部門CD] = :haisouBumon_3
+ AND SUB.[地区CD] = 0
+ AND SUB.[店舗CD] = TMP.[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_3
+ AND SUB.[納品日] >= 対象期間.[日付FROM]
+ AND SUB.[納品日] <= 対象期間.[日付TO]
+) +
+(SELECT COUNT(*) FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = TMP.[企業CD]
+   AND SUB.[配送部門CD] = :haisouBumon_4
+ AND SUB.[地区CD] = 0
+ AND SUB.[店舗CD] = TMP.[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_4
+ AND SUB.[発注日] >= 対象期間.[日付FROM]
+ AND SUB.[発注日] <= 対象期間.[日付TO]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_配送ｶﾚﾝﾀﾞ].[企業CD] = SUB.[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送部門CD] = SUB.[配送部門CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[地区CD] = SUB.[地区CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[企業CD] = SUB.[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = SUB.[店舗CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = SUB.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = ''
+)
+) AS [店舗設定件数]
+ FROM
+(SELECT
+ [M_地区].[企業CD]
+,0 AS [地区CD]
+,[M_店舗].[店舗CD]
+ FROM [M_地区] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[地区CD] = [M_地区].[地区CD]
+UNION ALL
+ SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+ FROM [M_店舗] WITH(NOLOCK)
+) AS TMP
+ INNER JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = :workComCode
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ CROSS JOIN
+(SELECT :targetDateFrom AS [日付FROM], :targetDateTo AS [日付TO]) AS 対象期間
+ WHERE [TMP].[地区CD] IN(0, M_地区.[地区CD])
+   AND EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = TMP.[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = TMP.[店舗CD]
+)
+SQL;
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+
+        //店舗サブクエリの絞り込み
+        $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix");
+        $sql = str_replace('SELECT 0 AS 企業CD, 0 AS 店舗CD', $subQuery, $sql);
+
+        //---------------------------------------------------------
+        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
+        // 残りの条件は後述
+        //---------------------------------------------------------
+
+        //--------------------
+        // 地区名
+        //--------------------
+        if (!in_array(0, $criteria['chiku'])) {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['chiku']); $idx++) {
+                $parameter = ':chikuCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($parameter, $criteria['chiku'][$idx]);
+                $partsList[] = $parameter;
+            }
+            $sql .= " AND TMP.[地区CD] IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 店舗名
+        //--------------------
+        if (!in_array(0, $criteria['tenpo'])) {
+            $partsList = [];
+            for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                $parameter = ':tenpoPkey_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                $parameterInfoList->addStrValue($parameter, $criteria['tenpo'][$idx]);
+                $partsList[] = $parameter;
+            }
+            $sql .= " AND RIGHT('00000000' + CONVERT(VARCHAR, TMP.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, TMP.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+        }
+
+        //--------------------
+        // 配送部門名
+        //--------------------
+        if ($criteria['haisouBumon'] > '') {
+            $criteria['haisouBumon'] = substr($criteria['haisouBumon'], -4);
+            $parameterInfoList->addIntValue('haisouBumon_1', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_2', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_3', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_4', $criteria['haisouBumon']);
+        }
+
+        //--------------------
+        // 配送パターン名
+        //--------------------
+        if ($criteria['haisouPattern'] > -999) {
+            $parameterInfoList->addIntValue('haisouPattern_1', $criteria['haisouPattern']);
+            $parameterInfoList->addIntValue('haisouPattern_2', $criteria['haisouPattern']);
+            $parameterInfoList->addIntValue('haisouPattern_3', $criteria['haisouPattern']);
+            $parameterInfoList->addIntValue('haisouPattern_4', $criteria['haisouPattern']);
+        } else {
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1", '', $sql);
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2", '', $sql);
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_3", '', $sql);
+            $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_4", '', $sql);
+        }
+
+        //--------------------
+        // 順序
+        //--------------------
+        $sql .= ' ORDER BY TMP.[地区CD], TMP.[店舗CD] ';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix",);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 休日・追加配送・締時間の取得処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $chikuCode         地区CD
+     * @param string $tenpoCode         店舗CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @param string $targetDateFrom    対象日付From
+     * @param string $targetDateTo      対象日付To
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectRowDataInSelection(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, string $targetDateFrom, string $targetDateTo): array
+    {
+        //定数を展開する
+        $def = function ($s) {
+            return $s;
+        };
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ TMP.[設定区分]
+,TMP.[対象日付]
+,TMP.[配送パターンCD]
+,CASE TMP.[配送パターンCD]
+ WHEN 0 THEN '基本配送'
+ WHEN 99999 THEN '全配送'
+ ELSE [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
+ END AS 配送パターン名
+,TMP.[納品日]
+,TMP.[発注日]
+,TMP.[締時間]
+ FROM
+(SELECT
+ {$def(Tmfb80Define::OPERATION_HOLIDAY)} AS [設定区分]
+,[企業CD]
+,[配送部門CD]
+,[地区CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[納品日] AS [対象日付]
+,[納品日] AS [納品日]
+,'' AS [発注日]
+,'' AS [締時間]
+,1 AS ソート用
+ FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [発注日] = ''
+ UNION ALL
+SELECT
+ {$def(Tmfb80Define::OPERATION_HAISOU)} AS [設定区分]
+,[企業CD]
+,[配送部門CD]
+,[地区CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[納品日] AS [対象日付]
+,[納品日]
+,ISNULL([発注日], '') AS [発注日]
+,ISNULL((SELECT [発注締時間]
+ FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND SUB.[配送部門CD] = [M_配送ｶﾚﾝﾀﾞ].[配送部門CD]
+ AND SUB.[地区CD] = [M_配送ｶﾚﾝﾀﾞ].[地区CD]
+ AND SUB.[店舗CD] = [M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+ AND SUB.[発注日] = [M_配送ｶﾚﾝﾀﾞ].[発注日]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+), '') AS [締時間]
+,1 AS ソート用
+FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [発注日] <> ''
+UNION ALL
+SELECT
+ {$def(Tmfb80Define::OPERATION_SHIME_TIME)} AS [設定区分]
+,[企業CD]
+,[配送部門CD]
+,[地区CD]
+,[店舗CD]
+,[配送ﾊﾟﾀｰﾝCD] AS [配送パターンCD]
+,[発注日] AS [対象日付]
+,'' AS [納品日]
+,[発注日]
+,[発注締時間] AS [締時間]
+,2 AS ソート用
+ FROM [M_発注締時間配送] WITH(NOLOCK)
+ WHERE [発注曜日] = 0
+ AND [当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = [M_発注締時間配送].[企業CD]
+ AND SUB.[配送部門CD] = [M_発注締時間配送].[配送部門CD]
+ AND SUB.[地区CD] = [M_発注締時間配送].[地区CD]
+ AND SUB.[店舗CD] = [M_発注締時間配送].[店舗CD]
+ AND SUB.[配送ﾊﾟﾀｰﾝCD] = [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD]
+ AND SUB.[発注日] = [M_発注締時間配送].[発注日]
+ AND SUB.[発注日] <> ''
+)
+) AS TMP
+ LEFT JOIN [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
+ AND [M_配送ﾊﾟﾀｰﾝ].[配送部門CD] = TMP.[配送部門CD]
+ AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
+ WHERE TMP.[企業CD] = :kigyoCode
+ AND TMP.[配送部門CD] = :haisouBumonCode
+ AND TMP.[地区CD] = :chikuCode
+ AND TMP.[店舗CD] = :tenpoCode
+ AND TMP.[配送パターンCD] = :haisouPatternCode
+ AND TMP.[対象日付] >= :targetDateFrom
+ AND TMP.[対象日付] <= :targetDateTo
+ ORDER BY TMP.ソート用, TMP.[対象日付], TMP.[配送パターンCD]
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+        $parameterInfoList->addIntValue('haisouBumonCode', $haisouBumonCode);
+        $parameterInfoList->addIntValue('chikuCode', $chikuCode);
+        $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+        $parameterInfoList->addStrValue('targetDateFrom', $targetDateFrom);
+        $parameterInfoList->addStrValue('targetDateTo', $targetDateTo);
+        if ($haisouPatternCode > -999) {
+            $parameterInfoList->addIntValue('haisouPatternCode', $haisouPatternCode);
+        } else {
+            $sql = str_replace('AND TMP.[配送パターンCD] = :haisouPatternCode', '', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        foreach ($data as &$row) {
+            $row['設定区分表示'] = Tmfb80Define::getOperationList123()[$row['設定区分']];
+        }
+        return $data;
+    }
+
+    //endregion
+
+    //region キー情報の結合処理・分割処理
+
+    /**
+     * キー配列を設定対象キーに変換する処理。
+     *
+     * - 0:企業CD
+     * - 1:地区CD
+     * - 3:店舗CD
+     * - 2:配送部門CD
+     *
+     * @param string $key0 企業CD
+     * @param string $key1 地区CD
+     * @param string $key2 店舗CD
+     * @param string $key3 配送部門CD
+     * @return string キー文字列
+     */
+    private function getCombineKeyBySelectionKey(string $key0, string $key1, string $key2, string $key3): string
+    {
+        //企業CD + 地区CD  + 店舗CD + 配送部門CD
+        $parts = [$key0, $key1, $key2, $key3];
+        $lengths = [8, 4, 4, 4];
+        return $this->combine($parts, $lengths);
+    }
+
+    /**
+     * キー配列を設定済みキーに変換する処理。
+     *
+     * - 0:設定区分
+     * - 1:企業CD
+     * - 2:地区CD
+     * - 3:店舗CD
+     * - 4:配送部門CD
+     * - 5:配送パターンCD
+     * - 6:対象日付(Ymd)
+     *
+     * @param string $key0 設定区分
+     * @param string $key1 企業CD
+     * @param string $key2 地区CD
+     * @param string $key3 店舗CD
+     * @param string $key4 配送部門CD
+     * @param string $key5 配送パターンCD
+     * @param string $key6 対象日付
+     * @return string キー文字列
+     */
+    private function getCombineKeyByRowKey(string $key0, string $key1, string $key2, string $key3, string $key4, string $key5, string $key6): string
+    {
+        //設定区分 + 企業CD + 地区CD  + 店舗CD + 配送部門CD + 配送パターンCD + 対象日付(Ymd)
+        $parts = [$key0, $key1, $key2, $key3, $key4, $key5, date_create_immutable($key6)->format('Ymd')];
+        $lengths = [1, 8, 4, 4, 4, 5, 8];
+        return $this->combine($parts, $lengths);
+    }
+
+    /**
+     * 指定文字列配列を指定長さで結合する処理
+     *
+     * @param array $parts   結合する文字列配列
+     * @param array $lengths 各文字列の長さの配列
+     */
+    private function combine(array $parts, array $lengths): string
+    {
+        $result = '';
+        foreach ($lengths as $index => $length) {
+            $result .= str_pad($parts[$index], $length, '0', STR_PAD_LEFT);
+        }
+        return $result;
+    }
+
+    //endregion
+
+    //region loadCalenderでの利用を想定したメソッド
+
+    /**
+     * カレンダー情報の取得処理。
+     * TODO: 配送部門
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCalender(array $criteria): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [Z_年月日].[年月日]
+,CASE WHEN EXISTS
+(SELECT * FROM [M_祝祭日] WITH(NOLOCK)
+ WHERE [M_祝祭日].[年月日] = [Z_年月日].[年月日]
+) THEN 1 ELSE DATEPART(WEEKDAY, [Z_年月日].[年月日]) END AS 曜日
+,CASE WHEN EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = :kigyoCode_0
+ AND SUB.[納品日] = [Z_年月日].[年月日]
+ AND SUB.[発注日] <> ''
+ AND EXISTS
+(SELECT * FROM (SELECT 0 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
+)
+) THEN 1 ELSE 0 END AS 配送設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = :kigyoCode_1
+ AND SUB.[納品日] = [Z_年月日].[年月日]
+ AND SUB.[発注日] = ''
+ AND EXISTS
+(SELECT * FROM (SELECT 1 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
+)
+) THEN 1 ELSE 0 END AS 休日設定有無
+,CASE WHEN EXISTS
+(SELECT * FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
+ WHERE SUB.[企業CD] = :kigyoCode_2
+ AND SUB.[発注日] = [Z_年月日].[年月日]
+ AND SUB.[発注曜日] = 0
+ AND SUB.[当日納品区分] = 0
+ AND EXISTS
+(SELECT * FROM (SELECT 2 AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE SUB.[企業CD] IN (0, 店舗サブクエリ.[企業CD])
+ AND SUB.[店舗CD] IN (0, 店舗サブクエリ.[店舗CD])
+)
+) THEN 1 ELSE 0 END AS 締時間設定有無
+ FROM [Z_年月日] WITH(NOLOCK)
+ WHERE [年月日] >= :targetDateFrom
+ AND [年月日] <= :targetDateTo
+ ORDER BY [年月日]
+SQL;
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+
+        //---------------------------------------------------------
+        // サブクエリ分のパラメータを用意する
+        //---------------------------------------------------------
+        for ($i = 0; $i < 3; $i++) {
+            // 企業
+            $parameter = ":kigyoCode_$i";
+            $where = " SUB.[企業CD] = $parameter ";
+            $parameterInfoList->addIntValue($parameter, $aspitSession->workComCode());
+
+            //--------------------
+            // 地区名
+            //--------------------
+            if (!in_array(0, $criteria['chiku'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['chiku']); $idx++) {
+                    $parameter = ":chikuCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['chiku'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND SUB.[地区CD] IN (" . implode(',', $partsList) . ') ';
+            }
+
+            //--------------------
+            // 店舗名
+            //--------------------
+            if (!in_array(0, $criteria['tenpo'])) {
+                $partsList = [];
+                for ($idx = 0; $idx < count($criteria['tenpo']); $idx++) {
+                    $parameter = ":tenpoPkey_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+                    $parameterInfoList->addStrValue($parameter, $criteria['tenpo'][$idx]);
+                    $partsList[] = $parameter;
+                }
+                $where .= " AND RIGHT('00000000' + CONVERT(VARCHAR, SUB.[企業CD]), 8) + RIGHT('0000' + CONVERT(VARCHAR, SUB.[店舗CD]), 4) IN (" . implode(',', $partsList) . ')';
+            }
+
+            //--------------------
+            // 配送パターン名
+            //--------------------
+            if ($criteria['haisouPattern'] > -999) {
+                $parameter = ":haisouPattern_$i";
+                $where .= " AND SUB.[配送ﾊﾟﾀｰﾝCD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['haisouPattern']);
+            }
+
+            //WHERE句を置換
+            $sql = str_replace("SUB.[企業CD] = :kigyoCode_$i", $where, $sql);
+
+            //店舗サブクエリの絞り込み
+            $subQuery = $this->getSelectedTenpoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i");
+            $sql = str_replace("SELECT $i AS プレフィックス, 0 AS 企業CD, 0 AS 店舗CD", $subQuery, $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        for ($i = 0; $i < 3; $i++) {
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i",);
+        }
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+
+        //$dataの加工
+        foreach ($data as &$row) {
+            $targetDate = date_create_immutable($row['年月日']);
+            if ($row === reset($data) || $targetDate->format('j') === '1') {
+                //カレンダーの最初または月初の場合、月を表示
+                $row['年月日表示'] = $targetDate->format('n/j');
+            } else {
+                $row['年月日表示'] = $targetDate->format('j');
+            }
+        }
+
+        return $data;
+    }
+
     //endregion
 
     //region getメソッドでの利用を想定したサンプルメソッド
@@ -903,7 +1617,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

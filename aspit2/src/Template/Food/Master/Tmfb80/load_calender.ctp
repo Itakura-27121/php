@@ -31,26 +31,11 @@ $getWeekdayClass = function (string $weekday) {
             return 'normal';
     }
 };
-//レイヤ表示判定
-$isLoadMeisai = $requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI ? 1 : 0;
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
+//レイヤ表示判定
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI ? 1 : 0;
 
-//TODO ダミー
-$today = date_create_immutable('last sunday');
-$calendarData = [];
-for ($i = 0; $i < 42; $i++) {
-    // 日付をフォーマットして配列に追加
-    $data['date'] = $today->format(DateTimeUtility::DATE);
-    $data['isExistHaisou'] = rand(0, 1);
-    $data['isExistShimeTime'] = rand(0, 1);
-    $data['isExistHoliday'] = rand(0, 1);
-    $calendarData[] = $data;
-    // 次の日に進める
-    $today = $today->modify('+1 day');
-}
-$isLayer = false;
-//TODO ↑ダミー
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
@@ -60,50 +45,28 @@ $isLayer = false;
                 <?= $this->AspitFood->checkbox('checkHeader[]', ['value' => $i]); ?>
             </div>
         <?php endfor; ?>
-        <?php foreach ($calendarData as $key => $row): ?>
-            <?php
-            //TODO ↓ダミー
-            $dateTime = date_create_immutable($row['date']);
-            if ($key === 0 || $dateTime->format('j') === '1') {
-                $dateLabel = $dateTime->format('n/j');
-            } else {
-                $dateLabel = $dateTime->format('j');
-            }
-            if ($row['date'] === '2024/09/16' || $row['date'] === '2024/09/23') {
-                $class = 'sunday';
-            } else {
-                switch (DateTimeUtility::getWeekdayNumber($dateTime)) {
-                    case '1':  //日曜日
-                        $class = 'sunday';
-                        break;
-                    case '7':  //土曜日
-                        $class = 'saturday';
-                        break;
-                    default: //月～金曜日
-                        $class = 'normal';
-                        break;
-                }
-            }
-            //TODO ↑ダミー
-            ?>
-            <div class="calender-cell <?= h($class) ?>">
+        <?php foreach ($calenderData as $key => $row): ?>
+            <div class="calender-cell <?= h($getWeekdayClass($row['曜日'])) ?>">
                 <div class="date-check">
-                    <span><?= h($dateLabel) ?></span>
-                    <label>
-                        <?= $this->AspitFood->checkbox('checkCell[]', ['checked' => $row['checked']]); ?>
-                    </label>
+                    <span><?= h($row['年月日表示']) ?></span>
+                    <?php if ($row['年月日'] >= $today): ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', [
+                            'value'   => $row['年月日'],
+                            'checked' => in_array($row['年月日'], $requestData['meisaiCell']),
+                        ]); ?>
+                    <?php endif; ?>
                 </div>
-                <?php if ($row['isExistHaisou']): ?>
+                <?php if ($row['配送設定有無']): ?>
                     <div class="exist-haisou"><?= h($isLoadMeisai ? '配送設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
-                <?php if ($row['isExistShimeTime']): ?>
+                <?php if ($row['締時間設定有無']): ?>
                     <div class="exist-shime-time"><?= h($isLoadMeisai ? '締時間設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
-                <?php if ($row['isExistHoliday']): ?>
+                <?php if ($row['休日設定有無']): ?>
                     <div class="exist-holiday"><?= h($isLoadMeisai ? '休日設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
@@ -111,6 +74,7 @@ $isLayer = false;
             </div>
         <?php endforeach; ?>
     </div>
+    <input type="hidden" class="modified-target-date" value="<?= h($requestData['modifiedTargetDate']) ?>"/>
 <?php endif; ?>
 <input type="hidden" class="result-code" value="<?= h($resultCode) ?>"/>
 
