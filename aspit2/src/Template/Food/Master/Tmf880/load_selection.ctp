@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Item\Tmf880Define;
 use App\View\AspitFoodView;
 
@@ -32,6 +33,9 @@ $getOperationClass = function (string $operation) {
             return '';
     }
 };
+
+//システム日付(yyyy/MM/dd)
+$today = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
 //ヘッダ固定のため、fixed_midashi.jsを利用
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
@@ -71,7 +75,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <tr>
                     <td class="dummy selection-eigyosho"></td>
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                        <?php if ($rowData['対象日付'] >= $today): ?>
+                            <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                        <?php endif; ?>
                         <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
                     </td>
                     <td class="operation">
@@ -102,7 +108,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <tr>
                         <td class="dummy selection-eigyosho"></td>
                         <td class="check">
-                            <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                            <?php if ($rowData['対象日付'] >= $today): ?>
+                                <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                            <?php endif; ?>
                             <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
                         </td>
                         <td class="operation">
@@ -133,7 +141,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <tr>
                             <td class="dummy selection-eigyosho"></td>
                             <td class="check">
-                                <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                                <?php if ($rowData['対象日付'] >= $today): ?>
+                                    <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                                <?php endif; ?>
                                 <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
                             </td>
                             <td class="operation">

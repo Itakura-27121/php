@@ -1029,6 +1029,8 @@ function afValidate_update_loadLayer() {
             if (!aspit.validateSelected($("#leadTime_loadLayer"), "リードタイム", [""])) {
                 return false;
             }
+
+            //TODO 発注日がシステム日付になる場合はエラー
             break;
         case OPERATION_SHIME_TIME:
             //・締時間：必須チェック
