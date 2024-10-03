@@ -1,7 +1,7 @@
 <?php
 //インポート
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Master\Item\Tmf880Define;
+use App\Controller\Food\Master\Item\Tmfb80Define;
 use App\View\AspitFoodView;
 
 /**
@@ -32,14 +32,14 @@ $getWeekdayClass = function (string $weekday) {
     }
 };
 //レイヤ表示判定
-$isLayer = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_LAYER ? 1 : 0;
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI ? 1 : 0;
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
 //TODO ダミー
 $today = date_create_immutable('last sunday');
 $calendarData = [];
-for ($i = 0; $i < 35; $i++) {
+for ($i = 0; $i < 42; $i++) {
     // 日付をフォーマットして配列に追加
     $data['date'] = $today->format(DateTimeUtility::DATE);
     $data['isExistHaisou'] = rand(0, 1);
@@ -55,13 +55,11 @@ $isLayer = false;
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <div class="calender-grid-layout">
-        <div class="calender-header sunday">日</div>
-        <div class="calender-header normal">月</div>
-        <div class="calender-header normal">火</div>
-        <div class="calender-header normal">水</div>
-        <div class="calender-header normal">木</div>
-        <div class="calender-header normal">金</div>
-        <div class="calender-header saturday">土</div>
+        <?php for ($i = 1; $i <= 7; $i++): ?>
+            <div class="calender-header <?= h($getWeekdayClass($i)) ?>"><?= h(DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i)) ?>
+                <?= $this->AspitFood->checkbox('checkHeader[]', ['value' => $i]); ?>
+            </div>
+        <?php endfor; ?>
         <?php foreach ($calendarData as $key => $row): ?>
             <?php
             //TODO ↓ダミー
@@ -89,24 +87,24 @@ $isLayer = false;
             //TODO ↑ダミー
             ?>
             <div class="calender-cell <?= h($class) ?>">
-                <div class="flexbox-space-between">
-                    <span class="date-label"><?= h($dateLabel) ?></span>
+                <div class="date-check">
+                    <span><?= h($dateLabel) ?></span>
                     <label>
-                        <?= $this->AspitFood->checkbox('checkCalender', ['checked' => $row['checked']]); ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', ['checked' => $row['checked']]); ?>
                     </label>
                 </div>
                 <?php if ($row['isExistHaisou']): ?>
-                    <div class="exist-haisou"><?= h(!$isLayer ? '配送設定あり' : '') ?></div>
+                    <div class="exist-haisou"><?= h($isLoadMeisai ? '配送設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
                 <?php if ($row['isExistShimeTime']): ?>
-                    <div class="exist-shime-time"><?= h(!$isLayer ? '締時間設定あり' : '') ?></div>
+                    <div class="exist-shime-time"><?= h($isLoadMeisai ? '締時間設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>
                 <?php if ($row['isExistHoliday']): ?>
-                    <div class="exist-holiday"><?= h(!$isLayer ? '休日設定あり' : '') ?></div>
+                    <div class="exist-holiday"><?= h($isLoadMeisai ? '休日設定あり' : '') ?></div>
                 <?php else: ?>
                     <div></div>
                 <?php endif; ?>

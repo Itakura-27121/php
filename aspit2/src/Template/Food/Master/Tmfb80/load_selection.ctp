@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Master\Item\Tmfb80Define;
 use App\View\AspitFoodView;
 
 /**
@@ -63,16 +64,19 @@ for ($i = 0; $i < 6; $i++) {
     $selectionData[] = $data;
 }
 
+//ヘッダ固定のため、fixed_midashi.jsを利用
+$fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-    <table class="selection-table detail-table">
-        <?php if (!$isLayer): ?>
+    <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
+    <table class="selection-table detail-table" _fixedhead="<?= $fixedHead; ?>">
+        <?php if ($requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI): ?>
             <thead>
             <tr>
                 <td class="check" colspan="2">選択</td>
-                <td class="kubun">設定区分</td>
-                <td class="target-date">日別(納品日)</td>
+                <td class="operation">設定区分</td>
+                <td class="nouhin-date">日別(納品日)</td>
                 <td class="hacchu-date">発注日</td>
                 <td class="shime-time">締時間</td>
                 <td class="haisou-pattern">配送パターン名</td>
@@ -85,7 +89,11 @@ for ($i = 0; $i < 6; $i++) {
             <tr>
                 <td class="check selection-chiku">
                     <label>
-                        <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                        <?= $this->AspitFood->checkbox('checkSelection[]', [
+                            'checked'    => false,
+                            'data-name'  => $row1['name'],
+                            'data-class' => 'selection-chiku',
+                        ]); ?>
                     </label>
                 </td>
                 <td class="name selection-chiku" colspan="6">
@@ -98,7 +106,11 @@ for ($i = 0; $i < 6; $i++) {
                         <td class="dummy selection-chiku"></td>
                         <td class="check <?= h($row2['trClass']) ?>">
                             <label>
-                                <?= $this->AspitFood->checkbox('checkSelection', ['checked' => false]); ?>
+                                <?= $this->AspitFood->checkbox('checkSelection[]', [
+                                    'checked'    => false,
+                                    'data-name'  => $row2['name'],
+                                    'data-class' => 'selection-tenpo',
+                                ]); ?>
                             </label>
                         </td>
                         <td class="name <?= h($row2['trClass']) ?>" colspan="5">

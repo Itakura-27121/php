@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Item\Tmfb80Define;
 use App\View\AspitFoodView;
 
 /**
@@ -62,53 +63,62 @@ for ($i = 0; $i < 6; $i++) {
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayer', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerMultiple">
-            <div class="message-update-target"><span></span>の臨時設定を行います。</div>
-            <table class="layer-setting-table criteria-table">
+        <div id="detailArea_loadLayer">
+            <div class="message-operation"><span></span>の臨時設定を行います。</div>
+            <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">設定操作</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->radio('kubun', ['1' => '休日', '2' => '追加配送', '3' => '締時間'], ['val' => '1']); ?>
+                        <?= $this->AspitFood->radio('operation_loadLayer', Tmfb80Define::getOperationList123(), ['val' => Tmfb80Define::OPERATION_HOLIDAY]); ?>
+                        <?php /* 更新確認押下のラベル表示用 */ ?>
+                        <span class="display-none"></span>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <table class="layer-setting-table criteria-table">
+            <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('haisouPattern', ['0' => '基本配送'], ['id' => '', 'class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('haisouPattern_loadLayer', ['0' => '基本配送'], ['id' => '', 'class' => 'width-full']) ?>
+                        <?php /* 更新確認押下のラベル表示用 */ ?>
+                        <span class="display-none"></span>
                     </td>
                 </tr>
-                <tr class="tr-holiday display-none">
+                <tr class="operation-holiday display-none">
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
                         選択日から
-                        <?= $this->AspitFood->select('holiday', ['1' => '1日間']); ?>
+                        <?= $this->AspitFood->select('holiday_loadLayer', ['1' => '1日間']); ?>
+                        <?php /* 更新確認押下のラベル表示用 */ ?>
+                        <span class="display-none"></span>
                     </td>
                 </tr>
-                <tr class="tr-lead-time display-none">
+                <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['14' => '14日前']); ?>
+                        <?= $this->AspitFood->select('leadTime_loadLayer', ['14' => '14日前']); ?>
+                        <?php /* 更新確認押下のラベル表示用 */ ?>
+                        <span class="display-none"></span>
                     </td>
                 </tr>
-                <tr class="tr-shime-time display-none">
+                <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
                         <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime_loadLayer', ['00:00' => '24:00(00:00)']); ?>
+                        <?php /* 更新確認押下のラベル表示用 */ ?>
+                        <span class="display-none"></span>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="message-update-haisou">
+            <div class="message-operation-haisou">
                 <p>※基本の締時間を使用する場合は、空白で設定してください。</p>
                 <p>※締の対象納品日の最大日数は、4週間(28日)となっております。</p>
             </div>
@@ -123,7 +133,7 @@ for ($i = 0; $i < 6; $i++) {
                         <div class="sample-color sample-selection-tenpo"></div>
                         <div>：店舗</div>
                     </div>
-                    <div class="flexbox-flex-start">
+                    <div id="selectionCheckingArea_loadLayerMultiple" class="flexbox-flex-start">
                         <div id="actionCheckSelection_loadLayerMultiple" class="toggle-checkbox-button text-button">全選択</div>
                         <div id="actionUncheckSelection_loadLayerMultiple" class="toggle-checkbox-button text-button">全選択解除</div>
                     </div>
@@ -133,7 +143,7 @@ for ($i = 0; $i < 6; $i++) {
                             <td class="criteria-cell-label">表示区分</td>
                             <td>
                                 <?php /* TODO ダミーデータをべた書き */ ?>
-                                <?= $this->AspitFood->radio('filterType', ['9' => '全て', '2' => '営業所、企業表示', '1' => '営業所のみ表示'], ['val' => '9']); ?>
+                                <?= $this->AspitFood->radio('selectionFilter', Tmfb80Define::getSelectionFilterList(), ['val' => Tmfb80Define::SELECTION_FILTER_ALL]); ?>
                             </td>
                         </tr>
                         </tbody>
@@ -150,7 +160,7 @@ for ($i = 0; $i < 6; $i++) {
                         </tr>
                         </tbody>
                     </table>
-                    <table id="selectedListTable_loadLayerMultiple" class="display-none">
+                    <table id="selectedListTable_loadLayerMultiple" class="criteria-table display-none">
                         <tbody>
                         <?php /* 更新確認押下時、チェックした設定対象をココに追加する */ ?>
                         </tbody>
@@ -175,7 +185,7 @@ for ($i = 0; $i < 6; $i++) {
                         <div class="sample-color sample-calender-public-holiday"></div>
                         <div>：<span>祝日</span>は背景色が日曜と同等になります。</div>
                     </div>
-                    <div class="flexbox-space-between">
+                    <div id="calenderPagingArea_loadLayerMultiple" class="flexbox-space-between">
                         <div class="flexbox-flex-start">
                             <div id="actionPagingPrev6_loadLayerMultiple" class="calender-paging-button text-button">≪ 6週前へ</div>
                             <div id="actionPagingPrev1_loadLayerMultiple" class="calender-paging-button text-button">< 1週前へ</div>
@@ -208,8 +218,8 @@ for ($i = 0; $i < 6; $i++) {
                     更新
                 </div>
             </div>
-            <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         </div>
+        <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
