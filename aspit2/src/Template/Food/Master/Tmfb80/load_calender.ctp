@@ -87,10 +87,10 @@ $isLayer = false;
             //TODO ↑ダミー
             ?>
             <div class="calender-cell <?= h($class) ?>">
-                <div class="flexbox-space-between">
-                    <span class="date-label"><?= h($dateLabel) ?></span>
+                <div class="date-check">
+                    <span><?= h($dateLabel) ?></span>
                     <label>
-                        <?= $this->AspitFood->checkbox('checkCalender', ['checked' => $row['checked']]); ?>
+                        <?= $this->AspitFood->checkbox('checkCell[]', ['checked' => $row['checked']]); ?>
                     </label>
                 </div>
                 <?php if ($row['isExistHaisou']): ?>
