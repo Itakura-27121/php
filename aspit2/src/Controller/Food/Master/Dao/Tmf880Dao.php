@@ -1463,12 +1463,14 @@ SQL;
         //ワーク登録
         $this->insertWorkData($targetList, $createDateTime);
 
+        //ワーク更新
+        $this->updateWorkDataByDelete($createDateTime);
+
         //削除時の締時間の存在チェック
-        $message = $this->validateExistShimeTimeAndGetMessageByDelete($createDateTime);
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
         if ($this->notEmpty($message)) {
             //チェックNG
-            $this->deleteWorkData($createDateTime);
-            throw new AspitException($message, CODE_UPDATE_FAILED);
+            throw new AspitException($message, CODE_DELETE_FAILED);
         }
     }
 
@@ -1537,7 +1539,6 @@ SQL;
         $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
         if ($this->notEmpty($message)) {
             //チェックNG
-            $this->deleteWorkData($createDateTime);
             throw new AspitException($message, CODE_UPDATE_FAILED);
         }
     }
@@ -1570,12 +1571,14 @@ SQL;
         //ワーク登録
         $this->insertWorkData($targetList, $createDateTime);
 
+        //ワーク更新
+        $this->updateWorkDataByDelete($createDateTime);
+
         //削除時の締時間の存在チェック
-        $message = $this->validateExistShimeTimeAndGetMessageByDelete($createDateTime);
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
         if ($this->notEmpty($message)) {
             //チェックNG
-            $this->deleteWorkData($createDateTime);
-            throw new AspitException($message, CODE_UPDATE_FAILED);
+            throw new AspitException($message, CODE_DELETE_FAILED);
         }
     }
 
@@ -1650,7 +1653,6 @@ SQL;
         $message = $this->validateExistShimeTimeAndGetMessageByInsert($createDateTime);
         if ($this->notEmpty($message)) {
             //チェックNG
-            $this->deleteWorkData($createDateTime);
             throw new AspitException($message, CODE_UPDATE_FAILED);
         }
 
@@ -1658,7 +1660,6 @@ SQL;
         $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
         if ($this->notEmpty($message)) {
             //チェックNG
-            $this->deleteWorkData($createDateTime);
             throw new AspitException($message, CODE_UPDATE_FAILED);
         }
     }
@@ -1729,15 +1730,35 @@ SQL;
             $stmt->executeSql();
         }
 
-        //・現時点と登録情報をセットしておく
-        // ① 配送・休日設定
+        //・現時点の登録情報をセットしておく
+        // ① 共通項目
         //SQL構築
         $sql = <<<SQL
 UPDATE ワーク SET
  [仕入先営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD], 0)
-,[発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
+ FROM [WM_配送締時間臨時設定_更新] AS ワーク
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[仕入先CD] = ワーク.[仕入先CD]
+ AND [M_仕入先営業所設定].[企業CD] = ワーク.[企業CD]
+ AND [M_仕入先営業所設定].[店舗CD] = ワーク.[店舗CD]
+ WHERE ワーク.[作成日時] = :createDateTime
+ AND ワーク.[AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+
+        // ② 配送・休日設定
+        //SQL構築
+        $sql = <<<SQL
+UPDATE ワーク SET
+ [発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
 ,[締時間] = ISNULL([M_発注締時間].[発注締時間], '')
 ,[休日フラグ] = CASE WHEN [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1 THEN 0 ELSE 1 END
+,[更新フラグ] = 1
  FROM [WM_配送締時間臨時設定_更新] AS ワーク
  INNER JOIN [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
  ON [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = ワーク.[仕入先CD]
@@ -1755,10 +1776,6 @@ UPDATE ワーク SET
  AND [M_発注締時間].[発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
  AND [M_発注締時間].[発注曜日] = 0
  AND [M_発注締時間].[当日納品区分] = 0
- LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[仕入先CD] = ワーク.[仕入先CD]
- AND [M_仕入先営業所設定].[企業CD] = ワーク.[企業CD]
- AND [M_仕入先営業所設定].[店舗CD] = ワーク.[店舗CD]
  WHERE ワーク.[作成日時] = :createDateTime
  AND ワーク.[AspitId] = :aspitId
  AND ワーク.[納品日] > ''
@@ -1767,16 +1784,15 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('operation', Tmf880Define::OPERATION_HAISOU);
         //SQL実行
         $stmt->executeSql();
 
-        // ② 締時間設定
+        // ③ 締時間設定
         //SQL構築
         $sql = <<<SQL
 UPDATE ワーク SET
- [仕入先営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD], 0)
-,[締時間] = ISNULL([M_発注締時間].[発注締時間], '')
+ [締時間] = ISNULL([M_発注締時間].[発注締時間], '')
+,[更新フラグ] = 1
  FROM [WM_配送締時間臨時設定_更新] AS ワーク
  INNER JOIN [M_発注締時間] WITH(NOLOCK)
  ON [M_発注締時間].[仕入先CD] = ワーク.[仕入先CD]
@@ -1787,10 +1803,6 @@ UPDATE ワーク SET
  AND [M_発注締時間].[発注日] = ワーク.[発注日]
  AND [M_発注締時間].[発注曜日] = 0
  AND [M_発注締時間].[当日納品区分] = 0
- LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[仕入先CD] = ワーク.[仕入先CD]
- AND [M_仕入先営業所設定].[企業CD] = ワーク.[企業CD]
- AND [M_仕入先営業所設定].[店舗CD] = ワーク.[店舗CD]
  WHERE ワーク.[作成日時] = :createDateTime
  AND ワーク.[AspitId] = :aspitId
  AND ワーク.[納品日] = ''
@@ -1799,7 +1811,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('operation', Tmf880Define::OPERATION_HAISOU);
         //SQL実行
         $stmt->executeSql();
     }
@@ -1887,6 +1898,33 @@ SQL;
     }
 
     /**
+     * 削除時の[WM_配送締時間臨時設定_更新]の更新処理。
+     *
+     * - 配送データについて、発注日を削除する
+     * - 締時間を削除する
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkDataByDelete(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_配送締時間臨時設定_更新] SET
+ [発注日] = CASE WHEN [納品日] > '' THEN '' ELSE [発注日] END
+,[締時間] = ''
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [WM_配送締時間臨時設定_更新]の削除処理。
      *
      * @param string $createDateTime ワーク作成日時
@@ -1911,17 +1949,20 @@ SQL;
     /**
      * 登録時の締時間の存在チェックと結果メッセージ取得処理
      *
+     * TODO 説明コメント記載
+     *
      * @param string $createDateTime ワーク作成日時
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function validateExistShimeTimeAndGetMessageByInsert(string $createDateTime): string
     {
+        //TODO 企業名、営業所名いるかも
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 8
  [M_店舗].[店舗名称] AS 店舗名
-,CASE TMP.[配送ﾊﾟﾀｰﾝCD]
+,CASE TMP.[配送パターンCD]
  WHEN 0 THEN '基本配送'
  WHEN 99999 THEN '全配送'
  ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
@@ -1930,20 +1971,41 @@ SELECT TOP 8
 ,TMP.[発注日]
  FROM
 (SELECT
- 発注締時間.[仕入先CD]
-,発注締時間.[企業CD]
-,発注締時間.[店舗CD]
-,発注締時間.[配送ﾊﾟﾀｰﾝCD]
-,発注締時間.[発注日]
+ ワーク.[仕入先CD]
+,ワーク.[企業CD]
+,ワーク.[店舗CD]
+,ワーク.[配送パターンCD]
+,ワーク.[発注日]
 ,ワーク.[納品日]
-,CASE WHEN MIN(発注締時間.[締時間]) OVER
+,RANK() OVER
+(PARTITION BY
+ ワーク.[仕入先CD]
+,ワーク.[企業CD]
+,ワーク.[店舗CD]
+,ワーク.[営業所CD]
+,ワーク.[発注日]
+ ORDER BY
+ 発注締時間.[店舗CD] DESC
+,発注締時間.[営業所CD] DESC
+,発注締時間.[企業CD] DESC
+,発注締時間.[配送パターンCD]
+) AS 優先度
+,CASE WHEN MAX(発注締時間.[締時間]) OVER
 (PARTITION BY
  ワーク.[仕入先CD]
 ,ワーク.[企業CD]
 ,ワーク.[店舗CD]
 ,ワーク.[仕入先営業所CD]
 ,ワーク.[発注日]
-) = '' THEN 1 ELSE 0 END AS 締時間有無
+) > '' THEN 1 ELSE 0 END AS 締時間有無
+,CASE WHEN MIN(ワーク.[配送パターンCD]) OVER
+(PARTITION BY
+ ワーク.[仕入先CD]
+,ワーク.[企業CD]
+,ワーク.[店舗CD]
+,ワーク.[仕入先営業所CD]
+,ワーク.[発注日]
+) = 99999 THEN 0 ELSE 1 END AS 配送パターン有無
  FROM [WM_配送締時間臨時設定_更新] AS ワーク
  LEFT JOIN
 (SELECT
@@ -1951,12 +2013,13 @@ SELECT TOP 8
 ,[営業所CD]
 ,[企業CD]
 ,[店舗CD]
-,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD
 ,[発注日]
 ,[発注曜日]
 ,[発注締時間] AS 締時間
  FROM [M_発注締時間] WITH(NOLOCK)
- WHERE NOT EXISTS
+ WHERE [当日納品区分] = 0
+ AND NOT EXISTS
 (SELECT * FROM [WM_配送締時間臨時設定_更新] AS SUB WITH(NOLOCK)
  WHERE SUB.[作成日時] = :createDateTime_1
  AND SUB.[AspitId] = :aspitId_1
@@ -1973,7 +2036,7 @@ SELECT TOP 8
 ,[営業所CD]
 ,[企業CD]
 ,[店舗CD]
-,[配送パターンCD] AS 配送ﾊﾟﾀｰﾝCD
+,[配送パターンCD]
 ,[発注日]
 ,0 AS 発注曜日
 ,[締時間]
@@ -1985,13 +2048,14 @@ SELECT TOP 8
  AND 発注締時間.[営業所CD] IN (0, ワーク.[仕入先営業所CD])
  AND 発注締時間.[企業CD] IN (0, ワーク.[企業CD])
  AND 発注締時間.[店舗CD] IN (0, ワーク.[店舗CD])
- AND 発注締時間.[配送ﾊﾟﾀｰﾝCD] IN (ワーク.[配送パターンCD], 99999)
+ AND 発注締時間.[配送パターンCD] IN (ワーク.[配送パターンCD], 99999)
  AND ( 発注締時間.[発注日] = '9999/99/99' AND 発注締時間.[発注曜日] = DATEPART(WEEKDAY, [ワーク].[発注日])
     OR 発注締時間.[発注日] <> '9999/99/99' AND 発注締時間.[発注日] = [ワーク].[発注日]
      )
  WHERE ワーク.[作成日時] = :createDateTime_3
  AND ワーク.[AspitId] = :aspitId_3
  AND ワーク.[締時間] = ''
+ AND ワーク.[更新フラグ] = 0
 ) AS TMP
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = TMP.[企業CD]
@@ -1999,9 +2063,10 @@ SELECT TOP 8
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
  ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
  AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = TMP.[仕入先CD]
- AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- WHERE TMP.[締時間有無] = 1
- AND TMP.[店舗CD] > 0
+ AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[優先度] = 1
+ AND TMP.[締時間有無] = 0
+ AND TMP.[配送パターン有無] = 1
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue("createDateTime_1", $createDateTime);
@@ -2023,17 +2088,20 @@ SQL;
     /**
      * 更新時の締時間の存在チェックと結果メッセージ取得処理
      *
+     *  TODO 説明コメント記載
+     *
      * @param string $createDateTime ワーク作成日時
      * @return string 結果メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function validateExistShimeTimeAndGetMessageByUpdate(string $createDateTime): string
     {
+        //TODO 企業名、営業所名いるかも
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 8
  [M_店舗].[店舗名称] AS 店舗名
-,CASE TMP.[配送ﾊﾟﾀｰﾝCD]
+,CASE TMP.[配送パターンCD_配送]
  WHEN 0 THEN '基本配送'
  WHEN 99999 THEN '全配送'
  ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
@@ -2042,28 +2110,51 @@ SELECT TOP 8
 ,TMP.[発注日]
  FROM
 (SELECT
- [M_発注締時間].[仕入先CD]
-,[M_発注締時間].[営業所CD]
-,[M_発注締時間].[企業CD]
-,[M_発注締時間].[店舗CD]
-,[M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
-,[M_発注締時間].[発注日]
+ [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] AS 仕入先CD_配送
+,[M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] AS 営業所CD_配送
+,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD] AS 企業CD_配送
+,[M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] AS 店舗CD_配送
+,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD_配送
+,[M_発注締時間].[仕入先CD] AS 仕入先CD_締時間
+,[M_発注締時間].[営業所CD] AS 営業所CD_締時間
+,[M_発注締時間].[企業CD] AS 企業CD_締時間
+,[M_発注締時間].[店舗CD] AS 店舗CD_締時間
+,[M_発注締時間].[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD_締時間
 ,[M_仕入先ｶﾚﾝﾀﾞ].[納品日]
-,COUNT(*) OVER
+,[M_仕入先ｶﾚﾝﾀﾞ].[発注日]
+,RANK() OVER
 (PARTITION BY
  リスト.[仕入先CD]
 ,リスト.[企業CD]
 ,リスト.[店舗CD]
-,リスト.[営業所CD]
+,リスト.[仕入先営業所CD]
 ,リスト.[日付]
-) AS 設定件数
+ ORDER BY
+ [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] DESC
+,[M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] DESC
+,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD] DESC
+,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+,[M_発注締時間].[店舗CD] DESC
+,[M_発注締時間].[営業所CD] DESC
+,[M_発注締時間].[企業CD] DESC
+,[M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
+,[M_発注締時間].[発注日]
+) AS 優先度
+,CASE WHEN MIN(リスト.[配送パターンCD]) OVER
+(PARTITION BY
+ [M_発注締時間].[仕入先CD]
+,[M_発注締時間].[営業所CD]
+,[M_発注締時間].[企業CD]
+,[M_発注締時間].[店舗CD]
+,[M_発注締時間].[発注日]
+) = 99999 THEN 0 ELSE 1 END AS 配送パターン有無
  FROM
 (SELECT
  [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
 ,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
 ,[M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
-,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS 営業所CD
-,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS 仕入先営業所CD
+,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD
 ,[M_仕入先ｶﾚﾝﾀﾞ].[日付]
  FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
  LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
@@ -2080,166 +2171,55 @@ GROUP BY
 ) AS リスト
  INNER JOIN [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
  ON [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = リスト.[仕入先CD]
- AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] IN (0, リスト.[営業所CD])
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] IN (0, リスト.[仕入先営業所CD])
  AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] IN (0, リスト.[企業CD])
  AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] IN (0, リスト.[店舗CD])
- AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] IN (リスト.[配送ﾊﾟﾀｰﾝCD], 99999)
- AND [M_仕入先ｶﾚﾝﾀﾞ].[日付] = リスト.[日付]
- AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
- INNER JOIN [M_発注締時間] WITH(NOLOCK)
- ON [M_発注締時間].[仕入先CD] = リスト.[仕入先CD]
- AND [M_発注締時間].[営業所CD] IN (0, リスト.[営業所CD])
- AND [M_発注締時間].[企業CD] IN (0, リスト.[企業CD])
- AND [M_発注締時間].[店舗CD] IN (0, リスト.[店舗CD])
- AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] IN (リスト.[配送ﾊﾟﾀｰﾝCD], 99999)
- AND [M_発注締時間].[当日納品区分] = 0
- AND ( [M_発注締時間].[発注日] = '9999/99/99' AND [M_発注締時間].[発注曜日] = DATEPART(WEEKDAY, [M_仕入先ｶﾚﾝﾀﾞ].[発注日])
-    OR [M_発注締時間].[発注日] <> '9999/99/99' AND [M_発注締時間].[発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
-     )
-) AS TMP
- LEFT JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = TMP.[企業CD]
- AND [M_店舗].[店舗CD] = TMP.[店舗CD]
- LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
- ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
- AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = TMP.[仕入先CD]
- AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- WHERE TMP.[設定件数] = 1
- AND TMP.[店舗CD] > 0
- AND EXISTS
-(SELECT * FROM [WM_配送締時間臨時設定_更新] AS SUB WITH(NOLOCK)
- WHERE SUB.[作成日時] = :createDateTime
- AND SUB.[AspitId] = :aspitId
- AND SUB.[仕入先CD] = TMP.[仕入先CD]
- AND SUB.[営業所CD] = TMP.[営業所CD]
- AND SUB.[企業CD] = TMP.[企業CD]
- AND SUB.[店舗CD] = TMP.[店舗CD]
- AND SUB.[配送パターンCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- AND SUB.[発注日] = TMP.[発注日]
- AND SUB.[締時間] = ''
-)
-SQL;
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue("createDateTime", $createDateTime);
-        $parameterInfoList->addStrValue("aspitId", $this->getAspitID());
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        //複数項目取得
-        $data = $stmt->selectArrayData();
-        //メッセージ生成
-        return $this->getMessageForValidateExistShimeTime($data);
-    }
-
-    /**
-     * 削除時の締時間の存在チェックと結果メッセージ取得処理
-     *
-     * @param string $createDateTime ワーク作成日時
-     * @return string 結果メッセージ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function validateExistShimeTimeAndGetMessageByDelete(string $createDateTime): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT TOP 8
- [M_店舗].[店舗名称] AS 店舗名
-,CASE TMP.[配送ﾊﾟﾀｰﾝCD]
- WHEN 0 THEN '基本配送'
- WHEN 99999 THEN '全配送'
- ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
- END AS 配送パターン名
-,TMP.[納品日]
-,TMP.[発注日]
- FROM
-(SELECT
- [M_発注締時間].[仕入先CD]
-,[M_発注締時間].[営業所CD]
-,[M_発注締時間].[企業CD]
-,[M_発注締時間].[店舗CD]
-,[M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
-,[M_発注締時間].[発注日]
-,[M_仕入先ｶﾚﾝﾀﾞ].[納品日]
-,COUNT(*) OVER
-(PARTITION BY
- リスト.[仕入先CD]
-,リスト.[企業CD]
-,リスト.[店舗CD]
-,リスト.[営業所CD]
-,リスト.[日付]
-) AS 設定件数
- FROM
-(SELECT
- [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
-,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS 営業所CD
-,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[日付]
- FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
- LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[仕入先CD] = [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
- AND [M_仕入先営業所設定].[企業CD] = [M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
- AND [M_仕入先営業所設定].[店舗CD] = [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
-GROUP BY
- [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
-,ISNULL([M_仕入先営業所設定].[営業所CD], 0)
-,[M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
-,[M_仕入先ｶﾚﾝﾀﾞ].[日付]
-) AS リスト
- INNER JOIN [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
- ON [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = リスト.[仕入先CD]
- AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] IN (0, リスト.[営業所CD])
- AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] IN (0, リスト.[企業CD])
- AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] IN (0, リスト.[店舗CD])
- AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] IN (リスト.[配送ﾊﾟﾀｰﾝCD], 99999)
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] IN (リスト.[配送パターンCD], 99999)
  AND [M_仕入先ｶﾚﾝﾀﾞ].[日付] = リスト.[日付]
  AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
  AND NOT EXISTS
-(SELECT * FROM [WM_配送締時間臨時設定_更新] AS SUB WITH(NOLOCK)
- WHERE SUB.[作成日時] = :createDateTime_1
- AND SUB.[AspitId] = :aspitId_1
- AND SUB.[仕入先CD] = [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
- AND SUB.[営業所CD] = [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD]
- AND SUB.[企業CD] = [M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
- AND SUB.[店舗CD] = [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
- AND SUB.[配送パターンCD] = [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
- AND SUB.[納品日] = [M_仕入先ｶﾚﾝﾀﾞ].[納品日]
+(SELECT * FROM [WM_配送締時間臨時設定_更新] AS 除外 WITH(NOLOCK)
+ WHERE 除外.[作成日時] = :createDateTime_1
+ AND 除外.[AspitId] = :aspitId_1
+ AND 除外.[仕入先CD] = [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
+ AND 除外.[営業所CD] = [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD]
+ AND 除外.[企業CD] = [M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
+ AND 除外.[店舗CD] = [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
+ AND 除外.[配送パターンCD] = [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+ AND 除外.[納品日] = [M_仕入先ｶﾚﾝﾀﾞ].[納品日]
+ AND 除外.[締時間] = ''
 )
  INNER JOIN [M_発注締時間] WITH(NOLOCK)
- ON [M_発注締時間].[仕入先CD] = リスト.[仕入先CD]
- AND [M_発注締時間].[営業所CD] IN (0, リスト.[営業所CD])
- AND [M_発注締時間].[企業CD] IN (0, リスト.[企業CD])
- AND [M_発注締時間].[店舗CD] IN (0, リスト.[店舗CD])
- AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] IN (リスト.[配送ﾊﾟﾀｰﾝCD], 99999)
+ ON [M_発注締時間].[仕入先CD] = [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
+ AND [M_発注締時間].[営業所CD] IN (0, [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD])
+ AND [M_発注締時間].[企業CD] IN (0, [M_仕入先ｶﾚﾝﾀﾞ].[企業CD])
+ AND [M_発注締時間].[店舗CD] IN (0, [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD])
+ AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] IN ([M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD], 99999)
  AND [M_発注締時間].[当日納品区分] = 0
  AND ( [M_発注締時間].[発注日] = '9999/99/99' AND [M_発注締時間].[発注曜日] = DATEPART(WEEKDAY, [M_仕入先ｶﾚﾝﾀﾞ].[発注日])
     OR [M_発注締時間].[発注日] <> '9999/99/99' AND [M_発注締時間].[発注日] = [M_仕入先ｶﾚﾝﾀﾞ].[発注日]
      )
 ) AS TMP
  LEFT JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = TMP.[企業CD]
- AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ ON [M_店舗].[企業CD] = TMP.[企業CD_配送]
+ AND [M_店舗].[店舗CD] = TMP.[店舗CD_配送]
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
- ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
- AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = TMP.[仕入先CD]
- AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- WHERE TMP.[設定件数] = 1
- AND TMP.[店舗CD] > 0
+ ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD_配送]
+ AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD] = TMP.[仕入先CD_配送]
+ AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD_配送]
+ WHERE TMP.[優先度] = 1
+ AND TMP.[配送パターン有無] = 1
  AND EXISTS
 (SELECT * FROM [WM_配送締時間臨時設定_更新] AS SUB WITH(NOLOCK)
  WHERE SUB.[作成日時] = :createDateTime_2
  AND SUB.[AspitId] = :aspitId_2
- AND SUB.[仕入先CD] = TMP.[仕入先CD]
- AND SUB.[営業所CD] = TMP.[営業所CD]
- AND SUB.[企業CD] = TMP.[企業CD]
- AND SUB.[店舗CD] = TMP.[店舗CD]
- AND SUB.[配送パターンCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- AND SUB.[発注日] = TMP.[発注日]
- AND SUB.[締時間] > ''
+ AND SUB.[仕入先CD] = TMP.[仕入先CD_締時間]
+ AND SUB.[営業所CD] = TMP.[営業所CD_締時間]
+ AND SUB.[企業CD] = TMP.[企業CD_締時間]
+ AND SUB.[店舗CD] = TMP.[店舗CD_締時間]
+ AND SUB.[配送パターンCD] = TMP.[配送パターンCD_締時間]
+ AND SUB.[納品日] = TMP.[納品日]
+ AND SUB.[締時間] = ''
 )
 SQL;
         $parameterInfoList = new ParameterInfoList();

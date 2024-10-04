@@ -430,6 +430,9 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
 
+    //TODO 未実装
+    // 一括設定レイヤ：基本配送、全配送　以外選択時、営業所チェックボックスを非活性 or 登録処理で無視する
+
     return true;
 }
 
@@ -1476,6 +1479,7 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
     if (typeof vFlg !== "boolean") {
         vFlg = false;
     }
+    //TODO 表示制御などで非表示のチェックボックスはチェックしない
     //チェックON・OFF
     $container.find("input[type=checkbox]").prop("checked", vFlg);
 }
