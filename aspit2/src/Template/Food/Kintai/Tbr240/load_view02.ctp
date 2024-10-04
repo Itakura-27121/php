@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 24.10.4 V2A9-450 【保守対応】勤務中従業員照会にて同じ従業員が2行表示される原因が知りたい(help-12402) by 高柳
  */
 ?>
 
