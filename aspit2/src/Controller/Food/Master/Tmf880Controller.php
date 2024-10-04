@@ -327,6 +327,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData = $this->request->getData() + ['meisaiSection' => []];
         $dao = new Tmf880Dao($this);
         $selectionData = [];
+        $shimeTimeList = [];
 
         //対象期間の算出
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
@@ -336,6 +337,8 @@ class Tmf880Controller extends BaseAspitMasterController
         ];
 
         try {
+            //日付を跨る締時間の表記を変更するために用意しておく
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
             $selectionData = $dao->selectSelection($requestData + [
                     'kigyoTenpo' => $this->getKigyoTenpo(),
@@ -349,7 +352,7 @@ class Tmf880Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'selectionData', 'requestData'));
+        $this->set(compact('resultCode', 'selectionData', 'shimeTimeList', 'requestData'));
     }
 
     /**
