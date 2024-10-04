@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var string        $fcmode
  * @version  Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 20.1.20  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 24.10.4【保守対応】勤務中従業員照会にて同じ従業員が2行表示される原因が知りたい(help-12402) by 高柳
  */
 ?>
 
@@ -106,7 +107,7 @@ use App\View\AspitFoodView;
                     $trClass = '';
                     if ($row["エラー"] === '1') {
                         $trClass = 'working-list-error-row';
-                    } elseif ($row["表示順"] === '4') {
+                    } elseif ($row["表示順"] === '3' || $row["表示順"] === '4') {
                         $trClass = 'working-list-out-row';
                     }
                     ?>
@@ -186,7 +187,7 @@ use App\View\AspitFoodView;
                         $trClass = '';
                         if ($row["エラー"] === '1') {
                             $trClass = 'working-list-error-row';
-                        } elseif ($row["表示順"] === '4') {
+                        } elseif ($row["表示順"] === '3' || $row["表示順"] === '4') {
                             $trClass = 'working-list-out-row';
                         }
                         ?>
