@@ -875,6 +875,16 @@ function asInitialize_loadLayer() {
 //region レイヤ用の関数（個別設定レイヤ・一括設定レイヤ）
 
 /**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayer(vMessage) {
+    $("#messageText_loadLayer").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayer").removeClass("display-none");
+}
+
+/**
  * 設定操作テーブルの表示制御処理
  */
 function asControlOperationTable_loadLayer() {

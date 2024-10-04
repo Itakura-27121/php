@@ -647,8 +647,13 @@ class Tmfb80Controller extends BaseAspitMasterController
         $shimeTimeList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //画面表示に必要な情報の取得
+            $singleData = $dao->selectSingleData($requestData);
+
+            //セレクトボックス用リスト取得
+            $holidayList = $dao->selectHolidayPeriodList();
+            $leadTimeList = $dao->selectLeadTimeList();
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
