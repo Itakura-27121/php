@@ -17,8 +17,10 @@ use App\View\AspitFoodView;
  * @var string        $baseDate
  * @var bool          $isPopup
  * ・コントローラーで設定したView変数
+ * @var bool          $isLogonHaisou
  * @var array         $searchFormData
  * @var array         $requestData
+ * @var array         $haisouPatternList
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -84,14 +86,16 @@ use App\View\AspitFoodView;
                 を含む<?= h($searchFormData['calenderWeeks']) ?>週間
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                配送部門名
-            </td>
-            <td>
-                <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
-            </td>
-        </tr>
+        <?php if (!$isLogonHaisou): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    配送部門名
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('haisouBumon', [], ['class' => 'width-full']); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 地区名
@@ -114,7 +118,7 @@ use App\View\AspitFoodView;
                 配送パターン名
             </td>
             <td>
-                <?= $this->AspitFood->select('haisouPattern', [], ['class' => 'width-full']) ?>
+                <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
             </td>
         </tr>
     </table>
