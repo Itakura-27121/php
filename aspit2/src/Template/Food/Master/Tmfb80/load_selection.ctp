@@ -53,7 +53,6 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
             </thead>
         <?php endif; ?>
         <tbody>
-        <?php /* TODO ダミーデータをべた書き */ ?>
         <?php foreach ($selectionData as $chikuRow): ?>
             <tr>
                 <td class="check selection-chiku">

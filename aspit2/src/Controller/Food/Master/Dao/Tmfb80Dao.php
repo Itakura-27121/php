@@ -84,6 +84,28 @@ SQL;
     }
 
     /**
+     * 配送基本設定済みチェック処理。
+     *
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistHaisouSettingList(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+FROM [M_配送部門用配送基本2014]
+WHERE [企業CD] = :kigyoCode
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
      * 地区リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
@@ -285,21 +307,21 @@ SQL;
                     'tenpoList' => [],
                 ];
                 if ($isGetRowData && $item['地区設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
+                    $rowData = $this->selectRowDataInSelection($key0, $key1, '0', $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, '0', '0', $row['配送パターンCD'], $row['対象日付']);
                     }
                     $carry[$key1]['rowList'] = $rowData;
                 }
             }
-            if (!array_key_exists($key2, $carry[$key1]['tenpoList'])) {
+            if ($item['店舗表示有無'] && !array_key_exists($key2, $carry[$key1]['tenpoList'])) {
                 $carry[$key1]['tenpoList'][$key2] = [
                     'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $haisouBumon),
                     'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
                     'rowList' => [],
                 ];
                 if ($isGetRowData && $item['店舗設定件数']) {
-                    $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
+                    $rowData = $this->selectRowDataInSelection($key0, '0', $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, $key2, $haisouBumon, $row['配送パターンCD'], $row['対象日付']);
                     }
@@ -312,6 +334,8 @@ SQL;
 
     /**
      * 設定対象情報のレコード取得処理。
+     *
+     * TODO: TMP内修正予定
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -326,6 +350,7 @@ SELECT DISTINCT
 ,TMP.[店舗CD]
 ,CASE WHEN TMP.[地区CD] > 0 THEN ISNULL([M_地区].[地区名称], '') ELSE '全地区' END AS [地区名]
 ,[M_店舗].[店舗名称] AS [店舗名]
+,TMP.[店舗表示有無]
 ,(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[企業CD] = TMP.[企業CD]
  AND SUB.[配送部門CD] = :haisouBumon_1
@@ -356,7 +381,8 @@ SELECT DISTINCT
  AND [M_配送ｶﾚﾝﾀﾞ].[発注日] <> ''
 )
 ) AS [地区設定件数]
-,(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+,CASE WHEN TMP.[店舗表示有無] = 0 THEN 0 ELSE
+    (SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[企業CD] = TMP.[企業CD]
  AND SUB.[配送部門CD] = :haisouBumon_3
  AND SUB.[地区CD] = 0
@@ -386,12 +412,21 @@ SELECT DISTINCT
  AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
  AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = ''
 )
-) AS [店舗設定件数]
+) END AS [店舗設定件数]
  FROM
 (SELECT
  [M_地区].[企業CD]
 ,0 AS [地区CD]
 ,[M_店舗].[店舗CD]
+,CASE WHEN EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_配送ｶﾚﾝﾀﾞ].[企業CD] = [M_店舗].[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[地区CD] = [M_地区].[地区CD]
+) THEN 0 ELSE 1 END AS 店舗表示有無
  FROM [M_地区] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
@@ -401,6 +436,7 @@ UNION ALL
  [企業CD]
 ,[地区CD]
 ,[店舗CD]
+,1 AS 店舗表示有無
  FROM [M_店舗] WITH(NOLOCK)
 ) AS TMP
  INNER JOIN [M_地区] WITH(NOLOCK)
@@ -472,7 +508,7 @@ SQL;
         //--------------------
         // 配送パターン名
         //--------------------
-        if ($criteria['haisouPattern'] > -999) {
+        if ($criteria['haisouPattern'] <> -999) {
             $parameterInfoList->addIntValue('haisouPattern_1', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_2', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_3', $criteria['haisouPattern']);
@@ -617,7 +653,7 @@ SQL;
         $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
         $parameterInfoList->addStrValue('targetDateFrom', $targetDateFrom);
         $parameterInfoList->addStrValue('targetDateTo', $targetDateTo);
-        if ($haisouPatternCode > -999) {
+        if ($haisouPatternCode !== "-999") {
             $parameterInfoList->addIntValue('haisouPatternCode', $haisouPatternCode);
         } else {
             $sql = str_replace('AND TMP.[配送パターンCD] = :haisouPatternCode', '', $sql);
@@ -806,7 +842,7 @@ SQL;
             //--------------------
             // 配送パターン名
             //--------------------
-            if ($criteria['haisouPattern'] > -999) {
+            if ($criteria['haisouPattern'] <> -999) {
                 $parameter = ":haisouPattern_$i";
                 $where .= " AND SUB.[配送ﾊﾟﾀｰﾝCD] = $parameter ";
                 $parameterInfoList->addIntValue($parameter, $criteria['haisouPattern']);

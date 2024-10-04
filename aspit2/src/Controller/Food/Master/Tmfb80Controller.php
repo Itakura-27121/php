@@ -11,7 +11,7 @@ use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Item\PagingItem;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -148,6 +148,13 @@ class Tmfb80Controller extends BaseAspitMasterController
                 return;
             }
 
+            //-->配送基本設定の存在チェック
+            if (!$dao->selectExistHaisouSettingList()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '配送基本設定'));
+                return;
+            }
+
             //-->地区リストの存在チェック
             if (!$dao->selectExistChikuList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
@@ -176,11 +183,8 @@ class Tmfb80Controller extends BaseAspitMasterController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb80', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfb80', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_CALENDER', 'tmfb80', 'loadCalender');
-            $this->addJsUrlParameter('URL_LOAD_CALENDER_FOR_APPEND', 'tmfb80', 'loadCalenderForAppend');
             $this->addJsUrlParameter('URL_LOAD_SELECTION', 'tmfb80', 'loadSelection');
-            $this->addJsUrlParameter('URL_LOAD_SELECTION_FOR_APPEND', 'tmfb80', 'loadSelectionForAppend');
             $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_MEISAI', 'tmfb80', 'getValidationDeleteMeisai');
             $this->addJsUrlParameter('URL_GET_VALIDATION_UPDATE_SINGLE', 'tmfb80', 'getValidationUpdateSingle');
             $this->addJsUrlParameter('URL_GET_VALIDATION_DELETE_SINGLE', 'tmfb80', 'getValidationDeleteSingle');
@@ -239,6 +243,9 @@ class Tmfb80Controller extends BaseAspitMasterController
             } else {
                 $resultCode = CODE_NO_RECORD;
             }
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tmfb80Controller->loadMeisai：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -336,56 +343,6 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'selectionData', 'requestData'));
-    }
-
-    /**
-     * 設定対象選択画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfb80/loadSelectionForAppend で呼ばれる。
-     */
-    public function loadSelectionForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('設定対象選択画面追加HTML読み込み処理');
-        $this->logger->debug('Tmfb80Controller->loadSelectionForAppend：設定対象選択画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tmfb80Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tmfb80Controller->loadSelection：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfb80Controller->loadSelectionForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
