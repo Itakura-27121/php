@@ -106,7 +106,7 @@ use App\View\AspitFoodView;
                     $trClass = '';
                     if ($row["エラー"] === '1') {
                         $trClass = 'working-list-error-row';
-                    } elseif ($row["表示順"] === '4') {
+                    } elseif ($row["表示順"] === '3' || $row["表示順"] === '4') {
                         $trClass = 'working-list-out-row';
                     }
                     ?>
@@ -186,7 +186,7 @@ use App\View\AspitFoodView;
                         $trClass = '';
                         if ($row["エラー"] === '1') {
                             $trClass = 'working-list-error-row';
-                        } elseif ($row["表示順"] === '4') {
+                        } elseif ($row["表示順"] === '3' || $row["表示順"] === '4') {
                             $trClass = 'working-list-out-row';
                         }
                         ?>
