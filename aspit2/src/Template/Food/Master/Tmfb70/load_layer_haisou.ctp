@@ -149,7 +149,10 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                 <table id="sourceDetailTable_loadLayerHaisou" class="detail-table">
                     <thead>
                     <tr>
-                        <td>リードタイム</td>
+                        <td class="label description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </td>
                     </tr>
                     </thead>
                     <tbody>
@@ -200,7 +203,10 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     <?php foreach ($singleData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
-                                <td class="label" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">特殊休日設定</td>
+                                <td class="label description" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">
+                                    特殊休日設定
+                                    <input type="hidden" class="id" value="description_specialHoliday">
+                                </td>
                             <?php endif; ?>
                             <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
