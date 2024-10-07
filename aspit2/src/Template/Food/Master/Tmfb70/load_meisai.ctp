@@ -29,13 +29,14 @@ $isExistTenpoAll = in_array("0", $requestData['tenpo'])
 
 <?php if ($pagingData->total > 0): ?>
     <?php //凡例 ?>
-    <div id="tableRowSampleColor_loadMeisai">
-        <label class="sample-basic"></label>
-        <span>：基本設定</span>
-        <label class="sample-chiku"></label>
-        <span>：地区</span>
-        <label class="sample-tenpo"></label>
-        <span>：店舗</span>
+    <div class="sample-container">
+        <div class="sample-title">【背景色】</div>
+        <div class="sample-basic"></div>
+        <div class="sample-text">：基本設定</div>
+        <div class="sample-chiku"></div>
+        <div class="sample-text">：地区</div>
+        <div class="sample-tenpo"></div>
+        <div class="sample-text">：店舗</div>
     </div>
     <?php if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL): ?>
         <div class="additional-hacchu-notice">

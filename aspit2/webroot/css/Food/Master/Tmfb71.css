@@ -178,7 +178,7 @@
 }
 
 /*確認画面 凡例用*/
-#resultContainer .sample-container {
+#resultContainer .sample-confirm {
     padding: 0 20px;
 }
 
@@ -227,6 +227,13 @@ div.sample-basic, div.sample-chiku, div.sample-tenpo {
     width: 40px;
     height: 20px;
     border: 1px #bbbbbb solid;
+}
+
+div.sample-title {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding-right: 5px;
 }
 
 div.sample-text {
