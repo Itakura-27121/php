@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\ExtJsLib;
 use App\View\AspitFoodView;
 
 /**
@@ -25,6 +26,9 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+
+//テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
+$this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>

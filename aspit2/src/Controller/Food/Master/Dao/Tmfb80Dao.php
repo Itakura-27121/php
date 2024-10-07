@@ -141,6 +141,9 @@ SQL;
      */
     public function selectHaisouPatternList(): array
     {
+        //選択無しを追加
+        $data[''] = '選択無し';
+
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -158,10 +161,6 @@ UNION ALL
 SELECT
 99999
 ,'全配送'
-UNION ALL
-SELECT
--999
-,'選択無し'
 ORDER BY
  [配送ﾊﾟﾀｰﾝCD]
 SQL;
@@ -170,7 +169,9 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('kigyoCode', $aspitSession->workComCode());
         //複数項目取得
-        return $stmt->selectKeyValueData();
+        $data += $stmt->selectKeyValueData();
+
+        return $data;
     }
 
     /**
@@ -328,6 +329,13 @@ SQL;
             }
         }
 
+        //・配送部門名
+        $haisouBumonName = '';
+        if ($haisouBumonCode > 0) {
+            $haisouBumonName = $this->selectHaisouBumonData($haisouBumonCode);
+        }
+        $data['配送部門名'] = $haisouBumonName;
+
         //・配送パターン名
         switch ($haisouPatternCode) {
             case 0:
@@ -393,6 +401,39 @@ SQL;
 
         //画面表示用データを返却
         return $data;
+    }
+
+    /**
+     * 配送部門名取得処理。
+     *
+     * @param string $haisouBumonCode 配送部門CD
+     * @return string 配送部門名
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHaisouBumonData(string $haisouBumonCode): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [店舗名称]
+FROM [M_店舗] WITH(NOLOCK)
+WHERE [企業CD] = :workComCode
+ AND [店舗CD] = :haisouBumonCode
+ AND [店舗区分] = 2
+SQL;
+        $aspitSession = $this->getAspitSession();
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        try {
+            //単一項目取得
+            $haisouBumonName = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //初期値を採用
+            $haisouBumonName = '';
+        }
+
+        return $haisouBumonName;
     }
 
     /**
@@ -834,7 +875,7 @@ SQL;
         //--------------------
         // 配送パターン名
         //--------------------
-        if ($criteria['haisouPattern'] <> -999) {
+        if ($criteria['haisouPattern'] > '') {
             $parameterInfoList->addIntValue('haisouPattern_1', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_2', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_3', $criteria['haisouPattern']);
@@ -854,7 +895,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix",);
+        $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix");
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -979,7 +1020,7 @@ SQL;
         $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
         $parameterInfoList->addStrValue('targetDateFrom', $targetDateFrom);
         $parameterInfoList->addStrValue('targetDateTo', $targetDateTo);
-        if ($haisouPatternCode !== "-999") {
+        if ($haisouPatternCode !== "") {
             $parameterInfoList->addIntValue('haisouPatternCode', $haisouPatternCode);
         } else {
             $sql = str_replace('AND TMP.[配送パターンCD] = :haisouPatternCode', '', $sql);
@@ -1038,7 +1079,7 @@ SQL;
      *                    ]
      * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
      */
-    private function getSplitKeyByRowKey(string $key): array
+    public function getSplitKeyByRowKey(string $key): array
     {
         //設定区分 + 企業CD + 地区CD + 店舗CD + 配送部門CD + 配送パターンCD + 対象日付(Ymd)
         $lengths = [1, 8, 4, 4, 4, 5, 8];
@@ -1310,7 +1351,7 @@ SQL;
             //--------------------
             // 配送パターン名
             //--------------------
-            if ($criteria['haisouPattern'] <> -999) {
+            if ($criteria['haisouPattern'] > '') {
                 $parameter = ":haisouPattern_$i";
                 $where .= " AND SUB.[配送ﾊﾟﾀｰﾝCD] = $parameter ";
                 $parameterInfoList->addIntValue($parameter, $criteria['haisouPattern']);
@@ -1328,7 +1369,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         for ($i = 0; $i < 3; $i++) {
-            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i",);
+            $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix_$i");
         }
         //複数項目取得
         $data = $stmt->selectArrayData();

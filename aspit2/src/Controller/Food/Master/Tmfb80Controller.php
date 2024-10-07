@@ -197,6 +197,7 @@ class Tmfb80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmfb80', 'loadLayerMultiple');
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
             $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
+            $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
@@ -634,7 +635,6 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadLayerSingle()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('個別設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadLayerSingle：個別設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -683,19 +683,28 @@ class Tmfb80Controller extends BaseAspitMasterController
         $holidayList = [];
         $leadTimeList = [];
         $shimeTimeList = [];
+        $haisouBumonName = '';
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //セレクトボックス用リスト取得
+            $haisouPatternList = $dao->selectHaisouPatternList();
+            $holidayList = $dao->selectHolidayPeriodList();
+            $leadTimeList = $dao->selectLeadTimeList();
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
+            $haisouBumonCode = substr($requestData['haisouBumon'], -4);
+            $haisouBumonName = $dao->selectHaisouBumonData($haisouBumonCode);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfb80Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->getCode();
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'haisouPatternList', 'holidayList', 'leadTimeList', 'shimeTimeList', 'requestData'));
+        $this->set(compact('resultCode', 'haisouPatternList', 'holidayList', 'leadTimeList', 'shimeTimeList', 'requestData', 'haisouBumonName'));
     }
 
 

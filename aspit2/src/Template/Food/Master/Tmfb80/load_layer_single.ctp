@@ -69,6 +69,12 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
+                    <td class="criteria-cell-label">配送部門名</td>
+                    <td>
+                        <?= h($singleData['配送部門名']) ?>
+                    </td>
+                </tr>
+                <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
                         <?= h($singleData['配送パターン名']) ?>

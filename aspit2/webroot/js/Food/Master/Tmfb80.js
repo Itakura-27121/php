@@ -19,10 +19,11 @@
 /*global URL_LOAD_LAYER_SINGLE: false */
 /*global URL_LOAD_LAYER_MULTIPLE: false */
 
-/*global MIN_YEAR: false */
-/*global MAX_YEAR: false */
 /*global isLogonHaisou: false */
 /*global logonTenpoCode: false */
+/*global MEISAI_MAX_COUNT: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 /*global FixedMidashi: false */
 
@@ -687,6 +688,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, MEISAI_MAX_COUNT));
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
