@@ -136,7 +136,7 @@ class Tbf370Controller extends BaseAspitKintaiController
             $this->addJsUrlParameter('URL_UPDATE_APPROVE', 'tbf370', 'updateApprove');
             $this->addJsUrlParameter('URL_WAIT_APPROVE', 'tbf370', 'waitApprove');
             $this->addJsUrlParameter('URL_UPDATE_REJECT', 'tbf370', 'updateReject');
-            $this->addJsNumberParameter('RETRY_MAX_COUNT', $retryMaxCount);
+            $this->addJsNumberParameter('RETRY_MAX_COUNT', in_array($retryMaxCount, range(0, 10), true) ? $retryMaxCount : 3);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
