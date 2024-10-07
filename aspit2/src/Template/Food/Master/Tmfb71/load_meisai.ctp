@@ -28,6 +28,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
     </div>
     <?php //凡例 ?>
     <div class="sample-container">
+        <div class="sample-title">【背景色】</div>
         <div class="sample-basic"></div>
         <div class="sample-text">：基本設定</div>
         <div class="sample-chiku"></div>

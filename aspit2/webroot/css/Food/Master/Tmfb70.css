@@ -47,22 +47,30 @@
 
 /*region loadMeisai用 */
 /* 凡例 */
-#tableRowSampleColor_loadMeisai {
-    padding: 9px 0;
+div.sample-container {
+    width: 400px;
+    margin: 10px 0 5px 0;
 }
 
-#tableRowSampleColor_loadMeisai > label {
-    margin-right: 5px;
-    color: black;
+div.sample-basic, div.sample-chiku, div.sample-tenpo {
+    display: table-cell;
+    width: 40px;
+    height: 20px;
     border: 1px #bbbbbb solid;
 }
 
-#tableRowSampleColor_loadMeisai > label:before {
-    content: "\003000\003000\003000";
+div.sample-title {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding-right: 5px;
 }
 
-#tableRowSampleColor_loadMeisai > span:not(:last-child) {
-    margin-right: 30px;
+div.sample-text {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding: 0 25px 0 5px;
 }
 
 #paginationArea_loadMeisai {
@@ -388,17 +396,17 @@ table.detail-table tr td.saturday {
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-basic td,
-.sample-basic {
+div.sample-basic {
     background-color: #f68c02;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-chiku td,
-.sample-chiku {
+div.sample-chiku {
     background-color: #fbcb7c;
 }
 
 #detailTable_loadMeisai tbody tr.hacchu-tenpo td,
-.sample-tenpo {
+div.sample-tenpo {
     background-color: #ffead6;
 }
 

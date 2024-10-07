@@ -29,13 +29,14 @@ $isExistTenpoAll = in_array("0", $requestData['tenpo'])
 
 <?php if ($pagingData->total > 0): ?>
     <?php //凡例 ?>
-    <div id="tableRowSampleColor_loadMeisai">
-        <label class="sample-basic"></label>
-        <span>：基本設定</span>
-        <label class="sample-chiku"></label>
-        <span>：地区</span>
-        <label class="sample-tenpo"></label>
-        <span>：店舗</span>
+    <div class="sample-container">
+        <div class="sample-title">【背景色】</div>
+        <div class="sample-basic"></div>
+        <div class="sample-text">：基本設定</div>
+        <div class="sample-chiku"></div>
+        <div class="sample-text">：地区</div>
+        <div class="sample-tenpo"></div>
+        <div class="sample-text">：店舗</div>
     </div>
     <?php if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL): ?>
         <div class="additional-hacchu-notice">
@@ -89,7 +90,16 @@ $isExistTenpoAll = in_array("0", $requestData['tenpo'])
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
+                $isShowParent = true;
+                if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
+                    $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
+                } else {
+                    $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'] && $row['追加発注有無'];
+                    if ($row['通常発注有無'] && !$row['追加発注有無']) {
+                        //上位設定参照の表示制御
+                        $isShowParent = false;
+                    }
+                }
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? 2 : 1;
                 $isSettingBtn = false;
 
@@ -156,7 +166,11 @@ $isExistTenpoAll = in_array("0", $requestData['tenpo'])
                                 <td class="weekday"><?= h($leadTimeList[$i][$row["納品日$i"]]) ?></td>
                             <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php if ($isShowParent): ?>
+                                <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="7"></td>
+                            <?php endif; ?>
                         <?php endif; ?>
                         <td class="picking" rowspan="<?= h($rowspan) ?>"><?= h($pickingList[$row["ピッキング日"]]) ?></td>
                         <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
@@ -170,7 +184,11 @@ $isExistTenpoAll = in_array("0", $requestData['tenpo'])
                                 <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
                             <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php if ($isShowParent): ?>
+                                <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="7"></td>
+                            <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
                     <td class="additional-hacchu" rowspan="<?= h($rowspan) ?>">

@@ -722,7 +722,7 @@ SQL;
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加発注が存在する場合NG
-            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受追加発注設定があるので削除できません。"];
+            return [Tmfb70Define::RESULT_TYPE_ERROR, "即受け追加発注設定があるので削除できません。"];
         }
 
         //・配送設定の存在チェック

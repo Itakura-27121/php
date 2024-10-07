@@ -956,10 +956,6 @@ function as_updateShimeTime(vData) {
  * deleteHaisouボタン押下時処理。
  */
 function asOnClick_deleteHaisou() {
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1030,10 +1026,6 @@ function as_deleteHaisou(vData) {
  * deleteShimeTimeボタン押下時処理。
  */
 function asOnClick_deleteShimeTime() {
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-
     //一番上にスクロールさせる
     aspit.scrollTop();
 
