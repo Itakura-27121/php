@@ -1492,7 +1492,7 @@ LEFT HASH JOIN (
     , [伝票番号]
     , COUNT(
         CASE WHEN ISNULL([伝票明細入力対象区分], 0) = 1
-             THEN CASE WHEN [S_伝票明細備考].[明細備考] > '' THEN NULL ELSE 1 END
+             THEN CASE WHEN [WTJ_未出荷一覧明細].[明細備考] > '' THEN NULL ELSE 1 END
              ELSE NULL
         END
       ) AS [伝票明細入力必須]
