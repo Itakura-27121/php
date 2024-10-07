@@ -21,6 +21,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitPDOException;
 use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
@@ -44,6 +45,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 23.10.18  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）　by 阿部
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
+ * @version  Rev 24.10.7  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺、村山
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -1002,6 +1004,7 @@ INSERT INTO [WTJ_未出荷一覧明細]
 , [伝票明細入力対象区分]
 , [消費税区分]
 , [消費税率区分]
+, [明細備考]
 )
 SELECT
   [WTJ_未出荷一覧].[作成日時]
@@ -1020,10 +1023,15 @@ SELECT
 , IsNull([M_業者企業食材].[伝票明細入力対象区分], 0)
 , [S_入出荷予定伝票MF].[消費税区分]
 , [S_入出荷予定伝票MF].[消費税率区分]
+, [S_伝票明細備考].[明細備考]
 FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
   ON [S_入出荷予定伝票MF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [S_入出荷予定伝票MF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
+LEFT JOIN S_伝票明細備考 WITH(NOLOCK)
+  ON [S_伝票明細備考].[企業CD] = [S_入出荷予定伝票MF].[企業CD]
+  AND [S_伝票明細備考].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号]
+  AND [S_伝票明細備考].[行番号] = [S_入出荷予定伝票MF].[行番号]
 LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
   ON [M_業者企業食材].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [M_業者企業食材].[業者CD] = [WTJ_未出荷一覧].[業者CD]
@@ -1199,7 +1207,18 @@ SQL;
                 $stmt->bindIntValue('kigyoCode', $kigyoCode);
             }
             //更新処理
-            $stmt->executeSql();
+            try {
+                $stmt->executeSql();
+            } catch (AspitPDOException $pdoEx) {
+                //タイムアウトが発生した場合は処理方法を変更してリトライ
+                if ($pdoEx->getCode() === CODE_SQL_TIMEOUT) {
+                    $this->logger->error("Tjf040Dao->updateMasterTankaDifference：タイムアウトが発生したためリトライを実行", $pdoEx);
+                    $kigyoCode = $aspitSession->workUserType() === UserType::HONBU ? $aspitSession->workComCode() : $kigyoCode;
+                    $this->updateWorkShokuzaiInfo_Timeout($criteria, (int)$kigyoCode);
+                    $this->updateMasterTankaDifference_Timeout($criteria, (int)$kigyoCode, $reducedTaxRateDate);
+                }
+            }
+
         }
     }
 
@@ -1226,6 +1245,149 @@ SQL;
 
         //SQL実行
         return $stmt->selectFirstCol();
+    }
+
+    /**
+     * [WTJ_未出荷一覧明細]の食材情報項目を更新する。
+     * ※タイムアウトエラーによるリトライ発生時のみ使用
+     * 企業CD単位での処理
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param int $kigyoCode 企業CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkShokuzaiInfo_Timeout(array $criteria, int $kigyoCode)
+    {
+
+//SQL構築
+        $sql = <<<SQL
+UPDATE [WTJ_未出荷一覧明細] SET
+  [伝票明細入力対象区分] = IsNull([店舗使用食材一覧].[伝票明細入力対象区分], 0)
+, [業者企業食材_相場品区分] = [店舗使用食材一覧].[相場品区分]
+, [本部売価] =
+    CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1
+        AND ISNULL([店舗使用食材一覧].[適用開始日_店舗毎], '') <> ''
+        AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日]
+        AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+    THEN CASE WHEN [店舗使用食材一覧].[新単価開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日]
+        THEN [店舗使用食材一覧].[本部新売価_店舗毎]
+        ELSE [店舗使用食材一覧].[本部旧売価_店舗毎]
+        END
+    ELSE CASE WHEN [店舗使用食材一覧].[新単価開始日] <= [WTJ_未出荷一覧明細].[出荷日]
+        THEN [店舗使用食材一覧].[本部新売価]
+        ELSE [店舗使用食材一覧].[本部旧売価]
+        END
+    END
+, [店舗売価] =
+    CASE WHEN [店舗使用食材一覧].[店舗毎単価使用区分] = 1
+        AND ISNULL([店舗使用食材一覧].[適用開始日_店舗毎], '') <> ''
+        AND [店舗使用食材一覧].[適用開始日_店舗毎] <= [WTJ_未出荷一覧明細].[出荷日]
+        AND [WTJ_未出荷一覧明細].[出荷日] <= [店舗使用食材一覧].[適用終了日_店舗毎]
+    THEN [店舗売価_店舗毎]
+    ELSE [店舗使用食材一覧].[店舗売価]
+    END
+, [業者企業食材_消費税区分] =
+    CASE WHEN ISNULL([店舗使用食材一覧].[新消費税区分開始日], '9999/99/99') > [WTJ_未出荷一覧明細].[出荷日]
+        THEN [店舗使用食材一覧].[消費税区分]
+        ELSE [店舗使用食材一覧].[新消費税区分]
+    END
+, [業者企業食材_消費税率区分] = [店舗使用食材一覧].[消費税率区分]
+FROM [WTJ_未出荷一覧明細] WITH(NOLOCK)
+LEFT JOIN (SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日, 0 AS 店舗毎単価使用区分, '' AS 適用開始日_店舗毎, '' AS 適用終了日_店舗毎, '' AS 新単価開始日_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 店舗売価_店舗毎, 0 AS 伝票明細入力対象区分
+) AS [店舗使用食材一覧]
+  ON [店舗使用食材一覧].[企業CD] = :kigyoCode_1
+  AND [店舗使用食材一覧].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
+  AND [店舗使用食材一覧].[店舗CD] = [WTJ_未出荷一覧明細].[店舗CD]
+  AND [店舗使用食材一覧].[仕入先CD] = [WTJ_未出荷一覧明細].[業者CD]
+  AND [店舗使用食材一覧].[企業食材CD] = [WTJ_未出荷一覧明細].[企業食材CD]
+  AND [店舗使用食材一覧].[開始日] <= [WTJ_未出荷一覧明細].[出荷日]
+  AND [店舗使用食材一覧].[終了日] > [WTJ_未出荷一覧明細].[出荷日]
+WHERE
+    [WTJ_未出荷一覧明細].[作成日時] = :createDateTime
+    AND [WTJ_未出荷一覧明細].[AspitID] = :aspitId
+    AND [WTJ_未出荷一覧明細].[企業CD] = :kigyoCode_2
+SQL;
+
+        //サブクエリの生成
+        $replaceSql = $this->getTenpoUsableShokuzaiSubQuery($criteria['kigyo'], $criteria['tenpo'], [
+            'kigyo'      => true,
+            'shiiresaki' => true,
+            'baika'      => true,
+            'perTenpo'   => true,
+        ]);
+        $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日, 0 AS 店舗毎単価使用区分, '' AS 適用開始日_店舗毎, '' AS 適用終了日_店舗毎, '' AS 新単価開始日_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 店舗売価_店舗毎, 0 AS 伝票明細入力対象区分", $replaceSql, $sql);
+        $sql = str_replace('[店舗売価_店舗毎]', $this->getTenpoBaikaPerTenpoByCode($criteria['kigyo'], $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。
+     * ※タイムアウトエラーによるリトライ発生時のみ使用
+     * 企業CD単位での処理
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param int $kigyoCode 企業CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateMasterTankaDifference_Timeout(array $criteria, int $kigyoCode, string $reducedTaxRateDate)
+    {
+
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WTJ_未出荷一覧]
+SET [ﾏｽﾀ単価差異] = 1
+WHERE [作成日時] = :createDateTime_1
+AND [AspitID] = :aspitId_1
+AND [企業CD] = :kigyoCode_1
+AND EXISTS (
+    SELECT *
+    FROM [WTJ_未出荷一覧明細] WITH (NOLOCK)
+    LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
+    ON [WTJ_未出荷一覧明細].[企業CD] = [M_企業仕入先].[企業CD]
+    AND [WTJ_未出荷一覧明細].[業者CD] = [M_企業仕入先].[仕入先CD]
+    WHERE [WTJ_未出荷一覧明細].[作成日時] = :createDateTime_2
+      AND [WTJ_未出荷一覧明細].[AspitID] = :aspitId_2
+      AND [WTJ_未出荷一覧明細].[企業CD] = :kigyoCode_2
+      AND (
+          ([WTJ_未出荷一覧明細].[業者企業食材_相場品区分] <> 2 AND [WTJ_未出荷一覧明細].[本部売価] <> [WTJ_未出荷一覧明細].[仕入単価])
+          OR ([WTJ_未出荷一覧明細].[業者企業食材_相場品区分] <> 2
+              AND [WTJ_未出荷一覧明細].[店舗売価] <> [WTJ_未出荷一覧明細].[店舗仕入単価]
+              AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1)
+          OR [WTJ_未出荷一覧明細].[業者企業食材_消費税区分] <> [WTJ_未出荷一覧明細].[消費税区分]
+          OR ([WTJ_未出荷一覧明細].[出荷日] >= :reducedTaxRateDate AND [WTJ_未出荷一覧明細].[業者企業食材_消費税率区分] <> [WTJ_未出荷一覧明細].[消費税率区分])
+      )
+      AND [WTJ_未出荷一覧明細].[作成日時] = [WTJ_未出荷一覧].[作成日時]
+      AND [WTJ_未出荷一覧明細].[AspitID] = [WTJ_未出荷一覧].[AspitID]
+      AND [WTJ_未出荷一覧明細].[業者CD] = [WTJ_未出荷一覧].[業者CD]
+      AND [WTJ_未出荷一覧明細].[伝票番号] = [WTJ_未出荷一覧].[伝票番号]
+      AND [WTJ_未出荷一覧明細].[企業CD] = [WTJ_未出荷一覧].[企業CD]
+)
+SQL;
+        if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+            //企業ユーザの場合
+            $sql = str_replace('AND ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) <> 1', '', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_2', $criteria['createDateTime']);
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindStrValue('reducedTaxRateDate', $reducedTaxRateDate);
+
+        //SQL実行
+        $stmt->executeSql();
     }
 
     /**
