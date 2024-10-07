@@ -1028,7 +1028,7 @@ FROM [WTJ_未出荷一覧] WITH(NOLOCK)
 LEFT JOIN [S_入出荷予定伝票MF] WITH(NOLOCK)
   ON [S_入出荷予定伝票MF].[企業CD] = [WTJ_未出荷一覧].[企業CD]
   AND [S_入出荷予定伝票MF].[企業伝票番号] = [WTJ_未出荷一覧].[伝票番号]
-LEFT JOIN S_伝票明細備考 WITH(NOLOCK)
+LEFT JOIN [S_伝票明細備考] WITH(NOLOCK)
   ON [S_伝票明細備考].[企業CD] = [S_入出荷予定伝票MF].[企業CD]
   AND [S_伝票明細備考].[企業伝票番号] = [S_入出荷予定伝票MF].[企業伝票番号]
   AND [S_伝票明細備考].[行番号] = [S_入出荷予定伝票MF].[行番号]
@@ -1049,7 +1049,8 @@ SQL;
     }
 
     /**
-     * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。
+     * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。*
+     * ※企業CD単位のループ実行でタイムアウトが発生した場合はその企業CDでリトライ処理を行う
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -1214,8 +1215,7 @@ SQL;
                 if ($pdoEx->getCode() === CODE_SQL_TIMEOUT) {
                     $this->logger->error("Tjf040Dao->updateMasterTankaDifference：タイムアウトが発生したためリトライを実行", $pdoEx);
                     $kigyoCode = $aspitSession->workUserType() === UserType::HONBU ? $aspitSession->workComCode() : $kigyoCode;
-                    $this->updateWorkShokuzaiInfo_Timeout($criteria, (int)$kigyoCode);
-                    $this->updateMasterTankaDifference_Timeout($criteria, (int)$kigyoCode, $reducedTaxRateDate);
+                    $this->retryUpdateMasterTankaDifference($criteria, (int)$kigyoCode);
                 }
             }
 
@@ -1248,6 +1248,20 @@ SQL;
     }
 
     /**
+     * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。
+     * ※updateMasterTankaDifference()のタイムアウトエラーによるリトライ処理発生時のみ使用
+     *
+     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param int $kigyoCode 企業CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function retryUpdateMasterTankaDifference(array $criteria, int $kigyoCode)
+    {
+        $this->updateWorkShokuzaiInfo_retry($criteria, $kigyoCode);
+        $this->updateMasterTankaDifference_retry($criteria, $kigyoCode);
+    }
+
+    /**
      * [WTJ_未出荷一覧明細]の食材情報項目を更新する。
      * ※タイムアウトエラーによるリトライ発生時のみ使用
      * 企業CD単位での処理
@@ -1256,7 +1270,7 @@ SQL;
      * @param int $kigyoCode 企業CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkShokuzaiInfo_Timeout(array $criteria, int $kigyoCode)
+    private function updateWorkShokuzaiInfo_retry(array $criteria, int $kigyoCode)
     {
 
 //SQL構築
@@ -1337,8 +1351,12 @@ SQL;
      * @param int $kigyoCode 企業CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMasterTankaDifference_Timeout(array $criteria, int $kigyoCode, string $reducedTaxRateDate)
+    private function updateMasterTankaDifference_retry(array $criteria, int $kigyoCode)
     {
+
+        //軽減税率施行日の取得
+        $dao = new MControlDao($this->info);
+        $reducedTaxRateDate = $dao->selectData()['軽減税率開始日'];
 
         //SQL構築
         $sql = <<<SQL
