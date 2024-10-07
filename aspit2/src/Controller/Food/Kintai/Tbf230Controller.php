@@ -448,6 +448,8 @@ class Tbf230Controller extends BaseAspitKintaiController
                 if ($request['retryCount'] > 0) {
                     //リトライ時は、初回で実績やワークの作成までは正常に済んでいるはずなので、人件費計算処理呼び出しのみ行う
                     $isUpdateKintai = "1";
+                    //打刻日付判定
+                    $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
                 } else {
                     //打刻確定処理を中断
                     $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
