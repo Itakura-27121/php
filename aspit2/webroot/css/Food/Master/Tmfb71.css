@@ -7,6 +7,10 @@
 
 
 /*region index用 */
+#stepsArea {
+    margin: 10px 0 5px 0;
+}
+
 /*複写元テーブル*/
 #requestContainer #detailTable_loadMeisai {
     width: auto;
