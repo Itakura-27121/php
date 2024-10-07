@@ -15,49 +15,24 @@ use App\View\AspitFoodView;
  * @var array         $leadTimeList
  * @var array         $shimeTimeList
  * @var array         $requestData
+ * @var string        $haisouBumonName
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO ダミーデータ
-$kubun = (string)rand(1, 3); //1:休日、2:配送、3:締時間
-$isConfirm = true;
-$today = date_create_immutable('today');
-$selectionData = [];
-for ($i = 0; $i < 6; $i++) {
-    $eigyoshoName = ($i === 0) ? '全地区' : "{$i}：地区名＿$i";
-    $data = [];
-    $data['type'] = 1;
-    $data['trClass'] = 'selection-chiku';
-    $data['code'] = $i;
-    $data['name'] = $eigyoshoName;
-    $data['dataList'] = [];
-    for ($k = 0; $k < rand(1, 3); $k++) {
-        $tenpoCode = $i . $k . "：店舗名＿" . $i . $k;
-        $tmp = [];
-        $tmp['type'] = 3;
-        $tmp['trClass'] = 'selection-tenpo';
-        $tmp['code'] = $i . $k;
-        $tmp['name'] = "{$eigyoshoName}　$tenpoCode";
-        $data['dataList'][] = $tmp;
-    }
-    $data['dataCount'] = count($data['dataList']);
-    $selectionData[] = $data;
-}
 ?>
 
 <div id="layerContainer_loadLayerMultiple">
     <div class="flexbox-space-between">
         <div class="title-main">休日・追加配送・締時間設定</div>
         <div>
-            <div id="actionCloseLayer_loadLayerMultiple" class="layer-closer-1 layer-close-button text-button">
+            <div class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
-    <div id="messageContainer_loadLayerMultiple" class="display-none">
+    <div id="messageContainer_loadLayer" class="display-none">
         <div class="flexbox-center">
-            <span id="messageText_loadLayerMultiple" class="notice-message"></span>
+            <span id="messageText_loadLayer" class="notice-message"></span>
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
@@ -80,10 +55,15 @@ for ($i = 0; $i < 6; $i++) {
             <table class="layer-operation-table criteria-table">
                 <tbody>
                 <tr>
+                    <td class="criteria-cell-label">配送部門名</td>
+                    <td>
+                        <?= h($haisouBumonName) ?>
+                    </td>
+                </tr>
+                <tr>
                     <td class="criteria-cell-label">配送パターン名</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('haisouPattern_loadLayer', ['0' => '基本配送'], ['id' => '', 'class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('haisouPattern_loadLayer', $haisouPatternList, ['class' => 'width-full']) ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -91,9 +71,8 @@ for ($i = 0; $i < 6; $i++) {
                 <tr class="operation-holiday display-none">
                     <td class="criteria-cell-label">休日期間</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
                         選択日から
-                        <?= $this->AspitFood->select('holiday_loadLayer', ['1' => '1日間']); ?>
+                        <?= $this->AspitFood->select('holiday_loadLayer', $holidayList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -101,8 +80,7 @@ for ($i = 0; $i < 6; $i++) {
                 <tr class="operation-lead-time display-none">
                     <td class="criteria-cell-label">リードタイム</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('leadTime_loadLayer', ['14' => '14日前']); ?>
+                        <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -110,8 +88,7 @@ for ($i = 0; $i < 6; $i++) {
                 <tr class="operation-shime-time display-none">
                     <td class="criteria-cell-label">締時間</td>
                     <td>
-                        <?php /* TODO ダミーデータをべた書き */ ?>
-                        <?= $this->AspitFood->select('shimeTime_loadLayer', ['00:00' => '24:00(00:00)']); ?>
+                        <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
                         <span class="display-none"></span>
                     </td>
@@ -142,7 +119,6 @@ for ($i = 0; $i < 6; $i++) {
                         <tr>
                             <td class="criteria-cell-label">表示区分</td>
                             <td>
-                                <?php /* TODO ダミーデータをべた書き */ ?>
                                 <?= $this->AspitFood->radio('selectionFilter', Tmfb80Define::getSelectionFilterList(), ['val' => Tmfb80Define::SELECTION_FILTER_ALL]); ?>
                             </td>
                         </tr>
@@ -219,6 +195,13 @@ for ($i = 0; $i < 6; $i++) {
                 </div>
             </div>
         </div>
+        <?php foreach ($requestData['chiku'] as $code): ?>
+            <?= $this->AspitFood->hidden('chiku[]', ['val' => $code]) ?>
+        <?php endforeach; ?>
+        <?= $this->AspitFood->hidden('haisouBumon', ['val' => $requestData['haisouBumonCode']]) ?>
+        <?php foreach ($requestData['tenpo'] as $code): ?>
+            <?= $this->AspitFood->hidden('tenpo[]', ['val' => $code]) ?>
+        <?php endforeach; ?>
         <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
