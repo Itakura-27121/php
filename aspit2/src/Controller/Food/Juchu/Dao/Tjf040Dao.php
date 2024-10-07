@@ -1497,10 +1497,6 @@ LEFT HASH JOIN (
         END
       ) AS [伝票明細入力必須]
     FROM [WTJ_未出荷一覧明細] WITH(NOLOCK)
-    LEFT JOIN [S_伝票明細備考] WITH(NOLOCK)
-      ON [S_伝票明細備考].[企業CD] = [WTJ_未出荷一覧明細].[企業CD]
-      AND [S_伝票明細備考].[企業伝票番号] = [WTJ_未出荷一覧明細].[伝票番号]
-      AND [S_伝票明細備考].[行番号] = [WTJ_未出荷一覧明細].[行番号]
   WHERE [WTJ_未出荷一覧明細].[作成日時] = :createDateTime_02
     AND [WTJ_未出荷一覧明細].[AspitID] = :aspitId_02
 	GROUP BY
