@@ -339,9 +339,7 @@ function asOnClick_loadMeisai() {
 function afValidate_loadMeisai() {
     const $tenpoSelected = $("#tenpo");
     //・店舗名：必須チェック
-    if ($tenpoSelected.val() === null) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($tenpoSelected);
+    if (!aspit.validateSelected($tenpoSelected, "店舗名", [])) {
         return false;
     }
 
