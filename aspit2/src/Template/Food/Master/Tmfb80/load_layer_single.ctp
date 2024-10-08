@@ -93,13 +93,19 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr class="operation-lead-time display-none">
-                    <td class="criteria-cell-label">リードタイム</td>
+                    <td class="criteria-cell-label description">
+                        リードタイム
+                        <input type="hidden" class="id" value="description_leadTime">
+                    </td>
                     <td>
                         <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList, ['val' => $singleData['リードタイム']]); ?>
                     </td>
                 </tr>
                 <tr class="operation-shime-time display-none">
-                    <td class="criteria-cell-label">締時間</td>
+                    <td class="criteria-cell-label description">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <td>
                         <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList, ['val' => $singleData['締時間']]); ?>
                     </td>

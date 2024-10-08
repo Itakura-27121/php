@@ -139,6 +139,49 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
     <div id="requestAdditionFlexRight"></div>
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
+
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_hacchuDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「発注日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        設定毎の発注日を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_shimeTime">
+    <div class="flexbox-space-between">
+        <div class="title-main">「発注締時間」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        発注日の締時間を表示します。
+    </div>
+</div>
+<div class="layer-description" id="description_leadTime">
+    <div class="flexbox-space-between">
+        <div class="title-main">「リードタイム」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        納品日の○日前を発注日とするかの期間を設定します。
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
+
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
     <div class="flexbox-center">
