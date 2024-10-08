@@ -482,9 +482,7 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //・店舗名：必須チェック
-    if ($("#tenpo :selected").length === 0) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($("#tenpo"));
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
         return false;
     }
     //チェックOK
@@ -832,10 +830,8 @@ function asOnClick_parentCopyButton_loadLayerHaisou() {
 function asOnClick_allCopyButton_loadLayerShimeTime() {
     const $shimeTimeSource = $("#shimeTimeSource");
     //・締時間：必須チェック
-    if ($shimeTimeSource.val() === "") {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "締時間"));
-        aspit.setFocus($shimeTimeSource);
-        return;
+    if (!aspit.validateSelected($shimeTimeSource, "締時間", [""])) {
+        return false;
     }
     //・締時間：一括反映
     $("select[name^=shimeTime_]").each(function () {
@@ -852,16 +848,12 @@ function asOnClick_allCopyButton_loadLayerHaisou() {
     const $leadTimeSource = $("#leadTimeSource");
     const $pickingSource = $("#pickingSource");
     //・リードタイム：必須チェック
-    if (+$leadTimeSource.val() === -1) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイム"));
-        aspit.setFocus($leadTimeSource);
-        return;
+    if (!aspit.validateSelected($leadTimeSource, "リードタイム", ["-1"])) {
+        return false;
     }
     //・ピッキング日：必須チェック
-    if (+$pickingSource.val() === -1) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "ピッキング日"));
-        aspit.setFocus($pickingSource);
-        return;
+    if (!aspit.validateSelected($pickingSource, "ピッキング日", ["-1"])) {
+        return false;
     }
 
     //・リードタイム：一括反映

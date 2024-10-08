@@ -53,6 +53,13 @@ div.sample-kigyo, div.sample-eigyosho, div.sample-tenpo {
     border: 1px #bbbbbb solid;
 }
 
+div.sample-title {
+    display: table-cell;
+    height: 20px;
+    vertical-align: middle;
+    padding-right: 5px;
+}
+
 div.sample-text {
     display: table-cell;
     height: 20px;

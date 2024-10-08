@@ -357,9 +357,7 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //・店舗名：必須チェック
-    if ($("#tenpo :selected").length === 0) {
-        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "店舗名"));
-        aspit.setFocus($("#tenpo"));
+    if (!aspit.validateSelected($("#tenpo"), "店舗名", [])) {
         return false;
     }
     //チェックOK
