@@ -330,6 +330,32 @@ use App\View\AspitFoodView;
         祝祭日を営業日とするか休日とするかの設定になります。
     </div>
 </div>
+<div class="layer-description" id="description_leadTime">
+    <div class="flexbox-space-between">
+        <div class="title-main">「リードタイム」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        納品日の○日前を受注日とするかの期間を設定します。
+    </div>
+</div>
+<div class="layer-description" id="description_specialHoliday">
+    <div class="flexbox-space-between">
+        <div class="title-main">「特殊休日設定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        特定の週の曜日を休日とするかの設定になります。
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>

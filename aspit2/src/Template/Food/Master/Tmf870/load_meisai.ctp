@@ -27,6 +27,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
 <?php if ($pagingData->total > 0): ?>
     <?php //凡例 ?>
     <div class="sample-container">
+        <div class="sample-title">【背景色】</div>
         <div class="sample-kigyo"></div>
         <div class="sample-text">：企業</div>
         <div class="sample-eigyosho"></div>
@@ -87,7 +88,16 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <?php
-                $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常受注有無'];
+                $isShowParent = true;
+                if ($requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL) {
+                    $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常受注有無'];
+                } else {
+                    $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常受注有無'] && $row['追加受注有無'];
+                    if ($row['通常受注有無'] && !$row['追加受注有無']) {
+                        //上位設定参照の表示制御
+                        $isShowParent = false;
+                    }
+                }
                 $rowspan = $isHaisouSearch && $isShowMultiRows ? ($row['ピッキング有無'] ? 3 : 2) : 1;
 
                 switch ($row['参照区分']) {
@@ -144,7 +154,11 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                             <?php endfor; ?>
                             <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($row['配送休日表示']) ?></td>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="8"><?= h($row['上位設定参照']) ?></td>
+                            <?php if ($isShowParent): ?>
+                                <td class="parent-notice" colspan="8"><?= h($row['上位設定参照']) ?></td>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="8"></td>
+                            <?php endif; ?>
                         <?php endif; ?>
                     <?php else: ?>
                         <td class="date description">
@@ -156,7 +170,11 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                                 <td class="weekday"><?= h($shimeTimeList[$row["締時間$i"]]) ?></td>
                             <?php endfor; ?>
                         <?php else: ?>
-                            <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php if ($isShowParent): ?>
+                                <td class="parent-notice" colspan="7"><?= h($row['上位設定参照']) ?></td>
+                            <?php else: ?>
+                                <td class="parent-notice" colspan="7"></td>
+                            <?php endif; ?>
                         <?php endif; ?>
                     <?php endif; ?>
                     <?php if ($requestData['existAdditionalJuchu'] === '1'): ?>
