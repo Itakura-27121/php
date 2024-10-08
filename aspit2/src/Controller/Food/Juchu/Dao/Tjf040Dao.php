@@ -1072,7 +1072,7 @@ SQL;
 
         //軽減税率施行日の取得
         $dao = new MControlDao($this->info);
-        $reducedTaxRateDate = $dao->selectData()['軽減税率開始日'];
+        $criteria += ['reducedTaxRateDate' => $dao->selectData()['軽減税率開始日']];
 
         //SQL構築
         $sql = <<<SQL
@@ -1200,7 +1200,7 @@ SQL;
             $stmt->bindStrValue('aspitId_01', $this->getAspitID());
             $stmt->bindStrValue('createDateTime_02', $criteria['createDateTime']);
             $stmt->bindStrValue('aspitId_02', $this->getAspitID());
-            $stmt->bindStrValue('reducedTaxRateDate', $reducedTaxRateDate);
+            $stmt->bindStrValue('reducedTaxRateDate', $criteria['reducedTaxRateDate']);
             if ($aspitSession->workUserType() === UserType::HONBU) {
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
             } else {
@@ -1214,8 +1214,8 @@ SQL;
                 //タイムアウトが発生した場合は処理方法を変更してリトライ
                 if ($pdoEx->getCode() === CODE_SQL_TIMEOUT) {
                     $this->logger->error("Tjf040Dao->updateMasterTankaDifference：タイムアウトが発生したためリトライを実行", $pdoEx);
-                    $kigyoCode = $aspitSession->workUserType() === UserType::HONBU ? $aspitSession->workComCode() : $kigyoCode;
-                    $this->retryUpdateMasterTankaDifference($criteria, (int)$kigyoCode);
+                    $kigyoCode = $aspitSession->workUserType() === UserType::SHIIRE ? $kigyoCode : $aspitSession->workComCode();
+                    $this->retryUpdateMasterTankaDifference($criteria, $kigyoCode, $tenpoCode);
                 }
             }
 
@@ -1252,12 +1252,13 @@ SQL;
      * ※updateMasterTankaDifference()のタイムアウトエラーによるリトライ処理発生時のみ使用
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
-     * @param int $kigyoCode 企業CD
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function retryUpdateMasterTankaDifference(array $criteria, int $kigyoCode)
+    private function retryUpdateMasterTankaDifference(array $criteria, string $kigyoCode, string $tenpoCode)
     {
-        $this->updateWorkShokuzaiInfo_retry($criteria, $kigyoCode);
+        $this->updateWorkShokuzaiInfo_retry($criteria, $kigyoCode, $tenpoCode);
         $this->updateMasterTankaDifference_retry($criteria, $kigyoCode);
     }
 
@@ -1267,10 +1268,11 @@ SQL;
      * 企業CD単位での処理
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
-     * @param int $kigyoCode 企業CD
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateWorkShokuzaiInfo_retry(array $criteria, int $kigyoCode)
+    private function updateWorkShokuzaiInfo_retry(array $criteria, string $kigyoCode, string $tenpoCode)
     {
 
 //SQL構築
@@ -1330,7 +1332,7 @@ SQL;
             'perTenpo'   => true,
         ]);
         $sql = str_replace("SELECT 0 AS 企業CD, 0 AS 企業食材CD, 0 AS 店舗CD, 0 AS 仕入先CD, '' AS 開始日, '' AS 終了日, 0 AS 相場品区分, '' AS 新単価開始日, 0 AS 本部旧売価, 0 AS 本部新売価, 0 AS 店舗売価, 0 AS 店舗単価適用ﾌﾗｸﾞ, 0 AS 消費税区分, 0 AS 新消費税区分, 0 AS 消費税率区分, '' 新消費税区分開始日, 0 AS 店舗毎単価使用区分, '' AS 適用開始日_店舗毎, '' AS 適用終了日_店舗毎, '' AS 新単価開始日_店舗毎, 0 AS 本部旧売価_店舗毎, 0 AS 本部新売価_店舗毎, 0 AS 店舗売価_店舗毎, 0 AS 伝票明細入力対象区分", $replaceSql, $sql);
-        $sql = str_replace('[店舗売価_店舗毎]', $this->getTenpoBaikaPerTenpoByCode($criteria['kigyo'], $criteria['tenpo'], '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
+        $sql = str_replace('[店舗売価_店舗毎]', $this->getTenpoBaikaPerTenpoByCode($kigyoCode, $tenpoCode, '店舗使用食材一覧', '[WTJ_未出荷一覧明細].[出荷日]'), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1348,15 +1350,11 @@ SQL;
      * 企業CD単位での処理
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
-     * @param int $kigyoCode 企業CD
+     * @param string $kigyoCode 企業CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateMasterTankaDifference_retry(array $criteria, int $kigyoCode)
+    private function updateMasterTankaDifference_retry(array $criteria, string $kigyoCode)
     {
-
-        //軽減税率施行日の取得
-        $dao = new MControlDao($this->info);
-        $reducedTaxRateDate = $dao->selectData()['軽減税率開始日'];
 
         //SQL構築
         $sql = <<<SQL
@@ -1402,7 +1400,7 @@ SQL;
         $stmt->bindStrValue('aspitId_2', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        $stmt->bindStrValue('reducedTaxRateDate', $reducedTaxRateDate);
+        $stmt->bindStrValue('reducedTaxRateDate', $criteria['reducedTaxRateDate']);
 
         //SQL実行
         $stmt->executeSql();
