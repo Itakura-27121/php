@@ -80,36 +80,54 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     </thead>
                     <tbody>
                     <tr>
-                        <td class="label">リードタイム</td>
+                        <td class="label description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <?php //曜日表示なしで表示 ?>
                             <td class="weekday"><?= h($parentData["納品日表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
-                        <td class="label">発注曜日・締時間</td>
+                        <td class="label description">
+                            発注曜日・締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($isNormalHacchu): ?>
                         <tr>
-                            <td class="label">特殊休日設定</td>
+                            <td class="label description">
+                                特殊休日設定
+                                <input type="hidden" class="id" value="description_specialHoliday">
+                            </td>
                             <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
                         </tr>
                         <tr>
-                            <td class="label">ピッキング日</td>
+                            <td class="label description">
+                                ピッキング日
+                                <input type="hidden" class="id" value="description_pickingDate">
+                            </td>
                             <td><?= h($parentData['ピッキング日表示']) ?></td>
                             <td class="dummy" colspan="6"></td>
                         </tr>
                         <tr>
-                            <td class="label">祝祭日休業設定</td>
+                            <td class="label description">
+                                祝祭日休業設定
+                                <input type="hidden" class="id" value="description_publicHoliday">
+                            </td>
                             <td><?= h(Tmfb70Define::getPublicHolidayList()[$parentData['祝祭日休業設定']]) ?></td>
                             <td class="dummy" colspan="6"></td>
                         </tr>
                     <?php else: ?>
                         <tr>
-                            <td class="label">ピッキング日</td>
+                            <td class="label description">
+                                ピッキング日
+                                <input type="hidden" class="id" value="description_pickingDate">
+                            </td>
                             <td><?= h($parentData['ピッキング日表示']) ?></td>
                             <td class="dummy" colspan="6"></td>
                         </tr>
@@ -149,7 +167,10 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                 <table id="sourceDetailTable_loadLayerHaisou" class="detail-table">
                     <thead>
                     <tr>
-                        <td>リードタイム</td>
+                        <td class="label description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </td>
                     </tr>
                     </thead>
                     <tbody>
@@ -191,7 +212,10 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     <?php endfor; ?>
                 </tr>
                 <tr>
-                    <td class="label" colspan="2">締時間</td>
+                    <td class="label description" colspan="2">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday"><span id="shimeTimeText_<?= h($i) ?>"></span></td>
                     <?php endfor; ?>
@@ -200,7 +224,10 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     <?php foreach ($singleData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
-                                <td class="label" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">特殊休日設定</td>
+                                <td class="label description" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">
+                                    特殊休日設定
+                                    <input type="hidden" class="id" value="description_specialHoliday">
+                                </td>
                             <?php endif; ?>
                             <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>
@@ -211,8 +238,9 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                         </tr>
                     <?php endforeach; ?>
                     <tr>
-                        <td class="label" colspan="2">
+                        <td class="label description" colspan="2">
                             ピッキング日
+                            <input type="hidden" class="id" value="description_pickingDate">
                         </td>
                         <td><?= $this->AspitFood->select('picking', $pickingList, ['val' => $singleData["ピッキング日"], 'class' => 'width-full']); ?></td>
                         <td class="dummy" colspan="6"></td>
@@ -230,8 +258,9 @@ $isNormalHacchu = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMA
                     </tr>
                 <?php else: ?>
                     <tr>
-                        <td class="label" colspan="2">
+                        <td class="label description" colspan="2">
                             ピッキング日
+                            <input type="hidden" class="id" value="description_pickingDate">
                         </td>
                         <td><?= $this->AspitFood->select('picking', $pickingList, ['val' => $singleData["ピッキング日"], 'class' => 'width-full']); ?></td>
                         <td class="dummy" colspan="6"></td>
