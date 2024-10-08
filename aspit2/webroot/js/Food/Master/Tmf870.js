@@ -1149,10 +1149,6 @@ function as_updateShimeTime(vData) {
  * 配送設定レイヤ：個別設定削除ボタン押下時処理。
  */
 function asOnClick_deleteHaisou() {
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1223,10 +1219,6 @@ function as_deleteHaisou(vData) {
  * 締時間設定レイヤ：個別設定削除ボタン押下時処理。
  */
 function asOnClick_deleteShimeTime() {
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-
     //一番上にスクロールさせる
     aspit.scrollTop();
 
