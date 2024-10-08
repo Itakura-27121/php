@@ -203,7 +203,7 @@ div.sample-selection-grid-layout {
     padding: 6px 0;
     display: grid;
     grid-template-rows: 20px;
-    grid-template-columns: repeat(3, 40px 60px);
+    grid-template-columns: repeat(3, 60px 60px);
     grid-column-gap: 4px;
 }
 

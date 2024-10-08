@@ -46,8 +46,14 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="check" colspan="2">選択</td>
                 <td class="operation">設定区分</td>
                 <td class="nouhin-date">日別(納品日)</td>
-                <td class="hacchu-date">発注日</td>
-                <td class="shime-time">締時間</td>
+                <td class="hacchu-date description">
+                    発注日
+                    <input type="hidden" class="id" value="description_hacchuDate">
+                </td>
+                <td class="shime-time description">
+                    締時間
+                    <input type="hidden" class="id" value="description_shimeTime">
+                </td>
                 <td class="haisou-pattern">配送パターン名</td>
             </tr>
             </thead>

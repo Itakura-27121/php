@@ -68,6 +68,7 @@ use App\View\AspitFoodView;
     <div id="selectionArea_loadMeisai">
         <?php /* 凡例 */ ?>
         <div class="sample-selection-grid-layout">
+            <div>【背景色】</div>
             <div class="sample-color sample-selection-chiku"></div>
             <div>：地区</div>
             <div class="sample-color sample-selection-tenpo"></div>

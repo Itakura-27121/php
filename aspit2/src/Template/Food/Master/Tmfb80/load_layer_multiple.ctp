@@ -78,7 +78,10 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr class="operation-lead-time display-none">
-                    <td class="criteria-cell-label">リードタイム</td>
+                    <td class="criteria-cell-label description">
+                        リードタイム
+                        <input type="hidden" class="id" value="description_leadTime">
+                    </td>
                     <td>
                         <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
@@ -86,7 +89,10 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr class="operation-shime-time display-none">
-                    <td class="criteria-cell-label">締時間</td>
+                    <td class="criteria-cell-label description">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <td>
                         <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList); ?>
                         <?php /* 更新確認押下のラベル表示用 */ ?>
@@ -105,6 +111,7 @@ use App\View\AspitFoodView;
                 <div id="selectionArea_loadLayerMultiple">
                     <?php /* 凡例 */ ?>
                     <div class="sample-selection-grid-layout">
+                        <div>【背景色】</div>
                         <div class="sample-color sample-selection-chiku"></div>
                         <div>：地区</div>
                         <div class="sample-color sample-selection-tenpo"></div>
