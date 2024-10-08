@@ -78,7 +78,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
+                <td class="code description">
+                    コード
+                    <input type="hidden" class="id" value="description_code">
+                </td>
                 <td class="name">名称</td>
                 <td class="date"><?= h($isHaisouSearch ? '納品曜日' : '受注曜日') ?></td>
                 <td class="weekday sunday">日</td>
@@ -89,7 +92,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                 <td class="weekday">金</td>
                 <td class="weekday saturday">土</td>
                 <?php if ($isHaisouSearch): ?>
-                    <td class="holiday">その他休日設定</td>
+                    <td class="holiday description">
+                        その他休日設定
+                        <input type="hidden" class="id" value="description_holiday">
+                    </td>
                 <?php endif; ?>
             </tr>
             </thead>
@@ -126,7 +132,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                     </td>
                 <?php endif; ?>
                 <?php if ($isHaisouSearch): ?>
-                    <td class="date">受注日</td>
+                    <td class="date description">
+                        受注日
+                        <input type="hidden" class="id" value="description_juchuDate">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= h($leadTimeList[$i][$copyFromList['juchu']["納品日$i"]]) ?>
@@ -134,7 +143,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
                     <?php endfor; ?>
                     <td class="holiday" rowspan="<?= h($rowspan) ?>"><?= h($copyFromList['holiday']['配送休日表示']) ?></td>
                 <?php else: ?>
-                    <td class="date">受注締時間</td>
+                    <td class="date description">
+                        受注締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= h($shimeTimeList[$copyFromList['shimeTime']["締時間$i"]]) ?>
@@ -144,7 +156,10 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
             </tr>
             <?php if ($isHaisouSearch): ?>
                 <tr>
-                    <td class="date">ピッキング日</td>
+                    <td class="date description">
+                        ピッキング日
+                        <input type="hidden" class="id" value="description_picking">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= h($pickingList[$i][$copyFromList['juchu']["ﾋﾟｯｷﾝｸﾞ日$i"]]) ?>

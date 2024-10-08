@@ -85,30 +85,45 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     </thead>
                     <tbody>
                     <tr>
-                        <td class="label">リードタイム</td>
+                        <td class="label description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <td class="weekday"><?= h($parentData["納品日表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
-                        <td class="label">受注曜日・締時間</td>
+                        <td class="label description">
+                            受注曜日・締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <tr>
-                        <td class="label">ピッキング日（曜日）</td>
+                        <td class="label description">
+                            ピッキング日（曜日）
+                            <input type="hidden" class="id" value="description_picking">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <td class="weekday"><?= h($parentData["ピッキング日表示$i"]) ?></td>
                         <?php endfor; ?>
                     </tr>
                     <?php if ($isNormalJuchu): ?>
                         <tr>
-                            <td class="label">特殊休日設定</td>
+                            <td class="label description">
+                                特殊休日設定
+                                <input type="hidden" class="id" value="description_specialHoliday">
+                            </td>
                             <td colspan="7"><?= h($parentData['配送休日'] ? "{$parentData['配送休日表示']}　が休日設定となります。" : '') ?></td>
                         </tr>
                         <tr>
-                            <td class="label">祝祭日休業設定</td>
+                            <td class="label description">
+                                祝祭日休業設定
+                                <input type="hidden" class="id" value="description_publicHoliday">
+                            </td>
                             <td><?= h(Tmf870Define::getPublicHolidayList()[$parentData['祝祭日休業設定']]) ?></td>
                             <td class="dummy" colspan="6"></td>
                         </tr>
@@ -148,8 +163,14 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 <table id="sourceDetailTable_loadLayerHaisou" class="detail-table">
                     <thead>
                     <tr>
-                        <td>リードタイム</td>
-                        <td>ピッキング日</td>
+                        <td class="description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </td>
+                        <td class="description">
+                            ピッキング日
+                            <input type="hidden" class="id" value="description_picking">
+                        </td>
                     </tr>
                     </thead>
                     <tbody>
@@ -185,7 +206,10 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="label" colspan="2">リードタイム受注曜日</td>
+                    <td class="label description" colspan="2">
+                        リードタイム受注曜日
+                        <input type="hidden" class="id" value="description_leadTime">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= $this->AspitFood->select("leadTime_$i", $leadTimeList[$i],
@@ -194,13 +218,19 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     <?php endfor; ?>
                 </tr>
                 <tr>
-                    <td class="label" colspan="2">締時間</td>
+                    <td class="label description" colspan="2">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday"><span id="shimeTimeText_<?= h($i) ?>"></span></td>
                     <?php endfor; ?>
                 </tr>
                 <tr>
-                    <td class="label" colspan="2">ピッキング日（曜日）</td>
+                    <td class="label description" colspan="2">
+                        ピッキング日（曜日）
+                        <input type="hidden" class="id" value="description_picking">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= $this->AspitFood->select("picking_$i", $pickingList[$i], ['val' => $singleData["ピッキング日$i"], 'class' => 'width-full']); ?>
@@ -211,7 +241,10 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     <?php foreach ($singleData['配送休日リスト'] as $key => $row): ?>
                         <tr>
                             <?php if ($row['第Ｎ曜日'] === '1'): ?>
-                                <td class="label" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">特殊休日設定</td>
+                                <td class="label description" rowspan="<?= h(count($singleData['配送休日リスト'])) ?>">
+                                    特殊休日設定
+                                    <input type="hidden" class="id" value="description_specialHoliday">
+                                </td>
                             <?php endif; ?>
                             <td class="weekday-label"><?= h($row['第Ｎ曜日名']) ?></td>
                             <?php for ($i = 1; $i <= 7; $i++): ?>

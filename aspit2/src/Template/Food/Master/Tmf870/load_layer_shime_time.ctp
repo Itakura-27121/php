@@ -83,7 +83,10 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                     </thead>
                     <tbody>
                     <tr>
-                        <td class="label">締時間</td>
+                        <td class="label description">
+                            締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                         <?php for ($i = 1; $i <= 7; $i++): ?>
                             <td class="weekday"><?= h($parentData["締時間表示$i"]) ?></td>
                         <?php endfor; ?>
@@ -118,7 +121,10 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 <table id="sourceDetailTable_loadLayerShimeTime" class="detail-table">
                     <thead>
                     <tr>
-                        <td>締時間</td>
+                        <td class="description">
+                            締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </td>
                     </tr>
                     </thead>
                     <tbody>
@@ -151,7 +157,10 @@ $isNormalJuchu = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_NORMAL;
                 </thead>
                 <tbody>
                 <tr>
-                    <td class="label">締時間</td>
+                    <td class="label description">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </td>
                     <?php for ($i = 1; $i <= 7; $i++): ?>
                         <td class="weekday">
                             <?= $this->AspitFood->select("shimeTime_$i", $shimeTimeList, ['val' => $singleData["締時間$i"], 'class' => 'width-full']); ?>
