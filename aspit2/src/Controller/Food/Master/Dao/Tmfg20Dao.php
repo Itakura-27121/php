@@ -3642,6 +3642,8 @@ SQL;
                 break;
         }
 
+        $meisai_select = str_replace('TOP 1001', '', $meisai_select);
+
         //SQL構築
         $sql = "SELECT *, :priceSettingTani AS 価格設定単位 ";
         $sql .= " FROM ( " . $meisai_select . " ) WK_Meisai";
