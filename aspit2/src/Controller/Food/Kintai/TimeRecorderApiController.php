@@ -736,7 +736,10 @@ class TimeRecorderApiController extends BaseAspitKintaiController
             $isBefore = false;
             //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
             if ($requestData["hidSelectedEmployeeDateTime"] === "" || is_null($requestData["hidSelectedEmployeeDateTime"])) {
-                $isBefore = true;
+                if ($request['RetryCount'] == 0) {
+                    //ローカルプログラム側が「サーバ未接続時に従業員選択＆打刻したデータ」を送ってきた場合を考慮して、非リトライ時を明確に回避する
+                    $isBefore = true;
+                }
             } else {
                 try {
                     if ($tbf230Dao->selectProcessedFlg($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["hidSelectedEmployeeDateTime"])) {
