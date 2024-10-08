@@ -340,7 +340,7 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        納品日の○日前を発注日とするかの期間を設定します。
+        納品日の○日前を受注日とするかの期間を設定します。
     </div>
 </div>
 <div class="layer-description" id="description_specialHoliday">
