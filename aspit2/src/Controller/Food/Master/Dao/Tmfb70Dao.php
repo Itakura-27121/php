@@ -696,7 +696,14 @@ SQL;
         $shimeTime1 = [];
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
-                //基本設定に上位設定は存在しない
+                if ($this->selectChikuLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                    //下位地区設定に配送設定:有 締時間設定：無 が存在する場合
+                    return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
+                }
+                if ($this->selectTenpoLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                    //下位店舗設定に配送設定:有 締時間設定：無 が存在する場合
+                    return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
+                }
                 break;
             case Tmfb70Define::ROW_TYPE_CHIKU:
                 //・締時間（基本設定）
@@ -807,6 +814,145 @@ SQL;
                 //あり得ない
                 throw new AspitUnexpectedException();
         }
+    }
+
+    /**
+     * 基本設定の締時間削除前チェック結果の取得処理。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @return bool
+     * @throws AspitDatabaseException $haisoumonCode
+     */
+    private function selectChikuLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_配送部門用配送基本2014] AS 配送基本 WITH(NOLOCK)
+LEFT JOIN [M_店舗] WITH(NOLOCK)
+ON [M_店舗].[企業CD] = 配送基本.[企業CD]
+AND [M_店舗].[店舗CD] = 配送基本.[店舗CD]
+LEFT JOIN [M_地区] WITH(NOLOCK)
+ON [M_地区].[企業CD] = 配送基本.[企業CD]
+AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+WHERE 配送基本.[企業CD] = :kigyoCode
+ AND 配送基本.[配送部門CD] = :haisouBumonCode
+ AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND 配送基本.[店舗CD] = 0
+ AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間配送]
+ WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
+  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[店舗CD] = 0
+  AND [当日納品区分] = 0
+  AND [発注日] = '9999/99/99'
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 基本設定の締時間削除前チェック結果の取得処理。
+     *
+     *  - 上位地区の配送設定：有、締時間設定：無 で店舗設定が配送設定：有 締時間設定：無の場合エラー
+     *    または上位地区の締時間設定：無 で店舗設定が配送設定：有 締時間設定：無の場合エラー
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @return bool
+     * @throws AspitDatabaseException $haisoumonCode
+     */
+    private function selectTenpoLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_配送部門用配送基本2014] AS 配送基本 WITH(NOLOCK)
+LEFT JOIN [M_店舗] WITH(NOLOCK)
+ON [M_店舗].[企業CD] = 配送基本.[企業CD]
+AND [M_店舗].[店舗CD] = 配送基本.[店舗CD]
+LEFT JOIN [M_地区] WITH(NOLOCK)
+ON [M_地区].[企業CD] = 配送基本.[企業CD]
+AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+WHERE 配送基本.[企業CD] = :kigyoCode
+ AND 配送基本.[配送部門CD] = :haisouBumonCode
+ AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND 配送基本.[地区CD] = 0
+ AND (EXISTS
+(SELECT *
+ FROM [M_配送部門用配送基本2014]
+ WHERE [M_配送部門用配送基本2014].[企業CD] = 配送基本.[企業CD]
+  AND [M_配送部門用配送基本2014].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_配送部門用配送基本2014].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_配送部門用配送基本2014].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_配送部門用配送基本2014].[店舗CD] = 0
+)
+AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間配送]
+ WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
+  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[店舗CD] = 0
+  AND [当日納品区分] = 0
+  AND [発注日] = '9999/99/99'
+)
+AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間配送]
+ WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
+  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_発注締時間配送].[地区CD] = 0
+  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
+  AND [当日納品区分] = 0
+  AND [発注日] = '9999/99/99'
+)
+OR NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間配送]
+ WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
+  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[店舗CD] = 0
+  AND [当日納品区分] = 0
+  AND [発注日] = '9999/99/99'
+)
+AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間配送]
+ WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
+  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
+  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
+  AND [M_発注締時間配送].[地区CD] = 0
+  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
+  AND [当日納品区分] = 0
+  AND [発注日] = '9999/99/99'
+))
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     //endregion
