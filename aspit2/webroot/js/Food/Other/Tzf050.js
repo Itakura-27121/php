@@ -10,12 +10,8 @@
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerDownload: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
-
 /**
- * 「サンプル画面(明細あり)」画面用JavaScriptファイル
+ * 「ASPIT使用状況測定データダウンロード」画面用JavaScriptファイル
  *
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
@@ -24,10 +20,10 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
+ * @property {Object} kigyoCode
+ * @property {Object} kigyoName
+ * @property {Object} kigyoCodeList
+ * @property {Object} kigyoCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -179,7 +175,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    $(document).on("change", "#searchForm input[name=kigyoCodeMethod]", asChangeKigyoCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -232,7 +228,7 @@ function asInitialize(vResetFlg) {
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeKigyoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -319,41 +315,30 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
 /**
  * コード・指定方法の変更時処理。
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeKigyoCodeMethod() {
+    const $kigyoCodeRangeArea = $("#kigyoCodeRangeArea");
+    const $kigyoCodeListArea = $("#kigyoCodeListArea");
+    switch ($(searchForm.kigyoCodeMethod).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //値指定
+            $(searchForm.kigyoCode).prop("disabled", false);
+            $(searchForm.kigyoCodeList).prop("disabled", true);
+            $kigyoCodeListArea.hide();
+            $kigyoCodeRangeArea.show();
             break;
         case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //複数指定
+            $(searchForm.kigyoCode).prop("disabled", true);
+            $(searchForm.kigyoCodeList).prop("disabled", false);
+            $kigyoCodeRangeArea.hide();
+            $kigyoCodeListArea.show();
             break;
     }
 }
@@ -417,57 +402,38 @@ function asOnClick_loadMeisai() {
  */
 function afValidate_loadMeisai() {
     //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
+    const kigyoCodeMethod = $(searchForm.kigyoCodeMethod).filter(":checked").val();
+    const $kigyoCode = $(searchForm.kigyoCode);
+    const $kigyoCodeList = $(searchForm.kigyoCodeList);
+    switch (kigyoCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
+            if (!aspit.validateNumericCode1($kigyoCode, "コード", 8)) {
                 return false;
             }
             break;
         case "2":
             //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
+            const kigyoCodeList = aspit.zenkakuToHankaku($kigyoCodeList.val());
+            let xArray = kigyoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
+            $kigyoCodeList.val(xArray.join("\n"));
             //次に配列要素を順番に入力値検証
             for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
                 const xTempValue = xArray[xIdx].trim();
                 if (xTempValue !== "") {
                     if (!aspit.isValidNumericCode(xTempValue)) {
                         alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($kigyoCodeList);
                         return false;
                     }
                     if (xTempValue - 0 < 1) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($kigyoCodeList);
                         return false;
                     }
                     if (!aspit.isValidMaxLength(xTempValue, 8)) {
                         alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
+                        aspit.setFocus($kigyoCodeList);
                         return false;
                     }
                 } else {
@@ -476,16 +442,16 @@ function afValidate_loadMeisai() {
             }
             if (xArray.length > 200) {
                 alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
+                aspit.setFocus($kigyoCodeList);
                 return false;
             }
-            $protoCodeList.val(xArray.join("\n"));
+            $kigyoCodeList.val(xArray.join("\n"));
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
+    const $kigyoName = $("#kigyoName");
+    if ($kigyoName.length) {
         //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
+        if (!aspit.validateMaxLength($kigyoName, "名称", 30)) {
             return false;
         }
     }

@@ -1,6 +1,6 @@
 @charset "utf-8";
 /**
- * 「サンプル画面(明細あり)」画面用レイアウト調整用スタイルシート
+ * 「ASPIT使用状況測定データダウンロード」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
@@ -42,6 +42,11 @@
     width: 170px;
 }
 
+#kigyoCodeList {
+    width: 170px;
+    height: 75px;
+}
+
 #kigyoName {
     width: 300px;
 }
@@ -59,13 +64,21 @@
 /*endregion*/
 
 /*region loadMeisai用 */
+.outputTarget {
+    background-color: #ffffff;
+}
+
+#outputTargetArea_loadMeisai {
+    width: 1000px;
+    margin-bottom: 30px;
+}
 
 #paginationArea_loadMeisai {
     width: 1000px;
 }
 
-#loadMeisai_preview {
-    width: 70px;
+#loadMeisai_download {
+    width: 100px;
 }
 
 #detailTable_loadMeisai {
@@ -77,32 +90,18 @@
     text-align: center;
 }
 
+#detailTable_loadMeisai tbody tr td.output {
+    width: 50px;
+}
+
 #detailTable_loadMeisai tbody tr td.code {
     width: 54px;
     text-align: right;
 }
 
 #detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+    width: 500px;
+    text-align: left;
 }
 
 /*endregion*/
