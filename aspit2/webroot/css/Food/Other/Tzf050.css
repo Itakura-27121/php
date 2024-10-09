@@ -38,8 +38,12 @@
     height: 75px;
 }
 
-#protoName {
-    width: calc(100% - 50px);
+#kigyoCode {
+    width: 170px;
+}
+
+#kigyoName {
+    width: 300px;
 }
 
 #requestAdditionFlexContainer {
@@ -61,7 +65,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
