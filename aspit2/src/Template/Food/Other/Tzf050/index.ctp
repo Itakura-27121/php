@@ -5,7 +5,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」の検索条件画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -36,8 +36,6 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
-
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -124,7 +122,7 @@ use App\View\AspitFoodView;
                 対象月度
             </td>
             <td>
-                <?= $this->AspitFood->nengetsu('targetGetsudo', $settingList['minYear'], $settingList['maxYear'],
+                <?= $this->AspitFood->nengetsu('targetGetsudo', '0000', '9999',
                     date_create('-1 month')->format('Y/m'), ['unlimitedYear' => true, 'getsudo' => true]); ?>
             </td>
         </tr>

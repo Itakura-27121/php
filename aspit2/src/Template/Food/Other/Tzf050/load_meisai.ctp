@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $meisaiHeaderList
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
 ?>
@@ -19,19 +20,23 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="outputTargetArea_loadMeisai">
         <table id="criteriaTable" class="outputTargetArea_loadMeisai criteria-table">
+
             <tr>
                 <td class="criteria-cell-label">
                     出力対象
                 </td>
                 <td class="cell-criteria-field outputTarget">
-                    <label>
-                        <?= $this->AspitFood->checkbox('outputTarget'); ?>発注
-                    </label>
+                    <?php foreach ($meisaiHeaderList as $row): ?>
+
+                        <label>
+                            <?= $this->AspitFood->checkbox('isYetShoninShokuzai'); ?>
+                            <?= h($row['ｼｽﾃﾑ略称']) ?>
+                        </label>
+                    <?php endforeach; ?>
+
                 </td>
             </tr>
-            <tr>
-                <br/>
-            </tr>
+
         </table>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
@@ -58,15 +63,15 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="output">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                        <?= $this->AspitFood->checkbox('outputFlag_' . $key, ['class' => 'output']); ?>
                     </td>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span><?= h($row['企業CD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業CD']]); ?>
                     </td>
                     <td class="name">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span><?= h($row['企業名称']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>

@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -25,7 +26,7 @@ use Exception;
 
 
 /**
- * 「サンプル画面(明細あり)」画面の業務画面コントローラー。
+ * 「ASPIT使用状況測定データダウンロード」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/other/tzf050/ と対応。
  *
@@ -67,10 +68,10 @@ class Tzf050Controller extends BaseAspitOtherController
     const REVISION = '24.10.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** ﾊﾟﾀｰﾝCD。 */
+    const PATTERN_CODE = 1;
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -95,7 +96,6 @@ class Tzf050Controller extends BaseAspitOtherController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tzf050Controller->index：検索条件画面初期表示');
 
@@ -108,22 +108,24 @@ class Tzf050Controller extends BaseAspitOtherController
             $dao = new Tzf050Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-
-            //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            // マスタ設定がない場合
+            if (empty($dao->selectExistPatternList(self::PATTERN_CODE))) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '内部設定マスタに対象データを設定してください。');
+                return;
+            }
 
             //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList['minYear'] = date_create()->modify('-1 year')->format('Y');
             $settingList['maxYear'] = date_create()->modify('+2 year')->format('Y');
+
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tzf050', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tzf050', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'tzf050', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tzf050', 'waitDownload');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD', 'tzf050', 'loadLayerDownload');
+
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
         } catch (AspitException $e) {
@@ -134,15 +136,14 @@ class Tzf050Controller extends BaseAspitOtherController
     }
 
     /**
-     * サンプル明細画面HTML読み込み処理。
+     * 明細画面HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/other/tzf050/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面HTML読み込み処理');
-        $this->logger->debug('Tzf050Controller->loadMeisai：サンプル明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('明細画面HTML読み込み処理');
+        $this->logger->debug('Tzf050Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -155,23 +156,18 @@ class Tzf050Controller extends BaseAspitOtherController
         $dao = new Tzf050Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
-
+        $meisaiHeaderList = [];
         try {
+            $meisaiHeaderList = $dao->selectMeisaiHeaderList(self::PATTERN_CODE);
             if ($createDateTime === '') {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                $this->logger->debug('Tzf050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tzf050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -179,8 +175,8 @@ class Tzf050Controller extends BaseAspitOtherController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tzf050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            $this->logger->debug('Tzf050Controller->loadMeisai：明細画面用のデータを取得');
+            $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -192,58 +188,7 @@ class Tzf050Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * サンプル明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/other/tzf050/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('サンプル明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tzf050Controller->loadMeisaiForAppend：サンプル明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tzf050Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tzf050Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf050Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'meisaiHeaderList'));
     }
 
     /**
@@ -365,34 +310,52 @@ class Tzf050Controller extends BaseAspitOtherController
     }
 
     /**
-     * 履歴レイヤHTML読み込み処理。
+     * ダウンロードレイヤHTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/other/tzf050/loadLayerDownload で呼ばれる。
      */
     public function loadLayerDownload()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('履歴レイヤHTML読み込み処理');
-        $this->logger->debug('Tzf050Controller->loadLayerDownload：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('ダウンロードレイヤHTML読み込み処理');
+        $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tzf050Dao($this);
-        $settingList = [];
+        $downloadLogList = [];
+        $downloadCriteriaList = [];
+        $downloadKeepDays = 1;
+        $openTimestamp = date_create_immutable()->getTimestamp();
+        $existsProcessing = false;
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //・ダウンロードログテーブルのレコード取得
+            $this->logger->debug('Tzf050Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
+            if ($downloadLogList) {
+                $this->logger->debug('Tzf050Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
+                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
+            }
 
+            //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
+            $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
+            foreach ($downloadLogList as $downloadLog) {
+                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+                    $existsProcessing = true;
+                    break;
+                }
+            }
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tzf050Controller->loadLayerDownload：履歴レイヤHTML読み込み処理エラー', $e);
+            $this->logger->error('Tzf050Controller->loadHistoryLayer：ダウンロードレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays'));
+
     }
 
     /**
@@ -468,32 +431,10 @@ class Tzf050Controller extends BaseAspitOtherController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -503,14 +444,7 @@ class Tzf050Controller extends BaseAspitOtherController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -521,7 +455,6 @@ class Tzf050Controller extends BaseAspitOtherController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -535,14 +468,6 @@ class Tzf050Controller extends BaseAspitOtherController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
