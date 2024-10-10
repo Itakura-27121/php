@@ -1216,6 +1216,8 @@ SQL;
                     $this->logger->error("Tjf040Dao->updateMasterTankaDifference：タイムアウトが発生したためリトライを実行", $pdoEx);
                     $kigyoCode = $aspitSession->workUserType() === UserType::SHIIRE ? $kigyoCode : $aspitSession->workComCode();
                     $this->retryUpdateMasterTankaDifference($criteria, $kigyoCode, $tenpoCode);
+                } else {
+                    throw new AspitDatabaseUnexpectedException();
                 }
             }
 
