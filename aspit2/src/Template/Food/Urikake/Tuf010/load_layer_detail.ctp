@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -13,14 +12,19 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerDetail">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerDetail）</div>
-        <div>
-            <div id="actionCloseLayer_loadLayerDetail" class="layer-closer-1 layer-close-button text-button">
+        <div class="title-main">売掛明細照合</div>
+        <div class="flexbox-flex-end">
+            <div id="commandGotoTjf060UriageDenpyo_loadLayerDetail" class="command-button text-button">
+                出荷訂正
+            </div>
+            <div id="actionIsanClearing_loadLayerDetail" class="command-button text-button command-important">
+                違算消込
+            </div>
+            <div id="actionCloseLayer_loadLayerDetail" class="layer-closer-1 command-button text-button">
                 閉じる
             </div>
         </div>
@@ -35,53 +39,83 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetail', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerDetail">
-            <table id="criteriaTable_loadLayerDetail" class="criteria-table">
+            <table id="denpyoHeader_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerDetail', 'class' => 'numeric-8']); ?>
-                    </td>
+                    <td class="criteria-cell-label">企業名</td>
+                    <td class="cell-criteria-field"></td>
+                    <td class="criteria-cell-label">出荷日</td>
+                    <td class="cell-criteria-field"></td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerDetail', 'class' => 'width-full']); ?>
-                    </td>
+                    <td class="criteria-cell-label">店舗名</td>
+                    <td class="cell-criteria-field"></td>
+                    <td class="criteria-cell-label">精算仕入日</td>
+                    <td class="cell-criteria-field"></td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerDetail', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerDetail', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerDetail', 'class' => 'width-full']); ?>
-                    </td>
+                    <td class="criteria-cell-label">伝票番号</td>
+                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="criteria-cell-label">売上日</td>
+                    <td class="cell-criteria-field"></td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerDetail">
-                    登録
+            <table id="choaiTable_loadLayerDetail" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">受注仕入先名</td>
+                    <td class="cell-criteria-field"></td>
+                    <td class="criteria-cell-label">受注営業所名</td>
+                    <td class="cell-criteria-field"></td>
+                </tr>
+                </tbody>
+            </table>
+            <table id="saiKingakuTable_loadLayerDetail" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">差異税抜金額(円)</td>
+                    <td class="cell-criteria-field table-cell-right"></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">差異消費税(円)</td>
+                    <td class="cell-criteria-field table-cell-right"></td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div id="descriptionArea">
+                <div class="flexbox-flex-start">
+                    <div class="denpyo-sample sai-item"></div>
+                    <span class="separator">：</span>
+                    <span class="detail">差異あり</span>
                 </div>
             </div>
+
+            <table id="detailTable_loadLayerDetail" class="detail-table">
+                <thead>
+                <tr>
+                    <td class="shukka-kingaku">出荷金額</td>
+                    <td class="sai-kingaku" rowspan="2">差異金額</td>
+                    <td class="shokuzai-code" rowspan="2">食材コード</td>
+                    <td class="shokuzai-name" rowspan="2">食材名</td>
+                    <td class="kikaku" rowspan="2">規格</td>
+                    <td class="shukka-amount">出荷量</td>
+                    <td class="unit-name" rowspan="2">単位</td>
+                    <td class="irisu" rowspan="2">入数</td>
+                    <td class="shukka-tanka">出荷単価</td>
+                    <td class="shukka-tax">出荷税区分</td>
+                    <td class="shukka-tax-rate">出荷税率区分</td>
+                </tr>
+                <tr>
+                    <td class="kaikake-kingaku">買掛金額</td>
+                    <td class="kaikake-amount">買掛量</td>
+                    <td class="kaikake-tanka">買掛単価</td>
+                    <td class="kaikake-tax">買掛税区分</td>
+                    <td class="kaikake-tax-rate">買掛税率区分</td>
+                </tr>
+                </thead>
+            </table>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
