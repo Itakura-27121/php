@@ -481,7 +481,7 @@ class Tmf880Controller extends BaseAspitMasterController
         //・削除処理
         try {
             //・ワーク登録、入力チェック
-            $dao->insertWorkDeleteMeisai($requestData, $createDateTime);
+            $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
 
             //・トランザクションテーブルの削除
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -529,7 +529,7 @@ class Tmf880Controller extends BaseAspitMasterController
         //・更新処理
         try {
             //・ワーク登録、入力チェック
-            $dao->insertWorkUpdateSingle($requestData, $createDateTime);
+            $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -578,7 +578,7 @@ class Tmf880Controller extends BaseAspitMasterController
         //・削除処理
         try {
             //・ワーク登録、入力チェック
-            $dao->insertWorkDeleteSingle($requestData, $createDateTime);
+            $dao->insertWorkBeforeDeleteSingle($requestData, $createDateTime);
 
             //・トランザクションテーブルの削除
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
@@ -631,7 +631,7 @@ class Tmf880Controller extends BaseAspitMasterController
         //・更新処理
         try {
             //・ワーク登録、入力チェック
-            $dao->insertWorkUpdateMultiple($requestData, $createDateTime);
+            $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
 
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
