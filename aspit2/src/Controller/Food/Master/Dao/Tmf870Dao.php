@@ -2236,7 +2236,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
   AND [M_配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
-(SELECT 0 AS 地区サブクエリ
+(SELECT 0 AS 営業所サブクエリ
 )
 AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
@@ -2252,7 +2252,7 @@ AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
 )
 OR NOT EXISTS
-(SELECT 0 AS 地区サブクエリ
+(SELECT 0 AS 営業所サブクエリ
 )
 AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
@@ -2283,7 +2283,7 @@ SELECT *
   AND [発注日] = '9999/99/99'
 Parts;
 
-        $sql = str_replace('SELECT 0 AS 地区サブクエリ', $eigyoshoSubQuery, $sql);
+        $sql = str_replace('SELECT 0 AS 営業所サブクエリ', $eigyoshoSubQuery, $sql);
         $sql = str_replace('SELECT 1 AS 店舗サブクエリ', $tenpoSubQuery, $sql);
 
 
@@ -2384,7 +2384,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
   AND [M_配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
-(SELECT 0 AS 地区サブクエリ
+(SELECT 0 AS 営業所サブクエリ
 )
 AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
@@ -2400,7 +2400,7 @@ AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
 )
 OR NOT EXISTS
-(SELECT 0 AS 地区サブクエリ
+(SELECT 0 AS 営業所サブクエリ
 )
 AND NOT EXISTS
 (SELECT 1 AS 店舗サブクエリ
@@ -2431,7 +2431,7 @@ SELECT *
   AND [発注日] = '9999/99/99'
 Parts;
 
-        $sql = str_replace('SELECT 0 AS 地区サブクエリ', $eigyoshoSubQuery, $sql);
+        $sql = str_replace('SELECT 0 AS 営業所サブクエリ', $eigyoshoSubQuery, $sql);
         $sql = str_replace('SELECT 1 AS 店舗サブクエリ', $tenpoSubQuery, $sql);
 
         //プリペアドステートメント
