@@ -1217,7 +1217,7 @@ SQL;
                     $kigyoCode = $aspitSession->workUserType() === UserType::SHIIRE ? $kigyoCode : $aspitSession->workComCode();
                     $this->retryUpdateMasterTankaDifference($criteria, $kigyoCode, $tenpoCode);
                 } else {
-                    throw new AspitDatabaseUnexpectedException();
+                    throw $pdoEx;
                 }
             }
 
