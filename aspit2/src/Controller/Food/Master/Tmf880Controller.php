@@ -484,8 +484,8 @@ class Tmf880Controller extends BaseAspitMasterController
             $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
 
             //・トランザクションテーブルの削除
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                return $dao->deleteMeisai($requestData);
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+                return $dao->deleteMeisai($createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -532,9 +532,9 @@ class Tmf880Controller extends BaseAspitMasterController
             $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateSingle($requestData, $updateDateTime);
+                return $dao->updateSingle($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -581,8 +581,8 @@ class Tmf880Controller extends BaseAspitMasterController
             $dao->insertWorkBeforeDeleteSingle($requestData, $createDateTime);
 
             //・トランザクションテーブルの削除
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-                return $dao->deleteSingle($requestData);
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+                return $dao->deleteSingle($createDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
@@ -634,9 +634,9 @@ class Tmf880Controller extends BaseAspitMasterController
             $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateMultiple($requestData, $updateDateTime);
+                return $dao->updateMultiple($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
             if ($rowCount > 0) {
