@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
     <div class="flexbox-space-between">
         <div class="title-main">売掛明細照合</div>
         <div class="flexbox-flex-end">
-            <div id="commandGotoTjf060UriageDenpyo_loadLayerDetail" class="command-button text-button">
+            <div id="commandGotoTjf060_loadLayerDetail" class="command-button text-button">
                 出荷訂正
             </div>
             <div id="actionIsanClearing_loadLayerDetail" class="command-button text-button command-important">
@@ -121,3 +121,18 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerDetail" value="<?= h($resultCode) ?>"/>
+
+
+<?php /* TODO ダミーべた書き中*/ ?>
+<?php /*▼▼▼ Tjf060遷移画面用フォーム ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(null, ['id' => 'tjf060Form', 'type' => 'post', 'target' => 'windowTjf060', 'url' => '/food/juchu/tjf060']); ?>
+<input type="hidden" name="motoProgramId" value="tuf010">
+<input type="hidden" name="isModify" value="1">
+<input type="hidden" name="kigyoCode" value="82590000">
+<input type="hidden" name="denpyoNumber" value="50000036">
+<input type="hidden" name="isChoai" value="0">
+<input type="hidden" name="juchuShiiresakiCode" value="">
+<input type="hidden" name="juchuEigyoshoCode" value="">
+<input type="hidden" name="popup" value="1">
+<?= $this->AspitFood->formEnd(); ?>
+<?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>

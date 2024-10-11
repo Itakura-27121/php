@@ -29,6 +29,9 @@
  * @property {Object} pageLimit
  */
 
+// ポップアップウィンドウ
+var windowTjf060;
+
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
@@ -62,7 +65,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerDetail();
                 break;
-            case "commandGotoTjf060":
+            case "commandGotoTjf060_loadLayerDetail":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTjf060();
                 break;
@@ -321,7 +324,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -936,7 +939,9 @@ function as_updateRecords(vData) {
  */
 function asOnClick_gotoTjf060() {
     if (afConfirmForPageClosing()) {
-        gotoTjf060Form.submit();
+        //ポップアップ表示
+        windowTjf060 = aspit.openWindow(URL_BLANK, "windowTjf060", 1250, 750);
+        $("#tjf060Form").submit();
     }
 }
 
