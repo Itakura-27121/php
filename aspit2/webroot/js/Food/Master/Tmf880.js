@@ -363,7 +363,10 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation_loadLayer]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
+    $(document).on("change", "input[name=selectionFilter]", () => {
+        asControlSelectionTable_loadLayerMultiple();
+        asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
+    });
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -703,7 +706,7 @@ function asControlRowInSelection_loadMeisai(vCheckbox) {
         const $untilTr = $checkbox.closest("tr").nextUntil("tr:has(input[name='checkSelection[]'])");
         const xChecked = $checkbox.prop("checked");
         //設定済み行をチェックON・OFFして、非活性・活性する
-        $untilTr.find("input[type=checkbox]").prop("checked", xChecked).prop("disabled", xChecked);
+        $untilTr.find("input[type=checkbox]:visible").prop("checked", xChecked).prop("disabled", xChecked);
         //押下イベントを無効化
         $untilTr.prop("disabled", xChecked);
     });
@@ -1006,10 +1009,10 @@ function asOnClick_confirm_loadLayerMultiple() {
  */
 function afValidate_update_loadLayer() {
     const $layer = $("#layerLevel1Container");
-    let xValue;
 
     //個別設定レイヤの締時間の場合はhidden、それ以外radio
     const $operation = $layer.find("input[name=operation_loadLayer]");
+    let xValue;
     if ($operation.is("input[type=hidden]")) {
         xValue = $operation.val();
     } else {
@@ -1029,8 +1032,6 @@ function afValidate_update_loadLayer() {
             if (!aspit.validateSelected($("#leadTime_loadLayer"), "リードタイム", [""])) {
                 return false;
             }
-
-            //TODO 発注日がシステム日付になる場合はエラー
             break;
         case OPERATION_SHIME_TIME:
             //・締時間：必須チェック
@@ -1046,21 +1047,56 @@ function afValidate_update_loadLayer() {
 }
 
 /**
+ * 個別設定レイヤ：更新対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_confirm_loadLayerSingle() {
+    if ($("#layerContainer_loadLayerSingle").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
+        //リードタイム：過去日付チェック
+        /** @typedef {Function} moment.isBefore */
+        const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$("#leadTime_loadLayer").val(), "days");
+        if (xHacchuDate.isBefore(moment(), "day")) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            return false;
+        }
+    }
+
+    // チェックOK
+    return true;
+}
+
+/**
  * 一括設定レイヤ：更新対象データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_confirm_loadLayerMultiple() {
+    const xSelections = $("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked");
+    const xCells = $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked");
+
     //設定対象選択：必須チェック
-    if ($("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked").length === 0) {
+    if (xSelections.length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "営業所／企業／店舗"));
         return false;
     }
     //カレンダーの日付：必須チェック
-    if ($("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").length === 0) {
+    if (xCells.length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "カレンダーの日付"));
         return false;
     }
+
+    if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
+        //リードタイム：過去日付チェック
+        /** @typedef {Function} moment.isBefore */
+        const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
+        const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
+        if (xHacchuDate.isBefore(moment(), "day")) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            return false;
+        }
+    }
+
     // チェックOK
     return true;
 }
@@ -1463,6 +1499,7 @@ function asOnClick_allCheckCalender(vLoadType, vFlg) {
  */
 function asOnClick_allCheckSelection(vLoadType, vFlg) {
     let $container;
+
     switch (vLoadType) {
         case LOAD_TYPE_MEISAI:
             $container = $("#selectionContainer_loadMeisai");
@@ -1476,9 +1513,14 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
     if (typeof vFlg !== "boolean") {
         vFlg = false;
     }
-    //TODO 表示制御などで非表示のチェックボックスはチェックしない
+
+    let $checkbox = $container.find("input[type=checkbox]");
+    if (vFlg) {
+        //チェックONのとき、表示されている行のみON
+        $checkbox = $checkbox.filter(":visible");
+    }
     //チェックON・OFF
-    $container.find("input[type=checkbox]").prop("checked", vFlg);
+    $checkbox.prop("checked", vFlg);
 }
 
 //endregion
@@ -1504,7 +1546,7 @@ function asOnClick_delete_loadMeisai() {
     //明細削除前チェック -> 明細削除
     //・設定済み行が非活性になっていることを考慮し、明細フォームから除去・チェックONの行だけ取得して追加する。
     let xData = [];
-    $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").each((index, elem) => {
+    $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked:visible").each((index, elem) => {
         xData.push({name: "checkRow[]", value: elem.value});
     });
     xData = aspit.getFormData(meisaiForm, null, null).filter(item => item.name !== "checkRow[]").concat(xData);
@@ -1536,6 +1578,10 @@ function asOnClick_update_loadLayerSingle() {
 
     //入力内容を検証する（レイヤ共通）
     if (!afValidate_update_loadLayer()) {
+        return;
+    }
+    //入力内容を検証する（個別設定レイヤ用）
+    if (!afValidate_confirm_loadLayerSingle()) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {

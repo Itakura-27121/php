@@ -35,8 +35,6 @@ $getOperationClass = function (string $operation) {
     }
 };
 
-//TODO 検索条件で企業or店舗指定時、営業所チェックボックスを非表示
-
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
 
@@ -63,12 +61,14 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
         <?php foreach ($selectionData as $eigyoshoRow): ?>
             <tr>
                 <td class="check selection-eigyosho">
-                    <?= $this->AspitFood->checkbox('checkSelection[]', [
-                        'value'      => $eigyoshoRow['key'],
-                        'checked'    => in_array($eigyoshoRow['key'], $requestData['meisaiSelection']),
-                        'data-name'  => $eigyoshoRow['text'],
-                        'data-class' => 'selection-eigyosho',
-                    ]); ?>
+                    <?php if ($requestData['kigyo'] == 0): ?>
+                        <?= $this->AspitFood->checkbox('checkSelection[]', [
+                            'value'      => $eigyoshoRow['key'],
+                            'checked'    => in_array($eigyoshoRow['key'], $requestData['meisaiSelection']),
+                            'data-name'  => $eigyoshoRow['text'],
+                            'data-class' => 'selection-eigyosho',
+                        ]); ?>
+                    <?php endif; ?>
                 </td>
                 <td class="name selection-eigyosho" colspan="6">
                     <?= h($eigyoshoRow['text']) ?>

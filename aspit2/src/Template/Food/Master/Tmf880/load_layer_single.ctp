@@ -115,6 +115,8 @@ use App\View\AspitFoodView;
         </div>
         <?= $this->AspitFood->hidden('rowKey', ['val' => $singleData['rowKey']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
+        <?php /*▼▼▼ Jsで参照する隠し項目 ▼▼▼*/ ?>
+        <input type="hidden" id="targetDate_loadLayerSingle" value="<?= h($singleData['対象日付']) ?>">
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerSingle" value="<?= h($resultCode) ?>"/>
