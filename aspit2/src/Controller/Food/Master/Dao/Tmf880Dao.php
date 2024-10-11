@@ -1014,9 +1014,9 @@ SELECT
  AND SUB.[当日納品区分] = 0
 ), '') AS [締時間]
 ,1 AS ソート用
-FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
  WHERE [休日区分] = 1
-UNION ALL
+ UNION ALL
 SELECT
  {$def(Tmf880Define::OPERATION_SHIME_TIME)} AS [設定区分]
 ,[仕入先CD]
@@ -1922,8 +1922,6 @@ SQL;
     /**
      * 一括設定レイヤ：「更新」の前処理としてのチェック結果取得処理。
      *
-     * TODO 未実装
-     *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
      * @return array [結果タイプ, 結果メッセージ]
@@ -1950,7 +1948,12 @@ SQL;
             }
         }
 
-        //TODO 存在チェックをして、上書きアラートを出す
+        //・設定存在チェック
+        $message = $this->validateExistSettingAndGetMessage($createDateTime);
+        if ($this->notEmpty($message)) {
+            //確認アラート表示
+            return [Tmf880Define::RESULT_TYPE_CONFIRM, $message];
+        }
 
         //OK
         return [Tmf880Define::RESULT_TYPE_VALID, ''];
@@ -2343,6 +2346,51 @@ SQL;
 
         //OK
         return '';
+    }
+
+    /**
+     * 設定存在チェックの結果メッセージ取得処理
+     *
+     * - 存在する場合、確認メッセージを表示する
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateExistSettingAndGetMessage(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [WM_配送締時間臨時設定_更新] AS ワーク WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND (EXISTS
+(SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD] = ワーク.[仕入先CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD] = ワーク.[営業所CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[企業CD] = ワーク.[企業CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] = ワーク.[店舗CD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[日付] = ワーク.[納品日]
+)
+  OR EXISTS
+(SELECT * FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [M_発注締時間].[仕入先CD] = ワーク.[仕入先CD]
+ AND [M_発注締時間].[営業所CD] = ワーク.[営業所CD]
+ AND [M_発注締時間].[企業CD] = ワーク.[企業CD]
+ AND [M_発注締時間].[店舗CD] = ワーク.[店舗CD]
+ AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_発注締時間].[発注日] = ワーク.[発注日]
+)
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //存在チェック
+        return $stmt->selectExistData() ? "設定が存在します。更新してよろしいですか？" : '';
     }
 
     //endregion
