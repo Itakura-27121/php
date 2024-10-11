@@ -30,8 +30,6 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerDownload" class="text-button command-button display-none">レイヤ<br>表示</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -102,7 +100,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->textarea('kigyoCodeList', 5, ['class' => 'alphabet numeric-16']); ?>
                     </div>
                     <div id="kigyoCodeMethodArea">
-                        <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE]), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>
@@ -122,7 +120,7 @@ use App\View\AspitFoodView;
                 対象月度
             </td>
             <td>
-                <?= $this->AspitFood->nengetsu('targetGetsudo', '0000', '9999',
+                <?= $this->AspitFood->nengetsu('targetGetsudo', $settingList['minYear'], $settingList['maxYear'],
                     date_create('-1 month')->format('Y/m'), ['unlimitedYear' => true, 'getsudo' => true]); ?>
             </td>
         </tr>
