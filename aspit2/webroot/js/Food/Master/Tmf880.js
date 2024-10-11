@@ -1057,7 +1057,7 @@ function afValidate_confirm_loadLayerSingle() {
         /** @typedef {Function} moment.isBefore */
         const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$("#leadTime_loadLayer").val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
-            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
             return false;
         }
     }
@@ -1092,7 +1092,7 @@ function afValidate_confirm_loadLayerMultiple() {
         const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
         const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
-            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
             return false;
         }
     }

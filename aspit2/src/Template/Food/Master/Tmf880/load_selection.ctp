@@ -51,8 +51,18 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <td class="check" colspan="2">選択</td>
                 <td class="operation">設定区分</td>
                 <td class="nouhin-date">日別(納品日)</td>
-                <td class="juchu-date">受注日</td>
-                <td class="shime-time">締時間</td>
+                <td class="hacchu-date">
+                    <span class="description">
+                        受注日
+                        <input type="hidden" class="id" value="description_hacchuDate">
+                    </span>
+                </td>
+                <td class="shime-time">
+                    <span class="description">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </span>
+                </td>
                 <td class="haisou-pattern">配送パターン名</td>
             </tr>
             </thead>
@@ -87,7 +97,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                     </td>
                     <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                    <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                    <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                     <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                     <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                 </tr>
@@ -120,7 +130,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                             <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                         </td>
                         <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                        <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                        <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                         <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                         <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                     </tr>
@@ -153,7 +163,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                                 <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                             </td>
                             <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                            <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                            <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                             <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                             <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                         </tr>
