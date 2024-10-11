@@ -1624,12 +1624,13 @@ function as_getValidationDeleteMeisai(vData) {
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteMeisai");
 
             //結果を基にアラート表示
-            const xValidFunc = (vData => {
+            const xValidFunc = ((vData, vCreateDateTime) => {
                 return () => {
                     isModified_meisaiForm = false;
-                    as_deleteMeisai(vData);
+                    //ワーク作成日時を引き継いで削除処理へ
+                    as_deleteMeisai(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
                 };
-            })(vData);
+            })(vData, json.createDateTime);
             const xErrorFunc = () => as_getValidation_error_loadMeisai();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1659,12 +1660,13 @@ function as_getValidationUpdateSingle(vData) {
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateSingle");
 
             //結果を基にアラート表示
-            const xValidFunc = (vData => {
+            const xValidFunc = ((vData, vCreateDateTime) => {
                 return () => {
                     isModified_layerForm = false;
-                    as_updateSingle(vData);
+                    //ワーク作成日時を引き継いで更新処理へ
+                    as_updateSingle(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
                 };
-            })(vData);
+            })(vData, json.createDateTime);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1694,12 +1696,13 @@ function as_getValidationDeleteSingle(vData) {
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteSingle");
 
             //結果を基にアラート表示
-            const xValidFunc = (vData => {
+            const xValidFunc = ((vData, vCreateDateTime) => {
                 return () => {
                     isModified_layerForm = false;
-                    as_deleteSingle(vData);
+                    //ワーク作成日時を引き継いで削除処理へ
+                    as_deleteSingle(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
                 };
-            })(vData);
+            })(vData, json.createDateTime);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
@@ -1729,12 +1732,13 @@ function as_getValidationUpdateMultiple(vData) {
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateMultiple");
 
             //結果を基にアラート表示
-            const xValidFunc = (vData => {
+            const xValidFunc = ((vData, vCreateDateTime) => {
                 return () => {
                     isModified_layerForm = false;
-                    as_updateMultiple(vData);
+                    //ワーク作成日時を引き継いで更新処理へ
+                    as_updateMultiple(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
                 };
-            })(vData);
+            })(vData, json.createDateTime);
             const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }

@@ -1358,96 +1358,18 @@ SQL;
 
     //endregion
 
-    //region 更新前・削除前チェック処理関連のメソッド群
-
-    /**
-     * 明細画面：削除前チェック結果の取得処理。
-     *
-     * TODO 未実装
-     *
-     * TODO そもそも不要の可能性
-     * TODO PM_WM_配送締時間設定_仕入先作成 でチェック可能？
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array [結果タイプ, 結果メッセージ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectValidationDeleteMeisai(array $requestData): array
-    {
-        //OK
-        return [Tmf880Define::RESULT_TYPE_VALID, ''];
-    }
-
-    /**
-     * 個別設定：更新前チェック結果の取得処理。
-     *
-     * TODO 未実装
-     *
-     * TODO そもそも不要の可能性
-     * TODO PM_WM_配送締時間設定_仕入先作成 でチェック可能？
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array [結果タイプ, 結果メッセージ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectValidationUpdateSingle(array $requestData): array
-    {
-        //OK
-        return [Tmf880Define::RESULT_TYPE_VALID, ''];
-    }
-
-    /**
-     * 個別設定：削除前チェック結果の取得処理。
-     *
-     * TODO 未実装
-     *
-     * TODO そもそも不要の可能性
-     * TODO PM_WM_配送締時間設定_仕入先作成 でチェック可能？
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array [結果タイプ, 結果メッセージ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectValidationDeleteSingle(array $requestData): array
-    {
-        //OK
-        return [Tmf880Define::RESULT_TYPE_VALID, ''];
-    }
-
-    /**
-     * 一括設定：更新前チェック結果の取得処理。
-     *
-     * TODO 未実装
-     *
-     * TODO そもそも不要の可能性
-     * TODO PM_WM_配送締時間設定_仕入先作成 でチェック可能？
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array [結果タイプ, 結果メッセージ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectValidationUpdateMultiple(array $requestData): array
-    {
-        //TODO 存在チェックをして、上書きアラートを出す
-
-        //OK
-        return [Tmf880Define::RESULT_TYPE_VALID, ''];
-    }
-
-    //endregion
-
     //region ワーク操作での利用を想定したメソッド
 
     /**
      * 明細画面：「設定削除」の前処理としてのワーク登録処理。
      *
-     * - 設定削除（deleteMiasai）の前処理として、画面で選択した設定情報をワークに登録する。
-     * - 設定削除（deleteMiasai）では、ワークの登録値をもとにトランザクションテーブルを削除する。
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteMeisa）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteMeisai）
+     * 3. ワークをもとにトランザクションテーブルを削除する（deleteMiasai）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitException チェックエラー時
      */
     public function insertWorkBeforeDeleteMeisai(array $requestData, string $createDateTime)
     {
@@ -1472,25 +1394,18 @@ SQL;
 
         //ワーク更新
         $this->updateWorkDataByDelete($createDateTime);
-
-        //削除時の締時間の存在チェック
-        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
-        if ($this->notEmpty($message)) {
-            //チェックNG
-            throw new AspitException($message, CODE_DELETE_FAILED);
-        }
     }
 
     /**
      * 個別設定レイヤ：「更新」の前処理としてのワーク登録処理。
      *
-     * - 更新（updateSingle）の前処理として、レイヤの設定情報をワークに登録する。
-     * - 更新（updateSingle）では、ワークの登録値をもとにトランザクションテーブルを更新する。
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateSingle）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateSingle）
+     * 3. ワークをもとにトランザクションテーブルを登録する（updateSingle）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitException チェックエラー時
      */
     public function insertWorkBeforeUpdateSingle(array $requestData, string $createDateTime)
     {
@@ -1544,28 +1459,18 @@ SQL;
                 $this->updateWorkData_shimeTime($shimeTime, $createDateTime);
                 break;
         }
-
-        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
-        if (!$this->notEmpty($shimeTime)) {
-            //更新配送設定についての締時間の存在チェック
-            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
-            if ($this->notEmpty($message)) {
-                //チェックNG
-                throw new AspitException($message, CODE_UPDATE_FAILED);
-            }
-        }
     }
 
     /**
      * 個別設定レイヤ：「設定削除」の前処理としてのワーク登録処理。
      *
-     * - 設定削除（deleteSingle）の前処理として、レイヤの設定情報をワークに登録する。
-     * - 設定削除（deleteSingle）では、ワークの登録値をもとにトランザクションテーブルを削除する。
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteSingle）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteSingle）
+     * 3. ワークをもとにトランザクションテーブルを登録する（deleteSingle）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitException チェックエラー時
      */
     public function insertWorkBeforeDeleteSingle(array $requestData, string $createDateTime)
     {
@@ -1589,25 +1494,18 @@ SQL;
 
         //ワーク更新
         $this->updateWorkDataByDelete($createDateTime);
-
-        //削除時の締時間の存在チェック
-        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
-        if ($this->notEmpty($message)) {
-            //チェックNG
-            throw new AspitException($message, CODE_DELETE_FAILED);
-        }
     }
 
     /**
      * 一括設定レイヤ：「更新」の前処理としてのワーク登録処理。
      *
-     * - 更新（updateMultiple）の前処理として、レイヤで選択した設定情報をワークに登録する
-     * - 更新（updateMultiple）では、ワークの登録値をもとにトランザクションテーブルを更新する。
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateMultiple）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateMultiple）
+     * 3. ワークをもとにトランザクションテーブルを登録する（updateMultiple）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitException チェックエラー時
      */
     public function insertWorkBeforeUpdateMultiple(array $requestData, string $createDateTime)
     {
@@ -1666,22 +1564,6 @@ SQL;
             case Tmf880Define::OPERATION_SHIME_TIME:
                 $this->updateWorkData_shimeTime($shimeTime, $createDateTime);
                 break;
-        }
-
-        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
-        if (!$this->notEmpty($shimeTime)) {
-            //新規配送設定についての締時間の存在チェック
-            $message = $this->validateExistShimeTimeAndGetMessageByInsert($createDateTime);
-            if ($this->notEmpty($message)) {
-                //チェックNG
-                throw new AspitException($message, CODE_UPDATE_FAILED);
-            }
-            //更新配送設定についての締時間の存在チェック
-            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
-            if ($this->notEmpty($message)) {
-                //チェックNG
-                throw new AspitException($message, CODE_UPDATE_FAILED);
-            }
         }
     }
 
@@ -1756,7 +1638,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE ワーク SET
- [仕入先営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD], 0)
+ [仕入先営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD], ワーク.[営業所CD])
  FROM [WM_配送締時間臨時設定_更新] AS ワーク
  LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
  ON [M_仕入先営業所設定].[仕入先CD] = ワーク.[仕入先CD]
@@ -1837,7 +1719,7 @@ SQL;
     }
 
     /**
-     * 配送更新時の[WM_配送締時間臨時設定_更新]の更新処理。
+     * 休日設定時の[WM_配送締時間臨時設定_更新]の更新処理。
      *
      * @param string $createDateTime ワーク作成日時
      * @throws AspitDatabaseException DBエラー発生時
@@ -1862,7 +1744,7 @@ SQL;
     }
 
     /**
-     * 配送更新時の[WM_配送締時間臨時設定_更新]の更新処理。
+     * 配送設定時の[WM_配送締時間臨時設定_更新]の更新処理。
      *
      * @param string $leadTime       リードタイム
      * @param string $shimeTime      締時間
@@ -1892,7 +1774,7 @@ SQL;
     }
 
     /**
-     * 締時間更新時の[WM_配送締時間臨時設定_更新]の更新処理。
+     * 締時間設定時の[WM_配送締時間臨時設定_更新]の更新処理。
      *
      * @param string $shimeTime      締時間
      * @param string $createDateTime ワーク作成日時
@@ -1945,7 +1827,6 @@ SQL;
      * [WM_配送締時間臨時設定_更新]の削除処理。
      *
      * @param string $createDateTime ワーク作成日時
-     * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteWorkData(string $createDateTime)
     {
@@ -1955,12 +1836,124 @@ DELETE FROM [WM_配送締時間臨時設定_更新]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
+        try {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //SQL実行
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $e) {
+            //処理失敗しても例外を投げない
+        }
+    }
+
+    //endregion
+
+    //region 更新前・削除前チェック処理関連のメソッド群
+
+    /**
+     * 明細画面：「設定削除」の前処理としてのチェック結果取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeDeleteMeisai(string $createDateTime): array
+    {
+        //・削除時の締時間の存在チェック
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+        if ($this->notEmpty($message)) {
+            //チェックNG
+            return [Tmf880Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmf880Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 個別設定レイヤ：「更新」の前処理としてのチェック結果取得処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeUpdateSingle(array $requestData, string $createDateTime): array
+    {
+        //画面入力値
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
+        if (!$this->notEmpty($shimeTime)) {
+            //・更新配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmf880Define::RESULT_TYPE_ERROR, $message];
+            }
+        }
+
+        //OK
+        return [Tmf880Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 個別設定レイヤ：「設定削除」の前処理としてのチェック結果取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeDeleteSingle(string $createDateTime): array
+    {
+        //・削除時の締時間の存在チェック
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+        if ($this->notEmpty($message)) {
+            //チェックNG
+            return [Tmf880Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmf880Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 一括設定レイヤ：「更新」の前処理としてのチェック結果取得処理。
+     *
+     * TODO 未実装
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeUpdateMultiple(array $requestData, string $createDateTime): array
+    {
+        //画面入力値
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
+        if (!$this->notEmpty($shimeTime)) {
+            //新規配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByInsert($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmf880Define::RESULT_TYPE_ERROR, $message];
+            }
+            //更新配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmf880Define::RESULT_TYPE_ERROR, $message];
+            }
+        }
+
+        //TODO 存在チェックをして、上書きアラートを出す
+
+        //OK
+        return [Tmf880Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -1998,8 +1991,8 @@ SELECT TOP 8
 ,ワーク.[企業CD]
 ,ワーク.[店舗CD]
 ,ワーク.[配送パターンCD]
-,ワーク.[発注日]
 ,ワーク.[納品日]
+,ワーク.[発注日]
 ,RANK() OVER
 (PARTITION BY
  ワーク.[仕入先CD]
@@ -2081,6 +2074,7 @@ SELECT TOP 8
  WHERE ワーク.[作成日時] = :createDateTime_3
  AND ワーク.[AspitID] = :aspitId_3
  AND ワーク.[締時間] = ''
+ AND ワーク.[休日フラグ] = 0
  AND ワーク.[更新フラグ] = 0
 ) AS TMP
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
@@ -2189,6 +2183,7 @@ SELECT TOP 8
  FROM
 (SELECT DISTINCT
  [M_仕入先ｶﾚﾝﾀﾞ].[仕入先CD]
+,[M_仕入先ｶﾚﾝﾀﾞ].[営業所CD]
 ,[M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
 ,[M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], [M_仕入先ｶﾚﾝﾀﾞ].[営業所CD]) AS 仕入先営業所CD
@@ -2200,6 +2195,7 @@ SELECT TOP 8
  AND [M_仕入先営業所設定].[企業CD] = [M_仕入先ｶﾚﾝﾀﾞ].[企業CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD]
  WHERE [M_仕入先ｶﾚﾝﾀﾞ].[日付] >= FORMAT(GETDATE(), 'yyyy/MM/dd')
+ AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
 ) AS リスト
  INNER JOIN
 (SELECT
@@ -2272,6 +2268,7 @@ SELECT TOP 8
  AND 除外.[配送パターンCD] = [M_発注締時間].[配送ﾊﾟﾀｰﾝCD]
  AND 除外.[発注日] = [M_発注締時間].[発注日]
  AND 除外.[締時間] = ''
+ AND 除外.[休日フラグ] = 0
 )
 ) AS TMP
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
@@ -2382,9 +2379,6 @@ SQL;
             }
         }
 
-        //ワーク削除
-        $this->deleteWorkData($createDateTime);
-
         return $count;
     }
 
@@ -2424,9 +2418,6 @@ SQL;
             }
         }
 
-        //ワーク削除
-        $this->deleteWorkData($createDateTime);
-
         return $count;
     }
 
@@ -2460,17 +2451,14 @@ SQL;
             }
         }
 
-        //ワーク削除
-        $this->deleteWorkData($createDateTime);
-
         return $count;
     }
 
     /**
      * 一括設定レイヤ：「更新」によるレコード更新処理。
      *
-     * - [WM_配送締時間臨時設定_更新]もとに[M_発注締時間]を削除
-     * - [WM_配送締時間臨時設定_更新]もとに[M_仕入先ｶﾚﾝﾀﾞ]を削除
+     * - [WM_配送締時間臨時設定_更新]もとに[M_発注締時間]を登録
+     * - [WM_配送締時間臨時設定_更新]もとに[M_仕入先ｶﾚﾝﾀﾞ]を登録
      *
      * @param string $createDateTime ワーク作成日時
      * @param string $updateDateTime 更新日時
@@ -2501,9 +2489,6 @@ SQL;
                 throw new AspitException($message, CODE_UPDATE_FAILED);
             }
         }
-
-        //ワーク削除
-        $this->deleteWorkData($createDateTime);
 
         return $count;
     }

@@ -366,20 +366,25 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + [
+                'checkRow' => [],
+            ];
         $dao = new Tmf880Dao($this);
         $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //明細削除前チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationDeleteMeisai($requestData);
+            //・ワーク登録
+            $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteMeisai($createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -393,20 +398,29 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + [
+                'operation_loadLayer' => '',
+                'holiday_loadLayer'   => '',
+                'leadTime_loadLayer'  => '',
+                'shimeTime_loadLayer' => '',
+                'rowKey'              => '',
+            ];
         $dao = new Tmf880Dao($this);
         $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //個別更新前チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationUpdateSingle($requestData);
+            //・ワーク登録
+            $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateSingle($requestData, $createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -420,20 +434,25 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->getValidationDeleteSingle：個別削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + [
+                'rowKey' => '',
+            ];
         $dao = new Tmf880Dao($this);
         $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //個別削除前チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationDeleteSingle($requestData);
+            //・ワーク登録
+            $dao->insertWorkBeforeDeleteSingle($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteSingle($createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteSingle：個別削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -447,20 +466,31 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->getValidationUpdateMultiple：一括更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + [
+                'operation_loadLayer'     => '',
+                'haisouPattern_loadLayer' => '',
+                'holiday_loadLayer'       => '',
+                'leadTime_loadLayer'      => '',
+                'shimeTime_loadLayer'     => '',
+                'checkCell'               => [],
+                'checkSelection'          => [],
+            ];
         $dao = new Tmf880Dao($this);
         $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //一括更新前チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationUpdateMultiple($requestData);
+            //・ワーク登録
+            $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateMultiple($requestData, $createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateMultiple：一括更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -474,19 +504,19 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->deleteMeisai：明細削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['checkRow' => []];
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmf880Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
 
         //・削除処理
         try {
-            //・ワーク登録、入力チェック
-            $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
-
             //・トランザクションテーブルの削除
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 return $dao->deleteMeisai($createDateTime);
             }, $dao->getConnectionNo());
+
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
 
             if ($rowCount > 0) {
                 //削除成功
@@ -522,20 +552,20 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->updateSingle：個別更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['rowKey' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmf880Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
-            //・ワーク登録、入力チェック
-            $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
-
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateSingle($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
+
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
 
             if ($rowCount > 0) {
                 //更新成功
@@ -571,19 +601,19 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->deleteSingle：個別削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['rowKey' => ''];
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmf880Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
 
         //・削除処理
         try {
-            //・ワーク登録、入力チェック
-            $dao->insertWorkBeforeDeleteSingle($requestData, $createDateTime);
-
             //・トランザクションテーブルの削除
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 return $dao->deleteSingle($createDateTime);
             }, $dao->getConnectionNo());
+
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
 
             if ($rowCount > 0) {
                 //削除成功
@@ -619,25 +649,20 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->updateMultiple：一括更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + [
-                'operation'      => '',
-                'shimeTime'      => '',
-                'checkSelection' => [],
-                'checkCell'      => [],
-            ];
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmf880Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+        $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
-            //・ワーク登録、入力チェック
-            $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
-
             //・トランザクションテーブルの更新
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateMultiple($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
+
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
 
             if ($rowCount > 0) {
                 //更新成功
