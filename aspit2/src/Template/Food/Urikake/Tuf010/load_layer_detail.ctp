@@ -21,10 +21,10 @@ use App\View\AspitFoodView;
             <div id="commandGotoTjf060_loadLayerDetail" class="command-button text-button">
                 出荷訂正
             </div>
-            <div id="actionIsanClearing_loadLayerDetail" class="command-button text-button command-important">
+            <div id="commandIsanClearing_loadLayerDetail" class="command-button text-button command-important">
                 違算消込
             </div>
-            <div id="actionCloseLayer_loadLayerDetail" class="layer-closer-1 command-button text-button">
+            <div id="commandCloseLayer_loadLayerDetail" class="layer-closer-1 command-button text-button">
                 閉じる
             </div>
         </div>
