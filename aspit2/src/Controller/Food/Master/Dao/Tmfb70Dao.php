@@ -303,7 +303,7 @@ SQL;
         $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
 
         if ($workData['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC) {
-            $lowerChikuList = $this->validateExistChikuLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+            $lowerChikuList = $this->selectChikuLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
             if ($lowerChikuList) {
                 $message = $this->validateReferenceBasicAndGetMessage($lowerChikuList, $shimeTime1);
                 if ($this->notEmpty($message)) {
@@ -311,7 +311,7 @@ SQL;
                     return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
                 }
             }
-            $lowerTenpoList = $this->validateExistTenpoLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+            $lowerTenpoList = $this->selectTenpoLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
             if ($lowerTenpoList) {
                 $message = $this->validateReferenceBasicAndGetMessage($lowerTenpoList, $shimeTime1);
                 if ($this->notEmpty($message)) {
@@ -356,7 +356,7 @@ SQL;
      * @return array 結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistChikuLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
+    private function selectChikuLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -410,7 +410,7 @@ SQL;
      * @return array 結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistTenpoLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
+    private function selectTenpoLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -443,50 +443,45 @@ WHERE 配送基本.[企業CD] = :kigyoCode
   AND [M_配送部門用配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
-  AND [M_発注締時間配送].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 0 AS 地区サブクエリ
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = 0
-  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 1 AS 店舗サブクエリ
 )
 OR NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
-  AND [M_発注締時間配送].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 0 AS 地区サブクエリ
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = 0
-  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 1 AS 店舗サブクエリ
 ))
 SQL;
+        $tableName = "配送基本";
+        $chikuSubQuery = <<<Parts
+SELECT *
+FROM [M_発注締時間配送]
+WHERE [M_発注締時間配送].[企業CD] = $tableName.[企業CD]
+ AND [M_発注締時間配送].[配送部門CD] = $tableName.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = $tableName.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,$tableName.[地区CD])
+ AND [M_発注締時間配送].[店舗CD] = 0
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+Parts;
+
+        $tenpoSubQuery = <<<Parts
+SELECT *
+FROM [M_発注締時間配送]
+WHERE [M_発注締時間配送].[企業CD] = $tableName.[企業CD]
+ AND [M_発注締時間配送].[配送部門CD] = $tableName.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = $tableName.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間配送].[地区CD] = 0
+ AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], $tableName.[店舗CD])
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+Parts;
+
+        $sql = str_replace('SELECT 0 AS 地区サブクエリ', $chikuSubQuery, $sql);
+        $sql = str_replace('SELECT 1 AS 店舗サブクエリ', $tenpoSubQuery, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -890,11 +885,11 @@ SQL;
         $shimeTime1 = [];
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
-                if ($this->selectChikuLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                if ($this->validateExistChikuLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
                     //下位地区設定に配送設定:有 締時間設定：無 が存在する場合
                     return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
                 }
-                if ($this->selectTenpoLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                if ($this->validateExistTenpoLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
                     //下位店舗設定に配送設定:有 締時間設定：無 が存在する場合
                     return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
                 }
@@ -1019,7 +1014,7 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException $haisoumonCode
      */
-    private function selectChikuLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    private function validateExistChikuLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1069,7 +1064,7 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException $haisoumonCode
      */
-    private function selectTenpoLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    private function validateExistTenpoLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1095,50 +1090,46 @@ WHERE 配送基本.[企業CD] = :kigyoCode
   AND [M_配送部門用配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
-  AND [M_発注締時間配送].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 0 AS 地区サブクエリ
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = 0
-  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 1 AS 店舗サブクエリ
 )
 OR NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
-  AND [M_発注締時間配送].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 0 AS 地区サブクエリ
 )
 AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間配送]
- WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
-  AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = 0
-  AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
+(SELECT 1 AS 店舗サブクエリ
 ))
 SQL;
+
+        $tableName = "配送基本";
+        $chikuSubQuery = <<<Parts
+SELECT *
+FROM [M_発注締時間配送]
+WHERE [M_発注締時間配送].[企業CD] = $tableName.[企業CD]
+ AND [M_発注締時間配送].[配送部門CD] = $tableName.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = $tableName.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,$tableName.[地区CD])
+ AND [M_発注締時間配送].[店舗CD] = 0
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+Parts;
+
+        $tenpoSubQuery = <<<Parts
+SELECT *
+FROM [M_発注締時間配送]
+WHERE [M_発注締時間配送].[企業CD] = $tableName.[企業CD]
+ AND [M_発注締時間配送].[配送部門CD] = $tableName.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = $tableName.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間配送].[地区CD] = 0
+ AND [M_発注締時間配送].[店舗CD] = ISNULL([M_店舗].[店舗CD], $tableName.[店舗CD])
+ AND [当日納品区分] = 0
+ AND [発注日] = '9999/99/99'
+Parts;
+
+        $sql = str_replace('SELECT 0 AS 地区サブクエリ', $chikuSubQuery, $sql);
+        $sql = str_replace('SELECT 1 AS 店舗サブクエリ', $tenpoSubQuery, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
