@@ -24,9 +24,13 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <div class="color-sample-container">
-        <label class="denpyo-cell-misyukka"></label><span class="denpyo-cell-detail">：&nbsp;&nbsp; 未出荷</span>
-        <label class="denpyo-cell-mikenpin"></label><span class="denpyo-cell-detail">：&nbsp;&nbsp; 未検品</span>
+    <div class="color-sample-container flexbox-space-between">
+        <div class="denpyo-cell-mishukka"></div>
+        <span class="separator">：</span>
+        <span class="denpyo-cell-detail">未出荷</span>
+        <div class="denpyo-cell-mikenpin"></div>
+        <span class="separator">：</span>
+        <span class="denpyo-cell-detail">未検品</span>
         <span class="column">赤字</span>
         <span class="separator">：</span>
         <span class="detail">売掛月度違い</span>
@@ -42,19 +46,19 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
             <thead>
             <tr>
                 <td class="uriage-date">売上日</td>
-                <td class="syukka-date">出荷日</td>
+                <td class="shukka-date">出荷日</td>
                 <td class="kigyo-name">企業名</td>
                 <td class="tenpo-code">店舗CD</td>
                 <td class="tenpo-name">店舗名</td>
                 <td class="denpyo-number">伝票番号</td>
-                <td class="syukka-taxExcluded">出荷税抜金額</td>
-                <td class="syukka-taxOnly">出荷消費税</td>
+                <td class="shukka-taxExcluded">出荷税抜金額</td>
+                <td class="shukka-taxOnly">出荷消費税</td>
                 <td class="kaikake-taxExcluded">買掛税抜金額</td>
                 <td class="kaikake-taxOnly">買掛消費税</td>
-                <td class="sai-taxExcluded">差異税抜金額</td>
-                <td class="sai-taxOnly">差異消費税</td>
-                <td class="sai-total">差異金額累計</td>
-                <td class="zisya-denpyo-number">自社伝票番号</td>
+                <td class="difference-taxExcluded">差異税抜金額</td>
+                <td class="difference-taxOnly">差異消費税</td>
+                <td class="difference-total">差異金額累計</td>
+                <td class="jisha-denpyo-number">自社伝票番号</td>
             </tr>
             </thead>
             <tbody>
@@ -63,7 +67,7 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                     <td class="uriage-date">
                         <span>2024/10/11</span>
                     </td>
-                    <td class="syukka-date">
+                    <td class="shukka-date">
                         <span>2024/10/11</span>
                     </td>
                     <td class="kigyo-name">
@@ -79,10 +83,10 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                         <span class="link-text" data-key="<?= $key ?>">88888888</span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
-                    <td class="syukka-taxExcluded">
+                    <td class="shukka-taxExcluded">
                         <span>88888888</span>
                     </td>
-                    <td class="syukka-taxOnly">
+                    <td class="shukka-taxOnly">
                         <span>88888888</span>
                     </td>
                     <td class="kaikake-taxExcluded">
@@ -91,16 +95,16 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                     <td class="kaikake-taxOnly">
                         <span>88888888</span>
                     </td>
-                    <td class="sai-taxExcluded">
+                    <td class="difference-taxExcluded">
                         <span>88888888</span>
                     </td>
-                    <td class="sai-taxOnly">
+                    <td class="difference-taxOnly">
                         <span>88888888</span>
                     </td>
-                    <td class="sai-total">
+                    <td class="difference-total">
                         <span>88888888</span>
                     </td>
-                    <td class="zisya-denpyo-number">
+                    <td class="jisha-denpyo-number">
                         <span>88888888</span>
                     </td>
                 </tr>
