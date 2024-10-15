@@ -134,7 +134,7 @@ class Tmf880Dao extends BaseAspitFoodDao
         $rowKey = $criteria['checkRow'][0];
         //更新・削除処理時のキー情報として引き継ぐ
         $data['rowKey'] = $rowKey;
-        //キー配列取得
+        //引継ぎ値からキー情報を取得
         $keyData = $this->getSplitKeyByRowKey($rowKey);
         $operation = $keyData['operation'];
         $shiiresakiCode = $keyData['shiiresakiCode'];
@@ -411,12 +411,12 @@ SQL;
             $shimeTime = '';
         }
 
-        //[休日期間(初期値), リードタイム, 締時間]
+        //[リードタイム, 締時間]
         return [(string)$leadTime, $shimeTime];
     }
 
     /**
-     * 締時間取得処理。
+     * 個別設定：締時間情報取得処理。
      *
      * @param string $shiiresakiCode    仕入先CD
      * @param string $eigyoshoCode      営業所CD
@@ -653,7 +653,7 @@ SQL;
         //  ]
         //];
         // ※店舗設定（tenpoList）について
-        // ・店舗設定は、営業所CD=0でDBに登録されている。
+        // ・店舗設定の M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間 は、営業所CD=0で登録される。
         // ・画面上の"全営業所"は営業所CD=0であるため、M_仕入先営業所設定が存在する場合、M_仕入先営業所設定の営業所配下でも取得されてしまう。
         // ・それを回避するため、M_仕入先営業所設定が存在する場合は"全営業所"では取得せず、紐づく営業所配下で取得する。（"店舗表示有無"参照）
         return array_reduce($data, function ($carry, $item) use ($criteria) {
@@ -1437,13 +1437,14 @@ SQL;
 
         //対象日付を取得
         if ($operation === Tmf880Define::OPERATION_HOLIDAY) {
-            //休日期間を考慮
+            //・登録対象の対象日付を導出する
+            //[対象日付 + 0, 対象日付 + 1, ・・・, 対象日付 + (休日期間 - 1)]
             $targetDate = $keyData['targetDate'];
             $targetDateList = array_map(function ($i) use ($targetDate) {
                 return date_create_immutable($targetDate)->modify("+$i day")->format(DateTimeUtility::DATE);
             }, range(0, $holiday - 1));
         } else {
-            //キー情報より取得
+            //・配列に変換
             $targetDateList = [$keyData['targetDate']];
         }
 
@@ -1535,7 +1536,10 @@ SQL;
 
         //対象日付を取得
         if ($operation === Tmf880Define::OPERATION_HOLIDAY) {
-            //休日期間を考慮
+            //・下記をマージした全ての対象日付が登録対象となる
+            //[チェックした日付１ + 0, チェックした日付１ + 1, ・・・, チェックした日付１ + (休日期間 - 1)]
+            //[チェックした日付２ + 0, チェックした日付２ + 1, ・・・, チェックした日付２ + (休日期間 - 1)]
+            //[・・・]
             $targetDateList = array_reduce($requestData['checkCell'], function ($carry, $date) use ($holiday) {
                 for ($i = 0; $i < $holiday; $i++) {
                     $targetDate = date_create_immutable($date)->modify("+$i day")->format(DateTimeUtility::DATE);
@@ -1546,7 +1550,7 @@ SQL;
                 return $carry;
             }, []);
         } else {
-            //日付チェックボックスそのまま
+            //チェックした日付そのまま
             $targetDateList = $requestData['checkCell'];
         }
 
@@ -1597,17 +1601,17 @@ SQL;
         $this->deleteWorkData($createDateTime);
 
         //※2100個以上のパラメータを渡すとエラーになるので調整する。
-        $record200 = [];
-        $record200List = [];
+        $record220 = [];
+        $record220List = [];
         foreach ($targetList as $record) {
-            $record200[] = $record;
-            if (count($record200) === 200) {
-                $record200List[] = $record200;
-                $record200 = [];
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
             }
         }
-        if ($record200) {
-            $record200List[] = $record200;
+        if ($record220) {
+            $record220List[] = $record220;
         }
 
         //SQL構築
@@ -1625,10 +1629,10 @@ INSERT INTO [WM_配送締時間臨時設定_更新]
 ) VALUES
 (:createDateTime,:aspitId,:shiiresakiCode,:eigyoshoCode,:kigyoCode,:tenpoCode,:haisouPatternCode,:nouhinDate,:hacchuDate)
 SQL;
-        foreach ($record200List as $record200) {
+        foreach ($record220List as $record220) {
             $parameterInfoList = new ParameterInfoList();
             $valuesList = [];
-            foreach ($record200 as $key => $record) {
+            foreach ($record220 as $key => $record) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
                 $valuesList[] = "(:createDateTime_$suffix,:aspitId_$suffix,:shiiresakiCode_$suffix,:eigyoshoCode_$suffix,:kigyoCode_$suffix,:tenpoCode_$suffix,:haisouPatternCode_$suffix,:nouhinDate_$suffix,:hacchuDate_$suffix)";
                 $parameterInfoList->addStrValue("createDateTime_$suffix", $createDateTime);
@@ -2135,11 +2139,11 @@ SQL;
      *   1. 処理対象は、[M_仕入先ｶﾚﾝﾀﾞ]とする。（以後、「リスト」と呼ぶ）
      *   2. リストに、上位設定・全配送を含んだ配送設定を結合する（ただし、ワークの状態を加味した最新の状態とする）
      *   3. リストに、上位設定・全配送を含んだ締時間設定を結合する（ただし、ワークの状態を加味した最新の状態とする）
-     *   3. リストの「仕入先CD・企業CD・店舗CD・営業所CD・日付」毎に以下を取得し、チェックを行う
+     *   4. リストの「仕入先CD・企業CD・店舗CD・営業所CD・日付」毎に以下を取得し、チェックを行う
      *      - [優先度]：最も優先度が高い配送設定に締時間が存在するかどうか
      *      - [締時間有無]：参照できる締時間設定が存在するかどうか
      *      - [配送パターン有無]：全配送以外の配送パターンが存在するかどうか（全配送のみの場合、締時間は未設定で登録可）
-     *   4. ワークのうちチェックNGの配送設定を取得し、メッセージを生成する
+     *   5. ワークのうちチェックNGの配送設定を取得し、メッセージを生成する
      *      - 上位設定・全配送の更新時には、下位設定を取得できるようにする
      *
      * @param string $createDateTime ワーク作成日時
