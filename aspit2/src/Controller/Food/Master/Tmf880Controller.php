@@ -359,6 +359,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 明細削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationDeleteMeisai で呼ばれる。
+     * deleteMeisai()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteMeisai()
     {
@@ -391,6 +392,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 個別更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationUpdateSingle で呼ばれる。
+     * updateSingle()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateSingle()
     {
@@ -427,6 +429,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 個別削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationDeleteSingle で呼ばれる。
+     * deleteSingle()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteSingle()
     {
@@ -459,6 +462,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 一括更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationUpdateMultiple で呼ばれる。
+     * updateMultiple()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateMultiple()
     {
