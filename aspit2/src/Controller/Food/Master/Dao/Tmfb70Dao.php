@@ -303,17 +303,17 @@ SQL;
         $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
 
         if ($workData['参照区分'] === Tmfb70Define::ROW_TYPE_BASIC) {
-            $lowerChikuList = $this->validateExistChikuLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
-            if ($lowerChikuList) {
-                $message = $this->validateReferenceBasicAndGetMessage($lowerChikuList, $shimeTime1);
+            $chikuHaisouList = $this->selectChikuHaisouSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+            if ($chikuHaisouList) {
+                $message = $this->validateReferenceBasicAndGetMessage($chikuHaisouList, $shimeTime1);
                 if ($this->notEmpty($message)) {
                     //NG
                     return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
                 }
             }
-            $lowerTenpoList = $this->validateExistTenpoLowerSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
-            if ($lowerTenpoList) {
-                $message = $this->validateReferenceBasicAndGetMessage($lowerTenpoList, $shimeTime1);
+            $tenpoHaisouList = $this->selectTenpoHaisouSetting($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD']);
+            if ($tenpoHaisouList) {
+                $message = $this->validateReferenceBasicAndGetMessage($tenpoHaisouList, $shimeTime1);
                 if ($this->notEmpty($message)) {
                     //NG
                     return [Tmfb70Define::RESULT_TYPE_ERROR, $message];
@@ -348,7 +348,9 @@ SQL;
     }
 
     /**
-     * 下位地区設定の取得処理
+     * 地区設定の取得処理
+     *
+     * - 配送設定：有 締時間設定：無 の地区設定を取得
      *
      * @param string $kigyoCode         企業CD
      * @param string $haisouBumonCode   配送部門CD
@@ -356,7 +358,7 @@ SQL;
      * @return array 結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistChikuLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
+    private function selectChikuHaisouSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -385,7 +387,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD, 配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD], 配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [M_発注締時間配送].[当日納品区分] = 0
   AND [M_発注締時間配送].[発注日] = '9999/99/99'
@@ -402,7 +404,9 @@ SQL;
     }
 
     /**
-     * 下位店舗設定の取得処理
+     * 店舗設定の取得処理
+     *
+     * - 締時間設定：無 の地区設定に紐づく配送設定：有 締時間設定：無 の店舗設定を取得
      *
      * @param string $kigyoCode         企業CD
      * @param string $haisouBumonCode   配送部門CD
@@ -410,7 +414,7 @@ SQL;
      * @return array 結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistTenpoLowerSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
+    private function selectTenpoHaisouSetting(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -439,7 +443,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
  WHERE [M_配送部門用配送基本2014].[企業CD] = 配送基本.[企業CD]
   AND [M_配送部門用配送基本2014].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_配送部門用配送基本2014].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_配送部門用配送基本2014].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_配送部門用配送基本2014].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_配送部門用配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
@@ -448,7 +452,7 @@ AND NOT EXISTS
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [当日納品区分] = 0
   AND [発注日] = '9999/99/99'
@@ -470,7 +474,7 @@ OR NOT EXISTS
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [当日納品区分] = 0
   AND [発注日] = '9999/99/99'
@@ -498,23 +502,23 @@ SQL;
     }
 
     /**
-     * 下位設定の締時間更新前チェック結果の取得処理。
+     * 地区、店舗設定の締時間更新前チェック結果の取得処理。
      *
-     * - 下位設定が締時間を空欄にした曜日を参照している場合エラー
+     * - 地区、店舗設定が締時間を空欄にした曜日を参照している場合エラー
      *
-     * @param array $lowerList 下位設定
-     * @param array $shimeTime 画面入力値
+     * @param array $settingList 地区、店舗設定
+     * @param array $shimeTime   画面入力値
      * @return string 結果メッセージ
      */
-    private function validateReferenceBasicAndGetMessage(array $lowerList, array $shimeTime): string
+    private function validateReferenceBasicAndGetMessage(array $settingList, array $shimeTime): string
     {
         $resultMessage = '';
-        foreach ($lowerList as $lowerRow) {
+        foreach ($settingList as $settingRow) {
             for ($i = 1; $i <= 7; $i++) {
-                if ($lowerRow["納品日$i"] !== '-1') {
-                    $shimeTimeNum = ($i - 1 - $lowerRow["納品日$i"] % 7 + 7) % 7 + 1;
+                if ($settingRow["納品日$i"] !== '-1') {
+                    $shimeTimeNum = ($i - 1 - $settingRow["納品日$i"] % 7 + 7) % 7 + 1;
                     if ($shimeTime["締時間$shimeTimeNum"] === '') {
-                        $resultMessage = '下位設定に配送設定があるので締時間を空欄にできません。';
+                        $resultMessage = '地区、店舗に配送設定があるので締時間を空欄にできません。';
                     }
                 }
             }
@@ -890,13 +894,13 @@ SQL;
         $shimeTime1 = [];
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
-                if ($this->selectChikuLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
-                    //下位地区設定に配送設定:有 締時間設定：無 が存在する場合
-                    return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
+                if ($this->selectExistsChikuSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                    //地区設定に配送設定:有 締時間設定：無 が存在する場合
+                    return [Tmfb70Define::RESULT_TYPE_ERROR, "地区設定に配送設定があるので削除できません。"];
                 }
-                if ($this->selectTenpoLowerSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
-                    //下位店舗設定に配送設定:有 締時間設定：無 が存在する場合
-                    return [Tmfb70Define::RESULT_TYPE_ERROR, "下位設定に配送設定があるので削除できません。"];
+                if ($this->selectExistsTenpoSettingData($workData['企業CD'], $workData['配送部門CD'], $workData['配送パターンCD'])) {
+                    //店舗設定に配送設定:有 締時間設定：無 が存在する場合
+                    return [Tmfb70Define::RESULT_TYPE_ERROR, "店舗設定に配送設定があるので削除できません。"];
                 }
                 break;
             case Tmfb70Define::ROW_TYPE_CHIKU:
@@ -1013,13 +1017,15 @@ SQL;
     /**
      * 基本設定の締時間削除前チェック結果の取得処理。
      *
+     * - 地区設定が配送設定：有 締時間設定：無の場合エラー
+     *
      * @param string $kigyoCode         企業CD
      * @param string $haisouBumonCode   配送部門CD
      * @param string $haisouPatternCode 配送パターンCD
      * @return bool
      * @throws AspitDatabaseException $haisoumonCode
      */
-    private function selectChikuLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    private function selectExistsChikuSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1041,7 +1047,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [当日納品区分] = 0
   AND [発注日] = '9999/99/99'
@@ -1069,7 +1075,7 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException $haisoumonCode
      */
-    private function selectTenpoLowerSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
+    private function selectExistsTenpoSettingData(string $kigyoCode, string $haisouBumonCode, string $haisouPatternCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -1091,7 +1097,7 @@ WHERE 配送基本.[企業CD] = :kigyoCode
  WHERE [M_配送部門用配送基本2014].[企業CD] = 配送基本.[企業CD]
   AND [M_配送部門用配送基本2014].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_配送部門用配送基本2014].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_配送部門用配送基本2014].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_配送部門用配送基本2014].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_配送部門用配送基本2014].[店舗CD] = 0
 )
 AND NOT EXISTS
@@ -1100,7 +1106,7 @@ AND NOT EXISTS
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [当日納品区分] = 0
   AND [発注日] = '9999/99/99'
@@ -1122,7 +1128,7 @@ OR NOT EXISTS
  WHERE [M_発注締時間配送].[企業CD] = 配送基本.[企業CD]
   AND [M_発注締時間配送].[配送部門CD] = 配送基本.[配送部門CD]
   AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].地区CD ,配送基本.[地区CD])
+  AND [M_発注締時間配送].[地区CD] = ISNULL([M_地区].[地区CD] ,配送基本.[地区CD])
   AND [M_発注締時間配送].[店舗CD] = 0
   AND [当日納品区分] = 0
   AND [発注日] = '9999/99/99'
