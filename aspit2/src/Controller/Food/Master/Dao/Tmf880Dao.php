@@ -881,7 +881,7 @@ SQL;
         $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
         $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
 
-        //企業または店舗の指定がある場合、全営業所は取得しない
+        //企業または店舗の指定が無い場合のみ、全営業所の設定済み行を取得する
         $parameterInfoList->addBoolValue('eigyoshoOnly', ($criteria['kigyo'] == 0 && in_array(0, $criteria['tenpo'])));
 
         //店舗サブクエリの絞り込み
