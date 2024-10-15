@@ -483,6 +483,10 @@ SELECT
 ) THEN 1 ELSE DATEPART(WEEKDAY, [Z_年月日].[年月日]) END AS 曜日
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[仕入先CD] = SUB.[仕入先CD]
+ AND [M_仕入先営業所設定].[企業CD] = SUB.[企業CD]
+ AND [M_仕入先営業所設定].[店舗CD] = SUB.[店舗CD]
  WHERE SUB.[仕入先CD] = :shiiresakiCode_0
  AND SUB.[日付] = [Z_年月日].[年月日]
  AND SUB.[休日区分] = 1
@@ -494,6 +498,10 @@ SELECT
 ) THEN 1 ELSE 0 END AS 配送設定有無
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[仕入先CD] = SUB.[仕入先CD]
+ AND [M_仕入先営業所設定].[企業CD] = SUB.[企業CD]
+ AND [M_仕入先営業所設定].[店舗CD] = SUB.[店舗CD]
  WHERE SUB.[仕入先CD] = :shiiresakiCode_1
  AND SUB.[日付] = [Z_年月日].[年月日]
  AND SUB.[休日区分] = 0
@@ -505,6 +513,10 @@ SELECT
 ) THEN 1 ELSE 0 END AS 休日設定有無
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_発注締時間] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[仕入先CD] = SUB.[仕入先CD]
+ AND [M_仕入先営業所設定].[企業CD] = SUB.[企業CD]
+ AND [M_仕入先営業所設定].[店舗CD] = SUB.[店舗CD]
  WHERE SUB.[仕入先CD] = :shiiresakiCode_2
  AND SUB.[発注日] = [Z_年月日].[年月日]
  AND SUB.[発注曜日] = 0
@@ -544,7 +556,7 @@ SQL;
                     $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
                     $partsList[] = $parameter;
                 }
-                $where .= " AND SUB.[営業所CD] IN (" . implode(',', $partsList) . ') ';
+                $where .= " AND [M_仕入先営業所設定].[営業所CD] IN (" . implode(',', $partsList) . ') ';
             }
 
             //--------------------
@@ -723,7 +735,9 @@ SELECT
 ,[M_企業].[企業略称] AS [企業名]
 ,[M_店舗].[店舗名称] AS [店舗名]
 ,TMP.[店舗表示有無]
-,(SELECT COUNT(*) FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+,CASE WHEN TMP.[営業所CD] = 0 AND :eigyoshoOnly = 0
+ THEN 0
+ ELSE (SELECT COUNT(*) FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[仕入先CD] = TMP.[仕入先CD]
  AND SUB.[営業所CD] = TMP.[営業所CD]
  AND SUB.[企業CD] = 0
@@ -752,7 +766,7 @@ SELECT
  AND [M_仕入先ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
  AND [M_仕入先ｶﾚﾝﾀﾞ].[休日区分] = 1
 )
-) AS [営業所設定件数]
+) END AS [営業所設定件数]
 ,(SELECT COUNT(*) FROM [M_仕入先ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[仕入先CD] = TMP.[仕入先CD]
  AND SUB.[営業所CD] = TMP.[営業所CD]
@@ -866,6 +880,9 @@ SQL;
         $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
         $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
         $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
+
+        //企業または店舗の指定がある場合、全営業所は取得しない
+        $parameterInfoList->addBoolValue('eigyoshoOnly', ($criteria['kigyo'] == 0 && in_array(0, $criteria['tenpo'])));
 
         //店舗サブクエリの絞り込み
         $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
@@ -2373,6 +2390,7 @@ SELECT *
  AND [M_仕入先ｶﾚﾝﾀﾞ].[店舗CD] = ワーク.[店舗CD]
  AND [M_仕入先ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
  AND [M_仕入先ｶﾚﾝﾀﾞ].[日付] = ワーク.[納品日]
+ AND ワーク.[納品日] > ''
 )
   OR EXISTS
 (SELECT * FROM [M_発注締時間] WITH(NOLOCK)
@@ -2382,6 +2400,7 @@ SELECT *
  AND [M_発注締時間].[店舗CD] = ワーク.[店舗CD]
  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
  AND [M_発注締時間].[発注日] = ワーク.[発注日]
+ AND ワーク.[納品日] = ''
 )
 )
 SQL;

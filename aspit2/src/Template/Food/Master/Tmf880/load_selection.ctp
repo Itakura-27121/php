@@ -37,7 +37,8 @@ $getOperationClass = function (string $operation) {
 
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
-
+//明細表示用判定
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI ? 1 : 0;
 //ヘッダ固定のため、fixed_midashi.jsを利用
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 ?>
@@ -45,7 +46,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
     <table class="selection-table detail-table" _fixedhead="<?= $fixedHead; ?>">
-        <?php if ($requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI): ?>
+        <?php if ($isLoadMeisai): ?>
             <thead>
             <tr>
                 <td class="check" colspan="2">選択</td>

@@ -34,7 +34,7 @@ $getWeekdayClass = function (string $weekday) {
 
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
-
+//明細表示用判定
 $isLoadMeisai = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI ? 1 : 0;
 ?>
 
