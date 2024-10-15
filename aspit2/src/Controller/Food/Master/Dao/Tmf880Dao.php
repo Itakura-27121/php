@@ -2648,10 +2648,10 @@ SQL;
         //登録処理
         $stmt->executeSql();
 
-        //トリガー（TR_配送変更_仕入先ｶﾚﾝﾀﾞ）があるため、登録件数を正しく取得できないので、登録後に改めてSELECTする。
+        //トリガー（TR_配送変更_仕入先ｶﾚﾝﾀﾞ）の影響で登録件数を正しく取得できないので、登録されているか改めてSELECTする。
         //SQL構築
         $sql = <<<SQL
-SELECT COUNT(*)
+SELECT *
  FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM [WM_配送締時間臨時設定_更新] AS 更新対象 WITH(NOLOCK)
@@ -2669,12 +2669,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //数値型単一項目取得
-        try {
-            return $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            return 0;
-        }
+        //存在チェック
+        return $stmt->selectExistData() ? 1 : 0;
     }
 
     //endregion
