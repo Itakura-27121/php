@@ -56,8 +56,17 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_footer {
     width: 1000px;
+}
+
+#detailTable_loadMeisai {
+    width: auto;
+}
+
+#detailTable_loadMeisai tr td {
+    white-space: nowrap;
 }
 
 #loadMeisai_preview {
@@ -99,6 +108,49 @@
 
 #detailTable_loadMeisai tbody tr td.delete {
     width: 40px;
+}
+
+div.color-sample-container {
+    margin: 20px 0;
+    min-width: 1200px;
+}
+
+div.color-sample-container > label {
+    margin-right: 5px;
+    color: black;
+    border: 3px #000000 solid;
+}
+
+div.color-sample-container > label:before {
+    content: "\003000\003000\003000";
+}
+
+div.color-sample-container > .denpyo-cell-detail {
+    margin-right: 40px;
+}
+
+div.color-sample-container > span:last-child {
+    margin-right: 0;
+}
+
+
+div.color-sample-container {
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+div.color-sample-container > .column {
+    color: red;
+}
+
+.denpyo-cell-misyukka {
+    background-color: #bfbfbf;
+}
+
+.denpyo-cell-mikenpin {
+    background-color: #ffce48;
 }
 
 /*endregion*/
@@ -153,5 +205,6 @@ div.denpyo-sample {
     height: 25px;
     margin: 15px;
 }
+
 
 /*endregion*/

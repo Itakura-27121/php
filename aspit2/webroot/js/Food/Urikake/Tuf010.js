@@ -29,6 +29,9 @@
  * @property {Object} pageLimit
  */
 
+// ポップアップウィンドウ
+var windowTjf060;
+
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
@@ -62,12 +65,12 @@ function afOnloadOnce() { // jshint ignore:line
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerDetail();
                 break;
-            case "commandGotoTjf060":
-                //画面遷移（コマンドリスト）
+            case "commandGotoTjf060_loadLayerDetail":
+                //tjf060_売上伝票画面遷移（コマンドリスト）
                 asOnClick_gotoTjf060();
                 break;
-            case "commandUpdateRecords":
-                //更新（コマンドリスト）
+            case "commandIsanClearing_loadLayerDetail":
+                //違算消込（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
 
@@ -321,7 +324,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -859,21 +862,17 @@ function as_loadLayerDetail(vData) {
  */
 function asOnClick_updateRecords() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    const xMessage = "精算仕入日・買掛量・買掛単価に合わせて、売上日・出荷量・出荷単価を訂正します";
+    if (!confirm(xMessage)) {
         return;
     }
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    as_updateRecords(aspit.getFormData(layerForm_loadLayerDetail, null, null));
 }
 
 /**
@@ -936,7 +935,9 @@ function as_updateRecords(vData) {
  */
 function asOnClick_gotoTjf060() {
     if (afConfirmForPageClosing()) {
-        gotoTjf060Form.submit();
+        //ポップアップ表示
+        windowTjf060 = aspit.openWindow(URL_BLANK, "windowTjf060", 1250, 750);
+        $("#tjf060Form").submit();
     }
 }
 

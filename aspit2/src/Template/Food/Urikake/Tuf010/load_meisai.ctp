@@ -12,65 +12,103 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $requestData
+ * @var array         $meisaiFormData
+ * @var bool          $isDisplayDeleteRelease
+ * @var bool          $isDisplayConfirm
  * @var PagingItem    $pagingData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
+$deleteExpectedFood = $meisaiFormData['deleteExpectedFood'];
+$toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $isDisplayConfirm) ? 'ページ内' : '';
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-        </div>
+    <div class="color-sample-container">
+        <label class="denpyo-cell-misyukka"></label><span class="denpyo-cell-detail">：&nbsp;&nbsp; 未出荷</span>
+        <label class="denpyo-cell-mikenpin"></label><span class="denpyo-cell-detail">：&nbsp;&nbsp; 未検品</span>
+        <span class="column">赤字</span>
+        <span class="separator">：</span>
+        <span class="detail">売掛月度違い</span>
     </div>
+
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', $isDisplayDeleteRelease ? 'ページ内' : ''); ?>
+    </div>
+    <?php /* TODO ▼▼▼ダミーべた書き中▼▼▼*/ ?>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="uriage-date">売上日</td>
+                <td class="syukka-date">出荷日</td>
+                <td class="kigyo-name">企業名</td>
+                <td class="tenpo-code">店舗CD</td>
+                <td class="tenpo-name">店舗名</td>
+                <td class="denpyo-number">伝票番号</td>
+                <td class="syukka-taxExcluded">出荷税抜金額</td>
+                <td class="syukka-taxOnly">出荷消費税</td>
+                <td class="kaikake-taxExcluded">買掛税抜金額</td>
+                <td class="kaikake-taxOnly">買掛消費税</td>
+                <td class="sai-taxExcluded">差異税抜金額</td>
+                <td class="sai-taxOnly">差異消費税</td>
+                <td class="sai-total">差異金額累計</td>
+                <td class="zisya-denpyo-number">自社伝票番号</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                    <td class="uriage-date">
+                        <span>2024/10/11</span>
+                    </td>
+                    <td class="syukka-date">
+                        <span>2024/10/11</span>
+                    </td>
+                    <td class="kigyo-name">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                    </td>
+                    <td class="tenpo-code">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                    </td>
+                    <td class="tenpo-name">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                    </td>
+                    <td class="denpyo-number">
+                        <span class="link-text" data-key="<?= $key ?>">88888888</span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="syukka-taxExcluded">
+                        <span>88888888</span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="syukka-taxOnly">
+                        <span>88888888</span>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="kaikake-taxExcluded">
+                        <span>88888888</span>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="kaikake-taxOnly">
+                        <span>88888888</span>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="sai-taxExcluded">
+                        <span>88888888</span>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="sai-taxOnly">
+                        <span>88888888</span>
+                    </td>
+                    <td class="sai-total">
+                        <span>88888888</span>
+                    </td>
+                    <td class="zisya-denpyo-number">
+                        <span>88888888</span>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
-
+    <?php /* TODO ▲▲▲ダミーべた書き中▲▲▲*/ ?>
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
     /**
@@ -99,6 +137,10 @@ use App\View\AspitFoodView;
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_', $toggleCheckboxTitlePrefix); ?>
+    </div>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
