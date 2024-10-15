@@ -97,9 +97,11 @@ SELECT DISTINCT
  ,[MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑ略称]
  ,[MNT_ｼｽﾃﾑ設定].[表示順]
   FROM [MNT_ｼｽﾃﾑ設定] WITH(NOLOCK)
- LEFT JOIN  [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細] WITH(NOLOCK)
-  ON [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ｼｽﾃﾑID] = [MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑID]
-WHERE [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD] = :patternCode
+WHERE EXISTS (
+SELECT * FROM [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細]
+WHERE [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ｼｽﾃﾑID] = [MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑID]
+AND [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD] = :patternCode
+)
 ORDER BY [MNT_ｼｽﾃﾑ設定].[表示順] ASC
 SQL;
         //プリペアドステートメント
