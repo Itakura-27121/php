@@ -164,7 +164,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['targetDate']);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -287,7 +287,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $dao = new Tmf880Dao($this);
         $calenderData = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -329,7 +329,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $selectionData = [];
         $shimeTimeList = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
