@@ -1380,9 +1380,9 @@ SQL;
     /**
      * 明細画面：「設定削除」の前処理としてのワーク登録処理。
      *
-     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteMeisa）
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteMeisai）
      * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteMeisai）
-     * 3. ワークをもとにトランザクションテーブルを削除する（deleteMiasai）
+     * 3. ワークをもとにトランザクションテーブルを削除する（deleteMeisai）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
