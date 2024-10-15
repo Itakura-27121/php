@@ -83,12 +83,14 @@ use App\View\AspitFoodView;
         <?php /* ★ load_selection.ctp ロード ★ */ ?>
         <div id="selectionContainer_loadMeisai"></div>
 
-        <div id="selectionBottomContainer_loadMeisai" class="flexbox-center">
-            <div id="actionLoadLayer_loadMeisai" class="normal-button text-button">
-                休日・追加配送・締時間<br>設定
-            </div>
-            <div id="actionDelete_loadMeisai" class="normal-button text-button base-color base-color-border">
-                設定削除
+        <div id="selectionBottomContainer_loadMeisai" class="flexbox-flex-start">
+            <div class="flexbox-center">
+                <div id="actionLoadLayer_loadMeisai" class="normal-button text-button">
+                    休日・追加配送・締時間<br>設定
+                </div>
+                <div id="actionDelete_loadMeisai" class="normal-button text-button base-color base-color-border">
+                    設定削除
+                </div>
             </div>
         </div>
     </div>

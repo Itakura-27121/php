@@ -53,11 +53,9 @@
     height: 30px;
 }
 
-/*設定対象選択領域*/
-#selectionArea_loadMeisai {
-}
-
-#selectionContainer_loadMeisai {
+/*設定対象選択領域・下固定のボタン領域の調整*/
+#selectionContainer_loadMeisai,
+#selectionBottomContainer_loadMeisai > div {
     width: 680px;
 }
 
@@ -343,7 +341,7 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*受注日*/
-.selection-table tbody tr td.juchu-date {
+.selection-table tbody tr td.hacchu-date {
     text-align: center;
     width: 80px;
 }

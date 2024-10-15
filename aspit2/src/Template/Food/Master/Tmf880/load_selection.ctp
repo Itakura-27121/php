@@ -35,11 +35,10 @@ $getOperationClass = function (string $operation) {
     }
 };
 
-//TODO 検索条件で企業or店舗指定時、営業所チェックボックスを非表示
-
 //システム日付(yyyy/MM/dd)
 $today = date_create_immutable('today')->format(DateTimeUtility::DATE);
-
+//明細表示用判定
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI ? 1 : 0;
 //ヘッダ固定のため、fixed_midashi.jsを利用
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 ?>
@@ -47,14 +46,24 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
     <table class="selection-table detail-table" _fixedhead="<?= $fixedHead; ?>">
-        <?php if ($requestData['loadTypeFrom'] === Tmf880Define::LOAD_TYPE_MEISAI): ?>
+        <?php if ($isLoadMeisai): ?>
             <thead>
             <tr>
                 <td class="check" colspan="2">選択</td>
                 <td class="operation">設定区分</td>
                 <td class="nouhin-date">日別(納品日)</td>
-                <td class="juchu-date">受注日</td>
-                <td class="shime-time">締時間</td>
+                <td class="hacchu-date">
+                    <span class="description">
+                        受注日
+                        <input type="hidden" class="id" value="description_hacchuDate">
+                    </span>
+                </td>
+                <td class="shime-time">
+                    <span class="description">
+                        締時間
+                        <input type="hidden" class="id" value="description_shimeTime">
+                    </span>
+                </td>
                 <td class="haisou-pattern">配送パターン名</td>
             </tr>
             </thead>
@@ -63,12 +72,14 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
         <?php foreach ($selectionData as $eigyoshoRow): ?>
             <tr>
                 <td class="check selection-eigyosho">
-                    <?= $this->AspitFood->checkbox('checkSelection[]', [
-                        'value'      => $eigyoshoRow['key'],
-                        'checked'    => in_array($eigyoshoRow['key'], $requestData['meisaiSelection']),
-                        'data-name'  => $eigyoshoRow['text'],
-                        'data-class' => 'selection-eigyosho',
-                    ]); ?>
+                    <?php if ($requestData['kigyo'] == 0): ?>
+                        <?= $this->AspitFood->checkbox('checkSelection[]', [
+                            'value'      => $eigyoshoRow['key'],
+                            'checked'    => in_array($eigyoshoRow['key'], $requestData['meisaiSelection']),
+                            'data-name'  => $eigyoshoRow['text'],
+                            'data-class' => 'selection-eigyosho',
+                        ]); ?>
+                    <?php endif; ?>
                 </td>
                 <td class="name selection-eigyosho" colspan="6">
                     <?= h($eigyoshoRow['text']) ?>
@@ -87,7 +98,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                     </td>
                     <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                    <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                    <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                     <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                     <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                 </tr>
@@ -120,7 +131,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                             <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                         </td>
                         <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                        <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                        <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                         <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                         <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                     </tr>
@@ -153,7 +164,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                                 <span class="<?= h($getOperationClass($rowData['設定区分'])) ?>"><?= h($rowData['設定区分表示']) ?></span>
                             </td>
                             <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
-                            <td class="juchu-date"><?= h($rowData['発注日']) ?></td>
+                            <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
                             <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                             <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                         </tr>
