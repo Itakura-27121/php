@@ -241,6 +241,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //一括設定レイヤ：戻る
                 asOnClick_back_loadLayerMultiple();
                 break;
+            case "actionUpdate_loadLayerMultiple":
+                //一括設定レイヤ：更新
+                asOnClick_update_loadLayerMultiple();
+                break;
 
         }
         window.setTimeout(() => {
@@ -1579,6 +1583,28 @@ function asOnClick_delete_loadLayerSingle() {
     as_getValidationDeleteSingle(aspit.getFormData(layerForm_loadLayer, null, null));
 }
 
+/**
+ * 一括設定レイヤ：「更新」押下時処理
+ */
+function asOnClick_update_loadLayerMultiple() {
+    asHideMainMessage_loadLayer();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+
+    //一括更新前チェック -> 一括更新
+    //・カレンダーが非活性になっていることを考慮し、一括設定レイヤフォームから除去・チェックONのセルだけ取得して追加する。
+    let xData = [];
+    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").each((index, elem) => {
+        xData.push({name: "checkCell[]", value: elem.value});
+    });
+    xData = aspit.getFormData(layerForm_loadLayer, null, null).filter(item => item.name !== "checkCell[]").concat(xData);
+    as_getValidationUpdateMultiple(xData);
+}
+
 
 //endregion
 
@@ -1786,30 +1812,38 @@ function as_getValidationDeleteSingle(vData) {
 //region getValidationUpdateMultiple用の関数（一括更新前チェック結果取得）
 
 /**
- * 取得実行処理。
+ * 一括設定レイヤ：更新前チェック結果取得処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_getValidationUpdateMultiple(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_getValidationUpdateMultiple"
         , url: URL_GET_VALIDATION_UPDATE_MULTIPLE
         , data: vData
         , success: json => { // 正常系処理
-            alert("getValidationUpdateMultipleの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateMultiple");
+
+            //結果を基にアラート表示
+            const xValidFunc = ((vData, vCreateDateTime) => {
+                return () => {
+                    isModified_layerForm = false;
+                    //ワーク作成日時を引き継いで更新処理へ
+                    as_updateMultiple(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                };
+            })(vData, json.createDateTime);
+            const xErrorFunc = () => as_getValidation_error_loadLayer();
+            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_getValidation_error_loadLayer
     });
 }
 
@@ -1907,18 +1941,11 @@ function as_deleteSingle(vData) {
 }
 
 /**
- * 更新実行処理。
+ * 一括設定レイヤ：更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateMultiple(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSingle").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateMultiple"
@@ -1927,20 +1954,12 @@ function as_updateMultiple(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success_loadLayer(json.resultCode, json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error_loadLayer
     });
 }
 

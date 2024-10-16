@@ -452,27 +452,39 @@ class Tmfb80Controller extends BaseAspitMasterController
      * 一括更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmfb80/getValidationUpdateMultiple で呼ばれる。
+     * updateMultiple()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateMultiple()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一括更新前チェック結果取得');
         $this->logger->debug('Tmfb80Controller->getValidationUpdateMultiple：一括更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'operation_loadLayer'     => '',
+                'haisouPattern_loadLayer' => '',
+                'holiday_loadLayer'       => '',
+                'leadTime_loadLayer'      => '',
+                'shimeTime_loadLayer'     => '',
+                'checkCell'               => [],
+                'checkSelection'          => [],
+            ];
         $dao = new Tmfb80Dao($this);
+        $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //・ワーク登録
+            $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateMultiple($requestData, $createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->getValidationUpdateMultiple：一括更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -627,40 +639,34 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function updateMultiple()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一括更新処理');
         $this->logger->debug('Tmfb80Controller->updateMultiple：一括更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmfb80Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb80Controller->updateMultiple：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateMultiple($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
+
             if ($rowCount > 0) {
+                //更新成功
                 $this->logger->debug('Tmfb80Controller->updateMultiple：一括更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
             } else {
-                $this->logger->debug('Tmfb80Controller->updateMultiple：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $this->logger->debug('Tmfb80Controller->updateMultiple：一括更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
             }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
             $this->logger->error('Tmfb80Controller->updateMultiple：一括更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -715,7 +721,6 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadLayerMultiple()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('一括設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -731,6 +736,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         try {
             //セレクトボックス用リスト取得
             $haisouPatternList = $dao->selectHaisouPatternList();
+            array_shift($haisouPatternList);
             $holidayList = $dao->selectHolidayPeriodList();
             $leadTimeList = $dao->selectLeadTimeList();
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
