@@ -19,6 +19,7 @@
 /*global URL_LOAD_LAYER_SINGLE: false */
 /*global URL_LOAD_LAYER_MULTIPLE: false */
 
+/*global CALENDER_WEEKS: false */
 /*global MEISAI_MAX_COUNT: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
@@ -1255,13 +1256,18 @@ function asControlElementToBack() {
  * - 上記の処理が全て正常終了だったとき表示制御処理を行う。
  * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
- * @param {numeric} vAddWeek 加算する週
+ * @param {number} vAddWeek 加算する週
  */
 function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
+    const xType = LOAD_TYPE_MEISAI;
+
+    //確認メッセージ
+    if (!afConfirmStartPaginationCalender(xType, vAddWeek)) {
+        return;
+    }
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = LOAD_TYPE_MEISAI;
     const xMergeData = [
         {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
@@ -1303,10 +1309,15 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
  * @param {number} vAddWeek 加算する週
  */
 function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
+    const xType = LOAD_TYPE_LAYER;
+
+    //確認メッセージ
+    if (!afConfirmStartPaginationCalender(xType, vAddWeek)) {
+        return;
+    }
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = LOAD_TYPE_LAYER;
     const xMergeData = [
         {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
@@ -1453,6 +1464,42 @@ function dfd_loadSelection(vLoadType, vData) {
         }
     });
     return xDeferred.promise();
+}
+
+/**
+ * カレンダーのページネーション前確認処理。
+ *
+ * @param {string} vLoadType 読込タイプ
+ * @param {number} vAddWeek 加算する週
+ * @returns {boolean} 確認メッセージを表示する場合true、false時は表示しない
+ */
+function afConfirmStartPaginationCalender(vLoadType, vAddWeek) {
+    let $container;
+    switch (vLoadType) {
+        case LOAD_TYPE_MEISAI:
+            $container = $("#calenderContainer_loadMeisai");
+            break;
+        case LOAD_TYPE_LAYER:
+            $container = $("#calenderContainer_loadLayerMultiple");
+            break;
+        default:
+            return;
+    }
+
+    if (vAddWeek === 0) {
+        //週移動が無い場合、チェック不要
+        return true;
+    }
+    //開始日と終了日(0～42）を導出し、チェックが有れば確認アラートを表示
+    const xMin = (vAddWeek > 0) ? 0 : 7 * (CALENDER_WEEKS + vAddWeek);
+    const xMax = (vAddWeek > 0) ? 7 * vAddWeek : 7 * CALENDER_WEEKS;
+    const xLength = $container.find("div.calender-cell").slice(xMin, xMax).find("input[name='checkCell[]']:checked").length;
+    if (xLength > 0) {
+        if (!confirm("日付選択が解除されますが、よろしいですか？")) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /**
