@@ -89,12 +89,15 @@
 #actionDelete_loadMeisai.disabled-button {
     background-color: #9a9999;
     border-color: #9a9999;
-    cursor: default;
 }
 
 #actionLoadLayer_loadMeisai.disabled-button {
     background-color: #c2c1c1;
     color: #737373;
+}
+
+.disabled-button {
+    pointer-events: none;
     cursor: default;
 }
 

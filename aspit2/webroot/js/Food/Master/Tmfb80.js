@@ -49,6 +49,10 @@
  */
 
 //定数
+//・結果タイプ
+const RESULT_TYPE_VALID = "0";
+const RESULT_TYPE_CONFIRM = "1";
+const RESULT_TYPE_ERROR = "9";
 //・読込タイプ
 const LOAD_TYPE_MEISAI = "1";
 const LOAD_TYPE_LAYER = "2";
@@ -184,6 +188,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionLoadLayer_loadMeisai":
                 //明細画面：休日・追加配送・締時間設定
                 asOnClick_loadLayer();
+                break;
+            case "actionDelete_loadMeisai":
+                //明細画面：設定削除
+                asOnClick_delete_loadMeisai();
                 break;
             case "actionCheckSelection_loadLayerMultiple":
                 //設定対象選択：全選択
@@ -569,20 +577,20 @@ function afValidate_loadMeisai() {
  * @param {Object} vCheckbox checkboxオブジェクト
  */
 function asControlRowInSelection_loadMeisai(vCheckbox) {
-    let $array;
+    let $selectionList;
     if (vCheckbox && $(vCheckbox).is("input[type=checkbox]")) {
         //配列に変換する
-        $array = Array.from($(vCheckbox));
+        $selectionList = Array.from($(vCheckbox));
     } else {
         //全ての設定対象チェックボックスを取得する
-        $array = $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']").toArray();
+        $selectionList = $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']").toArray();
     }
-    $array.forEach((elem) => {
+    $selectionList.forEach((elem) => {
         const $checkbox = $(elem);
         const $untilTr = $checkbox.closest("tr").nextUntil("tr:has(input[name='checkSelection[]'])");
         const xChecked = $checkbox.prop("checked");
         //設定済み行をチェックON・OFFして、非活性・活性する
-        $untilTr.find("input[type=checkbox]").prop("checked", xChecked).prop("disabled", xChecked);
+        $untilTr.find("input[type=checkbox]:visible").prop("checked", xChecked).prop("disabled", xChecked);
         //押下イベントを無効化
         $untilTr.prop("disabled", xChecked);
     });
@@ -598,10 +606,10 @@ function asControlEnableFilter_loadMeisai() {
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xCalenderCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -617,10 +625,10 @@ function asControlLoadLayer_loadMeisai() {
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xSelectionCount > 0 || xCalenderCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -1218,6 +1226,10 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
         dfd_loadSelection(xType, xData)
     ).then(() => {
         //・正常終了
+        //ボタン活性制御
+        asControlEnableFilter_loadMeisai();
+        asControlLoadLayer_loadMeisai();
+        asControlDelete_loadMeisai();
     }).fail(() => {
         //・エラー時
         //明細Divを非表示・メッセージ表示
@@ -1447,6 +1459,71 @@ function asOnClick_allCheckCalender(vLoadType, vFlg) {
 
 //endregion
 
+//region 更新・削除ボタン用の関数（明細部、レイヤ部）
+
+/**
+ * 明細画面：「設定削除」押下時処理
+ */
+function asOnClick_delete_loadMeisai() {
+    asHideMainMessage();
+
+    //入力内容を検証する
+    if (!afValidate_deleteMeisai()) {
+        return;
+    }
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    //明細削除前チェック -> 明細削除
+    //・設定済み行が非活性になっていることを考慮し、明細フォームから除去・チェックONの行だけ取得して追加する。
+    let xData = [];
+    $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked:visible").each((index, elem) => {
+        xData.push({name: "checkRow[]", value: elem.value});
+    });
+    xData = aspit.getFormData(meisaiForm, null, null).filter(item => item.name !== "checkRow[]").concat(xData);
+    as_getValidationDeleteMeisai(xData);
+}
+
+/**
+ * 明細画面：削除対象データを検証する。
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_deleteMeisai() {
+    //設定済み：必須チェック
+    if ($("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 0) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "休日設定／追加配送設定／締時間設定のいずれか"));
+        return false;
+    }
+    // チェックOK
+    return true;
+}
+
+//endregion
+
+//region 更新・削除前チェック結果取得用の関数
+
+/**
+ * 明細画面：as_getValidationXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_getValidation_error_loadMeisai(responseText, textStatus, jqXHR) {
+    isModified_meisaiForm = false;
+    //明細Divを非表示・メッセージ表示
+    $("#resultContainer").empty().hide();
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
+}
+
+//endregion
+
 //region getValidationDeleteMeisai用の関数（明細削除前チェック結果取得）
 
 /**
@@ -1461,20 +1538,71 @@ function as_getValidationDeleteMeisai(vData) {
         , url: URL_GET_VALIDATION_DELETE_MEISAI
         , data: vData
         , success: json => { // 正常系処理
-            alert("getValidationDeleteMeisaiの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteMeisai");
+
+            //結果を基にアラート表示
+            const xValidFunc = ((vData, vCreateDateTime) => {
+                return () => {
+                    isModified_meisaiForm = false;
+                    //ワーク作成日時を引き継いで削除処理へ
+                    as_deleteMeisai(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                };
+            })(vData, json.createDateTime);
+            const xErrorFunc = () => as_getValidation_error_loadMeisai();
+            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
+        , error: as_getValidation_error_loadMeisai
+    });
+}
+
+/**
+ * as_getValidationXXXの成功時処理。
+ *
+ * - 結果タイプが処理続行ならば、vValidFuncの正常時処理を実行する
+ * - 結果タイプが確認ならば、一度確認ダイアログを表示し、OKの場合にvValidFuncの正常時処理を実行する（キャンセル時は中断）
+ * - 結果タイプがエラーならば、vErrorFuncのエラー時処理を実行し、処理中断
+ *
+ * @param {string} vResultType 結果タイプ
+ * @param {string} vMessage メッセージ
+ * @param {Function} vValidFunc 正常時処理
+ * @param {Function} vErrorFunc エラー時処理
+ */
+function as_getValidation_success(vResultType, vMessage, vValidFunc, vErrorFunc) {
+    switch (vResultType) {
+        case RESULT_TYPE_VALID:
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vValidFunc)) {
+                vValidFunc();
+            }
+            break;
+        case RESULT_TYPE_CONFIRM:
+            if (!confirm(vMessage)) {
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
+                return;
+            }
+            //更新実行 or 削除実行
+            if (aspit.isFunction(vValidFunc)) {
+                vValidFunc();
+            }
+            break;
+        case RESULT_TYPE_ERROR:
+            alert(vMessage);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
-        }
-    });
+            break;
+        default:
+            //想定外エラー
+            if (aspit.isFunction(vErrorFunc)) {
+                vErrorFunc();
+            }
+            break;
+    }
 }
 
 //endregion
@@ -1578,39 +1706,45 @@ function as_getValidationUpdateMultiple(vData) {
 //region updateXXX・deleteXXX用の関数（更新処理・削除処理）
 
 /**
- * 削除実行処理。
+ * 明細画面：削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteMeisai(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteMeisai"
         , url: URL_DELETE_MEISAI
         , data: vData
-        , success: function (json) { // 正常系処理
+        , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            switch (+json.resultCode) {
+                case CODE_DELETE_SUCCESSFUL:
+                    //メッセージ表示
+                    asShowMainMessage(json.resultMessage);
+                    //明細を描画更新する
+                    asStartPaginationCalender_loadMeisai();
+                    break;
+                case CODE_DELETE_FAILED:
+                    //更新削除 or 削除失敗
+                    alert(json.resultMessage);
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
+                default:
+                    //想定外エラー
+                    as_deleteMeisai_error();
+                    break;
+            }
         }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
+        , error: as_deleteMeisai_error
+        , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -1727,6 +1861,22 @@ function as_updateMultiple(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * as_updateXXX, as_deleteXXXのエラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_deleteMeisai_error(responseText, textStatus, jqXHR) {
+    isModified_meisaiForm = false;
+    //明細Divを非表示・メッセージ表示
+    $("#resultContainer").empty().hide();
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
