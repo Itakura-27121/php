@@ -137,6 +137,7 @@ class Tmf880Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmf880', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmf880', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmf880', 'loadLayerMultiple');
+            $this->addJsNumberParameter('CALENDER_WEEKS', self::CALENDER_WEEKS);
             $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
