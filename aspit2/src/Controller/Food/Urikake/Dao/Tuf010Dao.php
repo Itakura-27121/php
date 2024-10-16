@@ -568,6 +568,116 @@ SQL;
     }
     //endregion
 
+    //region 売掛照合明細レイヤ表示用メソッド
+    /**
+     * @param string $createDateTime    作成日時
+     * @param string $kigyoCode         企業CD
+     * @param string $kigyoDenpyoNumber 企業伝票番号
+     * @return array ヘッダ情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHeaderData(string $createDateTime, string $kigyoCode, string $kigyoDenpyoNumber): array
+    {
+        //SQL構築
+        // TODO SQL修正
+        $sql = <<<SQL
+SELECT [WU_売掛照合].[売上日]
+     , [WU_売掛照合].[精算仕入日]
+     , [WU_売掛照合].[出荷日]
+     , [WU_売掛照合].[発注日]
+     , [WU_売掛照合].[企業CD]
+     , [WU_売掛照合].[企業略称]
+     , [WU_売掛照合].[店舗CD]
+     , [WU_売掛照合].[店舗名称]
+     , [WU_売掛照合].[企業伝票番号]
+     , [WU_売掛照合].[店舗仕入単価設定区分]
+     , [WU_売掛照合].[受注仕入先CD]
+     , [WU_売掛照合].[受注仕入先名]
+     , [WU_売掛照合].[受注営業所CD]
+     , [WU_売掛照合].[受注営業所名]
+     , [WU_売掛照合].[差異税抜金額]
+     , [WU_売掛照合].[差異消費税]
+     , [M_企業仕入先].[伝票制御区分]
+     , CASE WHEN 売上日<= Max([S_買掛締F].[買掛締年月日]) THEN 1 ELSE 0 END 買掛締ﾌﾗｸﾞ
+  FROM [WU_売掛照合] WITH(NOLOCK)
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+         ON [WU_売掛照合].[企業CD] = [M_企業仕入先].[企業CD]
+        AND [M_企業仕入先].[仕入先CD] = :shiiresakiCode_1
+  LEFT JOIN [S_買掛締F] WITH(NOLOCK)
+         ON [M_企業仕入先].[企業CD] = [S_買掛締F].[企業CD]
+        AND [S_買掛締F].[仕入先CD] = :shiiresakiCode_2
+ WHERE [WU_売掛照合].[作成日時] = :createDateTime
+   AND [WU_売掛照合].[AspitID] = :aspitId
+   AND [WU_売掛照合].[企業CD] = :kigyoCode
+   AND [WU_売掛照合].[企業伝票番号] = :kigyoDenpyoNumber
+ GROUP BY [WU_売掛照合].[売上日]
+        , [WU_売掛照合].[精算仕入日]
+        , [WU_売掛照合].[出荷日]
+        , [WU_売掛照合].[発注日]
+        , [WU_売掛照合].[企業CD]
+        , [WU_売掛照合].[企業略称]
+        , [WU_売掛照合].[店舗CD]
+        , [WU_売掛照合].[店舗名称]
+        , [WU_売掛照合].[企業伝票番号]
+        , [WU_売掛照合].[店舗仕入単価設定区分]
+        , [WU_売掛照合].[受注仕入先CD]
+        , [WU_売掛照合].[受注仕入先名]
+        , [WU_売掛照合].[受注営業所CD]
+        , [WU_売掛照合].[受注営業所名]
+        , [WU_売掛照合].[差異税抜金額]
+        , [WU_売掛照合].[差異消費税]
+        , [M_企業仕入先].[伝票制御区分]
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+        $stmt->bindIntValue('shiiresakiCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * @param string $kigyoCode         企業CD
+     * @param string $kigyoDenpyoNumber 企業伝票番号
+     * @return array 明細情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectMeisaiList(string $kigyoCode, string $kigyoDenpyoNumber): array
+    {
+//SQL構築
+        // TODO SQL修正
+        $sql = <<<SQL
+SELECT
+ [Z_プロトタイプ設定].[名称検索可否]
+,[Z_プロトタイプ設定].[数量最小値]
+,[Z_プロトタイプ設定].[数量最大値]
+,[M_仕入先].[FDB使用区分]
+  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
+ CROSS JOIN [M_仕入先] WITH(NOLOCK)
+ WHERE [Z_プロトタイプ設定].[ID] = 1
+   AND [M_仕入先].[仕入先CD] = :kigyoCode
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+        try {
+            return $stmt->selectArrayData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+    //endregion
+
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
@@ -903,7 +1013,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
