@@ -5,7 +5,7 @@ use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」の検索条件画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」の検索条件画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -30,14 +30,10 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerDownload" class="text-button command-button display-none">レイヤ<br>表示</li>
-
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandKickExeDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
-
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -104,7 +100,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->textarea('kigyoCodeList', 5, ['class' => 'alphabet numeric-16']); ?>
                     </div>
                     <div id="kigyoCodeMethodArea">
-                        <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getLimitedList(), ['val' => CodeMethod::VALUE]); ?>
+                        <?= $this->AspitFood->radio('kigyoCodeMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE]), ['val' => CodeMethod::VALUE]); ?>
                     </div>
                 </div>
             </td>

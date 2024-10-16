@@ -7,6 +7,8 @@
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerDetail: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -22,6 +24,8 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
+ * @property {Object} targetGetsudo
+ * @property {Object} targetDateFromTo
  * @property {Object} protoCodeFrom
  * @property {Object} protoCodeTo
  * @property {Object} protoCodeList
@@ -30,12 +34,16 @@
  */
 
 // ポップアップウィンドウ
-var windowTjf060;
+let windowTjf060;
 
 //DateObj
+let targetDateFrom;
+let targetDateTo;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_eigyosho
+let dfd_kigyo;
 
 //region 共通定義の上書き関数
 
@@ -135,6 +143,15 @@ function afOnloadOnce() { // jshint ignore:line
                 $(meisaiForm).find("input.delete").prop("checked", false);
                 break;
 
+            case "img_targetDateFrom_calender":
+                //仕入実績期間（開始日）（抽出条件コンテンツ・カレンダー）
+                targetDateFrom.openCalendar();
+                break;
+            case "img_targetDateTo_calender":
+                //対象期間（抽出条件コンテンツ・カレンダー）
+                targetDateTo.openCalendar();
+                break;
+
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -164,6 +181,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.setCalenderCallChangeEvent();
     /*
+
     TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
     TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
@@ -171,20 +189,67 @@ function afOnloadOnce() { // jshint ignore:line
     TODO: カレンダーから年月日を取得する例
     targetDate = aspit.getDateObj("targetDate", "年月日", "");
     */
+    // 売上日（開始日）
+    targetDateFrom = aspit.getDateObj("targetDateFrom", "売上日（開始日）");
+    targetDateFrom.minYear = MIN_YEAR;
+    targetDateFrom.maxYear = MAX_YEAR;
+    // 売上日（終了日）
+    targetDateTo = aspit.getDateObj("targetDateTo", "売上日（終了日）");
+    targetDateTo.minYear = MIN_YEAR;
+    targetDateTo.maxYear = MAX_YEAR;
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    let $eigyosho = $("#eigyosho");
+    let eigyoshoCriteriaFactory;
+    if ($eigyosho.length) {
+        eigyoshoCriteriaFactory = function () {
+            return {};
+        };
+        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999",
+            false,
+            [{
+                value: "9999",
+                text: "全ての営業所"
+            }]);
+    }
+
+    let $kigyo = $("#kigyo");
+    let kigyoCriteriaFactory;
+    if ($kigyo.length) {
+        kigyoCriteriaFactory = function () {
+            return {
+                //todo 帳合ﾌﾗｸﾞ
+            };
+        };
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての企業"
+        }]);
+    }
     /*--------------------
      * 検索レイヤ表示用
      */
+    //営業所検索レイヤ
+    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
+    //企業
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
+    //検索フォーム：検索条件の変更
+    $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+
+    //検索フォーム：仕入実績期間（開始日）
+    $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
+    //検索フォーム：仕入実績期間（終了日）
+    $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", targetDateTo.setWeekName);
+
 
     /*--------------------
      * 明細部イベント割り当て
@@ -201,6 +266,11 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
+        asOnClick_loadLayerDetail();
     });
 
     /*--------------------
@@ -235,15 +305,22 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $("input[name=kingakuDisplayKubun]").val([aspit.loadCookie("kingakuDisplayKubun", 0)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
+    asChangeSearchConditions();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerDetail,#commandGotoTjf060,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
+    $("#eigyosho").empty();
+    jQuery.when(dfd_eigyosho()).always(aspit.closeLoadingWait);
+    // 仕入先ユーザログオン
+    $("#kigyo").empty();
+    jQuery.when(dfd_kigyo()).always(aspit.closeLoadingWait);
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
     //TODO:       →下記のように.then()でメソッドチェーン。
@@ -364,6 +441,41 @@ function asChangeProtoCodeMethod() {
 }
 
 /**
+ * 検索条件（月度/日付）の変更時処理。
+ *
+ */
+function asChangeSearchConditions() {
+    let $targetGetsudoArea = $("#targetGetsudo");
+    let $targetDateFromToArea = $("#targetDateFromTo");
+    let $targetDateToArea = $("#targetDateTo select");
+    let $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+    let $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+    switch ($(searchForm.searchConditions).filter(":checked").val()) {
+        case "1":
+            //月度指定
+            $targetGetsudoArea.show();
+            $targetDateFromToArea.hide();
+            break;
+        case "2":
+            //単日指定
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.show();
+            $targetDateToArea.prop("disabled", true);
+            $img_targetDateTo_calender.hide();
+            $img_targetDateTo_calender_off.show();
+            break;
+        case "3":
+            //範囲指定
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.show();
+            $targetDateToArea.prop("disabled", false);
+            $img_targetDateTo_calender.show();
+            $img_targetDateTo_calender_off.hide();
+            break;
+    }
+}
+
+/**
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
@@ -410,6 +522,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("kingakuDisplayKubun", $("input[name=kingakuDisplayKubun]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -421,79 +534,19 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
+    let searchConditions = $(searchForm.searchConditions).filter(":checked").val();
+    switch (searchConditions) {
         case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
-                return false;
-            }
-            break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
+            //月度指定
             break;
         case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
+            //単日指定
+            break;
+        case "3":
+            //範囲指定
             break;
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
+
     //チェックOK
     return true;
 }
