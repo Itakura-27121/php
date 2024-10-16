@@ -125,6 +125,7 @@ class Tzf050Controller extends BaseAspitOtherController
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'tzf050', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'tzf050', 'waitDownload');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DOWNLOAD', 'tzf050', 'loadLayerDownload');
+            $this->addJsUrlParameter('URL_UPDATE_CHECK_ALL', 'tzf050', 'updateCheckAll');
 
             //・画面固有View変数の初期化
             $this->set(compact('settingList', 'pageLimit'));
@@ -201,36 +202,33 @@ class Tzf050Controller extends BaseAspitOtherController
      */
     public function kickExeDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード開始処理');
         $this->logger->debug('Tzf050Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
-            'protoName' => '',
+            'patternCode' => self::PATTERN_CODE,
         ];
         $dao = new Tzf050Dao($this);
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
+            //・ワークデータ更新
+            $this->logger->debug('Tzf050Controller->kickExeDownload：[WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]ワークデータ更新');
+            $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
 
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+            list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
-                //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-                //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                //ダウンロードデータ取得SQLの登録
+                $batchSqlId = $dao->insertBatchSql_ForSelectData($requestData);
+                //ダウンロードログに保存
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $this->getProgramId());
+
+                return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
 
             //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
@@ -325,9 +323,14 @@ class Tzf050Controller extends BaseAspitOtherController
 
         //・変数初期化処理
         $dao = new Tzf050Dao($this);
+        $keepDays = 1;
         $settingList = [];
+        $downloadLog = [];
 
         try {
+            //・ダウンロードログテーブルのレコード取得
+            $this->logger->debug('Spl040Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
+            $downloadLog = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -337,7 +340,7 @@ class Tzf050Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'downloadLog'));
 
     }
 
@@ -417,6 +420,40 @@ class Tzf050Controller extends BaseAspitOtherController
         return parent::beforeRender($event);
     }
 
+    /**
+     * 出力フラグの全選択・全選択解除処理。
+     *
+     * URL:/ASPIT_BASE/food/other/tzf050/updateCheckAll で呼ばれる。
+     */
+
+    public function updateCheckAll()
+    {
+        $this->logger->operation('出力フラグ更新処理');
+        $this->logger->debug('tzf050Controller->updateCheckAll：出力フラグ更新処理' . var_export($this->request->getData(), TRUE));
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new tzf050Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        $checked = $requestData['checked'];
+
+        //・更新処理
+        try {
+            //・ワークデータ更新
+            $this->logger->debug("tzf050Controller->updateCheckAll：[WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]ワークデータ更新");
+            $kenpinCount = $dao->updateWorkCheck($createDateTime, $checked === '1');
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $this->logger->error('tzf050Controller->updateCheckAll：出力フラグ更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->type('json');
+        $this->set(compact('resultCode', 'resultMessage', 'kenpinCount'));
+    }
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
     /**

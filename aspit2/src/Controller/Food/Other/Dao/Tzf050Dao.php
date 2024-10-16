@@ -7,9 +7,11 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other\Dao;
 
 //インポート
+use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\EnableFilter;
@@ -149,9 +151,7 @@ SQL;
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -170,16 +170,14 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -194,7 +192,7 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -275,7 +273,7 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkRowNumber(string $createDateTime)
@@ -833,6 +831,8 @@ SQL;
     //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+
+
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
      *
@@ -984,6 +984,60 @@ SQL;
     //endregion
 
     //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [Z_バッチ実行SQL]へのデータ取得SQL登録処理。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string [Z_バッチ実行SQL].[処理ID]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBatchSql_ForSelectData(array $requestData): string
+    {
+        //検索条件をバッチ実行SQLに保存し、処理IDを返す
+        $stmt = $this->getStmt_selectDataByRequestData($requestData);
+        $dao = new ZBatchSqlDao($this->info);
+        return $dao->insertBatchSql($this->programId, $stmt);
+    }
+
+    /**
+     * select用のステートメントを返却する。
+     *
+     * @param array $requestData 検索条件（画面のフォーム入力データ）
+     * @return AspitStatementForBatch ステートメント
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getStmt_selectDataByRequestData(array $requestData): AspitStatementForBatch
+    {
+        $sql = <<<SQL
+SELECT
+[企業CD]
+FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+AND [出力ﾌﾗｸﾞ]= 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $kigyoCodeList = implode(',', $stmt->selectFirstCol());
+
+        $sql = <<<SQL
+SELECT :systemIDList,:kigyoCodeList,:getsudoYYYYMM,:patternCode
+SQL;
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepareForBatch($sql, 180);
+        $stmt->bindStrValue('systemIDList', $requestData['outputTargetList']);
+        $stmt->bindStrValue('kigyoCodeList', $kigyoCodeList);
+        $stmt->bindStrValue('getsudoYYYYMM', $requestData['targetGetsudo']);
+        $stmt->bindIntValue('patternCode', $requestData['patternCode']);
+
+        return $stmt;
+    }
+
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
@@ -991,74 +1045,32 @@ SQL;
      *
      * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
      * @param string $programId      プログラムID
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, string $programId): string
     {
+        $sql = <<<SQL
+SELECT
+[企業名称]
+FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+AND [出力ﾌﾗｸﾞ]= 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $kigyoNameList = implode(',', $stmt->selectFirstCol());
+
         $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
+        $criteriaList[] = ['name' => '対象月度', 'value' => $requestData['targetGetsudo']];
+        $criteriaList[] = ['name' => '出力対象', 'value' => $requestData['outputTargetNameList']];
+        $criteriaList[] = ['name' => '企業名称', 'value' => $kigyoNameList];
 
         $dao = new LDownloadLogDao($this->info);
         $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');
@@ -1461,5 +1473,35 @@ SQL;
         $filePath = $fileInfo['エラーファイルパス'];
         return [$fileName, $filePath];
     }
+    //endregion
+
+    //region updateCheckAllでの利用を想定したメソッド群
+
+    /**
+     * 選択フラグの全選択・全選択解除処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param bool   $checked        true:出力フラグを1にする,false:出力フラグを0にする
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkCheck(string $createDateTime, bool $checked): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] SET
+  [出力ﾌﾗｸﾞ] = :outputFlag
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('outputFlag', $checked ? '1' : '0');
+        //更新処理
+        return $stmt->executeSql();
+    }
+
     //endregion
 }

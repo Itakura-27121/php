@@ -652,11 +652,16 @@ function asOnClick_kickExeDownload() {
         return;
     }
     var outputTargetList = [];
+    var outputTargetNameList = [];
+
     $(".outputTarget:checked").each(function () {
         outputTargetList.push($(this).val()); // 配列に値を追加
+        var label = $("label[for=" + $(this).val() + "]").text();
+        outputTargetNameList.push(label.trim());
     });
     var xMergeData = [
         {"name": "outputTargetList", "value": outputTargetList}
+        , {"name": "outputTargetNameList", "value": outputTargetNameList}
     ];
 
     //ダウンロード用Exe起動処理要求

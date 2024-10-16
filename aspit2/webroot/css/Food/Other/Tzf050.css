@@ -128,4 +128,8 @@
     text-align: center;
 }
 
+#detailTable_loadLayerDownload td.status-processing-error {
+    color: red;
+}
+
 /*endregion*/
