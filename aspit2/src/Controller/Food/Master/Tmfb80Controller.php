@@ -310,16 +310,14 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadSelection()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('設定対象選択画面HTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['meisaiSection' => []];
         $dao = new Tmfb80Dao($this);
         $selectionData = [];
+        $shimeTimeList = [];
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
@@ -330,6 +328,8 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         try {
             //TODO 設定対象選択情報の取得処理。
+            //日付を跨る締時間の表記を変更するために用意しておく
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
             $selectionData = $dao->selectSelection($requestData + [
                     'fcmode'     => $this->getFCMode(),
@@ -343,7 +343,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'selectionData', 'requestData'));
+        $this->set(compact('resultCode', 'selectionData', 'shimeTimeList', 'requestData'));
     }
 
     /**

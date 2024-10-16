@@ -239,7 +239,7 @@ SQL;
     /**
      * 検索結果件数取得処理。
      *
-     * - 設定対象選択画面に表示する営業所・企業・店舗の件数を取得する
+     * - 設定対象選択画面に表示する地区・店舗の件数を取得する
      * - 設定件数(M_配送ｶﾚﾝﾀﾞ、M_発注締時間配送)が最大表示件数を超えた場合、超過エラーとする
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
@@ -1002,7 +1002,6 @@ SELECT
 ) AS TMP
  LEFT JOIN [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
  ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
- AND [M_配送ﾊﾟﾀｰﾝ].[配送部門CD] = TMP.[配送部門CD]
  AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
  WHERE TMP.[企業CD] = :kigyoCode
  AND TMP.[配送部門CD] = :haisouBumonCode
@@ -1320,9 +1319,11 @@ SQL;
     /**
      * 個別設定レイヤ：「更新」の前処理としてのワーク登録処理。
      *
-     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateSingle）
-     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateSingle）
-     * 3. ワークをもとにトランザクションテーブルを登録する（updateSingle）
+     * 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateSingle（※このメソッド））
+     *  このメソッドの後は以下を行う
+     *  ・ワークをもとに各種チェックを行う（selectValidationBeforeUpdateSingle）
+     *  ・ワークをもとにトランザクションテーブルへ反映する（updateSingle）
+     *  ・使用済みのワークを削除する（deleteWorkData）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
@@ -1386,9 +1387,11 @@ SQL;
     /**
      * 個別設定レイヤ：「設定削除」の前処理としてのワーク登録処理。
      *
-     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteSingle）
-     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteSingle）
-     * 3. ワークをもとにトランザクションテーブルを登録する（deleteSingle）
+     * 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteSingle（※このメソッド））
+     *  このメソッドの後は以下を行う
+     *  ・ワークをもとに各種チェックを行う（selectValidationBeforeDeleteSingle）
+     *  ・ワークをもとにトランザクションテーブルへ反映する（deleteSingle）
+     *  ・使用済みのワークを削除する（deleteWorkData）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
@@ -1421,9 +1424,11 @@ SQL;
     /**
      * 一括設定レイヤ：「更新」の前処理としてのワーク登録処理。
      *
-     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateMultiple）
-     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateMultiple）
-     * 3. ワークをもとにトランザクションテーブルを登録する（updateMultiple）
+     * 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateMultiple（※このメソッド））
+     *  このメソッドの後は以下を行う
+     *  ・ワークをもとに各種チェックを行う（selectValidationBeforeUpdateMultiple）
+     *  ・ワークをもとにトランザクションテーブルへ反映する（updateMultiple）
+     *  ・使用済みのワークを削除する（deleteWorkData）
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime ワーク作成日時
