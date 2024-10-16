@@ -111,22 +111,24 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label" rowspan="2">
                 売上日
             </td>
-            <td>
-                <?= $this->AspitFood->radio('dateMethod', ['1' => '月度指定', '2' => '単日指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
+            <td class="cell-criteria-field">
+                <div id="searchConditions">
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '月度指定', '2' => '単日指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
+                </div>
             </td>
         </tr>
         <tr>
-            <td>
-                <?php /* TODO ▼▼▼コントローラーいじるまでコメントアウト▼▼▼*/ ?>
+            <td class="cell-criteria-field">
                 <div class="display-none" id="targetGetsudo">
-                    <?php /*?=$this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true]);*/ ?>
+                    <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true]); ?>
                 </div>
                 <div id="targetDateFromTo">
-                    <?php /*?=$this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false]);*/ ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom'], ['prependBlank' => false]); ?>
                     ～
-                    <?php /*?=$this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateTo'], ['prependBlank' => false]); */ ?>
+                    <span id="targetDateTo">
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateTo'], ['prependBlank' => false]); ?>
+                    </span>
                 </div>
-                <?php /* TODO ▲▲▲コントローラーいじるまでコメントアウト▲▲▲*/ ?>
             </td>
         </tr>
 
@@ -137,7 +139,7 @@ use App\View\AspitFoodView;
             <td>
                 <div id="flexbox-flex-start">
                     <label>
-                        <?= $this->AspitFood->checkbox('display_taxExcluded', ['checked' => '1']); ?>
+                        <?= $this->AspitFood->checkbox('display_taxExcluded', ['checked' => 'true']); ?>
                         差額有りのみ
                     </label>
                     <label>
@@ -152,7 +154,13 @@ use App\View\AspitFoodView;
                 金額表示区分
             </td>
             <td>
-                <?= $this->AspitFood->radio('shokuzaiNameCondition', [1 => '本部金額', 2 => '店舗金額'], ['val' => '1']); ?>
+                <?php
+                $kingakuDisplayKubunOptions = [
+                    '0' => '本部金額',
+                    '1' => '店舗金額',
+                ];
+                ?>
+                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
             </td>
         </tr>
     </table>

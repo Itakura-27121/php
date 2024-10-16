@@ -240,7 +240,7 @@ SQL;
      * 検索結果件数取得処理。
      *
      * - 設定対象選択画面に表示する営業所・企業・店舗の件数を取得する
-     * - 設定件数(M_配送ｶﾚﾝﾀﾞ、M_発注締時間)が最大表示件数を超えた場合、超過エラーとする
+     * - 設定件数(M_配送ｶﾚﾝﾀﾞ、M_発注締時間配送)が最大表示件数を超えた場合、超過エラーとする
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return int 検索結果件数
@@ -1042,6 +1042,33 @@ SQL;
     //region キー情報の結合処理・分割処理
 
     /**
+     * 設定対象キーをキー配列に変換する処理。
+     *
+     * @param string $key 設定対象キー
+     * @return array キー配列 [
+     *                    kigyoCode        :企業CD,
+     *                    masterChikuCode  :地区CD（マスタテーブルに登録されている地区CD）,
+     *                    linkedChikuCode  :地区CD（トランザクションテーブルに登録する地区CD）,
+     *                    tenpoCode        :店舗CD,
+     *                    haisouBumonCode  :配送部門CD,
+     *                    ]
+     * @throws AspitDatabaseUnexpectedException 想定外のパラメータを検知
+     */
+    private function getSplitKeyBySelectionKey(string $key): array
+    {
+        //企業CD + 地区CD  + 店舗CD + 配送部門CD
+        $lengths = [8, 4, 4, 4];
+        $result = $this->split($key, $lengths);
+        return [
+            'kigyoCode'       => (string)intval($result[0]),
+            'masterChikuCode' => (string)intval($result[1]),
+            'linkedChikuCode' => $result[3] > 0 ? '0' : (string)intval($result[1]),
+            'tenpoCode'       => (string)intval($result[2]),
+            'haisouBumonCode' => (string)intval($result[3]),
+        ];
+    }
+
+    /**
      * キー配列を設定対象キーに変換する処理。
      *
      * - 0:企業CD
@@ -1246,6 +1273,1454 @@ SQL;
             $currentTime = $currentTime->modify("+$interval minutes");
         }
         return $options;
+    }
+
+    //endregion
+
+    //region ワーク操作での利用を想定したメソッド
+
+    /**
+     * 明細画面：「設定削除」の前処理としてのワーク登録処理。
+     *
+     * 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteMeisai（※このメソッド））
+     *  このメソッドの後は以下を行う
+     *  ・ワークをもとに各種チェックを行う（selectValidationBeforeDeleteMeisai）
+     *  ・ワークをもとにトランザクションテーブルへ反映する（deleteMeisai）
+     *  ・使用済みのワークを削除する（deleteWorkData）
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkBeforeDeleteMeisai(array $requestData, string $createDateTime)
+    {
+        //データ用意
+        $targetList = [];
+        foreach ($requestData['checkRow'] as $rowKey) {
+            //引継ぎ値からキー情報を取得
+            $keyData = $this->getSplitKeyByRowKey($rowKey);
+            $targetList[] = [
+                'operation'         => $keyData['operation'],
+                'kigyoCode'         => $keyData['kigyoCode'],
+                'chikuCode'         => $keyData['linkedChikuCode'],
+                'tenpoCode'         => $keyData['tenpoCode'],
+                'haisouBumonCode'   => $keyData['haisouBumonCode'],
+                'haisouPatternCode' => $keyData['haisouPatternCode'],
+                'targetDate'        => $keyData['targetDate'],
+            ];
+        }
+
+        //ワーク登録
+        $this->insertWorkData($targetList, $createDateTime);
+
+        //ワーク更新
+        $this->updateWorkDataByDelete($createDateTime);
+    }
+
+    /**
+     * 個別設定レイヤ：「更新」の前処理としてのワーク登録処理。
+     *
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateSingle）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateSingle）
+     * 3. ワークをもとにトランザクションテーブルを登録する（updateSingle）
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkBeforeUpdateSingle(array $requestData, string $createDateTime)
+    {
+        //画面入力値
+        $operation = $requestData['operation_loadLayer'];
+        $holiday = $requestData['holiday_loadLayer'];
+        $leadTime = $requestData['leadTime_loadLayer'];
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //引継ぎ値からキー情報を取得
+        $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
+
+        //対象日付を取得
+        if ($operation === Tmfb80Define::OPERATION_HOLIDAY) {
+            //・登録対象の対象日付を導出する
+            //[対象日付 + 0, 対象日付 + 1, ・・・, 対象日付 + (休日期間 - 1)]
+            $targetDate = $keyData['targetDate'];
+            $targetDateList = array_map(function ($i) use ($targetDate) {
+                return date_create_immutable($targetDate)->modify("+$i day")->format(DateTimeUtility::DATE);
+            }, range(0, $holiday - 1));
+        } else {
+            //・配列に変換
+            $targetDateList = [$keyData['targetDate']];
+        }
+
+        //データ用意
+        $targetList = [];
+        foreach ($targetDateList as $targetDate) {
+            $targetList[] = [
+                'operation'         => $operation,
+                'kigyoCode'         => $keyData['kigyoCode'],
+                'chikuCode'         => $keyData['linkedChikuCode'],
+                'tenpoCode'         => $keyData['tenpoCode'],
+                'haisouBumonCode'   => $keyData['haisouBumonCode'],
+                'haisouPatternCode' => $keyData['haisouPatternCode'],
+                'targetDate'        => $targetDate,
+            ];
+        }
+
+        //ワーク登録
+        $this->insertWorkData($targetList, $createDateTime);
+
+        //ワーク更新
+        switch ($operation) {
+            case Tmfb80Define::OPERATION_HOLIDAY:
+                $this->updateWorkData_holiday($createDateTime);
+                break;
+            case Tmfb80Define::OPERATION_HAISOU:
+                $this->updateWorkData_haisou($leadTime, $shimeTime, $createDateTime);
+                break;
+            case Tmfb80Define::OPERATION_SHIME_TIME:
+                $this->updateWorkData_shimeTime($shimeTime, $createDateTime);
+                break;
+        }
+    }
+
+    /**
+     * 個別設定レイヤ：「設定削除」の前処理としてのワーク登録処理。
+     *
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteSingle）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteSingle）
+     * 3. ワークをもとにトランザクションテーブルを登録する（deleteSingle）
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkBeforeDeleteSingle(array $requestData, string $createDateTime)
+    {
+        //引継ぎ値からキー情報を取得
+        $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
+
+        //データ用意
+        $targetList = [];
+        $targetList[] = [
+            'operation'         => $keyData['operation'],
+            'kigyoCode'         => $keyData['kigyoCode'],
+            'chikuCode'         => $keyData['linkedChikuCode'],
+            'tenpoCode'         => $keyData['tenpoCode'],
+            'haisouBumonCode'   => $keyData['haisouBumonCode'],
+            'haisouPatternCode' => $keyData['haisouPatternCode'],
+            'targetDate'        => $keyData['targetDate'],
+        ];
+
+        //ワーク登録
+        $this->insertWorkData($targetList, $createDateTime);
+
+        //ワーク更新
+        $this->updateWorkDataByDelete($createDateTime);
+    }
+
+    /**
+     * 一括設定レイヤ：「更新」の前処理としてのワーク登録処理。
+     *
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeUpdateMultiple）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeUpdateMultiple）
+     * 3. ワークをもとにトランザクションテーブルを登録する（updateMultiple）
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkBeforeUpdateMultiple(array $requestData, string $createDateTime)
+    {
+        //画面入力値
+        $operation = $requestData['operation_loadLayer'];
+        $haisouPatternCode = $requestData['haisouPattern_loadLayer'];
+        $holiday = $requestData['holiday_loadLayer'];
+        $leadTime = $requestData['leadTime_loadLayer'];
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //対象日付を取得
+        if ($operation === Tmfb80Define::OPERATION_HOLIDAY) {
+            //・下記をマージした全ての対象日付が登録対象となる
+            //[チェックした日付１ + 0, チェックした日付１ + 1, ・・・, チェックした日付１ + (休日期間 - 1)]
+            //[チェックした日付２ + 0, チェックした日付２ + 1, ・・・, チェックした日付２ + (休日期間 - 1)]
+            //[・・・]
+            $targetDateList = array_reduce($requestData['checkCell'], function ($carry, $date) use ($holiday) {
+                for ($i = 0; $i < $holiday; $i++) {
+                    $targetDate = date_create_immutable($date)->modify("+$i day")->format(DateTimeUtility::DATE);
+                    if (!in_array($targetDate, $carry)) {
+                        $carry[] = $targetDate;
+                    }
+                }
+                return $carry;
+            }, []);
+        } else {
+            //チェックした日付そのまま
+            $targetDateList = $requestData['checkCell'];
+        }
+
+        //設定対象 * カレンダー日付 のデータ用意
+        $targetList = [];
+        foreach ($requestData['checkSelection'] as $selectionKey) {
+            $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
+            foreach ($targetDateList as $targetDate) {
+                $targetList[] = [
+                    'operation'         => $operation,
+                    'kigyoCode'         => $keyData['kigyoCode'],
+                    'chikuCode'         => $keyData['linkedChikuCode'],
+                    'tenpoCode'         => $keyData['tenpoCode'],
+                    'haisouBumonCode'   => $keyData['haisouBumonCode'],
+                    'haisouPatternCode' => $haisouPatternCode,
+                    'targetDate'        => $targetDate,
+                ];
+            }
+        }
+
+        //ワーク登録
+        $this->insertWorkData($targetList, $createDateTime);
+
+        //ワーク更新
+        switch ($operation) {
+            case Tmfb80Define::OPERATION_HOLIDAY:
+                $this->updateWorkData_holiday($createDateTime);
+                break;
+            case Tmfb80Define::OPERATION_HAISOU:
+                $this->updateWorkData_haisou($leadTime, $shimeTime, $createDateTime);
+                break;
+            case Tmfb80Define::OPERATION_SHIME_TIME:
+                $this->updateWorkData_shimeTime($shimeTime, $createDateTime);
+                break;
+        }
+    }
+
+    /**
+     * [WM_配送部門用配送締時間臨時設定_更新]のレコード登録処理。
+     *
+     * @param array  $targetList     更新対象リスト
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkData(array $targetList, string $createDateTime)
+    {
+        //事前削除
+        $this->deleteWorkData($createDateTime);
+
+        //※2100個以上のパラメータを渡すとエラーになるので調整する。
+        $record220 = [];
+        $record220List = [];
+        foreach ($targetList as $record) {
+            $record220[] = $record;
+            if (count($record220) === 220) {
+                $record220List[] = $record220;
+                $record220 = [];
+            }
+        }
+        if ($record220) {
+            $record220List[] = $record220;
+        }
+
+        //SQL構築
+        $baseSql = <<<SQL
+INSERT INTO [WM_配送部門用配送締時間臨時設定_更新]
+([作成日時]
+,[AspitID]
+,[企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送パターンCD]
+,[納品日]
+,[発注日]
+) VALUES
+(:createDateTime,:aspitId,:kigyoCode,:chikuCode,:tenpoCode,:haisouBumonCode,:haisouPatternCode,:nouhinDate,:hacchuDate)
+SQL;
+        foreach ($record220List as $record220) {
+            $parameterInfoList = new ParameterInfoList();
+            $valuesList = [];
+            foreach ($record220 as $key => $record) {
+                $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
+                $valuesList[] = "(:createDateTime_$suffix,:aspitId_$suffix,:kigyoCode_$suffix,:chikuCode_$suffix,:tenpoCode_$suffix,:haisouBumonCode_$suffix,:haisouPatternCode_$suffix,:nouhinDate_$suffix,:hacchuDate_$suffix)";
+                $parameterInfoList->addStrValue("createDateTime_$suffix", $createDateTime);
+                $parameterInfoList->addStrValue("aspitId_$suffix", $this->getAspitID());
+                $parameterInfoList->addIntValue("kigyoCode_$suffix", $record['kigyoCode']);
+                $parameterInfoList->addIntValue("chikuCode_$suffix", $record['chikuCode']);
+                $parameterInfoList->addIntValue("tenpoCode_$suffix", $record['tenpoCode']);
+                $parameterInfoList->addIntValue("haisouBumonCode_$suffix", $record['haisouBumonCode']);
+                $parameterInfoList->addIntValue("haisouPatternCode_$suffix", $record['haisouPatternCode']);
+                $parameterInfoList->addStrValue("nouhinDate_$suffix", $record['operation'] !== Tmfb80Define::OPERATION_SHIME_TIME ? $record['targetDate'] : '');
+                $parameterInfoList->addStrValue("hacchuDate_$suffix", $record['operation'] === Tmfb80Define::OPERATION_SHIME_TIME ? $record['targetDate'] : '');
+            }
+            $sql = str_replace("(:createDateTime,:aspitId,:kigyoCode,:chikuCode,:tenpoCode,:haisouBumonCode,:haisouPatternCode,:nouhinDate,:hacchuDate)", implode(',', $valuesList), $baseSql);
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+            //更新系SQL実行
+            $stmt->executeSql();
+        }
+
+        //・現時点の登録情報をセットしておく
+        // ① 共通項目
+        //SQL構築
+        $sql = <<<SQL
+UPDATE ワーク SET
+ [上位地区CD] = ISNULL([M_地区].[地区CD], ワーク.[地区CD])
+ FROM [WM_配送部門用配送締時間臨時設定_更新] AS ワーク
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = ワーク.[企業CD]
+ AND [M_店舗].[店舗CD] = ワーク.[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = ワーク.[企業CD]
+ AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+  WHERE ワーク.[作成日時] = :createDateTime
+  AND ワーク.[AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+
+        // ② 配送・休日設定
+        //SQL構築
+        $sql = <<<SQL
+UPDATE ワーク SET
+ [発注日] = [M_配送ｶﾚﾝﾀﾞ].[発注日]
+,[締時間] = ISNULL([M_発注締時間配送].[発注締時間], '')
+,[休日フラグ] = CASE WHEN [M_配送ｶﾚﾝﾀﾞ].[発注日] <> '' THEN 0 ELSE 1 END
+,[更新フラグ] = 1
+ FROM [WM_配送部門用配送締時間臨時設定_更新] AS ワーク
+ INNER JOIN [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ ON [M_配送ｶﾚﾝﾀﾞ].[企業CD] = ワーク.[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[地区CD] = ワーク.[地区CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = ワーク.[店舗CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送部門CD] = ワーク.[配送部門CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[納品日] = ワーク.[納品日]
+ LEFT JOIN [M_発注締時間配送] WITH(NOLOCK)
+ ON [M_発注締時間配送].[企業CD] = ワーク.[企業CD]
+ AND [M_発注締時間配送].[地区CD] = ワーク.[地区CD]
+ AND [M_発注締時間配送].[店舗CD] = ワーク.[店舗CD]
+ AND [M_発注締時間配送].[配送部門CD] = ワーク.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_発注締時間配送].[発注日] = [M_配送ｶﾚﾝﾀﾞ].[発注日]
+ AND [M_発注締時間配送].[発注曜日] = 0
+ AND [M_発注締時間配送].[当日納品区分] = 0
+ WHERE ワーク.[作成日時] = :createDateTime
+ AND ワーク.[AspitID] = :aspitId
+ AND ワーク.[納品日] > ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+
+        // ③ 締時間設定
+        //SQL構築
+        $sql = <<<SQL
+UPDATE ワーク SET
+ [締時間] = ISNULL([M_発注締時間配送].[発注締時間], '')
+,[更新フラグ] = 1
+ FROM [WM_配送部門用配送締時間臨時設定_更新] AS ワーク
+ INNER JOIN [M_発注締時間配送] WITH(NOLOCK)
+ ON [M_発注締時間配送].[企業CD] = ワーク.[企業CD]
+ AND [M_発注締時間配送].[地区CD] = ワーク.[地区CD]
+ AND [M_発注締時間配送].[店舗CD] = ワーク.[店舗CD]
+ AND [M_発注締時間配送].[配送部門CD] = ワーク.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_発注締時間配送].[発注日] = ワーク.[発注日]
+ AND [M_発注締時間配送].[発注曜日] = 0
+ AND [M_発注締時間配送].[当日納品区分] = 0
+ WHERE ワーク.[作成日時] = :createDateTime
+ AND ワーク.[AspitID] = :aspitId
+ AND ワーク.[納品日] = ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 休日設定時の[WM_配送部門用配送締時間臨時設定_更新]の更新処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkData_holiday(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_配送部門用配送締時間臨時設定_更新] SET
+ [締時間] = ''
+,[休日フラグ] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] > ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 配送設定時の[WM_配送部門用配送締時間臨時設定_更新]の更新処理。
+     *
+     * @param string $leadTime       リードタイム
+     * @param string $shimeTime      締時間
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkData_haisou(string $leadTime, string $shimeTime, string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_配送部門用配送締時間臨時設定_更新] SET
+ [発注日] = FORMAT(DATEADD(DAY, :leadTime, [納品日]), 'yyyy/MM/dd')
+,[締時間] = :shimeTime
+,[休日フラグ] = 0
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] > ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('leadTime', (0 - $leadTime));
+        $stmt->bindStrValue('shimeTime', $shimeTime);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 締時間設定時の[WM_配送部門用配送締時間臨時設定_更新]の更新処理。
+     *
+     * @param string $shimeTime      締時間
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkData_shimeTime(string $shimeTime, string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_配送部門用配送締時間臨時設定_更新] SET
+ [締時間] = :shimeTime
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] = ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('shimeTime', $shimeTime);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 削除時の[WM_配送部門用配送締時間臨時設定_更新]の更新処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkDataByDelete(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_配送部門用配送締時間臨時設定_更新] SET
+ [締時間] = ''
+,[削除フラグ] = 1
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_配送部門用配送締時間臨時設定_更新]の削除処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     */
+    public function deleteWorkData(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_配送部門用配送締時間臨時設定_更新]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        try {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            //SQL実行
+            $stmt->executeSql();
+        } catch (AspitDatabaseException $e) {
+            //処理失敗しても例外を投げない
+        }
+    }
+
+    //endregion
+
+    //region 更新前・削除前チェック処理関連のメソッド群
+
+    /**
+     * 明細画面：「設定削除」の前処理としてのチェック結果取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeDeleteMeisai(string $createDateTime): array
+    {
+        //・削除時の締時間の存在チェック
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+        if ($this->notEmpty($message)) {
+            //チェックNG
+            return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmfb80Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 個別設定レイヤ：「更新」の前処理としてのチェック結果取得処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeUpdateSingle(array $requestData, string $createDateTime): array
+    {
+        //画面入力値
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
+        if (!$this->notEmpty($shimeTime)) {
+            //・更新配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+            }
+        }
+
+        //OK
+        return [Tmfb80Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 個別設定レイヤ：「設定削除」の前処理としてのチェック結果取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeDeleteSingle(string $createDateTime): array
+    {
+        //・削除時の締時間の存在チェック
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+        if ($this->notEmpty($message)) {
+            //チェックNG
+            return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmfb80Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 一括設定レイヤ：「更新」の前処理としてのチェック結果取得処理。
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeUpdateMultiple(array $requestData, string $createDateTime): array
+    {
+        //画面入力値
+        $shimeTime = $requestData['shimeTime_loadLayer'];
+
+        //締時間が設定されていないとき、配送設定に参照できる締時間が存在するかチェックする
+        if (!$this->notEmpty($shimeTime)) {
+            //新規配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByInsert($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+            }
+            //更新配送設定についての締時間の存在チェック
+            $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+            if ($this->notEmpty($message)) {
+                //チェックNG
+                return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+            }
+        }
+
+        //・設定存在チェック
+        $message = $this->validateExistSettingAndGetMessage($createDateTime);
+        if ($this->notEmpty($message)) {
+            //確認アラート表示
+            return [Tmfb80Define::RESULT_TYPE_CONFIRM, $message];
+        }
+
+        //OK
+        return [Tmfb80Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
+     * 登録時の締時間の存在チェックと結果メッセージ取得処理
+     *
+     * - 配送設定が参照できる締時間設定が存在するかをチェックする
+     * - チェックの流れは以下の通り
+     *   1. 処理対象は、新規登録かつ締時間設定がされていないワークとする
+     *   2. ワークに、上位設定・全配送を含んだ締時間設定を結合する（ただし、ワークの状態を加味した最新の状態とする）
+     *   3. ワークの「企業CD・店舗CD・地区CD・配送部門CD・発注日」毎に以下を取得し、チェックを行う
+     *      - [優先度]：最も優先度が高い締時間が存在するかどうか
+     *      - [締時間有無]：参照できる締時間設定が存在するかどうか
+     *      - [配送パターン有無]：全配送以外の配送パターンが存在するかどうか（全配送のみの場合、締時間は未設定で登録可）
+     *   4. チェックNGの配送設定を取得し、メッセージを生成する
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateExistShimeTimeAndGetMessageByInsert(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 8
+ CASE WHEN TMP.[上位地区CD] > 0 THEN ISNULL([M_地区].[地区名称], '') ELSE '全地区' END AS 地区名
+,CASE WHEN TMP.[店舗CD] > 0 THEN [M_店舗].[店舗名称] ELSE '' END AS 店舗名
+,CASE TMP.[配送パターンCD] WHEN 0 THEN '基本配送' WHEN 99999 THEN '全配送' ELSE [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称] END AS 配送パターン名
+,TMP.[納品日]
+,TMP.[発注日]
+ FROM
+(SELECT
+ ワーク.[企業CD]
+,ワーク.[上位地区CD]
+,ワーク.[店舗CD]
+,ワーク.[配送部門CD]
+,ワーク.[配送パターンCD]
+,ワーク.[納品日]
+,ワーク.[発注日]
+,RANK() OVER
+(PARTITION BY
+ ワーク.[企業CD]
+,ワーク.[配送部門CD]
+,ワーク.[店舗CD]
+,ワーク.[上位地区CD]
+,ワーク.[発注日]
+ ORDER BY
+ 発注締時間.[店舗CD] DESC
+,発注締時間.[地区CD] DESC
+,発注締時間.[配送部門CD] DESC
+,発注締時間.[配送パターンCD]
+,発注締時間.[発注日]
+) AS 優先度
+,CASE WHEN MAX(発注締時間.[締時間]) OVER
+(PARTITION BY
+ ワーク.[企業CD]
+,ワーク.[配送部門CD]
+,ワーク.[店舗CD]
+,ワーク.[上位地区CD]
+,ワーク.[発注日]
+) > '' THEN 1 ELSE 0 END AS 締時間有無
+,CASE WHEN MIN(ワーク.[配送パターンCD]) OVER
+(PARTITION BY
+ ワーク.[企業CD]
+,ワーク.[配送部門CD]
+,ワーク.[店舗CD]
+,ワーク.[上位地区CD]
+,ワーク.[発注日]
+) = 99999 THEN 0 ELSE 1 END AS 配送パターン有無
+ FROM [WM_配送部門用配送締時間臨時設定_更新] AS ワーク
+ LEFT JOIN
+(SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD
+,[発注日]
+,[発注曜日]
+,[発注締時間] AS 締時間
+ FROM [M_発注締時間配送] WITH(NOLOCK)
+ WHERE [発注日] >= FORMAT(GETDATE(), 'yyyy/MM/dd')
+ AND [当日納品区分] = 0
+ AND NOT EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 除外 WITH(NOLOCK)
+ WHERE 除外.[作成日時] = :createDateTime_1
+ AND 除外.[AspitID] = :aspitId_1
+ AND 除外.[企業CD] = [M_発注締時間配送].[企業CD]
+ AND 除外.[地区CD] = [M_発注締時間配送].[地区CD]
+ AND 除外.[店舗CD] = [M_発注締時間配送].[店舗CD]
+ AND 除外.[配送部門CD] = [M_発注締時間配送].[配送部門CD]
+ AND 除外.[配送パターンCD] = [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD]
+ AND 除外.[発注日] = [M_発注締時間配送].[発注日]
+)
+ UNION ALL
+ SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送パターンCD]
+,[発注日]
+,0 AS 発注曜日
+,[締時間]
+ FROM [WM_配送部門用配送締時間臨時設定_更新] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [休日フラグ] = 0
+) AS 発注締時間
+ ON 発注締時間.[企業CD] = ワーク.[企業CD]
+ AND 発注締時間.[地区CD] IN (0, ワーク.[上位地区CD])
+ AND 発注締時間.[店舗CD] IN (0, ワーク.[店舗CD])
+ AND 発注締時間.[配送部門CD] IN (0, ワーク.[配送部門CD])
+ AND 発注締時間.[配送パターンCD] IN (ワーク.[配送パターンCD], 99999)
+ AND ( 発注締時間.[発注日] = '9999/99/99' AND 発注締時間.[発注曜日] = DATEPART(WEEKDAY, ワーク.[発注日])
+    OR 発注締時間.[発注日] <> '9999/99/99' AND 発注締時間.[発注日] = ワーク.[発注日]
+     )
+ WHERE ワーク.[作成日時] = :createDateTime_3
+ AND ワーク.[AspitID] = :aspitId_3
+ AND ワーク.[締時間] = ''
+ AND ワーク.[休日フラグ] = 0
+ AND ワーク.[更新フラグ] = 0
+) AS TMP
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = TMP.[企業CD]
+ AND [M_地区].[地区CD] = TMP.[上位地区CD]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = TMP.[企業CD]
+ AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ LEFT JOIN [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
+ AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[優先度] = 1
+ AND TMP.[締時間有無] = 0
+ AND TMP.[配送パターン有無] = 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        //メッセージ生成
+        return $this->getMessageForValidateExistShimeTime($data);
+    }
+
+    /**
+     * 更新時の締時間の存在チェックと結果メッセージ取得処理
+     *
+     * - 配送設定が参照できる締時間設定が存在するかをチェックする
+     * - チェックの流れは以下の通り
+     *   1. 処理対象は、[M_配送ｶﾚﾝﾀﾞ]とする。（以後、「リスト」と呼ぶ）
+     *   2. リストに、上位設定・全配送を含んだ配送設定を結合する（ただし、ワークの状態を加味した最新の状態とする）
+     *   3. リストに、上位設定・全配送を含んだ締時間設定を結合する（ただし、ワークの状態を加味した最新の状態とする）
+     *   4. リストの「企業CD・地区CD・店舗CD・配送部門CD・日付」毎に以下を取得し、チェックを行う
+     *      - [優先度]：最も優先度が高い配送設定に締時間が存在するかどうか
+     *      - [締時間有無]：参照できる締時間設定が存在するかどうか
+     *      - [配送パターン有無]：全配送以外の配送パターンが存在するかどうか（全配送のみの場合、締時間は未設定で登録可）
+     *   5. ワークのうちチェックNGの配送設定を取得し、メッセージを生成する
+     *      - 上位設定・全配送の更新時には、下位設定を取得できるようにする
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateExistShimeTimeAndGetMessageByUpdate(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 8
+ CASE WHEN TMP.[上位地区CD] > 0 THEN ISNULL([M_地区].[地区名称], '') ELSE '全地区' END AS 地区名
+,CASE WHEN TMP.[店舗CD] > 0 THEN [M_店舗].[店舗名称] ELSE '' END AS 店舗名
+,CASE TMP.[配送パターンCD] WHEN 0 THEN '基本配送' WHEN 99999 THEN '全配送' ELSE [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称] END AS 配送パターン名
+,TMP.[納品日]
+,TMP.[発注日]
+ FROM
+(SELECT
+ 配送カレンダ.[企業CD]
+,配送カレンダ.[上位地区CD]
+,配送カレンダ.[店舗CD]
+,配送カレンダ.[配送部門CD]
+,配送カレンダ.[配送パターンCD]
+,配送カレンダ.[納品日]
+,配送カレンダ.[発注日]
+,RANK() OVER
+(PARTITION BY
+ リスト.[企業CD]
+,リスト.[店舗CD]
+,リスト.[上位地区CD]
+,リスト.[配送部門CD]
+,リスト.[納品日]
+ ORDER BY
+ 配送カレンダ.[店舗CD] DESC
+,配送カレンダ.[地区CD] DESC
+,配送カレンダ.[企業CD] DESC
+,配送カレンダ.[配送パターンCD]
+,[M_発注締時間配送].[店舗CD] DESC
+,[M_発注締時間配送].[地区CD] DESC
+,[M_発注締時間配送].[企業CD] DESC
+,[M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD]
+,[M_発注締時間配送].[発注日]
+) AS 優先度
+,CASE WHEN MAX(ISNULL([M_発注締時間配送].[発注締時間], '')) OVER
+(PARTITION BY
+ リスト.[企業CD]
+,リスト.[店舗CD]
+,リスト.[上位地区CD]
+,リスト.[配送部門CD]
+,リスト.[納品日]
+) > '' THEN 1 ELSE 0 END AS 締時間有無
+,CASE WHEN MIN(リスト.[配送パターンCD]) OVER
+(PARTITION BY
+ [M_発注締時間配送].[企業CD]
+,[M_発注締時間配送].[店舗CD]
+,[M_発注締時間配送].[地区CD]
+,[M_発注締時間配送].[配送部門CD]
+,[M_発注締時間配送].[発注日]
+) = 99999 THEN 0 ELSE 1 END AS 配送パターン有無
+ FROM
+(SELECT DISTINCT
+ [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+,[M_配送ｶﾚﾝﾀﾞ].[地区CD]
+,[M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+,[M_配送ｶﾚﾝﾀﾞ].[配送部門CD]
+,ISNULL([M_地区].[地区CD], [M_配送ｶﾚﾝﾀﾞ].[地区CD]) AS 上位地区CD
+,[M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD
+,[M_配送ｶﾚﾝﾀﾞ].[納品日]
+ FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND [M_店舗].[店舗CD] = [M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+ WHERE [M_配送ｶﾚﾝﾀﾞ].[納品日] >= FORMAT(GETDATE(), 'yyyy/MM/dd')
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] <> ''
+) AS リスト
+ INNER JOIN
+(SELECT
+ [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+,[M_配送ｶﾚﾝﾀﾞ].[地区CD]
+,[M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+,[M_配送ｶﾚﾝﾀﾞ].[配送部門CD]
+,ISNULL([M_地区].[地区CD], [M_配送ｶﾚﾝﾀﾞ].[地区CD]) AS 上位地区CD
+,[M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] AS 配送パターンCD
+,[M_配送ｶﾚﾝﾀﾞ].[納品日]
+,[M_配送ｶﾚﾝﾀﾞ].[発注日]
+ FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND [M_店舗].[店舗CD] = [M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+ WHERE [納品日] >= FORMAT(GETDATE(), 'yyyy/MM/dd')
+ AND [発注日] <> ''
+ AND NOT EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 除外 WITH(NOLOCK)
+ WHERE 除外.[作成日時] = :createDateTime_1
+ AND 除外.[AspitID] = :aspitId_1
+ AND 除外.[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND 除外.[地区CD] = [M_配送ｶﾚﾝﾀﾞ].[地区CD]
+ AND 除外.[店舗CD] = [M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+ AND 除外.[配送部門CD] = [M_配送ｶﾚﾝﾀﾞ].[配送部門CD]
+ AND 除外.[配送パターンCD] = [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+ AND 除外.[納品日] = [M_配送ｶﾚﾝﾀﾞ].[納品日]
+)
+ UNION ALL
+ SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[上位地区CD]
+,[配送パターンCD]
+,[納品日] AS 日付
+,[発注日]
+ FROM [WM_配送部門用配送締時間臨時設定_更新] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_2
+ AND [AspitID] = :aspitId_2
+ AND [休日フラグ] = 0
+ AND [削除フラグ] = 0
+) AS 配送カレンダ
+ ON 配送カレンダ.[企業CD] = リスト.[企業CD]
+ AND 配送カレンダ.[地区CD] IN (0, リスト.[上位地区CD])
+ AND 配送カレンダ.[店舗CD] IN (0, リスト.[店舗CD])
+ AND 配送カレンダ.[配送部門CD] IN (0, リスト.[配送部門CD])
+ AND 配送カレンダ.[配送パターンCD] IN (リスト.[配送パターンCD], 99999)
+ AND 配送カレンダ.[納品日] = リスト.[納品日]
+ LEFT JOIN [M_発注締時間配送] WITH(NOLOCK)
+ ON [M_発注締時間配送].[企業CD] = 配送カレンダ.[企業CD]
+ AND [M_発注締時間配送].[地区CD] IN (0, 配送カレンダ.[上位地区CD])
+ AND [M_発注締時間配送].[店舗CD] IN (0, 配送カレンダ.[店舗CD])
+ AND [M_発注締時間配送].[配送部門CD] IN (0, 配送カレンダ.[配送部門CD])
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] IN (配送カレンダ.[配送パターンCD], 99999)
+ AND [M_発注締時間配送].[当日納品区分] = 0
+ AND ( [M_発注締時間配送].[発注日] = '9999/99/99' AND [M_発注締時間配送].[発注曜日] = DATEPART(WEEKDAY, 配送カレンダ.[発注日])
+    OR [M_発注締時間配送].[発注日] <> '9999/99/99' AND [M_発注締時間配送].[発注日] = 配送カレンダ.[発注日]
+     )
+ AND NOT EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 除外 WITH(NOLOCK)
+ WHERE 除外.[作成日時] = :createDateTime_3
+ AND 除外.[AspitID] = :aspitId_3
+ AND 除外.[企業CD] = [M_発注締時間配送].[企業CD]
+ AND 除外.[地区CD] = [M_発注締時間配送].[地区CD]
+ AND 除外.[店舗CD] = [M_発注締時間配送].[店舗CD]
+ AND 除外.[配送部門CD] = [M_発注締時間配送].[配送部門CD]
+ AND 除外.[配送パターンCD] = [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD]
+ AND 除外.[発注日] = [M_発注締時間配送].[発注日]
+ AND 除外.[締時間] = ''
+ AND 除外.[休日フラグ] = 0
+)
+) AS TMP
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+ ON [M_地区].[企業CD] = TMP.[企業CD]
+ AND [M_地区].[地区CD] = TMP.[上位地区CD]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = TMP.[企業CD]
+ AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ LEFT JOIN [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = TMP.[企業CD]
+ AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送パターンCD]
+ WHERE TMP.[優先度] = 1
+ AND TMP.[締時間有無] = 0
+ AND TMP.[配送パターン有無] = 1
+ AND EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 更新対象 WITH(NOLOCK)
+ WHERE 更新対象.[作成日時] = :createDateTime_4
+ AND 更新対象.[AspitID] = :aspitId_4
+ AND 更新対象.[企業CD] = TMP.[企業CD]
+ AND 更新対象.[地区CD] IN (0, TMP.[上位地区CD])
+ AND 更新対象.[店舗CD] IN (0, TMP.[店舗CD])
+ AND 更新対象.[配送部門CD] IN (0, TMP.[配送部門CD])
+ AND 更新対象.[配送パターンCD] IN (TMP.[配送パターンCD], 99999)
+ AND 更新対象.[発注日] = TMP.[発注日]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_4', $createDateTime);
+        $stmt->bindStrValue('aspitId_4', $this->getAspitID());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        //メッセージ生成
+        return $this->getMessageForValidateExistShimeTime($data);
+    }
+
+    /**
+     * 締時間の存在チェックの結果メッセージ取得処理
+     *
+     * @param array $errorList エラーリスト
+     * @return string 結果メッセージ
+     */
+    private function getMessageForValidateExistShimeTime(array $errorList): string
+    {
+        if ($this->notEmpty($errorList)) {
+            //NG
+            $messageList = [];
+            $dateList = [];
+            foreach ($errorList as $item) {
+                $target = $item['地区名'];
+                if ($item['店舗名']) {
+                    $target .= "／{$item['店舗名']}";
+                }
+                $target .= "（{$item['配送パターン名']}）";
+                $messageList[] = "{$target}の{$item['納品日']}に配送設定が存在するため、{$item['発注日']}に締時間の設定が必要です。";
+                $dateList[] = $item['発注日'];
+            }
+            return implode("\n", $messageList) . "\n" . implode("、", array_unique($dateList)) . "の締時間設定を削除できません。";
+        }
+
+        //OK
+        return '';
+    }
+
+    /**
+     * 設定存在チェックの結果メッセージ取得処理
+     *
+     * - 存在する場合、確認メッセージを表示する
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateExistSettingAndGetMessage(string $createDateTime): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+ FROM [WM_配送部門用配送締時間臨時設定_更新] AS ワーク WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND (EXISTS
+(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
+ WHERE [M_配送ｶﾚﾝﾀﾞ].[企業CD] = ワーク.[企業CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[地区CD] = ワーク.[地区CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = ワーク.[店舗CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送部門CD] = ワーク.[配送部門CD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_配送ｶﾚﾝﾀﾞ].[納品日] = ワーク.[納品日]
+ AND ワーク.[納品日] > ''
+)
+  OR EXISTS
+(SELECT * FROM [M_発注締時間配送] WITH(NOLOCK)
+ WHERE [M_発注締時間配送].[企業CD] = ワーク.[企業CD]
+ AND [M_発注締時間配送].[地区CD] = ワーク.[地区CD]
+ AND [M_発注締時間配送].[店舗CD] = ワーク.[店舗CD]
+ AND [M_発注締時間配送].[配送部門CD] = ワーク.[配送部門CD]
+ AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] = ワーク.[配送パターンCD]
+ AND [M_発注締時間配送].[発注日] = ワーク.[発注日]
+ AND ワーク.[納品日] = ''
+)
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //存在チェック
+        return $stmt->selectExistData() ? "設定が存在します。更新してよろしいですか？" : '';
+    }
+
+    //endregion
+
+    //region 更新・削除処理での利用を想定したメソッド
+
+    /**
+     * 明細画面：「設定削除」によるレコード更新処理。
+     *
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_発注締時間配送]を削除
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_配送ｶﾚﾝﾀﾞ]を削除
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function deleteMeisai(string $createDateTime): int
+    {
+        $count = 0;
+        //削除：M_発注締時間配送
+        $count += $this->deleteMHacchuShimeTime($createDateTime);
+        //削除：M_配送ｶﾚﾝﾀﾞ
+        $count += $this->deleteMHaisouCalender($createDateTime);
+
+        //不正な締時間の存在チェック
+        $data = $this->selectWorkDataForValidateExistIncorrectShimeTime($createDateTime);
+        foreach ($data as $item) {
+            //配送パターン毎にチェックする
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($item['kigyoCode'], $item['chikuList'], $item['tenpoList'], $item['haisouBumonCode'], $item['haisouPatternCode']);
+            if ($this->notEmpty($message)) {
+                //チェックNGの場合、ロールバックさせる
+                throw new AspitException($message, CODE_DELETE_FAILED);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * 個別設定レイヤ：「更新」によるレコード更新処理。
+     *
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_発注締時間配送]を登録
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_配送ｶﾚﾝﾀﾞ]を登録
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @param string $updateDateTime 更新日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function updateSingle(string $createDateTime, string $updateDateTime): int
+    {
+        $count = 0;
+        //削除：M_発注締時間配送
+        $this->deleteMHacchuShimeTime($createDateTime);
+        //削除：M_配送ｶﾚﾝﾀﾞ
+        $this->deleteMHaisouCalender($createDateTime);
+
+        //登録：M_配送ｶﾚﾝﾀﾞ
+        $count += $this->insertMHaisouCalender($createDateTime, $updateDateTime);
+        //登録：M_発注締時間配送
+        $count += $this->insertMHacchuShimeTime($createDateTime, $updateDateTime);
+
+        //不正な締時間の存在チェック
+        $data = $this->selectWorkDataForValidateExistIncorrectShimeTime($createDateTime);
+        foreach ($data as $item) {
+            //配送パターン毎にチェックする
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($item['kigyoCode'], $item['chikuList'], $item['tenpoList'], $item['haisouBumonCode'], $item['haisouPatternCode']);
+            if ($this->notEmpty($message)) {
+                //チェックNGの場合、ロールバックさせる
+                throw new AspitException($message, CODE_UPDATE_FAILED);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * 個別設定レイヤ：「設定削除」によるレコード更新処理。
+     *
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_発注締時間配送]を削除
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_配送ｶﾚﾝﾀﾞ]を削除
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function deleteSingle(string $createDateTime): int
+    {
+        $count = 0;
+        //削除：M_発注締時間配送
+        $count += $this->deleteMHacchuShimeTime($createDateTime);
+        //削除：M_配送ｶﾚﾝﾀﾞ
+        $count += $this->deleteMHaisouCalender($createDateTime);
+
+        //不正な締時間の存在チェック
+        $data = $this->selectWorkDataForValidateExistIncorrectShimeTime($createDateTime);
+        foreach ($data as $item) {
+            //配送パターン毎にチェックする
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($item['kigyoCode'], $item['chikuList'], $item['tenpoList'], $item['haisouBumonCode'], $item['haisouPatternCode']);
+            if ($this->notEmpty($message)) {
+                //チェックNGの場合、ロールバックさせる
+                throw new AspitException($message, CODE_DELETE_FAILED);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * 一括設定レイヤ：「更新」によるレコード更新処理。
+     *
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_発注締時間配送]を登録
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_配送ｶﾚﾝﾀﾞ]を登録
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @param string $updateDateTime 更新日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function updateMultiple(string $createDateTime, string $updateDateTime): int
+    {
+        $count = 0;
+        //削除：M_発注締時間配送
+        $this->deleteMHacchuShimeTime($createDateTime);
+        //削除：M_配送ｶﾚﾝﾀﾞ
+        $this->deleteMHaisouCalender($createDateTime);
+
+        //登録：M_配送ｶﾚﾝﾀﾞ
+        $count += $this->insertMHaisouCalender($createDateTime, $updateDateTime);
+        //登録：M_発注締時間配送
+        $count += $this->insertMHacchuShimeTime($createDateTime, $updateDateTime);
+
+        //不正な締時間の存在チェック
+        $data = $this->selectWorkDataForValidateExistIncorrectShimeTime($createDateTime);
+        foreach ($data as $item) {
+            //配送パターン毎にチェックする
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($item['kigyoCode'], $item['chikuList'], $item['tenpoList'], $item['haisouBumonCode'], $item['haisouPatternCode']);
+            if ($this->notEmpty($message)) {
+                //チェックNGの場合、ロールバックさせる
+                throw new AspitException($message, CODE_UPDATE_FAILED);
+            }
+        }
+
+        return $count;
+    }
+
+    //endregion
+
+    //region deleteメソッドでの利用を想定したメソッド
+
+    /**
+     * [M_発注締時間配送]のレコード削除処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMHacchuShimeTime(string $createDateTime): int
+    {
+        $sql = <<<SQL
+DELETE FROM [M_発注締時間配送]
+ WHERE [発注曜日] = 0
+ AND [当日納品区分] = 0
+ AND EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 更新対象 WITH(NOLOCK)
+ WHERE 更新対象.[作成日時] = :createDateTime
+ AND 更新対象.[AspitID] = :aspitId
+ AND 更新対象.[企業CD] = [M_発注締時間配送].[企業CD]
+ AND 更新対象.[地区CD] = [M_発注締時間配送].[地区CD]
+ AND 更新対象.[店舗CD] = [M_発注締時間配送].[店舗CD]
+ AND 更新対象.[配送部門CD] = [M_発注締時間配送].[配送部門CD]
+ AND 更新対象.[配送パターンCD] = [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD]
+ AND 更新対象.[発注日] = [M_発注締時間配送].[発注日]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_配送ｶﾚﾝﾀﾞ]のレコード削除処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMHaisouCalender(string $createDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_配送ｶﾚﾝﾀﾞ]
+ WHERE EXISTS
+(SELECT * FROM [WM_配送部門用配送締時間臨時設定_更新] AS 更新対象 WITH(NOLOCK)
+ WHERE 更新対象.[作成日時] = :createDateTime
+ AND 更新対象.[AspitID] = :aspitId
+ AND 更新対象.[企業CD] = [M_配送ｶﾚﾝﾀﾞ].[企業CD]
+ AND 更新対象.[地区CD] = [M_配送ｶﾚﾝﾀﾞ].[地区CD]
+ AND 更新対象.[店舗CD] = [M_配送ｶﾚﾝﾀﾞ].[店舗CD]
+ AND 更新対象.[配送部門CD] = [M_配送ｶﾚﾝﾀﾞ].[配送部門CD]
+ AND 更新対象.[配送パターンCD] = [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD]
+ AND 更新対象.[納品日] = [M_配送ｶﾚﾝﾀﾞ].[納品日]
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //削除処理
+        return $stmt->executeSql();
+    }
+
+    //endregion
+
+    //region 不正な締時間チェック処理関連のメソッド群
+
+    /**
+     * 不正な締時間の存在チェック引数用のワーク取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWorkDataForValidateExistIncorrectShimeTime(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[配送部門CD]
+,[配送パターンCD]
+,STRING_AGG([上位地区CD], ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 地区リスト
+,STRING_AGG([店舗CD], ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 店舗リスト
+ FROM [WM_配送部門用配送締時間臨時設定_更新] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ GROUP BY [企業CD], [配送部門CD], [配送パターンCD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $data = $stmt->selectArrayData();
+        //整形して返却
+        return array_map(function ($item) {
+            return [
+                'kigyoCode'         => $item['企業CD'],
+                'haisouBumonCode'   => $item['配送部門CD'],
+                'haisouPatternCode' => $item['配送パターンCD'],
+                'chikuList'         => array_unique(explode(',', $item['地区リスト'])),
+                'tenpoList'         => array_unique(explode(',', $item['店舗リスト'])),
+            ];
+        }, $data);
+    }
+
+    /**
+     * 不正な締時間の存在チェックと結果メッセージ取得処理
+     *
+     * - updateまたはdelete時に使用する。
+     * - ワークテーブル[WM_配送締時間設定_配送部門]をプロシージャで作成する。
+     * - ワークテーブル[WM_配送締時間設定_配送部門]の登録内容をもとに不正な締時間の存在チェックを行う。
+     * - ワークテーブル[WM_配送締時間設定_配送部門]は後続処理で不要なので、登録した分はデータ取得後に即レコード削除する。
+     *
+     * @param string $kigyoCode         企業CD
+     * @param array  $chikuList         地区CDリスト
+     * @param array  $tenpoList         店舗CDリスト
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @return string 結果メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function validateExistIncorrectShimeTimeAndGetMessage(string $kigyoCode, array $chikuList, array $tenpoList, string $haisouBumonCode, string $haisouPatternCode): string
+    {
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+        //１．プロシージャ[PM_WM_配送締時間設定_配送部門作成]実行
+        $this->executePMWMHaisouShimeTimeCreateHaisouBumon($createDateTime, $kigyoCode, $chikuList, $tenpoList, $haisouBumonCode, $haisouPatternCode);
+        //２．[WM_配送締時間設定_配送部門]取得（店舗名、配送パターン名、納品日の翌日）
+        $data = $this->selectWMHaisouShimeTimeCreateHaisouBumon($createDateTime);
+        //３．[WM_配送締時間設定_配送部門]削除
+        $this->deleteWMHaisouShimeTimeCreateHaisouBumon($createDateTime);
+        //４．メッセージ作成
+        if ($this->notEmpty($data)) {
+            $list = [];
+            foreach ($data as $item) {
+                $list[] = "{$item['店舗名']}（{$item['配送パターン名']}）の締時間が日付を跨いでいるため、発注日が納品日の翌日（{$item['納品日の翌日']}）になります。";
+            }
+            return implode("\n", $list) . "\n設定を見直してください。";
+        } else {
+            //OK
+            return '';
+        }
+    }
+
+    /**
+     * プロシージャ[PM_WM_配送締時間設定_配送部門作成]の実行処理。
+     *
+     * @param string $createDateTime    作成日時
+     * @param string $kigyoCode         企業CD
+     * @param array  $chikuList         地区CDリスト
+     * @param array  $tenpoList         店舗CDリスト
+     * @param string $haisouBumonCode   配送部門CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function executePMWMHaisouShimeTimeCreateHaisouBumon(string $createDateTime, string $kigyoCode, array $chikuList, array $tenpoList, string $haisouBumonCode, string $haisouPatternCode)
+    {
+        //[PM_WM_配送締時間設定_配送部門作成] ワーク作成日時, AspitID, 企業CD, 配送部門CD, 地区CD, 店舗CD, 配送ﾊﾟﾀｰﾝCD
+        $sql = <<<SQL
+EXECUTE [dbo].[PM_WM_配送締時間設定_配送部門作成]
+ :createDateTime, :aspitId, :kigyoCode, :haisouBumonCode, :chikuCodes, :tenpoCodes, :haisouPatternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('haisouBumonCode', $haisouBumonCode);
+        if (!in_array(0, $chikuList)) {
+            $stmt->bindStrValue('chikuCodes', implode(',', $chikuList));
+        } else {
+            $stmt->bindStrValue('chikuCodes', '');
+        }
+        if (!in_array(0, $tenpoList)) {
+            $stmt->bindStrValue('tenpoCodes', implode(',', $tenpoList));
+        } else {
+            $stmt->bindStrValue('tenpoCodes', '');
+        }
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_配送締時間設定_配送部門]の取得処理。
+     *
+     * 不正データを取得するため、データ無しの場合を正常として扱う。
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 対象データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWMHaisouShimeTimeCreateHaisouBumon(string $createDateTime): array
+    {
+        //発注日切替時間
+        $dao = new MControlDao($this->info);
+        $switchTime = $dao->selectData()['発注日切替時間'];
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_店舗].[店舗名称] AS 店舗名
+,CASE [WM_配送締時間設定_配送部門].[配送ﾊﾟﾀｰﾝCD]
+ WHEN 0 THEN '基本配送'
+ WHEN 99999 THEN '全配送'
+ ELSE [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
+ END AS 配送パターン名
+,CONVERT(VARCHAR, DATEADD(DAY, 1, [WM_配送締時間設定_配送部門].[納品日]), 111) AS [納品日の翌日]
+ FROM [WM_配送締時間設定_配送部門] WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [WM_配送締時間設定_配送部門].[企業CD]
+ AND [M_店舗].[店舗CD] = [WM_配送締時間設定_配送部門].[店舗CD]
+ LEFT JOIN [M_配送ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_配送ﾊﾟﾀｰﾝ].[企業CD] = [WM_配送締時間設定_配送部門].[企業CD]
+ AND [M_配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = [WM_配送締時間設定_配送部門].[配送ﾊﾟﾀｰﾝCD]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [リードタイム] = 0
+ AND [発注締時間] BETWEEN '00:00' AND :switchTime
+ AND [納品日] <> '9999/99/99'
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('switchTime', $switchTime);
+        //SQL実行
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * [WM_配送締時間設定_配送部門]の削除処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteWMHaisouShimeTimeCreateHaisouBumon(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WM_配送締時間設定_配送部門]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
     }
 
     //endregion
@@ -1937,56 +3412,108 @@ SQL;
     }
     //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+    //region insertメソッドでの利用を想定したメソッド
+
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_発注締時間配送]のレコード登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    private function insertMHacchuShimeTime(string $createDateTime, string $updateDateTime): int
     {
-        //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+INSERT INTO [M_発注締時間配送]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[当日納品区分]
+,[発注曜日]
+,[発注日]
+,[発注締時間]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
+SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送パターンCD]
+,0
+,0
+,[発注日]
+,[締時間]
+,:userId
 ,:updateDateTime
-);
+ FROM [WM_配送部門用配送締時間臨時設定_更新]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [締時間] > ''
+ AND [削除フラグ] = 0
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
         return $stmt->executeSql();
     }
+
+    /**
+     * [M_配送ｶﾚﾝﾀﾞ]のレコード登録処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertMHaisouCalender(string $createDateTime, string $updateDateTime): int
+    {
+        $sql = <<<SQL
+INSERT INTO [M_配送ｶﾚﾝﾀﾞ]
+([企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送ﾊﾟﾀｰﾝCD]
+,[納品日]
+,[発注日]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ [企業CD]
+,[地区CD]
+,[店舗CD]
+,[配送部門CD]
+,[配送パターンCD]
+,[納品日]
+,CASE WHEN [休日フラグ] = 0 THEN [発注日] ELSE '' END AS 発注日
+,:userId
+,:updateDateTime
+ FROM [WM_配送部門用配送締時間臨時設定_更新]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] > ''
+ AND [削除フラグ] = 0
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        //登録処理
+        return $stmt->executeSql();
+    }
+
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド

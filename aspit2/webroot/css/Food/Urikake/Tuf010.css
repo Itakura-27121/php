@@ -112,16 +112,16 @@
 
 div.color-sample-container {
     margin: 20px 0;
-    min-width: 1200px;
+    min-width: 400px;
 }
 
-div.color-sample-container > label {
+div.color-sample-container > div {
     margin-right: 5px;
     color: black;
     border: 3px #000000 solid;
 }
 
-div.color-sample-container > label:before {
+div.color-sample-container > div:before {
     content: "\003000\003000\003000";
 }
 
@@ -129,13 +129,13 @@ div.color-sample-container > .denpyo-cell-detail {
     margin-right: 40px;
 }
 
-div.color-sample-container > span:last-child {
+div.color-sample-container > div:last-child {
     margin-right: 0;
 }
 
 
 div.color-sample-container {
-    width: 100%;
+    width: 30%;
     height: auto;
     margin-top: 10px;
     padding: 10px;
@@ -145,7 +145,7 @@ div.color-sample-container > .column {
     color: red;
 }
 
-.denpyo-cell-misyukka {
+.denpyo-cell-mishukka {
     background-color: #bfbfbf;
 }
 

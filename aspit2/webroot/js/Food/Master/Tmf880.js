@@ -32,17 +32,6 @@
  * @version  Rev 24.9.9   V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 川村
  */
 
-/**
- * 検索条件フォームの要素定義
- *
- * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
- */
-
 //定数
 //・結果タイプ
 const RESULT_TYPE_VALID = "0";
@@ -341,8 +330,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //設定対象選択：設定対象行
     $(document).on("change", "#selectionContainer_loadMeisai input[name='checkSelection[]']", (event) => {
-        //活性制御
         asControlRowInSelection_loadMeisai(event.currentTarget);
+        //ボタン活性制御
         asControlLoadLayer_loadMeisai();
         asControlDelete_loadMeisai();
     });
@@ -672,7 +661,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  */
 function asOnClick_filter_loadMeisai(vFilter) {
     const $container = $("#selectionContainer_loadMeisai");
-    //全て表示
+    //一旦全て表示
     $container.find("tr").removeClass("display-none");
     if (vFilter) {
         //チェックした日付で表示制御
@@ -690,18 +679,18 @@ function asOnClick_filter_loadMeisai(vFilter) {
  *
  * - 指定した設定対象行から次の設定対象行の間の設定済み行が制御対象になる
  *
- * @param {Object} vCheckbox checkboxオブジェクト
+ * @param {Object} vCheckbox 設定対象行のcheckboxオブジェクト
  */
 function asControlRowInSelection_loadMeisai(vCheckbox) {
-    let $array;
+    let $selectionList;
     if (vCheckbox && $(vCheckbox).is("input[type=checkbox]")) {
         //配列に変換する
-        $array = Array.from($(vCheckbox));
+        $selectionList = Array.from($(vCheckbox));
     } else {
         //全ての設定対象チェックボックスを取得する
-        $array = $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']").toArray();
+        $selectionList = $("#selectionContainer_loadMeisai").find("input[name='checkSelection[]']").toArray();
     }
-    $array.forEach((elem) => {
+    $selectionList.forEach((elem) => {
         const $checkbox = $(elem);
         const $untilTr = $checkbox.closest("tr").nextUntil("tr:has(input[name='checkSelection[]'])");
         const xChecked = $checkbox.prop("checked");
@@ -722,10 +711,10 @@ function asControlEnableFilter_loadMeisai() {
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xCalenderCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -741,10 +730,10 @@ function asControlLoadLayer_loadMeisai() {
     const xCalenderCount = $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length;
     if (xSelectionCount > 0 || xCalenderCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -758,10 +747,10 @@ function asControlDelete_loadMeisai() {
     const xRowCount = $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length;
     if (xRowCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -1087,7 +1076,7 @@ function afValidate_confirm_loadLayerMultiple() {
     }
 
     if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
-        //リードタイム：過去日付チェック
+        //リードタイム：過去日付チェック（最小日付のみ）
         /** @typedef {Function} moment.isBefore */
         const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
         const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");

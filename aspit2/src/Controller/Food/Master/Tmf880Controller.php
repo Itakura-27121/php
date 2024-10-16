@@ -164,7 +164,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmf880Dao($this);
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['targetDate']);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -287,7 +287,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $dao = new Tmf880Dao($this);
         $calenderData = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -329,7 +329,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $selectionData = [];
         $shimeTimeList = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -359,6 +359,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 明細削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationDeleteMeisai で呼ばれる。
+     * deleteMeisai()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteMeisai()
     {
@@ -391,6 +392,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 個別更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationUpdateSingle で呼ばれる。
+     * updateSingle()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateSingle()
     {
@@ -427,6 +429,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 個別削除前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationDeleteSingle で呼ばれる。
+     * deleteSingle()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationDeleteSingle()
     {
@@ -459,6 +462,7 @@ class Tmf880Controller extends BaseAspitMasterController
      * 一括更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmf880/getValidationUpdateMultiple で呼ばれる。
+     * updateMultiple()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateMultiple()
     {

@@ -12,38 +12,45 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $meisaiHeaderList
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
 ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="outputTargetArea_loadMeisai">
+        <div class="flexbox-space-between">
+            <div class="flexbox-flex-start">
+                <div id="allOutputTarget_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
+                <div id="allOutputTarget_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
+            </div>
+        </div>
         <table id="criteriaTable" class="outputTargetArea_loadMeisai criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     出力対象
                 </td>
                 <td class="cell-criteria-field outputTarget">
-                    <label>
-                        <?= $this->AspitFood->checkbox('outputTarget'); ?>発注
-                    </label>
+                    <?php foreach ($meisaiHeaderList as $row): ?>
+                        <label>
+                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $row['ｼｽﾃﾑID']]); ?>
+                            <?= h($row['ｼｽﾃﾑ略称']) ?>
+                        </label>
+                    <?php endforeach; ?>
+
                 </td>
-            </tr>
-            <tr>
-                <br/>
             </tr>
         </table>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
         <div class="flexbox-space-between">
             <div class="flexbox-flex-start">
-                <div id="toggleOn" class="toggle-checkbox-button text-button">全選択</div>
-                <div id="toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
+                <div id="all_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
+                <div id="all_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
             <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-
         </div>
-        <div id="loadMeisai_download" class="pagination-button text-button">ダウンロード</div>
+        <div id="commandKickExeDownload" class="pagination-button text-button">ダウンロード</div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -58,15 +65,17 @@ use App\View\AspitFoodView;
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="output">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                        <?= $this->AspitFood->checkbox('outputFlag_' . $key, ['class' => 'output', 'checked' => $row['出力ﾌﾗｸﾞ']]); ?>
                     </td>
                     <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
+                        <span><?= h($row['企業CD']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['企業CD']]); ?>
                     </td>
                     <td class="name">
-                        <span><?= h($row['プロトタイプ名称']) ?></span>
+                        <span><?= h($row['企業名称']) ?></span>
+                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <?= $this->AspitFood->hidden('name_' . $key, ['val' => $row['企業名称']]); ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

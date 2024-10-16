@@ -144,10 +144,23 @@ class Tuf010Controller extends BaseAspitUrikakeController
                     return;
                 }
             }
-
+            //TODO: ▼▼▼動きの確認の為にとりあえずのデータを入れているので修正必須▼▼▼
+            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            $defaultDate = date_create('now')->format('Y/m/d');
+            $searchFormData = [
+                'minYear'      => date_create_immutable($now)->modify('-2 year')->format('Y'),
+                'maxYear'      => date_create_immutable($now)->modify('+1 year')->format('Y'),
+                'targetDateTo' => $defaultDate,
+                'fcMode'       => $this->getFCMode(),
+            ];
+            $shimeDay = '21';
+            $getsudoFlag = '1';
+            $searchFormData['targetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
+            $searchFormData['targetDateFrom'] = $this->getGetsudoDate($searchFormData['targetGetsudo'], $shimeDay, $getsudoFlag)['from'];
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
+
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -155,6 +168,8 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tuf010', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tuf010', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tuf010', 'updateRecords');
+            $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
+            $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -163,7 +178,10 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'searchFormData', 'pageLimit'));
+
+            //TODO: ▲▲▲動きの確認の為にとりあえずのデータを入れているので修正必須▲▲▲
+
         } catch (AspitException $e) {
             $this->logger->error('Tuf010Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
