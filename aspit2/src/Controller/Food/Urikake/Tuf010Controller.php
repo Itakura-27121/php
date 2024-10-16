@@ -168,8 +168,9 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tuf010', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tuf010', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tuf010', 'updateRecords');
-            $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
-            $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
+
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
