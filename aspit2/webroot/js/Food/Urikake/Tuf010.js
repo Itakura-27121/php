@@ -9,6 +9,7 @@
 /*global layerForm_loadLayerDetail: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global isChoai: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -134,15 +135,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
-                break;
-
             case "img_targetDateFrom_calender":
                 //仕入実績期間（開始日）（抽出条件コンテンツ・カレンダー）
                 targetDateFrom.openCalendar();
@@ -219,7 +211,7 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                //todo 帳合ﾌﾗｸﾞ
+                "isChoai": isChoai ? 1 : 0,
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -310,7 +302,8 @@ function asInitialize(vResetFlg) {
     asToggleSearchBlock(true);
     asChangeProtoCodeMethod();
     asChangeSearchConditions();
-
+    targetDateFrom.setWeekName();
+    targetDateTo.setWeekName();
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerDetail,#commandGotoTjf060,#commandDummy").removeClass("display-none");
@@ -321,6 +314,12 @@ function asInitialize(vResetFlg) {
     // 仕入先ユーザログオン
     $("#kigyo").empty();
     jQuery.when(dfd_kigyo()).always(aspit.closeLoadingWait);
+    dfd_eigyosho()
+        .then(dfd_kigyo())
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
     //TODO: 例１）セレクトボックスがある場合(通常)
     //TODO:       →下記のように.then()でメソッドチェーン。
@@ -536,15 +535,33 @@ function asOnClick_loadMeisai() {
 function afValidate_loadMeisai() {
     let searchConditions = $(searchForm.searchConditions).filter(":checked").val();
     switch (searchConditions) {
-        case "1":
-            //月度指定
+        case "1"://月度指定
             break;
-        case "2":
-            //単日指定
+        case "2"://単日指定
+            //日付妥当性チェック
+            if (!aspit.validateDateByPrefix("targetDateFrom", "売上日", false, true)) {
+                return false;
+            }
             break;
-        case "3":
-            //範囲指定
+        case "3"://範囲指定
+            //日付妥当性チェック
+            if (!aspit.validateDateByPrefix("targetDateFrom", "売上日(開始日)", false, true)) {
+                return false;
+            }
+            if (!aspit.validateDateByPrefix("targetDateTo", "売上日(終了日)", false, true)) {
+                return false;
+            }
+            //大小比較チェック
+            if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "売上日")) {
+                return false;
+            }
+            //範囲チェック
+            if (!aspit.validateRangeDateByPrefix("targetDateFrom", "targetDateTo", 1, "years", "売上日")) {
+                return false;
+            }
             break;
+
+
     }
 
     //チェックOK

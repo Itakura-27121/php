@@ -65,22 +65,22 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="uriage-date">
-                        <span>2024/10/11</span>
+                        <span><?= h($row['売上日']) ?></span>
                     </td>
                     <td class="shukka-date">
-                        <span>2024/10/11</span>
+                        <span><?= h($row['出荷日']) ?></span>
                     </td>
                     <td class="kigyo-name">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['企業略称']) ?></span>
                     </td>
                     <td class="tenpo-code">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['店舗CD']) ?></span>
                     </td>
                     <td class="tenpo-name">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="denpyo-number">
-                        <span class="link-text" data-key="<?= $key ?>">88888888</span>
+                        <span class="link-text" data-key="<?= $key ?>"><?= h($row['企業伝票番号']) ?></span>
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                     <td class="shukka-taxExcluded">
