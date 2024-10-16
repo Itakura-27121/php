@@ -224,7 +224,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfb80Dao($this);
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['targetDate']);
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -233,7 +233,7 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         try {
             //・検索結果の件数を取得する
-            $this->logger->debug('Tmf880Controller->loadMeisai：検索結果の件数を取得');
+            $this->logger->debug('Tmfb80Controller->loadMeisai：検索結果の件数を取得');
             $rowCount = $dao->selectMeisaiCount($requestData + [
                     'fcmode'     => $this->getFCMode(),
                     'tenpoKubun' => $this->getTenpoKubun(),
@@ -276,7 +276,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $dao = new Tmfb80Dao($this);
         $calenderData = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -321,7 +321,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $dao = new Tmfb80Dao($this);
         $selectionData = [];
 
-        //対象期間の算出
+        //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
         $requestData += [
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
@@ -353,24 +353,29 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function getValidationDeleteMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細削除前チェック結果取得');
         $this->logger->debug('Tmfb80Controller->getValidationDeleteMeisai：明細削除前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'checkRow' => [],
+            ];
         $dao = new Tmfb80Dao($this);
+        $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //・ワーク登録
+            $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteMeisai($createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -455,35 +460,47 @@ class Tmfb80Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * 明細削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfb80/deleteMeisai で呼ばれる。
      */
     public function deleteMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('削除処理');
-        $this->logger->debug('Tmfb80Controller->deleteMeisai：削除処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('明細削除処理');
+        $this->logger->debug('Tmfb80Controller->deleteMeisai：明細削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmfb80Dao($this);
+        $createDateTime = $requestData['createDateTime'];
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            //・トランザクションテーブルの削除
+            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+                return $dao->deleteMeisai($createDateTime);
             }, $dao->getConnectionNo());
-            //削除成功
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
+
+            if ($rowCount > 0) {
+                //削除成功
+                $this->logger->debug('Tmfb80Controller->deleteMeisai：明細削除処理成功');
+                $resultCode = CODE_DELETE_SUCCESSFUL;
+            } else {
+                $this->logger->debug('Tmfb80Controller->deleteMeisai：明細削除処理失敗');
+                $resultCode = CODE_DELETE_FAILED;
+            }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfb80Controller->deleteMeisai：削除処理', $e);
+            if ($resultCode === CODE_DELETE_FAILED) {
+                $this->logger->error('Tmfb80Controller->deleteMeisai：明細削除処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb80Controller->deleteMeisai：明細削除処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
