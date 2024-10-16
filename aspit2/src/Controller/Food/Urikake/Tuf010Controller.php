@@ -291,18 +291,22 @@ class Tuf010Controller extends BaseAspitUrikakeController
      */
     public function loadLayerDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('詳細レイヤHTML読み込み処理');
         $this->logger->debug('Tuf010Controller->loadLayerDetail：詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
+        //TODO: ダミー値べた書き中
+        $requestData = ['isChoai' => '0'];
+        $headerData = ['企業CD' => '82590000', '企業伝票番号' => '50000036', '受注仕入先CD' => null, '受注営業所CD' => null];
         $settingList = [];
 
         try {
             //TODO: 画面表示に必要な情報の取得
             $settingList = $dao->selectSettingList();
+
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -312,7 +316,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList'));
     }
 
     /**
