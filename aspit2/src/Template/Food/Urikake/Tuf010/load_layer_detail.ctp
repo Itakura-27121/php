@@ -137,6 +137,62 @@ use App\View\AspitFoodView;
                     <td class="kaikake-tax-rate">買掛税率区分</td>
                 </tr>
                 </thead>
+                <tbody id="denpyoMeisaiBody">
+                <?php foreach ($settingList as $key => $meisaiData): ?>
+                    <tr>
+                        <td class="shukka-kingaku">
+                            <?= h($meisaiData['出荷金額']); ?>
+                        </td>
+                        <td class="difference-kingaku" rowspan="2">
+                            <?= h($meisaiData['差異金額']); ?>
+                        </td>
+                        <td class="shokuzai-code" rowspan="2">
+                            <?= h($meisaiData['食材コード']); ?>
+                        </td>
+                        <td class="shokuzai-name" rowspan="2">
+                            <?= h($meisaiData['食材名']); ?>
+                        </td>
+                        <td class="kikaku" rowspan="2">
+                            <?= h($meisaiData['規格']); ?>
+                        </td>
+                        <td class="shukka-amount">
+                            <?= h($meisaiData['出荷量']); ?>
+                        </td>
+                        <td class="unit-name" rowspan="2">
+                            <?= h($meisaiData['単位']); ?>
+                        </td>
+                        <td class="irisu" rowspan="2">
+                            <?= h($meisaiData['入数']); ?>
+                        </td>
+                        <td class="shukka-tanka">
+                            <?= h($meisaiData['出荷単価']); ?>
+                        </td>
+                        <td class="shukka-tax">
+                            <?= h($meisaiData['出荷税区分']); ?>
+                        </td>
+                        <td class="shukka-tax-rate">
+                            <?= h($meisaiData['出荷税率区分']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="kaikake-kingaku">
+                            <?= h($meisaiData['買掛金額']); ?>
+                        </td>
+                        <td class="kaikake-amount">
+                            <?= h($meisaiData['買掛量']); ?>
+                        </td>
+                        <td class="kaikake-tanka">
+                            <?= h($meisaiData['買掛単価']); ?>
+                        </td>
+                        <td class="kaikake-tax">
+                            <?= h($meisaiData['買掛税区分']); ?>
+                        </td>
+                        <td class="kaikake-tax-rate">
+                            <?= h($meisaiData['買掛税率区分']); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
             </table>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
