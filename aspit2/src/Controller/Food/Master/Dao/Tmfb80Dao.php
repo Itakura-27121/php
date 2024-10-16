@@ -702,8 +702,6 @@ SQL;
     /**
      * 設定対象情報のレコード取得処理。
      *
-     * TODO: TMP内修正予定
-     *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -749,7 +747,7 @@ SELECT DISTINCT
 )
 ) AS [地区設定件数]
 ,CASE WHEN TMP.[店舗表示有無] = 0 THEN 0 ELSE
-    (SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[企業CD] = TMP.[企業CD]
  AND SUB.[配送部門CD] = :haisouBumon_3
  AND SUB.[地区CD] = 0
@@ -760,7 +758,7 @@ SELECT DISTINCT
 ) +
 (SELECT COUNT(*) FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
  WHERE SUB.[企業CD] = TMP.[企業CD]
-   AND SUB.[配送部門CD] = :haisouBumon_4
+ AND SUB.[配送部門CD] = :haisouBumon_4
  AND SUB.[地区CD] = 0
  AND SUB.[店舗CD] = TMP.[店舗CD]
  AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_4
@@ -842,7 +840,8 @@ SQL;
             $partsList = [];
             for ($idx = 0; $idx < count($criteria['chiku']); $idx++) {
                 $parameter = ':chikuCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterInfoList->addStrValue($parameter, $criteria['chiku'][$idx]);
+                $chikuCode = substr($criteria['chiku'][$idx], -4);
+                $parameterInfoList->addStrValue($parameter, $chikuCode);
                 $partsList[] = $parameter;
             }
             $sql .= " AND TMP.[地区CD] IN (" . implode(',', $partsList) . ')';
@@ -1301,7 +1300,7 @@ SQL;
             $targetList[] = [
                 'operation'         => $keyData['operation'],
                 'kigyoCode'         => $keyData['kigyoCode'],
-                'chikuCode'         => $keyData['linkedChikuCode'],
+                'chikuCode'         => $keyData['linkedChikuCode'] === '0' && $keyData['tenpoCode'] === '0' ? $keyData['masterChikuCode'] : $keyData['linkedChikuCode'],
                 'tenpoCode'         => $keyData['tenpoCode'],
                 'haisouBumonCode'   => $keyData['haisouBumonCode'],
                 'haisouPatternCode' => $keyData['haisouPatternCode'],
@@ -1359,7 +1358,7 @@ SQL;
             $targetList[] = [
                 'operation'         => $operation,
                 'kigyoCode'         => $keyData['kigyoCode'],
-                'chikuCode'         => $keyData['linkedChikuCode'],
+                'chikuCode'         => $keyData['linkedChikuCode'] === '0' && $keyData['tenpoCode'] === '0' ? $keyData['masterChikuCode'] : $keyData['linkedChikuCode'],
                 'tenpoCode'         => $keyData['tenpoCode'],
                 'haisouBumonCode'   => $keyData['haisouBumonCode'],
                 'haisouPatternCode' => $keyData['haisouPatternCode'],
@@ -1407,7 +1406,7 @@ SQL;
         $targetList[] = [
             'operation'         => $keyData['operation'],
             'kigyoCode'         => $keyData['kigyoCode'],
-            'chikuCode'         => $keyData['linkedChikuCode'],
+            'chikuCode'         => $keyData['linkedChikuCode'] === '0' && $keyData['tenpoCode'] === '0' ? $keyData['masterChikuCode'] : $keyData['linkedChikuCode'],
             'tenpoCode'         => $keyData['tenpoCode'],
             'haisouBumonCode'   => $keyData['haisouBumonCode'],
             'haisouPatternCode' => $keyData['haisouPatternCode'],
@@ -1471,7 +1470,7 @@ SQL;
                 $targetList[] = [
                     'operation'         => $operation,
                     'kigyoCode'         => $keyData['kigyoCode'],
-                    'chikuCode'         => $keyData['linkedChikuCode'],
+                    'chikuCode'         => $keyData['linkedChikuCode'] === '0' && $keyData['tenpoCode'] === '0' ? $keyData['masterChikuCode'] : $keyData['linkedChikuCode'],
                     'tenpoCode'         => $keyData['tenpoCode'],
                     'haisouBumonCode'   => $keyData['haisouBumonCode'],
                     'haisouPatternCode' => $haisouPatternCode,
@@ -2734,7 +2733,6 @@ SQL;
 
     /**
      * カレンダー情報の取得処理。
-     * TODO: 配送部門
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
@@ -2751,6 +2749,12 @@ SELECT
 ) THEN 1 ELSE DATEPART(WEEKDAY, [Z_年月日].[年月日]) END AS 曜日
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = SUB.[企業CD]
+ AND [M_店舗].[店舗CD] = SUB.[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[地区CD] = [M_地区].[地区CD]
  WHERE SUB.[企業CD] = :kigyoCode_0
  AND SUB.[納品日] = [Z_年月日].[年月日]
  AND SUB.[発注日] <> ''
@@ -2762,6 +2766,12 @@ SELECT
 ) THEN 1 ELSE 0 END AS 配送設定有無
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = SUB.[企業CD]
+ AND [M_店舗].[店舗CD] = SUB.[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[地区CD] = [M_地区].[地区CD]
  WHERE SUB.[企業CD] = :kigyoCode_1
  AND SUB.[納品日] = [Z_年月日].[年月日]
  AND SUB.[発注日] = ''
@@ -2773,6 +2783,12 @@ SELECT
 ) THEN 1 ELSE 0 END AS 休日設定有無
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_発注締時間配送] AS SUB WITH(NOLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = SUB.[企業CD]
+ AND [M_店舗].[店舗CD] = SUB.[店舗CD]
+ LEFT JOIN [M_地区] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
+ AND [M_店舗].[地区CD] = [M_地区].[地区CD]
  WHERE SUB.[企業CD] = :kigyoCode_2
  AND SUB.[発注日] = [Z_年月日].[年月日]
  AND SUB.[発注曜日] = 0
@@ -2803,16 +2819,27 @@ SQL;
             $parameterInfoList->addIntValue($parameter, $aspitSession->workComCode());
 
             //--------------------
+            // 配送部門名
+            //--------------------
+            if ($criteria['haisouBumon'] > '') {
+                $criteria['haisouBumon'] = substr($criteria['haisouBumon'], -4);
+                $parameter = ":haisouBumon_$i";
+                $where .= " AND SUB.[配送部門CD] = $parameter ";
+                $parameterInfoList->addIntValue($parameter, $criteria['haisouBumon']);
+            }
+
+            //--------------------
             // 地区名
             //--------------------
             if (!in_array(0, $criteria['chiku'])) {
                 $partsList = [];
                 for ($idx = 0; $idx < count($criteria['chiku']); $idx++) {
                     $parameter = ":chikuCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                    $parameterInfoList->addStrValue($parameter, $criteria['chiku'][$idx]);
+                    $chikuCode = substr($criteria['chiku'][$idx], -4);
+                    $parameterInfoList->addStrValue($parameter, $chikuCode);
                     $partsList[] = $parameter;
                 }
-                $where .= " AND SUB.[地区CD] IN (" . implode(',', $partsList) . ') ';
+                $where .= " AND [M_地区].[地区CD] IN (" . implode(',', $partsList) . ') ';
             }
 
             //--------------------

@@ -181,7 +181,6 @@ class Tmfb80Controller extends BaseAspitMasterController
             $haisouPatternList = $dao->selectHaisouPatternList();
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb80', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_CALENDER', 'tmfb80', 'loadCalender');
             $this->addJsUrlParameter('URL_LOAD_SELECTION', 'tmfb80', 'loadSelection');
@@ -286,7 +285,6 @@ class Tmfb80Controller extends BaseAspitMasterController
         $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
 
         try {
-            //TODO カレンダー情報の取得処理
             //対象期間をもとにレコード取得
             $calenderData = $dao->selectCalender($requestData + [
                     'fcmode'     => $this->getFCMode(),
@@ -327,7 +325,6 @@ class Tmfb80Controller extends BaseAspitMasterController
         ];
 
         try {
-            //TODO 設定対象選択情報の取得処理。
             //日付を跨る締時間の表記を変更するために用意しておく
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
