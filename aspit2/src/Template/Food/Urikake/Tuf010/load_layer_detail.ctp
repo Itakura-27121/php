@@ -45,21 +45,33 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">企業名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['企業略称']); ?>
+                    </td>
                     <td class="criteria-cell-label">出荷日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['出荷日']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">店舗名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['店舗名称']); ?>
+                    </td>
                     <td class="criteria-cell-label">精算仕入日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['精算仕入日']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">伝票番号</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['企業伝票番号']); ?>
+                    </td>
                     <td class="criteria-cell-label">売上日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['売上日']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -67,9 +79,13 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">受注仕入先名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['受注仕入先名']); ?>
+                    </td>
                     <td class="criteria-cell-label">受注営業所名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['受注営業所名']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -77,11 +93,15 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['差異税抜金額']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">差異消費税(円)</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['差異消費税']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
