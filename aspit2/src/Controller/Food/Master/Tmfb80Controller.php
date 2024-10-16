@@ -194,6 +194,7 @@ class Tmfb80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmfb80', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmfb80', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmfb80', 'loadLayerMultiple');
+            $this->addJsNumberParameter('CALENDER_WEEKS', self::CALENDER_WEEKS);
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
             $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
             $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
@@ -262,7 +263,6 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadCalender()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('カレンダー画面HTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadCalender：カレンダー画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
