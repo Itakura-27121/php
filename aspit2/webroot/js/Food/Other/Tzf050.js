@@ -1,12 +1,11 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_KICK_EXE_DOWNLOAD: false */
 /*global URL_WAIT_DOWNLOAD: false */
 /*global URL_LOAD_LAYER_DOWNLOAD: false */
+/*global URL_UPDATE_CHECK_ALL: false */
 /*global downloadFileForm: false */
 /*global layerForm_loadLayerDownload: false */
 
@@ -26,6 +25,7 @@
  * @property {Object} kigyoCodeMethod
  * @property {Object} pageLimit
  */
+
 
 //DateObj
 //編集フラグ
@@ -64,7 +64,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
                 break;
-
             case "commandDummy":
                 //ダミー（コマンドリスト）
                 alert("コマンド部のダミーです");
@@ -119,13 +118,29 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.output").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find("input.output").prop("checked", false);
                 break;
-
+            case "all_toggleOn":
+                //全選択（明細部）
+                as_updateCheckAll(true);
+                break;
+            case "all_toggleOff":
+                //全選択解除（明細部）
+                as_updateCheckAll(false);
+                $(meisaiForm.outputTarget).val("");
+                break;
+            case "allOutputTarget_toggleOn":
+                //全選択（明細ヘッダ部）
+                $(meisaiForm).find("input.outputTarget").prop("checked", true);
+                break;
+            case "allOutputTarget_toggleOff":
+                //全選択解除（明細ヘッダ部）
+                $(meisaiForm).find("input.outputTarget").prop("checked", false);
+                break;
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
@@ -192,6 +207,13 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    /*--------------------
+     * ダウンロードレイヤイベント割り当て
+     */
+    $(document).on("click", "#detailTable_loadLayerDownload .download-file", function () {
+        downloadFile(this);
     });
 
     /*--------------------
@@ -276,7 +298,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "サンプル画面(明細あり)"))) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "ASPIT使用状況測定データダウンロード"))) {
             return false;
         }
     }
@@ -333,7 +355,7 @@ function asChangeKigyoCodeMethod() {
             $kigyoCodeListArea.hide();
             $kigyoCodeRangeArea.show();
             break;
-        case "4":
+        case "2":
             //複数指定
             $(searchForm.kigyoCode).prop("disabled", true);
             $(searchForm.kigyoCodeList).prop("disabled", false);
@@ -373,7 +395,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -408,7 +429,7 @@ function afValidate_loadMeisai() {
     switch (kigyoCodeMethod) {
         case "1":
             //値指定
-            if (!aspit.validateNumericCode1($kigyoCode, "コード", 8)) {
+            if (!aspit.validateNumericCode1($kigyoCode, "企業コード", 8)) {
                 return false;
             }
             break;
@@ -451,9 +472,20 @@ function afValidate_loadMeisai() {
     const $kigyoName = $("#kigyoName");
     if ($kigyoName.length) {
         //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($kigyoName, "名称", 30)) {
+        if (!aspit.validateMaxLength($kigyoName, "企業名称", 50)) {
             return false;
         }
+    }
+    const $targetGetsudo_Y = $("#targetGetsudo_Y");
+    //数値チェック
+    if (!aspit.validateNumericCode1($targetGetsudo_Y, "対象月度", 4)) {
+        return false;
+    }
+    //桁数チェック
+    if ($targetGetsudo_Y.val() - 0 < 1000) {
+        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "対象月度"));
+        $targetGetsudo_Y.focus();
+        return false;
     }
     //チェックOK
     return true;
@@ -466,62 +498,9 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-    const xPrevValue = vObj.prevValue;
-    //入力明細データを検証する
-    if (!afValidateMeisai_loadMeisai()) {
-        if (vObj.tagName.toLowerCase() === "select") {
-            vObj.value = xPrevValue;
-            vObj.prevValue = xPrevValue;
-        }
-        return;
-    }
+    console.log(aspit.getFormData(meisaiForm, null, vPaginatorName));
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
-}
-
-/**
- * 明細フォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -606,96 +585,59 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（サンプル明細画面）
-
 /**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
+ * 全選択・全選択解除処理
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param {boolean} checked true:全選択押下時、false:全選択解除押下時
  */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
+function as_updateCheckAll(checked) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    //チェックボックスのON／OFF
+    $(meisaiForm).find("input.output").prop("checked", checked);
+
+    var xMergeData = [
+        {"name": "checked", "value": checked ? "1" : "0"}
+        ,
+        {"name": "createDateTime", "value": $("input[name=createDateTime]").val()}
+    ];
+
+    var vData = aspit.getFormData(null, xMergeData, null);
     //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
+    aspit.ajaxJSON({
+        name: "update_check_all"
+        , url: URL_UPDATE_CHECK_ALL
         , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             * @property {number} kenpinCount
+             */
+            if (json.resultMessage !== "") {
+                //サーバーエラー
+                //明細Div・メッセージを非表示
+                $("#resultContainer").empty().hide();
+                asShowMainMessage(json.resultMessage);
+                //検索条件入力部非表示化
+                asToggleSearchBlock(false);
+            } else {
+                //全件から表示中チェックON分引く
+                hideKenpinCount = checked ? json.kenpinCount - $(meisaiForm).find("input.check:checked").length : 0;
             }
         }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            //明細Div・メッセージを非表示
+            $("#resultContainer").empty().hide();
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
         }
+        , complete: aspit.closeLoadingWait
     });
 }
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
 
 //endregion
 
@@ -709,11 +651,16 @@ function asOnClick_kickExeDownload() {
     if (!afValidate_kickExeDownload()) {
         return;
     }
-
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
+    var outputTargetList = [];
+    $(".outputTarget:checked").each(function () {
+        outputTargetList.push($(this).val()); // 配列に値を追加
+    });
+    var xMergeData = [
+        {"name": "outputTargetList", "value": outputTargetList}
+    ];
 
     //ダウンロード用Exe起動処理要求
-    as_kickExeDownload(aspit.getFormData(searchForm, null, null));
+    as_kickExeDownload(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -722,7 +669,19 @@ function asOnClick_kickExeDownload() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_kickExeDownload() {
-    if (!afValidate_loadMeisai()) {
+    // 出力対象チェックボックスが一件も選択されていない場合
+    if (!$(".outputTarget").is(":checked")) {
+        alert("出力対象を選択してください。");
+        return false;
+    }
+    // 出力チェックボックスが一件も選択されていない場合
+    if (!$(".output").is(":checked")) {
+        alert("企業を選択してください。");
+        return false;
+    }
+    // 出力チェックボックスが50件を超えて選択されている場合
+    if ($(".output:checked").length > 50) {
+        alert("一度に出力できる件数は50件までです。");
         return false;
     }
     //チェックOK
@@ -748,8 +707,7 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                //TODO: 履歴レイヤを表示
-                //as_loadHistoryLayer(aspit.getFormData(null, null, null), "download", true);
+                as_loadLayerDownload(aspit.getFormData(null, null, null));
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitDownload(json);
@@ -809,9 +767,7 @@ function as_waitDownload(jsonOfWaiting) {
                         as_waitDownload(jsonOfWaiting);
                     }, 1000);
                 } else {
-                    //TODO: 履歴レイヤを表示
-                    //const open = $("#tabArea_loadHistoryLayer div.criteria-tab-item-on").data("tabType");
-                    //as_loadHistoryLayer(aspit.getFormData(null, null, null), open, false);
+                    as_loadLayerDownload(aspit.getFormData(null, null, null));
                 }
             }
         }
