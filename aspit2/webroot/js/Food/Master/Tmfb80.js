@@ -197,6 +197,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //個別設定レイヤ：更新
                 asOnClick_update_loadLayerSingle();
                 break;
+            case "actionDelete_loadLayerSingle":
+                //個別設定レイヤ：設定削除
+                asOnClick_delete_loadLayerSingle();
+                break;
             case "actionCheckSelection_loadLayerMultiple":
                 //設定対象選択：全選択
                 asOnClick_allCheckSelection(LOAD_TYPE_LAYER, true);
@@ -1559,6 +1563,22 @@ function asOnClick_update_loadLayerSingle() {
     as_getValidationUpdateSingle(aspit.getFormData(layerForm_loadLayer, null, null));
 }
 
+/**
+ * 個別設定レイヤ：「設定削除」押下時処理
+ */
+function asOnClick_delete_loadLayerSingle() {
+    asHideMainMessage_loadLayer();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+
+    //個別削除前チェック -> 個別削除
+    as_getValidationDeleteSingle(aspit.getFormData(layerForm_loadLayer, null, null));
+}
+
 
 //endregion
 
@@ -1731,25 +1751,33 @@ function as_getValidation_success(vResultType, vMessage, vValidFunc, vErrorFunc)
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_getValidationDeleteSingle(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_getValidationDeleteSingle"
         , url: URL_GET_VALIDATION_DELETE_SINGLE
         , data: vData
         , success: json => { // 正常系処理
-            alert("getValidationDeleteSingleの処理が正常終了しました。取得内容は開発者ツールのコンソールログを確認してください。");
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteSingle");
+
+            //結果を基にアラート表示
+            const xValidFunc = ((vData, vCreateDateTime) => {
+                return () => {
+                    isModified_layerForm = false;
+                    //ワーク作成日時を引き継いで削除処理へ
+                    as_deleteSingle(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                };
+            })(vData, json.createDateTime);
+            const xErrorFunc = () => as_getValidation_error_loadLayer();
+            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_getValidation_error_loadLayer
     });
 }
 
@@ -1861,13 +1889,6 @@ function as_updateSingle(vData) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_deleteSingle(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deleteSingle"
@@ -1876,20 +1897,12 @@ function as_deleteSingle(vData) {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
+             * @property {number} resultCode
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            as_ajaxUpdateOrDelete_success_loadLayer(json.resultCode, json.resultMessage);
         }
-        , error: function () { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-        }
+        , error: as_ajaxUpdateOrDelete_error_loadLayer
     });
 }
 

@@ -1357,6 +1357,41 @@ SQL;
     }
 
     /**
+     * 個別設定レイヤ：「設定削除」の前処理としてのワーク登録処理。
+     *
+     * 1. 画面で選択した設定情報をワークに登録する（insertWorkBeforeDeleteSingle）
+     * 2. ワークをもとに各種チェックを行う（selectValidationBeforeDeleteSingle）
+     * 3. ワークをもとにトランザクションテーブルを登録する（deleteSingle）
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime ワーク作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkBeforeDeleteSingle(array $requestData, string $createDateTime)
+    {
+        //引継ぎ値からキー情報を取得
+        $keyData = $this->getSplitKeyByRowKey($requestData['rowKey']);
+
+        //データ用意
+        $targetList = [];
+        $targetList[] = [
+            'operation'         => $keyData['operation'],
+            'kigyoCode'         => $keyData['kigyoCode'],
+            'chikuCode'         => $keyData['linkedChikuCode'],
+            'tenpoCode'         => $keyData['tenpoCode'],
+            'haisouBumonCode'   => $keyData['haisouBumonCode'],
+            'haisouPatternCode' => $keyData['haisouPatternCode'],
+            'targetDate'        => $keyData['targetDate'],
+        ];
+
+        //ワーク登録
+        $this->insertWorkData($targetList, $createDateTime);
+
+        //ワーク更新
+        $this->updateWorkDataByDelete($createDateTime);
+    }
+
+    /**
      * [WM_配送部門用配送締時間臨時設定_更新]のレコード登録処理。
      *
      * @param array  $targetList     更新対象リスト
@@ -1691,6 +1726,26 @@ SQL;
     }
 
     /**
+     * 個別設定レイヤ：「設定削除」の前処理としてのチェック結果取得処理。
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return array [結果タイプ, 結果メッセージ]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidationBeforeDeleteSingle(string $createDateTime): array
+    {
+        //・削除時の締時間の存在チェック
+        $message = $this->validateExistShimeTimeAndGetMessageByUpdate($createDateTime);
+        if ($this->notEmpty($message)) {
+            //チェックNG
+            return [Tmfb80Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //OK
+        return [Tmfb80Define::RESULT_TYPE_VALID, ''];
+    }
+
+    /**
      * 更新時の締時間の存在チェックと結果メッセージ取得処理
      *
      * - 配送設定が参照できる締時間設定が存在するかをチェックする
@@ -1992,6 +2047,39 @@ SQL;
             if ($this->notEmpty($message)) {
                 //チェックNGの場合、ロールバックさせる
                 throw new AspitException($message, CODE_UPDATE_FAILED);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * 個別設定レイヤ：「設定削除」によるレコード更新処理。
+     *
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_発注締時間配送]を削除
+     * - [WM_配送部門用配送締時間臨時設定_更新]もとに[M_配送ｶﾚﾝﾀﾞ]を削除
+     *
+     * @param string $createDateTime ワーク作成日時
+     * @return int 削除件数
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException チェックエラー時
+     */
+    public function deleteSingle(string $createDateTime): int
+    {
+        $count = 0;
+        //削除：M_発注締時間配送
+        $count += $this->deleteMHacchuShimeTime($createDateTime);
+        //削除：M_配送ｶﾚﾝﾀﾞ
+        $count += $this->deleteMHaisouCalender($createDateTime);
+
+        //不正な締時間の存在チェック
+        $data = $this->selectWorkDataForValidateExistIncorrectShimeTime($createDateTime);
+        foreach ($data as $item) {
+            //配送パターン毎にチェックする
+            $message = $this->validateExistIncorrectShimeTimeAndGetMessage($item['kigyoCode'], $item['chikuList'], $item['tenpoList'], $item['haisouBumonCode'], $item['haisouPatternCode']);
+            if ($this->notEmpty($message)) {
+                //チェックNGの場合、ロールバックさせる
+                throw new AspitException($message, CODE_DELETE_FAILED);
             }
         }
 
