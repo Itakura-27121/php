@@ -570,6 +570,8 @@ SQL;
 
     //region 売掛照合明細レイヤ表示用メソッド
     /**
+     * 伝票ヘッダ情報取得処理
+     *
      * @param string $createDateTime    作成日時
      * @param string $kigyoCode         企業CD
      * @param string $kigyoDenpyoNumber 企業伝票番号
