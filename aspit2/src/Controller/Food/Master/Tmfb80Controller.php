@@ -382,27 +382,37 @@ class Tmfb80Controller extends BaseAspitMasterController
      * 個別更新前チェック結果取得。
      *
      * URL:/ASPIT_BASE/food/master/tmfb80/getValidationUpdateSingle で呼ばれる。
+     * updateSingle()を呼び出す前に呼び出されて、resultTypeとして処理続行/確認/エラーの結果情報をレスポンスで返す。
      */
     public function getValidationUpdateSingle()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('個別更新前チェック結果取得');
         $this->logger->debug('Tmfb80Controller->getValidationUpdateSingle：個別更新前チェック結果取得' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData() + [
+                'operation_loadLayer' => '',
+                'holiday_loadLayer'   => '',
+                'leadTime_loadLayer'  => '',
+                'shimeTime_loadLayer' => '',
+                'rowKey'              => '',
+            ];
         $dao = new Tmfb80Dao($this);
+        $resultType = '';
+        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         try {
-            //TODO: 返却データの取得
-            $databaseTime = $dao->selectDatabaseTime()->format(DateTimeUtility::DATE_TIME);
+            //・ワーク登録
+            $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
+            //・チェック結果の取得
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateSingle($requestData, $createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
-            $databaseTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            $resultMessage = $this->getMessage($e->getCode());
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('databaseTime'));
+        $this->set(compact('resultType', 'resultMessage', 'createDateTime'));
     }
 
     /**
@@ -514,44 +524,42 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function updateSingle()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('個別更新処理');
         $this->logger->debug('Tmfb80Controller->updateSingle：個別更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['createDateTime' => ''];
         $dao = new Tmfb80Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfb80Controller->updateSingle：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                return $dao->updateSingle($createDateTime, $updateDateTime);
             }, $dao->getConnectionNo());
 
+            //・使用済みワーク削除
+            $dao->deleteWorkData($createDateTime);
+
             if ($rowCount > 0) {
+                //更新成功
                 $this->logger->debug('Tmfb80Controller->updateSingle：個別更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultCode = CODE_UPDATE_SUCCESSFUL;
             } else {
-                $this->logger->debug('Tmfb80Controller->updateSingle：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $this->logger->debug('Tmfb80Controller->updateSingle：個別更新処理失敗');
+                $resultCode = CODE_UPDATE_FAILED;
             }
+            $resultMessage = $this->getMessage($resultCode);
         } catch (AspitException $e) {
-            $this->logger->error('Tmfb80Controller->updateSingle：個別更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_UPDATE_FAILED) {
+                $this->logger->error('Tmfb80Controller->updateSingle：個別更新処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmfb80Controller->updateSingle：個別更新処理エラー', $e);
+            }
         }
 
         //・JSON形式で結果返却
