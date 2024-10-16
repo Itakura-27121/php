@@ -12,11 +12,11 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+
     <?php /* ▼▼▼ カレンダー領域 ▼▼▼ */ ?>
     <div id="calenderArea_loadMeisai">
         <?php /* 凡例 */ ?>

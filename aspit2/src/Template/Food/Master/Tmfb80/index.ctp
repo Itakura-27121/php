@@ -24,8 +24,6 @@ use App\View\AspitFoodView;
  * @var array         $haisouPatternList
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 
 //テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
 $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
@@ -191,7 +189,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
+<?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $requestData['backUrl']]); ?>
