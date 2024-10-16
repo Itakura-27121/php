@@ -575,13 +575,12 @@ SQL;
      * @param string $createDateTime    作成日時
      * @param string $kigyoCode         企業CD
      * @param string $kigyoDenpyoNumber 企業伝票番号
-     * @return array ヘッダ情報
+     * @return array 伝票ヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectHeaderData(string $createDateTime, string $kigyoCode, string $kigyoDenpyoNumber): array
     {
         //SQL構築
-        // TODO SQL修正
         $sql = <<<SQL
 SELECT [WU_売掛照合].[売上日]
      , [WU_売掛照合].[精算仕入日]
