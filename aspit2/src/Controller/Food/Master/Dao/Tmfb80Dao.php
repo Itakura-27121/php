@@ -817,6 +817,7 @@ UNION ALL
  WHERE 店舗サブクエリ.[企業CD] = TMP.[企業CD]
  AND 店舗サブクエリ.[店舗CD] = TMP.[店舗CD]
 )
+AND M_店舗.[店舗CD] <> :haisouBumon_5
 SQL;
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
@@ -869,6 +870,7 @@ SQL;
             $parameterInfoList->addIntValue('haisouBumon_2', $criteria['haisouBumon']);
             $parameterInfoList->addIntValue('haisouBumon_3', $criteria['haisouBumon']);
             $parameterInfoList->addIntValue('haisouBumon_4', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_5', $criteria['haisouBumon']);
         }
 
         //--------------------
