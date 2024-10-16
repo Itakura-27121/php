@@ -1471,7 +1471,7 @@ function dfd_loadSelection(vLoadType, vData) {
  *
  * @param {string} vLoadType 読込タイプ
  * @param {number} vAddWeek 加算する週
- * @returns {boolean} 確認メッセージを表示する場合true、false時は表示しない
+ * @returns {boolean} ページネーションする場合true、false時は中断
  */
 function afConfirmStartPaginationCalender(vLoadType, vAddWeek) {
     let $container;
