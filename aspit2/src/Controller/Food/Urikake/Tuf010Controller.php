@@ -295,18 +295,16 @@ class Tuf010Controller extends BaseAspitUrikakeController
         $this->logger->debug('Tuf010Controller->loadLayerDetail：詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
         //TODO: ダミー値べた書き中
         $requestData = ['isChoai' => '0'];
-        $headerData = ['企業CD' => '82590000', '企業伝票番号' => '50000036', '受注仕入先CD' => null, '受注営業所CD' => null];
+        $headerData = [];
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
+            //TODO: ダミー値べた書き中
+            $headerData = $dao->selectHeaderData('2024/10/16', '82590000', '50000036');
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
