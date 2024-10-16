@@ -177,8 +177,7 @@ SQL;
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
+
         return $rowCount;
     }
 
@@ -194,7 +193,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WU_売掛照合]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -220,31 +219,82 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+/*todo 下のwhere句は確認のためべた書き*/
+INSERT INTO [WU_売掛照合]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[企業CD]
+,[企業略称]
+,[店舗CD]
+,[店舗名称]
+,[企業伝票番号]
+,[売上日]
+,[精算仕入日]
+,[発注日]
+,[出荷日]
+,[伝票区分]
+,[伝票合計金額_売上伝票]
+,[伝票合計金額_仕入伝票]
+,[行番号]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD)
+,[M_企業].企業略称
+,IsNull([S_売上伝票HF].店舗CD, [S_仕入伝票HF].店舗CD)
+,[M_店舗].店舗名称
+,IsNull([S_売上伝票HF].企業伝票番号, [S_仕入伝票HF].企業伝票番号)
+,[S_売上伝票HF].売上日
+,[S_仕入伝票HF].精算仕入日
+,[S_売上伝票HF].発注日
+,IsNull([S_売上伝票HF].出荷日, [S_仕入伝票HF].仕入日)
+,IsNull([S_売上伝票HF].伝票区分, [S_仕入伝票HF].伝票区分)
+,[S_売上伝票HF].伝票合計金額
+,[S_仕入伝票HF].伝票合計金額
+,ROW_NUMBER() over (ORDER BY 売上日,M_店舗.店舗CD,ISNULL(S_売上伝票HF.企業伝票番号,S_仕入伝票HF.企業伝票番号))行番号
+ FROM
+     [S_売上伝票HF] WITH(NOLOCK)
+     FULL JOIN [S_仕入伝票HF] WITH(NOLOCK)
+         ON [S_仕入伝票HF].企業CD = [S_売上伝票HF].企業CD
+         AND [S_仕入伝票HF].企業伝票番号 = [S_売上伝票HF].企業伝票番号
+     LEFT JOIN [M_企業] WITH(NOLOCK)
+         ON [M_企業].企業CD = IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD)
+     LEFT JOIN [M_店舗] WITH(NOLOCK)
+         ON [M_店舗].企業CD = IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD)
+         AND [M_店舗].店舗CD = IsNull([S_売上伝票HF].店舗CD, [S_仕入伝票HF].店舗CD)
+    LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_売上伝票ｻﾌﾞHF].企業CD = [S_売上伝票HF].企業CD
+        AND [S_売上伝票ｻﾌﾞHF].企業伝票番号 = [S_売上伝票HF].企業伝票番号
+    LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_仕入伝票ｻﾌﾞHF].企業CD = [S_仕入伝票HF].企業CD
+        AND [S_仕入伝票ｻﾌﾞHF].企業伝票番号 = [S_仕入伝票HF].企業伝票番号
+     LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
+         ON [S_ﾄｰﾎｰ発注伝票付加情報HF].企業CD = IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD)
+         AND [S_ﾄｰﾎｰ発注伝票付加情報HF].企業伝票番号 = IsNull([S_売上伝票HF].企業伝票番号, [S_仕入伝票HF].企業伝票番号)
+     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
+         ON [M_企業仕入先].企業CD   = IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD)
+         AND [M_企業仕入先].仕入先CD = IsNull([S_売上伝票HF].仕入先CD, [S_仕入伝票HF].仕入先CD)
+     LEFT JOIN [M_仕入先]
+         ON [M_仕入先].仕入先CD = IsNull([S_売上伝票HF].仕入先CD, [S_仕入伝票HF].仕入先CD)
+     LEFT JOIN [M_仕入先営業所]
+         ON [M_仕入先営業所].仕入先CD = IsNull([S_売上伝票HF].仕入先CD, [S_仕入伝票HF].仕入先CD)
+         AND [M_仕入先営業所].営業所CD = IsNull([S_売上伝票HF].仕入先営業所CD, [S_仕入伝票HF].仕入先営業所CD)
+ WHERE
+     IsNull([S_売上伝票HF].支払区分, [S_仕入伝票HF].支払区分) = 0
+     AND IsNull([S_仕入伝票HF].伝票区分, 0) <> 2
+     AND IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].帳合仕入先CD, 0) = 0
+     AND IsNull([S_売上伝票HF].企業CD, [S_仕入伝票HF].企業CD) BETWEEN 0 AND 99999999
+     AND IsNull([S_売上伝票HF].仕入先CD, [S_仕入伝票HF].仕入先CD) = 82430000
+     AND (   IsNull([S_売上伝票HF].売上日, '0000/00/00') BETWEEN '2022/01/01'  AND  '2024/10/01'
+         OR IsNull([S_仕入伝票HF].精算仕入日, '0000/00/00') BETWEEN '2022/01/01'  AND  '2024/10/01'
+         )
+     AND EXISTS
+         (SELECT 'X'
+          FROM S_違算伝票明細
+          WHERE 企業CD = IsNull(S_売上伝票HF.企業CD, S_仕入伝票HF.企業CD)
+              AND 企業伝票番号 = IsNull(S_売上伝票HF.企業伝票番号, S_仕入伝票HF.企業伝票番号)
+       )
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
@@ -317,43 +367,6 @@ SQL;
         return $stmt->executeSql();
     }
 
-    /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
 
     /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
@@ -429,7 +442,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WU_売掛照合] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -450,18 +463,8 @@ SQL;
 
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+SELECT *
+ FROM [WU_売掛照合] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -903,7 +906,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
