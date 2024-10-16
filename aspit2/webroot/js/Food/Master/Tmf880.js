@@ -1636,26 +1636,12 @@ function asOnClick_delete_loadLayerSingle() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_deleteSingle()) {
-        return;
-    }
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
 
     //個別削除前チェック -> 個別削除
     as_getValidationDeleteSingle(aspit.getFormData(layerForm_loadLayer, null, null));
-}
-
-/**
- * 個別設定レイヤ：削除対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_deleteSingle() {
-    //チェックOK
-    return true;
 }
 
 /**
