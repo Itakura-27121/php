@@ -1364,31 +1364,34 @@ SQL;
         //参照テーブルの制御：[M_配送基本2014] or [M_配送基本2014_追加]、[M_発注締時間] or [M_発注締時間_追加]
         $isAdditional = $requestData['juchuType'] === Tmf870Define::JUCHU_TYPE_ADDITIONAL;
 
-        //締時間を取得（個別設定が無ければ、上位設定を取得する）
+        //締時間を取得
         //・個別設定の締時間を取得
         $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //上位設定無し
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・締時間（営業所 > 企業）
-                if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
-                }
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・締時間（店舗 > 営業所 > 企業）
-                if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+        //・通常受注の場合、個別設定が無ければ上位設定を取得
+        if (!$isAdditional) {
+            switch ($workData['参照区分']) {
+                case Tmf870Define::ROW_TYPE_KIGYO:
+                    //上位設定無し
+                    break;
+                case Tmf870Define::ROW_TYPE_EIGYOSHO:
+                    //・締時間（営業所 > 企業）
                     if (!$this->notEmpty($shimeTime)) {
-                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
                     }
-                }
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
+                    break;
+                case Tmf870Define::ROW_TYPE_TENPO:
+                    //・締時間（店舗 > 営業所 > 企業）
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD']);
+                        if (!$this->notEmpty($shimeTime)) {
+                            $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
+                        }
+                    }
+                    break;
+                default:
+                    //あり得ない
+                    throw new AspitUnexpectedException();
+            }
         }
         //取得結果で上書きする
         $data = array_merge($data, $shimeTime);
@@ -2090,7 +2093,11 @@ SQL;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                if ($this->notEmpty($shimeTime1)) {
+                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                } else {
+                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                }
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -2107,27 +2114,8 @@ SQL;
      */
     public function selectValidationDeleteShimeTime_additional(array $workData): array
     {
-        //・[M_発注締時間_追加]を取得（上位設定を含む）
+        //・[M_発注締時間_追加]を取得（削除されたことをみなす空配列）
         $shimeTime2 = [];
-        switch ($workData['参照区分']) {
-            case Tmf870Define::ROW_TYPE_KIGYO:
-                //企業に上位設定は存在しない
-                break;
-            case Tmf870Define::ROW_TYPE_EIGYOSHO:
-                //・締時間（企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                break;
-            case Tmf870Define::ROW_TYPE_TENPO:
-                //・締時間（営業所 > 企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], true);
-                if (!$this->notEmpty($shimeTime2)) {
-                    $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
-                }
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
         //・[M_配送基本2014_追加]を取得
         $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
@@ -2141,15 +2129,11 @@ SQL;
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                if ($this->notEmpty($shimeTime2)) {
-                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
-                } else {
-                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
-                }
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
