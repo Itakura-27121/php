@@ -952,7 +952,11 @@ SQL;
             case Tmfb70Define::ROW_TYPE_CHIKU:
             case Tmfb70Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                if ($this->notEmpty($shimeTime1)) {
+                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                } else {
+                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                }
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -969,27 +973,8 @@ SQL;
      */
     public function selectValidationDeleteShimeTime_additional(array $workData): array
     {
-        //・[M_発注締時間配送_追加]を取得（上位設定を含む）
+        //・[M_発注締時間配送_追加]を取得（削除されたことをみなす空配列）
         $shimeTime2 = [];
-        switch ($workData['参照区分']) {
-            case Tmfb70Define::ROW_TYPE_BASIC:
-                //基本設定に上位設定は存在しない
-                break;
-            case Tmfb70Define::ROW_TYPE_CHIKU:
-                //・締時間（基本設定）
-                $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
-                break;
-            case Tmfb70Define::ROW_TYPE_TENPO:
-                //・締時間（地区 > 基本設定）
-                $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
-                if (!$this->notEmpty($shimeTime2)) {
-                    $shimeTime2 = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], true);
-                }
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
-        }
         //・M_配送部門用配送基本2014_追加]を取得
         $haisou2 = $this->selectHaisouData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], true);
 
@@ -1003,15 +988,11 @@ SQL;
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmfb70Define::ROW_TYPE_CHIKU:
             case Tmfb70Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                if ($this->notEmpty($shimeTime2)) {
-                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
-                } else {
-                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
-                }
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
