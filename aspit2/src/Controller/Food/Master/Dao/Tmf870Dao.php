@@ -1241,12 +1241,12 @@ SQL;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //営業所設定が無ければ、企業設定を取得する
                 //・配送（営業所）
-                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if ($this->notEmpty($haisou)) {
                     //・締時間（営業所）
-                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                     //・配送休日（営業所）
-                    $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
+                    $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD']);
                 } else {
                     //・配送（企業）
                     $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
@@ -1380,7 +1380,7 @@ SQL;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //・締時間（店舗 > 営業所 > 企業）
                 if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                    $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                     if (!$this->notEmpty($shimeTime)) {
                         $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
                     }
@@ -1475,7 +1475,7 @@ SQL;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //営業所設定が無ければ、企業設定を取得する
                 //・締時間（営業所）
-                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if (!$this->notEmpty($shimeTime)) {
                     //・締時間（企業）
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
@@ -1822,7 +1822,7 @@ SQL;
         }
 
         //OK
-        return [Tmf870Define::RESULT_TYPE_VALID];
+        return [Tmf870Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -1863,7 +1863,7 @@ SQL;
         }
 
         //OK
-        return [Tmf870Define::RESULT_TYPE_VALID];
+        return [Tmf870Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -1930,7 +1930,7 @@ SQL;
         }
 
         //OK
-        return [Tmf870Define::RESULT_TYPE_VALID];
+        return [Tmf870Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -1969,7 +1969,7 @@ SQL;
         }
 
         //OK
-        return [Tmf870Define::RESULT_TYPE_VALID];
+        return [Tmf870Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -1992,7 +1992,7 @@ SQL;
         }
 
         //OK（確認）
-        return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+        return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
     }
 
     /**
@@ -2007,11 +2007,11 @@ SQL;
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n削除してよろしいですか？"];
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -2047,7 +2047,7 @@ SQL;
                 break;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //・締時間（営業所 > 企業）
-                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD']);
+                $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD']);
                 if (!$this->notEmpty($shimeTime1)) {
                     $shimeTime1 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD']);
                 }
@@ -2085,12 +2085,12 @@ SQL;
 
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                //OK
-                return [Tmf870Define::RESULT_TYPE_VALID];
+                //OK（確認）
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -2119,7 +2119,7 @@ SQL;
                 break;
             case Tmf870Define::ROW_TYPE_TENPO:
                 //・締時間（営業所 > 企業）
-                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], '0', $workData['配送パターンCD'], true);
+                $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], true);
                 if (!$this->notEmpty($shimeTime2)) {
                     $shimeTime2 = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], true);
                 }
@@ -2140,12 +2140,16 @@ SQL;
 
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                //OK
-                return [Tmf870Define::RESULT_TYPE_VALID];
+                //OK（確認）
+                return [Tmf870Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                if ($this->notEmpty($shimeTime2)) {
+                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                } else {
+                    return [Tmf870Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                }
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
