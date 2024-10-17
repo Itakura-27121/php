@@ -708,8 +708,7 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         try {
             //セレクトボックス用リスト取得
-            $haisouPatternList = $dao->selectHaisouPatternList();
-            array_shift($haisouPatternList);
+            $haisouPatternList = $dao->selectHaisouPatternList(true);
             $holidayList = $dao->selectHolidayPeriodList();
             $leadTimeList = $dao->selectLeadTimeList();
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();

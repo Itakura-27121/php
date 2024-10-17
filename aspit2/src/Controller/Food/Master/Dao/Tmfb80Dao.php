@@ -121,10 +121,14 @@ SQL;
      * @return array 配送パターンセレクトボックス用データ
      * @throws AspitException DBエラー発生時
      */
-    public function selectHaisouPatternList(): array
+    public function selectHaisouPatternList($isLayerMultiple = false): array
     {
-        //選択無しを追加
-        $data[''] = '選択無し';
+        if (!$isLayerMultiple) {
+            //選択無しを追加
+            $data[''] = '選択無し';
+        }
+        //基本配送を追加
+        $data['0'] = '基本配送';
 
         //SQL構築
         $sql = <<<SQL
@@ -135,10 +139,6 @@ FROM
 [M_配送ﾊﾟﾀｰﾝ]
 WHERE [企業CD] = :kigyoCode
   AND [配送部門CD] = 0
-UNION ALL
-SELECT
-0
-,'基本配送'
 UNION ALL
 SELECT
 99999
