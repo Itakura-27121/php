@@ -234,7 +234,7 @@ SQL;
         }
 
         //OK
-        return [Tmfb70Define::RESULT_TYPE_VALID];
+        return [Tmfb70Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -277,7 +277,7 @@ SQL;
         }
 
         //OK
-        return [Tmfb70Define::RESULT_TYPE_VALID];
+        return [Tmfb70Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -344,7 +344,7 @@ SQL;
         }
 
         //OK
-        return [Tmfb70Define::RESULT_TYPE_VALID];
+        return [Tmfb70Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -831,7 +831,7 @@ SQL;
         }
 
         //OK
-        return [Tmfb70Define::RESULT_TYPE_VALID];
+        return [Tmfb70Define::RESULT_TYPE_VALID, ''];
     }
 
     /**
@@ -854,7 +854,7 @@ SQL;
         }
 
         //OK（確認）
-        return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+        return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
     }
 
     /**
@@ -869,11 +869,11 @@ SQL;
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmfb70Define::ROW_TYPE_CHIKU:
             case Tmfb70Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "即受け追加発注設定を削除すると発注入力済みのものが締められない可能性があります。\n削除してよろしいですか？"];
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "即受け追加発注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -947,12 +947,12 @@ SQL;
 
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
-                //OK
-                return [Tmfb70Define::RESULT_TYPE_VALID];
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmfb70Define::ROW_TYPE_CHIKU:
             case Tmfb70Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -1002,12 +1002,16 @@ SQL;
 
         switch ($workData['参照区分']) {
             case Tmfb70Define::ROW_TYPE_BASIC:
-                //OK
-                return [Tmfb70Define::RESULT_TYPE_VALID];
+                //OK（確認）
+                return [Tmfb70Define::RESULT_TYPE_CONFIRM, $this->getMessage(CODE_CONFIRM_DELETE)];
             case Tmfb70Define::ROW_TYPE_CHIKU:
             case Tmfb70Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n削除してよろしいですか？"];
+                if ($this->notEmpty($shimeTime2)) {
+                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                } else {
+                    return [Tmfb70Define::RESULT_TYPE_CONFIRM, "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                }
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();

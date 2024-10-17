@@ -5,8 +5,6 @@
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -68,13 +66,21 @@
     background-color: #ffffff;
 }
 
+#outputTargetTable {
+    width: 1100px;
+}
+
+#commandKickExeDownload {
+    width: 80px;
+}
+
 #outputTargetArea_loadMeisai {
-    width: 1000px;
+    width: 1100px;
     margin-bottom: 30px;
 }
 
 #paginationArea_loadMeisai {
-    width: 1000px;
+    width: 1100px;
 }
 
 #loadMeisai_download {
@@ -82,7 +88,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1100px;
     /*table.detail-table 指定*/
 }
 
@@ -108,15 +114,18 @@
 
 /*region loadLayerDownload用 */
 #layerContainer_loadLayerDownload {
-    width: 600px;
+    width: 900px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDownload {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+#detailTable_loadLayerDownload tbody tr td.table-cell-file-name {
+    width: 500px;
+}
+
+#detailTable_loadLayerDownload tbody tr td.table-cell-process-status {
+    width: 170px;
+    text-align: center;
 }
 
 /*endregion*/

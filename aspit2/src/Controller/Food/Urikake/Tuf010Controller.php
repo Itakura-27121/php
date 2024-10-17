@@ -168,8 +168,9 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tuf010', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tuf010', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tuf010', 'updateRecords');
-            $this->addJsNumberParameter('MIN_YEAR', DateTimeUtility::MIN_YEAR);
-            $this->addJsNumberParameter('MAX_YEAR', DateTimeUtility::MAX_YEAR);
+
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -309,18 +310,20 @@ class Tuf010Controller extends BaseAspitUrikakeController
      */
     public function loadLayerDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('詳細レイヤHTML読み込み処理');
         $this->logger->debug('Tuf010Controller->loadLayerDetail：詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
+        //TODO: ダミー値べた書き中
+        $requestData = ['isChoai' => '0'];
+        $headerData = [];
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //TODO: ダミー値べた書き中
+            $headerData = $dao->selectHeaderData('2024/10/16', '82590000', '50000036');
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -330,7 +333,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList'));
     }
 
     /**

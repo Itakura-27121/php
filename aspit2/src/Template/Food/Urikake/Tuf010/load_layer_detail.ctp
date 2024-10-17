@@ -9,6 +9,8 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var array         $requestData
+ * @var array         $headerData
  * @var array         $settingList
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
@@ -43,21 +45,33 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">企業名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['企業略称']); ?>
+                    </td>
                     <td class="criteria-cell-label">出荷日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['出荷日']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">店舗名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['店舗名称']); ?>
+                    </td>
                     <td class="criteria-cell-label">精算仕入日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['精算仕入日']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">伝票番号</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['企業伝票番号']); ?>
+                    </td>
                     <td class="criteria-cell-label">売上日</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['売上日']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -65,28 +79,36 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">受注仕入先名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['受注仕入先名']); ?>
+                    </td>
                     <td class="criteria-cell-label">受注営業所名</td>
-                    <td class="cell-criteria-field"></td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['受注営業所名']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
-            <table id="saiKingakuTable_loadLayerDetail" class="criteria-table">
+            <table id="differenceKingakuTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['差異税抜金額']); ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">差異消費税(円)</td>
-                    <td class="cell-criteria-field table-cell-right"></td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['差異消費税']); ?>
+                    </td>
                 </tr>
                 </tbody>
             </table>
 
             <div id="descriptionArea">
                 <div class="flexbox-flex-start">
-                    <div class="denpyo-sample sai-item"></div>
+                    <div class="denpyo-sample difference-item"></div>
                     <span class="separator">：</span>
                     <span class="detail">差異あり</span>
                 </div>
@@ -96,7 +118,7 @@ use App\View\AspitFoodView;
                 <thead>
                 <tr>
                     <td class="shukka-kingaku">出荷金額</td>
-                    <td class="sai-kingaku" rowspan="2">差異金額</td>
+                    <td class="difference-kingaku" rowspan="2">差異金額</td>
                     <td class="shokuzai-code" rowspan="2">食材コード</td>
                     <td class="shokuzai-name" rowspan="2">食材名</td>
                     <td class="kikaku" rowspan="2">規格</td>
@@ -115,6 +137,62 @@ use App\View\AspitFoodView;
                     <td class="kaikake-tax-rate">買掛税率区分</td>
                 </tr>
                 </thead>
+                <tbody id="denpyoMeisaiBody">
+                <?php foreach ($settingList as $key => $meisaiData): ?>
+                    <tr>
+                        <td class="shukka-kingaku">
+                            <?= h($meisaiData['出荷金額']); ?>
+                        </td>
+                        <td class="difference-kingaku" rowspan="2">
+                            <?= h($meisaiData['差異金額']); ?>
+                        </td>
+                        <td class="shokuzai-code" rowspan="2">
+                            <?= h($meisaiData['食材コード']); ?>
+                        </td>
+                        <td class="shokuzai-name" rowspan="2">
+                            <?= h($meisaiData['食材名']); ?>
+                        </td>
+                        <td class="kikaku" rowspan="2">
+                            <?= h($meisaiData['規格']); ?>
+                        </td>
+                        <td class="shukka-amount">
+                            <?= h($meisaiData['出荷量']); ?>
+                        </td>
+                        <td class="unit-name" rowspan="2">
+                            <?= h($meisaiData['単位']); ?>
+                        </td>
+                        <td class="irisu" rowspan="2">
+                            <?= h($meisaiData['入数']); ?>
+                        </td>
+                        <td class="shukka-tanka">
+                            <?= h($meisaiData['出荷単価']); ?>
+                        </td>
+                        <td class="shukka-tax">
+                            <?= h($meisaiData['出荷税区分']); ?>
+                        </td>
+                        <td class="shukka-tax-rate">
+                            <?= h($meisaiData['出荷税率区分']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="kaikake-kingaku">
+                            <?= h($meisaiData['買掛金額']); ?>
+                        </td>
+                        <td class="kaikake-amount">
+                            <?= h($meisaiData['買掛量']); ?>
+                        </td>
+                        <td class="kaikake-tanka">
+                            <?= h($meisaiData['買掛単価']); ?>
+                        </td>
+                        <td class="kaikake-tax">
+                            <?= h($meisaiData['買掛税区分']); ?>
+                        </td>
+                        <td class="kaikake-tax-rate">
+                            <?= h($meisaiData['買掛税率区分']); ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
             </table>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
@@ -122,17 +200,15 @@ use App\View\AspitFoodView;
 </div>
 <input type="hidden" id="resultCode_loadLayerDetail" value="<?= h($resultCode) ?>"/>
 
-
-<?php /* TODO ダミーべた書き中*/ ?>
 <?php /*▼▼▼ Tjf060遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(null, ['id' => 'tjf060Form', 'type' => 'post', 'target' => 'windowTjf060', 'url' => '/food/juchu/tjf060']); ?>
 <input type="hidden" name="motoProgramId" value="tuf010">
 <input type="hidden" name="isModify" value="1">
-<input type="hidden" name="kigyoCode" value="82590000">
-<input type="hidden" name="denpyoNumber" value="50000036">
-<input type="hidden" name="isChoai" value="0">
-<input type="hidden" name="juchuShiiresakiCode" value="">
-<input type="hidden" name="juchuEigyoshoCode" value="">
+<input type="hidden" name="kigyoCode" value="<?= $headerData['企業CD']; ?>">
+<input type="hidden" name="denpyoNumber" value="<?= $headerData['企業伝票番号']; ?>">
+<input type="hidden" name="isChoai" value="<?= $requestData['isChoai']; ?>">
+<input type="hidden" name="juchuShiiresakiCode" value="<?= $headerData['受注仕入先CD']; ?>">
+<input type="hidden" name="juchuEigyoshoCode" value="<?= $headerData['受注営業所CD']; ?>">
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tjf060遷移画面用フォーム ▲▲▲*/ ?>

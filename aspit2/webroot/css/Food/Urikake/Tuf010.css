@@ -170,7 +170,7 @@ div.color-sample-container > .column {
 }
 
 /* 差異金額情報 */
-#saiKingakuTable_loadLayerDetail {
+#differenceKingakuTable_loadLayerDetail {
     width: 351px;
     margin-bottom: 10px;
 }
@@ -186,8 +186,8 @@ div.color-sample-container > .column {
 }
 
 /* 差異あり項目 */
-#denpyoMeisaiTable tr td.sai-item,
-div.denpyo-sample.sai-item {
+#denpyoMeisaiTable tr td.difference-item,
+div.denpyo-sample.difference-item {
     background-color: #FFC000;
 }
 
