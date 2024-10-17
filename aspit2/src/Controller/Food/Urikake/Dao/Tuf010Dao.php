@@ -572,13 +572,12 @@ SQL;
     /**
      * 伝票ヘッダ情報取得処理
      *
-     * @param string $createDateTime    作成日時
-     * @param string $kigyoCode         企業CD
-     * @param string $kigyoDenpyoNumber 企業伝票番号
+     * @param string $createDateTime 作成日時
+     * @param string $rowNumber      行番号
      * @return array 伝票ヘッダ情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHeaderData(string $createDateTime, string $kigyoCode, string $kigyoDenpyoNumber): array
+    public function selectHeaderData(string $createDateTime, string $rowNumber): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -609,8 +608,7 @@ SELECT [WU_売掛照合].[売上日]
         AND [S_買掛締F].[仕入先CD] = :shiiresakiCode_2
  WHERE [WU_売掛照合].[作成日時] = :createDateTime
    AND [WU_売掛照合].[AspitID] = :aspitId
-   AND [WU_売掛照合].[企業CD] = :kigyoCode
-   AND [WU_売掛照合].[企業伝票番号] = :kigyoDenpyoNumber
+   AND [WU_売掛照合].[行番号] = :rowNumber
  GROUP BY [WU_売掛照合].[売上日]
         , [WU_売掛照合].[精算仕入日]
         , [WU_売掛照合].[出荷日]
@@ -634,8 +632,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+        $stmt->bindIntValue('rowNumber', $rowNumber);
         $stmt->bindIntValue('shiiresakiCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
         try {
