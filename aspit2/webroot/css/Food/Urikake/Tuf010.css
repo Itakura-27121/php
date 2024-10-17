@@ -58,7 +58,7 @@
 
 #paginationArea_loadMeisai,
 #paginationArea_loadMeisai_footer {
-    width: 1000px;
+    width: 100%;
 }
 
 #detailTable_loadMeisai {
@@ -74,7 +74,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 100%;
     /*table.detail-table 指定*/
 }
 
@@ -145,11 +145,11 @@ div.color-sample-container > .column {
     color: red;
 }
 
-.denpyo-cell-mishukka {
+.denpyo-cell-mishukka, #detailTable_loadMeisai tbody tr.mishukka td {
     background-color: #bfbfbf;
 }
 
-.denpyo-cell-mikenpin {
+.denpyo-cell-mikenpin, #detailTable_loadMeisai tbody tr.mikenpin td {
     background-color: #ffce48;
 }
 
