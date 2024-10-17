@@ -19,6 +19,7 @@
 /*global URL_LOAD_LAYER_SINGLE: false */
 /*global URL_LOAD_LAYER_MULTIPLE: false */
 
+/*global CALENDER_WEEKS: false */
 /*global isLogonHaisou: false */
 /*global logonTenpoCode: false */
 /*global MEISAI_MAX_COUNT: false */
@@ -293,8 +294,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -334,7 +333,10 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation_loadLayer]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
+    $(document).on("change", "input[name=selectionFilter]", () => {
+        asControlSelectionTable_loadLayerMultiple();
+        asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
+    });
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input", () => {
         isModified_layerForm = true;
@@ -654,10 +656,10 @@ function asControlDelete_loadMeisai() {
     const xRowCount = $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length;
     if (xRowCount > 0) {
         //非活性クラスを除去
-        $button.removeClass("disabled-button").prop("disabled", false);
+        $button.removeClass("disabled-button");
     } else {
         //非活性クラスを付与
-        $button.addClass("disabled-button").prop("disabled", true);
+        $button.addClass("disabled-button");
     }
 }
 
@@ -669,13 +671,9 @@ function asControlDelete_loadMeisai() {
 function as_loadMeisai(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateSingle").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
-    //スマートフォン用の明細追加可否フラグを初期化
-    appendable_loadMeisai = false;
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -1069,16 +1067,31 @@ function afValidate_confirm_loadLayerSingle() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_confirm_loadLayerMultiple() {
+    const xSelections = $("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked");
+    const xCells = $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked");
+
     //設定対象選択：必須チェック
-    if ($("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked").length === 0) {
+    if (xSelections.length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "地区／店舗"));
         return false;
     }
     //カレンダーの日付：必須チェック
-    if ($("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").length === 0) {
+    if (xCells.length === 0) {
         alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "カレンダーの日付"));
         return false;
     }
+
+    if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
+        //リードタイム：過去日付チェック（最小日付のみ）
+        /** @typedef {Function} moment.isBefore */
+        const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
+        const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
+        if (xHacchuDate.isBefore(moment(), "day")) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            return false;
+        }
+    }
+
     // チェックOK
     return true;
 }
@@ -1248,13 +1261,17 @@ function asControlElementToBack() {
  * - 上記の処理が全て正常終了だったとき表示制御処理を行う。
  * - いずれかの処理でエラーが発生した場合、エラーメッセージを表示する。
  *
- * @param {numeric} vAddWeek 加算する週
+ * @param {number} vAddWeek 加算する週
  */
 function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
+    const xType = LOAD_TYPE_MEISAI;
+    //確認メッセージ
+    if (!afConfirmStartPaginationCalender(xType, vAddWeek)) {
+        return;
+    }
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = LOAD_TYPE_MEISAI;
     const xMergeData = [
         {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
@@ -1296,10 +1313,15 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
  * @param {number} vAddWeek 加算する週
  */
 function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
+    const xType = LOAD_TYPE_LAYER;
+
+    //確認メッセージ
+    if (!afConfirmStartPaginationCalender(xType, vAddWeek)) {
+        return;
+    }
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const xType = LOAD_TYPE_LAYER;
     const xMergeData = [
         {name: "loadTypeFrom", value: xType},
         {name: "addWeek", value: vAddWeek},
@@ -1456,6 +1478,7 @@ function dfd_loadSelection(vLoadType, vData) {
  */
 function asOnClick_allCheckSelection(vLoadType, vFlg) {
     let $container;
+
     switch (vLoadType) {
         case LOAD_TYPE_MEISAI:
             $container = $("#selectionContainer_loadMeisai");
@@ -1469,8 +1492,14 @@ function asOnClick_allCheckSelection(vLoadType, vFlg) {
     if (typeof vFlg !== "boolean") {
         vFlg = false;
     }
+
+    let $checkbox = $container.find("input[type=checkbox]");
+    if (vFlg) {
+        //チェックONのとき、表示されている行のみON
+        $checkbox = $checkbox.filter(":visible");
+    }
     //チェックON・OFF
-    $container.find("input[type=checkbox]").prop("checked", vFlg);
+    $checkbox.prop("checked", vFlg);
 }
 
 /**
@@ -1496,6 +1525,42 @@ function asOnClick_allCheckCalender(vLoadType, vFlg) {
     }
     //チェックON・OFF
     $container.find("input[type=checkbox]").prop("checked", vFlg);
+}
+
+/**
+ * カレンダーのページネーション前確認処理。
+ *
+ * @param {string} vLoadType 読込タイプ
+ * @param {number} vAddWeek 加算する週
+ * @returns {boolean} ページネーションする場合true、false時は中断
+ */
+function afConfirmStartPaginationCalender(vLoadType, vAddWeek) {
+    let $container;
+    switch (vLoadType) {
+        case LOAD_TYPE_MEISAI:
+            $container = $("#calenderContainer_loadMeisai");
+            break;
+        case LOAD_TYPE_LAYER:
+            $container = $("#calenderContainer_loadLayerMultiple");
+            break;
+        default:
+            return;
+    }
+
+    if (vAddWeek === 0) {
+        //週移動が無い場合、チェック不要
+        return true;
+    }
+    //開始日と終了日(0～42）を導出し、チェックが有れば確認アラートを表示
+    const xMin = (vAddWeek > 0) ? 0 : 7 * (CALENDER_WEEKS + vAddWeek);
+    const xMax = (vAddWeek > 0) ? 7 * vAddWeek : 7 * CALENDER_WEEKS;
+    const xLength = $container.find("div.calender-cell").slice(xMin, xMax).find("input[name='checkCell[]']:checked").length;
+    if (xLength > 0) {
+        if (!confirm("日付選択が解除されますが、よろしいですか？")) {
+            return false;
+        }
+    }
+    return true;
 }
 
 //endregion
@@ -1611,6 +1676,42 @@ function asOnClick_update_loadLayerMultiple() {
 //region 更新・削除前チェック結果取得用の関数
 
 /**
+ * 明細画面：削除前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationDeleteMeisai(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationDeleteMeisai"
+        , url: URL_GET_VALIDATION_DELETE_MEISAI
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteMeisai");
+
+            //結果を基にアラート表示
+            const xValidFunc = ((vData, vCreateDateTime) => {
+                return () => {
+                    isModified_meisaiForm = false;
+                    //ワーク作成日時を引き継いで削除処理へ
+                    as_deleteMeisai(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                };
+            })(vData, json.createDateTime);
+            const xErrorFunc = () => as_getValidation_error_loadMeisai();
+            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
+        }
+        , error: as_getValidation_error_loadMeisai
+    });
+}
+
+/**
  * 明細画面：as_getValidationXXXのエラー時処理。
  *
  * @param responseText レスポンステキスト
@@ -1663,37 +1764,17 @@ function as_getValidationUpdateSingle(vData) {
 }
 
 /**
- * レイヤ：as_getValidationXXXのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_getValidation_error_loadLayer(responseText, textStatus, jqXHR) {
-    isModified_layerForm = false;
-    //レイヤ本体を非表示・メッセージ表示
-    $("#detailArea_loadLayer").empty().hide();
-    asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
-}
-
-//endregion
-
-//region getValidationDeleteMeisai用の関数（明細削除前チェック結果取得）
-
-/**
- * 取得実行処理。
+ * 個別設定レイヤ：削除前チェック結果取得処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function as_getValidationDeleteMeisai(vData) {
+function as_getValidationDeleteSingle(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
     aspit.ajaxJSON({
-        name: "as_getValidationDeleteMeisai"
-        , url: URL_GET_VALIDATION_DELETE_MEISAI
+        name: "as_getValidationDeleteSingle"
+        , url: URL_GET_VALIDATION_DELETE_SINGLE
         , data: vData
         , success: json => { // 正常系処理
             /**
@@ -1701,20 +1782,56 @@ function as_getValidationDeleteMeisai(vData) {
              * @property {string} resultType
              * @property {string} resultMessage
              */
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteMeisai");
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteSingle");
 
             //結果を基にアラート表示
             const xValidFunc = ((vData, vCreateDateTime) => {
                 return () => {
-                    isModified_meisaiForm = false;
+                    isModified_layerForm = false;
                     //ワーク作成日時を引き継いで削除処理へ
-                    as_deleteMeisai(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                    as_deleteSingle(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
                 };
             })(vData, json.createDateTime);
-            const xErrorFunc = () => as_getValidation_error_loadMeisai();
+            const xErrorFunc = () => as_getValidation_error_loadLayer();
             as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
         }
-        , error: as_getValidation_error_loadMeisai
+        , error: as_getValidation_error_loadLayer
+    });
+}
+
+/**
+ * 一括設定レイヤ：更新前チェック結果取得処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_getValidationUpdateMultiple(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_getValidationUpdateMultiple"
+        , url: URL_GET_VALIDATION_UPDATE_MULTIPLE
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultType
+             * @property {string} resultMessage
+             */
+            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateMultiple");
+
+            //結果を基にアラート表示
+            const xValidFunc = ((vData, vCreateDateTime) => {
+                return () => {
+                    isModified_layerForm = false;
+                    //ワーク作成日時を引き継いで更新処理へ
+                    as_updateMultiple(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
+                };
+            })(vData, json.createDateTime);
+            const xErrorFunc = () => as_getValidation_error_loadLayer();
+            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
+        }
+        , error: as_getValidation_error_loadLayer
     });
 }
 
@@ -1763,88 +1880,20 @@ function as_getValidation_success(vResultType, vMessage, vValidFunc, vErrorFunc)
     }
 }
 
-//endregion
-
-//region getValidationUpdateSingle用の関数（個別更新前チェック結果取得）
-
-//endregion
-
-//region getValidationDeleteSingle用の関数（個別削除前チェック結果取得）
-
 /**
- * 取得実行処理。
+ * レイヤ：as_getValidationXXXのエラー時処理。
  *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
  */
-function as_getValidationDeleteSingle(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationDeleteSingle"
-        , url: URL_GET_VALIDATION_DELETE_SINGLE
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
-             */
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteSingle");
-
-            //結果を基にアラート表示
-            const xValidFunc = ((vData, vCreateDateTime) => {
-                return () => {
-                    isModified_layerForm = false;
-                    //ワーク作成日時を引き継いで削除処理へ
-                    as_deleteSingle(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
-                };
-            })(vData, json.createDateTime);
-            const xErrorFunc = () => as_getValidation_error_loadLayer();
-            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
-        }
-        , error: as_getValidation_error_loadLayer
-    });
-}
-
-//endregion
-
-//region getValidationUpdateMultiple用の関数（一括更新前チェック結果取得）
-
-/**
- * 一括設定レイヤ：更新前チェック結果取得処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_getValidationUpdateMultiple(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_getValidationUpdateMultiple"
-        , url: URL_GET_VALIDATION_UPDATE_MULTIPLE
-        , data: vData
-        , success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
-             */
-            aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateMultiple");
-
-            //結果を基にアラート表示
-            const xValidFunc = ((vData, vCreateDateTime) => {
-                return () => {
-                    isModified_layerForm = false;
-                    //ワーク作成日時を引き継いで更新処理へ
-                    as_updateMultiple(vData.concat([{name: "createDateTime", value: vCreateDateTime}]));
-                };
-            })(vData, json.createDateTime);
-            const xErrorFunc = () => as_getValidation_error_loadLayer();
-            as_getValidation_success(json.resultType, json.resultMessage, xValidFunc, xErrorFunc);
-        }
-        , error: as_getValidation_error_loadLayer
-    });
+function as_getValidation_error_loadLayer(responseText, textStatus, jqXHR) {
+    isModified_layerForm = false;
+    //レイヤ本体を非表示・メッセージ表示
+    $("#detailArea_loadLayer").empty().hide();
+    asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1918,7 +1967,7 @@ function as_updateSingle(vData) {
 }
 
 /**
- * 削除実行処理。
+ * 個別設定レイヤ：削除実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */

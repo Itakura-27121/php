@@ -55,11 +55,9 @@
     height: 30px;
 }
 
-/*設定対象選択領域*/
-#selectionArea_loadMeisai {
-}
-
-#selectionContainer_loadMeisai {
+/*設定対象選択領域・下固定のボタン領域の調整*/
+#selectionContainer_loadMeisai,
+#selectionBottomContainer_loadMeisai > div {
     width: 680px;
 }
 

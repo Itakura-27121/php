@@ -181,7 +181,6 @@ class Tmfb80Controller extends BaseAspitMasterController
             $haisouPatternList = $dao->selectHaisouPatternList();
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfb80', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_CALENDER', 'tmfb80', 'loadCalender');
             $this->addJsUrlParameter('URL_LOAD_SELECTION', 'tmfb80', 'loadSelection');
@@ -195,6 +194,7 @@ class Tmfb80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_MULTIPLE', 'tmfb80', 'updateMultiple');
             $this->addJsUrlParameter('URL_LOAD_LAYER_SINGLE', 'tmfb80', 'loadLayerSingle');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MULTIPLE', 'tmfb80', 'loadLayerMultiple');
+            $this->addJsNumberParameter('CALENDER_WEEKS', self::CALENDER_WEEKS);
             $this->addJsBoolParameter('isLogonHaisou', $isLogonHaisou);
             $this->addJsNumberParameter('logonTenpoCode', $this->getWorkBrcCode());
             $this->addJsNumberParameter('MEISAI_MAX_COUNT', self::MEISAI_MAX_COUNT);
@@ -235,15 +235,17 @@ class Tmfb80Controller extends BaseAspitMasterController
             //・検索結果の件数を取得する
             $this->logger->debug('Tmfb80Controller->loadMeisai：検索結果の件数を取得');
             $rowCount = $dao->selectMeisaiCount($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             if ($rowCount > 0) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
                 $resultCode = CODE_NO_RECORD;
             }
+
         } catch (AspitRecordLimitOverException $e) {
             $this->logger->error('Tmfb80Controller->loadMeisai：検索結果最大件数超過エラー', $e);
             $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
@@ -263,7 +265,6 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadCalender()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('カレンダー画面HTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadCalender：カレンダー画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -286,12 +287,12 @@ class Tmfb80Controller extends BaseAspitMasterController
         $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
 
         try {
-            //TODO カレンダー情報の取得処理
             //対象期間をもとにレコード取得
             $calenderData = $dao->selectCalender($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -310,16 +311,14 @@ class Tmfb80Controller extends BaseAspitMasterController
      */
     public function loadSelection()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('設定対象選択画面HTML読み込み処理');
         $this->logger->debug('Tmfb80Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['meisaiSection' => []];
         $dao = new Tmfb80Dao($this);
         $selectionData = [];
+        $shimeTimeList = [];
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
@@ -329,12 +328,14 @@ class Tmfb80Controller extends BaseAspitMasterController
         ];
 
         try {
-            //TODO 設定対象選択情報の取得処理。
+            //日付を跨る締時間の表記を変更するために用意しておく
+            $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
             $selectionData = $dao->selectSelection($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -343,7 +344,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'selectionData', 'requestData'));
+        $this->set(compact('resultCode', 'selectionData', 'shimeTimeList', 'requestData'));
     }
 
     /**
@@ -725,7 +726,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfb80Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['haisouBumon' => $this->getWorkBrcCode()];
         $dao = new Tmfb80Dao($this);
         $haisouPatternList = [];
         $holidayList = [];
