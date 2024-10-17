@@ -245,6 +245,7 @@ class Tmfb80Controller extends BaseAspitMasterController
             } else {
                 $resultCode = CODE_NO_RECORD;
             }
+
         } catch (AspitRecordLimitOverException $e) {
             $this->logger->error('Tmfb80Controller->loadMeisai：検索結果最大件数超過エラー', $e);
             $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
