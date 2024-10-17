@@ -140,54 +140,54 @@ use App\View\AspitFoodView;
                 <tbody id="denpyoMeisaiBody">
                 <?php foreach ($settingList as $key => $meisaiData): ?>
                     <tr>
-                        <td class="shukka-kingaku">
+                        <td class="shukka-kingaku table-cell-right">
                             <?= h($meisaiData['出荷金額']); ?>
                         </td>
-                        <td class="difference-kingaku" rowspan="2">
+                        <td class="difference-kingaku table-cell-right" rowspan="2">
                             <?= h($meisaiData['差異金額']); ?>
                         </td>
-                        <td class="shokuzai-code" rowspan="2">
-                            <?= h($meisaiData['食材コード']); ?>
+                        <td class="shokuzai-code table-cell-right" rowspan="2">
+                            <?= h($meisaiData['企業食材CD']); ?>
                         </td>
                         <td class="shokuzai-name" rowspan="2">
-                            <?= h($meisaiData['食材名']); ?>
+                            <?= h($meisaiData['企業食材名称']); ?>
                         </td>
                         <td class="kikaku" rowspan="2">
                             <?= h($meisaiData['規格']); ?>
                         </td>
-                        <td class="shukka-amount">
-                            <?= h($meisaiData['出荷量']); ?>
+                        <td class="shukka-amount table-cell-right">
+                            <?= h($meisaiData['売上数量']); ?>
                         </td>
-                        <td class="unit-name" rowspan="2">
-                            <?= h($meisaiData['単位']); ?>
+                        <td class="unit-name table-cell-center" rowspan="2">
+                            <?= h($meisaiData['単位名称']); ?>
                         </td>
-                        <td class="irisu" rowspan="2">
+                        <td class="irisu table-cell-center" rowspan="2">
                             <?= h($meisaiData['入数']); ?>
                         </td>
-                        <td class="shukka-tanka">
+                        <td class="shukka-tanka table-cell-right">
                             <?= h($meisaiData['出荷単価']); ?>
                         </td>
-                        <td class="shukka-tax">
+                        <td class="shukka-tax table-cell-center">
                             <?= h($meisaiData['出荷税区分']); ?>
                         </td>
-                        <td class="shukka-tax-rate">
+                        <td class="shukka-tax-rate table-cell-center">
                             <?= h($meisaiData['出荷税率区分']); ?>
                         </td>
                     </tr>
                     <tr>
-                        <td class="kaikake-kingaku">
+                        <td class="kaikake-kingaku table-cell-right">
                             <?= h($meisaiData['買掛金額']); ?>
                         </td>
-                        <td class="kaikake-amount">
-                            <?= h($meisaiData['買掛量']); ?>
+                        <td class="kaikake-amount table-cell-right">
+                            <?= h($meisaiData['仕入数量']); ?>
                         </td>
-                        <td class="kaikake-tanka">
+                        <td class="kaikake-tanka table-cell-right">
                             <?= h($meisaiData['買掛単価']); ?>
                         </td>
-                        <td class="kaikake-tax">
+                        <td class="kaikake-tax table-cell-center">
                             <?= h($meisaiData['買掛税区分']); ?>
                         </td>
-                        <td class="kaikake-tax-rate">
+                        <td class="kaikake-tax-rate table-cell-center">
                             <?= h($meisaiData['買掛税率区分']); ?>
                         </td>
                     </tr>
