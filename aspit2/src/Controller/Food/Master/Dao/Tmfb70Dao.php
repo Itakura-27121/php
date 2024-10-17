@@ -2278,31 +2278,34 @@ SQL;
         //参照テーブルの制御：[M_配送部門用配送基本2014] or [M_配送部門用配送基本2014_追加]、[M_発注締時間配送] or [M_発注締時間配送_追加]
         $isAdditional = $requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL;
 
-        //締時間を取得（個別設定が無ければ、上位設定を取得する）
+        //締時間を取得
         //・個別設定の締時間を取得
         $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
-        switch ($workData['参照区分']) {
-            case Tmfb70Define::ROW_TYPE_BASIC:
-                //上位設定無し
-                break;
-            case Tmfb70Define::ROW_TYPE_CHIKU:
-                //・締時間（地区 > 基本設定）
-                if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
-                }
-                break;
-            case Tmfb70Define::ROW_TYPE_TENPO:
-                //・締時間（店舗 > 地区 > 基本設定）
-                if (!$this->notEmpty($shimeTime)) {
-                    $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        //・通常受注の場合、個別設定が無ければ上位設定を取得
+        if (!$isAdditional) {
+            switch ($workData['参照区分']) {
+                case Tmfb70Define::ROW_TYPE_BASIC:
+                    //上位設定無し
+                    break;
+                case Tmfb70Define::ROW_TYPE_CHIKU:
+                    //・締時間（地区 > 基本設定）
                     if (!$this->notEmpty($shimeTime)) {
-                        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD']);
                     }
-                }
-                break;
-            default:
-                //あり得ない
-                throw new AspitUnexpectedException();
+                    break;
+                case Tmfb70Define::ROW_TYPE_TENPO:
+                    //・締時間（店舗 > 地区 > 基本設定）
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD']);
+                        if (!$this->notEmpty($shimeTime)) {
+                            $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD']);
+                        }
+                    }
+                    break;
+                default:
+                    //あり得ない
+                    throw new AspitUnexpectedException();
+            }
         }
         //取得結果で上書きする
         $data = array_merge($data, $shimeTime);
