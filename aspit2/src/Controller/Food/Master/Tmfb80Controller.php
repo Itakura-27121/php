@@ -235,9 +235,10 @@ class Tmfb80Controller extends BaseAspitMasterController
             //・検索結果の件数を取得する
             $this->logger->debug('Tmfb80Controller->loadMeisai：検索結果の件数を取得');
             $rowCount = $dao->selectMeisaiCount($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             if ($rowCount > 0) {
                 $resultCode = CODE_SUCCESSFUL;
@@ -287,9 +288,10 @@ class Tmfb80Controller extends BaseAspitMasterController
         try {
             //対象期間をもとにレコード取得
             $calenderData = $dao->selectCalender($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -329,9 +331,10 @@ class Tmfb80Controller extends BaseAspitMasterController
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
             $selectionData = $dao->selectSelection($requestData + [
-                    'fcmode'     => $this->getFCMode(),
-                    'tenpoKubun' => $this->getTenpoKubun(),
-                    'baseDate'   => $this->getBaseDate()
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -722,7 +725,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfb80Controller->loadLayerMultiple：一括設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
+        $requestData = $this->request->getData() + ['haisouBumon' => $this->getWorkBrcCode()];
         $dao = new Tmfb80Dao($this);
         $haisouPatternList = [];
         $holidayList = [];
