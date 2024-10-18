@@ -28,25 +28,10 @@
 
 /*global FixedMidashi: false */
 
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
-
 /**
  * 「配送部門用配送・締時間設定(臨時)」画面用JavaScriptファイル
  *
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
- */
-
-/**
- * 検索条件フォームの要素定義
- *
- * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
- * @property {Object} pageLimit
  */
 
 //定数
