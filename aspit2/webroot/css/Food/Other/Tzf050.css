@@ -23,19 +23,6 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
 #kigyoCode {
     width: 170px;
 }
@@ -126,6 +113,10 @@
 #detailTable_loadLayerDownload tbody tr td.table-cell-process-status {
     width: 170px;
     text-align: center;
+}
+
+#detailTable_loadLayerDownload td.status-processing-error {
+    color: red;
 }
 
 /*endregion*/
