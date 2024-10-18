@@ -242,7 +242,7 @@ SQL;
         if ($this->notEmpty($criteria['kigyoName'])) {
             $sql .= ' AND [M_企業].[企業名称] like :kigyoName';
             $kigyoNameLike = $this->formatToFuzzySearch($criteria['kigyoName']);
-            $parameterInfoList->addStrValue('protoName', $kigyoNameLike);
+            $parameterInfoList->addStrValue('kigyoName', $kigyoNameLike);
         }
 
         //プリペアドステートメント
