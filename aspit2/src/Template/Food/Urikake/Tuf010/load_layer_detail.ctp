@@ -199,6 +199,9 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
         </div>
+
+        <?= $this->AspitFood->hidden('kigyo', ['val' => $headerData['企業CD']]); ?>
+        <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $headerData['企業伝票番号']]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
