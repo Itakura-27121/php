@@ -25,7 +25,6 @@
  * @property {Object} pageLimit
  */
 
-
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
@@ -51,7 +50,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-          switch (this.id) {
+        switch (this.id) {
             case "commandKickExeDownload":
                 //ダウンロード（コマンドリスト）
                 asOnClick_kickExeDownload();
@@ -203,7 +202,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
     return true;
 }
 
-
 /**
  * レイヤを非表示にする前に呼び出される処理。
  *
@@ -275,10 +273,7 @@ function asHideMainMessage() {
 
 //endregion
 
-//region loadMeisai用の関数（サンプル明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
+//region loadMeisai用の関数（明細画面）
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -428,8 +423,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
-            //スマートフォン用の明細追加可否フラグを立てる
-            appendable_loadMeisai = true;
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -481,13 +474,13 @@ function as_updateCheckAll(checked) {
     //チェックボックスのON／OFF
     $(meisaiForm).find("input.output").prop("checked", checked);
 
-    var xMergeData = [
+    let xMergeData = [
         {"name": "checked", "value": checked ? "1" : "0"}
         ,
         {"name": "createDateTime", "value": $("input[name=createDateTime]").val()}
     ];
 
-    var vData = aspit.getFormData(null, xMergeData, null);
+    let vData = aspit.getFormData(null, xMergeData, null);
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "update_check_all"
@@ -535,15 +528,15 @@ function asOnClick_kickExeDownload() {
     if (!afValidate_kickExeDownload()) {
         return;
     }
-    var outputTargetList = [];
-    var outputTargetNameList = [];
+    let outputTargetList = [];
+    let outputTargetNameList = [];
 
     $(".outputTarget:checked").each(function () {
         outputTargetList.push($(this).val()); // 配列に値を追加
-        var label = $("label[for=" + $(this).val() + "]").text();
+        let label = $("label[for=" + $(this).val() + "]").text();
         outputTargetNameList.push(label.trim());
     });
-    var xMergeData = [
+    let xMergeData = [
         {"name": "outputTargetList", "value": outputTargetList}
         , {"name": "outputTargetNameList", "value": outputTargetNameList}
     ];
@@ -623,8 +616,6 @@ function as_kickExeDownload(vData) {
 /**
  * waitDownloadの処理。
  *
- * ※このサンプルはkickExeDownloadが定義されていない場合、呼び出されません。
- *
  * @param {Object} jsonOfWaiting
  * @typedef {Object} jsonOfWaiting
  * @property {number} resultCode
@@ -670,7 +661,7 @@ function as_waitDownload(jsonOfWaiting) {
 
 //endregion
 
-//region loadLayerDownload用の関数（履歴レイヤ）
+//region loadLayerDownload用の関数（ダウンロードレイヤ）
 
 /**
  * レイヤ表示処理。

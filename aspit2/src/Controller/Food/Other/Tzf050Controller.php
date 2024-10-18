@@ -204,7 +204,7 @@ class Tzf050Controller extends BaseAspitOtherController
             }, $dao->getConnectionNo());
 
             //・ASPIT使用状況測定データ集計バッチを起動： TZP050/TZP050.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TZP050' . DS . 'TZP050.exe ' . $shoriId. ' ' . $batchSqlId;
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TZP050' . DS . 'TZP050.exe ' . $shoriId . ' ' . $batchSqlId;
             $this->logger->debug('Tzf050Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -406,7 +406,7 @@ class Tzf050Controller extends BaseAspitOtherController
         }
 
         //・JSON形式で結果返却
-        $this->response->type('json');
+        $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage'));
     }
     //region 画面の仕様に合わせて実装が必要な３～４メソッド

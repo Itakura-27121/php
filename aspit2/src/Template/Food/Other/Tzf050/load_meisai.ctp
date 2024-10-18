@@ -4,7 +4,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「ASPIT使用状況測定データダウンロード」のサンプル明細画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
