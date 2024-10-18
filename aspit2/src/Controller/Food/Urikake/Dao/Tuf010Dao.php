@@ -799,7 +799,60 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region 違算消込処理メソッド
+    /**
+     * 伝票更新チェック
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
+     * @param string $createDateTime 作成日時
+     * @return string エラーメッセージ（チェックＯＫの場合は空文字）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function validateUpdateDateTime(string $kigyoCode, string $denpyoNumber, string $createDateTime): string
+    {
+        //SQL構築[S_入出荷予定伝票HF]
+        $sql = <<<SQL
+SELECT [更新日付]
+  FROM [S_入出荷予定伝票HF]
+ WHERE [企業CD]       = :kigyoCode
+   AND [企業伝票番号] = :denpyoNumber
+   AND [更新日付] < :updateDateTime
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        try {
+            $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '他の処理によりデータが変更されています。再度検索実行して内容確認の上、やり直してください。';
+        }
+
+        //SQL構築[S_売上伝票HF]
+        $sql = <<<SQL
+SELECT [更新日付]
+  FROM [S_売上伝票HF]
+ WHERE [企業CD]       = :kigyoCode
+   AND [企業伝票番号] = :denpyoNumber
+   AND [更新日付] < :updateDateTime
+SQL;
+
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        try {
+            $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '他の処理によりデータが変更されています。再度検索実行して内容確認の上、やり直してください。';
+        }
+        //チェックＯＫ
+        return '';
+    }
 
     /**
      * [Z_プロトタイプ設定]のレコード更新処理。
