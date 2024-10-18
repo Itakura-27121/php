@@ -185,6 +185,20 @@ div.color-sample-container > .column {
     width: 200px;
 }
 
+/*明細表示テーブルの明細行の奇数番目データ行のセル*/
+table.detail-table tbody tr:nth-child(4n+1) td,
+table.detail-table tbody tr:nth-child(4n+2) td {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数番目データ行のセル*/
+table.detail-table tbody tr:nth-child(4n+3) td,
+table.detail-table tbody tr:nth-child(4n+4) td {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
 /* 差異あり項目 */
 #denpyoMeisaiBody tr td.difference-item,
 div.denpyo-sample.difference-item {
