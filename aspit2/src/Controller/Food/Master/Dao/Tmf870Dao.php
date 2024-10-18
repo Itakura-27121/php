@@ -1891,25 +1891,6 @@ SQL;
         //・[M_配送基本2014_追加]を取得
         $haisou2 = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], true);
 
-        if ($workData['参照区分'] === Tmf870Define::ROW_TYPE_KIGYO) {
-            $eigyoshoHaisouList = $this->selectEigyoshoHaisouSetting($workData['企業CD'], $workData['仕入先CD'], $workData['配送パターンCD']);
-            if ($eigyoshoHaisouList) {
-                $message = $this->validateReferenceKigyoAndGetMessage($eigyoshoHaisouList, $shimeTime1);
-                if ($this->notEmpty($message)) {
-                    //NG
-                    return [Tmf870Define::RESULT_TYPE_ERROR, $message];
-                }
-            }
-            $tenpoHaisouList = $this->selectTenpoHaisouSetting($workData['企業CD'], $workData['仕入先CD'], $workData['配送パターンCD']);
-            if ($tenpoHaisouList) {
-                $message = $this->validateReferenceKigyoAndGetMessage($tenpoHaisouList, $shimeTime1);
-                if ($this->notEmpty($message)) {
-                    //NG
-                    return [Tmf870Define::RESULT_TYPE_ERROR, $message];
-                }
-            }
-        }
-
         //・配送設定の存在チェック
         $message = $this->validateExistHaisouAndGetMessage($shimeTime1, $haisou1);
         if ($this->notEmpty($message)) {
@@ -1930,6 +1911,16 @@ SQL;
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //・下位配送設定存在チェック
+        if ($workData['参照区分'] !== Tmf870Define::ROW_TYPE_TENPO) {
+            $haisouList = $this->selectChildrenHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['配送パターンCD']);
+            $message = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
+            if ($this->notEmpty($message)) {
+                //NG
+                return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+            }
         }
 
         //OK
@@ -2035,14 +2026,7 @@ SQL;
         $shimeTime1 = [];
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
-                if ($this->selectExistsEigyoshoSettingData($workData['企業CD'], $workData['仕入先CD'], $workData['配送パターンCD'])) {
-                    //営業所設定に配送設定:有 締時間設定：無 が存在する場合
-                    return [Tmf870Define::RESULT_TYPE_ERROR, "営業所設定に配送設定があるので削除できません。"];
-                }
-                if ($this->selectExistsTenpoSettingData($workData['企業CD'], $workData['仕入先CD'], $workData['配送パターンCD'])) {
-                    //店舗設定に配送設定:有 締時間設定：無 が存在する場合
-                    return [Tmf870Define::RESULT_TYPE_ERROR, "店舗設定に配送設定があるので削除できません。"];
-                }
+                //上位締時間は存在しない
                 break;
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
                 //・締時間（企業）
@@ -2084,6 +2068,16 @@ SQL;
         if ($this->notEmpty($message)) {
             //NG
             return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+        }
+
+        //・下位配送設定存在チェック
+        if ($workData['参照区分'] !== Tmf870Define::ROW_TYPE_TENPO) {
+            $haisouList = $this->selectChildrenHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['配送パターンCD']);
+            $message = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
+            if ($this->notEmpty($message)) {
+                //NG
+                return [Tmf870Define::RESULT_TYPE_ERROR, $message];
+            }
         }
 
         switch ($workData['参照区分']) {
@@ -2141,355 +2135,6 @@ SQL;
     }
 
     /**
-     * 企業設定の締時間削除前チェック結果の取得処理。
-     *
-     * - 営業所設定が配送設定：有 締時間設定：無の場合エラー
-     *
-     * @param string $kigyoCode         企業CD
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return bool
-     * @throws AspitDatabaseException $haisoumonCode
-     */
-    private function selectExistsEigyoshoSettingData(string $kigyoCode, string $shiiresakiCode, string $haisouPatternCode): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
-FROM [M_配送基本2014] AS 配送基本 WITH(NOLOCK)
-LEFT JOIN [M_仕入先営業所設定] WITH (NOLOCK)
-ON [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
-AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
-AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-WHERE 配送基本.[企業CD] = :kigyoCode
- AND 配送基本.[仕入先CD] = :shiiresakiCode
- AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND 配送基本.[店舗CD] = 0
- AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * 企業設定の締時間削除前チェック結果の取得処理。
-     *
-     *  - 営業所の配送設定：有、締時間設定：無 で店舗設定が配送設定：有 締時間設定：無の場合エラー
-     *  - 店舗設定が配送設定：有 締時間設定：無 で紐づく営業所設定が存在しない場合エラー
-     *  - 営業所の締時間設定：無 で店舗設定が配送設定：有 締時間設定：無の場合エラー
-     *
-     * @param string $kigyoCode         企業CD
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return bool
-     * @throws AspitDatabaseException $haisoumonCode
-     */
-    private function selectExistsTenpoSettingData(string $kigyoCode, string $shiiresakiCode, string $haisouPatternCode): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
-FROM [M_配送基本2014] AS 配送基本 WITH(NOLOCK)
-LEFT JOIN [M_店舗] WITH (NOLOCK)
-ON [M_店舗].[企業CD] = 配送基本.[企業CD]
-AND [M_店舗].[店舗CD] = 配送基本.[店舗CD]
-LEFT JOIN [M_仕入先営業所設定] WITH (NOLOCK)
-ON [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
-AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
-AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-WHERE 配送基本.[企業CD] = :kigyoCode
- AND 配送基本.[仕入先CD] = :shiiresakiCode
- AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND 配送基本.[営業所CD] = 0
- AND (EXISTS
-(SELECT *
- FROM [M_配送基本2014]
- WHERE [M_配送基本2014].[企業CD] = 配送基本.[企業CD]
-  AND [M_配送基本2014].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_配送基本2014].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_配送基本2014].[店舗CD] = 0
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-OR NOT EXISTS
-(SELECT *
-FROM [M_仕入先営業所設定]
-WHERE [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
- AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-OR NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-))
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        //存在チェック
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * 営業所設定の取得処理
-     *
-     * - 配送設定：有 締時間設定：無 の営業所設定を取得
-     *
-     * @param string $kigyoCode         企業CD
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return array 結果
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectEigyoshoHaisouSetting(string $kigyoCode, string $shiiresakiCode, string $haisouPatternCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-配送基本.[納品日1]
-,配送基本.[納品日2]
-,配送基本.[納品日3]
-,配送基本.[納品日4]
-,配送基本.[納品日5]
-,配送基本.[納品日6]
-,配送基本.[納品日7]
-FROM [M_配送基本2014] AS 配送基本 WITH(NOLOCK)
-LEFT JOIN [M_仕入先営業所設定] WITH (NOLOCK)
-ON [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
-AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
-AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-WHERE 配送基本.[企業CD] = :kigyoCode
- AND 配送基本.[仕入先CD] = :shiiresakiCode
- AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND 配送基本.[店舗CD] = 0
- AND NOT EXISTS (
- SELECT *
- FROM [M_発注締時間] WITH (NOLOCK)
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD], 配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [M_発注締時間].[当日納品区分] = 0
-  AND [M_発注締時間].[発注日] = '9999/99/99'
-)
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 店舗設定の取得処理
-     *
-     * - 締時間設定：無 の営業所設定に紐づく配送設定：有 締時間設定：無 の店舗設定を取得
-     * - 配送設定：有 締時間設定：無 の店舗設定を取得
-     *
-     * @param string $kigyoCode         企業CD
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return array 結果
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectTenpoHaisouSetting(string $kigyoCode, string $shiiresakiCode, string $haisouPatternCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
-FROM [M_配送基本2014] AS 配送基本 WITH(NOLOCK)
-LEFT JOIN [M_店舗] WITH (NOLOCK)
-ON [M_店舗].[企業CD] = 配送基本.[企業CD]
-AND [M_店舗].[店舗CD] = 配送基本.[店舗CD]
-LEFT JOIN [M_仕入先営業所設定] WITH (NOLOCK)
-ON [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
-AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
-AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-WHERE 配送基本.[企業CD] = :kigyoCode
- AND 配送基本.[仕入先CD] = :shiiresakiCode
- AND 配送基本.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND 配送基本.[営業所CD] = 0
- AND (EXISTS
-(SELECT *
- FROM [M_配送基本2014]
- WHERE [M_配送基本2014].[企業CD] = 配送基本.[企業CD]
-  AND [M_配送基本2014].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_配送基本2014].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_配送基本2014].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_配送基本2014].[店舗CD] = 0
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-OR NOT EXISTS
-(SELECT *
-FROM [M_仕入先営業所設定]
-WHERE [M_仕入先営業所設定].[企業CD] = 配送基本.[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = 配送基本.[仕入先CD]
- AND [M_仕入先営業所設定].[店舗CD] = 配送基本.[店舗CD]
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-OR NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = ISNULL([M_仕入先営業所設定].[営業所CD] ,配送基本.[営業所CD])
-  AND [M_発注締時間].[店舗CD] = 0
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-)
-AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間]
- WHERE [M_発注締時間].[企業CD] = 配送基本.[企業CD]
-  AND [M_発注締時間].[仕入先CD] = 配送基本.[仕入先CD]
-  AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 配送基本.[配送ﾊﾟﾀｰﾝCD]
-  AND [M_発注締時間].[営業所CD] = 0
-  AND [M_発注締時間].[店舗CD] = ISNULL([M_店舗].[店舗CD], 配送基本.[店舗CD])
-  AND [当日納品区分] = 0
-  AND [発注日] = '9999/99/99'
-))
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 営業所、店舗設定の締時間更新前チェック結果の取得処理。
-     *
-     * - 営業所、店舗設定が締時間を空欄にした曜日を参照している場合エラー
-     *
-     * @param array $settingList 営業所、店舗設定
-     * @param array $shimeTime   画面入力値
-     * @return string 結果メッセージ
-     */
-    private function validateReferenceKigyoAndGetMessage(array $settingList, array $shimeTime): string
-    {
-        $resultMessage = '';
-        foreach ($settingList as $settingRow) {
-            for ($i = 1; $i <= 7; $i++) {
-                if ($settingRow["納品日$i"] !== '-1') {
-                    $shimeTimeNum = ($i - 1 - $settingRow["納品日$i"] % 7 + 7) % 7 + 1;
-                    if ($shimeTime["締時間$shimeTimeNum"] === '') {
-                        $resultMessage = '営業所、店舗に配送設定があるので締時間を空欄にできません。';
-                    }
-                }
-            }
-        }
-        return $resultMessage;
-    }
-
-    /**
      * 配送設定の存在チェックと結果メッセージ取得処理
      *
      * - 締時間設定が存在しておらず配送設定が存在している場合エラー
@@ -2505,11 +2150,15 @@ SQL;
             return '';
         }
 
-        //締時間設定が存在せず、配送設定が存在する曜日を抽出
+        //休日設定でなく締時間設定が存在しない配送設定を抽出
         $weekdayList = [];
         for ($i = 1; $i <= 7; $i++) {
-            if (!$this->notEmpty($shimeTime["締時間$i"]) && $haisou["納品日$i"] !== '-1') {
-                $weekdayList[] = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
+            if ($haisou["納品日$i"] !== '-1') {
+                //締時間を取得（[M_配送基本2014]のリードタイムが示す曜日を基準とする）
+                $baseWeekday = ($i - 1 - $haisou["納品日$i"] % 7 + 7) % 7 + 1;
+                if (!$this->notEmpty($shimeTime["締時間$baseWeekday"])) {
+                    $weekdayList[] = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$baseWeekday) . '曜日';
+                }
             }
         }
         if ($this->notEmpty($weekdayList)) {
@@ -2761,6 +2410,212 @@ SQL;
         $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
         //複数項目取得
         return $stmt->selectArrayData();
+    }
+
+    /**
+     * 下位配送設定の存在チェックと結果メッセージ取得処理。
+     *
+     * - 下位配送設定のリードタイムが示す締時間が設定されていない場合エラー
+     *
+     * @param array $shimeTime  [M_発注締時間]
+     * @param array $haisouList 営業所や店舗の配送設定リスト
+     * @return string 結果メッセージ
+     */
+    private function validateExistChildrenHaisouAndGetMessage(array $shimeTime, array $haisouList): string
+    {
+        $weekdayList = [];
+        foreach ($haisouList as $haisou) {
+            for ($i = 1; $i <= 7; $i++) {
+                if ($haisou["納品日$i"] !== '-1') {
+                    //締時間を取得（[M_配送基本2014]のリードタイムが示す曜日を基準とする）
+                    $baseWeekday = ($i - 1 - $haisou["納品日$i"] % 7 + 7) % 7 + 1;
+                    if (!$this->notEmpty($shimeTime["締時間$baseWeekday"])) {
+                        $weekdayList[] = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$baseWeekday) . '曜日';
+                    }
+                }
+            }
+            if ($this->notEmpty($weekdayList)) {
+                return implode('、', $weekdayList) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。";
+            }
+        }
+
+        //OK
+        return '';
+    }
+
+    /**
+     * 締時間が設定されていない下位配送設定のレコード取得処理。
+     *
+     * ・営業所指定なしの場合、"営業所"、"営業所設定されていない店舗"、"営業所設定されている店舗"の配送設定を取得
+     * ・営業所指定ありの場合、"営業所設定されている店舗"の配送設定を取得
+     *
+     * @param string $shiiresakiCode    仕入先CD
+     * @param string $kigyoCode         企業CD
+     * @param string $eigyoshoCode      営業所CD
+     * @param string $haisouPatternCode 配送パターンCD
+     * @return array 対象レコード
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectChildrenHaisouByNonExistentShimeTime(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $haisouPatternCode): array
+    {
+        //営業所指定かどうか
+        $isEigyosho = $eigyoshoCode > 0;
+
+        $data = [];
+        if (!$isEigyosho) {
+            //"営業所"、"営業所設定されていない店舗"を取得
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+ TMP.[名称]
+,TMP.[納品日1]
+,TMP.[納品日2]
+,TMP.[納品日3]
+,TMP.[納品日4]
+,TMP.[納品日5]
+,TMP.[納品日6]
+,TMP.[納品日7]
+FROM
+(SELECT
+ 基本配送.[仕入先CD]
+,基本配送.[企業CD]
+,基本配送.[営業所CD]
+,基本配送.[店舗CD]
+,基本配送.[配送ﾊﾟﾀｰﾝCD]
+,[M_仕入先営業所].[営業所略称] AS 名称
+,基本配送.[納品日1]
+,基本配送.[納品日2]
+,基本配送.[納品日3]
+,基本配送.[納品日4]
+,基本配送.[納品日5]
+,基本配送.[納品日6]
+,基本配送.[納品日7]
+ FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
+ INNER JOIN [M_仕入先営業所] WITH(NOLOCK)
+ ON [M_仕入先営業所].[仕入先CD] = 基本配送.[仕入先CD]
+ AND [M_仕入先営業所].[営業所CD] = 基本配送.[営業所CD]
+ WHERE 基本配送.[営業所CD] > 0
+ AND 基本配送.[店舗CD] = 0
+ UNION ALL
+SELECT
+ 基本配送.[仕入先CD]
+,基本配送.[企業CD]
+,基本配送.[営業所CD]
+,基本配送.[店舗CD]
+,基本配送.[配送ﾊﾟﾀｰﾝCD]
+,[M_店舗].[店舗名称] AS 名称
+,基本配送.[納品日1]
+,基本配送.[納品日2]
+,基本配送.[納品日3]
+,基本配送.[納品日4]
+,基本配送.[納品日5]
+,基本配送.[納品日6]
+,基本配送.[納品日7]
+ FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = 基本配送.[企業CD]
+ AND [M_店舗].[店舗CD] = 基本配送.[店舗CD]
+ WHERE 基本配送.[営業所CD] = 0
+ AND 基本配送.[店舗CD] > 0
+ AND NOT EXISTS
+(SELECT *
+FROM [M_仕入先営業所設定] WITH(NOLOCK)
+WHERE [M_仕入先営業所設定].[企業CD] = 基本配送.[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = 基本配送.[仕入先CD]
+ AND [M_仕入先営業所設定].[店舗CD] = 基本配送.[店舗CD]
+)
+) AS TMP
+ WHERE TMP.[仕入先CD] = :shiiresakiCode
+ AND TMP.[企業CD] = :kigyoCode
+ AND TMP.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [M_発注締時間].[仕入先CD] = TMP.[仕入先CD]
+ AND [M_発注締時間].[企業CD] = TMP.[企業CD]
+ AND [M_発注締時間].[営業所CD] = TMP.[営業所CD]
+ AND [M_発注締時間].[店舗CD] = TMP.[店舗CD]
+ AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間].[当日納品区分] = 0
+ AND [M_発注締時間].[発注日] = '9999/99/99'
+)
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+            //複数項目取得
+            $data = array_merge($data, $stmt->selectArrayData());
+        }
+
+        //"営業所設定されている店舗"を取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_店舗].[店舗名称] AS 名称
+,基本配送.[納品日1]
+,基本配送.[納品日2]
+,基本配送.[納品日3]
+,基本配送.[納品日4]
+,基本配送.[納品日5]
+,基本配送.[納品日6]
+,基本配送.[納品日7]
+ FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = 基本配送.[企業CD]
+ AND [M_店舗].[店舗CD] = 基本配送.[店舗CD]
+ INNER JOIN [M_仕入先営業所設定] WITH(NOLOCK)
+ ON [M_仕入先営業所設定].[企業CD] = 基本配送.[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = 基本配送.[仕入先CD]
+ AND [M_仕入先営業所設定].[店舗CD] = 基本配送.[店舗CD]
+ AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode
+ WHERE 基本配送.[仕入先CD] = :shiiresakiCode
+ AND 基本配送.[企業CD] = :kigyoCode
+ AND 基本配送.[営業所CD] = 0
+ AND 基本配送.[店舗CD] > 0
+ AND 基本配送.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
+ AND NOT EXISTS
+(SELECT *
+ FROM [M_発注締時間] WITH(NOLOCK)
+ WHERE [M_発注締時間].[仕入先CD] = 基本配送.[仕入先CD]
+ AND [M_発注締時間].[企業CD] = 基本配送.[企業CD]
+ AND [M_発注締時間].[営業所CD] = 0
+ AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
+ AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 基本配送.[配送ﾊﾟﾀｰﾝCD]
+ AND [M_発注締時間].[当日納品区分] = 0
+ AND [M_発注締時間].[発注日] = '9999/99/99'
+)
+SQL;
+        //営業所指定なしの場合条件変更
+        if (!$isEigyosho) {
+            //営業所で絞り込まない
+            $sql = str_replace("AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode", '', $sql);
+
+            //営業所締時間も取得する
+            $search = <<<PARTS
+ AND [M_発注締時間].[営業所CD] = 0
+ AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
+PARTS;
+            $replace = <<<PARTS
+ AND ( [M_発注締時間].[営業所CD] = 0
+   AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
+    OR [M_発注締時間].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
+   AND [M_発注締時間].[店舗CD] = 0 )
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
+        if ($isEigyosho) {
+            $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
+        }
+        //複数項目取得
+        return array_merge($data, $stmt->selectArrayData());
     }
 
     //endregion
