@@ -891,6 +891,7 @@ function as_loadLayerDetail(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                asChangeDifferenceInfoClass();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -904,6 +905,33 @@ function as_loadLayerDetail(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 差異あり項目の背景色変更処理
+ *
+ * ・出荷情報と買掛情報に差異がある場合、背景色を変更する。
+ */
+function asChangeDifferenceInfoClass() {
+    const xShukkaIdList = ["shukkaKingaku_", "shukkaAmount_", "shukkaTanka_", "shukkaTax_", "shukkaTaxRate_"];
+    const xKaikakeIdList = ["kaikakeKingaku_", "kaikakeAmount_", "kaikakeTanka_", "kaikakeTax_", "kaikakeTaxRate_"];
+
+    let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
+    // 2行で1データのため
+    rowCount = Math.floor(rowCount / 2);
+
+    for (let xRow = 0; xRow < rowCount; xRow++) {
+        for (let xIdx = 0; xIdx < 5; xIdx++) {
+            const xShukkaId = xShukkaIdList[xIdx] + xRow;
+            const xKaikakeId = xKaikakeIdList[xIdx] + xRow;
+            const $shukkaInfo = $("#" + xShukkaId);
+            const $kaikakeInfo = $("#" + xKaikakeId);
+            if ($shukkaInfo.text() !== $kaikakeInfo.text()) {
+                $shukkaInfo.addClass("difference-item");
+                $kaikakeInfo.addClass("difference-item");
+            }
+        }
+    }
 }
 
 //endregion
