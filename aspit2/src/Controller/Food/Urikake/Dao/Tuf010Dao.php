@@ -659,13 +659,9 @@ SQL;
 SELECT *
      , 出荷金額 - 買掛金額 差異金額
   FROM (SELECT [S_売上伝票MF].[企業食材CD]
-             , [VM_企業店舗食材].[企業食材名称]
-             , CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_01 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_01 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_01) THEN [VM_企業店舗食材].[規格]
-                    WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_02 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_02 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_02) THEN [VM_企業店舗食材].[新規格]
-                    ELSE NULL END 規格
-             , CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_03 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_03 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_03) THEN [VM_企業店舗食材].[発注入数]
-                    WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_04 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_04 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_04) THEN [VM_企業店舗食材].[新発注入数]
-                    ELSE NULL END 入数
+             , [M_業者企業食材].[企業食材名称]
+             , [M_業者企業食材].[規格]
+             , [M_業者企業食材].[発注入数]
              , [S_売上伝票MF].[売上数量]
              , [S_仕入伝票MF].[仕入数量]
              , [M_単位].[単位名称]
@@ -705,27 +701,21 @@ SELECT *
                  ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票MF].[企業CD]
                 AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票MF].[企業伝票番号]
                 AND [S_売上伝票MF].[行番号] = [S_仕入伝票MF].[行番号]
-          LEFT JOIN [VM_企業店舗食材] WITH(NOLOCK)
-                 ON [S_売上伝票HF].[企業CD] = [VM_企業店舗食材].[企業CD]
-                AND [S_売上伝票HF].[店舗CD] = [VM_企業店舗食材].[店舗CD]
-                AND [S_売上伝票MF].[企業食材CD] = [VM_企業店舗食材].[企業食材CD]
+          LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
+                 ON [S_売上伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
+                AND [S_売上伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
+                AND [S_売上伝票MF].[企業食材CD] = [M_業者企業食材].[企業食材CD]
           LEFT JOIN [M_単位] WITH(NOLOCK)
-                 ON (CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_05 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_05 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_05) THEN [VM_企業店舗食材].[単価単位]
-                          WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_06 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_06 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_06) THEN [VM_企業店舗食材].[新単価単位]
-                          ELSE '' END) = [M_単位].[単位CD]
-         WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_07
+                 ON [M_業者企業食材].[発注単位] = [M_単位].[単位CD]
+         WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_01
            AND [S_売上伝票HF].[企業伝票番号] = :kigyoDenpyoNumber_01
 
          UNION
 
         SELECT [S_仕入伝票MF].[企業食材CD]
-             , [VM_企業店舗食材].[企業食材名称]
-             , CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_07 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_08 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_07) THEN [VM_企業店舗食材].[規格]
-                    WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_08 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_09 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_08) THEN [VM_企業店舗食材].[新規格]
-                    ELSE NULL END 規格
-             , CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_09 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_10 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_09) THEN [VM_企業店舗食材].[発注入数]
-                    WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_10 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_11 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_10) THEN [VM_企業店舗食材].[新発注入数]
-                    ELSE NULL END 発注入数
+             , [M_業者企業食材].[企業食材名称]
+             , [M_業者企業食材].[規格]
+             , [M_業者企業食材].[発注入数]
              , [S_売上伝票MF].[売上数量]
              , [S_仕入伝票MF].[仕入数量]
              , [M_単位].[単位名称]
@@ -765,29 +755,21 @@ SELECT *
                  ON [S_売上伝票HF].[企業CD] = [S_売上伝票MF].[企業CD]
                 AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票MF].[企業伝票番号]
                 AND [S_仕入伝票MF].[行番号] = [S_売上伝票MF].[行番号]
-          LEFT JOIN [VM_企業店舗食材] WITH(NOLOCK)
-                 ON [S_仕入伝票HF].[企業CD] = [VM_企業店舗食材].[企業CD]
-                AND [S_仕入伝票HF].[店舗CD] = [VM_企業店舗食材].[店舗CD]
-                AND [S_仕入伝票MF].[企業食材CD] = [VM_企業店舗食材].[企業食材CD]
+          LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
+                 ON [S_仕入伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
+                AND [S_仕入伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
+                AND [S_仕入伝票MF].[企業食材CD] = [M_業者企業食材].[企業食材CD]
           LEFT JOIN [M_単位] WITH(NOLOCK)
-                 ON CASE WHEN ([VM_企業店舗食材].[仕入先CD] = :shiiresakiCode_11 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_12 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_11) THEN [VM_企業店舗食材].[単価単位]
-                          WHEN ([VM_企業店舗食材].[新仕入先CD] = :shiiresakiCode_12 AND [VM_企業店舗食材].[企業CD] = :kigyoCode_13 AND [VM_企業店舗食材].[店舗CD] = :tenpoCode_12) THEN [VM_企業店舗食材].[新単価単位]
-                          ELSE '' END = [M_単位].[単位CD]
-         WHERE [S_仕入伝票HF].[企業CD] = :kigyoCode_14
+                 ON [M_業者企業食材].[単価単位] = [M_単位].[単位CD]
+         WHERE [S_仕入伝票HF].[企業CD] = :kigyoCode_02
            AND [S_仕入伝票HF].[企業伝票番号] = :kigyoDenpyoNumber_02) 伝票明細
  ORDER BY 伝票明細.行番号
 SQL;
 
         //SQL実行
         $stmt = $this->prepare($sql);
-        for ($i = 1; $i <= 14; $i++) {
+        for ($i = 1; $i <= 2; $i++) {
             $stmt->bindStrValue('kigyoCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $kigyoCode);
-        }
-        for ($i = 1; $i <= 12; $i++) {
-            $stmt->bindStrValue('shiiresakiCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $this->getAspitSession()->workComCode());
-        }
-        for ($i = 1; $i <= 12; $i++) {
-            $stmt->bindStrValue('tenpoCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $tenpoCode);
         }
         for ($i = 1; $i <= 2; $i++) {
             $stmt->bindStrValue('kigyoDenpyoNumber_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $kigyoDenpyoNumber);

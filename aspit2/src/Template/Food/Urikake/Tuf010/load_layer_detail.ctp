@@ -166,7 +166,7 @@ use App\View\AspitFoodView;
                             <?= h($meisaiData['単位名称']); ?>
                         </td>
                         <td class="irisu table-cell-center" rowspan="2">
-                            <?= h($meisaiData['入数']); ?>
+                            <?= h($meisaiData['発注入数']); ?>
                         </td>
                         <td class="shukka-tanka table-cell-right" id="shukkaTanka_<?= h($key); ?>">
                             <?= h($meisaiData['出荷単価']); ?>
