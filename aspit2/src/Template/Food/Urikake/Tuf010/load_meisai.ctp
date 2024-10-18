@@ -62,10 +62,15 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
+            <?php $ruikei = 0;
+            foreach ($pagingData->data as $key => $row): ?>
+                <tr class="<?php if (is_null($row['売上日'])): ?>mishukka<?php elseif (is_null($row['精算仕入日'])): ?>mikenpin<?php endif; ?>">
                     <td class="uriage-date">
-                        <span><?= h($row['売上日']) ?></span>
+                        <?php if (is_null($row['売上日'])): ?>
+                            <span><?= h($row['精算仕入日']) ?></span>
+                        <?php else: ?>
+                            <span><?= h($row['売上日']) ?></span>
+                        <?php endif; ?>
                     </td>
                     <td class="shukka-date">
                         <span><?= h($row['出荷日']) ?></span>
@@ -84,28 +89,28 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                         <input type="hidden" name="key" value="<?= h($key) ?>"/>
                     </td>
                     <td class="shukka-taxExcluded">
-                        <span>88888888</span>
+                        <span><?= h($row['出荷税抜金額']) ?></span>
                     </td>
                     <td class="shukka-taxOnly">
-                        <span>88888888</span>
+                        <span><?= h($row['出荷消費税']) ?></span>
                     </td>
                     <td class="kaikake-taxExcluded">
-                        <span>88888888</span>
+                        <span><?= h($row['買掛税抜金額']) ?></span>
                     </td>
                     <td class="kaikake-taxOnly">
-                        <span>88888888</span>
+                        <span><?= h($row['買掛消費税']) ?></span>
                     </td>
                     <td class="difference-taxExcluded">
-                        <span>88888888</span>
+                        <span><?= h($row['差異税抜金額']) ?></span>
                     </td>
                     <td class="difference-taxOnly">
-                        <span>88888888</span>
+                        <span><?= h($row['差異消費税']) ?></span>
                     </td>
                     <td class="difference-total">
-                        <span>88888888</span>
+                        <span><?= h($ruikei += ($row['差異税抜金額'] + $row['差異消費税'])) ?></span>
                     </td>
                     <td class="jisha-denpyo-number">
-                        <span>88888888</span>
+                        <span><?= h($row['仕入先企業伝票番号']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -141,10 +146,6 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
         <?php endif; ?>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
-
-    <div id="paginationArea_loadMeisai_footer" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisaiUnder_', $toggleCheckboxTitlePrefix); ?>
-    </div>
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
