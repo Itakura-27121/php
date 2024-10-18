@@ -75,20 +75,24 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <table id="choaiTable_loadLayerDetail" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">受注仕入先名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['受注仕入先名']); ?>
-                    </td>
-                    <td class="criteria-cell-label">受注営業所名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['受注営業所名']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+
+            <?php if ($requestData['isChoai']): /* 帳合仕入先の場合、受注仕入先名と受注営業所名を表示する */ ?>
+                <table id="choaiTable_loadLayerDetail" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">受注仕入先名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['受注仕入先名']); ?>
+                        </td>
+                        <td class="criteria-cell-label">受注営業所名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['受注営業所名']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+
             <table id="differenceKingakuTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
