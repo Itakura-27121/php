@@ -323,7 +323,8 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
         try {
             //TODO: ダミー値べた書き中
-            $headerData = $dao->selectHeaderData('2024/10/16', '82590000', '50000036');
+            $headerData = $dao->selectHeaderData('2024/10/16', '1');
+            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['店舗CD'], $headerData['企業伝票番号'], '0');
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
