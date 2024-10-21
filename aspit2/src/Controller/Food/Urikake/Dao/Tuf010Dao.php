@@ -841,7 +841,7 @@ SQL;
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertUriageDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function insertUriageDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
     {
         //SQL構築（DELETE）
         $sql = <<<SQL
@@ -918,7 +918,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateUriageDenpyoHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function updateUriageDenpyoHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
     {
         //SQL作成
         $sql = <<<SQL
@@ -965,7 +965,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateUriageDenpyoSubHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function updateUriageDenpyoSubHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
     {
         //SQL作成
         $sql = <<<SQL
@@ -1012,7 +1012,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateNyushukkaYoteiDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function updateNyushukkaYoteiDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
     {
         //SQL作成
         $sql = <<<SQL
@@ -1056,7 +1056,7 @@ SQL;
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateNyushukkaYoteiDenpyoHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function updateNyushukkaYoteiDenpyoHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
     {
         //SQL作成
         $sql = <<<SQL
@@ -1097,13 +1097,12 @@ SQL;
     /**
      * [S_入出荷予定伝票ｻﾌﾞHF]の更新処理
      *
-     * @param string $kigyoCode      企業CD
-     * @param string $denpyoNumber   伝票番号
-     * @param string $updateDateTime 更新日時
+     * @param string $kigyoCode    企業CD
+     * @param string $denpyoNumber 伝票番号
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateNyushukkaYoteiDenpyoSubHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    public function updateNyushukkaYoteiDenpyoSubHF(string $kigyoCode, string $denpyoNumber): int
     {
         //SQL作成
         $sql = <<<SQL
@@ -1134,8 +1133,6 @@ UPDATE [S_入出荷予定伝票ｻﾌﾞHF]
    AND [S_入出荷予定伝票ｻﾌﾞHF].[企業伝票番号] = :denpyoNumber
 SQL;
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
         return $stmt->executeSql();
@@ -1148,7 +1145,7 @@ SQL;
      * @param string $denpyoNumber 伝票番号
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteIsanDenpyoMeisai(string $kigyoCode, string $denpyoNumber)
+    public function deleteIsanDenpyoMeisai(string $kigyoCode, string $denpyoNumber)
     {
         //SQL構築
         $sql = <<<SQL
