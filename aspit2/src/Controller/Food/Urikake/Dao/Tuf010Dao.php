@@ -1005,6 +1005,50 @@ SQL;
     }
 
     /**
+     * [S_入出荷予定伝票MF] の更新処理
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
+     * @param string $updateDateTime 更新日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateNyushukkaYoteiDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    {
+        //SQL作成
+        $sql = <<<SQL
+UPDATE [S_入出荷予定伝票MF]
+   SET [出荷数量] = [S_仕入伝票MF].[仕入数量]
+     , [仕入数量] = [S_仕入伝票MF].[仕入数量]
+     , [店舗仕入単価] = [S_仕入伝票MF].[店舗仕入単価]
+     , [店舗仕入金額] = [S_仕入伝票MF].[店舗仕入金額]
+     , [仕入単価] = [S_仕入伝票MF].[仕入単価]
+     , [仕入金額] = [S_仕入伝票MF].[仕入金額]
+     , [ﾕｰｻﾞID] = :userID
+     , [更新日付] = :updateDateTime
+     , [消費税区分] = [S_仕入伝票MF].[消費税区分]
+     , [消費税率区分] = [S_仕入伝票MF].[消費税率区分]
+     , [税抜単価] = [S_仕入伝票MF].[税抜単価]
+     , [店舗税抜単価] = [S_仕入伝票MF].[店舗税抜単価]
+     , [単価消費税] = [S_仕入伝票MF].[単価消費税]
+     , [店舗単価消費税] = [S_仕入伝票MF].[店舗単価消費税]
+  FROM [S_入出荷予定伝票MF]
+  LEFT JOIN [S_仕入伝票MF] WITH(NOLOCK)
+         ON [S_入出荷予定伝票MF].[企業CD] = [S_仕入伝票MF].[企業CD]
+        AND [S_入出荷予定伝票MF].[企業伝票番号] = [S_仕入伝票MF].[企業伝票番号]
+        AND [S_入出荷予定伝票MF].[行番号] = [S_仕入伝票MF].[行番号]
+ WHERE [S_入出荷予定伝票MF].[企業CD] = :kigyoCode
+   AND [S_入出荷予定伝票MF].[企業伝票番号] = :denpyoNumber
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        return $stmt->executeSql();
+    }
+
+    /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
