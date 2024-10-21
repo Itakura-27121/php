@@ -31,10 +31,10 @@ use App\View\AspitFoodView;
                     出力対象
                 </td>
                 <td class="cell-criteria-field outputTarget">
-                    <?php foreach ($meisaiHeaderList as $row): ?>
-                        <label for=<?= $row['ｼｽﾃﾑID'] ?>>
-                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $row['ｼｽﾃﾑID'], 'id' => $row['ｼｽﾃﾑID']]); ?>
-                            <?= h($row['ｼｽﾃﾑ略称']) ?>
+                    <?php foreach ($meisaiHeaderList as $key => $value): ?>
+                        <label for=<?= $key ?>>
+                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $key, 'id' => $key]); ?>
+                            <?= h($value) ?>
                         </label>
                     <?php endforeach; ?>
                 </td>
