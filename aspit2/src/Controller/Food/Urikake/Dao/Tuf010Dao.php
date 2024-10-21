@@ -646,13 +646,12 @@ SQL;
      * 伝票明細情報取得処理
      *
      * @param string $kigyoCode           企業CD
-     * @param string $tenpoCode           店舗CD
      * @param string $kigyoDenpyoNumber   企業伝票番号
      * @param string $kingakuDisplayKubun 金額表示区分
      * @return array 明細情報
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectMeisaiList(string $kigyoCode, string $tenpoCode, string $kigyoDenpyoNumber, string $kingakuDisplayKubun): array
+    public function selectMeisaiList(string $kigyoCode, string $kigyoDenpyoNumber, string $kingakuDisplayKubun): array
     {
         //SQL構築
         $sql = <<<SQL
