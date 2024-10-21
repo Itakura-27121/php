@@ -705,7 +705,7 @@ SELECT *
                 AND [S_売上伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
                 AND [S_売上伝票MF].[企業食材CD] = [M_業者企業食材].[企業食材CD]
           LEFT JOIN [M_単位] WITH(NOLOCK)
-                 ON [M_業者企業食材].[発注単位] = [M_単位].[単位CD]
+                 ON [M_業者企業食材].[単価単位] = [M_単位].[単位CD]
          WHERE [S_売上伝票HF].[企業CD] = :kigyoCode_01
            AND [S_売上伝票HF].[企業伝票番号] = :kigyoDenpyoNumber_01
 
