@@ -1049,6 +1049,53 @@ SQL;
     }
 
     /**
+     * [S_入出荷予定伝票HF]の更新処理
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
+     * @param string $updateDateTime 更新日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateNyushukkaYoteiDenpyoHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    {
+        //SQL作成
+        $sql = <<<SQL
+UPDATE [S_入出荷予定伝票HF]
+   SET [精算仕入日] = [S_仕入伝票HF].[精算仕入日]
+     , [店舗伝票合計金額] = [S_仕入伝票HF].[店舗伝票合計金額]
+     , [店舗伝票外税対象金額] = [S_仕入伝票HF].[店舗伝票外税対象金額]
+     , [店舗伝票外税消費税金額] = [S_仕入伝票HF].[店舗伝票外税消費税金額]
+     , [伝票合計金額] = [S_仕入伝票HF].[伝票合計金額]
+     , [伝票外税対象金額] = [S_仕入伝票HF].[伝票外税対象金額]
+     , [伝票外税消費税金額] = [S_仕入伝票HF].[伝票外税消費税金額]
+     , [ﾕｰｻﾞID] = :userID
+     , [更新日付] = :updateDateTime
+     , [返品元年月] = [S_仕入伝票HF].[返品元年月]
+     , [旧税率ﾌﾗｸﾞ] = [S_仕入伝票HF].[旧税率ﾌﾗｸﾞ]
+     , [店舗伝票外税対象金額_標準税率対象] = [S_仕入伝票HF].[店舗伝票外税対象金額_標準税率対象]
+     , [店舗伝票外税対象金額_軽減税率対象] = [S_仕入伝票HF].[店舗伝票外税対象金額_軽減税率対象]
+     , [店舗伝票外税消費税金額_標準税率対象] = [S_仕入伝票HF].[店舗伝票外税消費税金額_標準税率対象]
+     , [店舗伝票外税消費税金額_軽減税率対象] = [S_仕入伝票HF].[店舗伝票外税消費税金額_軽減税率対象]
+     , [伝票外税対象金額_標準税率対象] = [S_仕入伝票HF].[伝票外税対象金額_標準税率対象]
+     , [伝票外税対象金額_軽減税率対象] = [S_仕入伝票HF].[伝票外税対象金額_軽減税率対象]
+     , [伝票外税消費税金額_標準税率対象] = [S_仕入伝票HF].[伝票外税消費税金額_標準税率対象]
+     , [伝票外税消費税金額_軽減税率対象] = [S_仕入伝票HF].[伝票外税消費税金額_軽減税率対象]
+  FROM [S_仕入伝票HF] WITH(NOLOCK)
+ WHERE [S_仕入伝票HF].[企業CD] = [S_入出荷予定伝票HF]. [企業CD]
+   AND [S_仕入伝票HF].[企業伝票番号] = [S_入出荷予定伝票HF].[企業伝票番号]
+   AND [S_入出荷予定伝票HF].[企業CD] = :kigyoCode
+   AND [S_入出荷予定伝票HF].[企業伝票番号] = :denpyoNumber
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        return $stmt->executeSql();
+    }
+
+    /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
