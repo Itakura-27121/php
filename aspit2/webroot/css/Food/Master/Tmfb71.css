@@ -95,20 +95,13 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai thead tr td.code {
-    width: 45px;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    text-align: right;
-}
-
-#detailTable_loadMeisai thead tr td.name {
-}
-
 #detailTable_loadMeisai tbody tr td.copy {
     width: 60px;
     text-align: center;
+}
+
+#detailTable_loadMeisai thead tr td.code {
+    width: 45px;
 }
 
 #detailTable_loadMeisai tbody tr td.code {
