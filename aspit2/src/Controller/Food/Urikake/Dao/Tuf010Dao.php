@@ -913,8 +913,8 @@ SQL;
     /**
      * [S_売上伝票HF]の更新処理
      *
-     * @param string $kigyoCode 企業CD
-     * @param string $denpyoNumber 伝票番号
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
      * @param string $updateDateTime 更新日時
      * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -948,6 +948,53 @@ UPDATE [S_売上伝票HF]
    AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
    AND [S_売上伝票HF].[企業CD] = :kigyoCode
    AND [S_売上伝票HF].[企業伝票番号] = :denpyoNumber
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [S_売上伝票ｻﾌﾞHF]の更新処理
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
+     * @param string $updateDateTime 更新日時
+     * @return int 更新件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateUriageDenpyoSubHF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    {
+        //SQL作成
+        $sql = <<<SQL
+UPDATE [S_売上伝票ｻﾌﾞHF]
+   SET [配送ﾊﾟﾀｰﾝCD] = [S_仕入伝票ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD]
+     , [消費税率] = [S_仕入伝票ｻﾌﾞHF].[消費税率]
+     , [伝票内税消費税金額] = [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額]
+     , [店舗伝票内税消費税金額] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額]
+     , [ﾕｰｻﾞID] = :userID
+     , [更新日付] = :updateDateTime
+     , [消費税率_軽減] = [S_仕入伝票ｻﾌﾞHF].[消費税率_軽減]
+     , [店舗伝票内税対象金額] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税対象金額]
+     , [店舗伝票内税対象金額_標準税率対象] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象]
+     , [店舗伝票内税対象金額_軽減税率対象] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象]
+     , [店舗伝票内税消費税金額_標準税率対象] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額_標準税率対象]
+     , [店舗伝票内税消費税金額_軽減税率対象] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額_軽減税率対象]
+     , [伝票内税対象金額] = [S_仕入伝票ｻﾌﾞHF].[伝票内税対象金額]
+     , [伝票内税対象金額_標準税率対象] = [S_仕入伝票ｻﾌﾞHF].[伝票内税対象金額_標準税率対象]
+     , [伝票内税対象金額_軽減税率対象] = [S_仕入伝票ｻﾌﾞHF].[伝票内税対象金額_軽減税率対象]
+     , [伝票内税消費税金額_標準税率対象] = [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額_標準税率対象]
+     , [伝票内税消費税金額_軽減税率対象] = [S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額_軽減税率対象]
+     , [伝票非課税対象金額] = [S_仕入伝票ｻﾌﾞHF].[伝票非課税対象金額]
+     , [店舗伝票非課税対象金額] = [S_仕入伝票ｻﾌﾞHF].[店舗伝票非課税対象金額]
+  FROM [S_仕入伝票ｻﾌﾞHF]
+ WHERE [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票ｻﾌﾞHF]. [企業CD]
+   AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
+   AND [S_売上伝票ｻﾌﾞHF].[企業CD] = :kigyoCode
+   AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = :denpyoNumber
 SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
