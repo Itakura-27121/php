@@ -834,6 +834,83 @@ SQL;
     }
 
     /**
+     * [S_売上伝票MF] の登録処理
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $denpyoNumber   伝票番号
+     * @param string $updateDateTime 更新日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertUriageDenpyoMF(string $kigyoCode, string $denpyoNumber, string $updateDateTime): int
+    {
+        //SQL構築（DELETE）
+        $sql = <<<SQL
+DELETE FROM [S_売上伝票MF]
+ WHERE [企業CD] = :kigyoCode
+   AND [企業伝票番号]  = :denpyoNumber
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('denpyoNumber', $denpyoNumber);
+        $stmt->executeSql();
+
+        //SQL構築（INSERT）
+        $sql = <<<SQL
+INSERT INTO [S_売上伝票MF]
+( [企業CD]
+, [企業伝票番号]
+, [行番号]
+, [企業食材CD]
+, [業者食材CD]
+, [発注数量]
+, [出荷数量]
+, [売上数量]
+, [店舗売上単価]
+, [店舗売上金額]
+, [売上単価]
+, [売上金額]
+, [ﾕｰｻﾞID]
+, [更新日付]
+, [消費税区分]
+, [消費税率区分]
+, [税抜単価]
+, [店舗税抜単価]
+, [単価消費税]
+, [店舗単価消費税])
+SELECT [企業CD]
+     , [企業伝票番号]
+     , [行番号]
+     , [企業食材CD]
+     , [業者食材CD]
+     , [発注数量]
+     , [仕入数量]
+     , [仕入数量]
+     , [店舗仕入単価]
+     , [店舗仕入金額]
+     , [仕入単価]
+     , [仕入金額]
+     , :userId
+     , :updateDateTime
+     , [消費税区分]
+     , [消費税率区分]
+     , [税抜単価]
+     , [店舗税抜単価]
+     , [単価消費税]
+     , [店舗単価消費税]
+  FROM [S_仕入伝票MF]
+ WHERE 企業CD = :kigyoCode
+   AND 企業伝票番号= :denpyoNumber;
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('denpyoNumber', $denpyoNumber);
+        return $stmt->executeSql();
+    }
+
+    /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
