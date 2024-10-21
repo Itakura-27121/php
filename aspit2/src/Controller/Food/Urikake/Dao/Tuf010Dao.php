@@ -1143,6 +1143,29 @@ SQL;
     }
 
     /**
+     * [S_違算伝票明細]の削除処理
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $denpyoNumber 伝票番号
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteIsanDenpyoMeisai(string $kigyoCode, string $denpyoNumber)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [S_違算伝票明細]
+ WHERE [企業CD] = :kigyoCode
+   AND [企業伝票番号] = :denpyoNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('denpyoNumber', $denpyoNumber);
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [Z_プロトタイプ設定]のレコード更新処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
