@@ -25,11 +25,11 @@
 }
 
 #requestContainer #detailTable_loadMeisai tbody tr td.date {
-    min-width: 70px;
+    min-width: 75px;
 }
 
 #requestContainer #detailTable_loadMeisai thead tr td.weekday {
-    min-width: 55px;
+    width: 72px;
 }
 
 #requestContainer #detailTable_loadMeisai thead tr td.picking {
@@ -85,8 +85,9 @@
     width: 70px;
 }
 
-#detailTable_loadMeisai {
-    width: 1280px;
+#detailArea_loadMeisai #detailTable_loadMeisai {
+    min-width: 1000px;
+    max-width: 1280px;
     /*table.detail-table 指定*/
 }
 
@@ -94,32 +95,15 @@
     text-align: center;
 }
 
+#detailTable_loadMeisai thead tr td.code {
+    width: 45px;
+}
+
 #detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai thead tr td.name {
 }
 
 #detailTable_loadMeisai tbody tr td.copy {
@@ -128,7 +112,6 @@
 }
 
 #detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
     text-align: right;
 }
 
@@ -137,18 +120,23 @@
 }
 
 #detailTable_loadMeisai tbody tr td.date {
-    width: 80px;
+    min-width: 60px;
     color: white;
     background-color: #ea5c52 !important;
     font-weight: bold;
 }
 
-#detailTable_loadMeisai thead tr td.weekday {
-    width: 72px;
+#detailTable_loadMeisai tbody tr td.shimeTime {
+    width: 75px;
+}
+
+#detailArea_loadMeisai #detailTable_loadMeisai thead tr td.weekday {
+    min-width: 49px;
+    max-width: 70px;
 }
 
 #detailTable_loadMeisai thead tr td.picking {
-    width: 80px;
+    width: 70px;
 }
 
 #detailTable_loadMeisai tbody tr td.parent-notice {
@@ -156,7 +144,7 @@
 }
 
 #detailTable_loadMeisai thead tr td.holiday {
-    width: 144px;
+    width: 105px;
 }
 
 /*endregion*/
@@ -178,7 +166,12 @@
 
 /*複写先テーブル*/
 #confirmForm .criteria-none-tab {
-    min-width: 1310px;
+    min-width: 1000px;
+    padding: 0 30px 0 10px;
+}
+
+#confirmForm .criteria-none-tab #detailTable_loadMeisai {
+    max-width: 1280px;
 }
 
 /*確認画面 凡例用*/
@@ -222,7 +215,6 @@ div.sample-tenpo {
 
 /*region 凡例用 */
 div.sample-container {
-    width: 430px;
     margin: 10px 0 5px 0;
 }
 
