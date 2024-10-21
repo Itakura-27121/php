@@ -768,12 +768,10 @@ SQL;
 
         //SQL実行
         $stmt = $this->prepare($sql);
-        for ($i = 1; $i <= 2; $i++) {
-            $stmt->bindStrValue('kigyoCode_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $kigyoCode);
-        }
-        for ($i = 1; $i <= 2; $i++) {
-            $stmt->bindStrValue('kigyoDenpyoNumber_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $kigyoDenpyoNumber);
-        }
+        $stmt->bindStrValue('kigyoCode_01', $kigyoCode);
+        $stmt->bindStrValue('kigyoCode_02', $kigyoCode);
+        $stmt->bindStrValue('kigyoDenpyoNumber_01', $kigyoDenpyoNumber);
+        $stmt->bindStrValue('kigyoDenpyoNumber_02', $kigyoDenpyoNumber);
         for ($i = 1; $i <= 8; $i++) {
             $stmt->bindStrValue('kingakuDisplayKubun_' . str_pad((string)$i, 2, "0", STR_PAD_LEFT), $kingakuDisplayKubun);
         }
