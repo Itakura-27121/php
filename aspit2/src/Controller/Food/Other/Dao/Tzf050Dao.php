@@ -7,35 +7,22 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other\Dao;
 
 //インポート
+use App\Common\Dao\AspitStatementForBatch;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
-use App\Common\Dao\Food\LPreviewLogDao;
+use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\EnableFilter;
-use App\Common\Enum\Food\LStatusCode;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use DateTimeImmutable;
 
 
 /**
  * 「ASPIT使用状況測定データダウンロード」画面のDAOクラス。
- *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
@@ -92,66 +79,30 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT
+SELECT
  [MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑID]
  ,[MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑ略称]
- ,[MNT_ｼｽﾃﾑ設定].[表示順]
   FROM [MNT_ｼｽﾃﾑ設定] WITH(NOLOCK)
-WHERE EXISTS (
-SELECT * FROM [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細]
-WHERE [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ｼｽﾃﾑID] = [MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑID]
-AND [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD] = :patternCode
-)
-ORDER BY [MNT_ｼｽﾃﾑ設定].[表示順] ASC
+LEFT JOIN  [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細] WITH(NOLOCK)
+ON [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ｼｽﾃﾑID] = [MNT_ｼｽﾃﾑ設定].[ｼｽﾃﾑID]
+WHERE [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD] = :patternCode
+ORDER BY [MNT_ASPIT使用状況測定ﾃﾞｰﾀDLﾊﾟﾀｰﾝ詳細].[出力順] ASC
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternCode', $patternCode);
 
         //複数項目取得
-        $data = $stmt->selectArrayData();
-
-        return $data;
+        return $stmt->selectKeyValueData();
     }
 
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -170,16 +121,14 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -194,7 +143,7 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -263,7 +212,7 @@ SQL;
         if ($this->notEmpty($criteria['kigyoName'])) {
             $sql .= ' AND [M_企業].[企業名称] like :kigyoName';
             $kigyoNameLike = $this->formatToFuzzySearch($criteria['kigyoName']);
-            $parameterInfoList->addStrValue('protoName', $kigyoNameLike);
+            $parameterInfoList->addStrValue('kigyoName', $kigyoNameLike);
         }
 
         //プリペアドステートメント
@@ -275,7 +224,7 @@ SQL;
     /**
      * ワークテーブルの行番号更新処理。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function updateWorkRowNumber(string $createDateTime)
@@ -414,651 +363,92 @@ SQL;
     }
     //endregion
 
-    //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
+    //region kickExeDownloadメソッドでの利用を想定したメソッド
+
     /**
-     * 検索条件指定による[W_抽出条件]登録処理。
+     * [Z_バッチ実行SQL]へのデータ取得SQL登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [W_バッチ連携抽出条件].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string [Z_バッチ実行SQL].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isPreview = false)
+    public function insertBatchSql_ForSelectData(array $requestData): string
     {
-        $aspitSession = $this->getAspitSession();
-        //事前削除
-        $this->deleteWCondition($createDateTime);
-
-        //$optionCriteriaを組み立て
-        if ($this->notEmpty($criteria['protoCodeList'])) {
-            $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-        } else {
-            $protoCodeList = [];
-        }
-        $optionCriteria = [
-            'protoCodeMethod' => $criteria['protoCodeMethod'],
-            'protoCodeFrom'   => $criteria['protoCodeFrom'] ?: '',
-            'protoCodeTo'     => $criteria['protoCodeTo'] ?: '',
-            'protoCodeList'   => implode(',', $protoCodeList),
-            'protoName'       => $criteria['protoName'] ?: '',
-        ];
-        if ($isPreview) {
-            //帳票出力形式の設定値取得
-            $configurePdfData = $this->selectConfigurePdfData();
-            $optionCriteria += [
-                'userId'     => $aspitSession->logonUserId(),
-                'formatPage' => $configurePdfData['formatPage'],
-                'formatDate' => $configurePdfData['formatDate'],
-                'formatTime' => $configurePdfData['formatTime'],
-            ];
-        }
-
-        //登録処理
-        $sql = <<<SQL
-INSERT INTO [W_バッチ連携抽出条件]
-([作成日時]
-,[AspitID]
-,[対象期間From]
-,[対象期間To]
-,[オプション条件]
-) VALUES
-(:createDateTime
-,:aspitId
-,''
-,''
-,:optionCriteria
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
-        $stmt->bindStrValue('optionCriteria', json_encode($optionCriteria));
-        $stmt->executeSql();
+        //検索条件をバッチ実行SQLに保存し、処理IDを返す
+        $stmt = $this->getStmt_selectDataByRequestData($requestData);
+        $dao = new ZBatchSqlDao($this->info);
+        return $dao->insertBatchSql($this->programId, $stmt);
     }
 
     /**
-     * [W_バッチ連携抽出条件]の事前削除
+     * select用のステートメントを返却する。
      *
-     * @param string $createDateTime [作成日時]
+     * @param array $requestData 検索条件（画面のフォーム入力データ）
+     * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWCondition(string $createDateTime)
+    private function getStmt_selectDataByRequestData(array $requestData): AspitStatementForBatch
     {
-        $sql = 'DELETE FROM [W_バッチ連携抽出条件] WHERE [作成日時] = :createDateTime AND [AspitID] = :aspitId';
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
-    }
-    //endregion
-
-    //region updateメソッドでの利用を想定したサンプルメソッド
-
-    /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
-    }
-    //endregion
-
-    //region insertメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [Z_プロトタイプ用]のレコード登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertRecord(array $requestData, string $updateDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
-        return $stmt->executeSql();
-    }
-    //endregion
-
-    //region previewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [SVJ_納品明細書_通常伝票]作成処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * サンプルなのでべたべたに固定値。
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertWorkForPdf(string $createDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [SVJ_納品明細書_通常伝票]
-([SESSIONID]
-,[作成日時]
-,[企業CD]
-,[企業名]
-,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
-,[FCｵｰﾅｰ企業CD]
-,[FCｵｰﾅｰ企業名]
-,[店舗CD]
-,[店舗名]
-,[部門CD]
-,[部門名称]
-,[伝票番号]
-,[伝票区分]
-,[仕入先CD]
-,[仕入先名]
-,[営業所CD]
-,[営業所名]
-,[売上日]
-,[発注日]
-,[納品日]
-,[行番号]
-,[企業食材CD]
-,[企業食材名称]
-,[業者食材CD]
-,[業者食材名称]
-,[規格]
-,[入数]
-,[発注数量]
-,[発注単位]
-,[単位]
-,[納品数量]
-,[単価]
-,[食材合計金額]
-,[伝票判定区分]
-,[伝票符号]
-,[税出力区分]
-,[外税対象金額]
-,[消費税]
-,[合計金額]
-,[伝票金額]
-,[店舗仕入単価設定区分]
-,[選択ﾌﾗｸﾞ]
-,[納品先CD]
-,[納品先名称]
-,[納品先住所]
-,[伝票発行区分]
-,[更新ﾌﾗｸﾞ]
-,[摘要文言]
-,[配送ﾊﾟﾀｰﾝCD]
-,[配送ﾊﾟﾀｰﾝ名称]
-)
- VALUES
-(:sessionId
-,:createDateTime
-,0
-,''
-,0
-,0
-,''
-,0
-,''
-,0
-,''
-,0
-,0
-,0
-,''
-,0
-,''
-,''
-,''
-,''
-,0
-,''
-,''
-,''
-,''
-,''
-,0
-,0
-,''
-,''
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,0
-,1
-,''
-,''
-,''
-,0
-,0
-,''
-,0
-,''
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('sessionId', substr($this->getAspitID(), 0, 20));
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * ワーク存在チェックと帳票用SQL取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [SVJ_納品明細書_通常伝票].[作成日時]
-     * @return string 帳票用SQL（※データなし時は空文字・※帳票用SQLはアドホッククエリ）
-     * @throws AspitNoRecordException レコードなし時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistWorkAndGetPdfSql(string $createDateTime): string
-    {
-        $sessionId = substr($this->getAspitID(), 0, 20);
-        //SQL構築
         $sql = <<<SQL
 SELECT
- [SVJ_納品明細書_通常伝票].*
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業CD] ELSE ISNULL([FCｵｰﾅｰ企業CD],[企業CD]) END)
- ELSE [企業CD]
- END AS 表示企業CD
-,CASE WHEN [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = '1'
- THEN (CASE WHEN [FCｵｰﾅｰ企業CD] = '0' THEN [企業名] ELSE ISNULL([FCｵｰﾅｰ企業名],[企業名]) END)
- ELSE [企業名]
- END AS 表示企業名
- FROM [SVJ_納品明細書_通常伝票] WITH(NOLOCK)
- WHERE [SESSIONID] = '$sessionId'
- AND [作成日時] = '$createDateTime'
- AND [選択ﾌﾗｸﾞ] = 1
- ORDER BY
- [企業CD]
-,[伝票番号]
-,[納品日]
-,[行番号]
+[企業CD]
+FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+AND [出力ﾌﾗｸﾞ]= 1
 SQL;
-        //存在チェック処理
+
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        if ($stmt->selectExistData()) {
-            return $sql;
-        } else {
-            throw new AspitNoRecordException();
-        }
-    }
-    //endregion
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $kigyoCodeList = implode(',', $stmt->selectFirstCol());
 
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $programId      プログラムID
-     * @return string [L_プレビューログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
-    {
-        $criteriaList = [];
-        $criteria = '';
+        $sql = <<<SQL
+SELECT :systemIDList,:kigyoCodeList,:getsudoYYYYMM,:patternCode
+SQL;
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepareForBatch($sql, 180);
+        $stmt->bindStrValue('systemIDList', $requestData['outputTargetList']);
+        $stmt->bindStrValue('kigyoCodeList', $kigyoCodeList);
+        $stmt->bindStrValue('getsudoYYYYMM', $requestData['targetGetsudo']);
+        $stmt->bindIntValue('patternCode', $requestData['patternCode']);
 
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        //・設定リストの取得
-        $settingList = $this->selectSettingList();
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
-
-        $dao = new LPreviewLogDao($this->info);
-        $shoriId = $dao->insertPreviewLog($createDateTime, $programId, '');
-        $dao->insertPreviewCriteria($shoriId, $createDateTime, $criteriaList);
-        return $shoriId;
+        return $stmt;
     }
 
-    /**
-     * [L_プレビューログF]と[L_プレビュー検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 削除行数
-     */
-    public function deletePreviewLogTables(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->deletePreviewLogAndCriteria($shoriId);
-    }
-
-    /**
-     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
-     * @throws AspitDatabaseException
-     */
-    public function selectConfigurePdfData(): array
-    {
-        $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
-    }
-    //endregion
-
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewStatus(string $shoriId): string
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectPreviewStatus($shoriId);
-    }
-
-    /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
-     * @return int 更新行数
-     */
-    public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
-    }
-    //endregion
-
-    //region kickExeDownloadメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_ダウンロードログF]・[L_ダウンロード検索条件F] への登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param array  $settingList    設定リスト
      * @param string $programId      プログラムID
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, string $programId): string
     {
+        $sql = <<<SQL
+SELECT
+[企業名称]
+FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+AND [出力ﾌﾗｸﾞ]= 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $kigyoNameList = implode(',', $stmt->selectFirstCol());
+
         $criteriaList = [];
-        $criteria = '';
-
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
-                    } else {
-                        $criteria = '指定無し';
-                    }
-                }
-                break;
-        }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
-
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
-        }
-
+        $criteriaList[] = ['name' => '対象月度', 'value' => $requestData['targetGetsudo']];
+        $criteriaList[] = ['name' => '出力対象', 'value' => $requestData['outputTargetNameList']];
+        $criteriaList[] = ['name' => '企業名称', 'value' => $kigyoNameList];
 
         $dao = new LDownloadLogDao($this->info);
         $shoriId = $dao->insertDownloadLog($createDateTime, $programId, '');
@@ -1068,8 +458,6 @@ SQL;
 
     /**
      * [L_ダウンロードログF]と[L_ダウンロード検索条件F] の削除処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * ダウンロード用のバッチ起動処理で通信エラー発生した際に、処理中のレコードを除去するために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
@@ -1084,11 +472,9 @@ SQL;
     }
     //endregion
 
-    //region waitDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
      * @return string [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]
@@ -1103,8 +489,6 @@ SQL;
     /**
      * [L_ダウンロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * ダウンロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
@@ -1118,153 +502,9 @@ SQL;
     }
     //endregion
 
-    //region uploadFileメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_アップロードログF] への登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $targetFileName 処理対象ファイル名
-     * @param string $targetFilePath 処理対象のファイルパス
-     * @return string [L_アップロードログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertUploadLog(string $targetFileName, string $targetFilePath): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [L_アップロードログF]
-([実行日時]
-,[ProgramId]
-,[実行ユーザID]
-,[ログオン利用者区分]
-,[作業ユーザ企業CD]
-,[作業ユーザ店舗CD]
-,[ファイル名]
-,[処理対象ファイルパス]
-)
-VALUES
-(replace(CONVERT(varchar, getdate(), 121), '-', '/')
-,:programId
-,:logonUserId
-,:logonUserType
-,:kigyoCode
-,:tenpoCode
-,CONVERT(varchar(200), :targetFileName)
-,:targetFilePath
-)
-SQL;
-        $aspitSession = $this->getAspitSession();
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('logonUserType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        $stmt->bindIntValue('tenpoCode', $aspitSession->workBrcCode());
-        $stmt->bindStrValue('targetFileName', $targetFileName);
-        $stmt->bindStrValue('targetFilePath', $targetFilePath);
-        //INSERT実行
-        $rowCount = $stmt->executeSql();
-        if ($rowCount > 0) {
-            //処理IDの取得
-            $shoriId = $this->conn->lastInsertId();
-            if (is_numeric($shoriId)) {
-                return $shoriId;
-            } else {
-                throw new AspitDatabaseUnexpectedException();
-            }
-        } else {
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-
-    /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]を異常終了に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId [L_アップロードログF].[処理ID]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateUploadLogStatusFailed(string $shoriId)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
- [処理ｽﾃｰﾀｽ] = 999
- WHERE [処理ID] = :shoriId
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('shoriId', $shoriId);
-        //UPDATE実行
-        $stmt->executeSql();
-    }
-    //endregion
-
-    //region waitUploadメソッドでの利用を想定したサンプルメソッド
-    /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return string [L_アップロードログF].[処理ｽﾃｰﾀｽ]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectUploadLogStatus(string $shoriId): string
-    {
-        //SQL構築
-        $sql = 'SELECT [処理ｽﾃｰﾀｽ] FROM [L_アップロードログF] WITH(NOLOCK) WHERE [処理ID] = :shoriId';
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        //単一項目取得用
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            return LStatusCode::NG;
-        }
-    }
-
-    /**
-     * [L_アップロードログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * アップロード用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
-     * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
-     *
-     * @param string $shoriId [L_アップロードログF].[処理ID]
-     * @return int 更新行数
-     */
-    public function updateUploadLogStatus_ProcessingToFailed(string $shoriId): int
-    {
-        try {
-            //SQL構築
-            $sql = <<<SQL
-UPDATE [L_アップロードログF] SET
- [処理ｽﾃｰﾀｽ] = 999
- WHERE [処理ID] = :shoriId
-   AND [処理ｽﾃｰﾀｽ] < 100
-SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('shoriId', $shoriId);
-            //DELETE実行
-            return $stmt->executeSql();
-        } catch (AspitDatabaseException $ignore) {
-            return 0;
-        }
-    }
-    //endregion
-
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
@@ -1278,106 +518,7 @@ SQL;
     }
 
     /**
-     * [L_ダウンロード検索条件F] の取得処理（ダウンロード実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_ダウンロード検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDownloadCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LDownloadLogDao($this->info);
-        return $dao->selectListOfDownloadCriteria($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_アップロードログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param int $limitCount 抽出件数
-     * @return array [L_アップロードログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectUploadHistory(int $limitCount): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT TOP 100
- [処理ID]
-,[実行日時]
-,[実行ユーザID]
-,[処理ｽﾃｰﾀｽ]
-,[対象件数]
-,[処理件数]
-,[エラー件数]
-,[ファイル名]
-,[処理対象ファイルパス]
-,[バックアップファイルパス]
-,[エラーファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
- AND ログ.[ログオン利用者区分] = :logonUserType
- ORDER BY ログ.[実行日時] DESC
-SQL;
-        $aspitSession = $this->getAspitSession();
-        $sql = str_replace('TOP 100', "TOP $limitCount", $sql);
-        if ($aspitSession->logonUserType() === UserType::ASPIT) {
-            //管理者ユーザは一般ユーザの履歴を参照可能
-            $sql = str_replace('AND ログ.[ログオン利用者区分] = :logonUserType', '', $sql);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
-        }
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * [L_プレビューログF] の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array [L_プレビューログF]の２次元配列
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewLog(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
-     * [L_プレビュー検索条件F] の取得処理（プレビュー実行履歴の検索条件の取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $fcmode   FCMode
-     * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_プレビュー検索条件F]の２次元配列 ] という構造）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectPreviewCriteria(string $fcmode, int $keepDays): array
-    {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
-    }
-
-    /**
      * [L_ダウンロードログF] の取得処理（ダウンロードファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId   処理ID
      * @param string $fcmode    FCMode
@@ -1392,74 +533,35 @@ SQL;
         return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
     }
 
+    //endregion
+
+    //region updateCheckAllでの利用を想定したメソッド群
+
     /**
-     * [L_アップロードログF] の取得処理（ダウンロードファイルパスの取得）。
+     * 選択フラグの全選択・全選択解除処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
+     * @param string $createDateTime 作成日時
+     * @param bool   $checked        true:出力フラグを1にする,false:出力フラグを0にする
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
      */
-    public function selectUploadFileInfo(string $shoriId): array
+    public function updateWorkCheck(string $createDateTime, bool $checked): int
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- ログ.[ファイル名]
-,ログ.[バックアップファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
-SQL;
-        $aspitSession = $this->getAspitSession();
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindStrValue('programId', $this->programId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = $fileInfo['ファイル名'];
-        $filePath = $fileInfo['バックアップファイルパス'];
-        return [$fileName, $filePath];
-    }
-
-    /**
-     * [L_アップロードログF] の取得処理（エラーファイルパスの取得）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $shoriId 処理ID
-     * @return array [ダウンロード指定用のファイル名, ダウンロードさせるファイルのパス]
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
-     */
-    public function selectUploadErrorFileInfo(string $shoriId): array
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- ログ.[ファイル名]
-,ログ.[エラーファイルパス]
- FROM [L_アップロードログF] AS ログ WITH(NOLOCK)
- WHERE ログ.[処理ID] = :shoriId
- AND ログ.[ProgramId] = :programId
- AND ログ.[作業ユーザ企業CD] = :kigyoCode
+UPDATE [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL] SET
+  [出力ﾌﾗｸﾞ] = :outputFlag
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoriId', $shoriId);
-        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
-        //１次元配列取得用
-        $fileInfo = $stmt->selectFirstRow();
-        $fileName = 'err_' . $fileInfo['ファイル名'];
-        $filePath = $fileInfo['エラーファイルパス'];
-        return [$fileName, $filePath];
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('outputFlag', $checked ? '1' : '0');
+        //更新処理
+        return $stmt->executeSql();
     }
+
     //endregion
 }

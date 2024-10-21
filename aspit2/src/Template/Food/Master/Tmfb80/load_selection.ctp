@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Master\Item\Tmfb80Define;
 use App\View\AspitFoodView;
 
@@ -11,10 +12,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $selectionData
+ * @var array         $shimeTimeList
  * @var array         $requestData
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 /**
  * 設定区分のクラスを返却する
@@ -33,6 +34,10 @@ $getOperationClass = function (string $operation) {
             return '';
     }
 };
+//システム日付(yyyy/MM/dd)
+$today = date_create_immutable('today')->format(DateTimeUtility::DATE);
+//明細表示用判定
+$isLoadMeisai = $requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI ? 1 : 0;
 //ヘッダ固定のため、fixed_midashi.jsを利用
 $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 ?>
@@ -40,7 +45,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
 <?php if ($resultCode === CODE_SUCCESSFUL): ?>
     <!--suppress HtmlUnknownAttribute : ヘッダ固定の為 -->
     <table class="selection-table detail-table" _fixedhead="<?= $fixedHead; ?>">
-        <?php if ($requestData['loadTypeFrom'] === Tmfb80Define::LOAD_TYPE_MEISAI): ?>
+        <?php if ($isLoadMeisai): ?>
             <thead>
             <tr>
                 <td class="check" colspan="2">選択</td>
@@ -77,7 +82,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <tr>
                     <td class="dummy selection-chiku"></td>
                     <td class="check">
-                        <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                        <?php if ($rowData['対象日付'] >= $today): ?>
+                            <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                        <?php endif; ?>
                         <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
                     </td>
                     <td class="operation">
@@ -85,7 +92,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     </td>
                     <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
                     <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
-                    <td class="shime-time"><?= h($rowData['締時間']) ?></td>
+                    <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                     <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                 </tr>
             <?php endforeach; ?>
@@ -108,7 +115,9 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <tr>
                         <td class="dummy selection-chiku"></td>
                         <td class="check">
-                            <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                            <?php if ($rowData['対象日付'] >= $today): ?>
+                                <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
+                            <?php endif; ?>
                             <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
                         </td>
                         <td class="operation">
@@ -116,7 +125,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                         </td>
                         <td class="nouhin-date"><?= h($rowData['納品日']) ?></td>
                         <td class="hacchu-date"><?= h($rowData['発注日']) ?></td>
-                        <td class="shime-time"><?= h($rowData['締時間']) ?></td>
+                        <td class="shime-time"><?= h($shimeTimeList[$rowData['締時間']]) ?></td>
                         <td class="haisou-pattern"><?= h($rowData['配送パターン名']) ?></td>
                     </tr>
                 <?php endforeach; ?>

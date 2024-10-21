@@ -73,7 +73,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -137,14 +136,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExeDownload" value="kickExeDownload">
-    <input type="button" id="dummy_loadLayerDownload" value="loadLayerDownload">
 
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -155,8 +147,6 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>

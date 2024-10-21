@@ -847,26 +847,30 @@ function asOnClick_allCopyButton_loadLayerShimeTime() {
 function asOnClick_allCopyButton_loadLayerHaisou() {
     const $leadTimeSource = $("#leadTimeSource");
     const $pickingSource = $("#pickingSource");
-    //・リードタイム：必須チェック
-    if (!aspit.validateSelected($leadTimeSource, "リードタイム", ["-1"])) {
-        return false;
-    }
-    //・ピッキング日：必須チェック
-    if (!aspit.validateSelected($pickingSource, "ピッキング日", ["-1"])) {
-        return false;
-    }
+    const xIsSelectedLeadTime = aspit.isSelected($leadTimeSource, ["-1"]);
+    const xIsSelectedPicking = aspit.isSelected($pickingSource, ["-1"]);
 
+    //・リードタイムまたはピッキング日：必須チェック
+    if (!xIsSelectedLeadTime && !xIsSelectedPicking) {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "リードタイムまたはピッキング日"));
+        aspit.setFocus($leadTimeSource);
+        return false;
+    }
     //・リードタイム：一括反映
-    for (let i = 1; i <= 7; i++) {
-        $(`#leadTime_${i}`).val($leadTimeSource.val());
-        asChangeLeadTime($leadTimeSource.val(), i);
+    if (xIsSelectedLeadTime) {
+        for (let i = 1; i <= 7; i++) {
+            $(`#leadTime_${i}`).val($leadTimeSource.val());
+            asChangeLeadTime($leadTimeSource.val(), i);
+        }
     }
     //・ピッキング日：一括反映
-    $("select[name^=picking_]").each(function () {
-        if ($(this).is(":visible")) {
-            $(this).val($pickingSource.val());
-        }
-    });
+    if (xIsSelectedPicking) {
+        $("select[name^=picking_]").each(function () {
+            if ($(this).is(":visible")) {
+                $(this).val($pickingSource.val());
+            }
+        });
+    }
 
     isModified_layerForm = true;
 }

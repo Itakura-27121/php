@@ -82,9 +82,6 @@ class Tmfb80Define
     }
     //endregion
 
-    //region TODO なにかしら追加予定
-    //endregion
-
     //region 参照区分
 
     /** 地区 */

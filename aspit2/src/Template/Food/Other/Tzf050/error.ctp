@@ -3,7 +3,7 @@
 use App\View\AspitFoodView;
 
 /**
- * 「サンプル画面(明細あり)」のエラー画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」のエラー画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this

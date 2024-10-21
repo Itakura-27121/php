@@ -93,18 +93,22 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr class="operation-lead-time display-none">
-                    <td class="criteria-cell-label description">
-                        リードタイム
-                        <input type="hidden" class="id" value="description_leadTime">
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            リードタイム
+                            <input type="hidden" class="id" value="description_leadTime">
+                        </span>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('leadTime_loadLayer', $leadTimeList, ['val' => $singleData['リードタイム']]); ?>
                     </td>
                 </tr>
                 <tr class="operation-shime-time display-none">
-                    <td class="criteria-cell-label description">
-                        締時間
-                        <input type="hidden" class="id" value="description_shimeTime">
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            締時間
+                            <input type="hidden" class="id" value="description_shimeTime">
+                        </span>
                     </td>
                     <td>
                         <?= $this->AspitFood->select('shimeTime_loadLayer', $shimeTimeList, ['val' => $singleData['締時間']]); ?>
@@ -127,6 +131,8 @@ use App\View\AspitFoodView;
         </div>
         <?= $this->AspitFood->hidden('rowKey', ['val' => $singleData['rowKey']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
+        <?php /*▼▼▼ Jsで参照する隠し項目 ▼▼▼*/ ?>
+        <input type="hidden" id="targetDate_loadLayerSingle" value="<?= h($singleData['対象日付']) ?>">
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerSingle" value="<?= h($resultCode) ?>"/>

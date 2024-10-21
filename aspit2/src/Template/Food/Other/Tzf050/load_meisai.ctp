@@ -4,7 +4,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「ASPIT使用状況測定データダウンロード」のサンプル明細画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -25,32 +25,31 @@ use App\View\AspitFoodView;
                 <div id="allOutputTarget_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
         </div>
-        <table id="criteriaTable" class="outputTargetArea_loadMeisai criteria-table">
+        <table id="outputTargetTable" class="outputTargetArea_loadMeisai criteria-table">
             <tr>
                 <td class="criteria-cell-label">
                     出力対象
                 </td>
                 <td class="cell-criteria-field outputTarget">
-                    <?php foreach ($meisaiHeaderList as $row): ?>
-                        <label>
-                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $row['ｼｽﾃﾑID']]); ?>
-                            <?= h($row['ｼｽﾃﾑ略称']) ?>
+                    <?php foreach ($meisaiHeaderList as $key => $value): ?>
+                        <label for=<?= $key ?>>
+                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $key, 'id' => $key]); ?>
+                            <?= h($value) ?>
                         </label>
                     <?php endforeach; ?>
-
                 </td>
             </tr>
         </table>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div class="flexbox-space-between">
+        <div class="flexbox-space-between width-full">
             <div class="flexbox-flex-start">
                 <div id="all_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
                 <div id="all_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
             <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+            <div id="commandKickExeDownload" class="pagination-button text-button">ダウンロード</div>
         </div>
-        <div id="commandKickExeDownload" class="pagination-button text-button">ダウンロード</div>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -96,7 +95,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['outputFlag_', 'code_', 'name_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

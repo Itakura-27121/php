@@ -5,8 +5,6 @@
  * @version  Rev 24.10.1  V2A9-516 配送締め時間設定の簡素化について（s-1231） 新規作成 by 伊藤
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -55,11 +53,9 @@
     height: 30px;
 }
 
-/*設定対象選択領域*/
-#selectionArea_loadMeisai {
-}
-
-#selectionContainer_loadMeisai {
+/*設定対象選択領域・下固定のボタン領域の調整*/
+#selectionContainer_loadMeisai,
+#selectionBottomContainer_loadMeisai > div {
     width: 680px;
 }
 
@@ -323,7 +319,7 @@ div.sample-calender-grid-layout div.sample-color {
     opacity: 0.75;
 }
 
-/*ダミー（営業所のrowspan部分）*/
+/*ダミー（地区のrowspan部分）*/
 .selection-table tbody tr td.dummy {
     width: 20px;
 }
