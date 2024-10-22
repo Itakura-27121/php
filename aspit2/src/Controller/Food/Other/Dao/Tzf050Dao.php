@@ -406,7 +406,11 @@ SQL;
         $kigyoCodeList = implode(',', $stmt->selectFirstCol());
 
         $sql = <<<SQL
-SELECT :systemIDList,:kigyoCodeList,:getsudoYYYYMM,:patternCode
+SELECT
+:systemIDList AS systemIDList
+,:kigyoCodeList AS kigyoCodeList
+,:getsudoYYYYMM AS getsudoYYYYMM
+,:patternCode AS patternCode
 SQL;
         //プリペアドステートメント（※タイムアウトを180秒に指定）
         $stmt = $this->prepareForBatch($sql, 180);
