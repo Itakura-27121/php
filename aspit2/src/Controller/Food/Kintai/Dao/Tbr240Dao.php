@@ -87,7 +87,7 @@ class Tbr240Dao extends KintaiDao
         $this->deleteWorkingListWorkData($criteria["tenpoCodeList"], $serverDate);
 
         foreach ($criteria["tenpoCodeList"] as $tenpoCode) {
-            // 対象日を当日でリセット
+            // 対象日を当日でリセット（※本来$criteria["today"]を上書き自体良くないが、保守修正なのでやむなく）
             $criteria["today"] = $today;
             // 日付判断
             $nowHourMin = date_create('now')->format('H:i');
