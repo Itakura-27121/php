@@ -98,7 +98,9 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
                 </td>
             </tr>
-        <?php endif ?>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('eigyosho', ['value' => $searchFormData['logonEigyoshoCode']]) ?>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label-search" id="idKigyoSearch">
                 企業名<?= $this->AspitFood->loupeIcon(); ?>
@@ -132,7 +134,6 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-
         <tr>
             <td class="criteria-cell-label">
                 表示条件
@@ -166,10 +167,14 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php else: ?>
-            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => $isTenpo ? '1' : '0']) ?>
+            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => '1']) ?>
         <?php endif; ?>
     </table>
 </div>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
+<?php foreach ($settingList['kigyoSimeDay'] as $key => $val): ?>
+    <?= $this->AspitFood->hidden($key, ['value' => $val]) ?>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
