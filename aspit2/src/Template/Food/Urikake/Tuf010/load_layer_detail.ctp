@@ -97,13 +97,13 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
-                    <td class="cell-criteria-field table-cell-right">
+                    <td class="cell-criteria-field table-cell-right" id="differenceTaxExcluded">
                         <?= h($headerData['差異税抜金額']); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">差異消費税(円)</td>
-                    <td class="cell-criteria-field table-cell-right">
+                    <td class="cell-criteria-field table-cell-right" id="differenceTax">
                         <?= h($headerData['差異消費税']); ?>
                     </td>
                 </tr>
@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                         <td class="shukka-kingaku table-cell-right" id="shukkaKingaku_<?= h($key); ?>">
                             <?= h($meisaiData['出荷金額']); ?>
                         </td>
-                        <td class="difference-kingaku table-cell-right" rowspan="2">
+                        <td class="difference-kingaku table-cell-right" rowspan="2" id="differenceKingaku_<?= h($key); ?>">
                             <?= h($meisaiData['差異金額']); ?>
                         </td>
                         <td class="shokuzai-code table-cell-right" rowspan="2">
@@ -165,7 +165,7 @@ use App\View\AspitFoodView;
                         <td class="unit-name table-cell-center" rowspan="2">
                             <?= h($meisaiData['単位名称']); ?>
                         </td>
-                        <td class="irisu table-cell-center" rowspan="2">
+                        <td class="irisu table-cell-center" rowspan="2" id="irisu_<?= h($key); ?>">
                             <?= h($meisaiData['発注入数']); ?>
                         </td>
                         <td class="shukka-tanka table-cell-right" id="shukkaTanka_<?= h($key); ?>">
@@ -200,8 +200,9 @@ use App\View\AspitFoodView;
             </table>
         </div>
 
-        <?= $this->AspitFood->hidden('kigyo', ['val' => $headerData['企業CD']]); ?>
+        <?= $this->AspitFood->hidden('kigyoCode', ['val' => $headerData['企業CD']]); ?>
         <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $headerData['企業伝票番号']]); ?>
+        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['作成日時']]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
