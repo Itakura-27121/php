@@ -320,11 +320,28 @@ class Tuf010Controller extends BaseAspitUrikakeController
         $requestData = ['isChoai' => '0', '作成日時' => '2024/10/21 14:50:00'];
         $headerData = [];
         $settingList = [];
+        //出荷訂正ボタン・違算消込ボタン制御（true:表示/false:非表示）
+        $shukkaCorrect = true;
+        $isanClearing = true;
 
         try {
             //TODO: ダミー値べた書き中
             $headerData = $dao->selectHeaderData('2024/10/16', '1');
             $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], '0');
+
+            //ボタン制御
+            if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
+                $shukkaCorrect = false;
+                $isanClearing = false;
+            }
+            if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
+                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['精算仕入日'])))
+                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['精算仕入日']))) {
+                $shukkaCorrect = false;
+            }
+            if (!$dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号'])) {
+                $isanClearing = false;
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -334,7 +351,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList', 'shukkaCorrect', 'isanClearing'));
     }
 
     /**
@@ -389,7 +406,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
-
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
