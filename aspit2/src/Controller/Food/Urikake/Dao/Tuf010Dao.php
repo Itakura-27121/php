@@ -799,10 +799,10 @@ SQL;
      *
      * @param string $kigyoCode         企業CD
      * @param string $kigyoDenpyoNumber 企業伝票番号
-     * @return boolean true:存在する、false:存在しない
+     * @return bool true:存在する、false:存在しない
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsIsanMeisai(string $kigyoCode, string $kigyoDenpyoNumber): boolean
+    public function selectExistsIsanMeisai(string $kigyoCode, string $kigyoDenpyoNumber): bool
     {
         $sql = <<<SQL
 SELECT COUNT(*) FROM [S_違算伝票明細] WITH(NOLOCK)
