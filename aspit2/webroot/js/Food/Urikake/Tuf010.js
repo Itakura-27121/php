@@ -397,8 +397,7 @@ function asChangeProtoCodeMethod() {
 }
 
 /**
- * asChangeKigyo()でやりたいこと
- *企業を変えたら、日付が変わるようにしたい
+ * 企業セレクトボックス変更時処理。
  */
 function asChangeKigyo() {
     const xKigyoCode = $("#kigyo").val();
