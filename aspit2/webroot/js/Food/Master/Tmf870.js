@@ -1011,8 +1011,7 @@ function as_getValidationUpdateHaisou(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
+             * @property {Object} resultData
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateHaisou");
 
@@ -1020,7 +1019,7 @@ function as_getValidationUpdateHaisou(vData) {
             const xFunc = (vData => {
                 return () => as_updateHaisou(vData);
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
-            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultData, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1043,6 +1042,7 @@ function as_updateHaisou(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              */
+            //TODO 受取値を $resultData['resultCode','resultMessage','errorWeekday'] に変更
             as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error
@@ -1106,16 +1106,15 @@ function as_getValidationUpdateShimeTime(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
-             **/
+             * @property {Object} resultData
+             */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationUpdateShimeTime");
 
             //結果を基にアラート表示
             const xFunc = (vData => {
                 return () => as_updateShimeTime(vData);
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
-            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultData, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1138,6 +1137,7 @@ function as_updateShimeTime(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              */
+            //TODO 受取値を $resultData['resultCode','resultMessage','errorWeekday'] に変更
             as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error
@@ -1176,8 +1176,7 @@ function as_getValidationDeleteHaisou(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
+             * @property {Object} resultData
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteHaisou");
 
@@ -1185,7 +1184,7 @@ function as_getValidationDeleteHaisou(vData) {
             const xFunc = (vData => {
                 return () => as_deleteHaisou(vData);
             })(aspit.getFormData(layerForm_loadLayerHaisou, null, null));
-            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultData, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1208,6 +1207,7 @@ function as_deleteHaisou(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              */
+            //TODO 受取値を $resultData['resultCode','resultMessage','errorWeekday'] に変更
             as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error
@@ -1246,8 +1246,7 @@ function as_getValidationDeleteShimeTime(vData) {
         , success: json => { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {string} resultType
-             * @property {string} resultMessage
+             * @property {Object} resultData
              */
             aspit.log("取得データ＝" + JSON.stringify(json), "as_getValidationDeleteShimeTime");
 
@@ -1255,7 +1254,7 @@ function as_getValidationDeleteShimeTime(vData) {
             const xFunc = (vData => {
                 return () => as_deleteShimeTime(vData);
             })(aspit.getFormData(layerForm_loadLayerShimeTime, null, null));
-            as_getValidation_success(json.resultType, json.resultMessage, xFunc);
+            as_getValidation_success(json.resultData, xFunc);
         }
         , error: as_getValidation_error
     });
@@ -1278,6 +1277,7 @@ function as_deleteShimeTime(vData) {
              * @property {number} resultCode
              * @property {string} resultMessage
              */
+            //TODO 受取値を $resultData['resultCode','resultMessage','errorWeekday'] に変更
             as_ajaxUpdateOrDelete_success(json.resultCode, json.resultMessage);
         }
         , error: as_ajaxUpdateOrDelete_error
@@ -1295,12 +1295,11 @@ function as_deleteShimeTime(vData) {
  * - 結果タイプが確認ならば、一度確認ダイアログを表示し、OKの場合にvFuncの更新または削除処理を実行する（キャンセル時は中断）
  * - 結果タイプがエラーならば、エラーメッセージをダイアログ表示し、処理中断
  *
- * @param {string} vType 結果タイプ
- * @param {string} vMessage メッセージ
+ * @param {Object} vResultData チェック結果オブジェクト [resultType, message, errorWeekday]
  * @param {Function} vFunc 更新関数、削除関数
  */
-function as_getValidation_success(vType, vMessage, vFunc) {
-    switch (vType) {
+function as_getValidation_success(vResultData, vFunc) {
+    switch (vResultData["resultType"]) {
         case RESULT_TYPE_VALID:
             isModified_layerForm = false;
 
@@ -1310,7 +1309,7 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_CONFIRM:
-            if (!confirm(vMessage)) {
+            if (!confirm(vResultData["message"])) {
                 //処理待ち画像非表示化
                 aspit.closeLoadingWait();
                 return;
@@ -1324,7 +1323,17 @@ function as_getValidation_success(vType, vMessage, vFunc) {
             }
             break;
         case RESULT_TYPE_ERROR:
-            alert(vMessage);
+            //アラート表示
+            alert(vResultData["message"]);
+            //指定がある場合、フォーカスする
+            if (vResultData["errorWeekday"] > 0) {
+                //TODO リードタイムか締時間の分岐は要検討
+                if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                    aspit.setFocus($(`#leadTime_${vResultData["errorWeekday"]}`));
+                } else {
+                    aspit.setFocus($(`#shimeTime_${vResultData["errorWeekday"]}`));
+                }
+            }
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;
@@ -1355,6 +1364,8 @@ function as_getValidation_error(responseText, textStatus, jqXHR) {
 //region レイヤ用のAjaxレスポンス処理
 /**
  * as_updateXXX, as_deleteXXXの成功時処理。
+ *
+ * TODO 受取値を $resultData['resultCode','resultMessage','errorWeekday'] に変更
  *
  * @param {number} vResultCode 結果コード
  * @param {string} vResultMessage 結果メッセージ
@@ -1390,6 +1401,15 @@ function as_ajaxUpdateOrDelete_success(vResultCode, vResultMessage) {
         case CODE_DELETE_FAILED:
             //更新削除 or 削除失敗
             alert(vResultMessage);
+            //指定がある場合、フォーカスする
+            if (vResultData["errorWeekday"] > 0) {
+                //TODO リードタイムか締時間の分岐は要検討
+                if ($(meisaiForm.searchType).val() === SEARCH_TYPE_HAISOU) {
+                    aspit.setFocus($(`#leadTime_${vResultData["errorWeekday"]}`));
+                } else {
+                    aspit.setFocus($(`#shimeTime_${vResultData["errorWeekday"]}`));
+                }
+            }
             break;
         default:
             //想定外エラー
