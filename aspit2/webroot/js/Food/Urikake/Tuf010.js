@@ -669,56 +669,6 @@ function asOnClick_loadLayerDetail() {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerDetail() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerDetail");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerDetail");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -747,6 +697,7 @@ function as_loadLayerDetail(vData) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
                 asChangeDifferenceInfoClass();
+                asAddComma();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -789,6 +740,83 @@ function asChangeDifferenceInfoClass() {
     }
 }
 
+/**
+ * カンマ付与処理
+ */
+function asAddComma() {
+    // 差異税抜金額
+    const differenceTaxExcluded = $("#differenceTaxExcluded");
+    if (!isNaN(parseInt(differenceTaxExcluded.text()))) {
+        differenceTaxExcluded.text(aspit.numberFormat(parseInt(differenceTaxExcluded.text())));
+    }
+
+    // 差異消費税
+    const differenceTax = $("#differenceTax");
+    if (!isNaN(parseInt(differenceTax.text()))) {
+        differenceTax.text(aspit.numberFormat(parseInt(differenceTax.text())));
+    }
+
+    // 明細データ
+    let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
+    // 2行で1データのため
+    rowCount = Math.floor(rowCount / 2);
+    for (let xRow = 0; xRow < rowCount; xRow++) {
+
+        let shukkaKingaku = $("#shukkaKingaku_" + xRow);
+        let differenceKingaku = $("#differenceKingaku_" + xRow);
+        let shukkaAmount = $("#shukkaAmount_" + xRow);
+        let irisu = $("#irisu_" + xRow);
+        let shukkaTanka = $("#shukkaTanka_" + xRow);
+        let kaikakeKingaku = $("#kaikakeKingaku_" + xRow);
+        let kaikakeAmount = $("#kaikakeAmount_" + xRow);
+        let kaikakeTanka = $("#kaikakeTanka_" + xRow);
+        // 出荷金額
+        if (!isNaN(parseInt(shukkaKingaku.text()))) {
+            shukkaKingaku.text(aspit.numberFormat(parseInt(shukkaKingaku.text())));
+        }
+        // 差異金額
+        if (!isNaN(parseInt(differenceKingaku.text()))) {
+            differenceKingaku.text(aspit.numberFormat(parseInt(differenceKingaku.text())));
+        }
+        // 出荷量
+        shukkaAmount.text(aspit.numberFormat(parseInt(shukkaAmount.text()), 3));
+        // 入数
+        irisu.text(aspit.numberFormat(parseInt(irisu.text()), 3));
+        // 出荷単価
+        if (!isNaN(parseInt(shukkaTanka.text()))) {
+            shukkaTanka.text(aspit.numberFormat(parseInt(shukkaTanka.text()), 2));
+        }
+        // 買掛金額
+        if (!isNaN(parseInt(kaikakeKingaku.text()))) {
+            kaikakeKingaku.text(aspit.numberFormat(parseInt(kaikakeKingaku.text())));
+        }
+        // 買掛量
+        kaikakeAmount.text(aspit.numberFormat(parseInt(kaikakeAmount.text()), 3));
+        // 買掛単価
+        if (!isNaN(parseInt(kaikakeTanka.text()))) {
+            kaikakeTanka.text(aspit.numberFormat(parseInt(kaikakeTanka.text()), 2));
+        }
+    }
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage(vMessage) {
+    $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerDetail").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessage() {
+    $("#messageText_loadLayerDetail").empty();
+    $("#messageContainer_loadLayerDetail").addClass("display-none");
+}
+
 //endregion
 
 //region updateRecords用の関数（違算消込処理）
@@ -797,7 +825,7 @@ function asChangeDifferenceInfoClass() {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
+    asHideLayerMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -812,19 +840,6 @@ function asOnClick_updateRecords() {
 }
 
 /**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -835,8 +850,8 @@ function as_updateRecords(vData) {
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    $("#detailArea_loadLayerDetail").empty().hide();
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords"
@@ -847,15 +862,13 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowLayerMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

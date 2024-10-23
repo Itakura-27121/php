@@ -934,6 +934,29 @@ SQL;
         }
         return $stmt->selectArrayData();
     }
+
+    /**
+     * [S_違算伝票明細]存在チェック
+     *
+     * @param string $kigyoCode         企業CD
+     * @param string $kigyoDenpyoNumber 企業伝票番号
+     * @return bool true:存在する、false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsIsanMeisai(string $kigyoCode, string $kigyoDenpyoNumber): bool
+    {
+        $sql = <<<SQL
+SELECT COUNT(*) FROM [S_違算伝票明細] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [企業伝票番号] = :kigyoDenpyoNumber
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('kigyoDenpyoNumber', $kigyoDenpyoNumber);
+
+        return $stmt->selectExistData();
+    }
     //endregion
 
     //region 違算消込処理メソッド

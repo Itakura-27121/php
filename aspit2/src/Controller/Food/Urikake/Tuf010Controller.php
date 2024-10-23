@@ -265,14 +265,31 @@ class Tuf010Controller extends BaseAspitUrikakeController
         $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
         //TODO: ダミー値べた書き中
-        $requestData = ['isChoai' => '0'];
+        $requestData = ['isChoai' => '0', '作成日時' => '2024/10/21 14:50:00'];
         $headerData = [];
         $settingList = [];
+        //出荷訂正ボタン・違算消込ボタン制御（true:表示/false:非表示）
+        $shukkaCorrect = true;
+        $isanClearing = true;
 
         try {
             //TODO: ダミー値べた書き中
             $headerData = $dao->selectHeaderData('2024/10/16', '1');
-            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['店舗CD'], $headerData['企業伝票番号'], '0');
+            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], '0');
+
+            //ボタン制御
+            if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
+                $shukkaCorrect = false;
+                $isanClearing = false;
+            }
+            if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
+                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['精算仕入日'])))
+                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['精算仕入日']))) {
+                $shukkaCorrect = false;
+            }
+            if (!$dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号'])) {
+                $isanClearing = false;
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -282,7 +299,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList', 'shukkaCorrect', 'isanClearing'));
     }
 
     /**
@@ -292,39 +309,41 @@ class Tuf010Controller extends BaseAspitUrikakeController
      */
     public function updateRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('違算消込処理');
         $this->logger->debug('Tuf010Controller->updateRecords：違算消込処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
+        $kigyoCode = $requestData['kigyoCode'];
+        $denpyoNumber = $requestData['denpyoNumber'];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tuf010Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
+            //伝票更新チェック
+            $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
 
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
-            }, $dao->getConnectionNo());
+            //処理続行可能ならば更新処理
+            if ($tempMessage == '') {
+                //・トランザクションテーブルの更新
+                $this->transaction(function () use ($dao, $kigyoCode, $denpyoNumber) {
+                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                    $dao->insertUriageDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateUriageDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateUriageDenpyoSubHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateNyushukkaYoteiDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateNyushukkaYoteiDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateNyushukkaYoteiDenpyoSubHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
+                }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
                 $this->logger->debug('Tuf010Controller->updateRecords：違算消込処理成功');
                 $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+                $resultMessage = '違算消込が完了しました。';
             } else {
-                $this->logger->debug('Tuf010Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+                $resultCode = CODE_UPDATE_FAILED;
+                $resultMessage = $tempMessage;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tuf010Controller->updateRecords：違算消込処理エラー', $e);
@@ -335,7 +354,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
-
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
