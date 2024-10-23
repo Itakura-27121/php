@@ -172,8 +172,10 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
-<?php foreach ($settingList['kigyoSimeDay'] as $key => $val): ?>
-    <?= $this->AspitFood->hidden($key, ['value' => $val]) ?>
+<?= $this->AspitFood->hidden("shimeDay-0", ['value' => $searchFormData['todayDate']]) ?>
+<?php foreach ($settingList['kigyoShimeDay'] as $key => $val): ?>
+    <?php $kigyoShimeDay = "shimeDay-" . $key; ?>
+    <?= $this->AspitFood->hidden($kigyoShimeDay, ['value' => $val]) ?>
 <?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>

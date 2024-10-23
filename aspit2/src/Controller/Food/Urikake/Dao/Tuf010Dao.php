@@ -74,7 +74,7 @@ class Tuf010Dao extends BaseAspitFoodDao
         $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka();
 
         //企業締日を取得
-        $settingList['kigyoSimeDay'] = $this->selectKigyoSimeDay();
+        $settingList['kigyoShimeDay'] = $this->selectKigyoShimeDay();
 
         return $settingList;
 
@@ -151,18 +151,19 @@ WHERE [M_店舗].[企業CD] = 82430000
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
+        $aspitSession = $this->getAspitSession();
+        $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workComCode());
+        $stmt->bindIntValue('shiiresakiCode_2', $aspitSession->workComCode());
 
         return $stmt->selectExistData();
     }
 
-    private function selectKigyoSimeDay(): array
+    private function selectKigyoShimeDay(): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
-  'shimeDay-' + (CONVERT(VARCHAR,[M_企業仕入先].[企業CD]))
+[M_企業仕入先].[企業CD]
 ,CASE WHEN [MAX買掛].[締年月日] IS NULL
       THEN CONVERT(VARCHAR,[M_企業仕入先].[締日]) ELSE [MAX買掛].[締年月日] END AS 締年月日
 FROM [M_企業選択] WITH (NOLOCK)
@@ -425,13 +426,14 @@ SELECT
 
 SQL;
         $parameterInfoList = new ParameterInfoList();
+        $aspitSession = $this->getAspitSession();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('logonShiiresakiCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_1', $this->getAspitSession()->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_2', $this->getAspitSession()->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_3', $this->getAspitSession()->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_4', $this->getAspitSession()->workBrcCode());
+        $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
+        $parameterInfoList->addStrValue('logonEigyosyoCode_1', $aspitSession->workBrcCode());
+        $parameterInfoList->addStrValue('logonEigyosyoCode_2', $aspitSession->workBrcCode());
+        $parameterInfoList->addStrValue('logonEigyosyoCode_3', $aspitSession->workBrcCode());
+        $parameterInfoList->addStrValue('logonEigyosyoCode_4', $aspitSession->workBrcCode());
         $parameterInfoList->addStrValue('eigyoshoCode_1', $criteria['eigyosho']);
         $parameterInfoList->addStrValue('eigyoshoCode_2', $criteria['eigyosho']);
         $parameterInfoList->addStrValue('eigyoshoCode_3', $criteria['eigyosho']);
@@ -457,12 +459,14 @@ SQL;
         switch ($criteria['searchConditions']) {
             case "1"://月度指定
                 $sql .= <<<SQL_PARTS
- AND (LEFT(IsNull([S_売上伝票HF].[売上日], '0000/00/00'),7) = :targetGetsudo_1
-  OR LEFT(IsNull([S_仕入伝票HF].[精算仕入日], '0000/00/00'),7) = :targetGetsudo_2
+ AND ([S_売上伝票HF].[売上日] BETWEEN :targetGetsudoFrom_1 AND :targetGetsudoTo_1
+  OR [S_仕入伝票HF].[精算仕入日] BETWEEN :targetGetsudoFrom_2 AND :targetGetsudoTo_2
      )
 SQL_PARTS;
-                $parameterInfoList->addStrValue('targetGetsudo_1', $criteria['targetGetsudo']);
-                $parameterInfoList->addStrValue('targetGetsudo_2', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . "/00");
+                $parameterInfoList->addStrValue('targetGetsudoFrom_2', $criteria['targetGetsudo'] . "/00");
+                $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . "/99");
+                $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . "/99");
                 break;
             case "2"://単日指定
                 $sql .= <<<SQL_PARTS

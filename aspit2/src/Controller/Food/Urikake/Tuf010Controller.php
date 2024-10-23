@@ -140,19 +140,20 @@ class Tuf010Controller extends BaseAspitUrikakeController
             ];
 
             //TODO: ▼▼▼動きの確認の為にとりあえずのデータを入れているので修正必須▼▼▼
-            $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
+            $todayDate = date_create_immutable('today');
             $defaultDate = date_create('now')->format('Y/m/d');
             $searchFormData = [
-                'minYear'           => date_create_immutable($now)->modify('-2 year')->format('Y'),
-                'maxYear'           => date_create_immutable($now)->modify('+2 year')->format('Y'),
+                'todayDate'         => $todayDate->format(DateTimeUtility::DATE),
+                'minYear'           => $todayDate->modify('-2 year')->format('Y'),
+                'maxYear'           => $todayDate->modify('+2 year')->format('Y'),
                 'targetDateTo'      => $defaultDate,
                 'fcMode'            => $this->getFCMode(),
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];
             $shimeDay = '99';
             $getsudoFlag = '0';
-            $searchFormData['targetGetsudo'] = $this->getGetsudo($now, $shimeDay, $getsudoFlag);
-            $searchFormData['targetDateFrom'] = date_create_immutable($now)->modify('-1 month')->format('Y/m') . '/01';
+            $searchFormData['targetGetsudo'] = $this->getGetsudo($todayDate->format(DateTimeUtility::DATE), $shimeDay, $getsudoFlag);
+            $searchFormData['targetDateFrom'] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
