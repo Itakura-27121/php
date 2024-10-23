@@ -733,11 +733,15 @@ function asChangeDifferenceInfoClass() {
 function asAddComma() {
     // 差異税抜金額
     const differenceTaxExcluded = $("#differenceTaxExcluded");
-    differenceTaxExcluded.text(aspit.numberFormat(parseInt(differenceTaxExcluded.text())));
+    if (!isNaN(parseInt(differenceTaxExcluded.text()))) {
+        differenceTaxExcluded.text(aspit.numberFormat(parseInt(differenceTaxExcluded.text())));
+    }
 
     // 差異消費税
     const differenceTax = $("#differenceTax");
-    differenceTax.text(aspit.numberFormat(parseInt(differenceTax.text())));
+    if (!isNaN(parseInt(differenceTax.text()))) {
+        differenceTax.text(aspit.numberFormat(parseInt(differenceTax.text())));
+    }
 
     // 明細データ
     let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
@@ -754,21 +758,31 @@ function asAddComma() {
         let kaikakeAmount = $("#kaikakeAmount_" + xRow);
         let kaikakeTanka = $("#kaikakeTanka_" + xRow);
         // 出荷金額
-        shukkaKingaku.text(aspit.numberFormat(parseInt(shukkaKingaku.text())));
+        if (!isNaN(parseInt(shukkaKingaku.text()))) {
+            shukkaKingaku.text(aspit.numberFormat(parseInt(shukkaKingaku.text())));
+        }
         // 差異金額
-        differenceKingaku.text(aspit.numberFormat(parseInt(differenceKingaku.text())));
+        if (!isNaN(parseInt(differenceKingaku.text()))) {
+            differenceKingaku.text(aspit.numberFormat(parseInt(differenceKingaku.text())));
+        }
         // 出荷量
         shukkaAmount.text(aspit.numberFormat(parseInt(shukkaAmount.text()), 3));
         // 入数
         irisu.text(aspit.numberFormat(parseInt(irisu.text()), 3));
         // 出荷単価
-        shukkaTanka.text(aspit.numberFormat(parseInt(shukkaTanka.text()), 2));
+        if (!isNaN(parseInt(shukkaTanka.text()))) {
+            shukkaTanka.text(aspit.numberFormat(parseInt(shukkaTanka.text()), 2));
+        }
         // 買掛金額
-        kaikakeKingaku.text(aspit.numberFormat(parseInt(kaikakeKingaku.text())));
+        if (!isNaN(parseInt(kaikakeKingaku.text()))) {
+            kaikakeKingaku.text(aspit.numberFormat(parseInt(kaikakeKingaku.text())));
+        }
         // 買掛量
         kaikakeAmount.text(aspit.numberFormat(parseInt(kaikakeAmount.text()), 3));
         // 買掛単価
-        kaikakeTanka.text(aspit.numberFormat(parseInt(kaikakeTanka.text()), 2));
+        if (!isNaN(parseInt(kaikakeTanka.text()))) {
+            kaikakeTanka.text(aspit.numberFormat(parseInt(kaikakeTanka.text()), 2));
+        }
     }
 }
 
