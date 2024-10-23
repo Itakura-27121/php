@@ -1,15 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerDetail: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global isChoai: false */
+/*global KIGYO_SHIIRESAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -43,7 +42,7 @@ let targetDateTo;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-let dfd_eigyosho
+let dfd_eigyosho;
 let dfd_kigyo;
 
 //region 共通定義の上書き関数
@@ -196,7 +195,9 @@ function afOnloadOnce() { // jshint ignore:line
     let eigyoshoCriteriaFactory;
     if ($eigyosho.length) {
         eigyoshoCriteriaFactory = function () {
-            return {};
+            return {
+                "appendZeroValue": 1,
+            };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999",
             false,
@@ -212,6 +213,7 @@ function afOnloadOnce() { // jshint ignore:line
         kigyoCriteriaFactory = function () {
             return {
                 "isChoai": isChoai ? 1 : 0,
+                "kigyoTenpo": KIGYO_SHIIRESAKI
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -236,6 +238,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+
+    $(document).on("change", "#kigyo", asChangeKigyo);
 
     //検索フォーム：仕入実績期間（開始日）
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
@@ -393,6 +397,18 @@ function asChangeProtoCodeMethod() {
 }
 
 /**
+ * asChangeKigyo()でやりたいこと
+ *企業を変えたら、日付が変わるようにしたい
+ */
+function asChangeKigyo() {
+    const xKigyoCode = $("#kigyo option:selected").val();
+    const xHiddenName = "#shimeDay-" + xKigyoCode;
+    const xShimeDay = $(xHiddenName).val();
+    const select = $("#targetDateFrom_D");
+    select.find(`option [value='${xShimeDay}']`).prop("selected", true);
+}
+
+/**
  * 検索条件（月度/日付）の変更時処理。
  *
  */
@@ -448,9 +464,6 @@ function asHideMainMessage() {
 //endregion
 
 //region loadMeisai用の関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
