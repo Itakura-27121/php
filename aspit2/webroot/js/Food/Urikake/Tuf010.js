@@ -265,8 +265,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部：リンク押下
-    $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
-        asOnClick_loadLayerDetail();
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
+        asOnClick_loadLayerDetail($(event.target).data("row-number"));
     });
 
     return true;
@@ -399,16 +399,15 @@ function asChangeProtoCodeMethod() {
 /**
  * 企業セレクトボックス変更時処理。
  */
+//TODO: ▼▼▼controllerに移して、値を入れるだけに修正▼▼▼
 function asChangeKigyo() {
     const xKigyoCode = $("#kigyo").val();
-    const xHiddenSelecter = "#shimeDay-" + xKigyoCode;
     const xTodayYMD = $("#shimeDay-0").val();
-    const xShimeYMD = $(xHiddenSelecter).val();
-    let xShimeD = Number(xShimeYMD.substring(8, 10));
+    const xShimeYMD = $("#shimeDay-" + xKigyoCode).val();
+    let xShimeD = (xShimeYMD.substring(8, 10)) - 0;
     let xShimeGetsudo = "";
     let targetDateFrom = "";
     let targetDateTo = "";
-    let setDate = "";
     let kigyoSelectResetFlag = false;
     let kaikakeShimeFlag = false;
 
@@ -446,8 +445,8 @@ function asChangeKigyo() {
                 targetDateFrom = new moment(xShimeGetsudo + "/01").add("months", 1).format("YYYY/MM/DD");
                 targetDateTo = new moment(xShimeGetsudo + "/01").add("months", 2).subtract("days", 1).format("YYYY/MM/DD");
             } else {
-                targetDateFrom = new moment(xShimeGetsudo + xShimeD).add("months", 1).add("days", 1).format("YYYY/MM/DD");
-                targetDateTo = new moment(xShimeGetsudo + xShimeD).add("months", 1).format("YYYY/MM/DD");
+                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("months", 1).add("days", 1).format("YYYY/MM/DD");
+                targetDateTo = new moment(xShimeGetsudo + "/" + xShimeD).add("months", 1).format("YYYY/MM/DD");
             }
         }
     }
@@ -463,16 +462,16 @@ function asChangeKigyo() {
         targetDateTo = new moment(xTodayYMD).format("YYYY/MM/DD");
     }
 
-    setDate = $("#targetGetsudo_Y").val(targetDateFrom.substring(0, 4));
-    setDate = $("#targetGetsudo_M").val(targetDateFrom.substring(5, 7));
-    setDate = $("#targetDateFrom_Y").val(targetDateFrom.substring(0, 4));
-    setDate = $("#targetDateFrom_M").val(targetDateFrom.substring(5, 7));
-    setDate = $("#targetDateFrom_D").val(targetDateFrom.substring(8, 10));
-    setDate = $("#targetDateTo_Y").val(targetDateTo.substring(0, 4));
-    setDate = $("#targetDateTo_M").val(targetDateTo.substring(5, 7));
-    setDate = $("#targetDateTo_D").val(targetDateTo.substring(8, 10));
+    $("#targetGetsudo_Y").val(targetDateTo.substring(0, 4));
+    $("#targetGetsudo_M").val(targetDateTo.substring(5, 7));
+    $("#targetDateFrom_Y").val(targetDateFrom.substring(0, 4));
+    $("#targetDateFrom_M").val(targetDateFrom.substring(5, 7));
+    $("#targetDateFrom_D").val(targetDateFrom.substring(8, 10));
+    $("#targetDateTo_Y").val(targetDateTo.substring(0, 4));
+    $("#targetDateTo_M").val(targetDateTo.substring(5, 7));
+    $("#targetDateTo_D").val(targetDateTo.substring(8, 10));
 }
-
+//TODO: ▲▲▲controllerに移して、値を入れるだけに修正▲▲▲
 
 /**
  * 検索条件（月度/日付）の変更時処理。
@@ -717,7 +716,7 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 /**
  * loadLayerDetailボタン押下時処理。
  */
-function asOnClick_loadLayerDetail() {
+function asOnClick_loadLayerDetail(rowNumber) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -731,7 +730,8 @@ function asOnClick_loadLayerDetail() {
     //isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadLayerDetail(aspit.getFormData(null, null, null));
+    const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
+    as_loadLayerDetail(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**

@@ -145,6 +145,10 @@ div.color-sample-container > .column {
     color: red;
 }
 
+#detailTable_loadMeisai tbody tr.difference-urikakeGetsudo td.uriage-date {
+    color: red
+}
+
 .denpyo-cell-mishukka, #detailTable_loadMeisai tbody tr.mishukka td {
     background-color: #bfbfbf;
 }

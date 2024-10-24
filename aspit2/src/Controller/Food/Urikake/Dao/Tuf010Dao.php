@@ -142,18 +142,33 @@ INNER JOIN [M_店舗仕入先選択]
        AND [M_店舗].[企業CD]=[M_店舗仕入先選択].[企業CD]
 INNER JOIN [M_企業仕入先]
         ON [M_店舗].[企業CD]=[M_企業仕入先].[企業CD]
-WHERE [M_店舗].[企業CD] = 82430000
-  AND [FC区分] = 1
-  AND [M_店舗仕入先選択].[仕入先CD] = :shiiresakiCode_1
-  AND [M_企業仕入先].[仕入先CD] = :shiiresakiCode_2
+WHERE [FC区分] = 1
+  AND [M_店舗仕入先選択].[仕入先CD] = :logonShiiresakiCode_1
+  AND [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode_2
   AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1
+  AND EXISTS(
+      SELECT *
+      FROM (
+          SELECT [M_企業選択].[企業CD]
+          FROM [M_企業選択]
+          LEFT JOIN [M_企業仕入先]
+                   ON [M_企業選択].[仕入先CD] = [M_企業仕入先].[仕入先CD]
+                  AND [M_企業選択].[企業CD] = [M_企業仕入先].[企業CD]
+          LEFT JOIN [M_企業]
+                   ON [M_企業仕入先].[企業CD] = [M_企業].[企業CD]
+          WHERE [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode_3
+      ) AS 企業リスト
+      WHERE 企業リスト.[企業CD] = [M_店舗].[企業CD]
+)
+
 
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $aspitSession = $this->getAspitSession();
-        $stmt->bindIntValue('shiiresakiCode_1', $aspitSession->workComCode());
-        $stmt->bindIntValue('shiiresakiCode_2', $aspitSession->workComCode());
+        $stmt->bindIntValue('logonShiiresakiCode_1', $aspitSession->workComCode());
+        $stmt->bindIntValue('logonShiiresakiCode_2', $aspitSession->workComCode());
+        $stmt->bindIntValue('logonShiiresakiCode_3', $aspitSession->workComCode());
 
         return $stmt->selectExistData();
     }
@@ -337,27 +352,25 @@ SELECT
 ,[S_仕入伝票HF].[精算仕入日]
 ,[S_売上伝票HF].[発注日]
 ,IsNull([S_売上伝票HF].[出荷日], [S_仕入伝票HF].[仕入日]) AS 出荷日
-,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL AND
-             CASE WHEN ( CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_売上伝票HF.売上日,2))
-                            THEN LEFT(S_売上伝票HF.売上日,7)
-                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,S_売上伝票HF.売上日),111),7)
+,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
+      THEN CASE WHEN ( CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
+                            THEN LEFT([S_売上伝票HF].[売上日],7)
+                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_売上伝票HF].[売上日]),111),7)
                              END =
-                            CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_仕入伝票HF.精算仕入日,2))
-                            THEN LEFT(S_仕入伝票HF.精算仕入日,7)
-                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,S_仕入伝票HF.精算仕入日),111),7) END) AND (S_売上伝票HF.仕入先CD = S_仕入伝票HF.仕入先CD)
-                  THEN 1
-                  ELSE 0 END = 0
-      THEN 1
-      ELSE CASE WHEN [S_売上伝票HF].[企業CD] IS NOT NULL AND
-                       CASE WHEN ( CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_仕入伝票HF.精算仕入日,2))
-                                        THEN LEFT(S_仕入伝票HF.精算仕入日,7)
-                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,S_仕入伝票HF.精算仕入日),111),7) END =
-                                   CASE WHEN (M_企業仕入先.締日 >= RIGHT(S_売上伝票HF.売上日,2))
-                                        THEN LEFT(S_売上伝票HF.売上日,7)
-                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,S_売上伝票HF.売上日),111),7) END) AND (S_仕入伝票HF.仕入先CD = S_売上伝票HF.仕入先CD)
-                            THEN 1
-                            ELSE 0 END = 0
-                THEN 1
+                            CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2))
+                            THEN LEFT([S_仕入伝票HF].[精算仕入日],7)
+                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_仕入伝票HF].[精算仕入日]),111),7) END) AND ([S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD])
+                THEN 0
+                ELSE 1 END
+      ELSE CASE WHEN [S_売上伝票HF].[企業CD] IS NOT NULL
+                THEN CASE WHEN ( CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2))
+                                        THEN LEFT([S_仕入伝票HF].[精算仕入日],7)
+                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_仕入伝票HF].[精算仕入日]),111),7) END =
+                                   CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
+                                        THEN LEFT([S_売上伝票HF].[売上日],7)
+                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_売上伝票HF].[売上日]),111),7) END) AND ([S_仕入伝票HF].[仕入先CD] = [S_売上伝票HF].[仕入先CD])
+                          THEN 1
+                          ELSE 0 END
                 ELSE 0 END
        END AS 売掛月度違いﾌﾗｸﾞ
 ,IsNull(S_売上伝票HF.仕入先CD, S_仕入伝票HF.仕入先CD) AS 受注仕入先CD
@@ -376,7 +389,50 @@ SELECT
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE NULL END AS 仕入先企業伝票番号
 ,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
- FROM
+
+
+SQL;
+        //---------------------------------------------------------
+        // SELECT句の帳合の時
+        //---------------------------------------------------------
+        if ($criteria['isChoai']) {
+            $sql .= <<<SQL_PARTS
+FROM
+    [S_ﾄｰﾎｰ発注伝票付加情報HF]
+    LEFT JOIN [S_売上伝票HF]
+        ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+    FULL JOIN [S_仕入伝票HF]
+        ON [S_仕入伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
+        AND [S_仕入伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
+    LEFT JOIN [M_企業]
+        ON [M_企業].[企業CD] = ISNULL([S_売上伝票HF].[企業CD],[S_仕入伝票HF].[企業CD])
+    LEFT JOIN [M_店舗]
+        ON [M_店舗].[企業CD] = ISNULL([S_売上伝票HF].[企業CD],[S_仕入伝票HF].[企業CD])
+        AND [M_店舗].[店舗CD] = ISNULL([S_売上伝票HF].[店舗CD],[S_仕入伝票HF].[店舗CD])
+    LEFT JOIN [S_売上伝票ｻﾌﾞHF]
+        ON [S_売上伝票HF].[企業CD] = [S_売上伝票ｻﾌﾞHF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
+    LEFT JOIN [S_仕入伝票ｻﾌﾞHF]
+        ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
+        AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
+    LEFT JOIN [M_企業仕入先]
+        ON [M_企業仕入先].[企業CD] = ISNULL([S_売上伝票HF].[企業CD],[S_仕入伝票HF].[企業CD])
+        AND  [M_企業仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD],[S_仕入伝票HF].[仕入先CD])
+    LEFT JOIN [M_仕入先 ]
+        ON [M_仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD],[S_仕入伝票HF].[仕入先CD])
+    LEFT JOIN [M_仕入先営業所 ]
+        ON [M_仕入先営業所].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD],[S_仕入伝票HF].[仕入先CD])
+        AND [M_仕入先営業所].[営業所CD] = ISNULL([S_売上伝票HF].[仕入先営業所CD],[S_仕入伝票HF].[仕入先営業所CD])
+SQL_PARTS;
+        }
+        //---------------------------------------------------------
+        // SELECT句の帳合以外の時
+        //---------------------------------------------------------
+        else {
+            $sql .= <<<SQL_PARTS
+
+FROM
      [S_売上伝票HF] WITH(NOLOCK)
      FULL JOIN [S_仕入伝票HF] WITH(NOLOCK)
          ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
@@ -386,10 +442,10 @@ SELECT
      LEFT JOIN [M_店舗] WITH(NOLOCK)
          ON [M_店舗].[企業CD] = IsNull([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD])
          AND [M_店舗].[店舗CD] = IsNull([S_売上伝票HF].[店舗CD], [S_仕入伝票HF].[店舗CD])
-    LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
+     LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
-    LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
+     LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
      LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
@@ -403,42 +459,25 @@ SELECT
      LEFT JOIN [M_仕入先営業所]
          ON [M_仕入先営業所].[仕入先CD] = IsNull([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
          AND [M_仕入先営業所].[営業所CD] = IsNull([S_売上伝票HF].[仕入先営業所CD], [S_仕入伝票HF].[仕入先営業所CD])
+SQL_PARTS;
+        }
+
+        //---------------------------------------------------------
+        // WHERE句の共通部分
+        //---------------------------------------------------------
+        $sql .= <<<SQL_PARTS
  WHERE
-     IsNull([S_売上伝票HF].[支払区分], [S_仕入伝票HF].[支払区分]) = 0
-     AND IsNull([S_仕入伝票HF].[伝票区分], 0) <> 2
-     AND IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) = 0
-     AND IsNull([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD]) BETWEEN :kigyoCodeFrom AND :kigyoCodeTo
-     AND IsNull([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD]) = :logonShiiresakiCode
-     AND (CASE WHEN :logonEigyosyoCode_1 = 0 AND M_仕入先.営業所無しユーザ全営業所操作フラグ = 1
-               THEN CASE WHEN :eigyoshoCode_1 = 9999
-                         THEN 1
-                         ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = :eigyoshoCode_2 THEN 1 ELSE 0 END
-                          END
-               ELSE CASE WHEN :eigyoshoCode_3 = 9999
-                         THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = :logonEigyosyoCode_2 OR M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                         ELSE CASE WHEN :logonEigyosyoCode_3 = :eigyoshoCode_4
-                                   THEN CASE WHEN S_売上伝票HF.仕入先営業所CD = :logonEigyosyoCode_4 THEN 1 ELSE 0 END
-                                   ELSE CASE WHEN S_売上伝票HF.仕入先営業所CD = :eigyoshoCode_5 AND M_企業仕入先.ﾄｰﾎｰ発注グループ利用フラグ = 1 THEN 1 ELSE 0 END
-                                    END
-                          END
-                End) = 1
+     IsNull([S_売上伝票HF] . [支払区分], [S_仕入伝票HF] . [支払区分]) = 0
+     AND IsNull([S_仕入伝票HF] . [伝票区分], 0) <> 2
+     AND IsNull([S_売上伝票HF] . [企業CD], [S_仕入伝票HF] . [企業CD]) BETWEEN :kigyoCodeFrom and :kigyoCodeTo
+     AND IsNull([S_売上伝票HF] . [仕入先CD], [S_仕入伝票HF] . [仕入先CD]) = :logonShiiresakiCode
 
-
-SQL;
+SQL_PARTS;
         $parameterInfoList = new ParameterInfoList();
         $aspitSession = $this->getAspitSession();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_1', $aspitSession->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_2', $aspitSession->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_3', $aspitSession->workBrcCode());
-        $parameterInfoList->addStrValue('logonEigyosyoCode_4', $aspitSession->workBrcCode());
-        $parameterInfoList->addStrValue('eigyoshoCode_1', $criteria['eigyosho']);
-        $parameterInfoList->addStrValue('eigyoshoCode_2', $criteria['eigyosho']);
-        $parameterInfoList->addStrValue('eigyoshoCode_3', $criteria['eigyosho']);
-        $parameterInfoList->addStrValue('eigyoshoCode_4', $criteria['eigyosho']);
-        $parameterInfoList->addStrValue('eigyoshoCode_5', $criteria['eigyosho']);
         if (($criteria['kigyo']) == 0) {
             $parameterInfoList->addStrValue('kigyoCodeFrom', "0");
             $parameterInfoList->addStrValue('kigyoCodeTo', "99999999");
@@ -447,11 +486,37 @@ SQL;
             $parameterInfoList->addStrValue('kigyoCodeTo', $criteria['kigyo']);
         }
 
+        //--------------------
+        //帳合以外のとき
+        //--------------------
+        if ($criteria['isChoai'] <> 1) {
+            $sql .= <<<SQL_PARTS
+ AND IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) = 0
+ AND (CASE WHEN :logonEigyosyoCode_1 = 0 and [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
+           THEN CASE WHEN :eigyoshoCode_1 = 9999
+                     THEN 1
+                     ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_2 THEN 1 ELSE 0 END
+                      END
+           ELSE CASE WHEN :eigyoshoCode_3 = 9999
+                     THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyosyoCode_2 or [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
+                     ELSE CASE WHEN :logonEigyosyoCode_3 = :eigyoshoCode_4
+                               THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyosyoCode_4 THEN 1 ELSE 0 END
+                               ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_5 and [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
+                                END
+                      END
+            End) = 1
+SQL_PARTS;
+            $parameterInfoList->addStrValue('logonEigyosyoCode_1', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyosyoCode_2', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyosyoCode_3', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyosyoCode_4', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('eigyoshoCode_1', $criteria['eigyosho']);
+            $parameterInfoList->addStrValue('eigyoshoCode_2', $criteria['eigyosho']);
+            $parameterInfoList->addStrValue('eigyoshoCode_3', $criteria['eigyosho']);
+            $parameterInfoList->addStrValue('eigyoshoCode_4', $criteria['eigyosho']);
+            $parameterInfoList->addStrValue('eigyoshoCode_5', $criteria['eigyosho']);
 
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
+        }
 
         //--------------------
         //売上日
@@ -463,10 +528,13 @@ SQL;
   OR [S_仕入伝票HF].[精算仕入日] BETWEEN :targetGetsudoFrom_2 AND :targetGetsudoTo_2
      )
 SQL_PARTS;
-                $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . "/00");
-                $parameterInfoList->addStrValue('targetGetsudoFrom_2', $criteria['targetGetsudo'] . "/00");
-                $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . "/99");
-                $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . "/99");
+                if (($criteria['kigyo']) == 0) {
+                    $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . "/00");
+                    $parameterInfoList->addStrValue('targetGetsudoFrom_2', $criteria['targetGetsudo'] . "/00");
+                    $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . "/99");
+                    $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . "/99");
+                }
+
                 break;
             case "2"://単日指定
                 $sql .= <<<SQL_PARTS
