@@ -125,7 +125,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                                 <td class="parent-notice" colspan="9"><?= h($row['上位設定参照']) ?></td>
                             <?php endif; ?>
                         <?php else: ?>
-                            <td class="date shimeTime description">
+                            <td class="date description">
                                 発注締時間
                                 <input type="hidden" class="id" value="description_shimeTime">
                             </td>
