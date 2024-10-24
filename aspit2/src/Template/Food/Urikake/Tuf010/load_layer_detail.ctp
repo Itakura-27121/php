@@ -220,7 +220,7 @@ use App\View\AspitFoodView;
 
         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $headerData['企業CD']]); ?>
         <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $headerData['企業伝票番号']]); ?>
-        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['作成日時']]); ?>
+        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
