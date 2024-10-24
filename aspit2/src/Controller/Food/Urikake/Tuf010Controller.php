@@ -264,8 +264,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tuf010Dao($this);
-        //TODO: ダミー値べた書き中
-        $requestData = ['isChoai' => '0', '作成日時' => '2024/10/21 14:50:00'];
         $headerData = [];
         $settingList = [];
         //出荷訂正ボタン・違算消込ボタン制御（true:表示/false:非表示）
@@ -273,9 +271,8 @@ class Tuf010Controller extends BaseAspitUrikakeController
         $isanClearing = true;
 
         try {
-            //TODO: ダミー値べた書き中
-            $headerData = $dao->selectHeaderData('2024/10/16', '1');
-            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], '0');
+            $headerData = $dao->selectHeaderData($requestData['createDateTime'], $requestData['rowNumber']);
+            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], $requestData['kingakuDisplayKubun']);
 
             //ボタン制御
             if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
@@ -298,7 +295,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList', 'shukkaCorrect', 'isanClearing'));
     }
 
