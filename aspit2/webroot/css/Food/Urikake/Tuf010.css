@@ -165,24 +165,24 @@ div.color-sample-container > .column {
 /* 伝票ヘッダ・帳合仕入先情報 */
 #denpyoHeader_loadLayerDetail,
 #choaiTable_loadLayerDetail {
-    width: 700px;
+    width: 600px;
     margin-bottom: 20px;
 }
 
 /* 差異金額情報 */
 #differenceKingakuTable_loadLayerDetail {
-    width: 351px;
+    width: 301px;
     margin-bottom: 10px;
 }
 
 /* ヘッダ項目名 */
 #detailArea_loadLayerDetail tr td.criteria-cell-label {
-    width: 100px;
+    width: 120px;
 }
 
 /* ヘッダ項目内容 */
 #detailArea_loadLayerDetail tr td.cell-criteria-field {
-    width: 200px;
+    width: 180px;
 }
 
 /*明細表示テーブルの明細行の奇数番目データ行のセル*/
@@ -197,6 +197,57 @@ table.detail-table tbody tr:nth-child(4n+3) td,
 table.detail-table tbody tr:nth-child(4n+4) td {
     color: #333333;
     background-color: #f5f9fc;
+}
+
+/*出荷金額・差異金額*/
+#detailTable_loadLayerDetail tr td.shukka-kingaku,
+#detailTable_loadLayerDetail tr td.difference-kingaku {
+    width: 80px;
+}
+
+/*食材コード*/
+#detailTable_loadLayerDetail tr td.shokuzai-code {
+    width: 70px;
+}
+
+/*食材名*/
+#detailTable_loadLayerDetail tr td.shokuzai-name {
+    width: 150px;
+}
+
+/*規格*/
+#detailTable_loadLayerDetail tr td.kikaku {
+    width: 50px;
+}
+
+/*出荷数量*/
+#detailTable_loadLayerDetail tr td.shukka-amount {
+    width: 70px;
+}
+
+/*単位*/
+#detailTable_loadLayerDetail tr td.unit-name {
+    width: 50px;
+}
+
+/*入数*/
+#detailTable_loadLayerDetail tr td.irisu {
+    width: 50px;
+}
+
+/*出荷単価*/
+#detailTable_loadLayerDetail tr td.shukka-tanka {
+    width: 70px;
+}
+
+/*税区分*/
+#detailTable_loadLayerDetail tr td.shukka-tax {
+    width: 75px;
+}
+
+/*税率区分*/
+#detailTable_loadLayerDetail tr td.shukka-tax-rate {
+    width: 90px;
 }
 
 /* 差異あり項目 */
