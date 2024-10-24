@@ -24,6 +24,7 @@ use App\View\AspitFoodView;
  * @var string        $latestRejectReason
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
+ * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  */
 
 /**
@@ -66,6 +67,19 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
         return $html;
     }
 
+    //・自動変換処理用クラス
+    switch ($column['ﾁｪｯｸ_指定文字']) {
+        case 1: //プライベートコード
+            $autoFormatClass = 'auto-format-private-code';
+            break;
+        case 3: //カナ
+            $autoFormatClass = 'auto-format-kana';
+            break;
+        default:
+            $autoFormatClass = '';
+            break;
+    }
+
     switch ($column['要素']) {
         case '1': //・セレクトボックス
             return $this->AspitFood->select($inputName, $fdbData->getCodeList($column), [
@@ -73,6 +87,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             ]);
         case '2': //・テキストエリア
             return $this->AspitFood->textarea($inputName, 2, [
+                'class' => $autoFormatClass,
                 'value' => $fdbData->getData($key),
             ]);
         case '0':
@@ -96,7 +111,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
             } else {
                 //・テキスト
                 return $this->AspitFood->text($inputName, $column['ﾁｪｯｸ用桁数'], [
-                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}",
+                    'class'       => "numeric-{$column['ﾁｪｯｸ用桁数']}" . ' ' . $autoFormatClass,
                     'value'       => $fdbData->getData($key),
                     'placeholder' => $column['ﾌﾟﾚｰｽﾎﾙﾀﾞ'],
                 ]);
