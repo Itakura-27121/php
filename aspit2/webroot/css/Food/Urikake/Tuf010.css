@@ -256,6 +256,7 @@ div.denpyo-sample.difference-item {
     background-color: #FFC000;
 }
 
+/*差異有項目の凡例*/
 div.denpyo-sample {
     display: inline-block;
     width: 90px;
@@ -265,12 +266,7 @@ div.denpyo-sample {
     border: solid;
 }
 
-#actionInsert_loadLayerDetail {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
-}
-
+/*詳細レイヤーのメッセージ表示エリア*/
 #messageContainer_loadLayerDetail {
     margin-top: 30px;
 }
