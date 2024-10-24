@@ -4,7 +4,7 @@ use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
 /**
- * 「ASPIT使用状況測定データダウンロード」のサンプル明細画面のCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」の明細画面のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
@@ -31,13 +31,12 @@ use App\View\AspitFoodView;
                     出力対象
                 </td>
                 <td class="cell-criteria-field outputTarget">
-                    <?php foreach ($meisaiHeaderList as $row): ?>
-                        <label>
-                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $row['ｼｽﾃﾑID']]); ?>
-                            <?= h($row['ｼｽﾃﾑ略称']) ?>
+                    <?php foreach ($meisaiHeaderList as $key => $value): ?>
+                        <label for=<?= $key ?>>
+                            <?= $this->AspitFood->checkbox('outputTarget', ['class' => 'outputTarget', 'checked' => true, 'value' => $key, 'id' => $key]); ?>
+                            <?= h($value) ?>
                         </label>
                     <?php endforeach; ?>
-
                 </td>
             </tr>
         </table>
@@ -96,7 +95,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['outputFlag_','code_', 'name_'];
+        $prefixList = ['outputFlag_', 'code_', 'name_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

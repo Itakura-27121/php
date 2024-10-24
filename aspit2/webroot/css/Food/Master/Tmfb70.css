@@ -111,8 +111,8 @@ div.sample-text {
     font-weight: bold;
 }
 
-#detailTable_loadMeisai tbody tr td.weekday,
-#detailTable_loadMeisai tbody tr td.picking {
+#detailTable_loadMeisai thead tr td.weekday,
+#detailTable_loadMeisai thead tr td.picking {
     width: 72px;
 }
 

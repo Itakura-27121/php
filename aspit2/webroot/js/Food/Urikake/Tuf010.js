@@ -1,15 +1,14 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerDetail: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global isChoai: false */
+/*global KIGYO_SHIIRESAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -43,7 +42,7 @@ let targetDateTo;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-let dfd_eigyosho
+let dfd_eigyosho;
 let dfd_kigyo;
 
 //region 共通定義の上書き関数
@@ -196,7 +195,9 @@ function afOnloadOnce() { // jshint ignore:line
     let eigyoshoCriteriaFactory;
     if ($eigyosho.length) {
         eigyoshoCriteriaFactory = function () {
-            return {};
+            return {
+                "appendZeroValue": 1,
+            };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999",
             false,
@@ -212,6 +213,7 @@ function afOnloadOnce() { // jshint ignore:line
         kigyoCriteriaFactory = function () {
             return {
                 "isChoai": isChoai ? 1 : 0,
+                "kigyoTenpo": KIGYO_SHIIRESAKI
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
@@ -236,6 +238,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+
+    $(document).on("change", "#kigyo", asChangeKigyo);
 
     //検索フォーム：仕入実績期間（開始日）
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
@@ -393,6 +397,84 @@ function asChangeProtoCodeMethod() {
 }
 
 /**
+ * 企業セレクトボックス変更時処理。
+ */
+function asChangeKigyo() {
+    const xKigyoCode = $("#kigyo").val();
+    const xHiddenSelecter = "#shimeDay-" + xKigyoCode;
+    const xTodayYMD = $("#shimeDay-0").val();
+    const xShimeYMD = $(xHiddenSelecter).val();
+    let xShimeD = Number(xShimeYMD.substring(8, 10));
+    let xShimeGetsudo = "";
+    let targetDateFrom = "";
+    let targetDateTo = "";
+    let setDate = "";
+    let kigyoSelectResetFlag = false;
+    let kaikakeShimeFlag = false;
+
+    //全ての企業
+    if (xKigyoCode === "0") {
+        kigyoSelectResetFlag = true;
+    }
+    //買掛締データがない場合、システム年/システム月と企業締日で判断する
+    if (xShimeD === 0) {
+        xShimeGetsudo = xTodayYMD.substring(0, 4) + "/" + xTodayYMD.substring(5, 7);
+        xShimeD = Number(xShimeYMD);
+        if (xShimeD === 99) {
+            kigyoSelectResetFlag = true;
+        }
+        kaikakeShimeFlag = true;
+    } else {
+        xShimeGetsudo = xShimeYMD.substring(0, 4) + "/" + xShimeYMD.substring(5, 7);
+    }
+
+
+    if (kigyoSelectResetFlag === false) {
+        //買掛締めデータがないとき (締日が99の時は全ての企業選択時と同じ処理)
+        if (kaikakeShimeFlag) {
+            if (xShimeD > xTodayYMD.substring(8, 10)) {
+                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("days", 1).subtract("months", 2).format("YYYY/MM/DD");
+                targetDateTo = new moment(xShimeGetsudo + "/01").subtract("days", 1).format("YYYY/MM/DD");
+            } else {
+                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("days", 1).subtract("months", 1).format("YYYY/MM/DD");
+                targetDateTo = new moment(xShimeGetsudo + "/" + xShimeD).format("YYYY/MM/DD");
+            }
+
+            //買掛締めデータがあるとき
+        } else {
+            if (xShimeD === 99) {
+                targetDateFrom = new moment(xShimeGetsudo + "/01").add("months", 1).format("YYYY/MM/DD");
+                targetDateTo = new moment(xShimeGetsudo + "/01").add("months", 2).subtract("days", 1).format("YYYY/MM/DD");
+            } else {
+                targetDateFrom = new moment(xShimeGetsudo + xShimeD).add("months", 1).add("days", 1).format("YYYY/MM/DD");
+                targetDateTo = new moment(xShimeGetsudo + xShimeD).add("months", 1).format("YYYY/MM/DD");
+            }
+        }
+    }
+
+    //fromが参照範囲外の時
+    if ((Number(xTodayYMD.substring(0, 4)) - 2) > Number(targetDateFrom.substring(0, 4))) {
+        kigyoSelectResetFlag = true;
+    }
+
+    //全ての企業選択時・参照範囲外の時・買掛締めデータが存在せず企業締日が99の時
+    if (kigyoSelectResetFlag) {
+        targetDateFrom = new moment(xTodayYMD.substring(0, 4) + "/" + xTodayYMD.substring(5, 7) + "/01").subtract("months", 1).format("YYYY/MM/DD");
+        targetDateTo = new moment(xTodayYMD).format("YYYY/MM/DD");
+    }
+
+    setDate = $("#targetGetsudo_Y").val(targetDateFrom.substring(0, 4));
+    setDate = $("#targetGetsudo_M").val(targetDateFrom.substring(5, 7));
+    setDate = $("#targetDateFrom_Y").val(targetDateFrom.substring(0, 4));
+    setDate = $("#targetDateFrom_M").val(targetDateFrom.substring(5, 7));
+    setDate = $("#targetDateFrom_D").val(targetDateFrom.substring(8, 10));
+    setDate = $("#targetDateTo_Y").val(targetDateTo.substring(0, 4));
+    setDate = $("#targetDateTo_M").val(targetDateTo.substring(5, 7));
+    setDate = $("#targetDateTo_D").val(targetDateTo.substring(8, 10));
+}
+
+
+/**
  * 検索条件（月度/日付）の変更時処理。
  *
  */
@@ -448,9 +530,6 @@ function asHideMainMessage() {
 //endregion
 
 //region loadMeisai用の関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -656,56 +735,6 @@ function asOnClick_loadLayerDetail() {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerDetail() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerDetail");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerDetail");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -733,6 +762,8 @@ function as_loadLayerDetail(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                asChangeDifferenceInfoClass();
+                asAddComma();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -748,6 +779,110 @@ function as_loadLayerDetail(vData) {
     });
 }
 
+/**
+ * 差異あり項目の背景色変更処理
+ *
+ * ・出荷情報と買掛情報に差異がある場合、背景色を変更する。
+ */
+function asChangeDifferenceInfoClass() {
+    const xShukkaIdList = ["shukkaKingaku_", "shukkaAmount_", "shukkaTanka_", "shukkaTax_", "shukkaTaxRate_"];
+    const xKaikakeIdList = ["kaikakeKingaku_", "kaikakeAmount_", "kaikakeTanka_", "kaikakeTax_", "kaikakeTaxRate_"];
+
+    let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
+    // 2行で1データのため
+    rowCount = Math.floor(rowCount / 2);
+
+    for (let xRow = 0; xRow < rowCount; xRow++) {
+        for (let xIdx = 0; xIdx < 5; xIdx++) {
+            const xShukkaId = xShukkaIdList[xIdx] + xRow;
+            const xKaikakeId = xKaikakeIdList[xIdx] + xRow;
+            const $shukkaInfo = $("#" + xShukkaId);
+            const $kaikakeInfo = $("#" + xKaikakeId);
+            if ($shukkaInfo.text() !== $kaikakeInfo.text()) {
+                $shukkaInfo.addClass("difference-item");
+                $kaikakeInfo.addClass("difference-item");
+            }
+        }
+    }
+}
+
+/**
+ * カンマ付与処理
+ */
+function asAddComma() {
+    // 差異税抜金額
+    const differenceTaxExcluded = $("#differenceTaxExcluded");
+    if (!isNaN(parseInt(differenceTaxExcluded.text()))) {
+        differenceTaxExcluded.text(aspit.numberFormat(parseInt(differenceTaxExcluded.text())));
+    }
+
+    // 差異消費税
+    const differenceTax = $("#differenceTax");
+    if (!isNaN(parseInt(differenceTax.text()))) {
+        differenceTax.text(aspit.numberFormat(parseInt(differenceTax.text())));
+    }
+
+    // 明細データ
+    let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
+    // 2行で1データのため
+    rowCount = Math.floor(rowCount / 2);
+    for (let xRow = 0; xRow < rowCount; xRow++) {
+
+        let shukkaKingaku = $("#shukkaKingaku_" + xRow);
+        let differenceKingaku = $("#differenceKingaku_" + xRow);
+        let shukkaAmount = $("#shukkaAmount_" + xRow);
+        let irisu = $("#irisu_" + xRow);
+        let shukkaTanka = $("#shukkaTanka_" + xRow);
+        let kaikakeKingaku = $("#kaikakeKingaku_" + xRow);
+        let kaikakeAmount = $("#kaikakeAmount_" + xRow);
+        let kaikakeTanka = $("#kaikakeTanka_" + xRow);
+        // 出荷金額
+        if (!isNaN(parseInt(shukkaKingaku.text()))) {
+            shukkaKingaku.text(aspit.numberFormat(parseInt(shukkaKingaku.text())));
+        }
+        // 差異金額
+        if (!isNaN(parseInt(differenceKingaku.text()))) {
+            differenceKingaku.text(aspit.numberFormat(parseInt(differenceKingaku.text())));
+        }
+        // 出荷量
+        shukkaAmount.text(aspit.numberFormat(parseInt(shukkaAmount.text()), 3));
+        // 入数
+        irisu.text(aspit.numberFormat(parseInt(irisu.text()), 3));
+        // 出荷単価
+        if (!isNaN(parseInt(shukkaTanka.text()))) {
+            shukkaTanka.text(aspit.numberFormat(parseInt(shukkaTanka.text()), 2));
+        }
+        // 買掛金額
+        if (!isNaN(parseInt(kaikakeKingaku.text()))) {
+            kaikakeKingaku.text(aspit.numberFormat(parseInt(kaikakeKingaku.text())));
+        }
+        // 買掛量
+        kaikakeAmount.text(aspit.numberFormat(parseInt(kaikakeAmount.text()), 3));
+        // 買掛単価
+        if (!isNaN(parseInt(kaikakeTanka.text()))) {
+            kaikakeTanka.text(aspit.numberFormat(parseInt(kaikakeTanka.text()), 2));
+        }
+    }
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage(vMessage) {
+    $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerDetail").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessage() {
+    $("#messageText_loadLayerDetail").empty();
+    $("#messageContainer_loadLayerDetail").addClass("display-none");
+}
+
 //endregion
 
 //region updateRecords用の関数（違算消込処理）
@@ -756,7 +891,7 @@ function as_loadLayerDetail(vData) {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
+    asHideLayerMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -771,19 +906,6 @@ function asOnClick_updateRecords() {
 }
 
 /**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
-}
-
-/**
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -794,8 +916,8 @@ function as_updateRecords(vData) {
     //コマンドボタンを非表示
     $("#commandUpdateRecords").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    $("#detailArea_loadLayerDetail").empty().hide();
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords"
@@ -806,15 +928,13 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowLayerMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
