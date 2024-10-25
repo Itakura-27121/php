@@ -2034,7 +2034,7 @@ SQL;
             //即受け追加受注が存在する場合NG
             return [
                 'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => "即受追加受注設定があるので削除できません。",
+                'resultMessage' => "即受け追加受注設定があるので削除できません。",
             ];
         }
 
@@ -2116,7 +2116,7 @@ SQL;
             //即受け追加受注が存在する場合NG
             return [
                 'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => "即受追加受注設定があるので削除できません。",
+                'resultMessage' => "即受け追加受注設定があるので削除できません。",
             ];
         }
 
@@ -2364,24 +2364,39 @@ SQL;
             return ['', 0];
         }
 
-        for ($i = 1; $i <= 7; $i++) {
-            $picking1 = $haisou1["ピッキング日$i"] ?? '-1';
-            $picking2 = $haisou2["ピッキング日$i"] ?? '-1';
-            if ($isAdditional) {
-                //追加受注の場合
-                if ($picking1 !== '-1' && $picking2 === '-1') {
-                    return ["通常受注でピッキング日が設定されているので、ピッキング日を設定してください。", $i];
+        //ピッキング日1～7のうち、いずれかが設定ありかどうか判定する。
+        $exist1 = (bool)array_filter($haisou1, function ($value, $key) {
+            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
+        }, ARRAY_FILTER_USE_BOTH);
+        $exist2 = (bool)array_filter($haisou2, function ($value, $key) {
+            return strpos($key, 'ピッキング日') === 0 && $value !== '-1';
+        }, ARRAY_FILTER_USE_BOTH);
+
+        //更新する受注によってメッセージ変更、片方が設定ありの場合NG
+        if ($isAdditional) {
+            //追加受注の場合
+            if ($exist1 && !$exist2) {
+                return ["通常受注でピッキング日が設定されているので、ピッキング日を設定してください。", 0];
+            }
+            if (!$exist1 && $exist2) {
+                for ($i = 1; $i <= 7; $i++) {
+                    $picking2 = $haisou2["ピッキング日$i"] ?? '-1';
+                    if ($picking2 !== '-1') {
+                        return ["通常受注でピッキング日が設定されていないので、ピッキング日の設定はできません。", $i];
+                    }
                 }
-                if ($picking1 === '-1' && $picking2 !== '-1') {
-                    return ["通常受注でピッキング日が設定されていないので、ピッキング日の設定はできません。", $i];
-                }
-            } else {
-                //通常受注の場合
-                if ($picking1 === '-1' && $picking2 !== '-1') {
-                    return ["即受け追加受注でピッキング日が設定されているので、ピッキング日を設定してください。", $i];
-                }
-                if ($picking1 !== '-1' && $picking2 === '-1') {
-                    return ["即受け追加受注でピッキング日が設定されていないので、ピッキング日の設定はできません。\nピッキング日を設定する場合は一度即受け追加受注の設定を削除してください。", $i];
+            }
+        } else {
+            //通常受注の場合
+            if (!$exist1 && $exist2) {
+                return ["即受け追加受注でピッキング日が設定されているので、ピッキング日を設定してください。", 0];
+            }
+            if ($exist1 && !$exist2) {
+                for ($i = 1; $i <= 7; $i++) {
+                    $picking1 = $haisou1["ピッキング日$i"] ?? '-1';
+                    if ($picking1 !== '-1') {
+                        return ["即受け追加受注でピッキング日が設定されていないので、ピッキング日の設定はできません。\nピッキング日を設定する場合は一度即受け追加受注の設定を削除してください。", $i];
+                    }
                 }
             }
         }
