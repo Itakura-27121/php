@@ -2775,7 +2775,7 @@ PARTS;
         //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
-            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージと曜日を切り分ける。
+            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmf870Define::ERROR_TYPE_LEAD_TIME, $weekday]), CODE_UPDATE_FAILED);
         }
 
@@ -2816,7 +2816,7 @@ PARTS;
         //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
-            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージと曜日を切り分ける。
+            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmf870Define::ERROR_TYPE_SHIME_TIME, $weekday]), CODE_UPDATE_FAILED);
         }
 
@@ -3140,7 +3140,7 @@ SQL;
         //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
-            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージと曜日を切り分ける。
+            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmf870Define::ERROR_TYPE_LEAD_TIME, $weekday]), CODE_DELETE_FAILED);
         }
 
@@ -3171,7 +3171,7 @@ SQL;
         //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
-            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージと曜日を切り分ける。
+            //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmf870Define::ERROR_TYPE_SHIME_TIME, $weekday]), CODE_DELETE_FAILED);
         }
 
