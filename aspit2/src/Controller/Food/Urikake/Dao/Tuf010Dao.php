@@ -950,7 +950,7 @@ SQL;
     public function selectExistsIsanMeisai(string $kigyoCode, string $kigyoDenpyoNumber): bool
     {
         $sql = <<<SQL
-SELECT COUNT(*) FROM [S_違算伝票明細] WITH(NOLOCK)
+SELECT TOP 1 * FROM [S_違算伝票明細] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [企業伝票番号] = :kigyoDenpyoNumber
 SQL;
