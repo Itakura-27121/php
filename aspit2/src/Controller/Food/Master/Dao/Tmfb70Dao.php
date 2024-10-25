@@ -407,7 +407,7 @@ SQL;
             $list = array_map(function ($weekday) {
                 return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
             }, $weekdayList);
-            return [implode('、', $list) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+            return [implode('、', array_unique($list)) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
         }
 
         //OK
@@ -670,7 +670,7 @@ SQL;
                 $list = array_map(function ($weekday) {
                     return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
                 }, $weekdayList);
-                return [implode('、', $list) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+                return [implode('、', array_unique($list)) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
             }
         }
 
