@@ -24,13 +24,17 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
 
 function getTrClass(array $row): string
 {
-    if (is_null($row['売上日'])) {
-        return 'mishukka';
-    } elseif (is_null($row['精算仕入日'])) {
-        return 'mikenpin';
-    } else {
-        return '';
+    $trClass = '';
+    if (($row['売掛月度違いﾌﾗｸﾞ']) == 1) {
+        $trClass = 'difference-urikakeGetsudo';
     }
+    if (is_null($row['売上日'])) {
+        $trClass = $trClass . ' mishukka';
+    } elseif (is_null($row['精算仕入日'])) {
+        $trClass = $trClass . ' mikenpin';
+    }
+
+    return $trClass;
 }
 
 ?>
@@ -97,8 +101,7 @@ function getTrClass(array $row): string
                         <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="denpyo-number">
-                        <span class="link-text" data-key="<?= $key ?>"><?= h($row['企業伝票番号']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['企業伝票番号']) ?></span>
                     </td>
                     <?php if ($requestData['isChoai']): ?>
                         <td class="">
