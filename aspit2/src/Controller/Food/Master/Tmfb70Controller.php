@@ -254,7 +254,6 @@ class Tmfb70Controller extends BaseAspitMasterController
             'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
-        $resultType = '';
 
         try {
             //・明細で選択したレコードを取得
@@ -263,18 +262,18 @@ class Tmfb70Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
                 //通常発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
+                $resultData = $dao->selectValidationUpdateHaisou_normal($requestData, $workData);
             } else {
                 //追加発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
+                $resultData = $dao->selectValidationUpdateHaisou_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfb70Controller->getValidationUpdateHaisou：配送更新前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
+            $resultData = ['resultMessage' => $this->getMessage($e->getCode())];
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -296,8 +295,6 @@ class Tmfb70Controller extends BaseAspitMasterController
             'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
-        $resultType = '';
-
 
         try {
             //・明細で選択したレコードを取得
@@ -306,18 +303,18 @@ class Tmfb70Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
                 //通常発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
+                $resultData = $dao->selectValidationUpdateShimeTime_normal($requestData, $workData);
             } else {
                 //追加発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
+                $resultData = $dao->selectValidationUpdateShimeTime_additional($requestData, $workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfb70Controller->getValidationUpdateShimeTime：締時間更新前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
+            $resultData = ['resultMessage' => $this->getMessage($e->getCode())];
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -339,7 +336,6 @@ class Tmfb70Controller extends BaseAspitMasterController
             'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
-        $resultType = '';
 
         try {
             //・明細で選択したレコードを取得
@@ -348,18 +344,18 @@ class Tmfb70Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
                 //通常発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_normal($workData);
+                $resultData = $dao->selectValidationDeleteHaisou_normal($workData);
             } else {
                 //追加発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteHaisou_additional($workData);
+                $resultData = $dao->selectValidationDeleteHaisou_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfb70Controller->getValidationDeleteHaisou：配送削除前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
+            $resultData = ['resultMessage' => $this->getMessage($e->getCode())];
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -381,7 +377,6 @@ class Tmfb70Controller extends BaseAspitMasterController
             'hacchuType'     => Tmfb70Define::HACCHU_TYPE_NORMAL,
         ];
         $dao = new Tmfb70Dao($this);
-        $resultType = '';
 
         try {
             //・明細で選択したレコードを取得
@@ -390,18 +385,18 @@ class Tmfb70Controller extends BaseAspitMasterController
             //・チェック結果の取得
             if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_NORMAL) {
                 //通常発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_normal($workData);
+                $resultData = $dao->selectValidationDeleteShimeTime_normal($workData);
             } else {
                 //追加発注用のチェック処理
-                [$resultType, $resultMessage] = $dao->selectValidationDeleteShimeTime_additional($workData);
+                $resultData = $dao->selectValidationDeleteShimeTime_additional($workData);
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfb70Controller->getValidationDeleteShimeTime：締時間削除前チェック結果取得エラー', $e);
-            $resultMessage = $this->getMessage($e->getCode());
+            $resultData = ['resultMessage' => $this->getMessage($e->getCode())];
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultType', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -445,18 +440,23 @@ class Tmfb70Controller extends BaseAspitMasterController
                 $resultCode = CODE_UPDATE_FAILED;
                 $resultMessage = $this->getMessage($resultCode);
             }
+
+            $resultData = ['resultCode' => $resultCode, 'resultMessage' => $resultMessage];
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             if ($resultCode === CODE_UPDATE_FAILED) {
                 $this->logger->error('Tmfb70Controller->updateHaisou：配送更新処理チェックエラー', $e);
+                //"メッセージ,エラー種別,曜日"で結果メッセージを受け取る
+                $result = explode(',', $e->getMessage());
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $result[0], 'errorType' => $result[1], 'errorWeekday' => $result[2]];
             } else {
                 $this->logger->error('Tmfb70Controller->updateHaisou：配送更新処理エラー', $e);
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $e->getMessage()];
             }
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -500,18 +500,23 @@ class Tmfb70Controller extends BaseAspitMasterController
                 $resultCode = CODE_UPDATE_FAILED;
                 $resultMessage = $this->getMessage($resultCode);
             }
+
+            $resultData = ['resultCode' => $resultCode, 'resultMessage' => $resultMessage];
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             if ($resultCode === CODE_UPDATE_FAILED) {
                 $this->logger->error('Tmfb70Controller->updateShimeTime：締時間更新処理チェックエラー', $e);
+                //"メッセージ,エラー種別,曜日"で結果メッセージを受け取る
+                $result = explode(',', $e->getMessage());
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $result[0], 'errorType' => $result[1], 'errorWeekday' => $result[2]];
             } else {
                 $this->logger->error('Tmfb70Controller->updateShimeTime：締時間更新処理エラー', $e);
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $e->getMessage()];
             }
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -551,19 +556,23 @@ class Tmfb70Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfb70Controller->deleteHaisou：配送削除処理失敗');
                 $resultCode = CODE_DELETE_FAILED;
             }
-            $resultMessage = $this->getMessage($resultCode);
+
+            $resultData = ['resultCode' => $resultCode, 'resultMessage' => $this->getMessage($resultCode)];
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             if ($resultCode === CODE_DELETE_FAILED) {
                 $this->logger->error('Tmfb70Controller->deleteHaisou：配送削除処理チェックエラー', $e);
+                //"メッセージ,エラー種別,曜日"で結果メッセージを受け取る
+                $result = explode(',', $e->getMessage());
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $result[0], 'errorType' => $result[1], 'errorWeekday' => $result[2]];
             } else {
                 $this->logger->error('Tmfb70Controller->deleteHaisou：配送削除処理エラー', $e);
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $e->getMessage()];
             }
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**
@@ -602,19 +611,23 @@ class Tmfb70Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfb70Controller->deleteShimeTime：締時間削除処理失敗');
                 $resultCode = CODE_DELETE_FAILED;
             }
-            $resultMessage = $this->getMessage($resultCode);
+
+            $resultData = ['resultCode' => $resultCode, 'resultMessage' => $this->getMessage($resultCode)];
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             if ($resultCode === CODE_DELETE_FAILED) {
                 $this->logger->error('Tmfb70Controller->deleteShimeTime：締時間削除処理チェックエラー', $e);
+                //"メッセージ,エラー種別,曜日"で結果メッセージを受け取る
+                $result = explode(',', $e->getMessage());
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $result[0], 'errorType' => $result[1], 'errorWeekday' => $result[2]];
             } else {
                 $this->logger->error('Tmfb70Controller->deleteShimeTime：締時間削除処理エラー', $e);
+                $resultData = ['resultCode' => $resultCode, 'resultMessage' => $e->getMessage()];
             }
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultData'));
     }
 
     /**

@@ -139,4 +139,15 @@ class Tmfb70Define
     const RESULT_TYPE_ERROR = '9';
 
     //endregion
+
+    //region 更新前チェックにおける結果タイプのエラー種別
+
+    /** 締時間によるエラー */
+    const ERROR_TYPE_SHIME_TIME = '1';
+    /** リードタイムによるエラー */
+    const ERROR_TYPE_LEAD_TIME = '2';
+    /** ピッキング日によるエラー */
+    const ERROR_TYPE_PICKING = '3';
+
+    //endregion
 }
