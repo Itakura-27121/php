@@ -102,7 +102,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
                     <td class="cell-criteria-field table-cell-right" id="differenceTaxExcluded">
-                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                             <?= h($headerData['差異税抜金額']); ?>
                         <?php endif; ?>
                     </td>
@@ -110,7 +110,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">差異消費税(円)</td>
                     <td class="cell-criteria-field table-cell-right" id="differenceTax">
-                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                             <?= h($headerData['差異消費税']); ?>
                         <?php endif; ?>
                     </td>
@@ -153,12 +153,12 @@ use App\View\AspitFoodView;
                 <?php foreach ($settingList as $key => $meisaiData): ?>
                     <tr>
                         <td class="shukka-kingaku table-cell-right" id="shukkaKingaku_<?= h($key); ?>">
-                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                                 <?= h($meisaiData['出荷金額']); ?>
                             <?php endif; ?>
                         </td>
                         <td class="difference-kingaku table-cell-right" rowspan="2" id="differenceKingaku_<?= h($key); ?>">
-                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                                 <?= h($meisaiData['差異金額']); ?>
                             <?php endif; ?>
                         </td>
@@ -181,7 +181,7 @@ use App\View\AspitFoodView;
                             <?= h($meisaiData['発注入数']); ?>
                         </td>
                         <td class="shukka-tanka table-cell-right" id="shukkaTanka_<?= h($key); ?>">
-                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                                 <?= h($meisaiData['出荷単価']); ?>
                             <?php endif; ?>
                         </td>
@@ -194,7 +194,7 @@ use App\View\AspitFoodView;
                     </tr>
                     <tr>
                         <td class="kaikake-kingaku table-cell-right" id="kaikakeKingaku_<?= h($key); ?>">
-                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                                 <?= h($meisaiData['買掛金額']); ?>
                             <?php endif; ?>
                         </td>
@@ -202,7 +202,7 @@ use App\View\AspitFoodView;
                             <?= h($meisaiData['仕入数量']); ?>
                         </td>
                         <td class="kaikake-tanka table-cell-right" id="kaikakeTanka_<?= h($key); ?>">
-                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1'): ?>
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
                                 <?= h($meisaiData['買掛単価']); ?>
                             <?php endif; ?>
                         </td>
@@ -220,7 +220,7 @@ use App\View\AspitFoodView;
 
         <?= $this->AspitFood->hidden('kigyoCode', ['val' => $headerData['企業CD']]); ?>
         <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $headerData['企業伝票番号']]); ?>
-        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['作成日時']]); ?>
+        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
