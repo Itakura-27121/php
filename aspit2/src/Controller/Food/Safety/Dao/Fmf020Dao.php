@@ -31,6 +31,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  *
  * @category DataAccessObject
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -659,9 +660,9 @@ SQL;
                 '初期表示_家庭用商品_品質' => '0',
                 '初期表示_酒類_基本'       => '0',
                 '初期表示_必須項目'        => '0',
-                '初期表示_カテゴリーなし'         => '0',
+                '初期表示_カテゴリーなし'  => '0',
                 '初期表示_PITS項目'        => '1',
-                '承認機能利用フラグ'          => '0',
+                '承認機能利用フラグ'       => '0',
             ];
         }
     }
@@ -917,6 +918,7 @@ SELECT
     AND [企業区分] = :workUserType_1
     AND [企業CD] = :workComCode_1
  ) THEN 1 ELSE 0 END AS 必須項目
+,[ﾁｪｯｸ_指定文字]
 ,[ﾁｪｯｸ用桁数]
 ,[ﾌﾟﾚｰｽﾎﾙﾀﾞ]
 ,[注釈]

@@ -59,7 +59,8 @@
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
- * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  */
 
 /**
@@ -385,6 +386,19 @@ function afOnloadOnce() { // jshint ignore:line
         const $obj = $("#itfCodeList");
         $obj.val(this.value);
         $obj.change();
+    });
+    //自動変換処理(プライベートコード系）
+    $(document).on("change", ".auto-format-private-code", function () {
+        //a-z→A-Z
+        this.value = this.value.replace(/[a-z]/g, (match) => match.toUpperCase());
+    });
+    //自動変換処理(カナ系）
+    $(document).on("change", ".auto-format-kana", function () {
+        //a-z→A-Z、ｧｨｩｪｫｯｬｭｮ→ｱｲｳｴｵﾂﾔﾕﾖ
+        const conversionMap = {"ｧ": "ｱ", "ｨ": "ｲ", "ｩ": "ｳ", "ｪ": "ｴ", "ｫ": "ｵ", "ｯ": "ﾂ", "ｬ": "ﾔ", "ｭ": "ﾕ", "ｮ": "ﾖ"};
+        this.value = this.value.replace(/[ｧｨｩｪｫｯｬｭｮa-z]/g, (match) => {
+            return conversionMap[match] || match.toUpperCase();
+        });
     });
     //カテゴリ開閉
     $(document).on("click", "#criteriaTabArea_loadData .category-group-header", function () {
@@ -1772,7 +1786,7 @@ function af_getIdOfFdbInput(vKey) {
  * FDB項目の非活性判定。
  *
  * @param {string} vKey キー
- * @return {bool} 非活性の場合true
+ * @return {boolean} 非活性の場合true
  */
 function af_isDisabledFdbInput(vKey) {
     return !!$("#" + af_getIdOfFdbSpan(vKey)).length;
@@ -1855,7 +1869,7 @@ function asOnClick_loadDataTemp(vObj) {
 /**
  * 読込前の確認処理。
  *
- * @return {bool} OKの場合true
+ * @return {boolean} OKの場合true
  */
 function afConfirm_loadData() {
     if ($(inputForm.isUpdate).val()) {
@@ -3724,7 +3738,7 @@ function asOnClick_addRowInTableLayer() {
         if (xNumberKey > "") {
             const $input = $clone.find(".table-layer-tbody-" + xNumberKey).find("input, select");
             //id="tableInput_{項目連番}_tempKey" を置換する
-            const xNewKey = $input.attr("id").replace("tempKey", xNextKey);
+            const xNewKey = $input.attr("id").replace(/tempKey$/, xNextKey);
             $input.attr("id", xNewKey);
             $input.attr("name", xNewKey);
         }
