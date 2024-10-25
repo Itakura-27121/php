@@ -783,15 +783,6 @@ SELECT
  AND 基本締時間.[発注日] = 臨時配送.[発注日]
  AND 基本締時間.[当日納品区分] = 0
 )
- AND NOT EXISTS
-(SELECT *
- FROM [M_店休日] WITH(NOLOCK)
- WHERE [M_店休日].[企業CD] = 臨時配送.[企業CD]
- AND [M_店休日].[店舗CD] = 臨時配送.[店舗CD]
- AND [M_店休日].[年月日] = 臨時配送.[発注日]
- AND [M_店休日].[企業CD] > 0
- AND [M_店休日].[店舗CD] > 0
-)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

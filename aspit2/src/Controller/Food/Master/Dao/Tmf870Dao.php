@@ -2034,7 +2034,7 @@ SQL;
             //即受け追加受注が存在する場合NG
             return [
                 'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => "即受追加受注設定があるので削除できません。",
+                'resultMessage' => "即受け追加受注設定があるので削除できません。",
             ];
         }
 
@@ -2116,7 +2116,7 @@ SQL;
             //即受け追加受注が存在する場合NG
             return [
                 'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => "即受追加受注設定があるので削除できません。",
+                'resultMessage' => "即受け追加受注設定があるので削除できません。",
             ];
         }
 
