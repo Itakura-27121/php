@@ -2080,8 +2080,11 @@ SQL;
                 if ($this->notEmpty($haisou)) {
                     //・ピッキング日（地区）
                     $picking = $this->selectPickingData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
-                    //・締時間（地区）
+                    //・締時間（地区 > 基本設定）
                     $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                    }
                     //・配送休日（地区）
                     $holidays = $this->selectHolidaysData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD']);
                 } else {

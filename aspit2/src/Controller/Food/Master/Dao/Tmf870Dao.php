@@ -1243,8 +1243,11 @@ SQL;
                 //・配送（営業所）
                 $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if ($this->notEmpty($haisou)) {
-                    //・締時間（営業所）
+                    //・締時間（営業所 > 企業）
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                    }
                     //・配送休日（営業所）
                     $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD']);
                 } else {
