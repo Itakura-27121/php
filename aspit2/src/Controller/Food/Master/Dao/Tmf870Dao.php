@@ -1814,20 +1814,24 @@ SQL;
         [$message, $weekday] = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, false);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_LEAD_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_LEAD_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・ピッキング日の相関チェック
         [$message, $weekday] = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, false);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_PICKING,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_PICKING,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //OK
@@ -1861,20 +1865,24 @@ SQL;
         [$message, $weekday] = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_HAISOU, true);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_LEAD_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_LEAD_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・ピッキング日の相関チェック
         [$message, $weekday] = $this->validateExistPickingAndGetMessage($haisou1, $haisou2, true);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_PICKING,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_PICKING,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //OK
@@ -1907,20 +1915,24 @@ SQL;
         [$message, $weekday] = $this->validateExistHaisouAndGetMessage($shimeTime1, $haisou1);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・通常受注と追加受注の相関チェック
         [$message, $weekday] = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, false);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・締時間と臨時配送設定の相関チェック
@@ -1928,10 +1940,12 @@ SQL;
         [$message, $weekday] = $this->validateExistSpecialHaisouAndGetMessage($shimeTime1, $specialHaisou);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・下位配送設定存在チェック
@@ -1940,10 +1954,12 @@ SQL;
             [$message, $weekday] = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
             if ($this->notEmpty($message)) {
                 //NG
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                        'resultMessage' => $message,
-                        'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                        'errorWeekday'  => $weekday];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                    'resultMessage' => $message,
+                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                    'errorWeekday'  => $weekday,
+                ];
             }
         }
 
@@ -1976,20 +1992,24 @@ SQL;
         [$message, $weekday] = $this->validateExistHaisouAndGetMessage($shimeTime2, $haisou2);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・通常受注と追加受注の相関チェック
         [$message, $weekday] = $this->validateNormalClosesBeforeAdditionalAndGetMessage($shimeTime1, $shimeTime2, $haisou1, $haisou2, Tmf870Define::SEARCH_TYPE_SHIME_TIME, true);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //OK
@@ -2012,13 +2032,17 @@ SQL;
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加受注が存在する場合NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => "即受追加受注設定があるので削除できません。"];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => "即受追加受注設定があるので削除できません。",
+            ];
         }
 
         //OK（確認）
-        return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+        return [
+            'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+            'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+        ];
     }
 
     /**
@@ -2033,13 +2057,17 @@ SQL;
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK（確認）
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                        'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                    'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                ];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                        'resultMessage' => "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                    'resultMessage' => "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                ];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -2086,18 +2114,22 @@ SQL;
 
         if ($this->notEmpty($shimeTime2) || $this->notEmpty($haisou2)) {
             //即受け追加受注が存在する場合NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => "即受追加受注設定があるので削除できません。"];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => "即受追加受注設定があるので削除できません。",
+            ];
         }
 
         //・配送設定の存在チェック
         [$message, $weekday] = $this->validateExistHaisouAndGetMessage($shimeTime1, $haisou1);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・締時間と臨時配送設定の相関チェック
@@ -2105,10 +2137,12 @@ SQL;
         [$message, $weekday] = $this->validateExistSpecialHaisouAndGetMessage($shimeTime1, $specialHaisou);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         //・下位配送設定存在チェック
@@ -2117,27 +2151,35 @@ SQL;
             [$message, $weekday] = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
             if ($this->notEmpty($message)) {
                 //NG
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                        'resultMessage' => $message,
-                        'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                        'errorWeekday'  => $weekday];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                    'resultMessage' => $message,
+                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                    'errorWeekday'  => $weekday,
+                ];
             }
         }
 
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK（確認）
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                        'resultMessage' => $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                    'resultMessage' => $this->getMessage(CODE_CONFIRM_DELETE),
+                ];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
                 if ($this->notEmpty($shimeTime1)) {
-                    return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                            'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                    return [
+                        'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                        'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                    ];
                 } else {
-                    return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                            'resultMessage' => "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                    return [
+                        'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                        'resultMessage' => "上位の締時間設定が存在しない為、この設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                    ];
                 }
             default:
                 //あり得ない
@@ -2164,22 +2206,28 @@ SQL;
         [$message, $weekday] = $this->validateExistHaisouAndGetMessage($shimeTime2, $haisou2);
         if ($this->notEmpty($message)) {
             //NG
-            return ['resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday];
+            return [
+                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
+                'resultMessage' => $message,
+                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
+                'errorWeekday'  => $weekday,
+            ];
         }
 
         switch ($workData['参照区分']) {
             case Tmf870Define::ROW_TYPE_KIGYO:
                 //OK（確認）
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                        'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                    'resultMessage' => "上位設定に準拠します。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                ];
             case Tmf870Define::ROW_TYPE_EIGYOSHO:
             case Tmf870Define::ROW_TYPE_TENPO:
                 //OK（確認）
-                return ['resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
-                        'resultMessage' => "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE)];
+                return [
+                    'resultType'    => Tmf870Define::RESULT_TYPE_CONFIRM,
+                    'resultMessage' => "即受け追加受注設定を削除すると発注入力済みのものが締められない可能性があります。\n" . $this->getMessage(CODE_CONFIRM_DELETE),
+                ];
             default:
                 //あり得ない
                 throw new AspitUnexpectedException();
@@ -2193,7 +2241,7 @@ SQL;
      *
      * @param array $shimeTime [M_発注締時間]
      * @param array $haisou    [M_配送基本2014]
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      */
     private function validateExistHaisouAndGetMessage(array $shimeTime, array $haisou): array
     {
@@ -2237,7 +2285,7 @@ SQL;
      * @param array  $haisou2      [M_配送基本2014_追加]
      * @param string $searchType   配送 or 締時間 の更新時
      * @param bool   $isAdditional false:通常受注の更新、true:追加受注の更新
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function validateNormalClosesBeforeAdditionalAndGetMessage(array $shimeTime1, array $shimeTime2, array $haisou1, array $haisou2, string $searchType, bool $isAdditional): array
@@ -2307,7 +2355,7 @@ SQL;
      * @param array $haisou1      [M_配送基本2014]
      * @param array $haisou2      [M_配送基本2014_追加]
      * @param bool  $isAdditional false:通常受注の更新、true:追加受注の更新
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      */
     private function validateExistPickingAndGetMessage(array $haisou1, array $haisou2, bool $isAdditional): array
     {
@@ -2349,7 +2397,7 @@ SQL;
      *
      * @param array $shimeTime     上位設定を加味した[M_発注締時間]
      * @param array $specialHaisou 締時間が未設定の臨時配送設定
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      */
     private function validateExistSpecialHaisouAndGetMessage(array $shimeTime, array $specialHaisou): array
     {
@@ -2470,7 +2518,7 @@ SQL;
      *
      * @param array $shimeTime  [M_発注締時間]
      * @param array $haisouList 営業所や店舗の配送設定リスト
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      */
     private function validateExistChildrenHaisouAndGetMessage(array $shimeTime, array $haisouList): array
     {
@@ -3258,7 +3306,7 @@ SQL;
      * @param string $tenpoCode         店舗CD（削除処理から呼ばれる場合、0固定）
      * @param string $haisouPatternCode 配送パターンCD
      * @param bool   $isAdditional      true：{プロシージャ名}_追加 を参照する
-     * @return array チェック結果[メッセージ, 曜日(OK時、0)]
+     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function validateExistIncorrectShimeTimeAndGetMessage(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode, bool $isAdditional): array
