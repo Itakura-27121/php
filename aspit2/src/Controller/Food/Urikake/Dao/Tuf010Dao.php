@@ -22,7 +22,6 @@ use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use DateTimeImmutable;
 
-
 /**
  * 「売掛照合」画面のDAOクラス。
  *
@@ -59,7 +58,7 @@ class Tuf010Dao extends BaseAspitFoodDao
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectSettingList($criteria): array
     {
         //初期化
         $settingList = [];
@@ -71,7 +70,7 @@ class Tuf010Dao extends BaseAspitFoodDao
         $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
 
         //金額表示区分の使用可否の取得
-        $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka();
+        $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka($criteria);
 
         //企業締日を取得
         $settingList['kigyoShimeDay'] = $this->selectKigyoShimeDay();
@@ -127,48 +126,48 @@ SQL;
     /**
      * 金額表示区分の使用可否を取得
      *
+     * 仕入先に店舗価格を見せてよい企業が一つもなければ、金額表示区分を表示しない
+     * [M_企業仕入先].[店舗仕入単価設定区分] <> 1
+     * 0:無し 1:企業設定(業者閲覧不可) 2:企業設定(業者閲覧可) 3:業者設定
+     *
      * @return bool
      * @throws AspitDatabaseException
      */
-    private function selectExistUseTenpoTanka(): bool
+    private function selectExistUseTenpoTanka($criteria): bool
     {
         //todo 企業CDべた書きなので修正
         //SQL構築
         $sql = <<<SQL
-SELECT *
-FROM [M_店舗] WITH(NOLOCK)
-INNER JOIN [M_店舗仕入先選択]
-        ON [M_店舗].[店舗CD]= [M_店舗仕入先選択].[店舗CD]
-       AND [M_店舗].[企業CD]=[M_店舗仕入先選択].[企業CD]
-INNER JOIN [M_企業仕入先]
-        ON [M_店舗].[企業CD]=[M_企業仕入先].[企業CD]
-WHERE [FC区分] = 1
-  AND [M_店舗仕入先選択].[仕入先CD] = :logonShiiresakiCode_1
-  AND [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode_2
-  AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1
-  AND EXISTS(
-      SELECT *
-      FROM (
-          SELECT [M_企業選択].[企業CD]
-          FROM [M_企業選択]
-          LEFT JOIN [M_企業仕入先]
-                   ON [M_企業選択].[仕入先CD] = [M_企業仕入先].[仕入先CD]
-                  AND [M_企業選択].[企業CD] = [M_企業仕入先].[企業CD]
-          LEFT JOIN [M_企業]
-                   ON [M_企業仕入先].[企業CD] = [M_企業].[企業CD]
-          WHERE [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode_3
-      ) AS 企業リスト
-      WHERE 企業リスト.[企業CD] = [M_店舗].[企業CD]
+SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業
+ WHERE EXISTS (
+    SELECT * FROM [M_店舗] WITH(NOLOCK)
+     WHERE [M_店舗].[企業CD] = 抽出企業.企業CD
+       AND [M_店舗].[FC区分] = 1
 )
-
-
+ AND EXISTS (
+    SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
+     WHERE [M_企業仕入先].[企業CD] = 抽出企業.企業CD
+       AND [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode
+       AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1
+)
 SQL;
+        $search = "(SELECT 0 AS 企業CD) AS 抽出企業";
+        if ($criteria['isChoai']) {
+            $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出企業';
+        } else {
+            $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出企業';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
         $aspitSession = $this->getAspitSession();
-        $stmt->bindIntValue('logonShiiresakiCode_1', $aspitSession->workComCode());
-        $stmt->bindIntValue('logonShiiresakiCode_2', $aspitSession->workComCode());
-        $stmt->bindIntValue('logonShiiresakiCode_3', $aspitSession->workComCode());
+        $stmt = $this->prepare($sql);
+        if ($criteria['isChoai']) {
+            $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
+        } else {
+            $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $criteria['eigyosho']);
+        }
+        $stmt->bindIntValue('logonShiiresakiCode', $aspitSession->workComCode());
 
         return $stmt->selectExistData();
     }
@@ -248,7 +247,7 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WU_売掛照合].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -266,9 +265,8 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WU_売掛照合].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
@@ -290,9 +288,8 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WU_売掛照合].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -323,6 +320,7 @@ INSERT INTO [WU_売掛照合]
 ,[精算仕入日]
 ,[発注日]
 ,[出荷日]
+,[店舗仕入単価設定区分]
 ,[売掛月度違いﾌﾗｸﾞ]
 ,[受注仕入先CD]
 ,[受注営業所CD]
@@ -352,6 +350,7 @@ SELECT
 ,[S_仕入伝票HF].[精算仕入日]
 ,[S_売上伝票HF].[発注日]
 ,IsNull([S_売上伝票HF].[出荷日], [S_仕入伝票HF].[仕入日]) AS 出荷日
+,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
 ,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
       THEN CASE WHEN ( CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
                             THEN LEFT([S_売上伝票HF].[売上日],7)
@@ -523,16 +522,29 @@ SQL_PARTS;
         //--------------------
         switch ($criteria['searchConditions']) {
             case "1"://月度指定
-                $sql .= <<<SQL_PARTS
+                //全ての企業選択時
+                if (($criteria['kigyo']) == 0) {
+                    $sql .= <<<SQL_PARTS
  AND ([S_売上伝票HF].[売上日] BETWEEN :targetGetsudoFrom_1 AND :targetGetsudoTo_1
   OR [S_仕入伝票HF].[精算仕入日] BETWEEN :targetGetsudoFrom_2 AND :targetGetsudoTo_2
      )
 SQL_PARTS;
-                if (($criteria['kigyo']) == 0) {
-                    $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . "/00");
-                    $parameterInfoList->addStrValue('targetGetsudoFrom_2', $criteria['targetGetsudo'] . "/00");
-                    $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . "/99");
-                    $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . "/99");
+                    $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . '/00');
+                    $parameterInfoList->addStrValue('targetGetsudoFrom_2', $criteria['targetGetsudo'] . '/00');
+                    $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . '/99');
+                    $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . '/99');
+                } else {
+                    $sql .= <<<SQL_PARTS
+ AND ([S_売上伝票HF].[売上日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_1, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
+                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
+  OR [S_仕入伝票HF].[精算仕入日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_3, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
+                                  AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_4, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
+     )
+SQL_PARTS;
+                    $parameterInfoList->addStrValue('targetGetsudo_1', $criteria['targetGetsudo']);
+                    $parameterInfoList->addStrValue('targetGetsudo_2', $criteria['targetGetsudo']);
+                    $parameterInfoList->addStrValue('targetGetsudo_3', $criteria['targetGetsudo']);
+                    $parameterInfoList->addStrValue('targetGetsudo_4', $criteria['targetGetsudo']);
                 }
 
                 break;

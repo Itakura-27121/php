@@ -302,8 +302,7 @@ function asInitialize(vResetFlg) {
         $("#commandLoadLayerDetail,#commandGotoTjf060,#commandDummy").removeClass("display-none");
     }
     $("#eigyosho, #kigyo").empty();
-    dfd_eigyosho()
-        .then(dfd_kigyo())
+    jQuery.when(dfd_kigyo(), dfd_eigyosho())
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

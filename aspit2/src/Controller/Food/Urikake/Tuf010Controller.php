@@ -137,6 +137,8 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 'fcmode'     => $this->getFCMode(),
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate'   => $this->getBaseDate(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+                'eigyosho'   => '9999',
             ];
 
             //TODO: ▼▼▼動きの確認の為にとりあえずのデータを入れているので修正必須▼▼▼
@@ -144,17 +146,17 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $defaultDate = date_create('now')->format('Y/m/d');
             $searchFormData = [
                 'todayDate'         => $todayDate->format(DateTimeUtility::DATE),
-                'minYear'           => $todayDate->modify('-2 year')->format('Y'),
+                'minYear'           => $todayDate->modify('-20 year')->format('Y'),
                 'maxYear'           => $todayDate->modify('+2 year')->format('Y'),
                 'targetDateTo'      => $defaultDate,
                 'fcMode'            => $this->getFCMode(),
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];
-            $searchFormData['targetGetsudo'] = $todayDate->modify('- 1month')->format('Y/m');
+            $searchFormData['targetGetsudo'] = $todayDate->modify('- 1 month')->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($criteria);
 
 
             //・画面JavaScriptの変数初期化用配列への追加

@@ -170,7 +170,7 @@ use App\View\AspitFoodView;
                 </td>
             </tr>
         <?php else: ?>
-            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => '1']) ?>
+            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => '0']) ?>
         <?php endif; ?>
     </table>
 </div>
