@@ -22,6 +22,9 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var array         $targetDateGetsudoMap
+ * @var array         $targetDateFromMap
+ * @var array         $targetDateToMap
  * @var int           $pageLimit
  * @var mixed[]       $searchFormData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
@@ -172,11 +175,24 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
-<?= $this->AspitFood->hidden("shimeDay-0", ['value' => $searchFormData['todayDate']]) ?>
+<?= $this->AspitFood->hidden("todayDate", ['value' => $searchFormData['todayDate']]) ?>
 <?php foreach ($settingList['kigyoShimeDay'] as $key => $val): ?>
     <?php $kigyoShimeDay = "shimeDay-" . $key; ?>
     <?= $this->AspitFood->hidden($kigyoShimeDay, ['value' => $val]) ?>
 <?php endforeach; ?>
+
+<?php foreach ($targetDateGetsudoMap as $kigyoCode => $targetDateGetsudo): ?>
+    <?= $this->AspitFood->hidden('targetDateGetsudo-' . $kigyoCode, ['value' => $targetDateGetsudo]) ?>
+<?php endforeach; ?>
+
+<?php foreach ($targetDateFromMap as $kigyoCode => $targetDateFrom): ?>
+    <?= $this->AspitFood->hidden('targetDateFrom-' . $kigyoCode, ['value' => $targetDateFrom]) ?>
+<?php endforeach; ?>
+
+<?php foreach ($targetDateToMap as $kigyoCode => $targetDateTo): ?>
+    <?= $this->AspitFood->hidden('targetDateTo-' . $kigyoCode, ['value' => $targetDateTo]) ?>
+<?php endforeach; ?>
+
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

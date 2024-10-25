@@ -239,11 +239,12 @@ function afOnloadOnce() { // jshint ignore:line
     //検索フォーム：コード・指定方法
     $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
 
+    //検索フォーム:企業の変更
     $(document).on("change", "#kigyo", asChangeKigyo);
 
-    //検索フォーム：仕入実績期間（開始日）
+    //検索フォーム：売上日（開始日）
     $(document).on("change", "#targetDateFrom_Y, #targetDateFrom_M, #targetDateFrom_D", targetDateFrom.setWeekName);
-    //検索フォーム：仕入実績期間（終了日）
+    //検索フォーム：売上日（終了日）
     $(document).on("change", "#targetDateTo_Y, #targetDateTo_M, #targetDateTo_D", targetDateTo.setWeekName);
 
 
@@ -266,7 +267,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //明細部：リンク押下
     $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
-        asOnClick_loadLayerDetail($(event.target).data("row-number"));
+        asOnClick_loadLayerDetail($(event.currentTarget).data("row-number"));
     });
 
     return true;
@@ -399,79 +400,44 @@ function asChangeProtoCodeMethod() {
 /**
  * 企業セレクトボックス変更時処理。
  */
-//TODO: ▼▼▼controllerに移して、値を入れるだけに修正▼▼▼
 function asChangeKigyo() {
+    const xtodayDate = $("#todayDate").val();
     const xKigyoCode = $("#kigyo").val();
-    const xTodayYMD = $("#shimeDay-0").val();
-    const xShimeYMD = $("#shimeDay-" + xKigyoCode).val();
-    let xShimeD = (xShimeYMD.substring(8, 10)) - 0;
-    let xShimeGetsudo = "";
-    let targetDateFrom = "";
-    let targetDateTo = "";
-    let kigyoSelectResetFlag = false;
-    let kaikakeShimeFlag = false;
+    const xTargetGetsudo = $("#targetDateGetsudo-" + xKigyoCode).val();
+    const xTargetDateFrom = $("#targetDateFrom-" + xKigyoCode).val();
+    const xTargetDateTo = $("#targetDateTo-" + xKigyoCode).val();
 
-    //全ての企業
-    if (xKigyoCode === "0") {
-        kigyoSelectResetFlag = true;
-    }
-    //買掛締データがない場合、システム年/システム月と企業締日で判断する
-    if (xShimeD === 0) {
-        xShimeGetsudo = xTodayYMD.substring(0, 4) + "/" + xTodayYMD.substring(5, 7);
-        xShimeD = Number(xShimeYMD);
-        if (xShimeD === 99) {
-            kigyoSelectResetFlag = true;
-        }
-        kaikakeShimeFlag = true;
+    //fromが参照範囲外の時、年だけ変更しない
+    if (((xtodayDate.substring(0, 4)) - 2) > xTargetDateFrom.substring(0, 4)) {
+        $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
+        $("#targetDateFrom_M").val(xTargetDateFrom.substring(5, 7));
+        $("#targetDateFrom_D").val(xTargetDateFrom.substring(8, 10));
+        $("#targetDateTo_M").val(xTargetDateTo.substring(5, 7));
+        $("#targetDateTo_D").val(xTargetDateTo.substring(8, 10));
     } else {
-        xShimeGetsudo = xShimeYMD.substring(0, 4) + "/" + xShimeYMD.substring(5, 7);
-    }
+        $("#targetGetsudo_Y").val(xTargetGetsudo.substring(0, 4));
+        $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
+        $("#targetDateFrom_Y").val(xTargetDateFrom.substring(0, 4));
+        $("#targetDateFrom_M").val(xTargetDateFrom.substring(5, 7));
+        $("#targetDateFrom_D").val(xTargetDateFrom.substring(8, 10));
 
-
-    if (kigyoSelectResetFlag === false) {
-        //買掛締めデータがないとき (締日が99の時は全ての企業選択時と同じ処理)
-        if (kaikakeShimeFlag) {
-            if (xShimeD > xTodayYMD.substring(8, 10)) {
-                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("days", 1).subtract("months", 2).format("YYYY/MM/DD");
-                targetDateTo = new moment(xShimeGetsudo + "/01").subtract("days", 1).format("YYYY/MM/DD");
-            } else {
-                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("days", 1).subtract("months", 1).format("YYYY/MM/DD");
-                targetDateTo = new moment(xShimeGetsudo + "/" + xShimeD).format("YYYY/MM/DD");
-            }
-
-            //買掛締めデータがあるとき
+        //toがシステム日付以降の時、システム日付
+        if (xtodayDate < xTargetDateTo) {
+            $("#targetGetsudo_Y").val(xtodayDate.substring(0, 4));
+            $("#targetGetsudo_M").val(xtodayDate.substring(5, 7));
+            $("#targetDateTo_Y").val(xtodayDate.substring(0, 4));
+            $("#targetDateTo_M").val(xtodayDate.substring(5, 7));
+            $("#targetDateTo_D").val(xtodayDate.substring(8, 10));
         } else {
-            if (xShimeD === 99) {
-                targetDateFrom = new moment(xShimeGetsudo + "/01").add("months", 1).format("YYYY/MM/DD");
-                targetDateTo = new moment(xShimeGetsudo + "/01").add("months", 2).subtract("days", 1).format("YYYY/MM/DD");
-            } else {
-                targetDateFrom = new moment(xShimeGetsudo + "/" + xShimeD).add("months", 1).add("days", 1).format("YYYY/MM/DD");
-                targetDateTo = new moment(xShimeGetsudo + "/" + xShimeD).add("months", 1).format("YYYY/MM/DD");
-            }
+            $("#targetGetsudo_Y").val(xTargetGetsudo.substring(0, 4));
+            $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
+            $("#targetDateTo_Y").val(xTargetDateTo.substring(0, 4));
+            $("#targetDateTo_M").val(xTargetDateTo.substring(5, 7));
+            $("#targetDateTo_D").val(xTargetDateTo.substring(8, 10));
         }
     }
-
-    //fromが参照範囲外の時
-    if ((Number(xTodayYMD.substring(0, 4)) - 2) > Number(targetDateFrom.substring(0, 4))) {
-        kigyoSelectResetFlag = true;
-    }
-
-    //全ての企業選択時・参照範囲外の時・買掛締めデータが存在せず企業締日が99の時
-    if (kigyoSelectResetFlag) {
-        targetDateFrom = new moment(xTodayYMD.substring(0, 4) + "/" + xTodayYMD.substring(5, 7) + "/01").subtract("months", 1).format("YYYY/MM/DD");
-        targetDateTo = new moment(xTodayYMD).format("YYYY/MM/DD");
-    }
-
-    $("#targetGetsudo_Y").val(targetDateTo.substring(0, 4));
-    $("#targetGetsudo_M").val(targetDateTo.substring(5, 7));
-    $("#targetDateFrom_Y").val(targetDateFrom.substring(0, 4));
-    $("#targetDateFrom_M").val(targetDateFrom.substring(5, 7));
-    $("#targetDateFrom_D").val(targetDateFrom.substring(8, 10));
-    $("#targetDateTo_Y").val(targetDateTo.substring(0, 4));
-    $("#targetDateTo_M").val(targetDateTo.substring(5, 7));
-    $("#targetDateTo_D").val(targetDateTo.substring(8, 10));
 }
-//TODO: ▲▲▲controllerに移して、値を入れるだけに修正▲▲▲
+
 
 /**
  * 検索条件（月度/日付）の変更時処理。
