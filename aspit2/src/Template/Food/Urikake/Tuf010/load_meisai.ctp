@@ -112,25 +112,61 @@ function getTrClass(array $row): string
                         </td>
                     <?php endif; ?>
                     <td class="shukka-taxExcluded">
-                        <span><?= h($row['出荷税抜金額']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['出荷税抜金額']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="shukka-taxOnly">
-                        <span><?= h($row['出荷消費税']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['出荷消費税']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="kaikake-taxExcluded">
-                        <span><?= h($row['買掛税抜金額']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['買掛税抜金額']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="kaikake-taxOnly">
-                        <span><?= h($row['買掛消費税']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['買掛消費税']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="difference-taxExcluded">
-                        <span><?= h($row['差異税抜金額']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['差異税抜金額']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="difference-taxOnly">
-                        <span><?= h($row['差異消費税']) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php else: ?>
+                            <?= h($row['差異消費税']) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="difference-total">
-                        <span><?= h($ruikei += ($row['差異税抜金額'] + $row['差異消費税'])) ?></span>
+                        <span>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                            <?= h($ruikei) ?>
+                        <?php else: ?>
+                            <?= h($ruikei += ($row['差異税抜金額'] + $row['差異消費税'])) ?>
+                        <?php endif; ?>
+                        </span>
                     </td>
                     <td class="jisha-denpyo-number">
                         <span><?= h($row['仕入先企業伝票番号']) ?></span>

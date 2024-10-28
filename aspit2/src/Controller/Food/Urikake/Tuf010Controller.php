@@ -137,24 +137,26 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 'fcmode'     => $this->getFCMode(),
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate'   => $this->getBaseDate(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+                'eigyosho'   => '9999',
             ];
 
             //TODO: ▼▼▼動きの確認の為にとりあえずのデータを入れているので修正必須▼▼▼
             $todayDate = date_create_immutable('today');
             $defaultDate = date_create('now')->format('Y/m/d');
             $searchFormData = [
-                'todayDate'         => $todayDate->format(DateTimeUtility::DATE),
+                'today'             => $todayDate->format(DateTimeUtility::DATE),
                 'minYear'           => $todayDate->modify('-2 year')->format('Y'),
                 'maxYear'           => $todayDate->modify('+2 year')->format('Y'),
                 'targetDateTo'      => $defaultDate,
                 'fcMode'            => $this->getFCMode(),
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];
-            $searchFormData['targetGetsudo'] = $todayDate->modify('- 1month')->format('Y/m');
+            $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($criteria);
 
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -173,80 +175,96 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
             //TODO: ▼▼▼関数作る??▼▼▼
             //企業ごとの売上日の月度・FROM・TOを設定
-            $array_key = array_keys($settingList['kigyoShimeDay']);
-            $array_value = array_values($settingList['kigyoShimeDay']);
-            array_push($array_key, 0);
-            array_push($array_value, $todayDate->format('Y/m/d'));
-            $array_getsudoDate = [];
-            $array_targetDateFrom = [];
-            $array_targetDateTo = [];
+            $targetDateGetsudoMap = [0 => $todayDate->format('Y/m')];
+            $targetDateFromMap = [0 => $todayDate->modify('-1 month')->format('Y/m') . '/01'];
+            $targetDateToMap = [0 => $todayDate->format('Y/m/d')];
 
+            foreach ($settingList['kigyoShimeDay'] as $data) {
 
-            foreach ($array_key as $key => $val) {
-                //締日99の時true
-                $shimeDay_lastDayFlag = false;
-                //買掛締データがないときtrue
-                $kaikakeShimeDate_notExsistFlag = false;
-
-                //買掛締データがないとき -> システム月/システム年/締日に成形
-                if (strlen($array_value[$key]) == 2) {
-                    $array_value[$key] = $todayDate->format('Y/m') . '/' . $array_value[$key];
-                    //締日99の時システム日付に成形
-                    if (substr($array_value[$key], 8, 2) == '99') {
-                        $array_value[$key] = $todayDate->format('Y/m/d');
-                        $shimeDay_lastDayFlag = true;
+                //企業ごとの月度設定
+                if (IS_NULL($data['締年月日'])) {
+                    //買掛締データない時
+                    $targetDateGetsudo = $this->getGetsudo($todayDate->modify('-1 month')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                } else {
+                    //買掛締データある時
+                    if (substr($data['締年月日'], 8) == 99) {
+                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
+                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
+                        $targetDateGetsudo = date_create_immutable($kaikakeShimeDay)->modify('+1 month')->format('Y/m');
+                    } else {
+                        //買掛締日<>99 締日+1日で月度取得する
+                        $kaikakeShimeDay = date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d');
+                        $targetDateGetsudo = $this->getGetsudo($kaikakeShimeDay, $data['締日'], $data['月度ﾌﾗｸﾞ']);
                     }
-                    $kaikakeShimeDate_notExsistFlag = true;
-                }//買掛締めデータ有り、締日99
-                else if (substr($array_value[$key], 8, 2) == '99') {
-                    $array_value[$key] = substr($array_value[$key], 0, 7) . '/01';
-                    //↓成形済み
-                    $array_value[$key] = date_create_immutable($array_value[$key])->modify('+1 month')->format('Y/m/d');
-                    $shimeDay_lastDayFlag = true;
-                }//買掛締めデータ有り、締日99以外
-                else {
-                    $array_value[$key] = date_create_immutable($array_value[$key])->format('Y/m/d');
                 }
 
-                //全ての企業または買掛締データがなく、締日99
-                if ($array_key[$key] === 0 || ($kaikakeShimeDate_notExsistFlag && $shimeDay_lastDayFlag)) {
-                    $targetDateFrom = date_create_immutable($array_value[$key])->modify('-1 month')->format('Y/m') . '/01';
-                    if ($shimeDay_lastDayFlag) {
-                        $targetDateTo = date_create_immutable($array_value[$key])->modify('last day of -1 month')->format('Y/m/d');
+                //企業ごとのFROM設定
+                if (IS_NULL($data['締年月日'])) {
+                    //買掛締データない時
+                    if ($data['締日'] == 99) {
+                        //締日=99
+                        $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m') . '/01';
                     } else {
-                        $targetDateTo = date_create_immutable($array_value[$key])->format('Y/m/d');
+                        //締日<>99
+                        if ($data['締日'] > $todayDate->format('d')) {
+                            //締日>システム日
+                            $targetDateFrom = $todayDate->modify('-2 month')->format('Y/m') . '/' . $data['締日'];
+                            $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
+                        } else {
+                            //締日<システム日
+                            $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m') . '/' . $data['締日'];
+                            $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
+                        }
                     }
                 } else {
-                    //買掛締めデータがなし
-                    if ($kaikakeShimeDate_notExsistFlag) {
-                        //締日>システム日付
-                        if (substr($array_value[$key], 8, 2) > $todayDate->format('d')) {
-                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('-2 month +1 day')->format('Y/m/d');
-                            $targetDateTo = date_create_immutable($array_value[$key])->modify('-1 month')->format('Y/m/d');
-                        } else {
-                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('-1 month +1 day')->format('Y/m/d');
-                            $targetDateTo = date_create_immutable($array_value[$key])->format('Y/m/d');
-                        }
+                    //買掛締データある時
+                    if (substr($data['締年月日'], 8) == 99) {
+                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
+                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
+                        $targetDateFrom = date_create_immutable($kaikakeShimeDay)->modify('+1 month')->format('Y/m/d');
                     } else {
-                        //買掛締日99
-                        if ($shimeDay_lastDayFlag) {
-                            $targetDateFrom = date_create_immutable($array_value[$key])->format('Y/m') . '/01';
-                            $targetDateTo = date_create_immutable($array_value[$key])->modify('last day of')->format('Y/m/d');
-                        } else {
-                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('+1 day')->format('Y/m/d');
-                            $targetDateTo = date_create_immutable($array_value[$key])->modify('+1 month')->format('Y/m/d');
-                        }
+                        //買掛締日<>99
+                        $targetDateFrom = date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d');
                     }
                 }
 
-                $array_getsudoDate += [$key => date_create_immutable($targetDateTo)->format('Y/m')];
-                $array_targetDateFrom += [$key => date_create_immutable($targetDateFrom)->format('Y/m/d')];
-                $array_targetDateTo += [$key => date_create_immutable($targetDateTo)->format('Y/m/d')];
+                //企業ごとのTO設定
+                if (IS_NULL($data['締年月日'])) {
+                    //買掛締データない時
+                    if ($data['締日'] == 99) {
+                        //締日=99
+                        $targetDateTo = $todayDate->modify('last day of -1 month')->format('Y/m/d');
+                    } else {
+                        //締日<>99
+                        if ($data['締日'] > $todayDate->format('d')) {
+                            //締日>システム日
+                            $targetDateTo = $todayDate->modify('-1 month')->format('Y/m') . '/' . $data['締日'];
+                        } else {
+                            //締日<システム日
+                            $targetDateTo = $todayDate->format('Y/m') . '/' . $data['締日'];
+                        }
+                    }
+                } else {
+                    //買掛締データある時
+                    if (substr($data['締年月日'], 8) == 99) {
+                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
+                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
+                        $targetDateTo = date_create_immutable($kaikakeShimeDay)->modify('last day of +1 month')->format('Y/m/d');
+                    } else {
+                        //買掛締日<>99
+                        $targetDateTo = date_create_immutable($data['締年月日'])->modify('+1 month')->format('Y/m/d');
+                    }
+                }
+                //システム日以降の場合、システム日に成形
+                if ($todayDate->format('Y/m/d') < $targetDateTo) {
+                    $targetDateTo = $todayDate->format('Y/m/d');
+                }
+
+                //求めた月度,FROM,TOを配列に格納
+                $targetDateGetsudoMap += [$data['企業CD'] => $targetDateGetsudo];
+                $targetDateFromMap += [$data['企業CD'] => $targetDateFrom];
+                $targetDateToMap += [$data['企業CD'] => $targetDateTo];
             }
-            $targetDateGetsudoMap = array_combine($array_key, $array_getsudoDate);
-            $targetDateFromMap = array_combine($array_key, $array_targetDateFrom);
-            $targetDateToMap = array_combine($array_key, $array_targetDateTo);
-            //TODO: ▲▲▲関数作る??▲▲▲
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
@@ -273,8 +291,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         $this->logger->debug('Tuf010Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -291,24 +307,20 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tuf010Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Tuf010Controller->loadMeisai：[WU_売掛照合]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tuf010Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
-
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
                 $pagingData->page = (int)$requestData['page'];
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tuf010Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Tuf010Controller->loadMeisai：[WU_売掛照合]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
