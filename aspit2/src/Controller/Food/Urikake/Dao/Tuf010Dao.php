@@ -135,7 +135,6 @@ SQL;
      */
     private function selectExistUseTenpoTanka($criteria): bool
     {
-        //todo 企業CDべた書きなので修正
         //SQL構築
         $sql = <<<SQL
 SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業
@@ -178,35 +177,36 @@ SQL;
         $sql = <<<SQL
 SELECT
 [M_企業仕入先].[企業CD]
-,CASE WHEN [MAX買掛].[締年月日] IS NULL
-      THEN CONVERT(VARCHAR,[M_企業仕入先].[締日]) ELSE [MAX買掛].[締年月日] END AS 締年月日
+,MAX買掛.[締年月日]
+,[M_企業仕入先].[締日]
+,[M_企業].[月度ﾌﾗｸﾞ]
 FROM [M_企業選択] WITH (NOLOCK)
 LEFT JOIN M_企業仕入先 WITH (NOLOCK)
-  ON M_企業選択.仕入先CD = M_企業仕入先.仕入先CD
- AND M_企業選択.企業CD = M_企業仕入先.企業CD
+  ON [M_企業選択].[仕入先CD] = [M_企業仕入先].[仕入先CD]
+ AND [M_企業選択].[企業CD] = [M_企業仕入先].[企業CD]
+LEFT JOIN [M_企業] WITH (NOLOCK)
+    ON [M_企業仕入先].[企業CD] = [M_企業].[企業CD]
 LEFT JOIN (
     SELECT
-        企業CD
-        ,仕入先CD
-        ,MAX(買掛締年月日) AS 締年月日
+        [企業CD]
+        ,[仕入先CD]
+        ,MAX([買掛締年月日]) AS 締年月日
     FROM
-        S_買掛締F WITH (NOLOCK)
+        [S_買掛締F] WITH (NOLOCK)
     GROUP BY
-        企業CD
-        ,仕入先CD
+        [企業CD]
+        ,[仕入先CD]
           ) MAX買掛
-  ON [M_企業選択].[仕入先CD] = [MAX買掛].[仕入先CD]
- AND [M_企業選択].[企業CD] = [MAX買掛].[企業CD]
+  ON [M_企業選択].[仕入先CD] = MAX買掛.[仕入先CD]
+ AND [M_企業選択].[企業CD] = MAX買掛.[企業CD]
 WHERE [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode
-
+ORDER BY [M_企業仕入先].[企業CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('logonShiiresakiCode', $this->getAspitSession()->workComCode());
 
-        $dataList = $stmt->selectKeyValueData();
-
-        return $dataList;
+        return $stmt->selectArrayData();
     }
 
     //endregion
@@ -608,69 +608,11 @@ SQL_PARTS;
 
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * [WU_売掛照合]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
-SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
-
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
-            }
-        }
-    }
-
-    /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WU_売掛照合].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -718,10 +660,6 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
         $pagingData->data = $data;
 
         return $pagingData;

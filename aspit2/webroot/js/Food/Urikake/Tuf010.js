@@ -400,41 +400,20 @@ function asChangeProtoCodeMethod() {
  * 企業セレクトボックス変更時処理。
  */
 function asChangeKigyo() {
-    const xtodayDate = $("#todayDate").val();
     const xKigyoCode = $("#kigyo").val();
     const xTargetGetsudo = $("#targetDateGetsudo-" + xKigyoCode).val();
     const xTargetDateFrom = $("#targetDateFrom-" + xKigyoCode).val();
     const xTargetDateTo = $("#targetDateTo-" + xKigyoCode).val();
 
-    //fromが参照範囲外の時、年だけ変更しない
-    if (((xtodayDate.substring(0, 4)) - 2) > xTargetDateFrom.substring(0, 4)) {
-        $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
-        $("#targetDateFrom_M").val(xTargetDateFrom.substring(5, 7));
-        $("#targetDateFrom_D").val(xTargetDateFrom.substring(8, 10));
-        $("#targetDateTo_M").val(xTargetDateTo.substring(5, 7));
-        $("#targetDateTo_D").val(xTargetDateTo.substring(8, 10));
-    } else {
-        $("#targetGetsudo_Y").val(xTargetGetsudo.substring(0, 4));
-        $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
-        $("#targetDateFrom_Y").val(xTargetDateFrom.substring(0, 4));
-        $("#targetDateFrom_M").val(xTargetDateFrom.substring(5, 7));
-        $("#targetDateFrom_D").val(xTargetDateFrom.substring(8, 10));
+    $("#targetGetsudo_Y").val(xTargetGetsudo.substring(0, 4));
+    $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
+    $("#targetDateFrom_Y").val(xTargetDateFrom.substring(0, 4));
+    $("#targetDateFrom_M").val(xTargetDateFrom.substring(5, 7));
+    $("#targetDateFrom_D").val(xTargetDateFrom.substring(8, 10));
+    $("#targetDateTo_Y").val(xTargetDateTo.substring(0, 4));
+    $("#targetDateTo_M").val(xTargetDateTo.substring(5, 7));
+    $("#targetDateTo_D").val(xTargetDateTo.substring(8, 10));
 
-        //toがシステム日付以降の時、システム日付
-        if (xtodayDate < xTargetDateTo) {
-            $("#targetGetsudo_Y").val(xtodayDate.substring(0, 4));
-            $("#targetGetsudo_M").val(xtodayDate.substring(5, 7));
-            $("#targetDateTo_Y").val(xtodayDate.substring(0, 4));
-            $("#targetDateTo_M").val(xtodayDate.substring(5, 7));
-            $("#targetDateTo_D").val(xtodayDate.substring(8, 10));
-        } else {
-            $("#targetGetsudo_Y").val(xTargetGetsudo.substring(0, 4));
-            $("#targetGetsudo_M").val(xTargetGetsudo.substring(5, 7));
-            $("#targetDateTo_Y").val(xTargetDateTo.substring(0, 4));
-            $("#targetDateTo_M").val(xTargetDateTo.substring(5, 7));
-            $("#targetDateTo_D").val(xTargetDateTo.substring(8, 10));
-        }
-    }
 }
 
 
