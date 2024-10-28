@@ -150,9 +150,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 'fcMode'            => $this->getFCMode(),
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];
-            $shimeDay = '99';
-            $getsudoFlag = '0';
-            $searchFormData['targetGetsudo'] = $this->getGetsudo($todayDate->format(DateTimeUtility::DATE), $shimeDay, $getsudoFlag);
+            $searchFormData['targetGetsudo'] = $todayDate->modify('- 1month')->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
@@ -173,10 +171,86 @@ class Tuf010Controller extends BaseAspitUrikakeController
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
+            //TODO: ▼▼▼関数作る??▼▼▼
+            //企業ごとの売上日の月度・FROM・TOを設定
+            $array_key = array_keys($settingList['kigyoShimeDay']);
+            $array_value = array_values($settingList['kigyoShimeDay']);
+            array_push($array_key, 0);
+            array_push($array_value, $todayDate->format('Y/m/d'));
+            $array_getsudoDate = [];
+            $array_targetDateFrom = [];
+            $array_targetDateTo = [];
+
+
+            foreach ($array_key as $key => $val) {
+                //締日99の時true
+                $shimeDay_lastDayFlag = false;
+                //買掛締データがないときtrue
+                $kaikakeShimeDate_notExsistFlag = false;
+
+                //買掛締データがないとき -> システム月/システム年/締日に成形
+                if (strlen($array_value[$key]) == 2) {
+                    $array_value[$key] = $todayDate->format('Y/m') . '/' . $array_value[$key];
+                    //締日99の時システム日付に成形
+                    if (substr($array_value[$key], 8, 2) == '99') {
+                        $array_value[$key] = $todayDate->format('Y/m/d');
+                        $shimeDay_lastDayFlag = true;
+                    }
+                    $kaikakeShimeDate_notExsistFlag = true;
+                }//買掛締めデータ有り、締日99
+                else if (substr($array_value[$key], 8, 2) == '99') {
+                    $array_value[$key] = substr($array_value[$key], 0, 7) . '/01';
+                    //↓成形済み
+                    $array_value[$key] = date_create_immutable($array_value[$key])->modify('+1 month')->format('Y/m/d');
+                    $shimeDay_lastDayFlag = true;
+                }//買掛締めデータ有り、締日99以外
+                else {
+                    $array_value[$key] = date_create_immutable($array_value[$key])->format('Y/m/d');
+                }
+
+                //全ての企業または買掛締データがなく、締日99
+                if ($array_key[$key] === 0 || ($kaikakeShimeDate_notExsistFlag && $shimeDay_lastDayFlag)) {
+                    $targetDateFrom = date_create_immutable($array_value[$key])->modify('-1 month')->format('Y/m') . '/01';
+                    if ($shimeDay_lastDayFlag) {
+                        $targetDateTo = date_create_immutable($array_value[$key])->modify('last day of -1 month')->format('Y/m/d');
+                    } else {
+                        $targetDateTo = date_create_immutable($array_value[$key])->format('Y/m/d');
+                    }
+                } else {
+                    //買掛締めデータがなし
+                    if ($kaikakeShimeDate_notExsistFlag) {
+                        //締日>システム日付
+                        if (substr($array_value[$key], 8, 2) > $todayDate->format('d')) {
+                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('-2 month +1 day')->format('Y/m/d');
+                            $targetDateTo = date_create_immutable($array_value[$key])->modify('-1 month')->format('Y/m/d');
+                        } else {
+                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('-1 month +1 day')->format('Y/m/d');
+                            $targetDateTo = date_create_immutable($array_value[$key])->format('Y/m/d');
+                        }
+                    } else {
+                        //買掛締日99
+                        if ($shimeDay_lastDayFlag) {
+                            $targetDateFrom = date_create_immutable($array_value[$key])->format('Y/m') . '/01';
+                            $targetDateTo = date_create_immutable($array_value[$key])->modify('last day of')->format('Y/m/d');
+                        } else {
+                            $targetDateFrom = date_create_immutable($array_value[$key])->modify('+1 day')->format('Y/m/d');
+                            $targetDateTo = date_create_immutable($array_value[$key])->modify('+1 month')->format('Y/m/d');
+                        }
+                    }
+                }
+
+                $array_getsudoDate += [$key => date_create_immutable($targetDateTo)->format('Y/m')];
+                $array_targetDateFrom += [$key => date_create_immutable($targetDateFrom)->format('Y/m/d')];
+                $array_targetDateTo += [$key => date_create_immutable($targetDateTo)->format('Y/m/d')];
+            }
+            $targetDateGetsudoMap = array_combine($array_key, $array_getsudoDate);
+            $targetDateFromMap = array_combine($array_key, $array_targetDateFrom);
+            $targetDateToMap = array_combine($array_key, $array_targetDateTo);
+            //TODO: ▲▲▲関数作る??▲▲▲
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'searchFormData', 'pageLimit'));
+            $this->set(compact('settingList', 'searchFormData', 'targetDateGetsudoMap', 'targetDateFromMap', 'targetDateToMap', 'pageLimit'));
 
             //TODO: ▲▲▲動きの確認の為にとりあえずのデータを入れているので修正必須▲▲▲
 
