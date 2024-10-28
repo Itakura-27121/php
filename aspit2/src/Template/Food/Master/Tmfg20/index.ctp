@@ -247,6 +247,71 @@ use App\View\AspitFoodView;
             全体的な優先順位：「食材」 > 「大分類」 > 「仕入先」 > 「店舗」または「FCオーナー」</p>
     </div>
 </div>
+<div class="layer-description" id="description_shiiresakiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行仕入先登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の仕入先を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shiiresaki_daibunruiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「＋大分類」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の大分類を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shiiresaki_shokuzaiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「＋食材」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の食材を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_daibunruiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行大分類登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC」もしくは「店舗」の時の大分類を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shokuzaiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行食材登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC」もしくは「店舗」の時の食材を対象とした設定済件数の集計</p>
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
