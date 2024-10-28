@@ -436,7 +436,7 @@ SQL;
                 if ($copyToList['地区CD']) {
                     $errMsg = $errMsg . "・地区コード「{$copyToList['地区CD']}」";
                 } else {
-                    $errMsg = $errMsg . "・店舗コード「「{$copyToList['店舗CD']}」";
+                    $errMsg = $errMsg . "・店舗コード「{$copyToList['店舗CD']}」";
                 }
             }
             return "$errMsg\nには通常発注の設定がありません。\n複写対象から除いてください。";
@@ -645,7 +645,7 @@ SQL;
 
         foreach ($copyToHaisou as $copyToData) {
             for ($i = 1; $i <= 7; $i++) {
-                if ($copyFromHaisou["納品日$i"] !== -1 && $copyToData["締時間$i"] === "") {
+                if ($copyFromHaisou["納品日$i"] !== -1 && !$copyToData["締時間$i"]) {
                     //NG
                     $resultType = Tmfb70Define::RESULT_TYPE_ERROR_ALERT;
                     $message = $message . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
@@ -782,15 +782,6 @@ SELECT
  AND 基本締時間.[配送ﾊﾟﾀｰﾝCD] = 臨時配送.[配送ﾊﾟﾀｰﾝCD]
  AND 基本締時間.[発注日] = 臨時配送.[発注日]
  AND 基本締時間.[当日納品区分] = 0
-)
- AND NOT EXISTS
-(SELECT *
- FROM [M_店休日] WITH(NOLOCK)
- WHERE [M_店休日].[企業CD] = 臨時配送.[企業CD]
- AND [M_店休日].[店舗CD] = 臨時配送.[店舗CD]
- AND [M_店休日].[年月日] = 臨時配送.[発注日]
- AND [M_店休日].[企業CD] > 0
- AND [M_店休日].[店舗CD] > 0
 )
 SQL;
         //プリペアドステートメント

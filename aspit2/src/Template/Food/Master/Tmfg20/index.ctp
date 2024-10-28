@@ -92,7 +92,10 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                価格設定単位
+                <span class="description">
+                    価格設定単位
+                    <input type="hidden" class="id" value="description_priceSettingTani">
+                </span>
             </td>
             <td>
                 <div id="priceSettingTani">
@@ -222,6 +225,94 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
+<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
+<div class="layer-description" id="description_priceSettingTani">
+    <div class="flexbox-space-between">
+        <div class="title-main">「価格設定単位」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>店舗価格を設定する際の基準となる単位です。以下の4つの設定方法があります。</p>
+        <p>1. 「FC」： FCオーナーでの価格を設定<br>
+            2. 「FC + 仕入先」： FCオーナーと特定仕入先間での価格を設定<br>
+            3. 「店舗」： 店舗での価格を設定<br>
+            4. 「店舗 + 仕入先」： 店舗と特定仕入先間での価格を設定</p>
+        <p>■優先順位<br>
+            「FC + 仕入先」は「FC」よりも優先されます<br>
+            「店舗 + 仕入先」は「店舗」よりも優先されます<br>
+            全体的な優先順位：「食材」 > 「大分類」 > 「仕入先」 > 「店舗」または「FCオーナー」</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shiiresakiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行仕入先登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の仕入先を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shiiresaki_daibunruiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「＋大分類」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の大分類を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shiiresaki_shokuzaiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「＋食材」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC + 仕入先」もしくは「店舗 + 仕入先」の時の食材を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_daibunruiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行大分類登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC」もしくは「店舗」の時の大分類を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<div class="layer-description" id="description_shokuzaiCount">
+    <div class="flexbox-space-between">
+        <div class="title-main">「現行食材登録件数」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定単位が「FC」もしくは「店舗」の時の食材を対象とした設定済件数の集計</p>
+    </div>
+</div>
+<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">

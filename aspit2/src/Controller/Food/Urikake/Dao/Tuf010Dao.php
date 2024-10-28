@@ -903,16 +903,24 @@ SELECT *
              , [M_業者企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
-             , [S_売上伝票MF].[売上数量]
-             , [S_仕入伝票MF].[仕入数量]
+             , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END * [S_売上伝票MF].[売上数量] 売上数量
+             , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END * [S_仕入伝票MF].[仕入数量] 仕入数量
              , [M_単位].[単位名称]
              , CASE WHEN :kingakuDisplayKubun_01 = 1 THEN [S_売上伝票MF].[店舗売上単価]
                     ELSE [S_売上伝票MF].[売上単価] END 出荷単価
-             , CASE WHEN :kingakuDisplayKubun_02 = 1 THEN [S_売上伝票MF].[店舗売上金額]
+             , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END
+              *
+               CASE WHEN :kingakuDisplayKubun_02 = 1 THEN [S_売上伝票MF].[店舗売上金額]
                     ELSE [S_売上伝票MF].[売上金額] END 出荷金額
              , CASE WHEN :kingakuDisplayKubun_03 = 1 THEN [S_仕入伝票MF].[店舗仕入単価]
                     ELSE [S_仕入伝票MF].[仕入単価] END 買掛単価
-             , CASE WHEN :kingakuDisplayKubun_04 = 1 THEN [S_仕入伝票MF].[店舗仕入金額]
+             , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END
+               *
+               CASE WHEN :kingakuDisplayKubun_04 = 1 THEN [S_仕入伝票MF].[店舗仕入金額]
                     ELSE [S_仕入伝票MF].[仕入金額] END 買掛金額
              , [S_売上伝票MF].[行番号]
              , [S_売上伝票HF].[企業伝票番号]
@@ -957,16 +965,24 @@ SELECT *
              , [M_業者企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
-             , [S_売上伝票MF].[売上数量]
-             , [S_仕入伝票MF].[仕入数量]
+             , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END * [S_売上伝票MF].[売上数量] 売上数量
+             , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END * [S_仕入伝票MF].[仕入数量] 仕入数量
              , [M_単位].[単位名称]
              , CASE WHEN :kingakuDisplayKubun_05 = 1 THEN [S_売上伝票MF].[店舗売上単価]
                     ELSE [S_売上伝票MF].[売上単価] END 出荷単価
-             , CASE WHEN :kingakuDisplayKubun_06 = 1 THEN [S_売上伝票MF].[店舗売上金額]
+             , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END
+               *
+               CASE WHEN :kingakuDisplayKubun_06 = 1 THEN [S_売上伝票MF].[店舗売上金額]
                     ELSE [S_売上伝票MF].[売上金額] END 出荷金額
              , CASE WHEN :kingakuDisplayKubun_07 = 1 THEN [S_仕入伝票MF].[店舗仕入単価]
                     ELSE [S_仕入伝票MF].[仕入単価] END 買掛単価
-             , CASE WHEN :kingakuDisplayKubun_08 = 1 THEN [S_仕入伝票MF].[店舗仕入金額]
+             , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
+                    ELSE 1 END
+               *
+               CASE WHEN :kingakuDisplayKubun_08 = 1 THEN [S_仕入伝票MF].[店舗仕入金額]
                     ELSE [S_仕入伝票MF].[仕入金額] END 買掛金額
              , [S_仕入伝票MF].[行番号]
              , [S_仕入伝票HF].[企業伝票番号]
