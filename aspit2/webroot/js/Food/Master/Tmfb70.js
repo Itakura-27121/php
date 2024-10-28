@@ -789,8 +789,10 @@ function afValidate_updateHaisou() {
     //通常発注の場合
     if ($(layerForm_loadLayerHaisou.hacchuType).val() === HACCHU_TYPE_NORMAL) {
         //・特殊休日設定：選択チェック
-        if ($("input[name^=specialHoliday_]").toArray().every(checkbox => $(checkbox).prop("checked"))) {
+        const $specialHolidays = $("input[name^=specialHoliday_]");
+        if ($specialHolidays.toArray().every(checkbox => $(checkbox).prop("checked"))) {
             alert("特殊休日設定を全てチェックすることは出来ません。");
+            aspit.setFocus($specialHolidays[0]);
             return false;
         }
     }

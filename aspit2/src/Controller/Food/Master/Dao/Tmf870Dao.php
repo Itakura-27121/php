@@ -1243,8 +1243,11 @@ SQL;
                 //・配送（営業所）
                 $haisou = $this->selectHaisouData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
                 if ($this->notEmpty($haisou)) {
-                    //・締時間（営業所）
+                    //・締時間（営業所 > 企業）
                     $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD'], $isAdditional);
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
+                    }
                     //・配送休日（営業所）
                     $holidays = $this->selectHolidaysData($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], '0', $workData['配送パターンCD']);
                 } else {
@@ -2265,7 +2268,7 @@ SQL;
             $list = array_map(function ($weekday) {
                 return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
             }, $weekdayList);
-            return [implode('、', $list) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+            return [implode('、', array_unique($list)) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
         }
 
         //OK
@@ -2543,7 +2546,7 @@ SQL;
                 $list = array_map(function ($weekday) {
                     return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
                 }, $weekdayList);
-                return [implode('、', $list) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+                return [implode('、', array_unique($list)) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
             }
         }
 

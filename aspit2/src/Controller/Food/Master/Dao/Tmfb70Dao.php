@@ -407,7 +407,7 @@ SQL;
             $list = array_map(function ($weekday) {
                 return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
             }, $weekdayList);
-            return [implode('、', $list) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+            return [implode('、', array_unique($list)) . "\nには個別の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
         }
 
         //OK
@@ -670,7 +670,7 @@ SQL;
                 $list = array_map(function ($weekday) {
                     return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
                 }, $weekdayList);
-                return [implode('、', $list) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
+                return [implode('、', array_unique($list)) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
             }
         }
 
@@ -2080,8 +2080,11 @@ SQL;
                 if ($this->notEmpty($haisou)) {
                     //・ピッキング日（地区）
                     $picking = $this->selectPickingData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
-                    //・締時間（地区）
+                    //・締時間（地区 > 基本設定）
                     $shimeTime = $this->selectShimeTimeData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                    if (!$this->notEmpty($shimeTime)) {
+                        $shimeTime = $this->selectShimeTimeData($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+                    }
                     //・配送休日（地区）
                     $holidays = $this->selectHolidaysData($workData['企業CD'], $workData['上位地区CD'], '0', $workData['配送部門CD'], $workData['配送パターンCD']);
                 } else {
