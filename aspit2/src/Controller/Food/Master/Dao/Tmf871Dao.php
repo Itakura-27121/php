@@ -333,7 +333,7 @@ SQL;
                 if ($copyToList['営業所CD']) {
                     $errMsg = $errMsg . "・営業所コード「{$copyToList['営業所CD']}」";
                 } else {
-                    $errMsg = $errMsg . "・店舗コード「「{$copyToList['店舗CD']}」";
+                    $errMsg = $errMsg . "・店舗コード「{$copyToList['店舗CD']}」";
                 }
             }
             return "$errMsg\nには通常受注の設定がありません。\n複写対象から除いてください。";
