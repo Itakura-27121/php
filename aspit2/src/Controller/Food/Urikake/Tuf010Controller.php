@@ -192,9 +192,9 @@ class Tuf010Controller extends BaseAspitUrikakeController
                         $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
                         $targetDateGetsudo = date_create_immutable($kaikakeShimeDay)->modify('+1 month')->format('Y/m');
                     } else {
-                        //買掛締日<>99
-                        $targetDateGetsudo = $this->getGetsudo($data['締年月日'], $data['締日'], $data['月度ﾌﾗｸﾞ']) . '/01';
-                        $targetDateGetsudo = date_create_immutable($targetDateGetsudo)->modify('+1 month')->format('Y/m');
+                        //買掛締日<>99 締日+1日で月度取得する
+                        $kaikakeShimeDay = date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d');
+                        $targetDateGetsudo = $this->getGetsudo($kaikakeShimeDay, $data['締日'], $data['月度ﾌﾗｸﾞ']);
                     }
                 }
 
@@ -212,8 +212,8 @@ class Tuf010Controller extends BaseAspitUrikakeController
                             $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
                         } else {
                             //締日<システム日
-                            $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m');
-                            $targetDateFrom = $targetDateFrom . date_create_immutable($data['締日'])->modify('+1 day')->format('d');
+                            $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m') . '/' . $data['締日'];
+                            $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
                         }
                     }
                 } else {
