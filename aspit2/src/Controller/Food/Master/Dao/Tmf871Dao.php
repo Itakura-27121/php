@@ -452,7 +452,7 @@ SQL;
 
         foreach ($copyToHaisou as $copyToData) {
             for ($i = 1; $i <= 7; $i++) {
-                if ($copyFromHaisou["納品日$i"] !== -1 && $copyToData["締時間$i"] === "") {
+                if ($copyFromHaisou["納品日$i"] !== -1 && !$copyToData["締時間$i"]) {
                     //NG
                     $resultType = Tmf870Define::RESULT_TYPE_ERROR_ALERT;
                     $message = $message . "\n" . $copyToData['コード'] . '：' . $copyToData['名称'];
