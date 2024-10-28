@@ -12,6 +12,8 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $headerData
  * @var array         $settingList
+ * @var boolean       $shukkaCorrect
+ * @var boolean       $isanClearing
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 ?>
@@ -20,10 +22,12 @@ use App\View\AspitFoodView;
     <div class="flexbox-space-between">
         <div class="title-main">売掛明細照合</div>
         <div class="flexbox-flex-end">
-            <div id="commandGotoTjf060_loadLayerDetail" class="command-button text-button">
+            <div id="commandGotoTjf060_loadLayerDetail"
+                 class="command-button text-button <?= $shukkaCorrect ? '' : 'display-none' ?>">
                 出荷訂正
             </div>
-            <div id="commandIsanClearing_loadLayerDetail" class="command-button text-button command-important">
+            <div id="commandIsanClearing_loadLayerDetail"
+                 class="command-button text-button command-important <?= $isanClearing ? '' : 'display-none' ?>">
                 違算消込
             </div>
             <div id="commandCloseLayer_loadLayerDetail" class="layer-closer-1 command-button text-button">
@@ -75,32 +79,40 @@ use App\View\AspitFoodView;
                 </tr>
                 </tbody>
             </table>
-            <table id="choaiTable_loadLayerDetail" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">受注仕入先名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['受注仕入先名']); ?>
-                    </td>
-                    <td class="criteria-cell-label">受注営業所名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['受注営業所名']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+
+            <?php if ($requestData['isChoai']): /* 帳合仕入先の場合、受注仕入先名と受注営業所名を表示する */ ?>
+                <table id="choaiTable_loadLayerDetail" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">受注仕入先名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['受注仕入先名']); ?>
+                        </td>
+                        <td class="criteria-cell-label">受注営業所名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['受注営業所名']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            <?php endif; ?>
+
             <table id="differenceKingakuTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
-                    <td class="cell-criteria-field table-cell-right">
-                        <?= h($headerData['差異税抜金額']); ?>
+                    <td class="cell-criteria-field table-cell-right" id="differenceTaxExcluded">
+                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                            <?= h($headerData['差異税抜金額']); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">差異消費税(円)</td>
-                    <td class="cell-criteria-field table-cell-right">
-                        <?= h($headerData['差異消費税']); ?>
+                    <td class="cell-criteria-field table-cell-right" id="differenceTax">
+                        <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                            <?= h($headerData['差異消費税']); ?>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 </tbody>
@@ -140,11 +152,15 @@ use App\View\AspitFoodView;
                 <tbody id="denpyoMeisaiBody">
                 <?php foreach ($settingList as $key => $meisaiData): ?>
                     <tr>
-                        <td class="shukka-kingaku table-cell-right">
-                            <?= h($meisaiData['出荷金額']); ?>
+                        <td class="shukka-kingaku table-cell-right" id="shukkaKingaku_<?= h($key); ?>">
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                                <?= h($meisaiData['出荷金額']); ?>
+                            <?php endif; ?>
                         </td>
-                        <td class="difference-kingaku table-cell-right" rowspan="2">
-                            <?= h($meisaiData['差異金額']); ?>
+                        <td class="difference-kingaku table-cell-right" rowspan="2" id="differenceKingaku_<?= h($key); ?>">
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                                <?= h($meisaiData['差異金額']); ?>
+                            <?php endif; ?>
                         </td>
                         <td class="shokuzai-code table-cell-right" rowspan="2">
                             <?= h($meisaiData['企業食材CD']); ?>
@@ -155,39 +171,45 @@ use App\View\AspitFoodView;
                         <td class="kikaku" rowspan="2">
                             <?= h($meisaiData['規格']); ?>
                         </td>
-                        <td class="shukka-amount table-cell-right">
+                        <td class="shukka-amount table-cell-right" id="shukkaAmount_<?= h($key); ?>">
                             <?= h($meisaiData['売上数量']); ?>
                         </td>
                         <td class="unit-name table-cell-center" rowspan="2">
                             <?= h($meisaiData['単位名称']); ?>
                         </td>
-                        <td class="irisu table-cell-center" rowspan="2">
-                            <?= h($meisaiData['入数']); ?>
+                        <td class="irisu table-cell-center" rowspan="2" id="irisu_<?= h($key); ?>">
+                            <?= h($meisaiData['発注入数']); ?>
                         </td>
-                        <td class="shukka-tanka table-cell-right">
-                            <?= h($meisaiData['出荷単価']); ?>
+                        <td class="shukka-tanka table-cell-right" id="shukkaTanka_<?= h($key); ?>">
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                                <?= h($meisaiData['出荷単価']); ?>
+                            <?php endif; ?>
                         </td>
-                        <td class="shukka-tax table-cell-center">
+                        <td class="shukka-tax table-cell-center" id="shukkaTax_<?= h($key); ?>">
                             <?= h($meisaiData['出荷税区分']); ?>
                         </td>
-                        <td class="shukka-tax-rate table-cell-center">
+                        <td class="shukka-tax-rate table-cell-center" id="shukkaTaxRate_<?= h($key); ?>">
                             <?= h($meisaiData['出荷税率区分']); ?>
                         </td>
                     </tr>
                     <tr>
-                        <td class="kaikake-kingaku table-cell-right">
-                            <?= h($meisaiData['買掛金額']); ?>
+                        <td class="kaikake-kingaku table-cell-right" id="kaikakeKingaku_<?= h($key); ?>">
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                                <?= h($meisaiData['買掛金額']); ?>
+                            <?php endif; ?>
                         </td>
-                        <td class="kaikake-amount table-cell-right">
+                        <td class="kaikake-amount table-cell-right" id="kaikakeAmount_<?= h($key); ?>">
                             <?= h($meisaiData['仕入数量']); ?>
                         </td>
-                        <td class="kaikake-tanka table-cell-right">
-                            <?= h($meisaiData['買掛単価']); ?>
+                        <td class="kaikake-tanka table-cell-right" id="kaikakeTanka_<?= h($key); ?>">
+                            <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
+                                <?= h($meisaiData['買掛単価']); ?>
+                            <?php endif; ?>
                         </td>
-                        <td class="kaikake-tax table-cell-center">
+                        <td class="kaikake-tax table-cell-center" id="kaikakeTax_<?= h($key); ?>">
                             <?= h($meisaiData['買掛税区分']); ?>
                         </td>
-                        <td class="kaikake-tax-rate table-cell-center">
+                        <td class="kaikake-tax-rate table-cell-center" id="kaikakeTaxRate_<?= h($key); ?>">
                             <?= h($meisaiData['買掛税率区分']); ?>
                         </td>
                     </tr>
@@ -195,6 +217,10 @@ use App\View\AspitFoodView;
                 </tbody>
             </table>
         </div>
+
+        <?= $this->AspitFood->hidden('kigyoCode', ['val' => $headerData['企業CD']]); ?>
+        <?= $this->AspitFood->hidden('denpyoNumber', ['val' => $headerData['企業伝票番号']]); ?>
+        <?= $this->AspitFood->hidden('createDateTime', ['val' => $requestData['createDateTime']]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

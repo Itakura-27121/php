@@ -21,6 +21,22 @@ use App\View\AspitFoodView;
 $deleteExpectedFood = $meisaiFormData['deleteExpectedFood'];
 $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $isDisplayConfirm) ? 'ページ内' : '';
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+function getTrClass(array $row): string
+{
+    $trClass = '';
+    if (($row['売掛月度違いﾌﾗｸﾞ']) == 1) {
+        $trClass = 'difference-urikakeGetsudo';
+    }
+    if (is_null($row['売上日'])) {
+        $trClass = $trClass . ' mishukka';
+    } elseif (is_null($row['精算仕入日'])) {
+        $trClass = $trClass . ' mikenpin';
+    }
+
+    return $trClass;
+}
+
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -51,6 +67,10 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                 <td class="tenpo-code">店舗CD</td>
                 <td class="tenpo-name">店舗名</td>
                 <td class="denpyo-number">伝票番号</td>
+                <?php if ($requestData['isChoai']): ?>
+                    <td class=juchu-shiiresaki-name"">受注仕入先名</td>
+                    <td class="juchu-eigyosho-name">受注営業所名</td>
+                <?php endif; ?>
                 <td class="shukka-taxExcluded">出荷税抜金額</td>
                 <td class="shukka-taxOnly">出荷消費税</td>
                 <td class="kaikake-taxExcluded">買掛税抜金額</td>
@@ -64,13 +84,9 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
             <tbody>
             <?php $ruikei = 0;
             foreach ($pagingData->data as $key => $row): ?>
-                <tr class="<?php if (is_null($row['売上日'])): ?>mishukka<?php elseif (is_null($row['精算仕入日'])): ?>mikenpin<?php endif; ?>">
+                <tr class='<?= getTrClass($row) ?>'>
                     <td class="uriage-date">
-                        <?php if (is_null($row['売上日'])): ?>
-                            <span><?= h($row['精算仕入日']) ?></span>
-                        <?php else: ?>
-                            <span><?= h($row['売上日']) ?></span>
-                        <?php endif; ?>
+                        <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
                     </td>
                     <td class="shukka-date">
                         <span><?= h($row['出荷日']) ?></span>
@@ -85,9 +101,16 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
                         <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="denpyo-number">
-                        <span class="link-text" data-key="<?= $key ?>"><?= h($row['企業伝票番号']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['企業伝票番号']) ?></span>
                     </td>
+                    <?php if ($requestData['isChoai']): ?>
+                        <td class="">
+                            <span>test</span>
+                        </td>
+                        <td class="">
+                            <span>test</span>
+                        </td>
+                    <?php endif; ?>
                     <td class="shukka-taxExcluded">
                         <span><?= h($row['出荷税抜金額']) ?></span>
                     </td>

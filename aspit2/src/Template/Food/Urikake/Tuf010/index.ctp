@@ -1,7 +1,6 @@
 <?php
 //インポート
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
 /**
@@ -89,15 +88,19 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                営業所名<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('eigyosho'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
-            </td>
-        </tr>
+        <?php if (($settingList['isAllEigyoshoControlable']) || ($settingList['existHacchuGroup'])): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                    営業所名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('eigyosho'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('eigyosho', ['value' => $searchFormData['logonEigyoshoCode']]) ?>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label-search" id="idKigyoSearch">
                 企業名<?= $this->AspitFood->loupeIcon(); ?>
@@ -131,7 +134,6 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-
         <tr>
             <td class="criteria-cell-label">
                 表示条件
@@ -139,32 +141,42 @@ use App\View\AspitFoodView;
             <td>
                 <div id="flexbox-flex-start">
                     <label>
-                        <?= $this->AspitFood->checkbox('display_taxExcluded', ['checked' => 'true']); ?>
+                        <?= $this->AspitFood->checkbox('difference_only', ['checked' => 'true']); ?>
                         差額有りのみ
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('display_uchizeiIncluded', []); ?>
+                        <?= $this->AspitFood->checkbox('kenpin_only', []); ?>
                         検品済みのみ
                     </label>
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                金額表示区分
-            </td>
-            <td>
-                <?php
-                $kingakuDisplayKubunOptions = [
-                    '0' => '本部金額',
-                    '1' => '店舗金額',
-                ];
-                ?>
-                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
-            </td>
-        </tr>
+        <?php if ($settingList['existUseTenpoTanka']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    金額表示区分
+                </td>
+                <td>
+                    <?php
+                    $kingakuDisplayKubunOptions = [
+                        '0' => '本部金額',
+                        '1' => '店舗金額',
+                    ];
+                    ?>
+                    <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => '1']) ?>
+        <?php endif; ?>
     </table>
 </div>
+<input type="hidden" name="isChoai" value="<?= $isChoai ? 1 : 0; ?>">
+<?= $this->AspitFood->hidden("shimeDay-0", ['value' => $searchFormData['todayDate']]) ?>
+<?php foreach ($settingList['kigyoShimeDay'] as $key => $val): ?>
+    <?php $kigyoShimeDay = "shimeDay-" . $key; ?>
+    <?= $this->AspitFood->hidden($kigyoShimeDay, ['value' => $val]) ?>
+<?php endforeach; ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -197,35 +209,6 @@ use App\View\AspitFoodView;
  * 省略した場合は、最初の押下時にAjaxで読み込みます。
  */
 ?>
-<?= $this->element('description_protoCode') ?>
-<div class="layer-description" id="description_protoName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称(サンプル用)」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        LIKE検索用の名称を指定します
-    </div>
-</div>
-<div class="layer-description" id="description_amount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        最小値と最大値はサンプル画面(明細なし)での設定値に従います。<br>
-        <?= date_create()->format(DateTimeUtility::DATE_TIME); ?>時点では、
-        最小値＝<?= h($settingList['数量最小値']); ?>、最大値＝<?= h($settingList['数量最大値']); ?>です。
-    </div>
-</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>

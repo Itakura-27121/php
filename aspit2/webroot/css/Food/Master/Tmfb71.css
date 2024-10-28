@@ -7,6 +7,11 @@
 
 
 /*region index用 */
+
+#requestContainer {
+    min-width: 1280px;
+}
+
 #stepsArea {
     margin: 10px 0 5px 0;
 }
@@ -25,19 +30,7 @@
 }
 
 #requestContainer #detailTable_loadMeisai tbody tr td.date {
-    min-width: 70px;
-}
-
-#requestContainer #detailTable_loadMeisai thead tr td.weekday {
-    min-width: 55px;
-}
-
-#requestContainer #detailTable_loadMeisai thead tr td.picking {
-    min-width: 70px;
-}
-
-#requestContainer #detailTable_loadMeisai thead tr td.holiday {
-    min-width: 100px;
+    min-width: 75px;
 }
 
 #criteriaTable {
@@ -94,41 +87,16 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
-}
-
 #detailTable_loadMeisai tbody tr td.copy {
     width: 60px;
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
+#detailTable_loadMeisai thead tr td.code {
     width: 54px;
+}
+
+#detailTable_loadMeisai tbody tr td.code {
     text-align: right;
 }
 
@@ -178,7 +146,13 @@
 
 /*複写先テーブル*/
 #confirmForm .criteria-none-tab {
-    min-width: 1310px;
+    min-width: 1280px;
+    padding: 0 10px;
+}
+
+#confirmForm #detailTable_loadMeisai {
+    width: 1245px;
+    /*table.detail-table 指定*/
 }
 
 /*確認画面 凡例用*/
@@ -222,7 +196,6 @@ div.sample-tenpo {
 
 /*region 凡例用 */
 div.sample-container {
-    width: 430px;
     margin: 10px 0 5px 0;
 }
 

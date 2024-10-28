@@ -4,15 +4,21 @@ use App\Common\Enum\Food\LStatusCode;
 use App\View\AspitFoodView;
 
 /**
- * 「ASPIT使用状況測定データダウンロード」の履歴レイヤのCTPファイル。
+ * 「ASPIT使用状況測定データダウンロード」のダウンロードレイヤのCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var int           $resultCode
- * @var array         $settingList
- * @var array         $downloadLog
+ * @var int   $resultCode
+ * @var array $settingList
+ * @var array $downloadLog
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
+ */
+/**
+ * 渡された処理ステータスから処理ステータスのCSSのclassを返す
+ *
+ * @param string|null $shoriStatus 処理ステータス
+ * @return string 処理ステータスの色クラス名
  */
 $getStatusColorClass = function (?string $shoriStatus) {
     if ($shoriStatus < LStatusCode::SUCCESSFUL) {
