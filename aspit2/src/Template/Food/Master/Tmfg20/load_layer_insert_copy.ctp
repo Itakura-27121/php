@@ -54,24 +54,49 @@ use App\View\AspitFoodView;
                     </tr>
                 <?php endif; ?>
                 <tr>
-                    <td colspan="2" class="criteria-cell-label">現行仕入先登録件数</td>
+                    <td colspan="2" class="criteria-cell-label">
+                        <span class="description">
+                            現行仕入先登録件数
+                            <input type="hidden" class="id" value="description_shiiresakiCount">
+                        </span>
+                    </td>
                     <td><?= h($settingList['現行仕入先登録件数']) ?></td>
                 </tr>
                 <tr>
                     <td rowspan="2" class="criteria-cell-label"></td>
-                    <td class="criteria-cell-label">　＋　大分類</td>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            　＋　大分類
+                            <input type="hidden" class="id" value="description_shiiresaki_daibunruiCount">
+                        </span>
+                    </td>
                     <td><?= h($settingList['現行仕入先大分類登録件数']) ?></td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">　＋　食材</td>
+                    <td class="criteria-cell-label">
+                        <span class="description">
+                            　＋　食材
+                            <input type="hidden" class="id" value="description_shiiresaki_shokuzaiCount">
+                        </span>
+                    </td>
                     <td><?= h($settingList['現行仕入先食材登録件数']) ?></td>
                 </tr>
                 <tr>
-                    <td colspan="2" class="criteria-cell-label">現行大分類登録件数</td>
+                    <td colspan="2" class="criteria-cell-label">
+                        <span class="description">
+                            現行大分類登録件数
+                            <input type="hidden" class="id" value="description_daibunruiCount">
+                        </span>
+                    </td>
                     <td><?= h($settingList['現行大分類登録件数']) ?></td>
                 </tr>
                 <tr>
-                    <td colspan="2" class="criteria-cell-label">現行食材登録件数</td>
+                    <td colspan="2" class="criteria-cell-label">
+                        <span class="description">
+                            現行食材登録件数
+                            <input type="hidden" class="id" value="description_shokuzaiCount">
+                        </span>
+                    </td>
                     <td><?= h($settingList['現行食材登録件数']) ?></td>
                 </tr>
                 </tbody>
