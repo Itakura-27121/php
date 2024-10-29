@@ -251,9 +251,23 @@ class Tmfb80Controller extends BaseAspitMasterController
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+        switch ($targetDate->format("w")) {
+            case 0: // 日曜日
+                $dateFrom = $targetDate->format(DateTimeUtility::DATE);
+                $dateTo = $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE);
+                break;
+            case 6: // 土曜日
+                $dateFrom = $targetDate->modify('last sunday')->format(DateTimeUtility::DATE);
+                $dateTo = $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->format(DateTimeUtility::DATE);
+                break;
+            default:
+                $dateFrom = $targetDate->modify('last sunday')->format(DateTimeUtility::DATE);
+                $dateTo = $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE);
+                break;
+        }
         $requestData += [
-            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateFrom' => $dateFrom,
+            'targetDateTo'   => $dateTo,
         ];
         //対象期間の上書き
         $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
