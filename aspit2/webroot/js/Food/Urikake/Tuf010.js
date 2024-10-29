@@ -11,8 +11,6 @@
 /*global KIGYO_SHIIRESAKI: false */
 
 
-
-
 /**
  * 「売掛照合」画面用JavaScriptファイル
  *
@@ -150,13 +148,19 @@ function afOnloadOnce() { // jshint ignore:line
      */
     let $eigyosho = $("#eigyosho");
     let eigyoshoCriteriaFactory;
+    let xDefaultEigyoshoCode;
+    if ($("#existHacchuGroup").val()) {
+        xDefaultEigyoshoCode = $("#logonEigyoshoCode").val();
+    } else {
+        xDefaultEigyoshoCode = "9999";
+    }
     if ($eigyosho.length) {
         eigyoshoCriteriaFactory = function () {
             return {
                 "appendZeroValue": 1,
             };
         };
-        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999",
+        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, xDefaultEigyoshoCode,
             false,
             [{
                 value: "9999",
