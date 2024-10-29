@@ -82,8 +82,7 @@ function getTrClass(array $row): string
             </tr>
             </thead>
             <tbody>
-            <?php $ruikei = 0;
-            foreach ($pagingData->data as $key => $row): ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class='<?= getTrClass($row) ?>'>
                     <td class="uriage-date">
                         <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
@@ -161,10 +160,10 @@ function getTrClass(array $row): string
                     </td>
                     <td class="difference-total">
                         <span>
-                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
-                            <?= h($ruikei) ?>
+                        <?php if ($requestData['kingakuDisplayKubun'] == '0'): ?>
+                            <?= h($row['差異累計金額_本部']) ?>
                         <?php else: ?>
-                            <?= h($ruikei += ($row['差異税抜金額'] + $row['差異消費税'])) ?>
+                            <?= h($row['差異累計金額_店舗']) ?>
                         <?php endif; ?>
                         </span>
                     </td>

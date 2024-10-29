@@ -55,6 +55,7 @@ class Tuf010Dao extends BaseAspitFoodDao
     /**
      * 設定リストの取得処理。
      *
+     * @param array $criteria   検索条件
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -71,9 +72,6 @@ class Tuf010Dao extends BaseAspitFoodDao
 
         //金額表示区分の使用可否の取得
         $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka($criteria);
-
-        //企業締日を取得
-        $settingList['kigyoShimeDay'] = $this->selectKigyoShimeDay();
 
         return $settingList;
 
@@ -130,6 +128,7 @@ SQL;
      * [M_企業仕入先].[店舗仕入単価設定区分] <> 1
      * 0:無し 1:企業設定(業者閲覧不可) 2:企業設定(業者閲覧可) 3:業者設定
      *
+     * @param array $criteria  検索条件
      * @return bool
      * @throws AspitDatabaseException
      */
@@ -171,7 +170,13 @@ SQL;
         return $stmt->selectExistData();
     }
 
-    private function selectKigyoShimeDay(): array
+    /**
+     * 企業ごとの買掛締データ,締日,月度ﾌﾗｸﾞを取得
+     *
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectKigyoShimeDay(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -644,17 +649,37 @@ SQL;
 
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
-SELECT *
+SELECT
+*
+,(
+    SELECT SUM (売掛照合.[差異税抜金額]) + SUM(売掛照合.[差異消費税])
+      FROM [WU_売掛照合] AS 売掛照合
+     WHERE 売掛照合.[行番号] <= [WU_売掛照合].[行番号]
+       AND 売掛照合.[作成日時] = :createDateTime_1
+       AND 売掛照合.[AspitID] = :aspitId_1
+) AS 差異累計金額_本部
+,CASE WHEN [店舗仕入単価設定区分] = 0
+      THEN (SELECT SUM (売掛照合.[差異税抜金額]) + SUM(売掛照合.[差異消費税])
+              FROM [WU_売掛照合] AS 売掛照合
+             WHERE 売掛照合.[行番号] <= [WU_売掛照合].[行番号]
+               AND 売掛照合.[作成日時] = :createDateTime_2
+               AND 売掛照合.[AspitID] = :aspitId_2
+               AND 売掛照合.[店舗仕入単価設定区分] = 0)
+       END AS 差異累計金額_店舗
  FROM [WU_売掛照合] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+ WHERE [作成日時] = :createDateTime_3
+ AND [AspitID] = :aspitId_3
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
