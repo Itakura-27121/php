@@ -136,24 +136,25 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM (SELECT 0 AS 企業CD) AS 抽出企業
+SELECT * FROM (SELECT 0 AS 店舗CD) AS 抽出店舗
  WHERE EXISTS (
     SELECT * FROM [M_店舗] WITH(NOLOCK)
-     WHERE [M_店舗].[企業CD] = 抽出企業.企業CD
+     WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
+       AND [M_店舗].[店舗CD] = 抽出店舗.店舗CD
        AND [M_店舗].[FC区分] = 1
 )
  AND EXISTS (
     SELECT * FROM [M_企業仕入先] WITH(NOLOCK)
-     WHERE [M_企業仕入先].[企業CD] = 抽出企業.企業CD
+     WHERE [M_企業仕入先].[企業CD] = 抽出店舗.企業CD
        AND [M_企業仕入先].[仕入先CD] = :logonShiiresakiCode
        AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1
 )
 SQL;
-        $search = "(SELECT 0 AS 企業CD) AS 抽出企業";
+        $search = "(SELECT 0 AS 店舗CD) AS 抽出店舗";
         if ($criteria['isChoai']) {
-            $replace = '(' . $this->getSelectedKigyoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出企業';
+            $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出店舗';
         } else {
-            $replace = '(' . $this->getSelectedKigyoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出企業';
+            $replace = '(' . $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出店舗';
         }
         $sql = str_replace($search, $replace, $sql);
 
@@ -161,9 +162,9 @@ SQL;
         $aspitSession = $this->getAspitSession();
         $stmt = $this->prepare($sql);
         if ($criteria['isChoai']) {
-            $this->bindSelectedKigyoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
+            $this->bindSelectedTenpoValue_choai($stmt, $criteria['baseDate'], 'prefix', $aspitSession->workComCode());
         } else {
-            $this->bindSelectedKigyoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $criteria['eigyosho']);
+            $this->bindSelectedTenpoValue_shiiresaki($stmt, $criteria['kigyoTenpo'], $criteria['baseDate'], 'prefix', $aspitSession->workComCode(), $criteria['eigyosho']);
         }
         $stmt->bindIntValue('logonShiiresakiCode', $aspitSession->workComCode());
 
@@ -384,12 +385,18 @@ SELECT
 ,IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) AS 伝票区分
 ,[S_売上伝票HF].[伝票合計金額]
 ,[S_仕入伝票HF].[伝票合計金額]
-,(ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷税抜金額
-,(ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷消費税
-,(ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛税抜金額
-,(ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛消費税
-,((ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異税抜金額
-,((ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * (ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * (ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * (ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * (ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * ((ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
+       END * ((ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE NULL END AS 仕入先企業伝票番号
 ,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
@@ -650,7 +657,34 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-*
+[作成日時]
+,[AspitID]
+,[企業CD]
+,[企業略称]
+,[店舗CD]
+,[店舗名称]
+,[企業伝票番号]
+,[売上日]
+,[精算仕入日]
+,[発注日]
+,[出荷日]
+,[店舗仕入単価設定区分]
+,[売掛月度違いﾌﾗｸﾞ]
+,[受注仕入先CD]
+,[受注営業所CD]
+,[受注仕入先名]
+,[受注営業所名]
+,[伝票区分]
+,[伝票合計金額_売上伝票]
+,[伝票合計金額_仕入伝票]
+,[出荷税抜金額]
+,[出荷消費税]
+,[買掛税抜金額]
+,[買掛消費税]
+,[差異税抜金額]
+,[差異消費税]
+,[仕入先企業伝票番号]
+,[行番号]
 ,(
     SELECT SUM (売掛照合.[差異税抜金額]) + SUM(売掛照合.[差異消費税])
       FROM [WU_売掛照合] AS 売掛照合

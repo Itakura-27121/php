@@ -191,16 +191,15 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 } else {
                     //買掛締データある時
                     if (substr($data['締年月日'], 8) == 99) {
-                        //買掛締日=99 翌月の1日で月度,月度開始日,月度終了日を取得
-                        $targetDateGetsudo = $this->getGetsudo(date_create_immutable(substr($data['締年月日'], 0, 7) . '/01')
-                                                               ->modify('+1 month')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
-                        $targetDateFromTo = $this->getGetsudoDateByDate(date_create_immutable(substr($data['締年月日'], 0, 7) . '/01')
-                                                                        ->modify('+1 month')->format('Y/m/d'), $data['締日']);
+                        //買掛締日=99の場合、翌月の1日を基点日にする
+                        $tempYmd = date_create_immutable(substr($data['締年月日'], 0, 7) . '/01')->modify('+1 month')->format(DateTimeUtility::DATE);
                     } else {
-                        //買掛締日<>99 買掛締日+1日で月度,月度開始日,月度終了日を取得
-                        $targetDateGetsudo = $this->getGetsudo(date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
-                        $targetDateFromTo = $this->getGetsudoDateByDate(date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d'), $data['締日']);
+                        //買掛締日<>99の場合、翌日を基点日にする
+                        $tempYmd = date_create_immutable($data['締年月日'])->modify('+1 day')->format(DateTimeUtility::DATE);
                     }
+                    //基点日を元に月度,月度開始日,月度終了日を取得
+                    $targetDateGetsudo = $this->getGetsudo($tempYmd, $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                    $targetDateFromTo = $this->getGetsudoDateByDate($tempYmd, $data['締日']);
                 }
 
                 //システム日以降の場合、システム日に成形
@@ -408,18 +407,18 @@ class Tuf010Controller extends BaseAspitUrikakeController
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
 //TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+    }
 
     /**
      * FCModeの返却。
