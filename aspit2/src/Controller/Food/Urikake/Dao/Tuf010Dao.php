@@ -55,6 +55,7 @@ class Tuf010Dao extends BaseAspitFoodDao
     /**
      * 設定リストの取得処理。
      *
+     * @param array $criteria   検索条件
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -71,9 +72,6 @@ class Tuf010Dao extends BaseAspitFoodDao
 
         //金額表示区分の使用可否の取得
         $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka($criteria);
-
-        //企業締日を取得
-        $settingList['kigyoShimeDay'] = $this->selectKigyoShimeDay();
 
         return $settingList;
 
@@ -131,13 +129,6 @@ SQL;
      * 0:無し 1:企業設定(業者閲覧不可) 2:企業設定(業者閲覧可) 3:業者設定
      *
      * @param array $criteria  検索条件
-     *                         [
-     *                         'fcmode'     => $this->getFCMode(),
-     *                         'tenpoKubun' => $this->getTenpoKubun(),
-     *                         'baseDate'   => $this->getBaseDate(),
-     *                         'kigyoTenpo' => $this->getKigyoTenpo(),
-     *                         'eigyosho'   => '9999',
-     *                         ]
      * @return bool
      * @throws AspitDatabaseException
      */
@@ -179,7 +170,13 @@ SQL;
         return $stmt->selectExistData();
     }
 
-    private function selectKigyoShimeDay(): array
+    /**
+     * 企業ごとの買掛締データ,締日,月度ﾌﾗｸﾞを取得
+     *
+     * @return array
+     * @throws AspitDatabaseException
+     */
+    public function selectKigyoShimeDay(): array
     {
         //SQL構築
         $sql = <<<SQL

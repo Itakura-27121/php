@@ -179,91 +179,39 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $targetDateFromMap = [0 => $todayDate->modify('-1 month')->format('Y/m') . '/01'];
             $targetDateToMap = [0 => $todayDate->format('Y/m/d')];
 
-            foreach ($settingList['kigyoShimeDay'] as $data) {
+            //・企業の買掛締、締日、月度ﾌﾗｸﾞを取得
+            $kigyoShimeDayList = $dao->selectKigyoShimeDay();
+            foreach ($kigyoShimeDayList as $data) {
 
-                //企業ごとの月度設定
+                //企業ごとの月度,FROM,TO設定
                 if (IS_NULL($data['締年月日'])) {
-                    //買掛締データない時
-                    $targetDateGetsudo = $this->getGetsudo($todayDate->modify('-1 month')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                    //買掛締データない時 システム日で月度,月度開始日,月度終了日を取得
+                    $targetDateGetsudo = $this->getGetsudo('today', $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                    $targetDateFromTo = $this->getGetsudoDateByDate('today', $data['締日']);
                 } else {
                     //買掛締データある時
                     if (substr($data['締年月日'], 8) == 99) {
-                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
-                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
-                        $targetDateGetsudo = date_create_immutable($kaikakeShimeDay)->modify('+1 month')->format('Y/m');
+                        //買掛締日=99 翌月の1日で月度,月度開始日,月度終了日を取得
+                        $targetDateGetsudo = $this->getGetsudo(date_create_immutable(substr($data['締年月日'], 0, 7) . '/01')
+                                                               ->modify('+1 month')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                        $targetDateFromTo = $this->getGetsudoDateByDate(date_create_immutable(substr($data['締年月日'], 0, 7) . '/01')
+                                                                        ->modify('+1 month')->format('Y/m/d'), $data['締日']);
                     } else {
-                        //買掛締日<>99 締日+1日で月度取得する
-                        $kaikakeShimeDay = date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d');
-                        $targetDateGetsudo = $this->getGetsudo($kaikakeShimeDay, $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                        //買掛締日<>99 買掛締日+1日で月度,月度開始日,月度終了日を取得
+                        $targetDateGetsudo = $this->getGetsudo(date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
+                        $targetDateFromTo = $this->getGetsudoDateByDate(date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d'), $data['締日']);
                     }
                 }
 
-                //企業ごとのFROM設定
-                if (IS_NULL($data['締年月日'])) {
-                    //買掛締データない時
-                    if ($data['締日'] == 99) {
-                        //締日=99
-                        $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m') . '/01';
-                    } else {
-                        //締日<>99
-                        if ($data['締日'] > $todayDate->format('d')) {
-                            //締日>システム日
-                            $targetDateFrom = $todayDate->modify('-2 month')->format('Y/m') . '/' . $data['締日'];
-                            $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
-                        } else {
-                            //締日<システム日
-                            $targetDateFrom = $todayDate->modify('-1 month')->format('Y/m') . '/' . $data['締日'];
-                            $targetDateFrom = date_create_immutable($targetDateFrom)->modify('+1 day')->format('Y/m/d');
-                        }
-                    }
-                } else {
-                    //買掛締データある時
-                    if (substr($data['締年月日'], 8) == 99) {
-                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
-                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
-                        $targetDateFrom = date_create_immutable($kaikakeShimeDay)->modify('+1 month')->format('Y/m/d');
-                    } else {
-                        //買掛締日<>99
-                        $targetDateFrom = date_create_immutable($data['締年月日'])->modify('+1 day')->format('Y/m/d');
-                    }
-                }
-
-                //企業ごとのTO設定
-                if (IS_NULL($data['締年月日'])) {
-                    //買掛締データない時
-                    if ($data['締日'] == 99) {
-                        //締日=99
-                        $targetDateTo = $todayDate->modify('last day of -1 month')->format('Y/m/d');
-                    } else {
-                        //締日<>99
-                        if ($data['締日'] > $todayDate->format('d')) {
-                            //締日>システム日
-                            $targetDateTo = $todayDate->modify('-1 month')->format('Y/m') . '/' . $data['締日'];
-                        } else {
-                            //締日<システム日
-                            $targetDateTo = $todayDate->format('Y/m') . '/' . $data['締日'];
-                        }
-                    }
-                } else {
-                    //買掛締データある時
-                    if (substr($data['締年月日'], 8) == 99) {
-                        //買掛締日=99 そのままだとエラーになるので、日付を01に一度変更する
-                        $kaikakeShimeDay = substr($data['締年月日'], 0, 7) . '/01';
-                        $targetDateTo = date_create_immutable($kaikakeShimeDay)->modify('last day of +1 month')->format('Y/m/d');
-                    } else {
-                        //買掛締日<>99
-                        $targetDateTo = date_create_immutable($data['締年月日'])->modify('+1 month')->format('Y/m/d');
-                    }
-                }
                 //システム日以降の場合、システム日に成形
-                if ($todayDate->format('Y/m/d') < $targetDateTo) {
-                    $targetDateTo = $todayDate->format('Y/m/d');
+                if ($todayDate->format('Y/m/d') < $targetDateFromTo['to']) {
+                    $targetDateFromTo['to'] = $todayDate->format('Y/m/d');
                 }
 
                 //求めた月度,FROM,TOを配列に格納
-                $targetDateGetsudoMap += [$data['企業CD'] => $targetDateGetsudo];
-                $targetDateFromMap += [$data['企業CD'] => $targetDateFrom];
-                $targetDateToMap += [$data['企業CD'] => $targetDateTo];
+                $targetDateGetsudoMap[$data['企業CD']] = $targetDateGetsudo;
+                $targetDateFromMap[$data['企業CD']] = $targetDateFromTo['from'];
+                $targetDateToMap[$data['企業CD']] = $targetDateFromTo['to'];
             }
 
             //・画面固有View変数の初期化
