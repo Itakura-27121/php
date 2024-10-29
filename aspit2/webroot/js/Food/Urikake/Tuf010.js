@@ -11,8 +11,7 @@
 /*global KIGYO_SHIIRESAKI: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
+
 
 /**
  * 「売掛照合」画面用JavaScriptファイル
@@ -26,10 +25,6 @@
  * @typedef {Object} searchForm
  * @property {Object} targetGetsudo
  * @property {Object} targetDateFromTo
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
  */
 
@@ -57,7 +52,6 @@ let dfd_kigyo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -66,8 +60,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandLoadLayerDetail":
                 //レイヤ表示（コマンドリスト）
@@ -80,15 +72,6 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandIsanClearing_loadLayerDetail":
                 //違算消込（コマンドリスト）
                 asOnClick_updateRecords();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -114,8 +97,6 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_preview":
                 //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
                 asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
                 break;
             case "loadMeisai_first":
@@ -150,36 +131,12 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_loadLayerDetail").click(function () {
-        asOnClick_loadLayerDetail();
-    });
-    $(document).on("click", "#actionInsert_loadLayerDetail", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_gotoTjf060").click(function () {
-        asOnClick_gotoTjf060();
-    });
-
 
     /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    /*
 
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
-    aspit.setStandardMinYear(MIN_YEAR);
-    aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
     // 売上日（開始日）
     targetDateFrom = aspit.getDateObj("targetDateFrom", "売上日（開始日）");
     targetDateFrom.minYear = MIN_YEAR;
@@ -229,15 +186,11 @@ function afOnloadOnce() { // jshint ignore:line
     //企業
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
     //検索フォーム：検索条件の変更
     $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
 
     //検索フォーム:企業の変更
     $(document).on("change", "#kigyo", asChangeKigyo);
@@ -293,14 +246,10 @@ function asInitialize(vResetFlg) {
     $("input[name=kingakuDisplayKubun]").val([aspit.loadCookie("kingakuDisplayKubun", 0)]);
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
     asChangeSearchConditions();
     targetDateFrom.setWeekName();
     targetDateTo.setWeekName();
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandLoadLayerDetail,#commandGotoTjf060,#commandDummy").removeClass("display-none");
-    }
+
     $("#eigyosho, #kigyo").empty();
     jQuery.when(dfd_kigyo(), dfd_eigyosho())
         .fail(function () {
@@ -361,40 +310,6 @@ function asToggleSearchBlock(vFlg) {
 //    }
 }
 
-/**
- * コード・指定方法の変更時処理。
- */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
-        case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-        case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
-            break;
-        case "4":
-            //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
-            break;
-    }
-}
 
 /**
  * 企業セレクトボックス変更時処理。
@@ -479,7 +394,6 @@ function asHideMainMessage() {
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -664,14 +578,6 @@ function asOnClick_loadLayerDetail(rowNumber) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
 
     //レイヤ表示
     const xMergeData = [{"name": "rowNumber", "value": rowNumber}];

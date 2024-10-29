@@ -20,7 +20,6 @@ use App\View\AspitFoodView;
  */
 $deleteExpectedFood = $meisaiFormData['deleteExpectedFood'];
 $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $isDisplayConfirm) ? 'ページ内' : '';
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 function getTrClass(array $row): string
 {
@@ -56,7 +55,6 @@ function getTrClass(array $row): string
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', $isDisplayDeleteRelease ? 'ページ内' : ''); ?>
     </div>
-    <?php /* TODO ▼▼▼ダミーべた書き中▼▼▼*/ ?>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
@@ -175,7 +173,6 @@ function getTrClass(array $row): string
             </tbody>
         </table>
     </div>
-    <?php /* TODO ▲▲▲ダミーべた書き中▲▲▲*/ ?>
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
     /**
