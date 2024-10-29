@@ -29,8 +29,6 @@ use App\View\AspitFoodView;
  * @var mixed[]       $searchFormData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -80,7 +78,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -91,7 +88,7 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php if (($settingList['isAllEigyoshoControlable']) || ($settingList['existHacchuGroup'])): ?>
+        <?php if ((($searchFormData['logonEigyoshoCode'] && ($settingList['isAllEigyoshoControlable'])) || ($settingList['existHacchuGroup'])) && $isChoai == 0): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                     営業所名<?= $this->AspitFood->loupeIcon(); ?>
@@ -101,6 +98,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full']); ?>
                 </td>
             </tr>
+            <?= $this->AspitFood->hidden('existHacchuGroup', ['value' => $settingList['existHacchuGroup']]) ?>
+            <?= $this->AspitFood->hidden('logonEigyoshoCode', ['value' => $searchFormData['logonEigyoshoCode']]) ?>
         <?php else: ?>
             <?= $this->AspitFood->hidden('eigyosho', ['value' => $searchFormData['logonEigyoshoCode']]) ?>
         <?php endif; ?>
@@ -198,28 +197,7 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_loadLayerDetail" value="loadLayerDetail">
-    <input type="button" id="dummy_gotoTjf060" value="gotoTjf060">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを下記のように「$this->element('名称')」で取り込むか、直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- * エレメント取り込みの場合は省略することもできます。
- * 省略した場合は、最初の押下時にAjaxで読み込みます。
- */
-?>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <div id="messageContainer" class="display-none">
@@ -230,7 +208,6 @@ use App\View\AspitFoodView;
 <div id="resultContainer">
 </div>
 
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTjf060Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tjf060', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
