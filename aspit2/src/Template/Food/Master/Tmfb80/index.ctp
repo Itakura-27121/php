@@ -117,7 +117,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                配送パターン名
+                配送パターン
             </td>
             <td>
                 <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']) ?>
@@ -191,6 +191,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 
 <?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmfb80">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $requestData['backUrl']]); ?>
 <?= $this->AspitFood->formEnd(); ?>

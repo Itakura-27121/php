@@ -123,7 +123,7 @@ class Tmfb80Controller extends BaseAspitMasterController
             //-->配送基本設定の存在チェック
             if (!$dao->selectExistHaisouSettingList()) {
                 $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '配送基本設定'));
+                $this->set('resultMessage', '配送基本設定が登録されていません。');
                 return;
             }
 
