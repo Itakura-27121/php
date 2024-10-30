@@ -309,26 +309,16 @@ SELECT
 ,[S_売上伝票HF].[発注日]
 ,IsNull([S_売上伝票HF].[出荷日], [S_仕入伝票HF].[仕入日]) AS 出荷日
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
-,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
-      THEN CASE WHEN ( CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
+,CASE WHEN ([S_仕入伝票HF].[企業CD] IS NOT NULL AND [S_売上伝票HF].[企業CD] IS NOT NULL AND CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
                             THEN LEFT([S_売上伝票HF].[売上日],7)
                             ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_売上伝票HF].[売上日]),111),7)
-                             END =
+                             END <>
                             CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2))
                             THEN LEFT([S_仕入伝票HF].[精算仕入日],7)
-                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_仕入伝票HF].[精算仕入日]),111),7) END) AND ([S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD])
-                THEN 0
-                ELSE 1 END
-      ELSE CASE WHEN [S_売上伝票HF].[企業CD] IS NOT NULL
-                THEN CASE WHEN ( CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2))
-                                        THEN LEFT([S_仕入伝票HF].[精算仕入日],7)
-                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_仕入伝票HF].[精算仕入日]),111),7) END =
-                                   CASE WHEN ([M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2))
-                                        THEN LEFT([S_売上伝票HF].[売上日],7)
-                                        ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_売上伝票HF].[売上日]),111),7) END) AND ([S_仕入伝票HF].[仕入先CD] = [S_売上伝票HF].[仕入先CD])
-                          THEN 1
-                          ELSE 0 END
-                ELSE 0 END
+                            ELSE LEFT(CONVERT(varchar,DATEADD(mm,1,[S_仕入伝票HF].[精算仕入日]),111),7) END)
+           AND ([S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD])
+      THEN 1
+      ELSE 0
        END AS 売掛月度違いﾌﾗｸﾞ
 ,IsNull(S_売上伝票HF.仕入先CD, S_仕入伝票HF.仕入先CD) AS 受注仕入先CD
 ,IsNull(S_売上伝票HF.仕入先営業所CD, S_仕入伝票HF.仕入先営業所CD) AS 受注営業所CD
