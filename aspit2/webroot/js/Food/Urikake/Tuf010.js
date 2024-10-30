@@ -134,15 +134,13 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
 
-    // 売上日（開始日）
+    // 売上日（開始日,終了日）
     targetDateFrom = aspit.getDateObj("targetDateFrom", "売上日（開始日）");
-    targetDateFrom.minYear = MIN_YEAR;
-    targetDateFrom.maxYear = MAX_YEAR;
-    // 売上日（終了日）
     targetDateTo = aspit.getDateObj("targetDateTo", "売上日（終了日）");
-    targetDateTo.minYear = MIN_YEAR;
-    targetDateTo.maxYear = MAX_YEAR;
+
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
