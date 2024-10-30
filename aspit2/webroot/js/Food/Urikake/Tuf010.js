@@ -9,6 +9,7 @@
 /*global MAX_YEAR: false */
 /*global isChoai: false */
 /*global KIGYO_SHIIRESAKI: false */
+/*global URL_BLANK: false */
 
 
 /**
