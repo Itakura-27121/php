@@ -26,7 +26,7 @@ use App\View\AspitFoodView;
  * @var array         $targetDateFromMap
  * @var array         $targetDateToMap
  * @var int           $pageLimit
- * @var mixed[]       $searchFormData
+ * @var array         $searchFormData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 ?>
@@ -88,7 +88,7 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php if ((($searchFormData['logonEigyoshoCode'] && ($settingList['isAllEigyoshoControlable'])) || ($settingList['existHacchuGroup'])) && $isChoai == 0): ?>
+        <?php if ((($searchFormData['logonEigyoshoCode'] && ($settingList['isAllEigyoshoControlAble'])) || ($settingList['existHacchuGroup'])) && $isChoai == 0): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                     営業所名<?= $this->AspitFood->loupeIcon(); ?>
@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                         差額有りのみ
                     </label>
                     <label>
-                        <?= $this->AspitFood->checkbox('kenpin_only', []); ?>
+                        <?= $this->AspitFood->checkbox('kenpin_only'); ?>
                         検品済みのみ
                     </label>
                 </div>

@@ -28,9 +28,9 @@ function getTrClass(array $row): string
         $trClass = 'difference-urikakeGetsudo';
     }
     if (is_null($row['売上日'])) {
-        $trClass = $trClass . ' mishukka';
+        $trClass = $trClass . ' mi_shukka';
     } elseif (is_null($row['精算仕入日'])) {
-        $trClass = $trClass . ' mikenpin';
+        $trClass = $trClass . ' mi_kenpin';
     }
 
     return $trClass;
@@ -40,10 +40,10 @@ function getTrClass(array $row): string
 
 <?php if ($pagingData->total > 0): ?>
     <div class="color-sample-container flexbox-space-between">
-        <div class="denpyo-cell-mishukka"></div>
+        <div class="denpyo-cell-mi_shukka"></div>
         <span class="separator">：</span>
         <span class="denpyo-cell-detail">未出荷</span>
-        <div class="denpyo-cell-mikenpin"></div>
+        <div class="denpyo-cell-mi_kenpin"></div>
         <span class="separator">：</span>
         <span class="denpyo-cell-detail">未検品</span>
         <span class="column">赤字</span>
@@ -62,11 +62,11 @@ function getTrClass(array $row): string
                 <td class="uriage-date">売上日</td>
                 <td class="shukka-date">出荷日</td>
                 <td class="kigyo-name">企業名</td>
-                <td class="tenpo-code">店舗CD</td>
+                <td class="tenpo-code">店舗コード</td>
                 <td class="tenpo-name">店舗名</td>
                 <td class="denpyo-number">伝票番号</td>
                 <?php if ($requestData['isChoai']): ?>
-                    <td class=juchu-shiiresaki-name"">受注仕入先名</td>
+                    <td class="juchu-shiiresaki-name">受注仕入先名</td>
                     <td class="juchu-eigyosho-name">受注営業所名</td>
                 <?php endif; ?>
                 <td class="shukka-taxExcluded">出荷税抜金額</td>
@@ -82,33 +82,33 @@ function getTrClass(array $row): string
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class='<?= getTrClass($row) ?>'>
-                    <td class="uriage-date">
+                    <td class="uriage-date table-cell-center">
                         <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
                     </td>
-                    <td class="shukka-date">
+                    <td class="shukka-date table-cell-center">
                         <span><?= h($row['出荷日']) ?></span>
                     </td>
                     <td class="kigyo-name">
                         <span><?= h($row['企業略称']) ?></span>
                     </td>
-                    <td class="tenpo-code">
+                    <td class="tenpo-code table-cell-right">
                         <span><?= h($row['店舗CD']) ?></span>
                     </td>
                     <td class="tenpo-name">
                         <span><?= h($row['店舗名称']) ?></span>
                     </td>
-                    <td class="denpyo-number">
+                    <td class="denpyo-number table-cell-right">
                         <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['企業伝票番号']) ?></span>
                     </td>
                     <?php if ($requestData['isChoai']): ?>
-                        <td class="">
-                            <span>test</span>
+                        <td class="juchu-shiiresaki-name">
+                            <span><?= h($row['受注仕入先名']) ?></span>
                         </td>
-                        <td class="">
-                            <span>test</span>
+                        <td class="juchu-eigyosho-name">
+                            <span><?= h($row['受注営業所名']) ?></span>
                         </td>
                     <?php endif; ?>
-                    <td class="shukka-taxExcluded">
+                    <td class="shukka-taxExcluded table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -116,7 +116,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="shukka-taxOnly">
+                    <td class="shukka-taxOnly table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -124,7 +124,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="kaikake-taxExcluded">
+                    <td class="kaikake-taxExcluded table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -132,7 +132,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="kaikake-taxOnly">
+                    <td class="kaikake-taxOnly table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -140,7 +140,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="difference-taxExcluded">
+                    <td class="difference-taxExcluded table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -148,7 +148,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="difference-taxOnly">
+                    <td class="difference-taxOnly table-cell-right">
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
@@ -156,7 +156,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="difference-total">
+                    <td class="difference-total table-cell-right">
                         <span>
                         <?php if ($requestData['kingakuDisplayKubun'] == '0'): ?>
                             <?= h($row['差異累計金額_本部']) ?>
@@ -165,7 +165,7 @@ function getTrClass(array $row): string
                         <?php endif; ?>
                         </span>
                     </td>
-                    <td class="jisha-denpyo-number">
+                    <td class="jisha-denpyo-number table-cell-right">
                         <span><?= h($row['仕入先企業伝票番号']) ?></span>
                     </td>
                 </tr>

@@ -37,8 +37,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -86,7 +84,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
             ];
 
             $todayDate = date_create_immutable('today');
-            $defaultDate = date_create('now')->format('Y/m/d');
+            $defaultDate = date_create()->format('Y/m/d');
             $searchFormData = [
                 'today'             => $todayDate->format(DateTimeUtility::DATE),
                 'minYear'           => $todayDate->modify('-2 year')->format('Y'),
@@ -108,7 +106,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
-            //全ての企業の時の月度,FROM,TOを配列に格納
+            //全ての企業の場合の月度,FROM,TOの値で配列を初期化
             $targetDateGetsudoMap[0] = $todayDate->format('Y/m');
             $targetDateFromMap[0] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
             $targetDateToMap[0] = $todayDate->format('Y/m/d');

@@ -5,13 +5,9 @@
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
@@ -23,23 +19,6 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
 }
 
 #requestAdditionFlexContainer {
@@ -56,13 +35,8 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai,
-#paginationArea_loadMeisai_footer {
+#paginationArea_loadMeisai {
     width: 100%;
-}
-
-#detailTable_loadMeisai {
-    width: auto;
 }
 
 #detailTable_loadMeisai tr td {
@@ -76,38 +50,6 @@
 #detailTable_loadMeisai {
     width: 100%;
     /*table.detail-table 指定*/
-}
-
-#detailTable_loadMeisai tbody td {
-    text-align: center;
-}
-
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 div.color-sample-container {
@@ -141,19 +83,21 @@ div.color-sample-container {
     padding: 10px;
 }
 
-div.color-sample-container > .column {
+/*売掛月度違いの文字色*/
+div.color-sample-container > .column,
+#detailTable_loadMeisai tbody tr.difference-urikakeGetsudo td.uriage-date {
     color: red;
 }
 
-#detailTable_loadMeisai tbody tr.difference-urikakeGetsudo td.uriage-date {
-    color: red
-}
-
-.denpyo-cell-mishukka, #detailTable_loadMeisai tbody tr.mishukka td {
+/*未出荷時のテーブルカラー*/
+.denpyo-cell-mi_shukka,
+#detailTable_loadMeisai tbody tr.mi_shukka td {
     background-color: #bfbfbf;
 }
 
-.denpyo-cell-mikenpin, #detailTable_loadMeisai tbody tr.mikenpin td {
+/*未検品時のテーブルカラー*/
+.denpyo-cell-mi_kenpin,
+#detailTable_loadMeisai tbody tr.mi_kenpin td {
     background-color: #ffce48;
 }
 

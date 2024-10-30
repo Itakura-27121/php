@@ -43,13 +43,13 @@ class Tuf010Dao extends BaseAspitFoodDao
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList($criteria): array
+    public function selectSettingList(array $criteria): array
     {
         //初期化
         $settingList = [];
 
         //営業所無しユーザ全営業所操作可否の確認
-        $settingList['isAllEigyoshoControlable'] = $this->selectExistAllEigyoshoControl();
+        $settingList['isAllEigyoshoControlAble'] = $this->selectExistAllEigyoshoControl();
 
         //発注グループ利用有無の取得
         $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
@@ -116,11 +116,11 @@ SQL;
      * @return bool
      * @throws AspitDatabaseException
      */
-    private function selectExistUseTenpoTanka($criteria): bool
+    private function selectExistUseTenpoTanka(array $criteria): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM (SELECT 0 AS 店舗CD) AS 抽出店舗
+SELECT * FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
  WHERE EXISTS (
     SELECT * FROM [M_店舗] WITH(NOLOCK)
      WHERE [M_店舗].[企業CD] = 抽出店舗.企業CD
@@ -134,7 +134,7 @@ SELECT * FROM (SELECT 0 AS 店舗CD) AS 抽出店舗
        AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1
 )
 SQL;
-        $search = "(SELECT 0 AS 店舗CD) AS 抽出店舗";
+        $search = "(SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗";
         if ($criteria['isChoai']) {
             $replace = '(' . $this->getSelectedTenpoSubQuery_choai($criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', ['isChoai' => $criteria['isChoai']]) . ') AS 抽出店舗';
         } else {
@@ -217,9 +217,7 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-
-        return $rowCount;
+        return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
 
     /**
@@ -339,18 +337,18 @@ SELECT
 ,IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) AS 伝票区分
 ,[S_売上伝票HF].[伝票合計金額]
 ,[S_仕入伝票HF].[伝票合計金額]
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * (ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷税抜金額
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * (ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 出荷消費税
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * (ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛税抜金額
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * (ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) AS 買掛消費税
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * ((ISNULL([S_売上伝票HF].{$denpyoKingaku},0) - ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoKingaku},0) - ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異税抜金額
-,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) <> 1) THEN 1 ELSE -1
-       END * ((ISNULL([S_売上伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_売上伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0)) - (ISNULL([S_仕入伝票HF].{$denpyoSotozeiTax},0) + ISNULL([S_仕入伝票ｻﾌﾞHF].{$denpyoUchizeiTax},0))) AS 差異消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) - (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) - (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE NULL END AS 仕入先企業伝票番号
 ,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
@@ -457,24 +455,24 @@ SQL_PARTS;
         if ($criteria['isChoai'] <> 1) {
             $sql .= <<<SQL_PARTS
  AND IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) = 0
- AND (CASE WHEN :logonEigyosyoCode_1 = 0 and [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
+ AND (CASE WHEN :logonEigyoshoCode_1 = 0 and [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
            THEN CASE WHEN :eigyoshoCode_1 = 9999
                      THEN 1
                      ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_2 THEN 1 ELSE 0 END
                       END
            ELSE CASE WHEN :eigyoshoCode_3 = 9999
-                     THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyosyoCode_2 or [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
-                     ELSE CASE WHEN :logonEigyosyoCode_3 = :eigyoshoCode_4
-                               THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyosyoCode_4 THEN 1 ELSE 0 END
+                     THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyoshoCode_2 or [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
+                     ELSE CASE WHEN :logonEigyoshoCode_3 = :eigyoshoCode_4
+                               THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyoshoCode_4 THEN 1 ELSE 0 END
                                ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_5 and [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
                                 END
                       END
             End) = 1
 SQL_PARTS;
-            $parameterInfoList->addStrValue('logonEigyosyoCode_1', $aspitSession->workBrcCode());
-            $parameterInfoList->addStrValue('logonEigyosyoCode_2', $aspitSession->workBrcCode());
-            $parameterInfoList->addStrValue('logonEigyosyoCode_3', $aspitSession->workBrcCode());
-            $parameterInfoList->addStrValue('logonEigyosyoCode_4', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyoshoCode_1', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyoshoCode_2', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyoshoCode_3', $aspitSession->workBrcCode());
+            $parameterInfoList->addStrValue('logonEigyoshoCode_4', $aspitSession->workBrcCode());
             $parameterInfoList->addStrValue('eigyoshoCode_1', $criteria['eigyosho']);
             $parameterInfoList->addStrValue('eigyoshoCode_2', $criteria['eigyosho']);
             $parameterInfoList->addStrValue('eigyoshoCode_3', $criteria['eigyosho']);
