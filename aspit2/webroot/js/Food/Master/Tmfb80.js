@@ -789,7 +789,10 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
+    const $selectionMeisai = $("#selectionContainer_loadMeisai");
+    return $selectionMeisai.find("input[name='checkRow[]']:checked").length === 1 &&
+        $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length === 0 &&
+        $selectionMeisai.find("input[name='checkSelection[]']:checked").length === 0;
 }
 
 /**
