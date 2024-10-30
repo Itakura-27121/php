@@ -433,14 +433,13 @@ SQL_PARTS;
      IsNull([S_売上伝票HF] . [支払区分], [S_仕入伝票HF] . [支払区分]) = 0
      AND IsNull([S_仕入伝票HF] . [伝票区分], 0) <> 2
      AND IsNull([S_売上伝票HF] . [企業CD], [S_仕入伝票HF] . [企業CD]) BETWEEN :kigyoCodeFrom and :kigyoCodeTo
-     AND IsNull([S_売上伝票HF] . [仕入先CD], [S_仕入伝票HF] . [仕入先CD]) = :logonShiiresakiCode
+
 
 SQL_PARTS;
         $parameterInfoList = new ParameterInfoList();
         $aspitSession = $this->getAspitSession();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
         if (($criteria['kigyo']) == 0) {
             $parameterInfoList->addStrValue('kigyoCodeFrom', "0");
             $parameterInfoList->addStrValue('kigyoCodeTo', "99999999");
@@ -448,27 +447,37 @@ SQL_PARTS;
             $parameterInfoList->addStrValue('kigyoCodeFrom', $criteria['kigyo']);
             $parameterInfoList->addStrValue('kigyoCodeTo', $criteria['kigyo']);
         }
-
+        //--------------------
+        //帳合のとき
+        //--------------------
+        if ($criteria['isChoai']) {
+            $sql .= <<<SQL_PARTS
+ AND IsNull(S_ﾄｰﾎｰ発注伝票付加情報HF.帳合仕入先CD, 0) = :logonShiiresakiCode
+SQL_PARTS;
+            $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
+        }
         //--------------------
         //帳合以外のとき
         //--------------------
         if ($criteria['isChoai'] <> 1) {
             $sql .= <<<SQL_PARTS
+ AND IsNull([S_売上伝票HF] . [仕入先CD], [S_仕入伝票HF] . [仕入先CD]) = :logonShiiresakiCode
  AND IsNull([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) = 0
  AND (CASE WHEN :logonEigyoshoCode_1 = 0 and [M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1
            THEN CASE WHEN :eigyoshoCode_1 = 9999
                      THEN 1
-                     ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_2 THEN 1 ELSE 0 END
+                     ELSE CASE WHEN ISNULL([S_売上伝票HF].[仕入先営業所CD],[S_仕入伝票HF].[仕入先営業所CD]) = :eigyoshoCode_2 THEN 1 ELSE 0 END
                       END
            ELSE CASE WHEN :eigyoshoCode_3 = 9999
-                     THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyoshoCode_2 or [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
+                     THEN CASE WHEN ISNULL([S_売上伝票HF].[仕入先営業所CD],[S_仕入伝票HF].[仕入先営業所CD]) = :logonEigyoshoCode_2 or [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
                      ELSE CASE WHEN :logonEigyoshoCode_3 = :eigyoshoCode_4
-                               THEN CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :logonEigyoshoCode_4 THEN 1 ELSE 0 END
-                               ELSE CASE WHEN [S_売上伝票HF].[仕入先営業所CD] = :eigyoshoCode_5 and [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
+                               THEN CASE WHEN ISNULL([S_売上伝票HF].[仕入先営業所CD],[S_仕入伝票HF].[仕入先営業所CD]) = :logonEigyoshoCode_4 THEN 1 ELSE 0 END
+                               ELSE CASE WHEN ISNULL([S_売上伝票HF].[仕入先営業所CD],[S_仕入伝票HF].[仕入先営業所CD]) = :eigyoshoCode_5 and [M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 THEN 1 ELSE 0 END
                                 END
                       END
             End) = 1
 SQL_PARTS;
+            $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
             $parameterInfoList->addStrValue('logonEigyoshoCode_1', $aspitSession->workBrcCode());
             $parameterInfoList->addStrValue('logonEigyoshoCode_2', $aspitSession->workBrcCode());
             $parameterInfoList->addStrValue('logonEigyoshoCode_3', $aspitSession->workBrcCode());
