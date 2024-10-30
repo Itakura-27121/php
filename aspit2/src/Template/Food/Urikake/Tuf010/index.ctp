@@ -26,7 +26,7 @@ use App\View\AspitFoodView;
  * @var array         $targetDateFromMap
  * @var array         $targetDateToMap
  * @var int           $pageLimit
- * @var array       $searchFormData
+ * @var array         $searchFormData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 ?>
