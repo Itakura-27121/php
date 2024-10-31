@@ -202,7 +202,7 @@ div.sample-selection-grid-layout {
     padding: 6px 0;
     display: grid;
     grid-template-rows: 20px;
-    grid-template-columns: repeat(3, 60px 60px);
+    grid-template-columns: repeat(3, 75px 60px);
     grid-column-gap: 4px;
 }
 
@@ -393,7 +393,7 @@ div.sample-selection-chiku {
 /*設定対象行 -> 店舗*/
 td.selection-tenpo,
 div.sample-selection-tenpo {
-    background-color: #fbcb7c !important;
+    background-color: #ffead6 !important;
 }
 
 /*カレンダー -> ヘッダ -> 日曜日*/

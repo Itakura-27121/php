@@ -323,7 +323,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
     });
     //レイヤ部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayer input", () => {
+    $(document).on("change", "#layerForm_loadLayer input, #layerForm_loadLayer select", () => {
         isModified_layerForm = true;
     });
 
@@ -1038,12 +1038,14 @@ function afValidate_update_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_confirm_loadLayerSingle() {
-    if ($("#layerContainer_loadLayerSingle").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
+    const $layer = $("#layerContainer_loadLayerSingle");
+    if ($layer.find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック
         /** @typedef {Function} moment.isBefore */
         const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$("#leadTime_loadLayer").val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            aspit.setFocus($layer.find("select[name=leadTime_loadLayer]"));
             return false;
         }
     }
@@ -1061,6 +1063,7 @@ function afValidate_confirm_loadLayerSingle() {
 function afValidate_confirm_loadLayerMultiple() {
     const xSelections = $("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked");
     const xCells = $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked");
+    const $layer = $("#layerContainer_loadLayerMultiple");
 
     //設定対象選択：必須チェック
     if (xSelections.length === 0) {
@@ -1073,13 +1076,14 @@ function afValidate_confirm_loadLayerMultiple() {
         return false;
     }
 
-    if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
+    if ($layer.find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック（最小日付のみ）
         /** @typedef {Function} moment.isBefore */
         const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
         const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（発注日）"));
+            aspit.setFocus($layer.find("select[name=leadTime_loadLayer]"));
             return false;
         }
     }
