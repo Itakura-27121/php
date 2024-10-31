@@ -537,6 +537,10 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    //・対象期間：日付妥当性チェック
+    if (!aspit.validateDateByPrefix("targetDate", "対象期間", true)) {
+        return false;
+    }
     //・地区名：必須チェック
     if (!aspit.validateSelected($("#chiku"), "地区名", [])) {
         return false;
@@ -785,7 +789,10 @@ function asOnClick_loadLayer() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function af_isLoadLayerSingle() {
-    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
+    const $selectionMeisai = $("#selectionContainer_loadMeisai");
+    return $selectionMeisai.find("input[name='checkRow[]']:checked").length === 1 &&
+        $("#calenderContainer_loadMeisai").find("input[name='checkCell[]']:checked").length === 0 &&
+        $selectionMeisai.find("input[name='checkSelection[]']:checked").length === 0;
 }
 
 /**

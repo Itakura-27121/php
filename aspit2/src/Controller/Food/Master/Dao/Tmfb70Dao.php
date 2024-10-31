@@ -533,6 +533,7 @@ SELECT
 ) AS 臨時配送
  WHERE 臨時配送.[納品日] >= CONVERT(VARCHAR, GETDATE(), 111)
  AND 臨時配送.[優先度] = 1
+ AND 臨時配送.[発注日] <> ''
  AND NOT EXISTS
 (SELECT *
  FROM [M_発注締時間配送] AS 基本締時間 WITH(NOLOCK)
