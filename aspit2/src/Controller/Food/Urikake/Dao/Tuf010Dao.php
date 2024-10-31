@@ -311,7 +311,7 @@ SELECT
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
 ,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
             AND [S_売上伝票HF].[企業CD] IS NOT NULL
-            AND ([S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD])
+            AND [S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
             AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
                 <>
                 LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
@@ -323,8 +323,8 @@ SELECT
 ,M_仕入先.仕入先略称 AS 受注仕入先名
 ,IsNull(M_仕入先営業所.営業所略称, '') AS 受注営業所名
 ,IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) AS 伝票区分
-,[S_売上伝票HF].[伝票合計金額]
-,[S_仕入伝票HF].[伝票合計金額]
+,ISNULL([S_売上伝票HF].[伝票合計金額],0) AS 伝票合計金額_売上伝票
+,ISNULL([S_仕入伝票HF].[伝票合計金額],0) AS 伝票合計金額_仕入伝票
 ,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
        END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
 ,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
@@ -338,7 +338,7 @@ SELECT
 ,CASE WHEN (IsNull([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
        END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) - (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
-      THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE NULL END AS 仕入先企業伝票番号
+      THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE '' END AS 仕入先企業伝票番号
 ,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
 
 
