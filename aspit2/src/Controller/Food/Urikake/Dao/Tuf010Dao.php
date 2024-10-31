@@ -311,7 +311,7 @@ SELECT
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
 ,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
             AND [S_売上伝票HF].[企業CD] IS NOT NULL
-            AND ([S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD])
+            AND [S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
             AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
                 <>
                 LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
