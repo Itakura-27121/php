@@ -112,7 +112,7 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['出荷税抜金額']) ?>
+                            <?= number_format($row['出荷税抜金額']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
@@ -120,7 +120,7 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['出荷消費税']) ?>
+                            <?= number_format($row['出荷消費税']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
@@ -128,7 +128,7 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['買掛税抜金額']) ?>
+                            <?= number_format($row['買掛税抜金額']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
@@ -136,7 +136,7 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['買掛消費税']) ?>
+                            <?= number_format($row['買掛消費税']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
@@ -144,7 +144,7 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['差異税抜金額']) ?>
+                            <?= number_format($row['差異税抜金額']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
@@ -152,16 +152,16 @@ function getTrClass(array $row): string
                         <span>
                         <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
                         <?php else: ?>
-                            <?= h($row['差異消費税']) ?>
+                            <?= number_format($row['差異消費税']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
                     <td class="difference-total table-cell-right">
                         <span>
                         <?php if ($requestData['kingakuDisplayKubun'] == '0'): ?>
-                            <?= h($row['差異累計金額_本部']) ?>
+                            <?= number_format($row['差異累計金額_本部']) ?>
                         <?php else: ?>
-                            <?= h($row['差異累計金額_店舗']) ?>
+                            <?= number_format($row['差異累計金額_店舗']) ?>
                         <?php endif; ?>
                         </span>
                     </td>
