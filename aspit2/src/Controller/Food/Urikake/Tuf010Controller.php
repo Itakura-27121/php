@@ -93,7 +93,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
-            $searchFormData['targetDateFrom'] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
+            $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
             //・設定リストの取得
             $settingList = $dao->selectSettingList($criteria);
 
@@ -108,7 +108,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
             //全ての企業の場合の月度,FROM,TOの値で配列を初期化
             $targetDateGetsudoMap[0] = $todayDate->format('Y/m');
-            $targetDateFromMap[0] = $todayDate->modify('-1 month')->format('Y/m') . '/01';
+            $targetDateFromMap[0] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
             $targetDateToMap[0] = $todayDate->format('Y/m/d');
 
             //・企業の買掛締、締日、月度ﾌﾗｸﾞを取得
@@ -117,9 +117,10 @@ class Tuf010Controller extends BaseAspitUrikakeController
 
                 //企業ごとの月度,FROM,TO設定
                 if (IS_NULL($data['締年月日'])) {
-                    //買掛締データない時 システム日で月度,月度開始日,月度終了日を取得
-                    $targetDateGetsudo = $this->getGetsudo('today', $data['締日'], $data['月度ﾌﾗｸﾞ']);
-                    $targetDateFromTo = $this->getGetsudoDateByDate('today', $data['締日']);
+                    //買掛締データない時 システム日で月度を取得し、その前の月度とその開始日,終了日を取得
+                    $getGetsudoBySystemDay = $this->getGetsudo('today', $data['締日'], $data['月度ﾌﾗｸﾞ']) . '/01';
+                    $targetDateGetsudo = date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m');
+                    $targetDateFromTo = $this->getGetsudoDate(date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m'), $data['締日'], $data['月度ﾌﾗｸﾞ']);
                 } else {
                     //買掛締データある時
                     if (substr($data['締年月日'], 8) == 99) {
