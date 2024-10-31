@@ -158,7 +158,8 @@ function getTrClass(array $row): string
                     </td>
                     <td class="difference-total table-cell-right">
                         <span>
-                        <?php if ($requestData['kingakuDisplayKubun'] == '0'): ?>
+                        <?php if ($row['店舗仕入単価設定区分'] and $requestData['kingakuDisplayKubun']): ?>
+                        <?php elseif ($requestData['kingakuDisplayKubun'] == '0'): ?>
                             <?= number_format($row['差異累計金額_本部']) ?>
                         <?php else: ?>
                             <?= number_format($row['差異累計金額_店舗']) ?>
