@@ -29,12 +29,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 20.6.15  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） 新規作成 by 吉村
+ * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
  */
 class Thr190Controller extends BaseAspitHacchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.07.02';
+    const REVISION = '24.10.31';
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //endregion
