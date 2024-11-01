@@ -214,7 +214,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    配送パターン名
+                    配送パターン
                 </td>
                 <td>
                     <?= $this->AspitFood->select('haisouPattern', $haisouPatternList, ['class' => 'width-full']); ?>
