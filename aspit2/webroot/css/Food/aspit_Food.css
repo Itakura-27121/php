@@ -412,7 +412,7 @@ input[type='radio'] {
 }
 
 #layerCalenderContainer {
-    width: 330px;
+    width: 340px;
 }
 
 .layer-container-3 {
@@ -535,7 +535,8 @@ table.calendar-paginator tr td:nth-child(2) {
 }
 
 table.calendar-paginator tr td:nth-child(3) {
-    width: 60px;
+    width: 70px;
+    min-width: 70px;
 }
 
 table.calendar-paginator tr td:nth-child(4) {
