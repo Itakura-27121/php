@@ -88,7 +88,7 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <?php if ((($searchFormData['logonEigyoshoCode'] && ($settingList['isAllEigyoshoControlAble'])) || ($settingList['existHacchuGroup'])) && $isChoai == 0): ?>
+        <?php if ((($searchFormData['logonEigyoshoCode'] == 0 && $settingList['isAllEigyoshoControlAble']) || $settingList['existHacchuGroup']) && $isChoai == 0): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                     営業所名<?= $this->AspitFood->loupeIcon(); ?>
