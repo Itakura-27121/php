@@ -103,7 +103,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">差異税抜金額(円)</td>
                     <td class="cell-criteria-field table-cell-right" id="differenceTaxExcluded">
                         <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
-                            <?= h($headerData['差異税抜金額']); ?>
+                            <?= number_format($headerData['差異税抜金額']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -111,7 +111,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">差異消費税(円)</td>
                     <td class="cell-criteria-field table-cell-right" id="differenceTax">
                         <?php if ($headerData['店舗仕入単価設定区分'] !== '1' or $requestData['kingakuDisplayKubun'] !== '1'): ?>
-                            <?= h($headerData['差異消費税']); ?>
+                            <?= number_format($headerData['差異消費税']); ?>
                         <?php endif; ?>
                     </td>
                 </tr>
