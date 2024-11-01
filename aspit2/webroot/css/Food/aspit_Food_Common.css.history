@@ -84,5 +84,6 @@
  *              : Rev 24.1.29  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263）「input[type='text'].width-full」に「box-sizing: border-box;」を追加 by 吉村
  *              : Rev 24.7.23  V2A9-856 iOS17・Android13対応（s-1248） by 吉村
  *              :              ・aspit_Food_Smartphone.cssのページネーション部品用CSSのセレクタを修正
+ *              : Rev 24.11.1 V2A9-856 iOS17・Android13対応（s-1248） by メーダーヴィ
  *              :
  ************************************************************************/
