@@ -367,6 +367,14 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 入力画面、確認画面イベント割り当て
      */
+    //自動変換処理(プライベートコード系）
+    $(document).on("change", ".auto-format-private-code", function () {
+        this.value = af_getPrivateCodeWithAutoFormat(this.value);
+    });
+    //自動変換処理(カナ系）
+    $(document).on("change", ".auto-format-kana", function () {
+        this.value = af_getKanaWithAutoFormat(this.value);
+    });
     //PITS標準項目タブの連動
     $(document).on("change", "#inputForm input, #inputForm select, #inputForm textarea", function () {
         let $obj;
@@ -386,19 +394,6 @@ function afOnloadOnce() { // jshint ignore:line
         const $obj = $("#itfCodeList");
         $obj.val(this.value);
         $obj.change();
-    });
-    //自動変換処理(プライベートコード系）
-    $(document).on("change", ".auto-format-private-code", function () {
-        //a-z→A-Z
-        this.value = this.value.replace(/[a-z]/g, (match) => match.toUpperCase());
-    });
-    //自動変換処理(カナ系）
-    $(document).on("change", ".auto-format-kana", function () {
-        //a-z→A-Z、ｧｨｩｪｫｯｬｭｮ→ｱｲｳｴｵﾂﾔﾕﾖ
-        const conversionMap = {"ｧ": "ｱ", "ｨ": "ｲ", "ｩ": "ｳ", "ｪ": "ｴ", "ｫ": "ｵ", "ｯ": "ﾂ", "ｬ": "ﾔ", "ｭ": "ﾕ", "ｮ": "ﾖ"};
-        this.value = this.value.replace(/[ｧｨｩｪｫｯｬｭｮa-z]/g, (match) => {
-            return conversionMap[match] || match.toUpperCase();
-        });
     });
     //カテゴリ開閉
     $(document).on("click", "#criteriaTabArea_loadData .category-group-header", function () {
@@ -746,8 +741,13 @@ function asResetCriteria(vMasterKeyCode) {
         //・処理対象に追加
         xPromise = xPromise.then(af_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
     }
-    //全て終了後、処理待ち画像非表示化
-    xPromise.then(aspit.closeLoadingWait);
+
+    xPromise.then(() => {
+        //デフォルト値が登録できない可能性があるので自動変換する
+        asInitialize_autoFormat();
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    });
 }
 
 /**
@@ -788,8 +788,13 @@ function asResetCriteriaAsPits() {
         //・処理対象に追加
         xPromise = xPromise.then(af_resetFdbInput($param.val(), $param.data("type"), $param.data("defaultVal")));
     }
-    //全て終了後、処理待ち画像非表示化
-    xPromise.then(aspit.closeLoadingWait);
+
+    xPromise.then(() => {
+        //デフォルト値が登録できない可能性があるので自動変換する
+        asInitialize_autoFormat();
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
+    });
 }
 
 /**
@@ -1251,6 +1256,10 @@ function as_getShoninRouteInfo(vData) {
             if (json.resultCode === CODE_SUCCESSFUL) {
                 //描画更新
                 as_changeFdbData(json.dataList);
+                //PITS項目の「メーカー名（正式メーカーカナ名）」に連動
+                $("input[name=fdbPits_0_1_74]").val($("#fdbInput_0_1_74").val());
+                //再取得したデータが登録できない可能性があるので自動変換する
+                asInitialize_autoFormat();
             } else {
                 asShowMainMessage(json.resultMessage);
             }
@@ -1430,6 +1439,8 @@ function as_changeItfCodeList() {
                     $elem.change();
                 }
             });
+            //再取得したデータが登録できない可能性があるので自動変換する
+            asInitialize_autoFormat();
         };
     })($itfCodeList));
 }
@@ -1657,9 +1668,11 @@ function as_controlSelectbox($select, vList) {
 
 /**
  * FDB情報データ変更処理。
+ *
  * 以下の場合に呼ばれる。
  * - ITFコードセレクト変更時
  * - 内訳商品のメーカープライベートコードセレクト変更時
+ * - 承認ルートセレクト変更時
  *
  * @param {Object} vDataList FDB情報リスト
  */
@@ -2584,6 +2597,8 @@ function asInitialize_loadData_success() {
     asInitialize_commonColumns();
     //・項目レイヤの生成
     asInitialize_descriptionLayers();
+    //・自動変換処理
+    asInitialize_autoFormat();
 }
 
 /**
@@ -2854,6 +2869,58 @@ function asInitialize_descriptionLayers() {
             $base.after($clone);
         };
     })($("#description_category")));
+}
+
+/**
+ * 自動変換処理
+ *
+ * ・以下クラスを持つ項目を自動変換する
+ * ・auto-format-private-code
+ * ・auto-format-kana
+ */
+function asInitialize_autoFormat() {
+    $(".auto-format-private-code").each((index, elem) => {
+        //自動変換
+        const xValue = af_getPrivateCodeWithAutoFormat(elem.value);
+        elem.value = xValue;
+        //非活性項目の場合ラベルにも設定する
+        if ($(elem).prop("type") === "hidden") {
+            $(elem).prev("span").text(xValue);
+        }
+    });
+    $(".auto-format-kana").each((index, elem) => {
+        //自動変換
+        const xValue = af_getKanaWithAutoFormat(elem.value);
+        elem.value = xValue;
+        //非活性項目の場合ラベルにも設定する
+        if ($(elem).prop("type") === "hidden") {
+            $(elem).prev("span").text(xValue);
+        }
+    });
+}
+
+/**
+ * プライベートコード系の自動変換処理
+ *
+ * 以下の変換を行う
+ * ・a-z→A-Z
+ */
+function af_getPrivateCodeWithAutoFormat(vValue) {
+    return vValue.replace(/[a-z]/g, (match) => match.toUpperCase());
+}
+
+/**
+ * カナ系の自動変換処理
+ *
+ * 以下の変換を行う
+ * ・a-z → A-Z
+ * ・ｧｨｩｪｫｯｬｭｮ → ｱｲｳｴｵﾂﾔﾕﾖ
+ */
+function af_getKanaWithAutoFormat(vValue) {
+    const xMap = {"ｧ": "ｱ", "ｨ": "ｲ", "ｩ": "ｳ", "ｪ": "ｴ", "ｫ": "ｵ", "ｯ": "ﾂ", "ｬ": "ﾔ", "ｭ": "ﾕ", "ｮ": "ﾖ"};
+    return vValue.replace(/[ｧｨｩｪｫｯｬｭｮa-z]/g, (match) => {
+        return xMap[match] || match.toUpperCase();
+    });
 }
 
 //endregion

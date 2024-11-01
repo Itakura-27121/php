@@ -60,13 +60,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
         $inputName = 'fdbInput_' . $key;
     }
 
-    //・非活性の項目： span + hidden
-    if ($fdbData->isDisabled($column)) {
-        $html = $fdbData->getSpan($column, $idPrefix);
-        $html .= $this->AspitFood->hidden($inputName, ['value' => $fdbData->getData($key)]);
-        return $html;
-    }
-
     //・自動変換処理用クラス
     switch ($column['ﾁｪｯｸ_指定文字']) {
         case 1: //プライベートコード
@@ -78,6 +71,16 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
         default:
             $autoFormatClass = '';
             break;
+    }
+
+    //・非活性の項目： span + hidden
+    if ($fdbData->isDisabled($column)) {
+        $html = $fdbData->getSpan($column, $idPrefix);
+        $html .= $this->AspitFood->hidden($inputName, [
+            'class' => $autoFormatClass,
+            'value' => $fdbData->getData($key),
+        ]);
+        return $html;
     }
 
     switch ($column['要素']) {
