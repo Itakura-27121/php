@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @var bool          $existMultipleNouhinDate
  * @version  Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） 新規作成 by 横尾
  * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
+ * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
  */
 
 /**
@@ -148,7 +149,7 @@ $formatFunc = function ($val, int $decimals): string {
                                   class="tanaoroshiAmountModifyMark AmountModifyMark"><?= h(($row['棚卸更新フラグ'] ? "＊" : "　")) ?></span>
                             <div id="tanaoroshiAmountNo_<?= h($key) ?>"
                                  class="number-text tanaoroshi-amount-no number11"><?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?></div>
-                            <span><?= h($row["棚卸単位"]) ?></span>
+                            <span><br><?= h($row["棚卸単位"]) ?></span>
                         <?php endif; ?>
                         <input type="hidden" id="tanaoroshiAmount_<?= h($key) ?>" class="tanaoroshi-amount"
                                value="<?= (!is_null($row['棚卸数']) ? (float)$row['棚卸数'] : "") ?>"/>
@@ -172,8 +173,8 @@ $formatFunc = function ($val, int $decimals): string {
                         <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
 
                     </td>
-                    <td class="td-hacchu-label criteria-cell-label nowrap">発注数</td>
-                    <td class="cell-plain td-hacchu-amount table-cell-left" style="white-space: nowrap;">
+                    <td class="td-hacchu-label criteria-cell-label">発注数</td>
+                    <td class="cell-plain td-hacchu-amount table-cell-left">
                         <div id="hacchuAmountModifyMark_<?= h($key) ?>"
                              class="hacchuAmountModifyMark AmountModifyMark"><?= h(($row['発注更新フラグ'] ? "＊" : "　")) ?></div>
                         <?php if ($meisaiFormData["inputWay"] === "0"): ?>
@@ -202,7 +203,7 @@ $formatFunc = function ($val, int $decimals): string {
                         <input type="hidden" class="workTableKeepValue"
                                value="<?= h((!is_null($row['発注数']) ? (float)$row['発注数'] : "")) ?>">
                         <?= $this->AspitFood->hidden("decimalHacchu_" . $key, ["class" => "decimalHacchu", "value" => $row['小数発注']]) ?>
-                        <span><?= h($row["発注単位"]) ?></span>
+                        <span><br><?= h($row["発注単位"]) ?></span>
                     </td>
                     <?= $this->AspitFood->hidden("necessaryAmount_" . $key, ["class" => "necessary-amount", "value" => $formatFunc($row['使用想定期間の必要数'], $row['小数発注'])]) ?>
                 </tr>
