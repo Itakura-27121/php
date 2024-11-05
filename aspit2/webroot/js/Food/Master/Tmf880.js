@@ -788,12 +788,25 @@ function asOnClick_loadLayer() {
 /**
  * 個別設定レイヤ表示判定。
  *
- * - 設定済み行を単一チェックしている場合、個別設定レイヤを表示
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * @returns {boolean} true:個別設定レイヤを表示、false:一括設定レイヤを表示
  */
 function af_isLoadLayerSingle() {
-    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
+    const $calenderContainer = $("#calenderContainer_loadMeisai");
+    const $selectionContainer = $("#selectionContainer_loadMeisai");
+    //カレンダー日付にチェックがある場合、一括設定レイヤを表示
+    if ($calenderContainer.find("input[name='checkCell[]']:checked").length > 0) {
+        return false;
+    }
+    //設定対象行にチェックがある場合、一括設定レイヤを表示
+    if ($selectionContainer.find("input[name='checkSelection[]']:checked").length > 0) {
+        return false;
+    }
+    //設定済み行に複数チェックがある場合、一括設定レイヤを表示
+    if ($selectionContainer.find("input[name='checkRow[]']:checked").length > 1) {
+        return false;
+    }
+    //個別設定レイヤを表示
+    return true;
 }
 
 /**
