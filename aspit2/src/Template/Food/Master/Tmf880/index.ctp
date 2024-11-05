@@ -189,6 +189,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 
 <?php /*▼▼▼ 画面遷移用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmrc00Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmrc00', '_base' => false])]); ?>
+<input type="hidden" name="backProgramId" value="tmf880">
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'backToPrePageForm', 'type' => 'post', 'url' => $requestData['backUrl']]); ?>
 <?= $this->AspitFood->formEnd(); ?>
