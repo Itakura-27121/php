@@ -40,7 +40,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmf870Define::SEARCH_TYPE_HAISO
             <div>即受け追加受注設定中</div>
             <div>
                 ※即受け追加受注設定を行う場合は、一番右端の[即受け追加受注]の<br>
-                「設定修正」もしくは[個別設定」ボタンを押してください。
+                「設定修正」もしくは「個別設定」ボタンを押してください。
             </div>
         </div>
     <?php endif; ?>
