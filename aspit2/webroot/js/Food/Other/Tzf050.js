@@ -28,6 +28,8 @@
 //DateObj
 //編集フラグ
 let isModified_meisaiForm;
+//表示中明細以外の出力選択数
+let hideOutputCount = 0;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -293,6 +295,7 @@ function asOnClick_loadMeisai() {
         }
     }
     isModified_meisaiForm = false;
+    hideOutputCount = 0;
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
@@ -333,12 +336,12 @@ function afValidate_loadMeisai() {
                         return false;
                     }
                     if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, "企業コード", 1));
                         aspit.setFocus($kigyoCodeList);
                         return false;
                     }
                     if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "企業コード", "半角8文字"));
                         aspit.setFocus($kigyoCodeList);
                         return false;
                     }
@@ -423,6 +426,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
             $("#resultContainer").show();
+            //表示中明細以外の出力選択数
+            hideOutputCount = Number($(meisaiForm.hideOutputCount).val());
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -490,7 +495,7 @@ function as_updateCheckAll(checked) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
-             * @property {number} kenpinCount
+             * @property {number} outputCount
              */
             if (json.resultMessage !== "") {
                 //サーバーエラー
@@ -500,8 +505,8 @@ function as_updateCheckAll(checked) {
                 //検索条件入力部非表示化
                 asToggleSearchBlock(false);
             } else {
-                //全件から表示中チェックON分引く
-                hideKenpinCount = checked ? json.kenpinCount - $(meisaiForm).find("input.check:checked").length : 0;
+                //全件から表示中選択数分引く
+                hideOutputCount = checked ? json.outputCount - $(meisaiForm).find("input.output:checked").length : 0;
             }
         }
         , error: function () { // Ajaxエラー時処理
@@ -541,6 +546,8 @@ function asOnClick_kickExeDownload() {
         , {"name": "outputTargetNameList", "value": outputTargetNameList}
     ];
 
+    isModified_meisaiForm = false;
+
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(meisaiForm, xMergeData, null));
 }
@@ -557,17 +564,30 @@ function afValidate_kickExeDownload() {
         return false;
     }
     // 出力チェックボックスが一件も選択されていない場合
-    if (!$(".output").is(":checked")) {
+    if (afValidateCount_output() === 0) {
         alert("企業を選択してください。");
         return false;
     }
     // 出力チェックボックスが50件を超えて選択されている場合
-    if ($(".output:checked").length > 50) {
+    if (afValidateCount_output() > 50) {
         alert("一度に出力できる件数は50件までです。");
         return false;
     }
     //チェックOK
     return true;
+}
+
+/**
+ * 出力チェック選択数カウント
+ *
+ * @return int 出力チェック選択数
+ */
+function afValidateCount_output() {
+    if (!$("#meisaiForm").length) {
+        return false;
+    }
+    let xShowCount = $(meisaiForm).find("input.output:checked").length;
+    return xShowCount + hideOutputCount;
 }
 
 /**
