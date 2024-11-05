@@ -25,6 +25,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  *
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 24.10.30 V2A9-1136 食の安心　商品情報登録の承認依頼メールについて by 川村
  */
 class Fmf051Dao extends BaseAspitFoodDao
 {
@@ -1492,7 +1493,7 @@ SQL;
         $sql = <<<PARTS
 SELECT
     [M_取引先連絡先].[取引先CD] AS [取引先CD]
-    , [M_仕入先].[仕入先略称] AS [取引先名称]
+    , [M_仕入先].[仕入先名称] AS [取引先名称]
     , [M_取引先連絡先].[連絡先CD]
     , [M_取引先連絡先].[担当者名]
     , [M_取引先連絡先].[担当者メールアドレス]
@@ -1534,7 +1535,7 @@ PARTS;
         $sql = str_replace("CROSS JOIN (SELECT [ダミー]) AS [ダミー]", $join, $sql);
 
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            $sql = str_replace("[M_仕入先].[仕入先略称] AS [取引先名称]", "[M_ﾒｰｶｰ].[ﾒｰｶｰ略称] AS [取引先名称]", $sql);
+            $sql = str_replace("[M_仕入先].[仕入先名称] AS [取引先名称]", "[M_ﾒｰｶｰ].[ﾒｰｶｰ名称] AS [取引先名称]", $sql);
             $sql .= " AND [M_取引先連絡先].[取引先CD] = :makerCode";
         }
 
@@ -2000,7 +2001,29 @@ SQL;
     public function insertMailRecords(array $requestData, array $shokuzaiList, string $mailAddress, string $kigyoName): int
     {
         $aspitSession = $this->getAspitSession();
-        $count = 0;
+
+        //ログインユーザの企業名称を取得
+        switch ($aspitSession->workUserType()) {
+            case UserType::HONBU:
+                $sql = "SELECT [企業名称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :workComCode";
+                break;
+            case UserType::SHIIRE:
+                $sql = "SELECT [仕入先名称] FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode";
+                break;
+            default:
+                //あり得ない
+                throw new AspitDatabaseUnexpectedException();
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        //単一項目取得
+        try {
+            $nameFrom = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
 
         //SQL構築
         $sql = <<<SQL
@@ -2031,15 +2054,13 @@ SQL;
 
         // メール内容構築
         $message = <<<MESSAGE
-【食の安心情報】 {$aspitSession->workComName()} 様からのご登録依頼
-{$kigyoName}　御中
-
+【食の安心情報】 $nameFrom 様からのご登録依頼
 
 ～食の安心情報登録依頼～
 企業様より食の安心情報登録のご依頼がありました。
 
 ＜依頼企業＞
-{$aspitSession->workComName()}
+$nameFrom
 
 ＜メッセージ＞
 {$requestData['message']}
@@ -2060,12 +2081,13 @@ MESSAGE;
         $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
         $messageList = explode("\n", $message);
 
+        $count = 0;
         foreach ($messageList as $key => $messageData) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('mailAddress', $mailAddress);
             $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-            $stmt->bindStrValue('kigyoName', $aspitSession->workComName());
+            $stmt->bindStrValue('kigyoName', $kigyoName);
             $stmt->bindStrValue('message', $messageData);
             $count += $stmt->executeSql();
         }
