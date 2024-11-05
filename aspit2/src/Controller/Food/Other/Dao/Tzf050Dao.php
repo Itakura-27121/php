@@ -128,9 +128,9 @@ SQL;
             throw new AspitDatabaseUnexpectedException();
         }
     }
-//endregion
+    //endregion
 
-//region ワークテーブルの操作関連のメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -393,9 +393,9 @@ SQL;
 
         return $pagingData;
     }
-//endregion
+    //endregion
 
-//region kickExeDownloadメソッドでの利用を想定したメソッド
+    //region kickExeDownloadメソッドでの利用を想定したメソッド
 
     /**
      * [Z_バッチ実行SQL]へのデータ取得SQL登録処理。
@@ -505,7 +505,7 @@ SQL;
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->deleteDownloadLogAndCriteria($shoriId);
-}
+    }
     //endregion
 
     //region waitDownloadメソッドでの利用を想定したメソッド
@@ -532,13 +532,13 @@ SQL;
      * @return int 更新行数
      */
     public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
-    {        
+    {
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
-//endregion
+    //endregion
 
-//region loadHistoryLayerメソッドでの利用を想定したメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
      *
@@ -569,9 +569,9 @@ SQL;
         return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
     }
 
-//endregion
+    //endregion
 
-//region updateCheckAllでの利用を想定したメソッド群
+    //region updateCheckAllでの利用を想定したメソッド群
 
     /**
      * 選択フラグの全選択・全選択解除処理。
@@ -599,5 +599,5 @@ SQL;
         return $stmt->executeSql();
     }
 
-//endregion
+    //endregion
 }
