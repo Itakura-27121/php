@@ -84,6 +84,7 @@ class Tzf050Controller extends BaseAspitOtherController
             if (empty($dao->selectExistPatternList(self::PATTERN_CODE))) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', '内部設定マスタに対象データを設定してください。');
+                $this->logger->error('Tzf050Controller->index：内部設定マスタ存在チェックエラー');
                 return;
             }
 
@@ -158,6 +159,10 @@ class Tzf050Controller extends BaseAspitOtherController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+
+            //表示中明細以外の出力選択数
+            $requestData['hideOutputCount'] = $dao->selectHideOutputCount($createDateTime, $pagingData);
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tzf050Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -390,12 +395,13 @@ class Tzf050Controller extends BaseAspitOtherController
         $dao = new tzf050Dao($this);
         $createDateTime = $requestData['createDateTime'];
         $checked = $requestData['checked'];
+        $outputCount = 0;
 
         //・更新処理
         try {
             //・ワークデータ更新
             $this->logger->debug("tzf050Controller->updateCheckAll：[WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]ワークデータ更新");
-            $dao->updateWorkCheck($createDateTime, $checked === '1');
+            $outputCount = $dao->updateWorkCheck($createDateTime, $checked === '1');
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
@@ -407,7 +413,7 @@ class Tzf050Controller extends BaseAspitOtherController
 
         //・JSON形式で結果返却
         $this->response->withType('json');
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'outputCount'));
     }
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 

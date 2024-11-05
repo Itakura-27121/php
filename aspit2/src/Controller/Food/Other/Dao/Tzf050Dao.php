@@ -96,9 +96,41 @@ SQL;
         return $stmt->selectKeyValueData();
     }
 
-    //endregion
+    /**
+     * 表示中明細以外の出力選択数カウント。
+     *
+     * @param string     $createDateTime 作成日時
+     * @param PagingItem $pagingData     ページネーション用
+     * @return int 選択数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHideOutputCount(string $createDateTime, PagingItem $pagingData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT count(*)
+FROM [WTM_ASPIT使用状況測定ﾃﾞｰﾀDL]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [出力ﾌﾗｸﾞ] = 1
+  AND [行番号] NOT BETWEEN :rowNumberFrom AND :rowNumberTo
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //集約結果取得
+        try {
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+//endregion
 
-    //region ワークテーブルの操作関連のメソッド群
+//region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -361,9 +393,9 @@ SQL;
 
         return $pagingData;
     }
-    //endregion
+//endregion
 
-    //region kickExeDownloadメソッドでの利用を想定したメソッド
+//region kickExeDownloadメソッドでの利用を想定したメソッド
 
     /**
      * [Z_バッチ実行SQL]へのデータ取得SQL登録処理。
@@ -473,7 +505,7 @@ SQL;
     {
         $dao = new LDownloadLogDao($this->info);
         return $dao->deleteDownloadLogAndCriteria($shoriId);
-    }
+}
     //endregion
 
     //region waitDownloadメソッドでの利用を想定したメソッド
@@ -500,13 +532,13 @@ SQL;
      * @return int 更新行数
      */
     public function updateDownloadLogStatus_ProcessingToFailed(string $shoriId): int
-    {
+    {        
         $dao = new LDownloadLogDao($this->info);
         return $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
     }
-    //endregion
+//endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したメソッド
+//region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * [L_ダウンロードログF] の取得処理。
      *
@@ -537,9 +569,9 @@ SQL;
         return $dao->selectDownloadFilePaths($shoriId, $fcmode, $programId);
     }
 
-    //endregion
+//endregion
 
-    //region updateCheckAllでの利用を想定したメソッド群
+//region updateCheckAllでの利用を想定したメソッド群
 
     /**
      * 選択フラグの全選択・全選択解除処理。
@@ -567,5 +599,5 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 }
