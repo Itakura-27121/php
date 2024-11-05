@@ -560,6 +560,10 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    //・対象期間：妥当性チェック
+    if (!aspit.validateDateByPrefix("targetDate", "対象期間", true)) {
+        return false;
+    }
     //・営業所名：必須チェック
     if (!aspit.validateSelected($("#eigyosho"), "営業所名", [])) {
         return false;
