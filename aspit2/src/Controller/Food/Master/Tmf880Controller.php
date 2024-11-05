@@ -325,7 +325,7 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['meisaiSection' => []];
+        $requestData = $this->request->getData() + ['meisaiSelection' => []];
         $dao = new Tmf880Dao($this);
         $selectionData = [];
         $shimeTimeList = [];

@@ -1455,6 +1455,9 @@ function dfd_loadSelection(vLoadType, vData) {
                     FixedMidashi.create();
                 }
                 xDeferred.resolve();
+            } else if ($(xSelector).find(".result-code").val() - 0 === CODE_SEARCHED_RECORD_LIMIT_OVER) {
+                xDeferred.reject();
+                asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, MEISAI_MAX_COUNT));
             } else {
                 xDeferred.reject();
             }

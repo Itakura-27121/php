@@ -301,7 +301,7 @@ class Tmfb80Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfb80Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['meisaiSection' => []];
+        $requestData = $this->request->getData() + ['meisaiSelection' => []];
         $dao = new Tmfb80Dao($this);
         $selectionData = [];
         $shimeTimeList = [];
@@ -312,8 +312,15 @@ class Tmfb80Controller extends BaseAspitMasterController
             'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
             'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
-
         try {
+            //・検索結果の件数を取得する
+            $this->logger->debug('Tmfb80Controller->loadMeisai：検索結果の件数を取得');
+            $dao->selectMeisaiCount($requestData + [
+                    'fcmode'      => $this->getFCMode(),
+                    'tenpoKubun'  => $this->getTenpoKubun(),
+                    'baseDate'    => $this->getBaseDate(),
+                    'haisouBumon' => $this->getWorkBrcCode()
+                ]);
             //日付を跨る締時間の表記を変更するために用意しておく
             $shimeTimeList = ['' => ''] + $dao->selectSwitchTime();
             //設定対象選択情報の取得
@@ -324,6 +331,9 @@ class Tmfb80Controller extends BaseAspitMasterController
                     'haisouBumon' => $this->getWorkBrcCode()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tmfb80Controller->loadSelection：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfb80Controller->loadSelection：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
