@@ -1049,9 +1049,11 @@ function afValidate_confirm_loadLayerSingle() {
     if ($("#layerContainer_loadLayerSingle").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック
         /** @typedef {Function} moment.isBefore */
-        const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$("#leadTime_loadLayer").val(), "days");
+        const $leadTime = $("#leadTime_loadLayer");
+        const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$leadTime.val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
+            aspit.setFocus($leadTime);
             return false;
         }
     }
@@ -1083,10 +1085,12 @@ function afValidate_confirm_loadLayerMultiple() {
     if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック（最小日付のみ）
         /** @typedef {Function} moment.isBefore */
+        const $leadTime = $("#leadTime_loadLayer");
         const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
-        const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
+        const xHacchuDate = moment(xCell.value).subtract(+$leadTime.val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
+            aspit.setFocus($leadTime);
             return false;
         }
     }
