@@ -358,7 +358,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
     });
     //レイヤ部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayer input", () => {
+    $(document).on("change", "#layerForm_loadLayer input, #layerForm_loadLayer select", () => {
         isModified_layerForm = true;
     });
 
