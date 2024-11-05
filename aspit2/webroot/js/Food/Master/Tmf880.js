@@ -358,7 +358,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
     });
     //レイヤ部フォーム：編集フラグの有効可
-    $(document).on("change", "#layerForm_loadLayer input", () => {
+    $(document).on("change", "#layerForm_loadLayer input, #layerForm_loadLayer select", () => {
         isModified_layerForm = true;
     });
 
@@ -560,6 +560,10 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    //・対象期間：妥当性チェック
+    if (!aspit.validateDateByPrefix("targetDate", "対象期間", true)) {
+        return false;
+    }
     //・営業所名：必須チェック
     if (!aspit.validateSelected($("#eigyosho"), "営業所名", [])) {
         return false;
@@ -784,12 +788,25 @@ function asOnClick_loadLayer() {
 /**
  * 個別設定レイヤ表示判定。
  *
- * - 設定済み行を単一チェックしている場合、個別設定レイヤを表示
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * @returns {boolean} true:個別設定レイヤを表示、false:一括設定レイヤを表示
  */
 function af_isLoadLayerSingle() {
-    return $("#selectionContainer_loadMeisai").find("input[name='checkRow[]']:checked").length === 1;
+    const $calenderContainer = $("#calenderContainer_loadMeisai");
+    const $selectionContainer = $("#selectionContainer_loadMeisai");
+    //カレンダー日付にチェックがある場合、一括設定レイヤを表示
+    if ($calenderContainer.find("input[name='checkCell[]']:checked").length > 0) {
+        return false;
+    }
+    //設定対象行にチェックがある場合、一括設定レイヤを表示
+    if ($selectionContainer.find("input[name='checkSelection[]']:checked").length > 0) {
+        return false;
+    }
+    //設定済み行に複数チェックがある場合、一括設定レイヤを表示
+    if ($selectionContainer.find("input[name='checkRow[]']:checked").length > 1) {
+        return false;
+    }
+    //個別設定レイヤを表示
+    return true;
 }
 
 /**
@@ -1045,9 +1062,11 @@ function afValidate_confirm_loadLayerSingle() {
     if ($("#layerContainer_loadLayerSingle").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック
         /** @typedef {Function} moment.isBefore */
-        const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$("#leadTime_loadLayer").val(), "days");
+        const $leadTime = $("#leadTime_loadLayer");
+        const xHacchuDate = moment($("#targetDate_loadLayerSingle").val()).subtract(+$leadTime.val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
+            aspit.setFocus($leadTime);
             return false;
         }
     }
@@ -1079,10 +1098,12 @@ function afValidate_confirm_loadLayerMultiple() {
     if ($("#layerContainer_loadLayerMultiple").find("input[name=operation_loadLayer]:checked").val() === OPERATION_HAISOU) {
         //リードタイム：過去日付チェック（最小日付のみ）
         /** @typedef {Function} moment.isBefore */
+        const $leadTime = $("#leadTime_loadLayer");
         const xCell = Array.from(xCells).reduce((e1, e2) => moment(e1.value).isBefore(moment(e2.value)) ? e1 : e2);
-        const xHacchuDate = moment(xCell.value).subtract(+$("#leadTime_loadLayer").val(), "days");
+        const xHacchuDate = moment(xCell.value).subtract(+$leadTime.val(), "days");
         if (xHacchuDate.isBefore(moment(), "day")) {
             alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_PAST_DATE, "リードタイム（受注日）"));
+            aspit.setFocus($leadTime);
             return false;
         }
     }
