@@ -2934,13 +2934,9 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-SELECT
+SELECT TOP 8
  [M_店舗].[店舗名称] AS 店舗名
-,CASE [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
- WHEN 0 THEN '基本配送'
- WHEN 99999 THEN '全配送'
- ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
- END AS 配送パターン名
+,CASE [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] WHEN 0 THEN '基本配送' WHEN 99999 THEN '全配送' ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称] END AS 配送パターン名
 ,CONVERT(VARCHAR, DATEADD(DAY, 1, [WM_配送締時間設定_仕入先].[納品日]), 111) AS [納品日の翌日]
  FROM [WM_配送締時間設定_仕入先] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)
