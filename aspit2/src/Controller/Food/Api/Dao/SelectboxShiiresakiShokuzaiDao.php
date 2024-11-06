@@ -41,6 +41,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合用、リベート用のパラメータを追加 by 廣瀬
  * @version  Rev 24.3.27  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先無しの判定に削除日の考慮を追加 by 廣瀬
  * @version  Rev 24.3.28  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先ユーザの場合もリベート食材を取得するように修正 by 廣瀬
+ * @version  Rev 24.11.6  V2A9-1153 伝票登録で追加食材選択するとアクセス集中のエラーが出る(help-12727) by tamura
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -743,9 +744,9 @@ SQL_PARTS;
 
         //リベート食材
         if ($criteria['isRebate']) {
-            $sql .= " AND 店舗使用食材.[食材ID] IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
+            $sql .= " AND EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )";
         } else {
-            $sql .= " AND 店舗使用食材.[食材ID] NOT IN (SELECT [食材ID] FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK))";
+            $sql .= " AND NOT EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )";
         }
 
         //帳合先
