@@ -45,6 +45,7 @@ use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
  * @version  Rev 23.8.18  V2A9-276 有休管理新機能の追加（s-1106） 帳票表示用セレクトのサブクエリ用のメソッド３つを作成 by 吉村
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ） 帳合先用Select処理、bind関数を追加（s-1263） by 廣瀬
  * @version  Rev 24.3.5   V2A9-276 有休管理新機能の追加（s-1106） getReportDisplaySubQuery()のバグ修正 by 吉村
+ * @version  Rev 24.11.6  V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 『KIGYO_SELECTION_KIGYO_SHIIRESAKIを追加』 by 吉村
  */
 abstract class BaseAspitFoodDao extends BaseAspitDao
 {
@@ -418,6 +419,17 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                     }
                 }
                 break;
+            case KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI:
+                //・[M_企業選択]と[M_企業仕入先]を参照（TUF010向け）
+                $sql .= "SELECT * FROM [M_企業選択] WITH(NOLOCK)";
+                $sql .= " INNER JOIN [M_企業仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_企業仕入先].[企業CD] = [M_企業選択].[企業CD]";
+                $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_企業選択].[仕入先CD]";
+                $sql .= " INNER JOIN [M_店舗] WITH(NOLOCK)";
+                $sql .= " ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]";
+                $sql .= " WHERE [M_企業選択].[企業CD] = [M_企業].[企業CD]";
+                $sql .= " AND [M_企業選択].[仕入先CD] = :${prefix}workComCode_1";
+                break;
         }
         //・店舗区分
         switch ($tenpoKubun) {
@@ -664,6 +676,7 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                 case KigyoTenpoSelection::KIGYO_SHIIRESAKI:
                 case KigyoTenpoSelection::SHIIRE_EIGYOSHO:
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION:
+                case KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI:
                     $stmt->bindIntValue("${prefix}workComCode_1", $workComCode);
                     break;
                 case KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO:
@@ -1100,6 +1113,15 @@ abstract class BaseAspitFoodDao extends BaseAspitDao
                         $sql .= " AND ([M_企業仕入先].[ﾄｰﾎｰ発注グループ利用フラグ] = 1 OR ([M_仕入先].[営業所無しユーザ全営業所操作フラグ] = 1 AND [M_仕入先営業所設定].[営業所CD] = :${prefix}eigyoshoCode))";
                     }
                 }
+                break;
+            case KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI:
+                //・[M_企業選択]と[M_企業仕入先]を参照（TUF010向け・使われない想定）
+                $sql .= "SELECT * FROM [M_企業選択] WITH(NOLOCK)";
+                $sql .= " INNER JOIN [M_企業仕入先] WITH(NOLOCK)";
+                $sql .= " ON [M_企業仕入先].[企業CD] = [M_企業選択].[企業CD]";
+                $sql .= " AND [M_企業仕入先].[仕入先CD] = [M_企業選択].[仕入先CD]";
+                $sql .= " WHERE [M_企業選択].[企業CD] = [M_店舗].[企業CD]";
+                $sql .= " AND [M_企業選択].[仕入先CD] = :${prefix}workComCode_1";
                 break;
         }
         //・店舗区分
