@@ -82,7 +82,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai {
-    width: 1280px;
+    width: 1400px;
     /*table.detail-table 指定*/
 }
 
@@ -113,7 +113,7 @@ div.sample-text {
 
 #detailTable_loadMeisai thead tr td.weekday,
 #detailTable_loadMeisai thead tr td.picking {
-    width: 72px;
+    width: 80px;
 }
 
 #detailTable_loadMeisai tbody tr td.parent-notice {
@@ -125,7 +125,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai tbody tr td.additional-hacchu {
-    width: 110px;
+    width: 120px;
 }
 
 #detailTable_loadMeisai tbody tr td div.modify-button {

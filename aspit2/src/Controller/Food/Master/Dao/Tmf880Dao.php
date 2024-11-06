@@ -104,9 +104,26 @@ class Tmf880Dao extends BaseAspitFoodDao
         $data = $this->selectSelectionData($criteria);
 
         //設定件数が最大表示件数を超える場合、エラー
-        $count = array_reduce($data, function ($carry, $item) {
-            return $carry + $item['営業所設定件数'] + $item['企業設定件数'] + $item['店舗設定件数'];
-        }, 0);
+        $count = 0;
+        array_reduce($data, function ($carry, $item) use (&$count) {
+            $key1 = $item['営業所CD'];
+            $key2 = $item['企業CD'];
+            $key3 = $item['店舗CD'];
+            //・営業所と企業の件数は重複を除く
+            if (!array_key_exists($key1, $carry)) {
+                $carry[$key1] = [];
+                $count += $item['営業所設定件数'];
+            }
+            if (!array_key_exists($key2, $carry[$key1])) {
+                $carry[$key1][$key2] = [];
+                $count += $item['企業設定件数'];
+            }
+            if (!array_key_exists($key3, $carry[$key1][$key2])) {
+                $count += $item['店舗設定件数'];
+            }
+            $carry[$key1][$key2][] = $key3;
+            return $carry;
+        }, []);
         if ($count > Tmf880Controller::MEISAI_MAX_COUNT) {
             throw new AspitRecordLimitOverException(Tmf880Controller::MEISAI_MAX_COUNT);
         }
@@ -2917,13 +2934,9 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-SELECT
+SELECT TOP 8
  [M_店舗].[店舗名称] AS 店舗名
-,CASE [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD]
- WHEN 0 THEN '基本配送'
- WHEN 99999 THEN '全配送'
- ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
- END AS 配送パターン名
+,CASE [WM_配送締時間設定_仕入先].[配送ﾊﾟﾀｰﾝCD] WHEN 0 THEN '基本配送' WHEN 99999 THEN '全配送' ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称] END AS 配送パターン名
 ,CONVERT(VARCHAR, DATEADD(DAY, 1, [WM_配送締時間設定_仕入先].[納品日]), 111) AS [納品日の翌日]
  FROM [WM_配送締時間設定_仕入先] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)

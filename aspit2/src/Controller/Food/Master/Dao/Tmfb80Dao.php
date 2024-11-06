@@ -178,8 +178,17 @@ SQL;
 
         //設定件数が最大表示件数を超える場合、エラー
         $count = array_reduce($data, function ($carry, $item) {
-            return $carry + $item['地区設定件数'] + $item['店舗設定件数'];
+            return $carry + $item['店舗設定件数'];
         }, 0);
+
+        $chikuCode = '';
+        foreach ($data as $row) {
+            //各地区の設定件数を取得
+            if ($chikuCode !== $row['地区CD']) {
+                $count += $row['地区設定件数'];
+                $chikuCode = $row['地区CD'];
+            }
+        }
         if ($count > Tmfb80Controller::MEISAI_MAX_COUNT) {
             throw new AspitRecordLimitOverException(Tmfb80Controller::MEISAI_MAX_COUNT);
         }
@@ -217,6 +226,7 @@ SQL;
         $haisouBumonCode = $keyData['haisouBumonCode'];
         $haisouPatternCode = $keyData['haisouPatternCode'];
         $targetDate = $keyData['targetDate'];
+        $chikuCode = $linkedChikuCode === '0' && $tenpoCode === '0' ? $masterChikuCode : $linkedChikuCode;
 
         //取得項目の取得
         //・地区名
@@ -307,13 +317,13 @@ SQL;
         //・休日期間、リードタイム、締時間の取得
         switch ($operation) {
             case Tmfb80Define::OPERATION_HOLIDAY:
-                [$val1, $val2, $val3] = $this->selectSingleData_holiday($kigyoCode, $linkedChikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_holiday($kigyoCode, $chikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmfb80Define::OPERATION_HAISOU:
-                [$val1, $val2, $val3] = $this->selectSingleData_haisou($kigyoCode, $linkedChikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_haisou($kigyoCode, $chikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
                 break;
             case Tmfb80Define::OPERATION_SHIME_TIME:
-                [$val1, $val2, $val3] = $this->selectSingleData_shimeTime($kigyoCode, $linkedChikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
+                [$val1, $val2, $val3] = $this->selectSingleData_shimeTime($kigyoCode, $chikuCode, $tenpoCode, $haisouBumonCode, $haisouPatternCode, $targetDate);
                 break;
             default:
                 //想定外エラー
@@ -2111,7 +2121,6 @@ SELECT TOP 8
  AND [M_発注締時間配送].[地区CD] IN (0, 配送カレンダ.[上位地区CD])
  AND [M_発注締時間配送].[店舗CD] IN (0, 配送カレンダ.[店舗CD])
  AND [M_発注締時間配送].[配送部門CD] IN (0, 配送カレンダ.[配送部門CD])
- AND [M_発注締時間配送].[配送ﾊﾟﾀｰﾝCD] IN (配送カレンダ.[配送パターンCD], 99999)
  AND [M_発注締時間配送].[当日納品区分] = 0
  AND ( [M_発注締時間配送].[発注日] = '9999/99/99' AND [M_発注締時間配送].[発注曜日] = DATEPART(WEEKDAY, 配送カレンダ.[発注日])
     OR [M_発注締時間配送].[発注日] <> '9999/99/99' AND [M_発注締時間配送].[発注日] = 配送カレンダ.[発注日]
@@ -2482,8 +2491,8 @@ SELECT
  [企業CD]
 ,[配送部門CD]
 ,[配送パターンCD]
-,STRING_AGG([上位地区CD], ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 地区リスト
-,STRING_AGG([店舗CD], ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 店舗リスト
+,STRING_AGG(CAST([上位地区CD] AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 地区リスト
+,STRING_AGG(CAST([店舗CD] AS VARCHAR(MAX)), ',') WITHIN GROUP (ORDER BY [上位地区CD], [店舗CD]) AS 店舗リスト
  FROM [WM_配送部門用配送締時間臨時設定_更新] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -2536,8 +2545,14 @@ SQL;
         //４．メッセージ作成
         if ($this->notEmpty($data)) {
             $list = [];
+            $i = 0;
             foreach ($data as $item) {
+                if ($i >= 8) {
+                    // メッセージは8件まで表示する
+                    break;
+                }
                 $list[] = "{$item['店舗名']}（{$item['配送パターン名']}）の締時間が日付を跨いでいるため、発注日が納品日の翌日（{$item['納品日の翌日']}）になります。";
+                $i++;
             }
             return implode("\n", $list) . "\n設定を見直してください。";
         } else {

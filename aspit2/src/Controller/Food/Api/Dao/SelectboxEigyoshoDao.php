@@ -30,6 +30,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 19.6.26  No.18_044 食材別出荷入力の機能追加(s-858) オプション「appendZeroValue」、「zeroValueText」を追加 by 吉村
  * @version  Rev 23.4.28  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 「append9999All」を追加 by 吉村
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 「shiiresakiCode」を追加 by 廣瀬
+ * @version  Rev 24.11.6  V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 『KIGYO_SELECTION_KIGYO_SHIIRESAKIを追加』 by 吉村
  */
 class SelectboxEigyoshoDao extends BaseSelectboxDao
 {
@@ -382,6 +383,9 @@ REPLACE;
                         $replace .= " AND '店舗選択条件'";
                     }
                     $replace .= ")";
+                    break;
+                case KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI:
+                    //・[M_企業選択]と[M_企業仕入先]を参照＝＞営業所の絞り込みは無いので無効
                     break;
             }
             if ($replace) {

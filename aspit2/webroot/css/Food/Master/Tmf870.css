@@ -42,7 +42,7 @@
 
 /*region 凡例用 */
 div.sample-container {
-    width: 400px;
+    width: 500px;
     margin: 10px 0 5px 0;
 }
 
@@ -75,7 +75,7 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai {
-    width: 1300px;
+    width: 1440px;
     /*table.detail-table 指定*/
 }
 
@@ -98,21 +98,21 @@ div.sample-text {
 }
 
 #detailTable_loadMeisai tbody tr td.date {
-    width: 84px;
+    width: 92px;
     color: white;
     background-color: #ea5c52 !important;
     font-weight: bold;
 }
 
-#detailTable_loadMeisai thead tr td.weekday {
-    width: 72px;
+#detailTable_loadMeisai tbody tr td.weekday {
+    width: 88px;
 }
 
 #detailTable_loadMeisai tbody tr td.parent-notice {
     text-align: left;
 }
 
-#detailTable_loadMeisai thead tr td.holiday {
+#detailTable_loadMeisai tbody tr td.holiday {
     width: 148px;
 }
 

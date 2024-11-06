@@ -26,19 +26,11 @@
 }
 
 #requestContainer #detailTable_loadMeisai thead tr td.name {
-    min-width: 120px;
+    min-width: 100px;
 }
 
 #requestContainer #detailTable_loadMeisai tbody tr td.date {
     min-width: 80px;
-}
-
-#requestContainer #detailTable_loadMeisai thead tr td.weekday {
-    min-width: 60px;
-}
-
-#requestContainer #detailTable_loadMeisai thead tr td.holiday {
-    min-width: 120px;
 }
 
 #criteriaTable {
@@ -120,7 +112,7 @@
 }
 
 #detailTable_loadMeisai thead tr td.weekday {
-    width: 72px;
+    width: 80px;
 }
 
 #detailTable_loadMeisai tbody tr td.parent-notice {

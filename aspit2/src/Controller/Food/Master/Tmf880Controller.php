@@ -290,9 +290,16 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+        if ($targetDate->format('w') == 0) {
+            // 当日が日曜日の場合はそのまま
+            $targetDateFrom = $targetDate;
+        } else {
+            // 日曜日以外の場合は直前の日曜日に移動
+            $targetDateFrom = $targetDate->modify('last sunday');
+        }
         $requestData += [
-            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateFrom' => $targetDateFrom->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDateFrom->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
         //対象期間の上書き
         $requestData['modifiedTargetDate'] = $targetDate->format(DateTimeUtility::DATE);
@@ -325,16 +332,23 @@ class Tmf880Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData() + ['meisaiSection' => []];
+        $requestData = $this->request->getData() + ['meisaiSelection' => []];
         $dao = new Tmf880Dao($this);
         $selectionData = [];
         $shimeTimeList = [];
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['modifiedTargetDate'])->modify("{$requestData['addWeek']} weeks");
+        if ($targetDate->format('w') == 0) {
+            // 当日が日曜日の場合はそのまま
+            $targetDateFrom = $targetDate;
+        } else {
+            // 日曜日以外の場合は直前の日曜日に移動
+            $targetDateFrom = $targetDate->modify('last sunday');
+        }
         $requestData += [
-            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateFrom' => $targetDateFrom->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDateFrom->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
 
         try {

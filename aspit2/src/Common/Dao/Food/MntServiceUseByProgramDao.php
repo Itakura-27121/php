@@ -8,6 +8,7 @@ namespace App\Common\Dao\Food;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
 /**
@@ -34,28 +35,34 @@ class MntServiceUseByProgramDao extends BaseAspitFoodDao
     }
 
     /**
-     * 指定サービスが使用可能か否か判定するための存在チェック処理
+     * 指定サービスについての設定情報（利用可否、サービスID）を取得処理
      *
      * @param string $programId    [MNT_画面別サービス利用可否].[ProgramId]
      * @param int    $serviceKubun [MNT_画面別サービス利用可否].[サービス区分]
-     * @return bool 指定サービスが使用可能か否か
-     * @throws AspitDatabaseException DBエラー発生時
+     * @return array [利用可否, サービスID]
      */
-    public function selectExistsService(string $programId, int $serviceKubun): bool
+    public function select(string $programId, int $serviceKubun): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM [MNT_画面別サービス利用可否] WITH(NOLOCK)
+SELECT
+ [利用可否]
+,[サービスID]
+ FROM [MNT_画面別サービス利用可否] WITH(NOLOCK)
  WHERE [ProgramId] = :programId
  AND [利用者区分] = :userType
  AND [サービス区分] = :serviceKubun
- AND [利用可否] = 1
 SQL;
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('programId', $programId);
-        $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('serviceKubun', $serviceKubun);
-        return $stmt->selectExistData();
+        try {
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('programId', $programId);
+            $stmt->bindIntValue('userType', $this->getAspitSession()->workUserType());
+            $stmt->bindIntValue('serviceKubun', $serviceKubun);
+            $row = $stmt->selectFirstRow();
+            return [boolval($row['利用可否']), $row['サービスID']];
+        } catch (AspitDatabaseException|AspitNoRecordException $e) {
+            return [false, ''];
+        }
     }
 }

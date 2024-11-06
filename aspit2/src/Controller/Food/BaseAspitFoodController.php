@@ -21,7 +21,6 @@ use App\Common\Enum\Food\FormatOfPage;
 use App\Common\Enum\Food\FormatOfTime;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\UserType;
-use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitSocketException;
 use App\Common\Item\AspitSession;
@@ -284,26 +283,18 @@ abstract class BaseAspitFoodController extends BaseAspitController
 
         //・チャットボット・fullstar用の情報を取得
         $dao = new MntServiceUseByProgramDao($this);
-        try {
-            $useChatbot = $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::chatbot);
-        } catch (AspitDatabaseException $ignore) {
-            $useChatbot = false;
-        }
-        try {
-            $useFullstar = $dao->selectExistsService($this->getProgramId(), MntServiceUseByProgramDao::fullstar);
-        } catch (AspitDatabaseException $ignore) {
-            $useFullstar = false;
-        }
+        list ($useChatbot, $chatbotId) = $dao->select($this->getProgramId(), MntServiceUseByProgramDao::chatbot);
+        list ($useFullstar, $fullstarId) = $dao->select($this->getProgramId(), MntServiceUseByProgramDao::fullstar);
         $this->addJsBoolParameter('useChatbot', $useChatbot);
         $this->addJsBoolParameter('useFullstar', $useFullstar);
-        $this->addJsStringParameter('CHATBOT_ID', Configure::read('Aspit.chatbot.id'));
-        $this->addJsStringParameter('CHATBOT_LG_ID', Configure::read('Aspit.chatbot.lg_id', ''));
-        $this->addJsStringParameter('FULLSTAR_ID', Configure::read('Aspit.fullstar.id'));
-        $this->addJsStringParameter('FULLSTAR_USER_UUID', Configure::read('Aspit.fullstar.user_uuid', 'ユーザーのUUID'));
-        $this->addJsStringParameter('FULLSTAR_COMPANY_NAME', Configure::read('Aspit.fullstar.company_name', 'ユーザーの会社名'));
-        $this->addJsStringParameter('FULLSTAR_USER_NAME', Configure::read('Aspit.fullstar.user_name', 'ユーザーの氏名'));
-        $this->addJsStringParameter('FULLSTAR_USER_EMAIL', Configure::read('Aspit.fullstar.user_email', 'ユーザーのEmail'));
-        $this->addJsStringParameter('FULLSTAR_PLAN_NAME', Configure::read('Aspit.fullstar.plan_name', 'ユーザーのプラン名'));
+        $this->addJsStringParameter('CHATBOT_ID', $chatbotId);
+        $this->addJsStringParameter('CHATBOT_LG_ID', '');
+        $this->addJsStringParameter('FULLSTAR_ID', $fullstarId);
+        $this->addJsStringParameter('FULLSTAR_USER_UUID', 'ユーザーのUUID');
+        $this->addJsStringParameter('FULLSTAR_COMPANY_NAME', 'ユーザーの会社名');
+        $this->addJsStringParameter('FULLSTAR_USER_NAME', 'ユーザーの氏名');
+        $this->addJsStringParameter('FULLSTAR_USER_EMAIL', 'ユーザーのEmail');
+        $this->addJsStringParameter('FULLSTAR_PLAN_NAME', 'ユーザーのプラン名');
 
         //・AspitFoodViewとaspit_foodレイアウトを指定
         $this->viewBuilder()->setClassName('AspitFood');
