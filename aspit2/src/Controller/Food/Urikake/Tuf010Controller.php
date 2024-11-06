@@ -102,7 +102,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tuf010', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tuf010', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tuf010', 'updateRecords');
-            $this->addJsStringParameter('KIGYO_SHIIRESAKI', KigyoTenpoSelection::KIGYO_SHIIRESAKI);
+            $this->addJsStringParameter('KIGYO_SELECTION_KIGYO_SHIIRESAKI', KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI);
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
@@ -326,7 +326,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
      */
     public function getKigyoTenpo(): string
     {
-        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+        return KigyoTenpoSelection::KIGYO_SELECTION_KIGYO_SHIIRESAKI;
     }
 
     /**
