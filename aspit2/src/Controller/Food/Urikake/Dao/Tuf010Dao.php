@@ -763,7 +763,7 @@ SQL;
 SELECT *
      , 出荷金額 - 買掛金額 差異金額
   FROM (SELECT [S_売上伝票MF].[企業食材CD]
-             , [M_業者企業食材].[企業食材名称]
+             , [M_企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
              , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
@@ -813,6 +813,9 @@ SELECT *
                  ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票MF].[企業CD]
                 AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票MF].[企業伝票番号]
                 AND [S_売上伝票MF].[行番号] = [S_仕入伝票MF].[行番号]
+          LEFT JOIN [M_企業食材] WITH(NOLOCK)
+                 ON [S_売上伝票HF].[企業CD] = [M_企業食材].[企業CD]
+                AND [S_売上伝票MF].[企業食材CD] = [M_企業食材].[企業食材CD]
           LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
                  ON [S_売上伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
                 AND [S_売上伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
@@ -825,7 +828,7 @@ SELECT *
          UNION
 
         SELECT [S_仕入伝票MF].[企業食材CD]
-             , [M_業者企業食材].[企業食材名称]
+             , [M_企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
              , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
@@ -875,6 +878,9 @@ SELECT *
                  ON [S_売上伝票HF].[企業CD] = [S_売上伝票MF].[企業CD]
                 AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票MF].[企業伝票番号]
                 AND [S_仕入伝票MF].[行番号] = [S_売上伝票MF].[行番号]
+          LEFT JOIN [M_企業食材] WITH(NOLOCK)
+                 ON [S_仕入伝票HF].[企業CD] = [M_企業食材].[企業CD]
+                AND [S_仕入伝票MF].[企業食材CD] = [M_企業食材].[企業食材CD]
           LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
                  ON [S_仕入伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
                 AND [S_仕入伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
