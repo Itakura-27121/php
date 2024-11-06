@@ -9,7 +9,7 @@
 /*region index用 */
 
 #requestContainer {
-    min-width: 1280px;
+    min-width: 1350px;
 }
 
 #stepsArea {
@@ -79,7 +79,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1280px;
+    width: 1350px;
     /*table.detail-table 指定*/
 }
 
@@ -111,10 +111,7 @@
     font-weight: bold;
 }
 
-#detailTable_loadMeisai thead tr td.weekday {
-    width: 80px;
-}
-
+#detailTable_loadMeisai thead tr td.weekday,
 #detailTable_loadMeisai thead tr td.picking {
     width: 80px;
 }
@@ -146,8 +143,9 @@
 
 /*複写先テーブル*/
 #confirmForm .criteria-none-tab {
-    min-width: 1280px;
-    padding: 0 10px;
+    min-width: 1350px;
+    padding-right: 25px;
+    padding-left: 10px;
 }
 
 #confirmForm #detailTable_loadMeisai {
