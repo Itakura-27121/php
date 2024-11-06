@@ -51,14 +51,14 @@ use App\View\AspitFoodView;
                 <?php foreach ($requestMailList as $key => $row): ?>
                     <tr>
                         <td class="td-post"><?= $this->AspitFood->checkbox('check[]', ['value' => '1', 'checked' => $row['前回送信日時'] === '' ? 'checked' : '']); ?></td>
-                        <td class="td-user"><?= h($row['承認依頼先_承認段階']) ? h($row['承認担当ユーザID']) . '(' . h($row['承認担当ユーザ所属名称']) . ')' : h($row['承認担当ユーザID']) ?></td>
+                        <td class="td-user"><?= h($row['承認依頼先_承認中']) ? h($row['承認担当ユーザID']) . '(' . h($row['承認担当ユーザ所属名称']) . ')' : h($row['承認担当ユーザID']) ?></td>
                         <td class="td-address"><?= h($row['ﾒｰﾙｱﾄﾞﾚｽ']) ?></td>
                         <td class="td-unapproved-count"><?= h($row['未承認件数']) ?>件</td>
                         <td class="td-last-approved-date"><?= h($row['前回送信日時']) ?></td>
                         <?= $this->AspitFood->hidden('shoninKigyoCd[]', ["value" => h($row['承認担当企業CD'])]); ?>
                         <?= $this->AspitFood->hidden('kigyoNameFrom[]', ["value" => h($row['承認依頼元企業名称'])]); ?>
                         <?= $this->AspitFood->hidden('shoninUserFrom[]', ["value" => h($row['承認依頼元ユーザID'])]); ?>
-                        <?= $this->AspitFood->hidden('kigyoNameTo[]', ["value" => h($row['承認担当ユーザ所属名称'])]); ?>
+                        <?= $this->AspitFood->hidden('kigyoNameTo[]', ["value" => h($row['承認依頼先企業名称'])]); ?>
                         <?= $this->AspitFood->hidden('shoninUserTo[]', ["value" => h($row['承認担当ユーザID'])]); ?>
                         <?= $this->AspitFood->hidden('mailAddress[]', ["value" => h($row['ﾒｰﾙｱﾄﾞﾚｽ'])]); ?>
                         <?= $this->AspitFood->hidden('shoninOrder[]', ["value" => h($row['承認依頼先_承認中'])]); ?>

@@ -32,6 +32,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  * @category DataAccessObject
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
+ * @version  Rev 24.10.30 V2A9-1136 食の安心　商品情報登録の承認依頼メールについて by 川村
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -8625,13 +8626,35 @@ SQL;
                 $nameFrom = $aspitSession->logonUserId();
             } else {
                 //他社の却下時は却下を実行した企業の名称を当てはめる
-                $nameFrom = $aspitSession->workComName();
+                try {
+                    switch ($userType) {
+                        case UserType::HONBU:
+                            $sql = "SELECT [企業名称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :workComCode";
+                            break;
+                        case UserType::SHIIRE:
+                            $sql = "SELECT [仕入先名称] FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode";
+                            break;
+                        case UserType::MAKER:
+                            $sql = "SELECT [ﾒｰｶｰ名称] FROM [M_ﾒｰｶｰ] WITH(NOLOCK) WHERE [ASPITﾒｰｶｰCD] = :workComCode";
+                            break;
+                        default:
+                            //あり得ない
+                            throw new AspitDatabaseUnexpectedException();
+                    }
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+                    //単一項目取得
+                    $nameFrom = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    //あり得ない
+                    throw new AspitDatabaseUnexpectedException();
+                }
             }
 
             //メール送信内容構築
             $message = <<<MESSAGE
 $title
-$nameTo 御中
 
 いつも『食の安心情報サービス』をご利用いただきありがとうございます。
 
@@ -8676,7 +8699,7 @@ SQL;
                 $stmt->bindStrValue('programId', $this->programId);
                 $stmt->bindStrValue('mailAddress', $record['ﾒｰﾙｱﾄﾞﾚｽ']);
                 $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
-                $stmt->bindStrValue('kigyoName', $aspitSession->workComName());
+                $stmt->bindStrValue('kigyoName', $nameTo);
                 $stmt->bindStrValue('message', $text);
                 $stmt->executeSql();
             }
