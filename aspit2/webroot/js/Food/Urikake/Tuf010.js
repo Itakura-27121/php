@@ -8,7 +8,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global isChoai: false */
-/*global KIGYO_SHIIRESAKI: false */
+/*global KIGYO_SELECTION_KIGYO_SHIIRESAKI: false */
 /*global URL_BLANK: false */
 
 
@@ -173,7 +173,7 @@ function afOnloadOnce() { // jshint ignore:line
         kigyoCriteriaFactory = function () {
             return {
                 "isChoai": isChoai ? 1 : 0,
-                "kigyoTenpo": KIGYO_SHIIRESAKI
+                "kigyoTenpo": KIGYO_SELECTION_KIGYO_SHIIRESAKI
             };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
