@@ -640,13 +640,13 @@ SELECT
        AND 売掛照合.[作成日時] = :createDateTime_1
        AND 売掛照合.[AspitID] = :aspitId_1
 ) AS 差異累計金額_本部
-,CASE WHEN [店舗仕入単価設定区分] = 0
+,CASE WHEN [店舗仕入単価設定区分] <> 1
       THEN (SELECT SUM (売掛照合.[差異税抜金額]) + SUM(売掛照合.[差異消費税])
               FROM [WU_売掛照合] AS 売掛照合
              WHERE 売掛照合.[行番号] <= [WU_売掛照合].[行番号]
                AND 売掛照合.[作成日時] = :createDateTime_2
                AND 売掛照合.[AspitID] = :aspitId_2
-               AND 売掛照合.[店舗仕入単価設定区分] = 0)
+               AND 売掛照合.[店舗仕入単価設定区分] <> 1)
        END AS 差異累計金額_店舗
  FROM [WU_売掛照合] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
