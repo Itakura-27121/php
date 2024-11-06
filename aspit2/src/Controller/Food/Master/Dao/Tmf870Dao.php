@@ -1938,34 +1938,6 @@ SQL;
             ];
         }
 
-        //・締時間と臨時配送設定の相関チェック
-        $specialHaisou = $this->selectSpecialHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
-        [$message, $weekday] = $this->validateExistSpecialHaisouAndGetMessage($shimeTime1, $specialHaisou);
-        if ($this->notEmpty($message)) {
-            //NG
-            return [
-                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => $message,
-                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                'errorWeekday'  => $weekday,
-            ];
-        }
-
-        //・下位配送設定存在チェック
-        if ($workData['参照区分'] !== Tmf870Define::ROW_TYPE_TENPO) {
-            $haisouList = $this->selectChildrenHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['配送パターンCD']);
-            [$message, $weekday] = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
-            if ($this->notEmpty($message)) {
-                //NG
-                return [
-                    'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday,
-                ];
-            }
-        }
-
         //OK
         return ['resultType' => Tmf870Define::RESULT_TYPE_VALID];
     }
@@ -2133,34 +2105,6 @@ SQL;
                 'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
                 'errorWeekday'  => $weekday,
             ];
-        }
-
-        //・締時間と臨時配送設定の相関チェック
-        $specialHaisou = $this->selectSpecialHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
-        [$message, $weekday] = $this->validateExistSpecialHaisouAndGetMessage($shimeTime1, $specialHaisou);
-        if ($this->notEmpty($message)) {
-            //NG
-            return [
-                'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                'resultMessage' => $message,
-                'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                'errorWeekday'  => $weekday,
-            ];
-        }
-
-        //・下位配送設定存在チェック
-        if ($workData['参照区分'] !== Tmf870Define::ROW_TYPE_TENPO) {
-            $haisouList = $this->selectChildrenHaisouByNonExistentShimeTime($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['配送パターンCD']);
-            [$message, $weekday] = $this->validateExistChildrenHaisouAndGetMessage($shimeTime1, $haisouList);
-            if ($this->notEmpty($message)) {
-                //NG
-                return [
-                    'resultType'    => Tmf870Define::RESULT_TYPE_ERROR,
-                    'resultMessage' => $message,
-                    'errorType'     => Tmf870Define::ERROR_TYPE_SHIME_TIME,
-                    'errorWeekday'  => $weekday,
-                ];
-            }
         }
 
         switch ($workData['参照区分']) {
@@ -2408,327 +2352,6 @@ SQL;
         return ['', 0];
     }
 
-    /**
-     * 臨時配送設定の存在チェックと結果メッセージ取得処理
-     *
-     * - 締時間設定が存在しておらず臨時配送設定の締時間が設定なしの場合エラー
-     *
-     * @param array $shimeTime     上位設定を加味した[M_発注締時間]
-     * @param array $specialHaisou 締時間が未設定の臨時配送設定
-     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
-     */
-    private function validateExistSpecialHaisouAndGetMessage(array $shimeTime, array $specialHaisou): array
-    {
-        if (!$this->notEmpty($specialHaisou)) {
-            //締時間が設定されていない臨時設定が無い場合OK
-            return ['', 0];
-        }
-
-        for ($i = 1; $i <= 7; $i++) {
-            //締時間が設定されてない曜日についてチェックする
-            if (!$this->notEmpty($shimeTime["締時間$i"])) {
-                $itemList = array_filter($specialHaisou, function ($item) use ($i) {
-                    return DateTimeUtility::getWeekdayNumber(date_create_immutable($item['発注日'])) === (string)$i;
-                });
-                if ($this->notEmpty($itemList)) {
-                    //NG
-                    //対象の発注日を全て表示する
-                    $messageList = [];
-                    foreach ($itemList as $item) {
-                        $messageList[] = "{$item['納品日']}に配送設定が存在するため、{$item['発注日']}に締時間の設定が必要です。";
-                    }
-                    if ($this->notEmpty($messageList)) {
-                        $weekdayName = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$i) . '曜日';
-                        return [implode("\n", $messageList) . "\n{$weekdayName}の締時間は未設定にできません。", $i];
-                    }
-                }
-            }
-        }
-
-        //OK
-        return ['', 0];
-    }
-
-    /**
-     * 締時間が未設定の臨時配送設定レコード取得処理。
-     *
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $kigyoCode         企業CD
-     * @param string $eigyoshoCode      営業所CD
-     * @param string $tenpoCode         店舗CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return array 対象レコード
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectSpecialHaisouByNonExistentShimeTime(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $tenpoCode, string $haisouPatternCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- 臨時配送.[納品日]
-,臨時配送.[発注日]
- FROM
-(SELECT
- [仕入先CD]
-,[企業CD]
-,[営業所CD]
-,[店舗CD]
-,[配送ﾊﾟﾀｰﾝCD]
-,[休日区分]
-,[納品日]
-,[発注日]
-,RANK() OVER
-(PARTITION BY
- [発注日]
- ORDER BY
- [店舗CD] DESC
-,[営業所CD] DESC
-,[企業CD] DESC
-,[配送ﾊﾟﾀｰﾝCD]
-,[休日区分] DESC
-) AS 優先度
- FROM [M_仕入先ｶﾚﾝﾀﾞ] WITH(NOLOCK)
- WHERE [仕入先CD] = :shiiresakiCode
- AND [企業CD] IN (0, :kigyoCode)
- AND [営業所CD] IN (0, :eigyoshoCode)
- AND [店舗CD] IN (0, :tenpoCode)
- AND [配送ﾊﾟﾀｰﾝCD] IN (99999, :haisouPatternCode)
-) AS 臨時配送
- WHERE 臨時配送.[納品日] >= CONVERT(VARCHAR, GETDATE(), 111)
- AND 臨時配送.[休日区分] = 1
- AND 臨時配送.[優先度] = 1
- AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間] AS 基本締時間 WITH(NOLOCK)
- WHERE 基本締時間.[仕入先CD] = 臨時配送.[仕入先CD]
- AND 基本締時間.[企業CD] = 臨時配送.[企業CD]
- AND 基本締時間.[営業所CD] = 臨時配送.[営業所CD]
- AND 基本締時間.[店舗CD] = 臨時配送.[店舗CD]
- AND 基本締時間.[配送ﾊﾟﾀｰﾝCD] = 臨時配送.[配送ﾊﾟﾀｰﾝCD]
- AND 基本締時間.[発注日] = 臨時配送.[発注日]
- AND 基本締時間.[当日納品区分] = 0
-)
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 下位配送設定の存在チェックと結果メッセージ取得処理。
-     *
-     * - 下位配送設定のリードタイムが示す締時間が設定されていない場合エラー
-     *
-     * @param array $shimeTime  [M_発注締時間]
-     * @param array $haisouList 営業所や店舗の配送設定リスト
-     * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
-     */
-    private function validateExistChildrenHaisouAndGetMessage(array $shimeTime, array $haisouList): array
-    {
-        $weekdayList = [];
-        foreach ($haisouList as $haisou) {
-            for ($i = 1; $i <= 7; $i++) {
-                if ($haisou["納品日$i"] !== '-1') {
-                    //締時間を取得（[M_配送基本2014]のリードタイムが示す曜日を基準とする）
-                    $baseWeekday = ($i - 1 - $haisou["納品日$i"] % 7 + 7) % 7 + 1;
-                    if (!$this->notEmpty($shimeTime["締時間$baseWeekday"])) {
-                        $weekdayList[] = $baseWeekday;
-                    }
-                }
-            }
-            if ($this->notEmpty($weekdayList)) {
-                $list = array_map(function ($weekday) {
-                    return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
-                }, $weekdayList);
-                return [implode('、', array_unique($list)) . "\nには{$haisou['名称']}の配送設定が存在するため、締時間の設定が必要です。", $weekdayList[0]];
-            }
-        }
-
-        //OK
-        return ['', 0];
-    }
-
-    /**
-     * 締時間が設定されていない下位配送設定のレコード取得処理。
-     *
-     * ・営業所指定なしの場合、"営業所"、"営業所設定されていない店舗"、"営業所設定されている店舗"の配送設定を取得
-     * ・営業所指定ありの場合、"営業所設定されている店舗"の配送設定を取得
-     *
-     * @param string $shiiresakiCode    仕入先CD
-     * @param string $kigyoCode         企業CD
-     * @param string $eigyoshoCode      営業所CD
-     * @param string $haisouPatternCode 配送パターンCD
-     * @return array 対象レコード
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectChildrenHaisouByNonExistentShimeTime(string $shiiresakiCode, string $kigyoCode, string $eigyoshoCode, string $haisouPatternCode): array
-    {
-        //営業所指定かどうか
-        $isEigyosho = $eigyoshoCode > 0;
-
-        $data = [];
-        if (!$isEigyosho) {
-            //"営業所"、"営業所設定されていない店舗"を取得
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- TMP.[名称]
-,TMP.[納品日1]
-,TMP.[納品日2]
-,TMP.[納品日3]
-,TMP.[納品日4]
-,TMP.[納品日5]
-,TMP.[納品日6]
-,TMP.[納品日7]
-FROM
-(SELECT
- 基本配送.[仕入先CD]
-,基本配送.[企業CD]
-,基本配送.[営業所CD]
-,基本配送.[店舗CD]
-,基本配送.[配送ﾊﾟﾀｰﾝCD]
-,[M_仕入先営業所].[営業所略称] AS 名称
-,基本配送.[納品日1]
-,基本配送.[納品日2]
-,基本配送.[納品日3]
-,基本配送.[納品日4]
-,基本配送.[納品日5]
-,基本配送.[納品日6]
-,基本配送.[納品日7]
- FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
- INNER JOIN [M_仕入先営業所] WITH(NOLOCK)
- ON [M_仕入先営業所].[仕入先CD] = 基本配送.[仕入先CD]
- AND [M_仕入先営業所].[営業所CD] = 基本配送.[営業所CD]
- WHERE 基本配送.[営業所CD] > 0
- AND 基本配送.[店舗CD] = 0
- UNION ALL
-SELECT
- 基本配送.[仕入先CD]
-,基本配送.[企業CD]
-,基本配送.[営業所CD]
-,基本配送.[店舗CD]
-,基本配送.[配送ﾊﾟﾀｰﾝCD]
-,[M_店舗].[店舗名称] AS 名称
-,基本配送.[納品日1]
-,基本配送.[納品日2]
-,基本配送.[納品日3]
-,基本配送.[納品日4]
-,基本配送.[納品日5]
-,基本配送.[納品日6]
-,基本配送.[納品日7]
- FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
- INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = 基本配送.[企業CD]
- AND [M_店舗].[店舗CD] = 基本配送.[店舗CD]
- WHERE 基本配送.[営業所CD] = 0
- AND 基本配送.[店舗CD] > 0
- AND NOT EXISTS
-(SELECT *
-FROM [M_仕入先営業所設定] WITH(NOLOCK)
-WHERE [M_仕入先営業所設定].[企業CD] = 基本配送.[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = 基本配送.[仕入先CD]
- AND [M_仕入先営業所設定].[店舗CD] = 基本配送.[店舗CD]
-)
-) AS TMP
- WHERE TMP.[仕入先CD] = :shiiresakiCode
- AND TMP.[企業CD] = :kigyoCode
- AND TMP.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間] WITH(NOLOCK)
- WHERE [M_発注締時間].[仕入先CD] = TMP.[仕入先CD]
- AND [M_発注締時間].[企業CD] = TMP.[企業CD]
- AND [M_発注締時間].[営業所CD] = TMP.[営業所CD]
- AND [M_発注締時間].[店舗CD] = TMP.[店舗CD]
- AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = TMP.[配送ﾊﾟﾀｰﾝCD]
- AND [M_発注締時間].[当日納品区分] = 0
- AND [M_発注締時間].[発注日] = '9999/99/99'
-)
-SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-            //複数項目取得
-            $data = array_merge($data, $stmt->selectArrayData());
-        }
-
-        //"営業所設定されている店舗"を取得
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [M_店舗].[店舗名称] AS 名称
-,基本配送.[納品日1]
-,基本配送.[納品日2]
-,基本配送.[納品日3]
-,基本配送.[納品日4]
-,基本配送.[納品日5]
-,基本配送.[納品日6]
-,基本配送.[納品日7]
- FROM [M_配送基本2014] AS 基本配送 WITH(NOLOCK)
- INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = 基本配送.[企業CD]
- AND [M_店舗].[店舗CD] = 基本配送.[店舗CD]
- INNER JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[企業CD] = 基本配送.[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = 基本配送.[仕入先CD]
- AND [M_仕入先営業所設定].[店舗CD] = 基本配送.[店舗CD]
- AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode
- WHERE 基本配送.[仕入先CD] = :shiiresakiCode
- AND 基本配送.[企業CD] = :kigyoCode
- AND 基本配送.[営業所CD] = 0
- AND 基本配送.[店舗CD] > 0
- AND 基本配送.[配送ﾊﾟﾀｰﾝCD] = :haisouPatternCode
- AND NOT EXISTS
-(SELECT *
- FROM [M_発注締時間] WITH(NOLOCK)
- WHERE [M_発注締時間].[仕入先CD] = 基本配送.[仕入先CD]
- AND [M_発注締時間].[企業CD] = 基本配送.[企業CD]
- AND [M_発注締時間].[営業所CD] = 0
- AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
- AND [M_発注締時間].[配送ﾊﾟﾀｰﾝCD] = 基本配送.[配送ﾊﾟﾀｰﾝCD]
- AND [M_発注締時間].[当日納品区分] = 0
- AND [M_発注締時間].[発注日] = '9999/99/99'
-)
-SQL;
-        //営業所指定なしの場合条件変更
-        if (!$isEigyosho) {
-            //営業所で絞り込まない
-            $sql = str_replace("AND [M_仕入先営業所設定].[営業所CD] = :eigyoshoCode", '', $sql);
-
-            //営業所締時間も取得する
-            $search = <<<PARTS
- AND [M_発注締時間].[営業所CD] = 0
- AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
-PARTS;
-            $replace = <<<PARTS
- AND ( [M_発注締時間].[営業所CD] = 0
-   AND [M_発注締時間].[店舗CD] = 基本配送.[店舗CD]
-    OR [M_発注締時間].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
-   AND [M_発注締時間].[店舗CD] = 0 )
-PARTS;
-            $sql = str_replace($search, $replace, $sql);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('haisouPatternCode', $haisouPatternCode);
-        if ($isEigyosho) {
-            $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
-        }
-        //複数項目取得
-        return array_merge($data, $stmt->selectArrayData());
-    }
-
     //endregion
 
     //region updateメソッドでの利用を想定したメソッド
@@ -2781,7 +2404,7 @@ PARTS;
             $this->insertSpecialHolidayData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $mergeData);
         }
 
-        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        //・配送設定と発注締時間の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
@@ -2822,7 +2445,7 @@ PARTS;
         $this->deleteShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         $result = $this->insertShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $mergeData, $isAdditional);
 
-        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        //・配送設定と発注締時間の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], $workData['仕入先営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
@@ -3146,7 +2769,7 @@ SQL;
             $this->deleteSpecialHolidayData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD']);
         }
 
-        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        //・配送設定と発注締時間の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
@@ -3177,7 +2800,7 @@ SQL;
         //・[M_発注締時間] or [M_発注締時間_追加]
         $result = $this->deleteShimeTimeData($workData['仕入先CD'], $workData['企業CD'], $workData['営業所CD'], $workData['店舗CD'], $workData['配送パターンCD'], $isAdditional);
 
-        //・リードタイムと発注締時間（24:00～28:00）の整合性チェック
+        //・配送設定と発注締時間の整合性チェック
         [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['仕入先CD'], $workData['企業CD'], '0', '0', $workData['配送パターンCD'], $isAdditional);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
@@ -3324,11 +2947,10 @@ SQL;
 
         //１．プロシージャ[PM_WM_配送締時間設定_仕入先作成]実行
         $this->executePMWMHaisouShimeTimeCreateShiiresaki($createDateTime, $shiiresakiCode, $kigyoCode, $eigyoshoCode, $tenpoCode, $haisouPatternCode, $isAdditional);
-        //２．[WM_配送締時間設定_仕入先]取得（基本締時間1～7、臨時締時間1～7）
-        $data = $this->selectWMHaisouShimeTimeCreateShiiresaki($createDateTime);
-        //３．[WM_配送締時間設定_仕入先]削除
-        $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
-        //４．メッセージ作成
+
+        //２．発注締時間が納品日の翌日になっていないかチェックする
+        //・[WM_配送締時間設定_仕入先]取得（基本締時間1～7、臨時締時間1～7）
+        $data = $this->selectWMHaisouShimeTimeCreateShiiresakiWithReversedDate($createDateTime);
         //・基本締時間1～7と臨時締時間1～7について、不正な締時間になる曜日を抽出
         $list1 = [];
         $list2 = [];
@@ -3342,21 +2964,66 @@ SQL;
         }
         //・臨時締時間 > 基本締時間 の優先順でメッセージを取得
         if ($this->notEmpty($list2)) {
-            //NG
+            //・[WM_配送締時間設定_仕入先]削除
+            $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
+            //・NGなのでメッセージ生成
             $list = array_map(function ($weekday) {
                 return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
             }, $list2);
             return [implode('、', $list) . "\nの締時間が日付を跨いでいるため、受注日が納品日の翌日となる臨時設定が存在します。\n設定を見直してください。", $list2[0]];
         } else if ($this->notEmpty($list1)) {
-            //NG
+            //・[WM_配送締時間設定_仕入先]削除
+            $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
+            //・NGなのでメッセージ生成
             $list = array_map(function ($weekday) {
                 return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
             }, $list1);
             return [implode('、', $list) . "\nの締時間が日付を跨いでいるため、受注日が納品日の翌日となります。\n設定を見直してください。", $list1[0]];
-        } else {
-            //OK
-            return ['', 0];
         }
+
+        //通常受注の場合、上位締時間と下位配送の設定状況によっては締時間が未設定になる場合があるため、締時間の存在チェックを行う。
+        if (!$isAdditional) {
+            //３．基本配送設定において締時間が設定されているかどうかチェックする
+            //・[WM_配送締時間設定_仕入先]取得（基本配送：発注曜日）
+            $data = $this->selectWMHaisouShimeTimeCreateShiiresakiWithBaseHaisouNonExistentShimeTime($createDateTime);
+            if ($this->notEmpty($data)) {
+                //・[WM_配送締時間設定_仕入先]削除
+                $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
+                //・NGなのでメッセージ生成
+                $list = array_map(function ($weekday) {
+                    return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
+                }, $data);
+                return [implode('、', array_unique($list)) . "\nには配送設定が存在するため、締時間の設定が必要です。", $data[0]];
+            }
+
+            //４．臨時配送設定において締時間が設定されているかどうかチェックする
+            //・[WM_配送締時間設定_仕入先]取得（臨時配送：納品日、納品曜日、発注日、発注曜日）
+            $data = $this->selectWMHaisouShimeTimeCreateShiiresakiWithSpecialHaisouNonExistentShimeTime($createDateTime);
+            if ($this->notEmpty($data)) {
+                //・[WM_配送締時間設定_仕入先]削除
+                $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
+                //・NGなのでメッセージ生成
+                $messageList = [];
+                $weekdayList = [];
+                foreach ($data as $item) {
+                    $weekday1 = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$item['納品曜日']);
+                    $weekday2 = DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$item['発注曜日']);
+                    $messageList[] = "{$item['納品日']}（{$weekday1}）に配送設定が存在するため、{$item['発注日']}（{$weekday2}）に締時間の設定が必要です。";
+                    $weekdayList[] = $item['発注曜日'];
+                }
+                if ($this->notEmpty($messageList)) {
+                    $list = array_map(function ($weekday) {
+                        return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
+                    }, $weekdayList);
+                    return [implode("\n", $messageList) . "\n" . implode('、', array_unique($list)) . "の締時間は未設定にできません。", $weekdayList[0]];
+                }
+            }
+        }
+        //・[WM_配送締時間設定_仕入先]削除
+        $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
+
+        //OK
+        return ['', 0];
     }
 
     /**
@@ -3387,12 +3054,12 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         $stmt->bindStrValue('kigyoCode', $kigyoCode);
-        if ($eigyoshoCode !== '0') {
+        if ($eigyoshoCode > 0) {
             $stmt->bindStrValue('eigyoshoCode', $eigyoshoCode);
         } else {
             $stmt->bindStrValue('eigyoshoCode', ''); //0は空文字に置換
         }
-        if ($tenpoCode !== '0') {
+        if ($tenpoCode > 0) {
             $stmt->bindStrValue('tenpoCode', $tenpoCode);
         } else {
             $stmt->bindStrValue('tenpoCode', ''); //0は空文字に置換
@@ -3403,15 +3070,16 @@ SQL;
     }
 
     /**
-     * [WM_配送締時間設定_仕入先]の取得処理。
+     * [WM_配送締時間設定_仕入先]の取得処理（不正な締時間チェック用）
      *
-     * 不正データを取得するため、データ無しの場合を正常として扱う。
+     * ・発注日（発注締時間）が納品日の後になっている場合、不正データとする。
+     * ・データ無しの場合を正常として扱う。
      *
      * @param string $createDateTime 作成日時
      * @return array 対象データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectWMHaisouShimeTimeCreateShiiresaki(string $createDateTime): array
+    private function selectWMHaisouShimeTimeCreateShiiresakiWithReversedDate(string $createDateTime): array
     {
         //発注日切替時間
         $dao = new MControlDao($this->info);
@@ -3453,6 +3121,69 @@ SQL;
             //不正データ無し
             return [];
         }
+    }
+
+    /**
+     * [WM_配送締時間設定_仕入先]の取得処理（基本配送設定の締時間存在チェック用）
+     *
+     * ・基本配送設定において締時間が設定されていない場合、不正データとする。
+     * ・データ無しの場合を正常として扱う。
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 対象データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWMHaisouShimeTimeCreateShiiresakiWithBaseHaisouNonExistentShimeTime(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT
+ [発注曜日]
+ FROM [WM_配送締時間設定_仕入先] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] = '9999/99/99'
+ AND [発注締時間] = ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->selectFirstCol();
+    }
+
+    /**
+     * [WM_配送締時間設定_仕入先]の取得処理（臨時配送設定の締時間存在チェック用）
+     *
+     * ・臨時配送設定において締時間が設定されていない場合、不正データとする。
+     * ・データ無しの場合を正常として扱う。
+     *
+     * @param string $createDateTime 作成日時
+     * @return array 対象データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectWMHaisouShimeTimeCreateShiiresakiWithSpecialHaisouNonExistentShimeTime(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT DISTINCT TOP 8
+ [納品日]
+,[納品曜日]
+,[発注日]
+,[発注曜日]
+ FROM [WM_配送締時間設定_仕入先] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [納品日] <> '9999/99/99'
+ AND [発注締時間] = ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        return $stmt->selectArrayData();
     }
 
     /**
