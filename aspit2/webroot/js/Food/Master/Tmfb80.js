@@ -692,19 +692,25 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         case CODE_SEARCHED_RECORD_LIMIT_OVER:
             asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, MEISAI_MAX_COUNT));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
     }
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 /**

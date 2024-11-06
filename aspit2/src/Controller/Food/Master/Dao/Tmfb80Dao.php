@@ -2580,7 +2580,7 @@ EXECUTE [dbo].[PM_WM_配送締時間設定_配送部門作成]
  :createDateTime, :aspitId, :kigyoCode, :haisouBumonCode, :chikuCodes, :tenpoCodes, :haisouPatternCode
 SQL;
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare($sql, 120);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
