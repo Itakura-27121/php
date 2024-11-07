@@ -81,46 +81,8 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
+    <?php /* TODO: 企業名(E)・企業名(R)については,企業セレクト・店舗セレクト・金額表示区分の表示制御,精算仕入日の日付指定部分,金額表示区分のvalue:クッキー*/ ?>
     <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                    <span class="description">
-                        コード
-                        <input type="hidden" class="id" value="description_protoCode">
-                        <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                    </span>
-            </td>
-            <td>
-                <?php /* ↓配下の<div>を上手く並べるために"flexbox-flex-start"の<div>を追加しています */ ?>
-                <div class="flexbox-flex-start">
-                    <div id="protoCodeRangeArea">
-                        <?= $this->AspitFood->text('protoCodeFrom', 8, ['class' => 'alphabet numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('protoCodeTo', 8, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('protoCodeList', 5, ['class' => 'alphabet numeric-8']); ?>
-                    </div>
-                    <div id="protoCodeMethodArea">
-                        <?= $this->AspitFood->radio('protoCodeMethod', CodeMethod::getList(), ['val' => CodeMethod::VALUE]); ?>
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <?php if ($settingList['名称検索可否']): ?>
-            <tr>
-                <td class="criteria-cell-label">
-                        <span class="description">
-                            名称
-                            <input type="hidden" class="id" value="description_protoName">
-                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                        </span>
-                <td>
-                    ＊ <?= $this->AspitFood->text('protoName', 30); ?> ＊
-                </td>
-            </tr>
-        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 表示件数
@@ -128,6 +90,82 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->numberselect('pageLimit', PageLimit::getValueList(), ['val' => h($pageLimit)]); ?>
                 件
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idKigyoSearch">
+                企業名(E)<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('kigyo'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                仕入先名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('shiiresaki'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('tenpo'); ?>
+            </td>
+            <td>
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full']) ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label" rowspan="2">
+                精算仕入日
+            </td>
+            <td class="cell-criteria-field">
+                <div id="searchConditions">
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '月度指定', '2' => '単日指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="cell-criteria-field">
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                表示条件
+            </td>
+            <td>
+                <div id="flexbox-flex-start">
+                    <label>
+                        <?= $this->AspitFood->checkbox('difference_only', ['checked' => 'true']); ?>
+                        差額有りのみ
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('new_only'); ?>
+                        新規伝票のみ
+                    </label>
+                    <label>
+                        <?= $this->AspitFood->checkbox('kenpin_only'); ?>
+                        検品済みのみ
+                    </label>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                金額表示区分
+            </td>
+            <td>
+                <?php
+                $kingakuDisplayKubunOptions = [
+                    '0' => '本部金額',
+                    '1' => '店舗金額',
+                ];
+                ?>
+                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => 0]); ?>
             </td>
         </tr>
     </table>

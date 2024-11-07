@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -19,51 +18,105 @@ use App\View\AspitFoodView;
 ?>
 
 <?php if ($pagingData->total > 0): ?>
+    <div class="color-sample-container flexbox-space-between">
+        <div class="denpyo-cell-mi_shukka"></div>
+        <span class="separator">：</span>
+        <span class="denpyo-cell-detail">未出荷</span>
+        <div class="denpyo-cell-mi_kenpin"></div>
+        <span class="separator">：</span>
+        <span class="denpyo-cell-detail">未検品</span>
+        <span class="column">赤字</span>
+        <span class="separator">：</span>
+        <span class="detail">買掛月度違い</span>
+    </div>
+
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-        </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_' ? 'ページ内' : ''); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="seisan-shiire-date">精算仕入日</td>
+                <td class="shiire-date">仕入日</td>
+                <td class="kigyo-name">企業名</td>
+                <td class="tenpo-code">店舗コード</td>
+                <td class="tenpo-name">店舗名</td>
+                <td class="shiiresaki-name">仕入先名</td>
+                <td class="denpyo-number">伝票番号</td>
+                <td class="shukka-taxExcluded">出荷税抜金額</td>
+                <td class="shukka-taxOnly">出荷消費税</td>
+                <td class="kaikake-taxExcluded">買掛税抜金額</td>
+                <td class="kaikake-taxOnly">買掛消費税</td>
+                <td class="difference-taxExcluded">差異税抜金額</td>
+                <td class="difference-taxOnly">差異消費税</td>
+                <td class="difference-total">差異金額累計</td>
+                <td class="jisha-denpyo-number">自社伝票番号</td>
             </tr>
             </thead>
             <tbody>
+            <?php //TODO:データべた書き,trに月度違い・未検品・未出荷の時に適当なクラスを付与する,企業名の表示制御 ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                <tr class="">
+                    <td class="seisan-shiire-date table-cell-center">
+                        <span>2024/12/31</span>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="shiire-date table-cell-center">
+                        <span>2024/12/31</span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="kigyo-name">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="tenpo-code table-cell-right">
+                        <span>1111</span>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="tenpo-name">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="shiiresaki-name">
+                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="denpyo-number table-cell-right">
+                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>">12345678</span>
+                    </td>
+                    <td class="shukka-taxExcluded table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="shukka-taxOnly table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="kaikake-taxExcluded table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="kaikake-taxOnly table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="difference-taxExcluded table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="difference-taxOnly table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="difference-total table-cell-right">
+                        <span>
+                            <?= number_format(12345678) ?>
+                        </span>
+                    </td>
+                    <td class="jisha-denpyo-number table-cell-right">
+                        <span>12345678</span>
                     </td>
                 </tr>
             <?php endforeach; ?>
