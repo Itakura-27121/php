@@ -640,13 +640,13 @@ SELECT
        AND 売掛照合.[作成日時] = :createDateTime_1
        AND 売掛照合.[AspitID] = :aspitId_1
 ) AS 差異累計金額_本部
-,CASE WHEN [店舗仕入単価設定区分] = 0
+,CASE WHEN [店舗仕入単価設定区分] <> 1
       THEN (SELECT SUM (売掛照合.[差異税抜金額]) + SUM(売掛照合.[差異消費税])
               FROM [WU_売掛照合] AS 売掛照合
              WHERE 売掛照合.[行番号] <= [WU_売掛照合].[行番号]
                AND 売掛照合.[作成日時] = :createDateTime_2
                AND 売掛照合.[AspitID] = :aspitId_2
-               AND 売掛照合.[店舗仕入単価設定区分] = 0)
+               AND 売掛照合.[店舗仕入単価設定区分] <> 1)
        END AS 差異累計金額_店舗
  FROM [WU_売掛照合] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime_3
@@ -763,7 +763,7 @@ SQL;
 SELECT *
      , 出荷金額 - 買掛金額 差異金額
   FROM (SELECT [S_売上伝票MF].[企業食材CD]
-             , [M_業者企業食材].[企業食材名称]
+             , [M_企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
              , CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1
@@ -813,6 +813,9 @@ SELECT *
                  ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票MF].[企業CD]
                 AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票MF].[企業伝票番号]
                 AND [S_売上伝票MF].[行番号] = [S_仕入伝票MF].[行番号]
+          LEFT JOIN [M_企業食材] WITH(NOLOCK)
+                 ON [S_売上伝票HF].[企業CD] = [M_企業食材].[企業CD]
+                AND [S_売上伝票MF].[企業食材CD] = [M_企業食材].[企業食材CD]
           LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
                  ON [S_売上伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
                 AND [S_売上伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]
@@ -825,7 +828,7 @@ SELECT *
          UNION
 
         SELECT [S_仕入伝票MF].[企業食材CD]
-             , [M_業者企業食材].[企業食材名称]
+             , [M_企業食材].[企業食材名称]
              , [M_業者企業食材].[規格]
              , [M_業者企業食材].[発注入数]
              , CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1
@@ -875,6 +878,9 @@ SELECT *
                  ON [S_売上伝票HF].[企業CD] = [S_売上伝票MF].[企業CD]
                 AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票MF].[企業伝票番号]
                 AND [S_仕入伝票MF].[行番号] = [S_売上伝票MF].[行番号]
+          LEFT JOIN [M_企業食材] WITH(NOLOCK)
+                 ON [S_仕入伝票HF].[企業CD] = [M_企業食材].[企業CD]
+                AND [S_仕入伝票MF].[企業食材CD] = [M_企業食材].[企業食材CD]
           LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
                  ON [S_仕入伝票HF].[企業CD] = [M_業者企業食材].[企業CD]
                 AND [S_仕入伝票HF].[仕入先CD] = [M_業者企業食材].[業者CD]

@@ -60,7 +60,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 <tbody>
                 <?php
                 $statusColorClass = $getStatusColorClass($downloadLog[0]['処理ｽﾃｰﾀｽ']);
-                $statusName = LStatusCode::getDisplayName($downloadLog[0]['処理ｽﾃｰﾀｽ'], 5);
+                $statusName = LStatusCode::getDisplayName($downloadLog[0]['処理ｽﾃｰﾀｽ']);
                 ?>
                 <tr>
                     <td class="table-cell-file-name">

@@ -30,7 +30,8 @@ use App\Controller\Food\Safety\Fmf240Controller;
  *
  * @category DataAccessObject
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
- *           Rev 24.2.13   V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
+ * @version  Rev 24.2.13  V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
+ * @version  Rev 24.10.30 V2A9-1136 食の安心　商品情報登録の承認依頼メールについて by 川村
  */
 class Fmf240Dao extends BaseAspitFoodDao
 {
@@ -2244,6 +2245,7 @@ SELECT
     , COUNT(*) AS 未承認件数
     , SUB.承認依頼先_承認中
     , SUB.承認依頼先ユーザID
+    , SUB.承認依頼先企業名称
     , SUB.承認依頼元ユーザID
     , SUB.承認依頼元企業名称
 FROM
@@ -2286,10 +2288,21 @@ FROM
                 END AS 承認依頼先_承認中
             , M_FDB承認ルート.承認依頼先ユーザID
             , CASE
-                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-                    THEN 承認依頼先_企業.企業略称
-                WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-                    THEN 承認依頼先_仕入先.仕入先略称
+                WHEN M_ユーザ.利用者区分 = 2
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_仕入先.仕入先名称
+                WHEN M_ユーザ.利用者区分 = 3
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_企業.企業名称
+                WHEN M_ユーザ.利用者区分 = 6
+                AND 承認依頼先_承認履歴.承認段階 IS NULL
+                    THEN M_ﾒｰｶｰ.ﾒｰｶｰ名称
+                WHEN M_ユーザ.利用者区分 = 2
+                AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
+                    THEN 承認依頼先_仕入先.仕入先名称
+                WHEN M_ユーザ.利用者区分 = 3
+                AND 承認依頼先_承認履歴.承認段階 IS NOT NULL
+                    THEN 承認依頼先_企業.企業名称
                 END AS 承認依頼先企業名称
             , CASE
                 WHEN 承認依頼先_承認履歴.承認段階 IS NULL
@@ -2298,11 +2311,11 @@ FROM
                 END AS 承認依頼元ユーザID
             , CASE
                 WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 2
-                    THEN M_仕入先.仕入先略称
+                    THEN M_仕入先.仕入先名称
                 WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 3
-                    THEN M_企業.企業略称
+                    THEN M_企業.企業名称
                 WHEN M_FDB商品情報_承認履歴.承認担当利用者区分 = 6
-                    THEN M_ﾒｰｶｰ.ﾒｰｶｰ略称
+                    THEN M_ﾒｰｶｰ.ﾒｰｶｰ名称
                 END AS 承認依頼元企業名称
         FROM
             M_FDB商品情報_承認依頼 WITH (NOLOCK)
@@ -2432,6 +2445,7 @@ GROUP BY
     , SUB.ﾒｰﾙｱﾄﾞﾚｽ
     , SUB.承認依頼先_承認中
     , SUB.承認依頼先ユーザID
+    , SUB.承認依頼先企業名称
     , SUB.承認依頼元ユーザID
     , SUB.承認依頼元企業名称
 SQL;
@@ -2510,7 +2524,7 @@ VALUES (
       'FMF240'
     , :mailAddress
     , :rowNumber
-    , :kigyoNameFrom
+    , :kigyoNameTo
     , :message
     , '0'
 );
@@ -2526,7 +2540,6 @@ SQL;
 
         $message = <<<MESSAGE
 【食の安心情報】未承認状態の商品に対して承認依頼がありました
-{$postList['kigyoNameTo']} 御中
 
 いつも『食の安心情報サービス』をご利用いただきありがとうございます。
 
@@ -2539,22 +2552,17 @@ SQL;
 お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
 MESSAGE;
 
-        $count = 0;
         $message = str_replace(["\r\n", "\r", "\n"], "\n", $message);
         $messageList = explode("\n", $message);
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('mailAddress', $postList['mailAddress']);
-        $stmt->bindStrValue('kigyoNameFrom', $postList['kigyoNameFrom']);
-
-        for ($i = 0; $i < count($messageList); $i++) {
-            $stmt->bindStrValue('message', $messageList[$i]);
-            if ($i === count($messageList) - 1) {
-                $stmt->bindIntValue('rowNumber', 99999);
-            } else {
-                $stmt->bindIntValue('rowNumber', $i);
-            }
+        $count = 0;
+        foreach ($messageList as $key => $messageData) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('mailAddress', $postList['mailAddress']);
+            $stmt->bindIntValue('rowNumber', ($key === array_key_last($messageList)) ? 99999 : $key);
+            $stmt->bindStrValue('kigyoNameTo', $postList['kigyoNameTo']);
+            $stmt->bindStrValue('message', $messageData);
             $count += $stmt->executeSql();
         }
 
