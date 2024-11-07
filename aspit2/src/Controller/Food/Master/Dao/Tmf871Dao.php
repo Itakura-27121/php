@@ -2262,7 +2262,7 @@ SQL;
      * @param array  $targetRow    複写先情報
      * @param string $switchTime   発注日切替時間
      * @param bool   $isAdditional true：{プロシージャ名}_追加 を参照する
-     * @return string チェック結果
+     * @return string エラーメッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function validateExistIncorrectShimeTimeAndGetMessage(array $targetRow, string $switchTime, bool $isAdditional): string
