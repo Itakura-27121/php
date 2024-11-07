@@ -331,7 +331,7 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*設定区分*/
-.selection-table thead tr td.operation {
+.selection-table tr td.operation {
     width: 80px;
 }
 
@@ -341,7 +341,7 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*日別(納品日)*/
-.selection-table thead tr td.nouhin-date {
+.selection-table tr td.nouhin-date {
     width: 90px;
 }
 
@@ -350,7 +350,7 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*発注日*/
-.selection-table thead tr td.hacchu-date {
+.selection-table tr td.hacchu-date {
     width: 80px;
 }
 
@@ -359,7 +359,7 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*締時間*/
-.selection-table thead tr td.shime-time {
+.selection-table tr td.shime-time {
     width: 80px
 }
 
