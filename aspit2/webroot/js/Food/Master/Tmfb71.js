@@ -629,8 +629,7 @@ function as_insertHaisouCopy(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandInsert").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -645,15 +644,10 @@ function as_insertHaisouCopy(vData) {
              */
             as_ajaxInsert_success(json.resultCode, json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
+        , error: as_ajaxInsert_error
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -691,8 +685,7 @@ function as_insertShimeTimeCopy(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandInsert").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -706,15 +699,10 @@ function as_insertShimeTimeCopy(vData) {
              */
             as_ajaxInsert_success(json.resultCode, json.resultMessage);
         }
-        , error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
+        , error: as_ajaxInsert_error
         , complete: () => { // 共通後処理
             //検索条件入力部非表示化
             asToggleSearchBlock(false);
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
         }
     });
 }
@@ -782,24 +770,45 @@ function as_getValidation_error(responseText, textStatus, jqXHR) {
  * @param {string} vResultMessage 結果メッセージ
  */
 function as_ajaxInsert_success(vResultCode, vResultMessage) {
-    const $commandBack = $("#commandBack");
     switch (+vResultCode) {
         case CODE_INSERT_SUCCESSFUL:
             asSuccess_gotoTmfb70();
             break;
         case CODE_INSERT_FAILED:
             //複写登録失敗時
-            //コマンドボタンを非表示
-            $commandBack.addClass("display-none");
-            asShowMainMessage(json.resultMessage);
+            alert(vResultMessage);
+            //戻る（コマンドリスト）
+            processMode = "back";
+            asOnClick_loadMeisai();
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
             break;
         default:
             //想定外エラー
-            //コマンドボタンを非表示
-            $commandBack.addClass("display-none");
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            as_ajaxInsert_error();
             break;
     }
+}
+
+/**
+ * 複写登録エラー時処理。
+ *
+ * @param responseText レスポンステキスト
+ * @param textStatus ステータス
+ * @param jqXHR jQuery XHRオブジェクト
+ */
+function as_ajaxInsert_error(responseText, textStatus, jqXHR) {
+    //明細Divを非表示
+    $("#resultContainer").empty().hide();
+    //コマンドボタンを非表示
+    $("#commandBack").addClass("display-none");
+    //Ajaxエラー
+    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+    //処理待ち画像非表示化
+    aspit.closeLoadingWait();
 }
 
 //endregion
