@@ -278,7 +278,7 @@ class Tmf871Controller extends BaseAspitMasterController
                 $requestData['copyFromEigyoshoCode'], $requestData['copyFromTenpoCode'], $requestData['copyFromHaisouPatternCode'], $isAdditional);
 
             //納品日に対する締時間が設定しているかチェック(上位情報含む)
-            [$resultType, $resultMessage] = $dao->getMessageOfValidateShimeTime($copyFromData, $copyToList);
+            [$resultType, $resultMessage] = $dao->validateExistShimeTimeAndGetMessage($copyFromData, $copyToList);
 
             if ($resultType === Tmf870Define::RESULT_TYPE_VALID) {
                 //OK
@@ -439,9 +439,14 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->logger->debug('Tmf871Controller->insertHaisouCopy：配送複写登録処理成功');
             $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
-            $this->logger->error('Tmf871Controller->insertHaisouCopy：配送複写登録更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_INSERT_FAILED) {
+                $this->logger->error('Tmf871Controller->insertHaisouCopy：配送複写登録処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf871Controller->insertHaisouCopy：配送複写登録処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            }
         }
 
         //・JSON形式で結果返却
@@ -477,9 +482,14 @@ class Tmf871Controller extends BaseAspitMasterController
             $this->logger->debug('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理成功');
             $resultCode = CODE_INSERT_SUCCESSFUL;
         } catch (AspitException $e) {
-            $this->logger->error('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
+            if ($resultCode === CODE_INSERT_FAILED) {
+                $this->logger->error('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理チェックエラー', $e);
+            } else {
+                $this->logger->error('Tmf871Controller->insertShimeTimeCopy：締時間複写登録処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            }
         }
 
         //・JSON形式で結果返却
