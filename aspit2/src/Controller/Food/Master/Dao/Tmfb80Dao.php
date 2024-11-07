@@ -828,7 +828,7 @@ SQL;
         $sql .= ' ORDER BY TMP.[地区CD], TMP.[店舗CD] ';
 
         //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        $stmt = $this->prepare($sql, 120);
         $stmt->bindParameterInfoList($parameterInfoList);
         $this->bindSelectedTenpoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], "prefix");
         //複数項目取得
