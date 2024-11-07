@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_' ? 'ページ内' : ''); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -78,7 +78,7 @@ use App\View\AspitFoodView;
                         <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
                     </td>
                     <td class="denpyo-number table-cell-right">
-                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>">12345678</span>
+                        <span class="link-text" data-row-number="1">12345678</span>
                     </td>
                     <td class="shukka-taxExcluded table-cell-right">
                         <span>
