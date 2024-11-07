@@ -331,28 +331,40 @@ div.sample-calender-grid-layout div.sample-color {
 }
 
 /*設定区分*/
+.selection-table thead tr td.operation {
+    width: 80px;
+}
+
 .selection-table tbody tr td.operation {
     text-align: center;
-    width: 80px;
     font-weight: bold;
 }
 
 /*日別(納品日)*/
-.selection-table tbody tr td.nouhin-date {
-    text-align: center;
+.selection-table thead tr td.nouhin-date {
     width: 90px;
 }
 
-/*発注日*/
-.selection-table tbody tr td.hacchu-date {
+.selection-table tbody tr td.nouhin-date {
     text-align: center;
+}
+
+/*発注日*/
+.selection-table thead tr td.hacchu-date {
     width: 80px;
 }
 
+.selection-table tbody tr td.hacchu-date {
+    text-align: center;
+}
+
 /*締時間*/
+.selection-table thead tr td.shime-time {
+    width: 80px
+}
+
 .selection-table tbody tr td.shime-time {
     text-align: center;
-    width: 80px
 }
 
 /*配送パターン名*/
