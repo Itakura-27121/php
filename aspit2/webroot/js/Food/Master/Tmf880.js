@@ -1946,6 +1946,11 @@ function as_deleteMeisai(vData) {
                     //処理待ち画像非表示化
                     aspit.closeLoadingWait();
                     break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    //処理待ち画像非表示化
+                    aspit.closeLoadingWait();
+                    break;
                 default:
                     //想定外エラー
                     as_deleteMeisai_error();
@@ -2065,6 +2070,11 @@ function as_ajaxUpdateOrDelete_success_loadLayer(vResultCode, vResultMessage) {
         case CODE_DELETE_FAILED:
             //更新削除 or 削除失敗
             alert(vResultMessage);
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+            break;
+        case CODE_SQL_TIMEOUT:
+            asShowMainMessage_loadLayer(getAspitMessage(CODE_SQL_TIMEOUT));
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             break;
