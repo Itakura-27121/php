@@ -162,7 +162,7 @@ use App\View\AspitFoodView;
                                 <?= number_format($meisaiData['差異金額']); ?>
                             <?php endif; ?>
                         </td>
-                        <td class="shokuzai-code table-cell-right" rowspan="2">
+                        <td class="shokuzai-code" rowspan="2">
                             <?= h($meisaiData['企業食材CD']); ?>
                         </td>
                         <td class="shokuzai-name" rowspan="2">
@@ -177,7 +177,7 @@ use App\View\AspitFoodView;
                         <td class="unit-name table-cell-center" rowspan="2">
                             <?= h($meisaiData['単位名称']); ?>
                         </td>
-                        <td class="irisu table-cell-center" rowspan="2" id="irisu_<?= h($key); ?>">
+                        <td class="irisu table-cell-right" rowspan="2" id="irisu_<?= h($key); ?>">
                             <?= number_format($meisaiData['発注入数'], 3); ?>
                         </td>
                         <td class="shukka-tanka table-cell-right" id="shukkaTanka_<?= h($key); ?>">
