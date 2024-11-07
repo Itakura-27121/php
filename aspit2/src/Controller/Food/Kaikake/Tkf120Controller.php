@@ -7,21 +7,16 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKaikakeController;
 use App\Controller\Food\Kaikake\Dao\Tkf120Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -150,6 +145,17 @@ class Tkf120Controller extends BaseAspitKaikakeController
                 }
             }
 
+            $todayDate = date_create_immutable('today');
+            $defaultDate = date_create()->format('Y/m/d');
+            $searchFormData = [
+                'minYear'       => $todayDate->modify('-2 year')->format('Y'),
+                'maxYear'       => $todayDate->modify('+2 year')->format('Y'),
+                'targetDateTo'  => $defaultDate,
+                'logonUserType' => $this->getAspitSession()->workUserType(),
+            ];
+            $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
+            $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
+
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
             $settingList = $dao->selectSettingList();
@@ -160,6 +166,8 @@ class Tkf120Controller extends BaseAspitKaikakeController
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tkf120', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tkf120', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tkf120', 'updateRecords');
+            $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
+            $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -168,7 +176,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'searchFormData', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tkf120Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

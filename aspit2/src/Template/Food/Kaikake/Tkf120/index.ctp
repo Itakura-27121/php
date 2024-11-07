@@ -1,7 +1,8 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
@@ -24,6 +25,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $settingList
+ * @var array         $searchFormData
  * @var int           $pageLimit
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
@@ -81,7 +83,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 企業名(E)・企業名(R)については,企業セレクト・店舗セレクト・金額表示区分の表示制御,精算仕入日の日付指定部分,金額表示区分のvalue:クッキー*/ ?>
+    <?php /* TODO: 各セレクトボックスの中身,金額表示区分の表示制御,企業もしくは仕入先変更時に精算仕入日の値を切り替える*/ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -92,15 +94,18 @@ use App\View\AspitFoodView;
                 件
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idKigyoSearch">
-                企業名(E)<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('kigyo'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
-            </td>
-        </tr>
+        <?php if ($fcmode == FcMode::FC_SEE || $fcmode == FcMode::FC_SER): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                    企業名<?= $fcmode == FcMode::FC_SEE ? '(R)' : '(E)'; ?>
+                    <?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+                </td>
+            </tr>
+        <?php endif ?>
         <tr>
             <td class="criteria-cell-label-search" id="idShiiresakiSearch">
                 仕入先名<?= $this->AspitFood->loupeIcon(); ?>
@@ -110,15 +115,17 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idTenpoSearch">
-                店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('tenpo'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full']) ?>
-            </td>
-        </tr>
+        <?php if ($searchFormData['logonUserType'] <> UserType::TENPO): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full']) ?>
+                </td>
+            </tr>
+        <?php endif ?>
         <tr>
             <td class="criteria-cell-label" rowspan="2">
                 精算仕入日
@@ -131,6 +138,16 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="cell-criteria-field">
+                <div class="display-none" id="targetGetsudo">
+                    <?= $this->AspitFood->nengetsu('targetGetsudo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetGetsudo'], ['getsudo' => true]); ?>
+                </div>
+                <div id="targetDateFromTo">
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateFrom']); ?>
+                    ～
+                    <span id="targetDateTo">
+                        <?= $this->AspitFood->nengappi('targetDateTo', $searchFormData['minYear'], $searchFormData['maxYear'], $searchFormData['targetDateTo']); ?>
+                    </span>
+                </div>
             </td>
         </tr>
         <tr>
@@ -165,7 +182,7 @@ use App\View\AspitFoodView;
                     '1' => '店舗金額',
                 ];
                 ?>
-                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => 0]); ?>
+                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
             </td>
         </tr>
     </table>
@@ -184,7 +201,7 @@ use App\View\AspitFoodView;
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
-        <input type="button" id="dummy_loadMeisai" value="loadMeisai">
+    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
     <input type="button" id="dummy_loadLayerDetail" value="loadLayerDetail">
     <input type="button" id="dummy_gotoTsf050" value="gotoTsf050">
 
