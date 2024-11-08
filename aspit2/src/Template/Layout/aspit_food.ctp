@@ -33,7 +33,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.2.25  No.17_088 勤怠大改修PJ_2次（s-682） $aspit_food_theme_css・$program_theme_css を追加 by 吉村
  * @version Rev 19.5.16  No.18_015 軽減税率対応(s-57) formDownloadPdfを追加 by 吉村
  * @version Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） メニュー遷移時のmethodをGETに変更 by 鈴木
- * @version Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1053） by 吉村
+ * @version Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 吉村
  */
 ?>
 <!DOCTYPE html>

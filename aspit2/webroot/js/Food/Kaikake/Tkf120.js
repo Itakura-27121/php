@@ -7,6 +7,8 @@
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global layerForm_loadLayerDetail: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -101,12 +103,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
-                break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
@@ -123,14 +119,15 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+            case "img_targetDateFrom_calender":
+                //精算仕入日（開始日）（抽出条件コンテンツ・カレンダー）
+                targetDateFrom.openCalendar();
                 break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case "img_targetDateTo_calender":
+                //精算仕入日（終了日）（抽出条件コンテンツ・カレンダー）
+                targetDateTo.openCalendar();
                 break;
+
 
         }
         window.setTimeout(() => {
@@ -160,14 +157,12 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    /*
-    TODO: カレンダーを扱う場合、基本的に「aspit.setCalenderCallChangeEvent()」「aspit.setStandardMinYear()」「aspit.setStandardMaxYear()」を記載する事
-    TODO: この３メソッドの後に「aspit.getDateObj()」を記載する事
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    TODO: カレンダーから年月日を取得する例
-    targetDate = aspit.getDateObj("targetDate", "年月日", "");
-    */
+
+    // 精算仕入日（開始日,終了日）
+    targetDateFrom = aspit.getDateObj("targetDateFrom", "精算仕入日（開始日）");
+    targetDateTo = aspit.getDateObj("targetDateTo", "精算仕入日（終了日）");
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
@@ -180,8 +175,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
+    //検索フォーム：精算仕入日(radio)の変更イベント
+    $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -198,6 +193,13 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
+        // TODO:asOnClick_loadLayerDetail()が引数で行番号を受け取るように修正・リンク押下時にrow-numberに行番号をセットするようにした後、↓コメントアウト解除
+        // asOnClick_loadLayerDetail($(event.currentTarget).data("row-number"));
+        asOnClick_loadLayerDetail();
     });
 
     /*--------------------
@@ -232,9 +234,10 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $("input[name=kingakuDisplayKubun]").val([aspit.loadCookie("kingakuDisplayKubun", 0)]);
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
+    asChangeSearchConditions();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -321,41 +324,41 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
 /**
- * コード・指定方法の変更時処理。
+ * 検索条件（月度/日付）の変更時処理。
+ *
  */
-function asChangeProtoCodeMethod() {
-    const $protoCodeRangeArea = $("#protoCodeRangeArea");
-    const $protoCodeListArea = $("#protoCodeListArea");
-    switch ($(searchForm.protoCodeMethod).filter(":checked").val()) {
+function asChangeSearchConditions() {
+    let $targetGetsudoArea = $("#targetGetsudo");
+    let $targetDateFromToArea = $("#targetDateFromTo");
+    let $targetDateToArea = $("#targetDateTo select");
+    let $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+    let $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+    switch ($(searchForm.searchConditions).filter(":checked").val()) {
         case "1":
-        case "3":
-            //値指定 or 前方一致
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            //月度指定
+            $targetGetsudoArea.show();
+            $targetDateFromToArea.hide();
             break;
         case "2":
-            //複数指定
-            $(searchForm.protoCodeFrom).prop("disabled", true);
-            $(searchForm.protoCodeTo).prop("disabled", true);
-            $(searchForm.protoCodeList).prop("disabled", false);
-            $protoCodeRangeArea.hide();
-            $protoCodeListArea.show();
+            //単日指定
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.show();
+            $targetDateToArea.prop("disabled", true);
+            $img_targetDateTo_calender.hide();
+            $img_targetDateTo_calender_off.show();
             break;
-        case "4":
+        case "3":
             //範囲指定
-            $(searchForm.protoCodeFrom).prop("disabled", false);
-            $(searchForm.protoCodeTo).prop("disabled", false);
-            $(searchForm.protoCodeList).prop("disabled", true);
-            $protoCodeListArea.hide();
-            $protoCodeRangeArea.show();
+            $targetGetsudoArea.hide();
+            $targetDateFromToArea.show();
+            $targetDateToArea.prop("disabled", false);
+            $img_targetDateTo_calender.show();
+            $img_targetDateTo_calender_off.hide();
             break;
     }
 }
@@ -407,6 +410,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("kingakuDisplayKubun", $("input[name=kingakuDisplayKubun]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -521,40 +525,7 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
 
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
 
     //チェックOK
     return true;
