@@ -1116,6 +1116,7 @@ function afValidate_confirm_loadLayerMultiple() {
  * 「戻る」押下時処理
  */
 function asOnClick_back_loadLayerMultiple() {
+    asHideMainMessage_loadLayer();
     //表示制御
     asControlElementToBack();
 }

@@ -2438,7 +2438,7 @@ SQL;
 
         //２．発注締時間が納品日の翌日になっていないかチェックする
         //・[WM_配送締時間設定_仕入先]取得（店舗名、配送パターン名、納品日の翌日）
-        $data = $this->selectWMHaisouShimeTimeCreateShiiresaki($createDateTime, $switchTime);
+        $data = $this->selectWMHaisouShimeTimeCreateShiiresakiWithReversedDate($createDateTime, $switchTime);
         if ($this->notEmpty($data)) {
             //・[WM_配送締時間設定_仕入先]削除
             $this->deleteWMHaisouShimeTimeCreateShiiresaki($createDateTime);
@@ -2514,7 +2514,7 @@ SQL;
     }
 
     /**
-     * [WM_配送締時間設定_仕入先]の取得処理。
+     * [WM_配送締時間設定_仕入先]の取得処理（不正な締時間チェック用）
      *
      * ・発注日（発注締時間）が納品日の後になっている場合、不正データとする。
      * ・データ無しの場合を正常として扱う。
@@ -2524,7 +2524,7 @@ SQL;
      * @return array 対象データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectWMHaisouShimeTimeCreateShiiresaki(string $createDateTime, string $switchTime): array
+    private function selectWMHaisouShimeTimeCreateShiiresakiWithReversedDate(string $createDateTime, string $switchTime): array
     {
         //SQL構築
         $sql = <<<SQL
