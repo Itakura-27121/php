@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @var array             $rangeYearList
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成(ロジック未実装) by 白水
  * @version Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
+ * @version Rev 24.11.08 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 
 /**
