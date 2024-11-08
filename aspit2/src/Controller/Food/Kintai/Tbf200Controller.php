@@ -35,7 +35,7 @@ use Exception;
  * @version  Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
- * @version  Rev 24.11.08 V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.11.08 V2A9-1023 有休管理新機能の追加（2次）（s-1106）_退職者の非表示設定が反映されない(help-12731) by 松本
  */
 class Tbf200Controller extends BaseAspitKintaiController
 {
@@ -538,6 +538,7 @@ class Tbf200Controller extends BaseAspitKintaiController
                             $searchFormData['targetDatePA_To'] = $searchFormData['targetDateTo'];
                         }
                     }
+                    break;
             }
             // パターンコード取得
             switch ($searchFormData['dataKubun']) {
