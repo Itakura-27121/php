@@ -750,22 +750,18 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     }
 
     if (genkaToRate) {
-        // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁、整数6桁で小数点以下2桁、最小値0)
+        // 原価入力チェック：半角変換・禁則文字除去
         aspit.modifyZenkakuToHankaku($genka);
-        let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
-            if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
-                if (isNew) {
-                    genkaNewErrFlg = true;
-                } else {
-                    genkaOldErrFlg = true;
-                }
-                return false;
+            if (isNew) {
+                genkaNewErrFlg = true;
+            } else {
+                genkaOldErrFlg = true;
             }
+            return false;
         }
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();

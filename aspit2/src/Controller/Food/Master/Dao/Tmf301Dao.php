@@ -229,10 +229,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
       ,メニュー.[売価] AS baikaOld
-      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-         WHEN 1 THEN ROUND(メニュー.[原価], 2, 1)
-         ELSE FLOOR(メニュー.[原価])
-         END AS genkaOld
+      ,メニュー.[原価] AS genkaOld
       ,メニュー.[原価率] AS genkaRateOld
       ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
       ,メニュー.[ABC区分] AS abcKubunOld
@@ -245,10 +242,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNewName
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
-      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-         WHEN 1 THEN ROUND(メニュー.[新原価], 2, 1)
-         ELSE FLOOR(メニュー.[新原価])
-         END AS genkaNew
+      ,メニュー.[新原価] AS genkaNew
       ,メニュー.[新原価率] AS genkaRateNew
       ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
       ,メニュー.[新ABC区分] AS abcKubunNew
