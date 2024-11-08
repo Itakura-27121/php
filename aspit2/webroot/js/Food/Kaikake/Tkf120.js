@@ -175,7 +175,7 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索フォームイベント割り当て
      */
     //検索フォーム：精算仕入日(radio)の変更イベント
-    $(document).on("change", "input[name=searchConditions]", asChangeSearchConditions);
+    $(document).on("change", "#searchConditions input[name=searchConditions]", asChangeSearchConditions);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -330,11 +330,11 @@ function asToggleSearchBlock(vFlg) {
  *
  */
 function asChangeSearchConditions() {
-    let $targetGetsudoArea = $("#targetGetsudo");
-    let $targetDateFromToArea = $("#targetDateFromTo");
-    let $targetDateToArea = $("#targetDateTo select");
-    let $img_targetDateTo_calender = $("#img_targetDateTo_calender");
-    let $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
+    const $targetGetsudoArea = $("#targetGetsudo");
+    const $targetDateFromToArea = $("#targetDateFromTo");
+    const $targetDateToArea = $("#targetDateTo select");
+    const $img_targetDateTo_calender = $("#img_targetDateTo_calender");
+    const $img_targetDateTo_calender_off = $("#img_targetDateTo_calender_off");
     switch ($(searchForm.searchConditions).filter(":checked").val()) {
         case "1":
             //月度指定
