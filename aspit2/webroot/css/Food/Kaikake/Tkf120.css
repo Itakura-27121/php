@@ -103,7 +103,7 @@ div.color-sample-container {
 
 /*買掛月度違いの文字色*/
 div.color-sample-container > .column,
-#detailTable_loadMeisai tbody tr.difference-kaikakeGetsudo td.shiire-date {
+#detailTable_loadMeisai tbody tr.difference-kaikakeGetsudo td.seisan-shiire-date {
     color: red;
 }
 

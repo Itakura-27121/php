@@ -146,12 +146,10 @@ class Tkf120Controller extends BaseAspitKaikakeController
             }
 
             $todayDate = date_create_immutable('today');
-            $defaultDate = date_create()->format('Y/m/d');
             $searchFormData = [
                 'minYear'       => $todayDate->modify('-2 year')->format('Y'),
                 'maxYear'       => $todayDate->modify('+2 year')->format('Y'),
-                'targetDateTo'  => $defaultDate,
-                'logonUserType' => $this->getAspitSession()->workUserType(),
+                'targetDateTo'  => $todayDate->format('Y/m/d'),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');

@@ -115,7 +115,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
             </td>
         </tr>
-        <?php if ($searchFormData['logonUserType'] <> UserType::TENPO): ?>
+        <?php if (!$isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
                     店舗名<?= $this->AspitFood->loupeIcon(); ?>
