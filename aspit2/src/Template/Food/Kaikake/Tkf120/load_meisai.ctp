@@ -15,6 +15,26 @@ use App\View\AspitFoodView;
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+/**
+ * 背景色,文字色を変えるクラスの取得
+ *
+ * @param array $row
+ * @return string
+ */
+function getTrClass(array $row): string
+{
+    $trClass = '';
+    if (($row['買掛月度違いﾌﾗｸﾞ']) == 1) {
+        $trClass = 'difference-kaikakeGetsudo';
+    }
+    if (is_null($row['売上日'])) {
+        $trClass = $trClass . ' mi_shukka';
+    } elseif (is_null($row['精算仕入日'])) {
+        $trClass = $trClass . ' mi_kenpin';
+    }
+    return $trClass;
+}
+
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -56,67 +76,71 @@ use App\View\AspitFoodView;
             </tr>
             </thead>
             <tbody>
-            <?php //TODO:データべた書き,trに月度違い・未検品・未出荷の時に適当なクラスを付与する,企業名の表示制御 ?>
+            <?php //TODO:企業名の表示制御 ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr class="">
+                <tr class="<?= getTrClass($row) ?>">
                     <td class="seisan-shiire-date table-cell-center">
-                        <span>2024/12/31</span>
+                        <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
                     </td>
                     <td class="shiire-date table-cell-center">
-                        <span>2024/12/31</span>
+                        <span><?= h($row['仕入日']) ?></span>
                     </td>
                     <td class="kigyo-name">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['企業略称']) ?></span>
                     </td>
                     <td class="tenpo-code table-cell-right">
-                        <span>1111</span>
+                        <span><?= h($row['店舗CD']) ?></span>
                     </td>
                     <td class="tenpo-name">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['店舗名称']) ?></span>
                     </td>
                     <td class="shiiresaki-name">
-                        <span>最大文字数最大文字数最大文字数最大文字数最大文字数</span>
+                        <span><?= h($row['仕入先略称']) ?></span>
                     </td>
                     <td class="denpyo-number table-cell-right">
-                        <span class="link-text" data-row-number="1">12345678</span>
+                        <span class="link-text" data-row-number="<?= $row['行番号'] ?>"><?= h($row['企業伝票番号']) ?></span>
                     </td>
                     <td class="shukka-taxExcluded table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['出荷税抜金額']) ?>
                         </span>
                     </td>
                     <td class="shukka-taxOnly table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['出荷消費税']) ?>
                         </span>
                     </td>
                     <td class="kaikake-taxExcluded table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['買掛税抜金額']) ?>
                         </span>
                     </td>
                     <td class="kaikake-taxOnly table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['買掛消費税']) ?>
                         </span>
                     </td>
                     <td class="difference-taxExcluded table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['差異税抜金額']) ?>
                         </span>
                     </td>
                     <td class="difference-taxOnly table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?= number_format($row['差異消費税']) ?>
                         </span>
                     </td>
                     <td class="difference-total table-cell-right">
                         <span>
-                            <?= number_format(12345678) ?>
+                            <?php if ($requestData['kingakuDisplayKubun'] == '0'): ?>
+                                <?= number_format($row['差異累計金額_本部']) ?>
+                            <?php else: ?>
+                                <?= number_format($row['差異累計金額_店舗']) ?>
+                            <?php endif; ?>
                         </span>
                     </td>
                     <td class="jisha-denpyo-number table-cell-right">
-                        <span>12345678</span>
+                        <span><?= h($row['仕入先企業伝票番号']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>

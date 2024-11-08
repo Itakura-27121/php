@@ -6,7 +6,6 @@
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
-/*global layerForm_loadLayerDetail: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 
@@ -197,9 +196,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //明細部：リンク押下
     $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
-        // TODO:asOnClick_loadLayerDetail()が引数で行番号を受け取るように修正・リンク押下時にrow-numberに行番号をセットするようにした後、↓コメントアウト解除
-        // asOnClick_loadLayerDetail($(event.currentTarget).data("row-number"));
-        asOnClick_loadLayerDetail();
+        asOnClick_loadLayerDetail($(event.currentTarget).data("row-number"));
     });
 
     /*--------------------
@@ -711,7 +708,7 @@ function as_loadMeisai_forAppend_error(code) {
 /**
  * loadLayerDetailボタン押下時処理。
  */
-function asOnClick_loadLayerDetail() {
+function asOnClick_loadLayerDetail(rowNumber) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -725,7 +722,8 @@ function asOnClick_loadLayerDetail() {
     //isModified_meisaiForm = false;
 
     //レイヤ表示
-    as_loadLayerDetail(aspit.getFormData(null, null, null));
+    const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
+    as_loadLayerDetail(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**

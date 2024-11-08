@@ -166,7 +166,7 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -176,10 +176,7 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
-        return $rowCount;
+        return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
 
     /**
@@ -187,14 +184,14 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WK_買掛照合]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -211,105 +208,131 @@ SQL;
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkByCriteria(string $createDateTime, array $criteria): int
     {
+        // 金額表示の判断
+        if ($criteria['kingakuDisplayKubun']) {
+            $denpyoKingaku = '[店舗伝票合計金額]';
+            $denpyoUchizeiTax = '[店舗伝票内税消費税金額]';
+            $denpyoSotozeiTax = '[店舗伝票外税消費税金額]';
+        } else {
+            $denpyoKingaku = '[伝票合計金額]';
+            $denpyoUchizeiTax = '[伝票内税消費税金額]';
+            $denpyoSotozeiTax = '[伝票外税消費税金額]';
+        }
         //SQL構築
+        //TODO:FCザージーは考慮してない,where句べた書き,全ての店舗・全伝票
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WK_買掛照合]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[売上日]
+,[精算仕入日]
+,[仕入日]
+,[企業CD]
+,[店舗CD]
+,[企業略称]
+,[店舗名称]
+,[企業伝票番号]
+,[伝票合計金額_売上伝票]
+,[伝票合計金額_仕入伝票]
+,[伝票区分]
+,[買掛月度違いﾌﾗｸﾞ]
+,[仕入先企業伝票番号]
+,[仕入先CD]
+,[仕入先略称]
+,[出荷税抜金額]
+,[出荷消費税]
+,[買掛税抜金額]
+,[買掛消費税]
+,[差異税抜金額]
+,[差異消費税]
+,[行番号]
+
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,[S_売上伝票HF].[売上日]
+,[S_仕入伝票HF].[精算仕入日]
+,ISNULL([S_売上伝票HF].[出荷日], [S_仕入伝票HF].[仕入日]) as 仕入日
+,[M_企業].[企業CD]
+,[M_店舗].[店舗CD]
+,[M_企業].[企業略称]
+,[M_店舗].[店舗名称]
+,ISNULL([S_売上伝票HF].[企業伝票番号], [S_仕入伝票HF].[企業伝票番号]) as 企業伝票番号
+,ISNULL([S_売上伝票HF].[伝票合計金額], 0) as 伝票合計金額_売上伝票
+,ISNULL([S_仕入伝票HF].[伝票合計金額], 0) as 伝票合計金額_仕入伝票
+,ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) as 伝票区分
+,CASE WHEN [S_仕入伝票HF].[企業CD] IS NOT NULL
+            AND [S_売上伝票HF].[企業CD] IS NOT NULL
+            AND [S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+            AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
+                <>
+                LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
+      THEN 1
+      ELSE 0
+       END AS 買掛月度違いﾌﾗｸﾞ
+,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
+      THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号])
+      ELSE '' END as 仕入先企業伝票番号
+,[M_企業仕入先].[仕入先CD]
+,[M_企業仕入先].[仕入先略称]
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷消費税
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))
+            - (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+,CASE WHEN (ISNULL([S_売上伝票HF].[伝票区分], [S_仕入伝票HF].[伝票区分]) = 1) THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))
+            - (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
+ FROM [S_売上伝票HF] WITH (NOLOCK)
+ FULL JOIN [S_仕入伝票HF] WITH (NOLOCK)
+        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
+       AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+ LEFT JOIN [M_企業] WITH (NOLOCK)
+        ON [M_企業].[企業CD] = ISNULL([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD])
+ LEFT JOIN [M_店舗] WITH (NOLOCK)
+        ON [M_店舗].[企業CD] = ISNULL([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD])
+       AND [M_店舗].[店舗CD] = ISNULL([S_売上伝票HF].[店舗CD], [S_仕入伝票HF].[店舗CD])
+ LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH (NOLOCK)
+        ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
+       AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH (NOLOCK)
+        ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
+       AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+ LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
+        ON [M_企業仕入先].[企業CD] = ISNULL([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD])
+       AND [M_企業仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
+ LEFT JOIN [M_仕入先] WITH (NOLOCK)
+        ON [M_仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
+ WHERE
+     (
+        ISNULL(S_売上伝票HF.売上日, '0000/00/00') BETWEEN '2020/01/01' AND '2024/12/31'
+        OR ISNULL(S_仕入伝票HF.精算仕入日, '0000/00/00') BETWEEN '2020/01/01' AND '2024/12/31'
+    )
+    AND ISNULL(S_売上伝票HF.企業CD, S_仕入伝票HF.企業CD) = 82430000
+    AND ISNULL(S_売上伝票HF.仕入先CD,S_仕入伝票HF.仕入先CD) = 82430000
+    AND ISNULL(S_売上伝票HF.支払区分, S_仕入伝票HF.支払区分) = 0
+    AND ISNULL(S_仕入伝票HF.伝票区分, 0) <> 2
+    AND (M_仕入先.発注区分 < 3)
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
-        //---------------------------------------------------------
-        // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
-        // 残りの条件は後述
-        //---------------------------------------------------------
-
-        //--------------------
-        // コード
-        //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
-                break;
-        }
-
-        //--------------------
-        // 名称
-        //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -414,11 +437,11 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WK_買掛照合]レコード取得処理（ページネーションあり）。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WK_買掛照合].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -429,7 +452,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WK_買掛照合] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -451,35 +474,63 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+[作成日時]
+,[AspitID]
+,[売上日]
+,[精算仕入日]
+,[仕入日]
+,[企業CD]
+,[店舗CD]
+,[企業略称]
+,[店舗名称]
+,[企業伝票番号]
+,[伝票合計金額_売上伝票]
+,[伝票合計金額_仕入伝票]
+,[伝票区分]
+,[買掛月度違いﾌﾗｸﾞ]
+,[仕入先企業伝票番号]
+,[仕入先CD]
+,[仕入先略称]
+,[出荷税抜金額]
+,[出荷消費税]
+,[買掛税抜金額]
+,[買掛消費税]
+,[差異税抜金額]
+,[差異消費税]
 ,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+,(
+    SELECT SUM (買掛照合.[差異税抜金額]) + SUM(買掛照合.[差異消費税])
+      FROM [WK_買掛照合] AS 買掛照合
+     WHERE 買掛照合.[行番号] <= [WK_買掛照合].[行番号]
+       AND 買掛照合.[作成日時] = :createDateTime_1
+       AND 買掛照合.[AspitID] = :aspitId_1
+) AS 差異累計金額_本部
+,(
+    SELECT SUM (買掛照合.[差異税抜金額]) + SUM(買掛照合.[差異消費税])
+      FROM [WK_買掛照合] AS 買掛照合
+     WHERE 買掛照合.[行番号] <= [WK_買掛照合].[行番号]
+       AND 買掛照合.[作成日時] = :createDateTime_2
+       AND 買掛照合.[AspitID] = :aspitId_2
+) AS 差異累計金額_店舗
+ FROM [WK_買掛照合] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_3
+ AND [AspitID] = :aspitId_3
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
  ORDER BY [行番号]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $createDateTime);
+        $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('createDateTime_3', $createDateTime);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_3', $this->getAspitID());
         $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
         $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
         $pagingData->data = $data;
 
         return $pagingData;
@@ -903,7 +954,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。
