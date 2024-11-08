@@ -104,6 +104,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('kigyo', ['value' => $searchFormData['logonKigyoCode']]) ?>
         <?php endif ?>
         <tr>
             <td class="criteria-cell-label-search" id="idShiiresakiSearch">
@@ -124,6 +126,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full']) ?>
                 </td>
             </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('tenpo', ['value' => $searchFormData['logonTenpoCode']]) ?>
         <?php endif ?>
         <tr>
             <td class="criteria-cell-label" rowspan="2">
@@ -188,6 +192,7 @@ use App\View\AspitFoodView;
         <?php endif ?>
     </table>
 </div>
+<?= $this->AspitFood->hidden('fcmode', ['value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

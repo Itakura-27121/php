@@ -114,7 +114,7 @@ SELECT * FROM M_店舗
 SQL;
         //FCｻﾞｰの場合
         if ($fcmode === FcMode::FC_SER) {
-            $sql = str_replace('[企業CD]','[FCｻﾞｰ企業CD]',$sql);
+            $sql = str_replace('[企業CD]', '[FCｻﾞｰ企業CD]', $sql);
         }
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('logonKigyoCode', $this->getAspitSession()->workComCode());
@@ -310,17 +310,50 @@ SELECT
        AND [M_企業仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
  LEFT JOIN [M_仕入先] WITH (NOLOCK)
         ON [M_仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
- WHERE ISNULL(S_売上伝票HF.企業CD, S_仕入伝票HF.企業CD) = 82430000
-   AND ISNULL(S_売上伝票HF.仕入先CD,S_仕入伝票HF.仕入先CD) = 82430000
-   AND ISNULL(S_売上伝票HF.支払区分, S_仕入伝票HF.支払区分) = 0
-   AND ISNULL(S_仕入伝票HF.伝票区分, 0) <> 2
-   AND (M_仕入先.発注区分 < 3)
+ WHERE ISNULL([S_売上伝票HF].[支払区分], [S_仕入伝票HF].[支払区分]) = 0
+   AND ISNULL([S_仕入伝票HF].[伝票区分], 0) <> 2
+   AND ([M_仕入先].[発注区分] < 3)
 SQL;
-
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
 
+        //--------------------
+        //FCｼﾞｰログオンの場合
+        //--------------------
+        if ($criteria['fcmode'] === FcMode::FC_SEE) {
+            $sql .= <<<SQL_PARTS
+ AND [M_店舗].[FCｵｰﾅｰ企業CD] = :logonKigyoCode
+SQL_PARTS;
+            $parameterInfoList->addStrValue('logonKigyoCode', $this->getAspitSession()->WorkComCode());
+        }
+        //--------------------
+        //企業指定有り
+        //--------------------
+        if ($criteria['kigyo'] <> 0) {
+            $sql .= <<<SQL_PARTS
+ AND ISNULL([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD]) = :kigyoCode
+SQL_PARTS;
+            $parameterInfoList->addStrValue('kigyoCode', $criteria['kigyo']);
+        }
+        //--------------------
+        //仕入先指定有り
+        //--------------------
+        if ($criteria['shiiresaki'] <> 0) {
+            $sql .= <<<SQL_PARTS
+ AND ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD]) = :shiiresaki
+SQL_PARTS;
+            $parameterInfoList->addStrValue('shiiresaki', $criteria['shiiresaki']);
+        }
+        //--------------------
+        //店舗指定有り
+        //--------------------
+        if ($criteria['tenpo'] <> 0) {
+            $sql .= <<<SQL_PARTS
+ AND ISNULL([S_売上伝票HF].[店舗CD], [S_仕入伝票HF].[店舗CD]) = :tenpoCode
+SQL_PARTS;
+            $parameterInfoList->addStrValue('tenpoCode', $criteria['tenpo']);
+        }
         //--------------------
         //売上日
         //--------------------

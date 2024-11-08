@@ -147,9 +147,11 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             $todayDate = date_create_immutable('today');
             $searchFormData = [
-                'minYear'       => $todayDate->modify('-2 year')->format('Y'),
-                'maxYear'       => $todayDate->modify('+2 year')->format('Y'),
-                'targetDateTo'  => $todayDate->format('Y/m/d'),
+                'minYear'        => $todayDate->modify('-2 year')->format('Y'),
+                'maxYear'        => $todayDate->modify('+2 year')->format('Y'),
+                'targetDateTo'   => $todayDate->format('Y/m/d'),
+                'logonKigyoCode' => $this->getWorkComCode(),
+                'logonTenpoCode' => $this->getWorkBrcCode(),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
@@ -195,10 +197,17 @@ class Tkf120Controller extends BaseAspitKaikakeController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+
+        //金額表示区分のデフォルト値
+        if ($this->isTenpo()) {
+            $kingakuDisplayKubun = '1';
+        } else {
+            $kingakuDisplayKubun = '0';
+        }
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'protoName'      => '',
+            'createDateTime'      => '',
+            'kingakuDisplayKubun' => $kingakuDisplayKubun,
         ];
         $dao = new Tkf120Dao($this);
         $pagingData = new PagingItem();

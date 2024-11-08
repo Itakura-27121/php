@@ -168,6 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //TODO:各セレクトボックスで適切なものが出るようにする
     //企業セレクト用
     let $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
