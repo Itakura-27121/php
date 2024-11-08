@@ -170,8 +170,9 @@ class Tuf010Controller extends BaseAspitUrikakeController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'isChoai'        => '0',
+            'kingakuDisplayKubun' => '0',
+            'createDateTime'      => '',
+            'isChoai'             => '0',
         ];
         $dao = new Tuf010Dao($this);
         $pagingData = new PagingItem();
