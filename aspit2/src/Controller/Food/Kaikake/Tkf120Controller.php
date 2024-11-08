@@ -156,7 +156,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($this->getFCMode());
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -169,8 +169,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定

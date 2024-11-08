@@ -2,7 +2,6 @@
 //インポート
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
-use App\Common\Enum\UserType;
 use App\Common\Utility\DateTimeUtility;
 use App\View\AspitFoodView;
 
@@ -171,20 +170,22 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                金額表示区分
-            </td>
-            <td>
-                <?php
-                $kingakuDisplayKubunOptions = [
-                    '0' => '本部金額',
-                    '1' => '店舗金額',
-                ];
-                ?>
-                <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
-            </td>
-        </tr>
+        <?php if (($fcmode <> FcMode::FC_SEE) && (!$isTenpo) && $settingList['existUseTenpoTanka']): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    金額表示区分
+                </td>
+                <td>
+                    <?php
+                    $kingakuDisplayKubunOptions = [
+                        '0' => '本部金額',
+                        '1' => '店舗金額',
+                    ];
+                    ?>
+                    <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
+                </td>
+            </tr>
+        <?php endif ?>
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
