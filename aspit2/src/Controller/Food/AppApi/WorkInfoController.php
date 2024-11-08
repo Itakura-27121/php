@@ -211,8 +211,10 @@ class WorkInfoController extends BaseAppApiController
                 if (array_key_exists($targetYmd, $workKintaiData)) {
                     $workKintai = $workKintaiData[$targetYmd];
                     if ($tmpDate <= $today) {
-                        //勤怠実績の勤務区分はシステム日付以前の場合のみ参照する
-                        $workType = $workKintai['勤務区分名称'];
+                        //勤怠実績の勤務区分はシステム日付以前の場合のみ参照する（ただし公休の場合を除く）
+                        if ($workKintai['勤務区分名称'] != '公休') {
+                            $workType = $workKintai['勤務区分名称'];
+                        }
                     }
                     $workTenpoTime['tenpo'] = $workKintai['店舗名称'];
                     if ($workKintai['出勤時間'] || $workKintai['退勤時間']) {
