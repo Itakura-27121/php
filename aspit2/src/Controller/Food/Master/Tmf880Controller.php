@@ -361,6 +361,9 @@ class Tmf880Controller extends BaseAspitMasterController
                     'baseDate'   => $this->getBaseDate()
                 ]);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Tmf880Controller->loadSelection：検索結果最大件数超過エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->loadSelection：設定対象選択画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

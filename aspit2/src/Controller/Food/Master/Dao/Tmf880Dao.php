@@ -647,6 +647,7 @@ SQL;
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitRecordLimitOverException 最大表示件数超過時
      */
     public function selectSelection(array $criteria): array
     {
@@ -673,7 +674,8 @@ SQL;
         // ・店舗設定の M_仕入先ｶﾚﾝﾀﾞ、M_発注締時間 は、営業所CD=0で登録される。
         // ・画面上の"全営業所"は営業所CD=0であるため、M_仕入先営業所設定が存在する場合、M_仕入先営業所設定の営業所配下でも取得されてしまう。
         // ・それを回避するため、M_仕入先営業所設定が存在する場合は"全営業所"では取得せず、紐づく営業所配下で取得する。（"店舗表示有無"参照）
-        return array_reduce($data, function ($carry, $item) use ($criteria) {
+        $count = 0;
+        $result = array_reduce($data, function ($carry, $item) use ($criteria, &$count) {
             //検索条件
             $haisouPattern = $criteria['haisouPattern'];
             $targetDateFrom = $criteria['targetDateFrom'];
@@ -693,6 +695,7 @@ SQL;
                     'kigyoList' => [],
                 ];
                 if ($isGetRowData && $item['営業所設定件数']) {
+                    $count += $item['営業所設定件数'];
                     $rowData = $this->selectRowDataInSelection($key0, $key1, '0', '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, '0', '0', $row['配送パターンCD'], $row['対象日付']);
@@ -708,6 +711,7 @@ SQL;
                     'tenpoList' => [],
                 ];
                 if ($isGetRowData && $item['企業設定件数']) {
+                    $count += $item['企業設定件数'];
                     $rowData = $this->selectRowDataInSelection($key0, $key1, $key2, '0', $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, $key2, '0', $row['配送パターンCD'], $row['対象日付']);
@@ -722,6 +726,7 @@ SQL;
                     'rowList' => [],
                 ];
                 if ($isGetRowData && $item['店舗設定件数']) {
+                    $count += $item['店舗設定件数'];
                     $rowData = $this->selectRowDataInSelection($key0, '0', $key2, $key3, $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, $key2, $key3, $row['配送パターンCD'], $row['対象日付']);
@@ -731,6 +736,13 @@ SQL;
             }
             return $carry;
         }, []);
+
+        //設定件数が最大表示件数を超える場合、エラー
+        if ($count > Tmf880Controller::MEISAI_MAX_COUNT) {
+            throw new AspitRecordLimitOverException(Tmf880Controller::MEISAI_MAX_COUNT);
+        }
+
+        return $result;
     }
 
     /**
