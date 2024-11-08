@@ -128,6 +128,7 @@ $convertHasuDigit = function ($hasuDigitKubun): int {
                             data-kigyo-shokuzai-name="<?= $row['企業食材名称']; ?>"
                             data-gyosha-shokuzai-code="<?= $row['業者食材CD']; ?>"
                             data-kikaku="<?= $row['規格']; ?>"
+                             data-use-start-date="<?= $row['取扱開始日']; ?>"
                             data-use-end-date="<?= $row['取扱終了日']; ?>"
                             data-daibunrui-code="<?= $row['大分類CD']; ?>"
                             data-chubunrui-code="<?= $row['中分類CD']; ?>"

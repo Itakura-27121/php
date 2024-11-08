@@ -635,6 +635,7 @@ $mainTitleClass = $Tsf050requestData->getTitleClass();
                 data-kigyo-shokuzai-code="<?= h($meisaiData['企業食材CD']); ?>"
                 data-soubahin="<?= h($meisaiData['相場品区分']); ?>"
                 data-shokuchi="<?= h($meisaiData['諸口区分']); ?>"
+                data-use-start-date
                 data-use-end-date="<?= h($meisaiData['取扱終了日']); ?>"
                 data-row-index="<?= h($xIdx); ?>">
                 <td class="shokuzai-name <?= h($shokuzaiNameClass); ?>">
