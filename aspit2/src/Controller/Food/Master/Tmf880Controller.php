@@ -393,7 +393,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //・ワーク登録
             $dao->insertWorkBeforeDeleteMeisai($requestData, $createDateTime);
             //・チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteMeisai($createDateTime);
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteMeisai();
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteMeisai：明細削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -430,7 +430,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //・ワーク登録
             $dao->insertWorkBeforeUpdateSingle($requestData, $createDateTime);
             //・チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateSingle($requestData, $createDateTime);
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateSingle();
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateSingle：個別更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -463,7 +463,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //・ワーク登録
             $dao->insertWorkBeforeDeleteSingle($requestData, $createDateTime);
             //・チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteSingle($createDateTime);
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeDeleteSingle();
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationDeleteSingle：個別削除前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -502,7 +502,7 @@ class Tmf880Controller extends BaseAspitMasterController
             //・ワーク登録
             $dao->insertWorkBeforeUpdateMultiple($requestData, $createDateTime);
             //・チェック結果の取得
-            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateMultiple($requestData, $createDateTime);
+            [$resultType, $resultMessage] = $dao->selectValidationBeforeUpdateMultiple($createDateTime);
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf880Controller->getValidationUpdateMultiple：一括更新前チェック結果取得エラー', $e);
             $resultMessage = $this->getMessage($e->getCode());
@@ -553,6 +553,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->logger->error('Tmf880Controller->deleteMeisai：明細削除処理チェックエラー', $e);
             } else {
                 $this->logger->error('Tmf880Controller->deleteMeisai：明細削除処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             }
         }
 
@@ -602,6 +603,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->logger->error('Tmf880Controller->updateSingle：個別更新処理チェックエラー', $e);
             } else {
                 $this->logger->error('Tmf880Controller->updateSingle：個別更新処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             }
         }
 
@@ -650,6 +652,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->logger->error('Tmf880Controller->deleteSingle：個別削除処理チェックエラー', $e);
             } else {
                 $this->logger->error('Tmf880Controller->deleteSingle：個別削除処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             }
         }
 
@@ -699,6 +702,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->logger->error('Tmf880Controller->updateMultiple：一括更新処理チェックエラー', $e);
             } else {
                 $this->logger->error('Tmf880Controller->updateMultiple：一括更新処理エラー', $e);
+                $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             }
         }
 
