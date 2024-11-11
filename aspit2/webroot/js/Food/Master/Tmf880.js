@@ -1306,11 +1306,21 @@ function asStartPaginationCalender_loadMeisai(vAddWeek = 0) {
         asControlEnableFilter_loadMeisai();
         asControlLoadLayer_loadMeisai();
         asControlDelete_loadMeisai();
-    }).fail(() => {
+    }).fail((vResultCode) => {
         //・エラー時
         //明細Divを非表示・メッセージ表示
         $("#resultContainer").empty().hide();
-        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        switch (vResultCode) {
+            case CODE_SQL_TIMEOUT:
+                asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                break;
+            case CODE_SEARCHED_RECORD_LIMIT_OVER:
+                asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, MEISAI_MAX_COUNT));
+                break;
+            default:
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                break;
+        }
     }).always(() => {
         //検索条件入力部非表示化
         asToggleSearchBlock(false);
@@ -1368,11 +1378,21 @@ function asStartPaginationCalender_loadLayerMultiple(vAddWeek = 0) {
     }
     xPromise.then(() => {
         //・正常終了
-    }).fail(() => {
+    }).fail((vResultCode) => {
         //・エラー時
         //レイヤ本体を非表示・メッセージ表示
         $("#detailArea_loadLayer").empty().hide();
-        asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
+        switch (vResultCode) {
+            case CODE_SQL_TIMEOUT:
+                asShowMainMessage_loadLayer(getAspitMessage(CODE_SQL_TIMEOUT));
+                break;
+            case CODE_SEARCHED_RECORD_LIMIT_OVER:
+                asShowMainMessage_loadLayer(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, MEISAI_MAX_COUNT));
+                break;
+            default:
+                asShowMainMessage_loadLayer(getAspitMessage(CODE_DB_ERROR));
+                break;
+        }
     }).always(() => {
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
@@ -1417,7 +1437,8 @@ function dfd_loadCalender(vLoadType, vData) {
         , url: URL_LOAD_CALENDER
         , data: vData
         , success: () => {
-            if ($container.find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+            const xResultCode = $container.find(".result-code").val() - 0;
+            if (xResultCode === CODE_SUCCESSFUL) {
                 //対象期間の更新
                 $modifiedTargetDate.val($container.find(".modified-target-date").val());
                 //曜日チェックボックス：チェックOFFにする
@@ -1426,7 +1447,8 @@ function dfd_loadCalender(vLoadType, vData) {
                 $container.find("input[name='checkCell[]']").filter((index, elem) => xCheckedList.includes(elem.value)).prop("checked", true);
                 xDeferred.resolve();
             } else {
-                xDeferred.reject();
+                //エラーコードを渡して、Promise->fail()でメッセージ表示
+                xDeferred.reject(xResultCode);
             }
         }
         , error: () => {
@@ -1471,14 +1493,16 @@ function dfd_loadSelection(vLoadType, vData) {
         , url: URL_LOAD_SELECTION
         , data: vData
         , success: () => {
-            if ($(xSelector).find(".result-code").val() - 0 === CODE_SUCCESSFUL) {
+            const xResultCode = $(xSelector).find(".result-code").val() - 0;
+            if (xResultCode === CODE_SUCCESSFUL) {
                 if (xIsFixedMidashi) {
                     //固定見出しを再作成
                     FixedMidashi.create();
                 }
                 xDeferred.resolve();
             } else {
-                xDeferred.reject();
+                //エラーコードを渡して、Promise->fail()でメッセージ表示
+                xDeferred.reject(xResultCode);
             }
         }
         , error: () => {
