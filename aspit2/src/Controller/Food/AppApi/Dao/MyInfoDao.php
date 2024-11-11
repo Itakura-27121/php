@@ -233,7 +233,7 @@ SQL;
      * 勤怠実績メッセージの取得処理。
      *
      * @param AspitAppAccessData $accessData アクセスデータ
-     * @return string 勤怠申請サブタイトル
+     * @return string 勤怠実績メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectWorkMessage(AspitAppAccessData $accessData): string
