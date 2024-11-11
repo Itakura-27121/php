@@ -192,7 +192,6 @@ use App\View\AspitFoodView;
         <?php endif ?>
     </table>
 </div>
-<?= $this->AspitFood->hidden('fcmode', ['value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

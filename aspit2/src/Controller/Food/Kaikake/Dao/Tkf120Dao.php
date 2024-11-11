@@ -163,12 +163,12 @@ SQL;
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTable(string $createDateTime, array $criteria): int
+    public function insertWorkTable(string $createDateTime,string $fcmode, array $criteria): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        return $this->insertWorkByCriteria($createDateTime, $criteria);
+        return $this->insertWorkByCriteria($createDateTime,$fcmode, $criteria);
     }
 
     /**
@@ -205,7 +205,7 @@ SQL;
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria): int
+    private function insertWorkByCriteria(string $createDateTime,$fcmode,array $criteria): int
     {
         // 金額表示の判断
         if ($criteria['kingakuDisplayKubun']) {
@@ -301,7 +301,7 @@ SQL;
         //--------------------
         //FROM句FCｻﾞｰの時
         //--------------------
-        if ($criteria['fcmode'] === FcMode::FC_SER) {
+        if ($fcmode === FcMode::FC_SER) {
             $sql .= <<<SQL_PARTS
  FROM (SELECT T売上.*
           FROM (SELECT *
@@ -412,7 +412,7 @@ SQL_PARTS;
         //--------------------
         //FCｼﾞｰログオンの場合
         //--------------------
-        if ($criteria['fcmode'] === FcMode::FC_SEE) {
+        if ($fcmode === FcMode::FC_SEE) {
             $sql .= <<<SQL_PARTS
  AND [M_店舗].[FCｵｰﾅｰ企業CD] = :logonKigyoCode_9
 SQL_PARTS;
