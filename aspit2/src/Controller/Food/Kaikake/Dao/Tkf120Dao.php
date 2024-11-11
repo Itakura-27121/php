@@ -290,10 +290,99 @@ SELECT
        END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))
             - (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
 ,ROW_NUMBER() over (ORDER BY ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]),[M_店舗].[店舗CD],ISNULL([S_売上伝票HF].[企業伝票番号],[S_仕入伝票HF].[企業伝票番号])) AS 行番号
+
+
+
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $aspitSession = $this->getAspitSession();
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        //--------------------
+        //FROM句FCｻﾞｰの時
+        //--------------------
+        if ($criteria['fcmode'] === FcMode::FC_SER) {
+            $sql .= <<<SQL_PARTS
+ FROM (SELECT T売上.*
+          FROM (SELECT *
+                  FROM S_売上伝票HF WITH(NOLOCK)
+                 WHERE EXISTS (SELECT 'X'
+                                 FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
+                                WHERE M企業.企業CD = M店舗.企業CD
+                                  AND M企業.企業CD = S_売上伝票HF.企業CD
+                                  AND M企業.企業CD = :logonKigyoCode_1
+                                UNION
+                               SELECT 'X'
+                                 FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
+                                WHERE M企業.企業CD = M店舗.企業CD
+                                  AND M企業.企業CD = S_売上伝票HF.企業CD
+                                  AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_2)
+               )T売上 INNER JOIN (SELECT M企業.企業CD,M店舗.店舗CD
+                                   FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
+                                  WHERE M企業.企業CD = M店舗.企業CD
+                                    AND M企業.企業CD = :logonKigyoCode_3
+                                  UNION
+                                  SELECT M企業.企業CD,M店舗.店舗CD
+                                    FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
+                                   WHERE M企業.企業CD = M店舗.企業CD
+                                     AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_4) T企業店舗
+                             ON T売上.企業CD = T企業店舗.企業CD
+                            AND T売上.店舗CD = T企業店舗.店舗CD
+      ) S_売上伝票HF
+ FULL JOIN (SELECT T仕入.*
+              FROM (SELECT *
+                      FROM S_仕入伝票HF WITH (NOLOCK)
+                     WHERE EXISTS (SELECT 'X'
+                                       FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
+                                      WHERE M企業.企業CD = M店舗.企業CD
+                                        AND M企業.企業CD = S_仕入伝票HF.企業CD
+                                        AND M企業.企業CD = :logonKigyoCode_5
+                                      UNION
+                                     SELECT 'X'
+                                       FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
+                                      WHERE M企業.企業CD = M店舗.企業CD
+                                        AND M企業.企業CD = S_仕入伝票HF.企業CD
+                                        AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_6)
+                   ) T仕入 INNER JOIN (SELECT M企業.企業CD, M店舗.店舗CD
+                                FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
+                               WHERE M企業.企業CD = M店舗.企業CD
+                                 AND M企業.企業CD = :logonKigyoCode_7
+                               UNION
+                              SELECT M企業.企業CD, M店舗.店舗CD
+                                FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
+                               WHERE M企業.企業CD = M店舗.企業CD
+                                 AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_8
+                   ) T企業店舗
+                ON T仕入.企業CD = T企業店舗.企業CD
+               AND T仕入.店舗CD = T企業店舗.店舗CD
+    ) S_仕入伝票HF
+        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
+       AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+SQL_PARTS;
+            $parameterInfoList->addStrValue('logonKigyoCode_1', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_2', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_3', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_4', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_5', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_6', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_7', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_8', $aspitSession->WorkComCode());
+        }
+        //--------------------
+        //FROM句FCｻﾞｰ以外の時
+        //--------------------
+        else {
+            $sql .= <<<SQL_PARTS
  FROM [S_売上伝票HF] WITH (NOLOCK)
  FULL JOIN [S_仕入伝票HF] WITH (NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+SQL_PARTS;
+        }
+        //--------------------
+        //FROM句共通部分
+        //--------------------
+        $sql .= <<<SQL_PARTS
  LEFT JOIN [M_企業] WITH (NOLOCK)
         ON [M_企業].[企業CD] = ISNULL([S_売上伝票HF].[企業CD], [S_仕入伝票HF].[企業CD])
  LEFT JOIN [M_店舗] WITH (NOLOCK)
@@ -310,22 +399,24 @@ SELECT
        AND [M_企業仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
  LEFT JOIN [M_仕入先] WITH (NOLOCK)
         ON [M_仕入先].[仕入先CD] = ISNULL([S_売上伝票HF].[仕入先CD], [S_仕入伝票HF].[仕入先CD])
+SQL_PARTS;
+
+        //--------------------
+        //WHERE句の共通部分
+        //--------------------
+        $sql .= <<<SQL_PARTS
  WHERE ISNULL([S_売上伝票HF].[支払区分], [S_仕入伝票HF].[支払区分]) = 0
    AND ISNULL([S_仕入伝票HF].[伝票区分], 0) <> 2
-   AND ([M_仕入先].[発注区分] < 3)
-SQL;
-        $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-
+   AND [M_仕入先].[発注区分] < 3
+SQL_PARTS;
         //--------------------
         //FCｼﾞｰログオンの場合
         //--------------------
         if ($criteria['fcmode'] === FcMode::FC_SEE) {
             $sql .= <<<SQL_PARTS
- AND [M_店舗].[FCｵｰﾅｰ企業CD] = :logonKigyoCode
+ AND [M_店舗].[FCｵｰﾅｰ企業CD] = :logonKigyoCode_9
 SQL_PARTS;
-            $parameterInfoList->addStrValue('logonKigyoCode', $this->getAspitSession()->WorkComCode());
+            $parameterInfoList->addStrValue('logonKigyoCode_9', $aspitSession->WorkComCode());
         }
         //--------------------
         //企業指定有り
