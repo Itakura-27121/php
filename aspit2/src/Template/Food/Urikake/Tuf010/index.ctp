@@ -168,8 +168,6 @@ use App\View\AspitFoodView;
                     <?= $this->Form->radio('kingakuDisplayKubun', $kingakuDisplayKubunOptions, ['val' => h($searchFormData['kingakuDisplayKubun'])]); ?>
                 </td>
             </tr>
-        <?php else: ?>
-            <?= $this->AspitFood->hidden('kingakuDisplayKubun', ['value' => '0']) ?>
         <?php endif; ?>
     </table>
 </div>
