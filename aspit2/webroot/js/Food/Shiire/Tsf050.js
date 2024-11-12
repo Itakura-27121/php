@@ -804,10 +804,12 @@ function asChangeIsanInfoClass() {
  * 仕入日の変更時処理
  */
 function asChange_shiireDate() {
-    afValidateShiireDateSeisanShiireDate();
+    //・各種表示制御
     asChangeUseEndShokuzai();
     asShowOldTaxRateFlag();
     shiireDate.setWeekName();
+    //・入力チェック
+    afValidateShiireDateSeisanShiireDate();
 }
 
 /**
