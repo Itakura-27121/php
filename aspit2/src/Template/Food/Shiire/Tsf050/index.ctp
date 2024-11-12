@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @var array             $rangeYearList
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成(ロジック未実装) by 白水
  * @version Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
+ * @version Rev 24.11.08 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 
 /**
@@ -635,6 +636,7 @@ $mainTitleClass = $Tsf050requestData->getTitleClass();
                 data-kigyo-shokuzai-code="<?= h($meisaiData['企業食材CD']); ?>"
                 data-soubahin="<?= h($meisaiData['相場品区分']); ?>"
                 data-shokuchi="<?= h($meisaiData['諸口区分']); ?>"
+                data-use-start-date
                 data-use-end-date="<?= h($meisaiData['取扱終了日']); ?>"
                 data-row-index="<?= h($xIdx); ?>">
                 <td class="shokuzai-name <?= h($shokuzaiNameClass); ?>">

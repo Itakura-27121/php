@@ -36,6 +36,7 @@
  * 「仕入伝票」画面用JavaScriptファイル
  *
  * @version Rev 19.6.24  No.18_015 軽減税率対応(s-57) ロジック実装 by 川村
+ * @version Rev 24.11.08 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 
 /**
@@ -456,11 +457,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dataForm input[name=taxRateDisplaySwitch]", asToggleTaxRateBlock);
 
     //仕入日
-    $(document).on("change", "#shiireDate_Y, #shiireDate_M, #shiireDate_D", function () {
-        asChangeUseEndShokuzai();
-        asShowOldTaxRateFlag();
-        shiireDate.setWeekName();
-    });
+    $(document).on("change", "#shiireDate_Y, #shiireDate_M, #shiireDate_D", asChange_shiireDate);
     //精算仕入日
     $(document).on("change", "#seisanShiireDate_Y, #seisanShiireDate_M, #seisanShiireDate_D", asChange_seisanShiireDate);
     //使用日
@@ -644,7 +641,7 @@ function asInitialize() {// jshint ignore:line
     if (EXIST_EDITABLE_MESSAGE) {
         $("#messageContainer_header").removeClass("display-none");
     } else {
-        afValidateSeisanShiireDate();
+        afValidateShiireDateSeisanShiireDate();
     }
 
     //伝票金額計算
@@ -804,6 +801,18 @@ function asChangeIsanInfoClass() {
 }
 
 /**
+ * 仕入日の変更時処理
+ */
+function asChange_shiireDate() {
+    //・各種表示制御
+    asChangeUseEndShokuzai();
+    asShowOldTaxRateFlag();
+    shiireDate.setWeekName();
+    //・入力チェック
+    afValidateShiireDateSeisanShiireDate();
+}
+
+/**
  * 精算仕入日の変更時処理
  */
 function asChange_seisanShiireDate() {
@@ -813,7 +822,7 @@ function asChange_seisanShiireDate() {
     asShowAfterReduceTaxRateColumn();
     seisanShiireDate.setWeekName();
     //・入力チェック
-    afValidateSeisanShiireDate();
+    afValidateShiireDateSeisanShiireDate();
     //伝票金額計算は、精算仕入日が正常な場合のみ行いたいので再判断。
     if (afValidateDate_seisanShiireDate()) {
         calculateKingakuAndTax();
@@ -1040,18 +1049,19 @@ function afGet_henpinMotoYM() {
 }
 
 /**
- * 精算仕入日の変更時入力チェック処理。
+ * 仕入日と精算仕入日の変更時入力チェック処理。
  *
  * ・初期処理時や選択変更の際に、エラー時メッセージ表示のため。
  *
  * 以下チェックを行う。エラーが出た時点で以降のチェックは行わない。
- * ・日付妥当性チェック
+ * ・精算仕入日の日付妥当性チェック
  * ・在庫締済チェック
  * ・買掛締済チェック
+ * ・仕入日と取扱開始日の整合性チェック
  *
- * @return {bool} チェックOKの場合true
+ * @return {boolean} チェックOKの場合true
  */
-function afValidateSeisanShiireDate() {
+function afValidateShiireDateSeisanShiireDate() {
     if (!afValidateDate_seisanShiireDate()) {
         return false;
     }
@@ -1059,6 +1069,9 @@ function afValidateSeisanShiireDate() {
         return false;
     }
     if (!afValidateKaikakeShime()) {
+        return false;
+    }
+    if (!afValidateUseStartShokuzai()) {
         return false;
     }
     //チェックOK
@@ -1504,6 +1517,40 @@ function asOnClick_ClearIsan() {
 }
 
 /**
+ * 取扱開始日と仕入日の整合チェック
+ *
+ * ・仕入日セレクト変更時に呼ばれる。
+ *
+ * @return {boolean} チェックOKの場合true
+ */
+function afValidateUseStartShokuzai() {
+    const xShiireDate = new Date(!IS_MODIFY ? aspit.getDateByPrefix("shiireDate") : $("#shiireDate").val());
+    const $rows = $(".denpyo-meisai-row");
+    let useStartDateList = [];
+    $rows.each(function () {
+        useStartDateList.push(new Date($(this).data("useStartDate")));
+    });
+    const xValidDateList = useStartDateList.filter(function (item) {
+        return !isNaN(Date.parse(item));
+    });
+    if (xValidDateList.length > 0) {
+        const xMaxDate = new Date(Math.max.apply(null, xValidDateList));
+        if (xShiireDate < xMaxDate) {
+            asShowHeaderMessage("取扱い開始前の食材が含まれているため仕入日の変更はできません。");
+            $("#commandUpdate").addClass("display-none");
+            return false;
+        } else {
+            asHideHeaderMessage();
+            $("#commandUpdate").removeClass("display-none");
+        }
+    } else {
+        asHideHeaderMessage();
+        $("#commandUpdate").removeClass("display-none");
+    }
+    return true;
+}
+
+/**
  * 取扱終了食材の背景色変更処理
  *
  * ・仕入日セレクト変更時に呼ばれる。
@@ -1763,7 +1810,7 @@ function asSetSettingList(vSettingList, vObj) {
 
     //各セレクト変更処理
     asToggleTaxRateBlock();
-    afValidateSeisanShiireDate();
+    afValidateShiireDateSeisanShiireDate();
     asShowAfterReduceTaxRateColumn();
 
     //幅の変更
@@ -2269,6 +2316,7 @@ function afForceConvertToNumber(vValue) {
  *
  * @param {object} vSelectedData 選択されたデータ
  * @param {object} vObj 追加対象行オブジェクト
+ * @property {string} useStartDate
  */
 function as_addMeisaiRow(vSelectedData, vObj) {
     aspit.log(vSelectedData, "as_addMeisaiRow");
@@ -2294,12 +2342,13 @@ function as_addMeisaiRow(vSelectedData, vObj) {
     $targetRow.data("addFlag", 1);
     $targetRow.data("kigyoShokuzaiCode", xDataForAddMeisai.kigyoShokuzaiCode);
     $targetRow.data("soubahin", xDataForAddMeisai.soubahinKubun);
+    $targetRow.data("useStartDate", xDataForAddMeisai.useStartDate);
     $targetRow.data("useEndDate", xDataForAddMeisai.useEndDate);
     $targetRow.data("shokuchi", xDataForAddMeisai.shokuchiKubun);
     //列情報の取得
-    var xColList = as_addMeisaiRow_createColList();
-    for (var xIdx = 0; xIdx < xColList.length; xIdx++) {
-        var xColDef = xColList[xIdx];
+    const xColList = as_addMeisaiRow_createColList();
+    for (let xIdx = 0; xIdx < xColList.length; xIdx++) {
+        const xColDef = xColList[xIdx];
         as_addMeisaiRow_insertData(xDataForAddMeisai, xColDef, $targetRow);
     }
     isModified_dataForm = true;
@@ -2508,6 +2557,8 @@ function asOnClick_deleteRow($obj) {
     calculateKingakuAndTax();
     //<body>幅変更
     asChangeBodyWidth();
+    //・入力チェック
+    afValidateShiireDateSeisanShiireDate();
 }
 
 /**
