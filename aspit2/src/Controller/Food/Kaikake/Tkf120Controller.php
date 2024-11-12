@@ -205,8 +205,8 @@ class Tkf120Controller extends BaseAspitKaikakeController
         }
         $requestData = $this->request->getData();
         $requestData += [
-            'kigyo'               => '0',
-            'tenpo'               => '0',
+            'kigyo'               => $this->getWorkComCode(),
+            'tenpo'               => $this->getWorkBrcCode(),
             'createDateTime'      => '',
             'kingakuDisplayKubun' => $kingakuDisplayKubun,
         ];
@@ -221,7 +221,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tkf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $this->getFCMode(), $requestData);
+                $dao->insertWorkTable($createDateTime, $this->getFCMode(),$this->getTenpoKubun(),$this->getBaseDate(), $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
