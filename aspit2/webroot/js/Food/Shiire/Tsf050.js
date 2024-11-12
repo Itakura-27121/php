@@ -457,14 +457,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#dataForm input[name=taxRateDisplaySwitch]", asToggleTaxRateBlock);
 
     //仕入日
-    $(document).on("change", "#shiireDate_Y, #shiireDate_M, #shiireDate_D", function () {
-        if (afValidateUseStartShokuzai()) {
-            afValidateSeisanShiireDate();
-        }
-        asChangeUseEndShokuzai();
-        asShowOldTaxRateFlag();
-        shiireDate.setWeekName();
-    });
+    $(document).on("change", "#shiireDate_Y, #shiireDate_M, #shiireDate_D", asChange_shiireDate);
     //精算仕入日
     $(document).on("change", "#seisanShiireDate_Y, #seisanShiireDate_M, #seisanShiireDate_D", asChange_seisanShiireDate);
     //使用日
@@ -648,7 +641,7 @@ function asInitialize() {// jshint ignore:line
     if (EXIST_EDITABLE_MESSAGE) {
         $("#messageContainer_header").removeClass("display-none");
     } else {
-        afValidateSeisanShiireDate();
+        afValidateShiireDateSeisanShiireDate();
     }
 
     //伝票金額計算
@@ -808,6 +801,16 @@ function asChangeIsanInfoClass() {
 }
 
 /**
+ * 仕入日の変更時処理
+ */
+function asChange_shiireDate() {
+    afValidateShiireDateSeisanShiireDate();
+    asChangeUseEndShokuzai();
+    asShowOldTaxRateFlag();
+    shiireDate.setWeekName();
+}
+
+/**
  * 精算仕入日の変更時処理
  */
 function asChange_seisanShiireDate() {
@@ -817,9 +820,7 @@ function asChange_seisanShiireDate() {
     asShowAfterReduceTaxRateColumn();
     seisanShiireDate.setWeekName();
     //・入力チェック
-    if (afValidateSeisanShiireDate()) {
-        afValidateUseStartShokuzai();
-    }
+    afValidateShiireDateSeisanShiireDate();
     //伝票金額計算は、精算仕入日が正常な場合のみ行いたいので再判断。
     if (afValidateDate_seisanShiireDate()) {
         calculateKingakuAndTax();
@@ -1046,18 +1047,19 @@ function afGet_henpinMotoYM() {
 }
 
 /**
- * 精算仕入日の変更時入力チェック処理。
+ * 仕入日と精算仕入日の変更時入力チェック処理。
  *
  * ・初期処理時や選択変更の際に、エラー時メッセージ表示のため。
  *
  * 以下チェックを行う。エラーが出た時点で以降のチェックは行わない。
- * ・日付妥当性チェック
+ * ・精算仕入日の日付妥当性チェック
  * ・在庫締済チェック
  * ・買掛締済チェック
+ * ・仕入日と取扱開始日の整合性チェック
  *
- * @return {bool} チェックOKの場合true
+ * @return {boolean} チェックOKの場合true
  */
-function afValidateSeisanShiireDate() {
+function afValidateShiireDateSeisanShiireDate() {
     if (!afValidateDate_seisanShiireDate()) {
         return false;
     }
@@ -1065,6 +1067,9 @@ function afValidateSeisanShiireDate() {
         return false;
     }
     if (!afValidateKaikakeShime()) {
+        return false;
+    }
+    if (!afValidateUseStartShokuzai()) {
         return false;
     }
     //チェックOK
@@ -1803,7 +1808,7 @@ function asSetSettingList(vSettingList, vObj) {
 
     //各セレクト変更処理
     asToggleTaxRateBlock();
-    afValidateSeisanShiireDate();
+    afValidateShiireDateSeisanShiireDate();
     asShowAfterReduceTaxRateColumn();
 
     //幅の変更
@@ -2551,9 +2556,7 @@ function asOnClick_deleteRow($obj) {
     //<body>幅変更
     asChangeBodyWidth();
     //・入力チェック
-    if (afValidateUseStartShokuzai()) {
-        afValidateSeisanShiireDate();
-    }
+    afValidateShiireDateSeisanShiireDate();
 }
 
 /**
