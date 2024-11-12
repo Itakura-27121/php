@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
@@ -147,11 +148,9 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             $todayDate = date_create_immutable('today');
             $searchFormData = [
-                'minYear'        => $todayDate->modify('-2 year')->format('Y'),
-                'maxYear'        => $todayDate->modify('+2 year')->format('Y'),
-                'targetDateTo'   => $todayDate->format('Y/m/d'),
-                'logonKigyoCode' => $this->getWorkComCode(),
-                'logonTenpoCode' => $this->getWorkBrcCode(),
+                'minYear'      => $todayDate->modify('-2 year')->format('Y'),
+                'maxYear'      => $todayDate->modify('+2 year')->format('Y'),
+                'targetDateTo' => $todayDate->format('Y/m/d'),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
@@ -199,13 +198,15 @@ class Tkf120Controller extends BaseAspitKaikakeController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
 
         //金額表示区分のデフォルト値
-        if ($this->isTenpo()) {
+        if ($this->isTenpo() || $this->getFCMode() === FcMode::FC_SEE) {
             $kingakuDisplayKubun = '1';
         } else {
             $kingakuDisplayKubun = '0';
         }
         $requestData = $this->request->getData();
         $requestData += [
+            'kigyo'               => '0',
+            'tenpo'               => '0',
             'createDateTime'      => '',
             'kingakuDisplayKubun' => $kingakuDisplayKubun,
         ];
@@ -220,7 +221,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tkf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $dao->insertWorkTable($createDateTime, $this->getFCMode(), $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];

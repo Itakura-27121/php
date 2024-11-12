@@ -168,7 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //TODO:各セレクトボックスで適切なものが出るようにする
+    //TODO:各セレクトボックスで適切なものが出るようにする(連動はできたから、なかみだけ)
     //企業セレクト用
     let $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
@@ -180,30 +180,65 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての企業"
         }]);
+        //検索フォーム：企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            jQuery.when(dfd_shiiresaki(), dfd_tenpo())
+                .fail(function () {
+                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
     }
     //仕入先セレクト用
     let $shiiresaki = $("#shiiresaki");
     let shiiresakiCriteriaFactory;
     if ($shiiresaki.length) {
         shiiresakiCriteriaFactory = function () {
-            return {};
+            const fixOnly = ($kigyo.val() === "0");
+            return {
+                "kigyoCode": $kigyo.val(),
+                "fixOnly": fixOnly,
+            };
         };
         dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての仕入先"
         }]);
+        //検索フォーム：仕入先セレクトの変更イベント
+        $(document).on("change", "#shiiresaki", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            dfd_tenpo()
+                .fail(function () {
+                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    } else {
+        dfd_shiiresaki = aspit.createDummyDeferred();
     }
     //店舗セレクト用
     let $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
-            return {};
+            const fixOnly = ($kigyo.val() === "0");
+            return {
+                "kigyoCode": $kigyo.val(),
+                "shiiresakiCode": $shiiresaki.val(),
+                "fixOnly": fixOnly,
+            };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての店舗"
         }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
     }
     /*--------------------
      * 検索レイヤ表示用
@@ -442,79 +477,37 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    //コード：コードチェック(最大8桁)・大小比較チェック
-    const protoCodeMethod = $(searchForm.protoCodeMethod).filter(":checked").val();
-    const $protoCodeFrom = $(searchForm.protoCodeFrom);
-    const $protoCodeTo = $(searchForm.protoCodeTo);
-    const $protoCodeList = $(searchForm.protoCodeList);
-    switch (protoCodeMethod) {
-        case "1":
-            //値指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+    let searchConditions = $(searchForm.searchConditions).filter(":checked").val();
+    switch (searchConditions) {
+        case "1"://月度指定
+            break;
+        case "2"://単日指定
+            //日付妥当性チェック
+            if (!aspit.validateDateByPrefix("targetDateFrom", "売上日", false, true)) {
                 return false;
             }
             break;
-        case "3":
-            //前方一致
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード", 8)) {
+        case "3"://範囲指定
+            //日付妥当性チェック
+            if (!aspit.validateDateByPrefix("targetDateFrom", "売上日(開始日)", false, true)) {
+                return false;
+            }
+            if (!aspit.validateDateByPrefix("targetDateTo", "売上日(終了日)", false, true)) {
+                return false;
+            }
+            //大小比較チェック
+            if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "売上日")) {
+                return false;
+            }
+            //範囲チェック
+            if (!aspit.validateRangeDateByPrefix("targetDateFrom", "targetDateTo", 1, "years", "売上日")) {
                 return false;
             }
             break;
-        case "4":
-            //範囲指定
-            if (!aspit.validateNumericCode1($protoCodeFrom, "コード(開始)", 8)) {
-                return false;
-            }
-            if (!aspit.validateNumericCode1($protoCodeTo, "コード(終了)", 8)) {
-                return false;
-            }
-            if (!aspit.validateCompareNumeric($protoCodeFrom, $protoCodeTo, "コード")) {
-                return false;
-            }
-            break;
-        case "2":
-            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
-            const protoCodeList = aspit.zenkakuToHankaku($protoCodeList.val());
-            let xArray = protoCodeList.replace(/[ 　]/g, "").split(/\r\n|\r|\n/).filter(str => (str > ""));
-            $protoCodeList.val(xArray.join("\n"));
-            //次に配列要素を順番に入力値検証
-            for (let xIdx = 0; xIdx < xArray.length; xIdx++) {
-                const xTempValue = xArray[xIdx].trim();
-                if (xTempValue !== "") {
-                    if (!aspit.isValidNumericCode(xTempValue)) {
-                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "コード"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (xTempValue - 0 < 1) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, 1));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                    if (!aspit.isValidMaxLength(xTempValue, 8)) {
-                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "半角8文字"));
-                        aspit.setFocus($protoCodeList);
-                        return false;
-                    }
-                } else {
-                    xArray.splice(xIdx, 1);
-                }
-            }
-            if (xArray.length > 200) {
-                alert("200件まで指定可能です");
-                aspit.setFocus($protoCodeList);
-                return false;
-            }
-            $protoCodeList.val(xArray.join("\n"));
-            break;
+
+
     }
-    const $protoName = $("#protoName");
-    if ($protoName.length) {
-        //名称：最大長チェック(最大30桁)
-        if (!aspit.validateMaxLength($protoName, "名称", 30)) {
-            return false;
-        }
-    }
+
     //チェックOK
     return true;
 }
