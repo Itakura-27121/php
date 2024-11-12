@@ -168,7 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //TODO:各セレクトボックスで適切なものが出るようにする
+    //TODO:各セレクトボックスで適切なものが出るようにする(連動はできたから、なかみだけ)
     //企業セレクト用
     let $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
@@ -180,25 +180,54 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての企業"
         }]);
+        //検索フォーム：企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            jQuery.when(dfd_shiiresaki(), dfd_tenpo())
+                .fail(function () {
+                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        });
     }
     //仕入先セレクト用
     let $shiiresaki = $("#shiiresaki");
     let shiiresakiCriteriaFactory;
     if ($shiiresaki.length) {
         shiiresakiCriteriaFactory = function () {
-            return {};
+            const fixOnly = ($kigyo.val() === "0");
+            return {
+                "kigyoCode": $kigyo.val(),
+                "fixOnly": fixOnly,
+            };
         };
         dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての仕入先"
         }]);
+        //検索フォーム：仕入先セレクトの変更イベント
+        $(document).on("change", "#shiiresaki", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            dfd_tenpo()
+                .fail(function () {
+                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        });
     }
     //店舗セレクト用
     let $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
-            return {};
+            const fixOnly = ($kigyo.val() === "0");
+            return {
+                "kigyoCode":$kigyo.val(),
+                "shiiresakiCode":$shiiresaki.val(),
+                "fixOnly": fixOnly,
+            };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
             value: "0",
