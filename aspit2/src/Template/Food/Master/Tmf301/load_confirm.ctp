@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * @var string        $menuBunruiName_2
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.6.28  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.6.28a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 $isGenkaDecimalFlg = $menuData['menuGenkaDecimalFlg'] === "1";
@@ -193,14 +194,14 @@ if (!$isGenkaDecimalFlg) {
                 </td>
                 <td>
                     <?php if ($isGenkaDecimalFlg): ?>
-                        <?= number_format($menuData['genkaOld'], 2, null, ',') ?>
+                        <?= number_format($menuData['genkaOld'], 2) ?>
                     <?php else: ?>
                         <?= number_format($menuData['genkaOld']) ?>
                     <?php endif; ?>
                 </td>
                 <td>
                     <?php if ($isGenkaDecimalFlg): ?>
-                        <?= number_format($menuData['genkaNew'], 2, null, ',') ?>
+                        <?= number_format($menuData['genkaNew'], 2) ?>
                     <?php else: ?>
                         <?= number_format($menuData['genkaNew']) ?>
                     <?php endif; ?>

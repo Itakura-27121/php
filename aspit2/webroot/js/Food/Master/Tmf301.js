@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global editableForm: false */
+/*global layerForm_loadLayerSetMenuBunrui: false */
 /*global URL_LOAD_EDITABLE: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
@@ -25,12 +26,14 @@
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.3.25  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.3.25a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 /**
  * データフォームの要素定義
  *
  * @typedef {Object} editableForm
+ * @typedef {Object} layerForm_loadLayerSetMenuBunrui
  * @property {string} gyotaiName
  * @property {Object} gyotaiCode
  * @property {Object} menuCode
