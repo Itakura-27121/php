@@ -184,7 +184,8 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            jQuery.when(dfd_shiiresaki(), dfd_tenpo())
+            dfd_shiiresaki()
+                .then(dfd_tenpo)
                 .fail(function () {
                     asShowCriticalErrorMessage(CODE_DB_ERROR);
                 })
