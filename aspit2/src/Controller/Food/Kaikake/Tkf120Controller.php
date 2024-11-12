@@ -148,11 +148,9 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             $todayDate = date_create_immutable('today');
             $searchFormData = [
-                'minYear'        => $todayDate->modify('-2 year')->format('Y'),
-                'maxYear'        => $todayDate->modify('+2 year')->format('Y'),
-                'targetDateTo'   => $todayDate->format('Y/m/d'),
-                'logonKigyoCode' => $this->getWorkComCode(),
-                'logonTenpoCode' => $this->getWorkBrcCode(),
+                'minYear'      => $todayDate->modify('-2 year')->format('Y'),
+                'maxYear'      => $todayDate->modify('+2 year')->format('Y'),
+                'targetDateTo' => $todayDate->format('Y/m/d'),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
             $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
@@ -207,6 +205,8 @@ class Tkf120Controller extends BaseAspitKaikakeController
         }
         $requestData = $this->request->getData();
         $requestData += [
+            'kigyo'               => '0',
+            'tenpo'               => '0',
             'createDateTime'      => '',
             'kingakuDisplayKubun' => $kingakuDisplayKubun,
         ];
@@ -221,7 +221,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tkf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime,$this->getFCMode(), $requestData);
+                $dao->insertWorkTable($createDateTime, $this->getFCMode(), $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];

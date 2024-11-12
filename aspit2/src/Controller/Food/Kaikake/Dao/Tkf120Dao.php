@@ -109,7 +109,7 @@ class Tkf120Dao extends BaseAspitFoodDao
         //SQL構築
         $sql = <<<SQL
 SELECT * FROM M_店舗
- WHERE [企業CD] = :logonKigyoCode
+ WHERE [企業CD] = :workKigyoCode
    AND [FC区分] = 1
 SQL;
         //FCｻﾞｰの場合
@@ -117,7 +117,7 @@ SQL;
             $sql = str_replace('[企業CD]', '[FCｻﾞｰ企業CD]', $sql);
         }
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('logonKigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workKigyoCode', $this->getAspitSession()->workComCode());
 
         return $stmt->selectExistData();
     }
@@ -310,22 +310,22 @@ SQL;
                                  FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
                                 WHERE M企業.企業CD = M店舗.企業CD
                                   AND M企業.企業CD = S_売上伝票HF.企業CD
-                                  AND M企業.企業CD = :logonKigyoCode_1
+                                  AND M企業.企業CD = :workKigyoCode_1
                                 UNION
                                SELECT 'X'
                                  FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
                                 WHERE M企業.企業CD = M店舗.企業CD
                                   AND M企業.企業CD = S_売上伝票HF.企業CD
-                                  AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_2)
+                                  AND M店舗.FCｻﾞｰ企業CD = :workKigyoCode_2)
                )T売上 INNER JOIN (SELECT M企業.企業CD,M店舗.店舗CD
                                    FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
                                   WHERE M企業.企業CD = M店舗.企業CD
-                                    AND M企業.企業CD = :logonKigyoCode_3
+                                    AND M企業.企業CD = :workKigyoCode_3
                                   UNION
                                   SELECT M企業.企業CD,M店舗.店舗CD
                                     FROM M_企業 M企業 WITH(NOLOCK),M_店舗 M店舗 WITH(NOLOCK)
                                    WHERE M企業.企業CD = M店舗.企業CD
-                                     AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_4) T企業店舗
+                                     AND M店舗.FCｻﾞｰ企業CD = :workKigyoCode_4) T企業店舗
                              ON T売上.企業CD = T企業店舗.企業CD
                             AND T売上.店舗CD = T企業店舗.店舗CD
       ) S_売上伝票HF
@@ -336,22 +336,22 @@ SQL;
                                        FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
                                       WHERE M企業.企業CD = M店舗.企業CD
                                         AND M企業.企業CD = S_仕入伝票HF.企業CD
-                                        AND M企業.企業CD = :logonKigyoCode_5
+                                        AND M企業.企業CD = :workKigyoCode_5
                                       UNION
                                      SELECT 'X'
                                        FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
                                       WHERE M企業.企業CD = M店舗.企業CD
                                         AND M企業.企業CD = S_仕入伝票HF.企業CD
-                                        AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_6)
+                                        AND M店舗.FCｻﾞｰ企業CD = :workKigyoCode_6)
                    ) T仕入 INNER JOIN (SELECT M企業.企業CD, M店舗.店舗CD
                                 FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
                                WHERE M企業.企業CD = M店舗.企業CD
-                                 AND M企業.企業CD = :logonKigyoCode_7
+                                 AND M企業.企業CD = :workKigyoCode_7
                                UNION
                               SELECT M企業.企業CD, M店舗.店舗CD
                                 FROM M_企業 M企業 WITH (NOLOCK), M_店舗 M店舗 WITH (NOLOCK)
                                WHERE M企業.企業CD = M店舗.企業CD
-                                 AND M店舗.FCｻﾞｰ企業CD = :logonKigyoCode_8
+                                 AND M店舗.FCｻﾞｰ企業CD = :workKigyoCode_8
                    ) T企業店舗
                 ON T仕入.企業CD = T企業店舗.企業CD
                AND T仕入.店舗CD = T企業店舗.店舗CD
@@ -359,14 +359,14 @@ SQL;
         ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
 SQL_PARTS;
-            $parameterInfoList->addStrValue('logonKigyoCode_1', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_2', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_3', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_4', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_5', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_6', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_7', $aspitSession->WorkComCode());
-            $parameterInfoList->addStrValue('logonKigyoCode_8', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_1', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_2', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_3', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_4', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_5', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_6', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_7', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_8', $aspitSession->WorkComCode());
         }
         //--------------------
         //FROM句FCｻﾞｰ以外の時
@@ -414,9 +414,9 @@ SQL_PARTS;
         //--------------------
         if ($fcmode === FcMode::FC_SEE) {
             $sql .= <<<SQL_PARTS
- AND [M_店舗].[FCｵｰﾅｰ企業CD] = :logonKigyoCode_9
+ AND [M_店舗].[FCｵｰﾅｰ企業CD] = :workKigyoCode_9
 SQL_PARTS;
-            $parameterInfoList->addStrValue('logonKigyoCode_9', $aspitSession->WorkComCode());
+            $parameterInfoList->addStrValue('workKigyoCode_9', $aspitSession->WorkComCode());
         }
         //--------------------
         //企業指定有り

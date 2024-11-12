@@ -190,6 +190,8 @@ function afOnloadOnce() { // jshint ignore:line
                 })
                 .always(aspit.closeLoadingWait);
         });
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
     }
     //仕入先セレクト用
     let $shiiresaki = $("#shiiresaki");
@@ -216,6 +218,8 @@ function afOnloadOnce() { // jshint ignore:line
                 })
                 .always(aspit.closeLoadingWait);
         });
+    } else {
+        dfd_shiiresaki = aspit.createDummyDeferred();
     }
     //店舗セレクト用
     let $tenpo = $("#tenpo");
@@ -224,8 +228,8 @@ function afOnloadOnce() { // jshint ignore:line
         tenpoCriteriaFactory = function () {
             const fixOnly = ($kigyo.val() === "0");
             return {
-                "kigyoCode":$kigyo.val(),
-                "shiiresakiCode":$shiiresaki.val(),
+                "kigyoCode": $kigyo.val(),
+                "shiiresakiCode": $shiiresaki.val(),
                 "fixOnly": fixOnly,
             };
         };
@@ -233,6 +237,8 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0",
             text: "全ての店舗"
         }]);
+    } else {
+        dfd_tenpo = aspit.createDummyDeferred();
     }
     /*--------------------
      * 検索レイヤ表示用
@@ -501,7 +507,7 @@ function afValidate_loadMeisai() {
 
 
     }
-    
+
     //チェックOK
     return true;
 }
