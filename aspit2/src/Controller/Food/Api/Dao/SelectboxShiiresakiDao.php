@@ -33,6 +33,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 20.9.30  No.129 入荷予定／発注実績一覧画面の数量金額一覧表示（s-1059） by 松尾
  * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合仕入先用の取得処理を追加 by 廣瀬
+ * @version  Rev 24.11.13 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 「filterAspitShiiresakiOnly」を追加 by 吉村
  */
 class SelectboxShiiresakiDao extends BaseSelectboxDao
 {
@@ -60,6 +61,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
+     *                        'filterAspitShiiresakiOnly'  => '0 or 1 （ASPIT利用仕入先限定。M_仕入先.発注区分が3:FAX、4:未参加を除外する）',
      *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        ]
      * @return bool
@@ -88,6 +90,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
+     *                        'filterAspitShiiresakiOnly'  => '0 or 1 （ASPIT利用仕入先限定。M_仕入先.発注区分が3:FAX、4:未参加を除外する）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
      *                        'isChoai'                    => '0 or 1（帳合先用モジュールからの呼出の場合1）',
@@ -131,6 +134,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                               'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
      *                               'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                               'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
+     *                               'filterAspitShiiresakiOnly'  => '0 or 1 （ASPIT利用仕入先限定。M_仕入先.発注区分が3:FAX、4:未参加を除外する）',
      *                               'kigyoCode'                  => '企業CD',
      *                               'tenpoCode'                  => '店舗CD',
      *                               'codeFrom'                   => '仕入先CD(From)',
@@ -180,6 +184,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
      *                        'hasShokuzaiZaiko'           => '0:絞り込み無し 1:[M_食材在庫情報_卸]あり仕入先に絞り込む）',
      *                        'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
      *                        'checkTrueFcKubun'           => '0 or 1（真FC区分を条件に含めるかどうか。0:条件に含めない、1:条件に含める）',
+     *                        'filterAspitShiiresakiOnly'  => '0 or 1 （ASPIT利用仕入先限定。M_仕入先.発注区分が3:FAX、4:未参加を除外する）',
      *                        'kigyoCode'                  => '企業CD',
      *                        'tenpoCode'                  => '店舗CD',
      *                        'codeFrom'                   => '仕入先CD(From)',
@@ -210,6 +215,7 @@ class SelectboxShiiresakiDao extends BaseSelectboxDao
             'hasShokuzaiZaiko'           => False,
             'showNotTraded'              => False,
             'checkTrueFcKubun'           => 1,
+            'filterAspitShiiresakiOnly'  => 0,
             'isChoai'                    => 0,
         ];
         $option = [
@@ -286,12 +292,12 @@ SQL;
                 . "    WHERE 抽出企業.企業CD = [M_企業仕入先].[企業CD] "
                 . "   ) ";
             if (!$criteria['showNotTraded']) {
-            $sql .= " AND EXISTS "
-                . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
-                . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
-                . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
-                . "        AND [M_店舗仕入先選択].[取引終了日] >= :baseDate "
-                . " ) ";
+                $sql .= " AND EXISTS "
+                    . "   ( SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK) "
+                    . "      WHERE [M_店舗仕入先選択].[企業CD]   = [M_企業仕入先].[企業CD] "
+                    . "        AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD] "
+                    . "        AND [M_店舗仕入先選択].[取引終了日] >= :baseDate "
+                    . " ) ";
             }
         } else {
             if ($criteria['isChoai']) {
@@ -360,6 +366,11 @@ SQL;
  AND [M_食材在庫情報_卸].[企業CD] = [M_企業仕入先].[企業CD]
 )
 PARTS;
+        }
+        if ($criteria['filterAspitShiiresakiOnly'] > 0) {
+            //[M_仕入先].[発注区分]が3:FAX、4:未参加を除外する
+            $sql .= " AND [M_仕入先].[発注区分] <> 3";
+            $sql .= " AND [M_仕入先].[発注区分] <> 4";
         }
 
         if ($criteria['name'] !== '') {
