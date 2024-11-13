@@ -8,6 +8,7 @@
 /*global URL_UPDATE_RECORDS: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global FC_MODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -174,7 +175,9 @@ function afOnloadOnce() { // jshint ignore:line
     let kigyoCriteriaFactory;
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
-            return {};
+            return {
+                "checkTrueFcKubun": 0,
+            };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
             value: "0",
@@ -201,6 +204,7 @@ function afOnloadOnce() { // jshint ignore:line
         shiiresakiCriteriaFactory = function () {
             const fixOnly = ($kigyo.val() === "0");
             return {
+                "fcmode": FC_MODE,
                 "kigyoCode": $kigyo.val(),
                 "fixOnly": fixOnly,
             };
@@ -227,10 +231,12 @@ function afOnloadOnce() { // jshint ignore:line
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
-            const fixOnly = ($kigyo.val() === "0");
+            const fixOnly = ($kigyo.val() === "0") || ($shiiresaki.val() === "0");
             return {
+                "fcmode": FC_MODE,
                 "kigyoCode": $kigyo.val(),
                 "shiiresakiCode": $shiiresaki.val(),
+                "shiiresakiFilter": 1,
                 "fixOnly": fixOnly,
             };
         };

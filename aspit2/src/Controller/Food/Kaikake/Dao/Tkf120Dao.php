@@ -23,6 +23,7 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -55,6 +56,20 @@ class Tkf120Dao extends BaseAspitFoodDao
     }
 
     //region index等での利用を想定したサンプルメソッド群
+
+    /**
+     * FCジー企業リストの存在チェック処理。
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistFcSeeKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
 
     /**
      * 店舗リストの存在チェック処理。
@@ -217,13 +232,15 @@ SQL;
         if ($criteria['kingakuDisplayKubun']) {
             $denpyoKingakuUriage = '[店舗伝票合計金額_売上伝票]';
             $denpyoKingakuShiire = '[店舗伝票合計金額_仕入伝票]';
-            $denpyoUchizeiTax = '[店舗伝票内税消費税金額]';
+            $denpyoUchizeiTaxUriage = '[店舗伝票内税消費税金額_売上伝票]';
+            $denpyoUchizeiTaxShiire = '[店舗伝票内税消費税金額_仕入伝票]';
             $denpyoSotozeiTaxUriage = '[店舗伝票外税消費税金額_売上伝票]';
             $denpyoSotozeiTaxShiire = '[店舗伝票外税消費税金額_仕入伝票]';
         } else {
             $denpyoKingakuUriage = '[伝票合計金額_売上伝票]';
             $denpyoKingakuShiire = '[伝票合計金額_仕入伝票]';
-            $denpyoUchizeiTax = '[伝票内税消費税金額]';
+            $denpyoUchizeiTaxUriage = '[伝票内税消費税金額_売上伝票]';
+            $denpyoUchizeiTaxShiire = '[伝票内税消費税金額_仕入伝票]';
             $denpyoSotozeiTaxUriage = '[伝票外税消費税金額_売上伝票]';
             $denpyoSotozeiTaxShiire = '[伝票外税消費税金額_仕入伝票]';
         }
@@ -286,19 +303,19 @@ SELECT
 ,[M_企業仕入先].[仕入先CD]
 ,[M_企業仕入先].[仕入先略称]
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * (ISNULL([伝票].$denpyoKingakuUriage,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
+       END * (ISNULL([伝票].$denpyoKingakuUriage,0) - ISNULL([伝票].$denpyoUchizeiTaxUriage,0)) AS 出荷税抜金額
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * (ISNULL([伝票].$denpyoSotozeiTaxUriage,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷消費税
+       END * (ISNULL([伝票].$denpyoSotozeiTaxUriage,0) + ISNULL([伝票].$denpyoUchizeiTaxUriage,0)) AS 出荷消費税
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * (ISNULL([伝票].$denpyoKingakuShiire,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
+       END * (ISNULL([伝票].$denpyoKingakuShiire,0) - ISNULL([伝票].$denpyoUchizeiTaxShiire,0)) AS 買掛税抜金額
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * (ISNULL([伝票].$denpyoSotozeiTaxShiire,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
+       END * (ISNULL([伝票].$denpyoSotozeiTaxShiire,0) + ISNULL([伝票].$denpyoUchizeiTaxShiire,0)) AS 買掛消費税
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * ((ISNULL([伝票].$denpyoKingakuUriage,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))
-            - (ISNULL([伝票].$denpyoKingakuShiire,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+       END * ((ISNULL([伝票].$denpyoKingakuUriage,0) - ISNULL([伝票].$denpyoUchizeiTaxUriage,0))
+            - (ISNULL([伝票].$denpyoKingakuShiire,0) - ISNULL([伝票].$denpyoUchizeiTaxShiire,0))) AS 差異税抜金額
 ,CASE WHEN ([伝票].[伝票区分] = 1) THEN -1 ELSE 1
-       END * ((ISNULL([伝票].$denpyoSotozeiTaxUriage,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))
-            - (ISNULL([伝票].$denpyoSotozeiTaxShiire,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+       END * ((ISNULL([伝票].$denpyoSotozeiTaxUriage,0) + ISNULL([伝票].$denpyoUchizeiTaxUriage,0))
+            - (ISNULL([伝票].$denpyoSotozeiTaxShiire,0) + ISNULL([伝票].$denpyoUchizeiTaxShiire,0))) AS 差異消費税
 ,ROW_NUMBER() over (ORDER BY [伝票].[ソート日],[M_店舗].[店舗CD],[伝票].[企業伝票番号]) AS 行番号
  FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
  INNER JOIN
@@ -324,17 +341,27 @@ SELECT
 ,[S_仕入伝票HF].[発注日] AS 発注日_仕入伝票
 ,[S_売上伝票HF].[仕入先企業伝票番号]
 ,[S_売上伝票HF].[店舗伝票合計金額] AS 店舗伝票合計金額_売上伝票
-,[S_売上伝票HF].[店舗伝票外税消費税金額] AS 店舗伝票外税消費税金額_売上伝票
 ,[S_仕入伝票HF].[店舗伝票合計金額] AS 店舗伝票合計金額_仕入伝票
+,[S_売上伝票HF].[店舗伝票外税消費税金額] AS 店舗伝票外税消費税金額_売上伝票
 ,[S_仕入伝票HF].[店舗伝票外税消費税金額] AS 店舗伝票外税消費税金額_仕入伝票
+,[S_売上伝票ｻﾌﾞHF].[店舗伝票内税消費税金額] AS 店舗伝票内税消費税金額_売上伝票
+,[S_仕入伝票ｻﾌﾞHF].[店舗伝票内税消費税金額] AS 店舗伝票内税消費税金額_仕入伝票
 ,[S_売上伝票HF].[伝票合計金額] AS 伝票合計金額_売上伝票
-,[S_売上伝票HF].[伝票外税消費税金額] AS 伝票外税消費税金額_売上伝票
 ,[S_仕入伝票HF].[伝票合計金額] AS 伝票合計金額_仕入伝票
+,[S_売上伝票HF].[伝票外税消費税金額] AS 伝票外税消費税金額_売上伝票
 ,[S_仕入伝票HF].[伝票外税消費税金額] AS 伝票外税消費税金額_仕入伝票
-     FROM [S_売上伝票HF]
-FULL JOIN [S_仕入伝票HF]
-       ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
-      AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+,[S_売上伝票ｻﾌﾞHF].[伝票内税消費税金額] AS 伝票内税消費税金額_売上伝票
+,[S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額] AS 伝票内税消費税金額_仕入伝票
+      FROM [S_売上伝票HF]
+ FULL JOIN [S_仕入伝票HF]
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+       AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+ LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH (NOLOCK)
+        ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
+       AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+ LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH (NOLOCK)
+        ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
+       AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
  ) [伝票]
 ON [伝票].[企業CD] = [抽出店舗].[企業CD]
 AND [伝票].[店舗CD] = [抽出店舗].[店舗CD]
@@ -346,7 +373,6 @@ SQL;
         $search = "(SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗";
         $replace = '(' . $this->getSelectedTenpoSubQuery_kigyo($fcmode, $tenpoKubun, $baseDate, 'prefix', ['checkTrueFcKubun' => 0]) . ') AS 抽出店舗';
         $sql = str_replace($search, $replace, $sql);
-        $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -361,12 +387,6 @@ SQL;
  LEFT JOIN [M_店舗] WITH (NOLOCK)
         ON [M_店舗].[企業CD] = [伝票].[企業CD]
        AND [M_店舗].[店舗CD] = [伝票].[店舗CD]
- LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH (NOLOCK)
-        ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [伝票].[企業CD_売上伝票]
-       AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [伝票].[企業伝票番号_売上伝票]
- LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH (NOLOCK)
-        ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [伝票].[企業CD_仕入伝票]
-       AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [伝票].[企業伝票番号_仕入伝票]
  LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
         ON [M_企業仕入先].[企業CD] = [伝票].[企業CD]
        AND [M_企業仕入先].[仕入先CD] = [伝票].[仕入先CD]
@@ -381,15 +401,6 @@ SQL_PARTS;
    AND [伝票].[伝票区分_仕入伝票] <> 2
    AND [M_仕入先].[発注区分] < 3
 SQL_PARTS;
-        if ($fcmode === FcMode::FC_SEE) {
-            //--------------------
-            //FCｼﾞｰログオンの場合
-            //--------------------
-            $sql .= <<<SQL_PARTS
- AND [M_店舗].[FCｵｰﾅｰ企業CD] = :workKigyoCode
-SQL_PARTS;
-            $parameterInfoList->addStrValue('workKigyoCode', $aspitSession->WorkComCode());
-        }
         //--------------------
         //企業指定有り
         //--------------------
@@ -449,8 +460,8 @@ SQL_PARTS;
                 break;
             case "2"://単日指定
                 $sql .= <<<SQL_PARTS
- AND (IsNull([伝票].[売上日], '0000/00/00') = :targetDateFrom_1
-  OR IsNull([伝票].[精算仕入日], '0000/00/00') = :targetDateFrom_2
+ AND (ISNULL([伝票].[売上日], '0000/00/00') = :targetDateFrom_1
+  OR ISNULL([伝票].[精算仕入日], '0000/00/00') = :targetDateFrom_2
      )
 SQL_PARTS;
                 $parameterInfoList->addStrValue('targetDateFrom_1', $criteria['targetDateFrom']);
@@ -458,8 +469,8 @@ SQL_PARTS;
                 break;
             case "3"://範囲指定
                 $sql .= <<<SQL_PARTS
- AND (IsNull([伝票].[売上日], '0000/00/00') BETWEEN :targetDateFrom_1  AND  :targetDateTo_1
-  OR IsNull([伝票].[精算仕入日], '0000/00/00') BETWEEN :targetDateFrom_2  AND  :targetDateTo_2
+ AND (ISNULL([伝票].[売上日], '0000/00/00') BETWEEN :targetDateFrom_1  AND  :targetDateTo_1
+  OR ISNULL([伝票].[精算仕入日], '0000/00/00') BETWEEN :targetDateFrom_2  AND  :targetDateTo_2
      )
 SQL_PARTS;
                 $parameterInfoList->addStrValue('targetDateFrom_1', $criteria['targetDateFrom']);

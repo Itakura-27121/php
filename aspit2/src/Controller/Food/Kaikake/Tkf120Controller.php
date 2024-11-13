@@ -7,12 +7,16 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
+use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKaikakeController;
 use App\Controller\Food\Kaikake\Dao\Tkf120Dao;
@@ -137,13 +141,34 @@ class Tkf120Controller extends BaseAspitKaikakeController
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //-->企業マスタの存在チェック
+            $kigyoDao = new MKigyoDao($this);
+            try {
+                $kigyoDao->selectByKigyoCode($this->getWorkComCode());
+            } catch (AspitNoRecordException $e) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
+            //-->店舗リストの存在チェック
+            $selectboxTenpoDao = new SelectboxTenpoDao($this);
+            if (!$selectboxTenpoDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
+            }
+            //-->仕入先リストの存在チェック
+            $selectboxShiiresakiDao = new SelectboxShiiresakiDao($this);
+            if (!$selectboxShiiresakiDao->selectExistList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '仕入先'));
+                return;
+            }
+            //-->FCジー企業の存在チェック
+            if (!$dao->selectExistFcSeeKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
+                return;
             }
 
             $todayDate = date_create_immutable('today');
@@ -167,6 +192,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'tkf120', 'updateRecords');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
+            $this->addJsStringParameter('FC_MODE', $this->getFCMode());
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -221,7 +247,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
                 //・ワークデータを登録
                 $this->logger->debug('Tkf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $this->getFCMode(),$this->getTenpoKubun(),$this->getBaseDate(), $requestData);
+                $dao->insertWorkTable($createDateTime, $this->getFCMode(), $this->getTenpoKubun(), $this->getBaseDate(), $requestData);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
