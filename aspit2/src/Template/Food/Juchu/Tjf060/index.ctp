@@ -52,6 +52,7 @@ use App\View\AspitFoodView;
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 
 //タイトルの変更
@@ -859,6 +860,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 data-add-flag="<?= h($meisaiData['追加済行ﾌﾗｸﾞ']); ?>"
                 data-shokuzai-id="<?= h($meisaiData['食材ID']); ?>"
                 data-soubahin="<?= h($meisaiData['相場品区分']); ?>"
+                data-use-start-date
                 data-use-end-date="<?= h($meisaiData['取扱終了日']); ?>"
                 data-row-index="<?= h($xIdx); ?>">
                 <td class="shokuzai-name <?= h($shokuzaiNameClass); ?>">

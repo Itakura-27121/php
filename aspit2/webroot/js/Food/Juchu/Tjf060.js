@@ -60,6 +60,7 @@
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.19  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 
 /**
@@ -830,23 +831,9 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //納品日
-    $(document).on("change", "#nouhinDate_Y, #nouhinDate_M, #nouhinDate_D", function () {
-        asChangeUseEndShokuzai();
-        asShowOldTaxRateFlag();
-        nouhinDate.setWeekName();
-    });
+    $(document).on("change", "#nouhinDate_Y, #nouhinDate_M, #nouhinDate_D", asChange_nouhinDate);
     //売上日
-    $(document).on("change", "#uriageDate_Y, #uriageDate_M, #uriageDate_D", function () {
-        asShowMessage_kaikakeShime();
-        asShowReturnMotoYM();
-        asShowAfterReduceTaxRateColumn();
-        asShowOldTaxRateFlag();
-        uriageDate.setWeekName();
-        //伝票金額計算
-        calculateKingakuAndTax();
-        //<body>幅変更
-        asChangeBodyWidth();
-    });
+    $(document).on("change", "#uriageDate_Y, #uriageDate_M, #uriageDate_D", asChange_uriageDate);
     //ピッキング日
     $(document).on("change", "#pickingDate_Y, #pickingDate_M, #pickingDate_D", pickingDate.setWeekName);
     //使用日
@@ -1152,7 +1139,7 @@ function asChangeSelectBox_initialize() {
         uriageDate.setWeekName();
         pickingDate.setWeekName();
         usefulDate.setWeekName();
-        asShowMessage_kaikakeShime();
+        afValidateNouhinDateUriageDate();
         asShowOldTaxRateFlag();
         asToggleModifyTanka();
         $("#dataForm .remarks input").each(function () {
@@ -1227,11 +1214,37 @@ function asChangeIsanInfoClass() {
 }
 
 /**
+ * 納品日と売上日の変更時入力チェック処理。
+ *
+ * ・初期処理時や選択変更の際に、エラー時メッセージ表示のため。
+ *
+ * 以下チェックを行う。エラーが出た時点で以降のチェックは行わない。
+ * ・買掛締済チェック
+ * ・納品日と取扱開始日の整合性チェック
+ *
+ * @return {boolean} チェックOKの場合true
+ */
+function afValidateNouhinDateUriageDate() {
+    if (!afValidateKaikakeShime()) {
+        return false;
+    }
+    if (!afValidateUseStartShokuzai()) {
+        return false;
+    }
+    //チェックOK
+    $("#commandUpdate").removeClass("display-none");
+    asHideHeaderMessage();
+    return true;
+}
+
+/**
  * 買掛締済のチェック処理。
  *
  * ・売上日変更時に呼ばれる。
+ *
+ * @return {boolean} チェックOKの場合true
  */
-function asShowMessage_kaikakeShime() {
+function afValidateKaikakeShime() {
     const $uriageName = $("#uriageDateName");
     let xKaikakeShimeDate = $uriageName.data("kaikakeShimeDate");
     const xUriageDate = aspit.getDateByPrefix("uriageDate");
@@ -1245,12 +1258,47 @@ function asShowMessage_kaikakeShime() {
         if (xKaikakeShimeDate.substr(8, 2) === "99") {
             xKaikakeShimeDate = xKaikakeShimeDate.substr(0, 8) + "末日";
         }
+        $("#commandUpdate").addClass("display-none");
         asShowHeaderMessage("買掛済みです。『" + xKaikakeShimeDate + "』以前の" + $uriageName.text() + "の登録および訂正はできません。");
+        return false;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * 取扱開始日と納品日の整合チェック
+ *
+ * ・納品日セレクト変更時に呼ばれる。
+ *
+ * @return {boolean} チェックOKの場合true
+ */
+function afValidateUseStartShokuzai() {
+    const xNouhinDate = new Date(REQUEST_DATA_IS_MODIFY ? $("#nouhinDate").val() : aspit.getDateByPrefix("nouhinDate"));
+    const $rows = $(".denpyo-meisai-row");
+    let useStartDateList = [];
+    $rows.each(function () {
+        useStartDateList.push(new Date($(this).data("useStartDate")));
+    });
+    const xValidDateList = useStartDateList.filter(function (item) {
+        return !isNaN(Date.parse(item));
+    });
+    console.log(xValidDateList);
+    if (xValidDateList.length > 0) {
+        const xMaxDate = new Date(Math.max.apply(null, xValidDateList));
+        if (xNouhinDate < xMaxDate) {
+            asShowHeaderMessage("取扱い開始前の食材が含まれているため納品日の変更はできません。");
+            $("#commandUpdate").addClass("display-none");
+            return false;
+        } else {
+            asHideHeaderMessage();
+            $("#commandUpdate").removeClass("display-none");
+        }
     } else {
         asHideHeaderMessage();
+        $("#commandUpdate").removeClass("display-none");
     }
-    //確定ボタンの表示制御
-    $("#commandUpdate").toggleClass("display-none", xIsAfter);
+    return true;
 }
 
 /**
@@ -1403,6 +1451,35 @@ function asToggleModifyTanka() {
             }
         }
     });
+}
+
+/**
+ * 納品日の変更時処理
+ */
+function asChange_nouhinDate() {
+    //・各種表示制御
+    asChangeUseEndShokuzai();
+    asShowOldTaxRateFlag();
+    nouhinDate.setWeekName();
+    //・入力チェック
+    afValidateNouhinDateUriageDate();
+}
+
+/**
+ * 売上日の変更時処理
+ */
+function asChange_uriageDate() {
+    //・各種表示制御
+    asShowReturnMotoYM();
+    asShowAfterReduceTaxRateColumn();
+    asShowOldTaxRateFlag();
+    uriageDate.setWeekName();
+    //・入力チェック
+    afValidateNouhinDateUriageDate();
+    //伝票金額計算
+    calculateKingakuAndTax();
+    //<body>幅変更
+    asChangeBodyWidth();
 }
 
 /**
@@ -2149,7 +2226,7 @@ function asShowCriteria(vSettingList, vObj) {
     $(".tenpo-column").toggleClass("display-none", xNoDisplayFlag);
 
     asToggleTaxRateBlock();
-    asShowMessage_kaikakeShime();
+    afValidateNouhinDateUriageDate();
     asShowAfterReduceTaxRateColumn();
 
     if (!aspit.isSmartphone()) {
@@ -2166,7 +2243,7 @@ function asShowCriteria(vSettingList, vObj) {
  *
  * @param {object} vSelectedData 選択されたデータ
  * @param {object} vObj 追加対象行オブジェクト
- * @return {bool} 追加できた場合true
+ * @return {boolean} 追加できた場合true
  * @typedef {Object} vSelectedData
  * @property {string} taxKubunForSwitch
  * @property {string} hacchuIrisu
@@ -2220,6 +2297,7 @@ function af_addMeisaiRow(vSelectedData, vObj) {
     $targetRow.data("addFlag", 1);
     $targetRow.data("shokuzaiId", xDataForAddMeisai.shokuzaiId);
     $targetRow.data("soubahin", xDataForAddMeisai.soubahinKubun);
+    $targetRow.data("useStartDate", xDataForAddMeisai.useStartDate);
     $targetRow.data("useEndDate", xDataForAddMeisai.useEndDate);
     $targetRow.data("kamokuCode", xDataForAddMeisai.kamokuCode);
     $targetRow.data("kamokuName", xDataForAddMeisai.kamokuName);
@@ -2491,6 +2569,8 @@ function asOnClick_deleteRow(obj) {
     calculateKingakuAndTax();
     //<body>幅変更
     asChangeBodyWidth();
+    //・入力チェック
+    afValidateNouhinDateUriageDate();
 }
 
 /**
@@ -2502,7 +2582,7 @@ function asOnClick_deleteRow(obj) {
 function as_resetTargetRow($row) {
     let $input;
     let $td;
-    $row.data("addFlag", "").data("shokuzaiId", "").data("soubahin", "").data("useEndDate", "").data("kamokuCode", "").data("kamokuName", "");
+    $row.data("addFlag", "").data("shokuzaiId", "").data("soubahin", "").data("useStartDate", "").data("useEndDate", "").data("kamokuCode", "").data("kamokuName", "");
     //食材名
     $td = $row.find(".shokuzai-name");
     $td.find("span").text("");
