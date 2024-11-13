@@ -22,6 +22,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.10.28 V2A9-1089 勤怠シフトアプリ　勤務予定表示の仕様変更（s-1346） by 吉村
  */
 class MyInfoDao extends BaseAspitDao
 {
@@ -232,11 +233,32 @@ SQL;
      * 勤怠実績メッセージの取得処理。
      *
      * @param AspitAppAccessData $accessData アクセスデータ
-     * @return string 勤怠申請サブタイトル
+     * @return string 勤怠実績メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectWorkMessage(AspitAppAccessData $accessData): string
     {
+        //当日勤怠入力済か否か判定（公休を除く）
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = CONVERT(VARCHAR, GETDATE(), 111)
+ AND [社員CD] = :employeeCode
+ AND [勤務区分] <> 2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
+        $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        //勤怠入力があれば翌日、無ければ当日以降のシフト予定データを取得
+        if ($stmt->selectExistData()) {
+            $borderDate = date_create_immutable('today + 1 day')->format(DateTimeUtility::DATE);
+        } else {
+            $borderDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
+        }
+
+        //本命の「勤怠実績メッセージのための情報」取得
         $sql = <<<'SQL'
 SELECT TOP 1
  [E_人員配置F].[年月日]
@@ -249,7 +271,7 @@ SELECT TOP 1
  AND [M_店舗].[店舗CD] = [E_人員配置F].[店舗CD]
  WHERE [E_人員配置F].[企業CD] = :kigyoCode
  AND [E_人員配置F].[社員CD] = :employeeCode
- AND [E_人員配置F].[年月日] > CONVERT(VARCHAR, GETDATE(), 111)
+ AND [E_人員配置F].[年月日] >= :borderDate
  AND [E_人員配置F].[出勤時間] <> ''
  ORDER BY
  [E_人員配置F].[年月日]
@@ -260,6 +282,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
         $stmt->bindIntValue('employeeCode', $accessData->employeeCode());
+        $stmt->bindStrValue('borderDate', $borderDate);
         try {
             //１行の全項目取得
             $data = $stmt->selectFirstRow();
