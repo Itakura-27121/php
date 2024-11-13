@@ -2568,9 +2568,9 @@ function asOnClick_deleteRow($obj) {
  * @return {object} 初期化済（<tr>）のjQueryオブジェクト
  */
 function as_resetTargetRow($row) {
-    var $input;
-    var $td;
-    $row.data("addFlag", "").data("kigyoShokuzaiCode", "").data("soubahin", "").data("useEndDate", "9999/99/99").data("shokuchi", "");
+    let $input;
+    let $td;
+    $row.data("addFlag", "").data("kigyoShokuzaiCode", "").data("soubahin", "").data("useStartDate", "").data("useEndDate", "9999/99/99").data("shokuchi", "");
     //食材名
     $td = $row.find(".shokuzai-name");
     $td.find("span").text("");
