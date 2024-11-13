@@ -3,9 +3,12 @@
 ## 仕入先セレクト
 
 ### ・vValueKey用の識別用キー
+
     'pkey' : 仕入先CD
     'code' : 仕入先CD
+
 ### ・vTextKey用の識別用キー
+
     'name' : 仕入先略称
 
 ### ・企業ユーザ（本部・店舗・SVR）
@@ -20,6 +23,7 @@
     'hasAuthorityInsertDenpyo'   => '0:絞り込み無し 1:店舗が伝票登録権限を有している仕入先のみに絞り込む',
     'excludeKenpinTrust'         => '0:絞り込み無し 1:「自動検品区分＝1:委任」の仕入先を除外する（※flagRefineOnlyKigyo＝1の場合無効）',
     'showNotTraded'              => '未取引表示フラグ（0:未取引の場合表示しない、1:未取引でも表示する）',
+    'filterAspitShiiresakiOnly'  => '0 or 1 （ASPIT利用仕入先限定。M_仕入先.発注区分が3:FAX、4:未参加を除外する）',
     'kigyoCode'                  => '企業CD',
     'tenpoCode'                  => '店舗CD',
     'codeFrom'                   => '仕入先CD(From)',

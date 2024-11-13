@@ -15,7 +15,7 @@ use App\Common\Item\AspitItem;
  * [MNT_画面別サービス利用可否]のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1053） by 吉村
+ * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 吉村
  */
 class MntServiceUseByProgramDao extends BaseAspitFoodDao
 {

@@ -17,6 +17,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.4.4   No.18_015 軽減税率対応(s-57) 新規作成 by 吉村
  * @version Rev 19.7.11  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version Rev 19.8.19  No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
+ * @version Rev 24.11.08 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -128,6 +129,7 @@ $convertHasuDigit = function ($hasuDigitKubun): int {
                             data-kigyo-shokuzai-name="<?= $row['企業食材名称']; ?>"
                             data-gyosha-shokuzai-code="<?= $row['業者食材CD']; ?>"
                             data-kikaku="<?= $row['規格']; ?>"
+                            data-use-start-date="<?= $row['取扱開始日']; ?>"
                             data-use-end-date="<?= $row['取扱終了日']; ?>"
                             data-daibunrui-code="<?= $row['大分類CD']; ?>"
                             data-chubunrui-code="<?= $row['中分類CD']; ?>"

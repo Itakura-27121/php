@@ -35,6 +35,7 @@ use Exception;
  * @version  Rev 19.10.17 No.19_030 勤怠データダウンロードレスポンス対応の件(s-1000) by 吉村み
  * @version  Rev 20.11.16 No.108 勤怠データダウンロードのパターン項目追加（s-1035） by 松尾
  * @version  Rev 24.4.24  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 鷺山
+ * @version  Rev 24.11.08 V2A9-1023 有休管理新機能の追加（2次）（s-1106）_退職者の非表示設定が反映されない(help-12731) by 松本
  */
 class Tbf200Controller extends BaseAspitKintaiController
 {
@@ -377,28 +378,28 @@ class Tbf200Controller extends BaseAspitKintaiController
         }
         switch ($searchFormData['targetRangeKubun']) {
             case self::SEARCH_CONDITION_GETSUDO:
-            //検索条件：月度
-            if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
-                $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
-                $searchFormData['targetDate_To'] = $searchFormData['targetYmFrom'];
-            } else {
-                $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
-                $searchFormData['targetDate_To'] = $searchFormData['targetYmTo'];
-            }
-            break;
-        case self::SEARCH_CONDITION_DATE:
-            //検索条件：日付
-            if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
-                $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
-                $searchFormData['targetDate_To'] = $searchFormData['targetDateFrom'];
-            } else {
-                $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
-                $searchFormData['targetDate_To'] = $searchFormData['targetDateTo'];
-            }
-            break;
-        default:
-            //検索条件：年度 または 対象データ=2:従業員情報（disabledのためnull）の場合、空文字登録
-            break;
+                //検索条件：月度
+                if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
+                    $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
+                    $searchFormData['targetDate_To'] = $searchFormData['targetYmFrom'];
+                } else {
+                    $searchFormData['targetDate_From'] = $searchFormData['targetYmFrom'];
+                    $searchFormData['targetDate_To'] = $searchFormData['targetYmTo'];
+                }
+                break;
+            case self::SEARCH_CONDITION_DATE:
+                //検索条件：日付
+                if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
+                    $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
+                    $searchFormData['targetDate_To'] = $searchFormData['targetDateFrom'];
+                } else {
+                    $searchFormData['targetDate_From'] = $searchFormData['targetDateFrom'];
+                    $searchFormData['targetDate_To'] = $searchFormData['targetDateTo'];
+                }
+                break;
+            default:
+                //検索条件：年度 または 対象データ=2:従業員情報（disabledのためnull）の場合、空文字登録
+                break;
         }
         //検索条件：従業員コード
         if ($searchFormData['dataKubun'] === '5') {
@@ -450,84 +451,94 @@ class Tbf200Controller extends BaseAspitKintaiController
 
             $kintaiPattern = ltrim(substr($searchFormData['downloadPatternKin'], 4, 2), '0');
             //対象期間の算出
-            if ($searchFormData['dataKubun'] === self::TARGET_DATA_EMPLOYEE_INFO || $searchFormData['dataKubun'] === self::TARGET_DATA_PAID_HOLIDAY_MNG) {
-                //対象データが「従業員情報」の場合、年月日条件は無し
-                //対象データが「有休管理表情報」の場合、年度でワークに登録済みなので、年月日条件は無し
-                $searchFormData['targetDateShain_From'] = '';
-                $searchFormData['targetDateShain_To'] = '';
-                $searchFormData['targetDatePA_From'] = '';
-                $searchFormData['targetDatePA_To'] = '';
-            } else {
-                //対象データが「従業員情報」「有休管理情報」でない場合
-                if ($searchFormData['targetRangeKubun'] === self::SEARCH_CONDITION_GETSUDO) {
-                    //検索条件が「月度」の場合
-                    switch ($kintaiPattern) {
-                        case self::KINTAI_PTN_SUM:
-                        case self::KINTAI_PTN_SUM_NENGETSU:
-                        case self::KINTAI_PTN_SUM_SIX_APP:
-                        case self::KINTAI_PTN_SUM_SIX_APP_M:
-                        case self::KINTAI_PTN_SUM_SIX_APP_CONVERT_M:
-                        case self::KINTAI_PTN_SUM_OVERTIME:
-                            //勤怠集計 or 勤怠集計_年月 or 勤怠集計_六適用区分 or 勤怠集計_六適用区分まとめ or 勤怠集計_六適用区分変換まとめ or 勤怠集計_算出残業時間 の場合、"01"日固定
-                            if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
-                                $targetYm = $searchFormData['targetYmFrom'] . '/01';
-                                $searchFormData['targetDateShain_From'] = $targetYm;
-                                $searchFormData['targetDateShain_To'] = $targetYm;
-                                $searchFormData['targetDatePA_From'] = $targetYm;
-                                $searchFormData['targetDatePA_To'] = $targetYm;
-                            } else {
-                                $targetYmFrom = $searchFormData['targetYmFrom'] . '/01';
-                                $targetYmTo = $searchFormData['targetYmTo'] . '/01';
-                                $searchFormData['targetDateShain_From'] = $targetYmFrom;
-                                $searchFormData['targetDateShain_To'] = $targetYmTo;
-                                $searchFormData['targetDatePA_From'] = $targetYmFrom;
-                                $searchFormData['targetDatePA_To'] = $targetYmTo;
-                            }
-                            break;
-                        default:
-                            //[TMP_店舗別勤怠基本]データ取得
-                            $this->logger->debug('Tbf200Controller->insertDownLoadLog：[TMP_店舗別勤怠基本]データ取得');
-                            $tmpKintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
-                            $kintaiMaster_tenpo = $tmpKintaiMaster[$this->getWorkBrcCode()];
-                            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
-                            $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
-                            $shimeDayPa = $kintaiMaster_tenpo->getByColName('締日PA');
-                            $getsudoFlgPa = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞPA');
-                            if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
-                                //対象期間が「単月指定」の場合
-                                $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDay, $getsudoFlg);
-                                $searchFormData['targetDateShain_From'] = $result['from'];
-                                $searchFormData['targetDateShain_To'] = $result['to'];
-                                $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
-                                $searchFormData['targetDatePA_From'] = $result['from'];
-                            } else {
-                                //対象期間が「範囲指定」の場合
-                                $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDay, $getsudoFlg);
-                                $searchFormData['targetDateShain_From'] = $result['from'];
-                                $result = $this->getGetsudoDate($searchFormData['targetYmTo'], $shimeDay, $getsudoFlg);
-                                $searchFormData['targetDateShain_To'] = $result['to'];
-                                $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
-                                $searchFormData['targetDatePA_From'] = $result['from'];
-                                $result = $this->getGetsudoDate($searchFormData['targetYmTo'], $shimeDayPa, $getsudoFlgPa);
-                            }
-                            $searchFormData['targetDatePA_To'] = $result['to'];
-                            break;
-                    }
-                } else {
-                    if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
-                        //対象期間が「単日指定」の場合
-                        $searchFormData['targetDateShain_From'] = $searchFormData['targetDateFrom'];
-                        $searchFormData['targetDateShain_To'] = $searchFormData['targetDateFrom'];
-                        $searchFormData['targetDatePA_From'] = $searchFormData['targetDateFrom'];
-                        $searchFormData['targetDatePA_To'] = $searchFormData['targetDateFrom'];
+            switch ($searchFormData['dataKubun']) {
+                case self::TARGET_DATA_EMPLOYEE_INFO:
+                    //対象データが「従業員情報」の場合、作成日時をセット
+                    $createDateTime = date_create_immutable($searchFormData['createDateTime'])->format(DateTimeUtility::DATE);
+                    $searchFormData['targetDateShain_From'] = $createDateTime;
+                    $searchFormData['targetDateShain_To'] = $createDateTime;
+                    $searchFormData['targetDatePA_From'] = $createDateTime;
+                    $searchFormData['targetDatePA_To'] = $createDateTime;
+                    break;
+                case self::TARGET_DATA_PAID_HOLIDAY_MNG:
+                    //対象データが「有休管理表情報」の場合、年度でワークに登録済みなので、年月日条件は無し
+                    $searchFormData['targetDateShain_From'] = '';
+                    $searchFormData['targetDateShain_To'] = '';
+                    $searchFormData['targetDatePA_From'] = '';
+                    $searchFormData['targetDatePA_To'] = '';
+                    break;
+                default:
+                    //対象データが「従業員情報」「有休管理情報」でない場合
+                    if ($searchFormData['targetRangeKubun'] === self::SEARCH_CONDITION_GETSUDO) {
+                        //検索条件が「月度」の場合
+                        switch ($kintaiPattern) {
+                            case self::KINTAI_PTN_SUM:
+                            case self::KINTAI_PTN_SUM_NENGETSU:
+                            case self::KINTAI_PTN_SUM_SIX_APP:
+                            case self::KINTAI_PTN_SUM_SIX_APP_M:
+                            case self::KINTAI_PTN_SUM_SIX_APP_CONVERT_M:
+                            case self::KINTAI_PTN_SUM_OVERTIME:
+                                //勤怠集計 or 勤怠集計_年月 or 勤怠集計_六適用区分 or 勤怠集計_六適用区分まとめ or 勤怠集計_六適用区分変換まとめ or 勤怠集計_算出残業時間 の場合、"01"日固定
+                                if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
+                                    $targetYm = $searchFormData['targetYmFrom'] . '/01';
+                                    $searchFormData['targetDateShain_From'] = $targetYm;
+                                    $searchFormData['targetDateShain_To'] = $targetYm;
+                                    $searchFormData['targetDatePA_From'] = $targetYm;
+                                    $searchFormData['targetDatePA_To'] = $targetYm;
+                                } else {
+                                    $targetYmFrom = $searchFormData['targetYmFrom'] . '/01';
+                                    $targetYmTo = $searchFormData['targetYmTo'] . '/01';
+                                    $searchFormData['targetDateShain_From'] = $targetYmFrom;
+                                    $searchFormData['targetDateShain_To'] = $targetYmTo;
+                                    $searchFormData['targetDatePA_From'] = $targetYmFrom;
+                                    $searchFormData['targetDatePA_To'] = $targetYmTo;
+                                }
+                                break;
+                            default:
+                                //[TMP_店舗別勤怠基本]データ取得
+                                $this->logger->debug('Tbf200Controller->insertDownLoadLog：[TMP_店舗別勤怠基本]データ取得');
+                                $tmpKintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+                                $kintaiMaster_tenpo = $tmpKintaiMaster[$this->getWorkBrcCode()];
+                                $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
+                                $getsudoFlg = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
+                                $shimeDayPa = $kintaiMaster_tenpo->getByColName('締日PA');
+                                $getsudoFlgPa = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞPA');
+                                if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
+                                    //対象期間が「単月指定」の場合
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDay, $getsudoFlg);
+                                    $searchFormData['targetDateShain_From'] = $result['from'];
+                                    $searchFormData['targetDateShain_To'] = $result['to'];
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
+                                    $searchFormData['targetDatePA_From'] = $result['from'];
+                                } else {
+                                    //対象期間が「範囲指定」の場合
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDay, $getsudoFlg);
+                                    $searchFormData['targetDateShain_From'] = $result['from'];
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmTo'], $shimeDay, $getsudoFlg);
+                                    $searchFormData['targetDateShain_To'] = $result['to'];
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmFrom'], $shimeDayPa, $getsudoFlgPa);
+                                    $searchFormData['targetDatePA_From'] = $result['from'];
+                                    $result = $this->getGetsudoDate($searchFormData['targetYmTo'], $shimeDayPa, $getsudoFlgPa);
+                                }
+                                $searchFormData['targetDatePA_To'] = $result['to'];
+                                break;
+                        }
                     } else {
-                        //対象期間が「範囲指定」の場合
-                        $searchFormData['targetDateShain_From'] = $searchFormData['targetDateFrom'];
-                        $searchFormData['targetDateShain_To'] = $searchFormData['targetDateTo'];
-                        $searchFormData['targetDatePA_From'] = $searchFormData['targetDateFrom'];
-                        $searchFormData['targetDatePA_To'] = $searchFormData['targetDateTo'];
+                        if ($searchFormData['targetDateRange'] === self::TARGET_PERIOD_SINGLE) {
+                            //対象期間が「単日指定」の場合
+                            $searchFormData['targetDateShain_From'] = $searchFormData['targetDateFrom'];
+                            $searchFormData['targetDateShain_To'] = $searchFormData['targetDateFrom'];
+                            $searchFormData['targetDatePA_From'] = $searchFormData['targetDateFrom'];
+                            $searchFormData['targetDatePA_To'] = $searchFormData['targetDateFrom'];
+                        } else {
+                            //対象期間が「範囲指定」の場合
+                            $searchFormData['targetDateShain_From'] = $searchFormData['targetDateFrom'];
+                            $searchFormData['targetDateShain_To'] = $searchFormData['targetDateTo'];
+                            $searchFormData['targetDatePA_From'] = $searchFormData['targetDateFrom'];
+                            $searchFormData['targetDatePA_To'] = $searchFormData['targetDateTo'];
+                        }
                     }
-                }
+                    break;
             }
             // パターンコード取得
             switch ($searchFormData['dataKubun']) {

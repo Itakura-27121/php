@@ -22,6 +22,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.10.28 V2A9-1089 勤怠シフトアプリ　勤務予定表示の仕様変更（s-1346） by 吉村
  */
 class WorkInfoController extends BaseAppApiController
 {
@@ -126,8 +127,8 @@ class WorkInfoController extends BaseAppApiController
                 //[E_勤怠F]、[E_応援F]のデータより
                 if (array_key_exists($targetYmd, $shiftKintaiData)) {
                     $shiftKintai = $shiftKintaiData[$targetYmd];
-                    if ($isFuture) {
-                        //シフトの勤務区分は未来日のみ参照する
+                    if ($tmpDate >= $today) {
+                        //シフトの勤務区分はシステム日付以降のみ参照する
                         $workType = $shiftKintai['勤務区分名称'];
                     }
                     $shiftTenpoTime['tenpo'] = $shiftKintai['店舗名称'];
@@ -143,7 +144,7 @@ class WorkInfoController extends BaseAppApiController
                     if ($shiftKintai['休憩3開始時間'] || $shiftKintai['休憩3終了時間']) {
                         $shiftBreak[] = sprintf('%s～%s', $shiftKintai['休憩3開始時間'], $shiftKintai['休憩3終了時間']);
                     }
-                    $shiftHour = sprintf('%s時間', strval(doubleval($shiftKintai['実労働時間'])));
+                    $shiftHour = sprintf('%s時間', doubleval($shiftKintai['実労働時間']));
 
                     if (array_key_exists($targetYmd, $shiftOuenData)) {
                         $shiftOuenList = $shiftOuenData[$targetYmd];
@@ -209,9 +210,11 @@ class WorkInfoController extends BaseAppApiController
                 //[B_勤怠実績F]、[B_応援実績F]のデータより
                 if (array_key_exists($targetYmd, $workKintaiData)) {
                     $workKintai = $workKintaiData[$targetYmd];
-                    if (!$isFuture) {
-                        //勤怠実績の勤務区分は未来日でなければセット
-                        $workType = $workKintai['勤務区分名称'];
+                    if ($tmpDate <= $today) {
+                        //勤怠実績の勤務区分はシステム日付以前の場合のみ参照する（ただし公休の場合を除く）
+                        if ($workKintai['勤務区分名称'] != '公休') {
+                            $workType = $workKintai['勤務区分名称'];
+                        }
                     }
                     $workTenpoTime['tenpo'] = $workKintai['店舗名称'];
                     if ($workKintai['出勤時間'] || $workKintai['退勤時間']) {
@@ -237,8 +240,8 @@ class WorkInfoController extends BaseAppApiController
                     }
                     $workSalaryValue = (int)$workKintai['人件費'];
 
-                    if (!$isFuture) {
-                        //当日までの勤怠実績のみ
+                    if ($tmpDate <= $today) {
+                        //システム日付以前の勤怠実績のみ
                         $workDayValue += $workKintai['実労働時間'] - 0 > 0 ? 1 : 0;
                         $workHourValue += $workKintai['実労働時間'];
                         $actualSalaryValue += $workSalaryValue;
