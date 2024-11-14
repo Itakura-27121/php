@@ -7,16 +7,12 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
-use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitKaikakeController;
 use App\Controller\Food\Kaikake\Dao\Tkf120Dao;
@@ -140,36 +136,37 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            //-->企業マスタの存在チェック
-            $kigyoDao = new MKigyoDao($this);
-            try {
-                $kigyoDao->selectByKigyoCode($this->getWorkComCode());
-            } catch (AspitNoRecordException $e) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
-                return;
+            $criteria = [
+                'fcmode'                    => $this->getFCMode(),
+                'tenpoKubun'                => $this->getTenpoKubun(),
+                'baseDate'                  => $this->getBaseDate(),
+                'filterAspitShiiresakiOnly' => 1,
+                'shiiresakiFilter'          => 1,
+            ];
+
+            if ($this->fcMode === fcmode::FC_SEE) {
+                //-->FCジー企業の存在チェック
+                if (!$dao->selectExistFcSeeKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
+                    return;
+                }
             }
-            //-->店舗リストの存在チェック
-            $selectboxTenpoDao = new SelectboxTenpoDao($this);
-            if (!$selectboxTenpoDao->selectExistList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                return;
+            if (!$this->isTenpo()) {
+                //-->店舗リストの存在チェック
+                if (!$dao->selectExistTenpoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                    return;
+                }
             }
             //-->仕入先リストの存在チェック
-            $selectboxShiiresakiDao = new SelectboxShiiresakiDao($this);
-            if (!$selectboxShiiresakiDao->selectExistList($criteria)) {
+            if (!$dao->selectExistShiiresakiList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '仕入先'));
                 return;
             }
-            //-->FCジー企業の存在チェック
-            if (!$dao->selectExistFcSeeKigyoList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
-                return;
-            }
+
 
             $todayDate = date_create_immutable('today');
             $searchFormData = [
@@ -181,8 +178,8 @@ class Tkf120Controller extends BaseAspitKaikakeController
             if ($this->getFCMode() === FcMode::NORMAL) {
                 $data = $dao->selectKigyoShimeDay($this->getWorkComCode(), '0');
                 $searchFormData['targetDateFrom'] = $this->getGetsudoDate(date_create_immutable($this->getGetsudo('today', $data['企業締日'], $data['月度ﾌﾗｸﾞ']) . '/01')
-                                                             ->modify('-1 month')->format('Y/m'), $data['企業締日'], $data['月度ﾌﾗｸﾞ'])['from'];
-            }else{
+                    ->modify('-1 month')->format('Y/m'), $data['企業締日'], $data['月度ﾌﾗｸﾞ'])['from'];
+            } else {
                 $searchFormData['targetDateFrom'] = $todayDate->modify('first day of -1 month')->format('Y/m/d');
             }
 
@@ -199,7 +196,6 @@ class Tkf120Controller extends BaseAspitKaikakeController
             $this->addJsUrlParameter('URL_GET_SEISAN_SHIIRE_DAY', 'tkf120', 'getSeisanShiireDay');
             $this->addJsNumberParameter('MIN_YEAR', $searchFormData['minYear']);
             $this->addJsNumberParameter('MAX_YEAR', $searchFormData['maxYear']);
-            $this->addJsStringParameter('FC_MODE', $this->getFCMode());
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -465,8 +461,9 @@ class Tkf120Controller extends BaseAspitKaikakeController
                     } else {
                         //仕入先選択時は企業仕入先締日
                         $getGetsudoBySystemDay = $this->getGetsudo('today', $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ']) . '/01';
-                        $seisanShiireDayFrom = $this->getGetsudoDate(date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m'), $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ'])['from'];
-                        $seisanShiireDayTo = $this->getGetsudoDate(date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m'), $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ'])['to'];
+                        $getsudoDate = $this->getGetsudoDate(date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m'), $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ']);
+                        $seisanShiireDayFrom = $getsudoDate['from'];
+                        $seisanShiireDayTo = $getsudoDate['to'];
                     }
                     $seisanShiireGetsudo = date_create_immutable($getGetsudoBySystemDay)->modify('-1 month')->format('Y/m');
                 } else {
@@ -480,8 +477,9 @@ class Tkf120Controller extends BaseAspitKaikakeController
                     }
                     //基点日を元に月度,月度開始日,月度終了日を取得
                     $seisanShiireGetsudo = $this->getGetsudo($tempYmd, $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ']);
-                    $seisanShiireDayFrom = $this->getGetsudoDateByDate($tempYmd, $data['企業仕入先締日'])['from'];
-                    $seisanShiireDayTo = $this->getGetsudoDateByDate($tempYmd, $data['企業仕入先締日'])['to'];
+                    $getsudoDate = $this->getGetsudoDateByDate($tempYmd, $data['企業仕入先締日']);
+                    $seisanShiireDayFrom = $getsudoDate['from'];
+                    $seisanShiireDayTo = $getsudoDate['to'];
                 }
                 //システム日以降の場合、システム日に成形
                 if ($todayDate->format('Y/m/d') < $seisanShiireDayTo) {

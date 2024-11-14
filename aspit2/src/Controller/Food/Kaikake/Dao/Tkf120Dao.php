@@ -24,6 +24,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -84,6 +85,19 @@ class Tkf120Dao extends BaseAspitFoodDao
     {
         //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+    /**
+     * 仕入先リストの存在チェック処理。
+     *
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShiiresakiList(array $criteria): bool
+    {
+        $dao = new SelectboxShiiresakiDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
