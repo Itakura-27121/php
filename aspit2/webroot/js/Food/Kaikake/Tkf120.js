@@ -195,7 +195,7 @@ function afOnloadOnce() { // jshint ignore:line
                 .then(dfd_tenpo)
                 .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
         });
@@ -226,7 +226,7 @@ function afOnloadOnce() { // jshint ignore:line
             dfd_tenpo()
                 .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
         });
@@ -340,7 +340,7 @@ function asInitialize(vResetFlg) {
         .then(dfd_shiiresaki)
         .then(dfd_tenpo)
         .fail(function () {
-            asShowMainMessage(CODE_DB_ERROR);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
 }
