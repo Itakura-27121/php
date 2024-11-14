@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -14,7 +15,8 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+
 /**
  * 背景色,文字色を変えるクラスの取得
  *
@@ -60,7 +62,9 @@ function getTrClass(array $row): string
             <tr>
                 <td class="seisan-shiire-date">精算仕入日</td>
                 <td class="shiire-date">仕入日</td>
-                <td class="kigyo-name">企業名</td>
+                <?php if ($requestData['fcmode'] <> FcMode::NORMAL): ?>
+                    <td class="kigyo-name">企業名</td>
+                <?php endif; ?>
                 <td class="tenpo-code">店舗コード</td>
                 <td class="tenpo-name">店舗名</td>
                 <td class="shiiresaki-name">仕入先名</td>
@@ -76,7 +80,6 @@ function getTrClass(array $row): string
             </tr>
             </thead>
             <tbody>
-            <?php //TODO:企業名の表示制御 ?>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class="<?= getTrClass($row) ?>">
                     <td class="seisan-shiire-date table-cell-center">
@@ -85,9 +88,11 @@ function getTrClass(array $row): string
                     <td class="shiire-date table-cell-center">
                         <span><?= h($row['仕入日']) ?></span>
                     </td>
-                    <td class="kigyo-name">
-                        <span><?= h($row['企業略称']) ?></span>
-                    </td>
+                    <?php if ($requestData['fcmode'] <> FcMode::NORMAL): ?>
+                        <td class="kigyo-name">
+                            <span><?= h($row['企業略称']) ?></span>
+                        </td>
+                    <?php endif; ?>
                     <td class="tenpo-code table-cell-right">
                         <span><?= h($row['店舗CD']) ?></span>
                     </td>

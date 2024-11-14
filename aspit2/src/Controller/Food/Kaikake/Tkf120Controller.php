@@ -143,7 +143,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
             $todayDate = date_create_immutable('today');
             $searchFormData = [
                 'minYear'      => $todayDate->modify('-2 year')->format('Y'),
-                'maxYear'      => $todayDate->modify('+2 year')->format('Y'),
+                'maxYear'      => $todayDate->modify('+1 day')->format('Y'),
                 'targetDateTo' => $todayDate->format('Y/m/d'),
             ];
             $searchFormData['targetGetsudo'] = $todayDate->format('Y/m');
