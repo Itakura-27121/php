@@ -215,6 +215,7 @@ use App\View\AspitFoodView;
         <?php endforeach; ?>
         <?= $this->AspitFood->hidden('modifiedTargetDate', ['id' => 'modifiedTargetDate_loadLayerMultiple', 'val' => $requestData['modifiedTargetDate']]) ?>
         <?= $this->AspitFood->hidden('haisouBumon', ['val' => $requestData['haisouBumon']]) ?>
+        <?= $this->AspitFood->hidden('haisouPattern', ['val' => $requestData['haisouPattern']]) ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
