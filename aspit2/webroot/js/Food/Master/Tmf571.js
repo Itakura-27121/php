@@ -1,5 +1,6 @@
 /*以下、グローバル変数定義 */
 /*global editableForm: false */
+/*global layerForm_loadLayerSetMenuBunrui: false */
 /*global URL_LOAD_EDITABLE: false */
 /*global URL_LOAD_CONFIRM: false */
 /*global URL_UPDATE: false */
@@ -27,12 +28,14 @@
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.4.1a   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 /**
  * データフォームの要素定義
  *
  * @typedef {Object} editableForm
+ * @typedef {Object} layerForm_loadLayerSetMenuBunrui
  * @property {string} tenpoName
  * @property {Object} tenpoCode
  * @property {Object} menuCode
@@ -753,22 +756,18 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     }
 
     if (genkaToRate) {
-        // 原価入力チェック：半角変換・禁則文字除去・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
+        // 原価入力チェック：半角変換・禁則文字除去
         aspit.modifyZenkakuToHankaku($genka);
-        let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
-            if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
-                if (isNew) {
-                    genkaNewErrFlg = true;
-                } else {
-                    genkaOldErrFlg = true;
-                }
-                return false;
+            if (isNew) {
+                genkaNewErrFlg = true;
+            } else {
+                genkaOldErrFlg = true;
             }
+            return false;
         }
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();

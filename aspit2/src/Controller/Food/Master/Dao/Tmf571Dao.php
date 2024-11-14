@@ -27,6 +27,7 @@ use PDO;
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.2.27  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） by 鈴木隆士
  * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.4.1a   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 class Tmf571Dao extends BaseAspitFoodDao
 {
@@ -233,10 +234,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,メニュー.[ﾒﾆｭｰCD] AS menuCode
       ,メニュー.[ﾒﾆｭｰ名称] AS menuNameOld
       ,メニュー.[売価] AS baikaOld
-      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-         WHEN 1 THEN ROUND(メニュー.[原価], 2, 1)
-         ELSE FLOOR(メニュー.[原価])
-         END AS genkaOld
+      ,メニュー.[原価] AS genkaOld
       ,メニュー.[原価率] AS genkaRateOld
       ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeOld
       ,メニュー.[消費税区分] AS taxKubunOld
@@ -248,10 +246,7 @@ SELECT メニュー.[企業CD] AS kigyoCode
       ,新メニュー部門.[ﾒﾆｭｰ部門名称] AS menuBumonNewName
       ,メニュー.[新ﾒﾆｭｰ名称] AS menuNameNew
       ,メニュー.[新売価] AS baikaNew
-      ,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-         WHEN 1 THEN ROUND(メニュー.[新原価], 2, 1)
-         ELSE FLOOR(メニュー.[新原価])
-         END AS genkaNew
+      ,メニュー.[新原価] AS genkaNew
       ,メニュー.[新原価率] AS genkaRateNew
       ,メニュー.[新発注ﾘｰﾄﾞﾀｲﾑ] AS hacchuLeadTimeNew
       ,メニュー.[新消費税区分] AS taxKubunNew
