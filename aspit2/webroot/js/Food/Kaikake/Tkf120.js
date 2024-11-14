@@ -174,7 +174,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //TODO:各セレクトボックスで適切なものが出るようにする(連動はできたから、なかみだけ)
     //企業セレクト用
     let $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
@@ -518,7 +517,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
