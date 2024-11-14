@@ -570,10 +570,10 @@ SQL;
                 $partsList = [];
                 for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
                     $parameter = ":eigyoshoCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                    $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                    $parameterInfoList->addIntValue($parameter, $criteria['eigyosho'][$idx]);
                     $partsList[] = $parameter;
                 }
-                $where .= " AND [M_仕入先営業所設定].[営業所CD] IN (" . implode(',', $partsList) . ') ';
+                $where .= " AND ISNULL([M_仕入先営業所設定].[営業所CD], SUB.[営業所CD]) IN (" . implode(',', $partsList) . ') ';
             }
 
             //--------------------
