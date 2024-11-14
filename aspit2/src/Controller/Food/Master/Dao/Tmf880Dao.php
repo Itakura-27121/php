@@ -1593,7 +1593,7 @@ SQL;
 
         //設定対象 * カレンダー日付 のデータ用意
         $targetList = [];
-        foreach ($requestData['checkSelection'] as $selectionKey) {
+        foreach ($requestData['selectedSelection'] as $selectionKey) {
             $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
             foreach ($targetDateList as $targetDate) {
                 $targetList[] = [
