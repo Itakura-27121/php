@@ -123,7 +123,7 @@ class Tkf120Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT * FROM M_店舗
+SELECT * FROM M_店舗 WITH(NOLOCK)
  WHERE [企業CD] = :workKigyoCode
    AND [FC区分] = 1
 SQL;
@@ -135,6 +135,59 @@ SQL;
         $stmt->bindIntValue('workKigyoCode', $this->getAspitSession()->workComCode());
 
         return $stmt->selectExistData();
+    }
+
+    /**
+     * 企業ごとの買掛締データ,締日,月度ﾌﾗｸﾞを取得
+     *
+     * @param string $kigyoCode      企業CD
+     * @param string $shiiresakiCode 仕入先CD
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
+     */
+    public function selectKigyoShimeDay(string $kigyoCode, string $shiiresakiCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+[MAX買掛].[締年月日]
+,[M_企業仕入先].[締日] AS 企業仕入先締日
+,[M_企業].[締日] AS 企業締日
+,[M_企業].[月度ﾌﾗｸﾞ]
+ FROM [M_企業] WITH(NOLOCK)
+ LEFT JOIN [M_企業仕入先]
+  ON [M_企業仕入先].[企業CD]=[M_企業].[企業CD]
+ LEFT JOIN (
+     SELECT
+         [企業CD]
+         ,[仕入先CD]
+         ,MAX([買掛締年月日]) AS 締年月日
+     FROM
+         [S_買掛締F] WITH (NOLOCK)
+     GROUP BY
+         [企業CD]
+          ,[仕入先CD]
+            ) MAX買掛
+  ON [MAX買掛].[企業CD]=[M_企業仕入先].[企業CD]
+ AND [MAX買掛].[仕入先CD]=[M_企業仕入先].[仕入先CD]
+WHERE [M_企業].[企業CD]=:kigyoCode
+
+SQL;
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('kigyoCode', $kigyoCode);
+        if ($shiiresakiCode <> '0') {
+            $sql .= <<<SQL_PARTS
+AND [M_企業仕入先].[仕入先CD] = :shiiresakiCode
+SQL_PARTS;
+            $parameterInfoList->addStrValue('shiiresakiCode', $shiiresakiCode);
+        } else {
+            $sql = str_replace('[MAX買掛].[締年月日]', 'NULL AS 締年月日', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->selectFirstRow();
     }
     //endregion
 
@@ -352,8 +405,8 @@ SELECT
 ,[S_仕入伝票HF].[伝票外税消費税金額] AS 伝票外税消費税金額_仕入伝票
 ,[S_売上伝票ｻﾌﾞHF].[伝票内税消費税金額] AS 伝票内税消費税金額_売上伝票
 ,[S_仕入伝票ｻﾌﾞHF].[伝票内税消費税金額] AS 伝票内税消費税金額_仕入伝票
-      FROM [S_売上伝票HF]
- FULL JOIN [S_仕入伝票HF]
+      FROM [S_売上伝票HF] WITH(NOLOCK)
+ FULL JOIN [S_仕入伝票HF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
        AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
  LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH (NOLOCK)
@@ -429,7 +482,7 @@ SQL_PARTS;
             $parameterInfoList->addStrValue('tenpoCode', $criteria['tenpo']);
         }
         //--------------------
-        //売上日
+        //精算仕入日
         //--------------------
         switch ($criteria['searchConditions']) {
             case "1"://月度指定
@@ -445,11 +498,18 @@ SQL_PARTS;
                     $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . '/99');
                     $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . '/99');
                 } else {
+                    if(($criteria['shiiresaki']) == 0){
+                        //全ての仕入先選択時
+                        $shimeDay = '[M_企業].[締日]';
+                    }else{
+                        //仕入先選択時
+                        $shimeDay = '[M_企業仕入先].[締日]';
+                    }
                     $sql .= <<<SQL_PARTS
- AND ([伝票].[売上日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_1, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-  OR [伝票].[精算仕入日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_3, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_4, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
+ AND ([伝票].[売上日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_1, $shimeDay, [M_企業].[月度ﾌﾗｸﾞ]), 10)
+                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, $shimeDay, [M_企業].[月度ﾌﾗｸﾞ]), 10)
+  OR [伝票].[精算仕入日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_3, $shimeDay, [M_企業].[月度ﾌﾗｸﾞ]), 10)
+                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_4, $shimeDay, [M_企業].[月度ﾌﾗｸﾞ]), 10)
      )
 SQL_PARTS;
                     $parameterInfoList->addStrValue('targetGetsudo_1', $criteria['targetGetsudo']);
