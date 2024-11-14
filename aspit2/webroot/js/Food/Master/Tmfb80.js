@@ -318,10 +318,7 @@ function afOnloadOnce() { // jshint ignore:line
     //レイヤ部：設定操作
     $(document).on("change", "input[name=operation_loadLayer]", asControlOperationTable_loadLayer);
     //レイヤ部：表示区分
-    $(document).on("change", "input[name=selectionFilter]", () => {
-        asControlSelectionTable_loadLayerMultiple();
-        asOnClick_allCheckSelection(LOAD_TYPE_LAYER, false);
-    });
+    $(document).on("change", "input[name=selectionFilter]", asControlSelectionTable_loadLayerMultiple);
     //レイヤ部フォーム：編集フラグの有効可
     $(document).on("change", "#layerForm_loadLayer input, #layerForm_loadLayer select", () => {
         isModified_layerForm = true;
@@ -982,6 +979,9 @@ function asControlSelectionTable_loadLayerMultiple() {
  * 「更新確認」押下時処理
  */
 function asOnClick_confirm_loadLayerMultiple() {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     //入力内容を検証する（レイヤ共通）
     if (!afValidate_update_loadLayer()) {
         return;
@@ -1067,7 +1067,7 @@ function afValidate_confirm_loadLayerSingle() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_confirm_loadLayerMultiple() {
-    const xSelections = $("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked");
+    const xSelections = $("#selectionContainer_loadLayerMultiple").find("input[name='checkSelection[]']:checked:visible");
     const xCells = $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked");
     const $layer = $("#layerContainer_loadLayerMultiple");
 
@@ -1103,6 +1103,9 @@ function afValidate_confirm_loadLayerMultiple() {
  */
 function asOnClick_back_loadLayerMultiple() {
     asHideMainMessage_loadLayer();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
     //表示制御
     asControlElementToBack();
 }
@@ -1147,7 +1150,7 @@ function asControlElementToConfirm() {
     //-----------------------------
     const $container = $("#selectionContainer_loadLayerMultiple");
     const $listTable = $("#selectedListTable_loadLayerMultiple");
-    const $checked = $container.find("input[name='checkSelection[]']:checked");
+    const $checked = $container.find("input[name='checkSelection[]']:checked:visible");
     //設定対象：チェックボックス非表示
     $container.addClass("display-none");
     //表示区分：非表示
@@ -1159,7 +1162,9 @@ function asControlElementToConfirm() {
     $checked.each((($table) => {
         return (index, elem) => {
             const $checkbox = $(elem);
-            const $tr = $("<tr>").append($("<td>").addClass($checkbox.data("class")).text($checkbox.data("name")));
+            const $input = $(`<input type='hidden' name='selectedSelection[]' value='${$checkbox.val()}'>`);
+            const $td = $("<td>").addClass($checkbox.data("class")).text($checkbox.data("name")).append($input);
+            const $tr = $("<tr>").append($td);
             $table.find("tbody").append($tr);
         };
     })($listTable));
@@ -1667,12 +1672,14 @@ function asOnClick_update_loadLayerMultiple() {
     }
 
     //一括更新前チェック -> 一括更新
-    //・カレンダーが非活性になっていることを考慮し、一括設定レイヤフォームから除去・チェックONのセルだけ取得して追加する。
-    let xData = [];
-    $("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked").each((index, elem) => {
-        xData.push({name: "checkCell[]", value: elem.value});
-    });
-    xData = aspit.getFormData(layerForm_loadLayer, null, null).filter(item => item.name !== "checkCell[]").concat(xData);
+    let xData = aspit.getFormData(layerForm_loadLayer, null, null);
+    //・フォームから破棄して、確認画面のリスト内容（selectedSelection）を更新対象とする。
+    xData = xData.filter(item => item.name !== "checkSelection[]");
+    //・カレンダーが非活性になっていることを考慮し、フォームから破棄して、チェックONのセルだけ取得して追加する。
+    xData = xData.filter(item => item.name !== "checkCell[]").concat(Array.from($("#calenderContainer_loadLayerMultiple").find("input[name='checkCell[]']:checked")).map(elem => ({
+        name: "checkCell[]",
+        value: elem.value
+    })));
     as_getValidationUpdateMultiple(xData);
 }
 

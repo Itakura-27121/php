@@ -570,10 +570,10 @@ SQL;
                 $partsList = [];
                 for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
                     $parameter = ":eigyoshoCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                    $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                    $parameterInfoList->addIntValue($parameter, $criteria['eigyosho'][$idx]);
                     $partsList[] = $parameter;
                 }
-                $where .= " AND [M_仕入先営業所設定].[営業所CD] IN (" . implode(',', $partsList) . ') ';
+                $where .= " AND ISNULL([M_仕入先営業所設定].[営業所CD], SUB.[営業所CD]) IN (" . implode(',', $partsList) . ') ';
             }
 
             //--------------------
@@ -1593,7 +1593,7 @@ SQL;
 
         //設定対象 * カレンダー日付 のデータ用意
         $targetList = [];
-        foreach ($requestData['checkSelection'] as $selectionKey) {
+        foreach ($requestData['selectedSelection'] as $selectionKey) {
             $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
             foreach ($targetDateList as $targetDate) {
                 $targetList[] = [

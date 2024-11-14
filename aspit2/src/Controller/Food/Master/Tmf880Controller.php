@@ -495,7 +495,7 @@ class Tmf880Controller extends BaseAspitMasterController
                 'leadTime_loadLayer'      => '',
                 'shimeTime_loadLayer'     => '',
                 'checkCell'               => [],
-                'checkSelection'          => [],
+                'selectedSelection'       => [],
             ];
         $dao = new Tmf880Dao($this);
         $resultType = '';
