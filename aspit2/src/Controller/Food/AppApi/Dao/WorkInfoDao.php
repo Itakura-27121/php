@@ -9,6 +9,7 @@ namespace App\Controller\Food\AppApi\Dao;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitAppAccessData;
+use App\Common\Item\Food\Kintai\KintaiMaster;
 
 /**
  * モバイルアプリ用APIの勤務予定・実績確認画面関連用のDAOクラス。
@@ -18,18 +19,20 @@ use App\Common\Item\AspitAppAccessData;
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.3.14  V2A9-535【保守対応】ASPITimeの実績確認画面で設定と異なる勤務区分が表示される by 松尾
+ * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class WorkInfoDao extends BaseAppKintaiDao
 {
     /**
      * [E_勤怠F]のデータ取得処理
      *
-     * @param AspitAppAccessData $accessData  アクセスデータ
-     * @param array              $getsudoDate 月度開始日、月度終了日
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
+     * @param array              $getsudoDate  月度開始日、月度終了日
      * @return array [年月日 => [E_勤怠F]のデータ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShiftKintaiData(AspitAppAccessData $accessData, array $getsudoDate): array
+    public function selectShiftKintaiData(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster, array $getsudoDate): array
     {
         //SQL構築
         $sql = <<<'SQL'
@@ -62,6 +65,21 @@ SELECT
  ORDER BY
  [E_勤怠F].[年月日]
 SQL;
+        if ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分') == '0') {
+            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+            $search = "AND [E_勤怠F].[年月日] BETWEEN :from AND :to";
+            $replace = <<<SQL_PARTS
+AND [E_勤怠F].[年月日] BETWEEN :from AND :to
+ AND EXISTS
+ (SELECT * FROM [E_人員配置F] WITH(NOLOCK)
+  WHERE [E_人員配置F].[企業CD] = [E_勤怠F].[企業CD]
+    AND [E_人員配置F].[社員CD] = [E_勤怠F].[社員CD]
+    AND [E_人員配置F].[年月日] = [E_勤怠F].[年月日]
+    AND [E_人員配置F].[アプリ通知日時] > ''
+ )
+SQL_PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());
@@ -212,12 +230,13 @@ SQL;
     /**
      * [E_人員配置F]のデータ取得処理
      *
-     * @param AspitAppAccessData $accessData  アクセスデータ
-     * @param array              $getsudoDate 月度開始日、月度終了日
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
+     * @param array              $getsudoDate  月度開始日、月度終了日
      * @return array [年月日 => [E_勤怠F]のデータ]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectStaffingData(AspitAppAccessData $accessData, array $getsudoDate): array
+    public function selectStaffingData(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster, array $getsudoDate): array
     {
         //SQL構築
         $sql = <<<'SQL'
@@ -228,6 +247,7 @@ SELECT
 ,[出勤時間]
 ,[退勤時間]
 ,[人件費]
+,[アプリ通知日時]
  FROM [E_人員配置F] WITH(NOLOCK)
  WHERE [E_人員配置F].[企業CD] = :kigyoCode
  AND [E_人員配置F].[社員CD] = :employeeCode
@@ -236,6 +256,13 @@ SELECT
  [E_人員配置F].[年月日]
 ,[E_人員配置F].[出勤時間]
 SQL;
+        if ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分') == '0') {
+            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+            $search = "AND [E_人員配置F].[年月日] BETWEEN :from AND :to";
+            $replace = "AND [E_人員配置F].[年月日] BETWEEN :from AND :to AND [E_人員配置F].[アプリ通知日時] > ''";
+            $sql = str_replace($search, $replace, $sql);
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $accessData->kigyoCode());

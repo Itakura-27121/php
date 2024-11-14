@@ -23,6 +23,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 24.10.28 V2A9-1089 勤怠シフトアプリ　勤務予定表示の仕様変更（s-1346） by 吉村
+ * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class MyInfoDao extends BaseAspitDao
 {
@@ -232,12 +233,17 @@ SQL;
     /**
      * 勤怠実績メッセージの取得処理。
      *
-     * @param AspitAppAccessData $accessData アクセスデータ
+     * @param AspitAppAccessData $accessData   アクセスデータ
+     * @param KintaiMaster       $kintaiMaster 勤怠マスタのレコードデータ
      * @return string 勤怠実績メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectWorkMessage(AspitAppAccessData $accessData): string
+    public function selectWorkMessage(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster): string
     {
+        if ($kintaiMaster->getByColName('次回勤務日表示区分') == '0') {
+            //「0:表示しない」の場合、メッセージを空にする。
+            return '';
+        }
         //当日勤怠入力済か否か判定（公休を除く）
         /* @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<'SQL'
@@ -277,6 +283,15 @@ SELECT TOP 1
  [E_人員配置F].[年月日]
 ,[E_人員配置F].[出勤時間]
 SQL;
+        switch ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分')) {
+            case 0: //0:表示しない
+            case 2: //2:仮入力シフトとして表示する（シフト予定欄に[仮]表示）
+                //通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+                $search = "AND [E_人員配置F].[出勤時間] <> ''";
+                $replace = "AND [E_人員配置F].[出勤時間] <> '' AND [E_人員配置F].[アプリ通知日時] > ''";
+                $sql = str_replace($search, $replace, $sql);
+                break;
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

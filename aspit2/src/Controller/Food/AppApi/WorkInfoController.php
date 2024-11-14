@@ -23,6 +23,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 24.10.28 V2A9-1089 勤怠シフトアプリ　勤務予定表示の仕様変更（s-1346） by 吉村
+ * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class WorkInfoController extends BaseAppApiController
 {
@@ -78,11 +79,11 @@ class WorkInfoController extends BaseAppApiController
             $getsudoDate = $this->getGetsudoDate($getsudo, $shimeDay, $getsudoFlag);
 
             //・シフト予定データ取得
-            $shiftKintaiData = $dao->selectShiftKintaiData($accessData, $getsudoDate);
+            $shiftKintaiData = $dao->selectShiftKintaiData($accessData, $kintaiMaster, $getsudoDate);
             $shiftOuenData = $dao->selectShiftOuenData($accessData, $getsudoDate);
             $shiftApplyData = $dao->selectShiftApplyData($accessData, $getsudoDate);
             $shiftApplyDefault = $dao->selectShiftApplyDefault($accessData, $getsudoDate);
-            $staffingData = $dao->selectStaffingData($accessData, $getsudoDate);
+            $staffingData = $dao->selectStaffingData($accessData, $kintaiMaster, $getsudoDate);
             $monthSalaryData = $dao->selectMonthSalaryData($accessData, $getsudo);
 
             //・勤務実績データ取得
@@ -111,6 +112,7 @@ class WorkInfoController extends BaseAppApiController
                 $isFuture = $tmpDate > $today;
 
                 $workType = '公休';
+                $provisionalFlg = false;
                 $anotherTenpoFlg = false;
                 $changeShiftFlg = false;
                 $shiftTenpoTime = ['tenpo' => '', 'time' => ''];
@@ -171,6 +173,15 @@ class WorkInfoController extends BaseAppApiController
                 }
                 if (array_key_exists($targetYmd, $staffingData)) {
                     $staffingItem = $staffingData[$targetYmd];
+                    if ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分') == '2') {
+                        //2:仮入力シフトとして表示する（シフト予定欄に[仮]表示）の場合、[アプリ通知日時]が無ければ仮入力フラグを立てる
+                        $provisionalFlg = array_reduce($staffingItem, function ($carry, $item) {
+                            if ($carry) {
+                                return $carry;
+                            }
+                            return is_null($item['アプリ通知日時']);
+                        }, false);
+                    }
                     if (count($shiftApplyItem) !== count($staffingItem)) {
                         $changeShiftFlg = true;
                     } else {
@@ -258,7 +269,21 @@ class WorkInfoController extends BaseAppApiController
                     $shiftSalary = '';
                     $workSalary = '';
                 }
-                $data['workDataList'][] = compact('targetDate', 'weekDay', 'workType', 'anotherTenpoFlg', 'changeShiftFlg', 'isFuture', 'shiftTenpoTime', 'shiftOuenTenpoTime', 'shiftBreak', 'shiftHour', 'shiftSalary', 'workTenpoTime', 'workOuenTenpoTime', 'workBreak', 'workHour', 'workSalary');
+                $data['workDataList'][] = compact('targetDate', 'weekDay', 'workType',
+                    'provisionalFlg',
+                    'anotherTenpoFlg',
+                    'changeShiftFlg',
+                    'isFuture',
+                    'shiftTenpoTime',
+                    'shiftOuenTenpoTime',
+                    'shiftBreak',
+                    'shiftHour',
+                    'shiftSalary',
+                    'workTenpoTime',
+                    'workOuenTenpoTime',
+                    'workBreak',
+                    'workHour',
+                    'workSalary');
 
                 //翌日へ
                 $tmpDate = $tmpDate->modify('+1 day');
