@@ -67,12 +67,14 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
         <?php foreach ($selectionData as $chikuRow): ?>
             <tr>
                 <td class="check selection-chiku">
+                    <?php if ($chikuRow['isNormalSetting']): ?>
                     <?= $this->AspitFood->checkbox('checkSelection[]', [
                         'value'      => $chikuRow['key'],
                         'checked'    => in_array($chikuRow['key'], $requestData['meisaiSelection']),
                         'data-name'  => $chikuRow['text'],
                         'data-class' => 'selection-chiku',
                     ]); ?>
+                    <?php endif; ?>
                 </td>
                 <td class="name selection-chiku" colspan="6">
                     <?= h($chikuRow['text']) ?>
@@ -82,7 +84,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <tr>
                     <td class="dummy selection-chiku"></td>
                     <td class="check">
-                        <?php if ($rowData['対象日付'] >= $today): ?>
+                        <?php if ($rowData['対象日付'] >= $today && $rowData['isNormalSetting']): ?>
                             <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
                         <?php endif; ?>
                         <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>
@@ -100,12 +102,14 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                 <tr>
                     <td class="dummy selection-chiku"></td>
                     <td class="check selection-tenpo">
+                        <?php if ($tenpoRow['isNormalSetting']): ?>
                         <?= $this->AspitFood->checkbox('checkSelection[]', [
                             'value'      => $tenpoRow['key'],
                             'checked'    => in_array($tenpoRow['key'], $requestData['meisaiSelection']),
                             'data-name'  => "{$chikuRow['text']}　{$tenpoRow['text']}",
                             'data-class' => 'selection-tenpo',
                         ]); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="name selection-tenpo" colspan="5">
                         <?= h($tenpoRow['text']) ?>
@@ -115,7 +119,7 @@ $fixedHead = "rows: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;";
                     <tr>
                         <td class="dummy selection-chiku"></td>
                         <td class="check">
-                            <?php if ($rowData['対象日付'] >= $today): ?>
+                            <?php if ($rowData['対象日付'] >= $today && $rowData['isNormalSetting']): ?>
                                 <?= $this->AspitFood->checkbox('checkRow[]', ['value' => $rowData['key'], 'checked' => false]); ?>
                             <?php endif; ?>
                             <input type="hidden" class="target-date" value="<?= h($rowData['対象日付']) ?>"/>

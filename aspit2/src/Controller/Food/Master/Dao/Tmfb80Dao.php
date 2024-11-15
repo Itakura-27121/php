@@ -606,11 +606,13 @@ SQL;
                     'text'      => $item['地区CD'] > 0 ? "{$item['地区CD']}：{$item['地区名']}" : $item['地区名'],
                     'rowList'   => [],
                     'tenpoList' => [],
+                    'isNormalSetting' => $item['基本設定有無'] !== "0" || $item['地区基本設定有無'] !== "0",
                 ];
                 if ($isGetRowData && $item['地区設定件数']) {
                     $rowData = $this->selectRowDataInSelection($key0, $key1, '0', $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, '0', $haisouBumon, $row['配送パターンCD'], $row['対象日付']);
+                        $row['isNormalSetting'] = $item['基本設定有無'] !== "0" || $item['地区基本設定有無'] !== "0";
                     }
                     $carry[$key1]['rowList'] = $rowData;
                 }
@@ -620,11 +622,13 @@ SQL;
                     'key'     => $this->getCombineKeyBySelectionKey($key0, $key1, $key2, $haisouBumon),
                     'text'    => "{$item['店舗CD']}：{$item['店舗名']}",
                     'rowList' => [],
+                    'isNormalSetting' => $item['基本設定有無'] !== "0" || $item['地区基本設定有無'] !== "0" || $item['店舗基本設定有無'] !== "0",
                 ];
                 if ($isGetRowData && $item['店舗設定件数']) {
                     $rowData = $this->selectRowDataInSelection($key0, '0', $key2, $haisouBumon, $haisouPattern, $targetDateFrom, $targetDateTo);
                     foreach ($rowData as &$row) {
                         $row['key'] = $this->getCombineKeyByRowKey($row['設定区分'], $key0, $key1, $key2, $haisouBumon, $row['配送パターンCD'], $row['対象日付']);
+                        $row['isNormalSetting'] = $item['基本設定有無'] !== "0" || $item['地区基本設定有無'] !== "0" || $item['店舗基本設定有無'] !== "0";
                     }
                     $carry[$key1]['tenpoList'][$key2]['rowList'] = $rowData;
                 }
@@ -643,12 +647,12 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT DISTINCT
+SELECT
  TMP.[企業CD]
 ,TMP.[地区CD]
 ,TMP.[店舗CD]
-,CASE WHEN TMP.[地区CD] > 0 THEN ISNULL([M_地区].[地区名称], '') ELSE '全地区' END AS [地区名]
-,[M_店舗].[店舗名称] AS [店舗名]
+,TMP.[地区名称] AS [地区名]
+,TMP.[店舗名称] AS [店舗名]
 ,TMP.[店舗表示有無]
 ,(SELECT COUNT(*) FROM [M_配送ｶﾚﾝﾀﾞ] AS SUB WITH(NOLOCK)
  WHERE SUB.[企業CD] = TMP.[企業CD]
@@ -709,53 +713,96 @@ SELECT DISTINCT
  AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = SUB.[店舗CD]
  AND [M_配送ｶﾚﾝﾀﾞ].[配送ﾊﾟﾀｰﾝCD] = SUB.[配送ﾊﾟﾀｰﾝCD]
  AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = SUB.[発注日]
- AND [M_配送ｶﾚﾝﾀﾞ].[発注日] = ''
+ AND [M_配送ｶﾚﾝﾀﾞ].[発注日] <> ''
 )
 ) END AS [店舗設定件数]
- FROM
-(SELECT
- [M_地区].[企業CD]
-,0 AS [地区CD]
-,[M_店舗].[店舗CD]
 ,CASE WHEN EXISTS
-(SELECT * FROM [M_配送ｶﾚﾝﾀﾞ] WITH(NOLOCK)
- LEFT JOIN [M_店舗] WITH(NOLOCK)
-  ON [M_配送ｶﾚﾝﾀﾞ].[企業CD] = [M_店舗].[企業CD]
- AND [M_配送ｶﾚﾝﾀﾞ].[店舗CD] = [M_店舗].[店舗CD]
- LEFT JOIN [M_地区] WITH(NOLOCK)
-  ON [M_店舗].[企業CD] = [M_地区].[企業CD]
- AND [M_店舗].[地区CD] = [M_地区].[地区CD]
-) THEN 0 ELSE 1 END AS 店舗表示有無
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [TMP].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = 0
+ AND M_配送部門用配送基本2014.[店舗CD] = 0
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_5
+ AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_5
+) THEN 1 ELSE 0
+ END AS [基本設定有無]
+,CASE WHEN EXISTS
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [TMP].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = [TMP].[地区CD]
+ AND M_配送部門用配送基本2014.[店舗CD] = 0
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_6
+ AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_6
+) THEN 1 ELSE 0
+ END AS [地区基本設定有無]
+,CASE WHEN EXISTS
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [TMP].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = 0
+ AND M_配送部門用配送基本2014.[店舗CD] = [TMP].[店舗CD]
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_7
+ AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_7
+) THEN 1 ELSE 0
+ END AS [店舗基本設定有無]
+ FROM
+
+(SELECT
+ [M_企業].[企業CD]
+,0 AS [地区CD]
+,0 AS [店舗CD]
+,0 AS 店舗表示有無
+,'全地区' AS 地区名称
+,'全店舗' AS 店舗名称
+ FROM [M_企業] WITH(NOLOCK)
+ WHERE [M_企業].[企業CD] = :workComCode_1
+UNION ALL
+SELECT
+ [M_店舗].[企業CD]
+,[M_地区].[地区CD]
+,[M_店舗].[店舗CD]
+,1 AS 店舗表示有無
+,[M_地区].[地区名称]
+,[M_店舗].[店舗名称]
  FROM [M_地区] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_地区].[企業CD]
- AND [M_店舗].[地区CD] = [M_地区].[地区CD]
-UNION ALL
- SELECT
- [企業CD]
-,[地区CD]
-,[店舗CD]
-,1 AS 店舗表示有無
- FROM [M_店舗] WITH(NOLOCK)
-) AS TMP
- INNER JOIN [M_地区] WITH(NOLOCK)
- ON [M_地区].[企業CD] = :workComCode
- INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_地区].[企業CD]
- AND [M_店舗].[店舗CD] = TMP.[店舗CD]
+ ON [M_地区].[企業CD] = [M_店舗].[企業CD]
+ AND [M_地区].[地区CD] = [M_店舗].[地区CD]
+ WHERE EXISTS
+(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
+ WHERE 店舗サブクエリ.[企業CD] = [M_店舗].[企業CD]
+ AND 店舗サブクエリ.[店舗CD] = [M_店舗].[店舗CD]
+)
+AND (EXISTS
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [M_店舗].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = [M_店舗].[地区CD]
+ AND M_配送部門用配送基本2014.[店舗CD] = 0
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_8
+ AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_8
+)
+OR EXISTS
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [M_店舗].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = 0
+ AND M_配送部門用配送基本2014.[店舗CD] = [M_店舗].[店舗CD]
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_9
+ AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_9
+)
+OR EXISTS(
+(SELECT * FROM M_配送部門用配送基本2014
+ WHERE M_配送部門用配送基本2014.[企業CD] = [M_店舗].[企業CD]
+ AND M_配送部門用配送基本2014.[地区CD] = 0
+ AND M_配送部門用配送基本2014.[店舗CD] = 0
+ AND M_配送部門用配送基本2014.[配送部門CD] = :haisouBumon_10
+)))) AS TMP
  CROSS JOIN
 (SELECT :targetDateFrom AS [日付FROM], :targetDateTo AS [日付TO]) AS 対象期間
- WHERE [TMP].[地区CD] IN(0, M_地区.[地区CD])
-   AND EXISTS
-(SELECT * FROM (SELECT 0 AS 企業CD, 0 AS 店舗CD) AS 店舗サブクエリ
- WHERE 店舗サブクエリ.[企業CD] = TMP.[企業CD]
- AND 店舗サブクエリ.[店舗CD] = TMP.[店舗CD]
-)
-AND M_店舗.[店舗CD] <> :haisouBumon_5
+ WHERE TMP.[企業CD] = :workComCode_2
+AND TMP.[店舗CD] <> :haisouBumon_11
 SQL;
         $aspitSession = $this->getAspitSession();
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('workComCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('workComCode_1', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('workComCode_2', $aspitSession->workComCode());
         $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
         $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
 
@@ -805,6 +852,12 @@ SQL;
             $parameterInfoList->addIntValue('haisouBumon_3', $criteria['haisouBumon']);
             $parameterInfoList->addIntValue('haisouBumon_4', $criteria['haisouBumon']);
             $parameterInfoList->addIntValue('haisouBumon_5', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_6', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_7', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_8', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_9', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_10', $criteria['haisouBumon']);
+            $parameterInfoList->addIntValue('haisouBumon_11', $criteria['haisouBumon']);
         }
 
         //--------------------
@@ -815,11 +868,29 @@ SQL;
             $parameterInfoList->addIntValue('haisouPattern_2', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_3', $criteria['haisouPattern']);
             $parameterInfoList->addIntValue('haisouPattern_4', $criteria['haisouPattern']);
+            if ($criteria['haisouPattern'] === '99999') {
+                $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_5', '', $sql);
+                $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_6', '', $sql);
+                $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_7', '', $sql);
+                $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_8', '', $sql);
+                $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_9', '', $sql);
+            } else {
+                $parameterInfoList->addIntValue('haisouPattern_5', $criteria['haisouPattern']);
+                $parameterInfoList->addIntValue('haisouPattern_6', $criteria['haisouPattern']);
+                $parameterInfoList->addIntValue('haisouPattern_7', $criteria['haisouPattern']);
+                $parameterInfoList->addIntValue('haisouPattern_8', $criteria['haisouPattern']);
+                $parameterInfoList->addIntValue('haisouPattern_9', $criteria['haisouPattern']);
+            }
         } else {
             $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_1", '', $sql);
             $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_2", '', $sql);
             $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_3", '', $sql);
             $sql = str_replace("AND SUB.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_4", '', $sql);
+            $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_5', '', $sql);
+            $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_6', '', $sql);
+            $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_7', '', $sql);
+            $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_8', '', $sql);
+            $sql = str_replace('AND M_配送部門用配送基本2014.[配送ﾊﾟﾀｰﾝCD] = :haisouPattern_9', '', $sql);
         }
 
         //--------------------
@@ -1400,7 +1471,7 @@ SQL;
 
         //設定対象 * カレンダー日付 のデータ用意
         $targetList = [];
-        foreach ($requestData['checkSelection'] as $selectionKey) {
+        foreach ($requestData['selectedSelection'] as $selectionKey) {
             $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
             foreach ($targetDateList as $targetDate) {
                 $targetList[] = [

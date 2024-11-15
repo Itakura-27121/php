@@ -211,7 +211,7 @@ INSERT INTO [WM_配送締時間基本設定]
 SELECT '','',0,0,0,0,0,0,0,0,'','',0
 SQL;
         //仕入先の絞り込み
-        $sql .= ' WHERE [M_企業選択].[仕入先CD] = :workComCode';
+        $sql .= ' WHERE [M_企業仕入先].[仕入先CD] = :workComCode';
 
         //店舗サブクエリの絞り込み
         $subQuery = $this->getSelectedTenpoSubQuery_shiiresaki($criteria['kigyoTenpo'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix', []);
@@ -239,7 +239,7 @@ PARTS;
         // 企業名
         //--------------------
         if ($criteria['kigyo'] !== '0') {
-            $sql .= ' AND [M_企業選択].[企業CD] = :kigyoCode';
+            $sql .= ' AND [M_企業仕入先].[企業CD] = :kigyoCode';
             $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
@@ -271,8 +271,8 @@ PARTS;
             $sql .= <<<PARTS
  AND EXISTS
 (SELECT * FROM [M_店舗仕入先選択] WITH(NOLOCK)
- WHERE [M_店舗仕入先選択].[企業CD] = [M_企業選択].[企業CD]
- AND [M_店舗仕入先選択].[仕入先CD] = [M_企業選択].[仕入先CD]
+ WHERE [M_店舗仕入先選択].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_店舗仕入先選択].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  AND [M_店舗仕入先選択].[店舗CD] = [M_店舗].[店舗CD]
 )
 PARTS;
@@ -290,37 +290,37 @@ PARTS;
 SELECT DISTINCT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[M_企業選択].[仕入先CD]
-,[M_企業選択].[企業CD]
+,[M_企業仕入先].[仕入先CD]
+,[M_企業仕入先].[企業CD]
 ,0 AS [営業所CD]
 ,0 AS [店舗CD]
 ,0 AS [仕入先営業所CD]
 ,:haisouPattern AS [配送パターンCD]
 ,{$def(Tmf870Define::ROW_TYPE_KIGYO)} AS [参照区分]
-,[M_企業選択].[企業CD] AS [コード]
+,[M_企業仕入先].[企業CD] AS [コード]
 ,[M_企業].[企業略称] AS [名称]
 ,NULL AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
- FROM [M_企業選択] WITH(NOLOCK)
+ FROM [M_企業仕入先] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_企業].[企業CD] = [M_企業仕入先].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]
  LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
- ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_取引設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 SQL;
         //営業所設定
         $selectList[] = <<<SQL
 SELECT DISTINCT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[M_企業選択].[仕入先CD]
-,[M_企業選択].[企業CD]
+,[M_企業仕入先].[仕入先CD]
+,[M_企業仕入先].[企業CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [営業所CD]
 ,0 AS [店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
@@ -330,29 +330,29 @@ SELECT DISTINCT
 ,ISNULL([M_仕入先営業所].[営業所略称], '') AS [名称]
 ,[M_企業].[企業略称] AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
- FROM [M_企業選択] WITH(NOLOCK)
+ FROM [M_企業仕入先] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_企業].[企業CD] = [M_企業仕入先].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]
  INNER JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
- ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_取引設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 SQL;
         //店舗設定
         $selectList[] = <<<SQL
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[M_企業選択].[仕入先CD]
-,[M_企業選択].[企業CD]
+,[M_企業仕入先].[仕入先CD]
+,[M_企業仕入先].[企業CD]
 ,0 AS [営業所CD]
 ,[M_店舗].[店舗CD]
 ,ISNULL([M_仕入先営業所設定].[営業所CD], 0) AS [仕入先営業所CD]
@@ -362,21 +362,21 @@ SELECT
 ,[M_店舗].[店舗名称] AS [名称]
 ,CASE WHEN [M_仕入先営業所設定].[営業所CD] > 0 THEN ISNULL([M_仕入先営業所].[営業所略称], '') ELSE [M_企業].[企業略称] END AS [上位名称]
 ,ISNULL([M_取引設定].[追加配送区分], 0) AS [追加配送区分]
- FROM [M_企業選択] WITH(NOLOCK)
+ FROM [M_企業仕入先] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
- ON [M_企業].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_企業].[企業CD] = [M_企業仕入先].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]
  LEFT JOIN [M_仕入先営業所設定] WITH(NOLOCK)
- ON [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_仕入先営業所設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
  LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
  ON [M_仕入先営業所].[仕入先CD] = [M_仕入先営業所設定].[仕入先CD]
  AND [M_仕入先営業所].[営業所CD] = [M_仕入先営業所設定].[営業所CD]
  LEFT JOIN [M_取引設定] WITH(NOLOCK)
- ON [M_取引設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_取引設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ ON [M_取引設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_取引設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
 SQL;
         $count = 0;
         foreach ($selectList as $select) {

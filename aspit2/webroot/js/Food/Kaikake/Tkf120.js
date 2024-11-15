@@ -6,8 +6,10 @@
 /*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global URL_GET_SEISAN_SHIIRE_DAY: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global FC_MODE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -37,6 +39,10 @@ let isModified_meisaiForm;
 let dfd_kigyo;
 let dfd_shiiresaki;
 let dfd_tenpo;
+//精算仕入日用
+let seisanShiireGetsudo;
+let seisanShiireDayFrom;
+let seisanShiireDayTo;
 
 //region 共通定義の上書き関数
 
@@ -174,7 +180,9 @@ function afOnloadOnce() { // jshint ignore:line
     let kigyoCriteriaFactory;
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
-            return {};
+            return {
+                "checkTrueFcKubun": 0,
+            };
         };
         dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
             value: "0",
@@ -186,6 +194,7 @@ function afOnloadOnce() { // jshint ignore:line
             aspit.openLoadingWait();
             dfd_shiiresaki()
                 .then(dfd_tenpo)
+                .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
                     asShowCriticalErrorMessage(CODE_DB_ERROR);
                 })
@@ -201,7 +210,9 @@ function afOnloadOnce() { // jshint ignore:line
         shiiresakiCriteriaFactory = function () {
             const fixOnly = ($kigyo.val() === "0");
             return {
+                "fcmode": FC_MODE,
                 "kigyoCode": $kigyo.val(),
+                "filterAspitShiiresakiOnly": 1,
                 "fixOnly": fixOnly,
             };
         };
@@ -214,6 +225,7 @@ function afOnloadOnce() { // jshint ignore:line
             //処理待ち画像表示
             aspit.openLoadingWait();
             dfd_tenpo()
+                .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
                     asShowCriticalErrorMessage(CODE_DB_ERROR);
                 })
@@ -227,10 +239,12 @@ function afOnloadOnce() { // jshint ignore:line
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
-            const fixOnly = ($kigyo.val() === "0");
+            const fixOnly = ($kigyo.val() === "0") || ($shiiresaki.val() === "0");
             return {
+                "fcmode": FC_MODE,
                 "kigyoCode": $kigyo.val(),
                 "shiiresakiCode": $shiiresaki.val(),
+                "shiiresakiFilter": 1,
                 "fixOnly": fixOnly,
             };
         };
@@ -417,6 +431,61 @@ function asChangeSearchConditions() {
             $img_targetDateTo_calender_off.hide();
             break;
     }
+}
+
+/**
+ * 企業・仕入先セレクトボックス変更時処理。
+ *
+ * 選択企業・仕入先から月度,月度開始日,月度終了日を求めて精算仕入日にセットする
+ *
+ */
+function asChangeSelectBoxKigyoOrShiiresaki() {
+
+    const dfd = $.Deferred();
+    let xMergeData = [
+        {"name": "kigyoCode", "value": $("#kigyo").val()},
+        {"name": "shiiresakiCode", "value": $("#shiiresaki").val()},
+        {"name": "fcmode", "value": FC_MODE},
+    ];
+    const xData = aspit.getFormData(null, xMergeData);
+    aspit.log(xData, "asChangeSelectBoxKigyoOrShiiresaki");
+    aspit.ajaxJSON({
+        name: "asChangeSelectBoxKigyoOrShiiresaki",
+        url: URL_GET_SEISAN_SHIIRE_DAY,
+        data: xData,
+        success: function (json) {
+            /**
+             * @typedef json
+             * @property seisanShiireGetsudo
+             * @property seisanShiireDayFrom
+             * @property seisanShiireDayTo
+             */
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                seisanShiireGetsudo = json.seisanShiireGetsudo;
+                seisanShiireDayFrom = json.seisanShiireDayFrom;
+                seisanShiireDayTo = json.seisanShiireDayTo;
+                $("#targetGetsudo_Y").val(seisanShiireGetsudo.substring(0, 4));
+                $("#targetGetsudo_M").val(seisanShiireGetsudo.substring(5, 7));
+                $("#targetDateFrom_Y").val(seisanShiireDayFrom.substring(0, 4));
+                $("#targetDateFrom_M").val(seisanShiireDayFrom.substring(5, 7));
+                $("#targetDateFrom_D").val(seisanShiireDayFrom.substring(8, 10));
+                $("#targetDateTo_Y").val(seisanShiireDayTo.substring(0, 4));
+                $("#targetDateTo_M").val(seisanShiireDayTo.substring(5, 7));
+                $("#targetDateTo_D").val(seisanShiireDayTo.substring(8, 10));
+                dfd.resolve();
+            } else {
+                dfd.reject();
+                aspit.log(getAspitMessage(json.resultCode), "asChangeSelectBoxKigyoOrShiiresaki");
+            }
+        },
+        error: function () {
+            dfd.reject();
+        },
+        complete: aspit.closeLoadingWait
+    });
+    return dfd.promise();
+
+
 }
 
 /**

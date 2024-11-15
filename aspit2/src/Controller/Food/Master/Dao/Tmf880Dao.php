@@ -570,10 +570,10 @@ SQL;
                 $partsList = [];
                 for ($idx = 0; $idx < count($criteria['eigyosho']); $idx++) {
                     $parameter = ":eigyoshoCode_{$i}_" . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                    $parameterInfoList->addStrValue($parameter, $criteria['eigyosho'][$idx]);
+                    $parameterInfoList->addIntValue($parameter, $criteria['eigyosho'][$idx]);
                     $partsList[] = $parameter;
                 }
-                $where .= " AND [M_仕入先営業所設定].[営業所CD] IN (" . implode(',', $partsList) . ') ';
+                $where .= " AND ISNULL([M_仕入先営業所設定].[営業所CD], SUB.[営業所CD]) IN (" . implode(',', $partsList) . ') ';
             }
 
             //--------------------
@@ -859,19 +859,19 @@ SELECT
 ) END AS [店舗設定件数]
  FROM
 (SELECT
- [M_企業選択].[仕入先CD]
+ [M_企業仕入先].[仕入先CD]
 ,0 AS [営業所CD]
 ,[M_店舗].[企業CD]
 ,[M_店舗].[店舗CD]
 ,CASE WHEN EXISTS
 (SELECT * FROM [M_仕入先営業所設定] WITH(NOLOCK)
- WHERE [M_仕入先営業所設定].[企業CD] = [M_企業選択].[企業CD]
- AND [M_仕入先営業所設定].[仕入先CD] = [M_企業選択].[仕入先CD]
+ WHERE [M_仕入先営業所設定].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [M_仕入先営業所設定].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  AND [M_仕入先営業所設定].[店舗CD] = [M_店舗].[店舗CD]
 ) THEN 0 ELSE 1 END AS 店舗表示有無
- FROM [M_企業選択] WITH(NOLOCK)
+ FROM [M_企業仕入先] WITH(NOLOCK)
  INNER JOIN [M_店舗] WITH(NOLOCK)
- ON [M_店舗].[企業CD] = [M_企業選択].[企業CD]
+ ON [M_店舗].[企業CD] = [M_企業仕入先].[企業CD]
 UNION ALL
  SELECT
  [仕入先CD]
@@ -1593,7 +1593,7 @@ SQL;
 
         //設定対象 * カレンダー日付 のデータ用意
         $targetList = [];
-        foreach ($requestData['checkSelection'] as $selectionKey) {
+        foreach ($requestData['selectedSelection'] as $selectionKey) {
             $keyData = $this->getSplitKeyBySelectionKey($selectionKey);
             foreach ($targetDateList as $targetDate) {
                 $targetList[] = [

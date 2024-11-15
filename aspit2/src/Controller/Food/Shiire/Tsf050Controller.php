@@ -34,13 +34,13 @@ use Cake\Http\Response;
  * @version  Rev 20.8.12  No.156 イートアンド様ホールディングス化に伴う分社化対応（s-1067） by 松尾
  * @version  Rev 20.12.25 No.219 【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
  * @version  Rev 21.1.27  No.181 在庫締と在庫操作のタイミング重複時の不正データ生成回避対応（s-1078） by 松尾
- * @version  Rev 24.11.08 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version  Rev 24.11.8 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 class Tsf050Controller extends BaseAspitShiireController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '21.1.27';
+    const REVISION = '24.11.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
