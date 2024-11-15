@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @version  Rev 19.6.7   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 19.8.9   No.18_015 軽減税率対応(s-57) 取得可能項目追加 by 川村
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先項目追加 by 廣瀬
+ * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -142,6 +143,7 @@ $convertHasuDigit = function ($hasuDigitKubun): int {
                              data-gyosha-shokuzai-code="<?= $row['業者食材CD']; ?>"
                              data-gyosha-shokuzai-name="<?= $row['業者食材名称']; ?>"
                              data-kikaku="<?= $row['規格']; ?>"
+                             data-use-start-date="<?= $row['取扱開始日']; ?>"
                              data-use-end-date="<?= $row['取扱終了日']; ?>"
 
                              data-hacchu-irisu="<?= $toData_Irisu($row['発注入数']); ?>"
