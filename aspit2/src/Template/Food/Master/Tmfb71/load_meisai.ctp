@@ -76,6 +76,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                 <?php
                 $isShowMultiRows = $requestData['overwriteWithParent'] === EnableFilter::ENABLE || $row['通常発注有無'];
                 $rowspan = $isHaisouSearch && $row['ピッキング有無'] ? 2 : 1;
+                $beforeRowChikuCode = "";
 
                 switch ($row['参照区分']) {
                     case '1': //基本設定
@@ -92,6 +93,53 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                         break;
                 }
                 ?>
+                <?php if ($requestData['hacchuType'] === Tmfb70Define::HACCHU_TYPE_ADDITIONAL): ?>
+                    <?php if ($key === 0 && $row['参照区分'] !== '1'): ?>
+                        <tr class="hacchu-basic">
+                            <td class="copy"></td>
+                            <td class="name" colspan="2">基本設定</td>
+                            <td class="date description">
+                                <?php if ($isHaisouSearch): ?>
+                                    発注日
+                                    <input type="hidden" class="id" value="description_hacchuDate">
+                                <?php else: ?>
+                                    発注締時間
+                                    <input type="hidden" class="id" value="description_shimeTime">
+                                <?php endif; ?>
+                            </td>
+                            <?php if ($isHaisouSearch): ?>
+                                <td class="name" colspan="9"></td>
+                            <?php else: ?>
+                                <td class="name" colspan="7"></td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endif; ?>
+                    <?php if ($row['上位地区CD'] <> 0 && $beforeRowChikuCode <> $row['上位地区CD'] && $row['参照区分'] === '3'): ?>
+                        <tr class="hacchu-chiku">
+                            <td class="copy"></td>
+                            <td class="code">
+                                <?= h($row['上位地区CD']) ?>
+                            </td>
+                            <td class="name">
+                                <?= h($row['上位名称']) ?>
+                            </td>
+                            <td class="date description">
+                                <?php if ($isHaisouSearch): ?>
+                                    発注日
+                                    <input type="hidden" class="id" value="description_hacchuDate">
+                                <?php else: ?>
+                                    発注締時間
+                                    <input type="hidden" class="id" value="description_shimeTime">
+                                <?php endif; ?>
+                            </td>
+                            <?php if ($isHaisouSearch): ?>
+                                <td class="name" colspan="9"></td>
+                            <?php else: ?>
+                                <td class="name" colspan="7"></td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endif; ?>
+                <?php endif; ?>
                 <tr class="<?= h($trClass) ?>">
                     <td class="copy">
                         <?php if ($row['配送部門CD'] === $requestData['copyFromHaisouBumonCode']
@@ -151,6 +199,7 @@ $isHaisouSearch = $requestData['searchType'] === Tmfb70Define::SEARCH_TYPE_HAISO
                 <?= $this->AspitFood->hidden('tenpo_' . $key, ['val' => $row["店舗CD"]]); ?>
                 <?= $this->AspitFood->hidden('haisouBumon_' . $key, ['val' => $row["配送部門CD"]]); ?>
                 <input type="hidden" name="key" value="<?= h($key) ?>"/>
+                <?php $beforeRowChikuCode = $row['上位地区CD']; ?>
             <?php endforeach; ?>
             </tbody>
         </table>
