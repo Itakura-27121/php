@@ -867,9 +867,6 @@ SQL;
 UPDATE TMP SET
  [行番号] = NULL
  FROM [WM_配送締時間基本設定_複写] AS TMP
- INNER JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
- ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = TMP.[企業CD]
- AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :systemDate
   LEFT JOIN [M_配送基本2014] AS 個別配送 WITH(NOLOCK)
  ON 個別配送.[仕入先CD] = TMP.[仕入先CD]
  AND 個別配送.[企業CD] = TMP.[企業CD]
@@ -1035,7 +1032,6 @@ PARTS;
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('systemDate', $criteria['systemDate']);
         //更新処理
         $stmt->executeSql();
     }
@@ -1065,9 +1061,6 @@ PARTS;
 UPDATE TMP SET
  [行番号] = NULL
 FROM [WM_配送締時間基本設定_複写] AS TMP
-INNER JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH (NOLOCK)
- ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = TMP.[企業CD]
- AND [M_発注ｺﾝﾄﾛｰﾙ].[使用開始日] <= :systemDate
 LEFT JOIN [M_発注締時間] AS 個別締時間
  ON 個別締時間.[仕入先CD] = TMP.[仕入先CD]
  AND 個別締時間.[企業CD] = TMP.[企業CD]
@@ -1189,7 +1182,6 @@ PARTS;
         $stmt = $this->prepare(str_replace('[行番号] = NULL', implode(',', $updateList), $sql));
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('systemDate', $criteria['systemDate']);
         //更新処理
         $stmt->executeSql();
     }
