@@ -167,9 +167,16 @@ class Tmf880Controller extends BaseAspitMasterController
 
         //対象期間の算出（対象日付以前直近の日曜日から６週間分）
         $targetDate = date_create_immutable($requestData['targetDate']);
+        if ($targetDate->format('w') == 0) {
+            // 当日が日曜日の場合はそのまま
+            $targetDateFrom = $targetDate;
+        } else {
+            // 日曜日以外の場合は直前の日曜日に移動
+            $targetDateFrom = $targetDate->modify('last sunday');
+        }
         $requestData += [
-            'targetDateFrom' => $targetDate->modify('last sunday')->format(DateTimeUtility::DATE),
-            'targetDateTo'   => $targetDate->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
+            'targetDateFrom' => $targetDateFrom->format(DateTimeUtility::DATE),
+            'targetDateTo'   => $targetDateFrom->modify((self::CALENDER_WEEKS - 1) . ' weeks')->modify('next saturday')->format(DateTimeUtility::DATE),
         ];
 
         try {
@@ -730,14 +737,14 @@ class Tmf880Controller extends BaseAspitMasterController
     /**
      * 企業店舗選択の返却。
      *
-     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     * ※M_企業仕入先を参照。
      *
      * @return string 企業店舗選択。
      * @see BaseAspitFoodController
      */
     public function getKigyoTenpo(): string
     {
-        return KigyoTenpoSelection::KIGYO_SELECTION;
+        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
     }
 
     /**
