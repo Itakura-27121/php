@@ -174,7 +174,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //TODO:各セレクトボックスで適切なものが出るようにする(連動はできたから、なかみだけ)
     //企業セレクト用
     let $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
@@ -196,7 +195,7 @@ function afOnloadOnce() { // jshint ignore:line
                 .then(dfd_tenpo)
                 .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
         });
@@ -227,7 +226,7 @@ function afOnloadOnce() { // jshint ignore:line
             dfd_tenpo()
                 .then(() => asChangeSelectBoxKigyoOrShiiresaki())
                 .fail(function () {
-                    asShowCriticalErrorMessage(CODE_DB_ERROR);
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
                 .always(aspit.closeLoadingWait);
         });
@@ -341,7 +340,7 @@ function asInitialize(vResetFlg) {
         .then(dfd_shiiresaki)
         .then(dfd_tenpo)
         .fail(function () {
-            asShowMainMessage(CODE_DB_ERROR);
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
         .always(aspit.closeLoadingWait);
 }
@@ -518,7 +517,6 @@ let appendable_loadMeisai = false;
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadMeisai() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 

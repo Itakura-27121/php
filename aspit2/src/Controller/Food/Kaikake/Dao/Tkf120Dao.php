@@ -24,8 +24,8 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
+use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -55,7 +55,7 @@ class Tkf120Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexで利用するメソッド群
 
     /**
      * FCジー企業リストの存在チェック処理。
@@ -74,23 +74,32 @@ class Tkf120Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
      * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
     /**
-     * 設定リストの取得処理。
+     * 仕入先リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistShiiresakiList(array $criteria): bool
+    {
+        $dao = new SelectboxShiiresakiDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 設定リストの取得処理。
      *
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -99,12 +108,6 @@ class Tkf120Dao extends BaseAspitFoodDao
     {
         //初期化
         $settingList = [];
-
-        //営業所無しユーザ全営業所操作可否の確認
-//        $settingList['isAllEigyoshoControlAble'] = $this->selectExistAllEigyoshoControl();
-
-        //発注グループ利用有無の取得
-//        $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
 
         //金額表示区分の使用可否の取得
         $settingList['existUseTenpoTanka'] = $this->selectExistUseTenpoTanka($fcmode);
@@ -191,40 +194,10 @@ SQL_PARTS;
     }
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
 
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連
     /**
      * ワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @param string $fcmode         fcmode
@@ -244,8 +217,6 @@ SQL;
 
     /**
      * ワークテーブル事前削除
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
@@ -268,8 +239,6 @@ SQL;
 
     /**
      * 検索条件指定によるワークテーブル登録処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $createDateTime [WK_買掛照合].[作成日時]
      * @param string $fcmode         fcmode
@@ -298,7 +267,6 @@ SQL;
             $denpyoSotozeiTaxShiire = '[伝票外税消費税金額_仕入伝票]';
         }
         //SQL構築
-        //TODO:where句べた書き
         $sql = <<<SQL
 INSERT INTO [WK_買掛照合]
 ([作成日時]
@@ -306,6 +274,7 @@ INSERT INTO [WK_買掛照合]
 ,[売上日]
 ,[精算仕入日]
 ,[仕入日]
+,[発注日]
 ,[企業CD]
 ,[店舗CD]
 ,[企業略称]
@@ -333,6 +302,7 @@ SELECT
 ,[伝票].[売上日]
 ,[伝票].[精算仕入日]
 ,[伝票].[仕入日]
+,[伝票].[発注日]
 ,[M_企業].[企業CD]
 ,[M_店舗].[店舗CD]
 ,[M_企業].[企業略称]
@@ -380,10 +350,11 @@ SELECT
 ,[S_売上伝票HF].[仕入先CD] AS 仕入先CD_売上伝票
 ,[S_仕入伝票HF].[仕入先CD] AS 仕入先CD_仕入伝票
 ,ISNULL([S_売上伝票HF].[仕入先CD],[S_仕入伝票HF].[仕入先CD]) AS 仕入先CD
-,ISNULL([S_売上伝票HF].[売上日],[S_仕入伝票HF].[精算仕入日]) AS ソート日
+,ISNULL([S_仕入伝票HF].[精算仕入日],[S_売上伝票HF].[売上日]) AS ソート日
 ,[S_売上伝票HF].[売上日]
 ,[S_仕入伝票HF].[精算仕入日]
-,ISNULL([S_売上伝票HF].[出荷日], [S_仕入伝票HF].[仕入日]) AS 仕入日
+,ISNULL([S_仕入伝票HF].[仕入日],[S_売上伝票HF].[出荷日]) AS 仕入日
+,[S_仕入伝票HF].[発注日]
 ,[S_売上伝票HF].[企業伝票番号] AS 企業伝票番号_売上伝票
 ,[S_仕入伝票HF].[企業伝票番号] AS 企業伝票番号_仕入伝票
 ,ISNULL([S_売上伝票HF].[企業伝票番号], [S_仕入伝票HF].[企業伝票番号]) AS 企業伝票番号
@@ -498,10 +469,10 @@ SQL_PARTS;
                     $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . '/99');
                     $parameterInfoList->addStrValue('targetGetsudoTo_2', $criteria['targetGetsudo'] . '/99');
                 } else {
-                    if(($criteria['shiiresaki']) == 0){
+                    if (($criteria['shiiresaki']) == 0) {
                         //全ての仕入先選択時
                         $shimeDay = '[M_企業].[締日]';
-                    }else{
+                    } else {
                         //仕入先選択時
                         $shimeDay = '[M_企業仕入先].[締日]';
                     }
@@ -585,105 +556,7 @@ SQL_PARTS;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
-
-    /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
-SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
-
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
-            }
-        }
-    }
-
-    /**
      * [WK_買掛照合]レコード取得処理（ページネーションあり）。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string     $createDateTime [WK_買掛照合].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
