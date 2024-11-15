@@ -244,6 +244,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "kigyoCode": $kigyo.val(),
                 "shiiresakiCode": $shiiresaki.val(),
                 "shiiresakiFilter": 1,
+                "checkTrueFcKubun": 0,
                 "fixOnly": fixOnly,
             };
         };
