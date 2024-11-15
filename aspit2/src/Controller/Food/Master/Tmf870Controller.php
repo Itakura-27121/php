@@ -741,14 +741,14 @@ class Tmf870Controller extends BaseAspitMasterController
     /**
      * 企業店舗選択の返却。
      *
-     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     * ※M_企業仕入先を参照。
      *
      * @return string 企業店舗選択。
      * @see BaseAspitFoodController
      */
     public function getKigyoTenpo(): string
     {
-        return KigyoTenpoSelection::KIGYO_SELECTION;
+        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
     }
 
     /**

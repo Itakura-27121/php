@@ -91,20 +91,23 @@ class Tmf871Controller extends BaseAspitMasterController
             }
 
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'kigyoTenpo' => $this->getKigyoTenpo(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate()
+            ];
             //-->企業リストの存在チェック
             if (!$dao->selectExistKigyoList($criteria)) {
                 $this->viewBuilder()->setTemplate('error');
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                 return;
             }
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
             }
 
             //リードタイムリスト、ピッキング日リスト（曜日ごと）
@@ -508,19 +511,19 @@ class Tmf871Controller extends BaseAspitMasterController
         return parent::beforeRender($event);
     }
 
-    //region 画面の仕様に合わせて実装が必要な３～４メソッド
+    //region 画面の仕様に合わせて実装が必要な４メソッド
 
     /**
      * 企業店舗選択の返却。
      *
-     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     * ※M_企業仕入先を参照。
      *
      * @return string 企業店舗選択。
      * @see BaseAspitFoodController
      */
     public function getKigyoTenpo(): string
     {
-        return KigyoTenpoSelection::KIGYO_SELECTION;
+        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
     }
 
     /**
