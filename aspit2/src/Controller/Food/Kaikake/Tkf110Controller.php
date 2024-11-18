@@ -14,7 +14,6 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Controller\Food\BaseAspitKaikakeController;
 use App\Controller\Food\Kaikake\Dao\Tkf110Dao;
-use Cake\Core\Configure;
 use Cake\Event\Event;
 
 
@@ -28,11 +27,12 @@ use Cake\Event\Event;
  * @version  Rev 18.6.1   月度判定不具合対応・初期値を修正 by 吉村
  * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  * @version  Rev 21.10.28 No.299 【保守対応】不参加仕入先に違算が発生している不具合 by 松尾
+ * @version  Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 class Tkf110Controller extends BaseAspitKaikakeController
 {
     /** 画面Revision。 */
-    const REVISION = '21.10.28';
+    const REVISION = '24.11.15';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

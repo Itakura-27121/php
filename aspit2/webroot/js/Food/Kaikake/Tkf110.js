@@ -4,7 +4,8 @@
 /*global URL_LOAD_VIEW03: false */
 /*global URL_UPDATE: false */
 /*global URL_UPDATE_CHECK: false */
-/*global popupFormGkf120: false */
+/*global popupFormTkf120: false */
+/*global URL_BLANK: false */
 
 /**
  * 検索条件フォームの要素定義
@@ -20,6 +21,7 @@
  *
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
+ * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 
 //編集フラグ
@@ -29,7 +31,7 @@ var isModified_meisaiForm;
 var selectCount;
 
 // ポップアップウィンドウ
-var windowPopupGkf120;
+var windowPopupTkf120;
 
 //----- 共通定義の上書き
 /**
@@ -40,6 +42,7 @@ var windowPopupGkf120;
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
+ * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 function afOnloadOnce() { // jshint ignore:line
     if ($("#waiting").length) {
@@ -123,8 +126,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //画面を閉じるときにポップアップも閉じる
     $(window).on("unload", function () {
-        if (windowPopupGkf120) {
-            windowPopupGkf120.close();
+        if (windowPopupTkf120) {
+            windowPopupTkf120.close();
         }
     });
 
@@ -499,6 +502,7 @@ function asSetSearchDataToHidden() {
  *
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  * @version  Rev 20.9.3   No.152 PHPバージョンアップ（s-1065） by 吉村み
+ * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 function asOnClickKaikakeShogo() {
     if (isModified_meisaiForm) {
@@ -508,11 +512,11 @@ function asOnClickKaikakeShogo() {
     }
     isModified_meisaiForm = false;
 
-    if (windowPopupGkf120 && !windowPopupGkf120.closed) {
-        windowPopupGkf120.close();
+    if (windowPopupTkf120 && !windowPopupTkf120.closed) {
+        windowPopupTkf120.close();
     }
-    windowPopupGkf120 = aspit.openWindow(URL_BLANK, "popupGkf120", 900, 800);
-    popupFormGkf120.submit();
+    windowPopupTkf120 = aspit.openWindow(URL_BLANK, "popupTkf120", 900, 800);
+    popupFormTkf120.submit();
 }
 
 

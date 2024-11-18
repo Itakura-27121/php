@@ -1,30 +1,31 @@
 <?php
 
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\AspitPath;
+use App\View\AspitFoodView;
 
 /**
  * ・Viewクラス
- * @var \App\View\AspitFoodView $this
+ * @var AspitFoodView $this
  * ・BaseAspitFoodControllerで設定したView変数
- * @var string                  $urlOfBackToMenu
- * @var string                  $mainTitle
- * @var string                  $subTitle
- * @var string                  $categoryId
- * @var string                  $fcmode
- * @var string                  $tenpoKubun
- * @var string                  $baseDate
- * @var bool                    $isAspit
- * @var bool                    $isTenpo
+ * @var string        $urlOfBackToMenu
+ * @var string        $mainTitle
+ * @var string        $subTitle
+ * @var string        $categoryId
+ * @var string        $fcmode
+ * @var string        $tenpoKubun
+ * @var string        $baseDate
+ * @var bool          $isAspit
+ * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var string                  $minYear
- * @var string                  $maxYear
- * @var string                  $defaultYear
- * @var string[]                $shimeDList
- * @var mixed[]                 $searchFormData
- * @var mixed[]                 $shiiresakiFirstData
- * @var bool                    $isKariShimeKigyo
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var string        $defaultYear
+ * @var string[]      $shimeDList
+ * @var mixed[]       $searchFormData
+ * @var mixed[]       $shiiresakiFirstData
+ * @var bool          $isKariShimeKigyo
  * @version Rev 20.9.3   No.152 PHPバージョンアップ（s-1065） by 吉村み
+ * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 ?>
 
@@ -201,6 +202,6 @@ use App\Common\Utility\AspitPath;
 </div>
 
 <?php /*▼▼▼買掛照合▼▼▼*/ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormGkf120', 'type' => 'post', 'target' => 'popupGkf120',
-                                        'url' => AspitPath::getBaseUrlOfAsp() . '/food/gk/gkf120/default.asp?hdnParFlg=1']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTkf120', 'type' => 'post', 'target' => 'popupTkf120',
+                                        'url' => $this->Url->build(['controller' => 'tkf120/', 'action' => 'index', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
