@@ -1283,7 +1283,6 @@ function afValidateUseStartShokuzai() {
     const xValidDateList = useStartDateList.filter(function (item) {
         return !isNaN(Date.parse(item));
     });
-    console.log(xValidDateList);
     if (xValidDateList.length > 0) {
         const xMaxDate = new Date(Math.max.apply(null, xValidDateList));
         if (xNouhinDate < xMaxDate) {
