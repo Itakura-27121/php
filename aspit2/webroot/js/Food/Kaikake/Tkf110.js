@@ -17,7 +17,6 @@
 /**
  * 「買掛締」画面用JavaScriptファイル
  *
- * このファイルの修正時はconfig\aspit-global-function.phpを更新すること！！
  *
  * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
@@ -25,13 +24,13 @@
  */
 
 //編集フラグ
-var isModified_meisaiForm;
+let isModified_meisaiForm;
 
 //選択入力チェック用
-var selectCount;
+let selectCount;
 
 // ポップアップウィンドウ
-var windowPopupTkf120;
+let windowPopupTkf120;
 
 //----- 共通定義の上書き
 /**
@@ -41,8 +40,6 @@ var windowPopupTkf120;
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
- * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 function afOnloadOnce() { // jshint ignore:line
     if ($("#waiting").length) {
@@ -166,7 +163,6 @@ function afOnloadOnce() { // jshint ignore:line
  *
  * @param vResetFlag リセット時のみtrue
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asInitialize(vResetFlag) {
     if (vResetFlag) {
@@ -194,7 +190,6 @@ function asInitialize(vResetFlag) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -213,7 +208,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
@@ -223,7 +217,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * 実行ボタン押下時処理。
  *
- * @version Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  */
 function asOnClickExecute() {
     //一番上にスクロールさせる
@@ -237,9 +230,9 @@ function asOnClickExecute() {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    var xMessage = "";
-    var xShimeKubunName = "";
-    var xShoriKubunName = "";
+    let xMessage = "";
+    let xShimeKubunName = "";
+    let xShoriKubunName = "";
 
     if ($("#meisai_ShimeKubun").val() === "0") {
         xShimeKubunName = "本";
@@ -252,7 +245,7 @@ function asOnClickExecute() {
         xShoriKubunName = "締解除処理";
     }
 
-    var xData = aspit.getFormData(meisaiForm, null, null);
+    const xData = aspit.getFormData(meisaiForm, null, null);
     //Ajax呼び出し（実行確認）
     aspit.ajaxJSON({
         name: "asOnClickExecute"
@@ -261,22 +254,21 @@ function asOnClickExecute() {
         , success: function (json) { // 正常系処理
             /**
              * @typedef {Object} json
-             * @property {bool} resultFlag
-             * @property {bool} resultCode
+             * @property {boolean} resultFlag
              */
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    var objectShimeM = $("#meisai_ShimeM");
-                    var xShimeM = objectShimeM.val().length === 1 ? "0" + objectShimeM.val() : objectShimeM.val();
-                    var xShimeKubun = $("#meisai_ShimeKubun").val();
-                    var xShoriKubun = $("#meisai_ShoriKubun").val();
-                    var xDenshiChoboKubun = $("#denshiChoboUseKubun").val();
+                    const objectShimeM = $("#meisai_ShimeM");
+                    const xShimeM = objectShimeM.val().length === 1 ? "0" + objectShimeM.val() : objectShimeM.val();
+                    const xShimeKubun = $("#meisai_ShimeKubun").val();
+                    const xShoriKubun = $("#meisai_ShoriKubun").val();
+                    const xDenshiChoboKubun = $("#denshiChoboUseKubun").val();
 
                     //確認メッセージの生成
-                    var isanFlag = json.resultFlag && xShoriKubun === "0";
-                    var denshiChoboFlag = xShimeKubun === "0" && xShoriKubun === "0" && xDenshiChoboKubun === "1" && $("#denshiChoboUseStartYM").val() <= ($("#meisai_ShimeY").val() + "/" + xShimeM);
+                    const isanFlag = json.resultFlag && xShoriKubun === "0";
+                    const denshiChoboFlag = xShimeKubun === "0" && xShoriKubun === "0" && xDenshiChoboKubun === "1" && $("#denshiChoboUseStartYM").val() <= ($("#meisai_ShimeY").val() + "/" + xShimeM);
                     if (isanFlag) {
                         xMessage = "違算が残っている仕入先がありますが、\nこのまま" + xShimeKubunName + xShoriKubunName + "を実行してよろしいですか？";
                         if (!confirm(xMessage)) {
@@ -323,8 +315,6 @@ function asOnClickExecute() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
- * @version  Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） by 髙橋
  */
 function asUpdate(vData) {
     //明細Div・コマンドボタン・検索ボタン・メッセージを非表示
@@ -346,7 +336,7 @@ function asUpdate(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              * @property {string} shoriId
-             * @property {bool} exeStatusFlag
+             * @property {boolean} exeStatusFlag
              */
             if (json.exeStatusFlag) {
                 window.location.reload();
@@ -386,10 +376,9 @@ function asUpdate(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  */
 function asUpdateCheck() {
-    var xData = aspit.getFormData(meisaiForm, null, null);
+    const xData = aspit.getFormData(meisaiForm, null, null);
     //処理待ち画像表示
     aspit.openLoadingWait();
     //Ajax呼び出し
@@ -410,10 +399,9 @@ function asUpdateCheck() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  */
 function asUpdateCheck_success(vData) {
-    var view03Check = $("#view03Check");
+    const view03Check = $("#view03Check");
     if (view03Check.val() === "success") {
         aspit.closeLoadingWait();
         //検索ボタン表示
@@ -430,8 +418,8 @@ function asUpdateCheck_success(vData) {
         }, 10000);
     } else if (view03Check.val() === "retry") {
         //バッチ起動チェックエラー（1秒後リトライ）
-        var objRetryCount = $("#retryCount");
-        var numRetryCount = parseInt(objRetryCount.val()) + 1;
+        let objRetryCount = $("#retryCount");
+        const numRetryCount = parseInt(objRetryCount.val()) + 1;
         objRetryCount.val(numRetryCount);
         setTimeout(function () {
             asUpdateCheck(vData);
@@ -449,7 +437,6 @@ function asUpdateCheck_success(vData) {
 /**
  * 検索実行ボタン押下時処理。
  *
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asOnClickSearchExecute() {
     //一番上にスクロールさせる
@@ -483,10 +470,9 @@ function asOnClickSearchExecute() {
 /**
  * 検索条件をhidden値にセットする
  *
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asSetSearchDataToHidden() {
-    var $searchForm = $("#searchForm");
+    const $searchForm = $("#searchForm");
     $("#search_PageLimit").val($searchForm.find("[name=pageLimit_input]").val());
     $("#search_ShoriKubun").val($searchForm.find("[name=shoriKubun_input]:checked").val());
     $("#search_ShimeY").val($searchForm.find("[name=shimeY_input]").val());
@@ -500,9 +486,6 @@ function asSetSearchDataToHidden() {
 /**
  * 買掛照合ボタン押下時処理。
  *
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
- * @version  Rev 20.9.3   No.152 PHPバージョンアップ（s-1065） by 吉村み
- * @version Rev 24.11.15 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） by 高柳
  */
 function asOnClickKaikakeShogo() {
     if (isModified_meisaiForm) {
@@ -525,7 +508,6 @@ function asOnClickKaikakeShogo() {
  *
  * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asStartMeisaiPagination(vObj, vPaginatorName) {
     //検索実行
@@ -536,14 +518,13 @@ function asStartMeisaiPagination(vObj, vPaginatorName) {
  * 選択区分全選択 / 全選択解除ボタン押下処理
  *
  * @param vSelectOrCancel （true:全選択  false:全選択解除）
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asOnClickSelectAllSelectKubun(vSelectOrCancel) {
     /* 全選択 / 全選択解除 */
     $(meisaiForm).find("input.selectKubun").prop("checked", vSelectOrCancel);
     //ボタン押下情報を付与して明細更新処理
     if (vSelectOrCancel) {
-        var xNumberOfRow = parseInt($("#idNumberOfRow").val());
+        const xNumberOfRow = parseInt($("#idNumberOfRow").val());
         if (xNumberOfRow !== 0) {
             //選択チェックボックスが一つでも存在すれば全選択処理
             isModified_meisaiForm = true;
@@ -561,14 +542,13 @@ function asOnClickSelectAllSelectKubun(vSelectOrCancel) {
  * 通知区分全選択 / 全選択解除ボタン押下処理
  *
  * @param vSelectOrCancel （true:全選択  false:全選択解除）
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asOnClickSelectAllAlertKubun(vSelectOrCancel) {
     /* 全選択 / 全選択解除 */
     $(meisaiForm).find("input.alertKubun").prop("checked", vSelectOrCancel);
     //ボタン押下情報を付与して明細更新処理
     if (vSelectOrCancel) {
-        var xNumberOfRow = parseInt($("#idNumberOfRow").val());
+        const xNumberOfRow = parseInt($("#idNumberOfRow").val());
         if (xNumberOfRow !== 0) {
             //選択チェックボックスが一つでも存在すれば全選択処理
             isModified_meisaiForm = true;
@@ -584,7 +564,6 @@ function asOnClickSelectAllAlertKubun(vSelectOrCancel) {
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function afValidateSearchForm() {
     /* 締日の入力チェック */
@@ -600,7 +579,6 @@ function afValidateSearchForm() {
  * 明細フォーム入力データを検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function afValidateMeisaiForm() {
     if (selectCount <= 0) {
@@ -614,7 +592,6 @@ function afValidateMeisaiForm() {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asSearchMeisai(vData) {
     //処理待ち画像表示
@@ -643,12 +620,11 @@ function asSearchMeisai(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asSearchMeisai_success(responseText, textStatus, jqXHR) {
-    var resultMode = $("#hidResultMode").val();
-    var resultMessage = $("#hidResultMessage").val();
-    var validateDenshiChoboData = $("#validateDenshiChoboData").val();
+    const resultMode = $("#hidResultMode").val();
+    const resultMessage = $("#hidResultMessage").val();
+    const validateDenshiChoboData = $("#validateDenshiChoboData").val();
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
     switch (resultMode) {
@@ -687,7 +663,6 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asSearchMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -704,7 +679,6 @@ function asSearchMeisai_error(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
     if ($("#validateDenshiChoboData").val() !== "false") {
@@ -717,7 +691,6 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -727,7 +700,6 @@ function asShowMainMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version  Rev 17.12.5  No.17_002 電子帳簿保存（s-599） 新規作成 by 松尾
  */
 function asHideMainMessage() {
     $("#messageText").empty();
