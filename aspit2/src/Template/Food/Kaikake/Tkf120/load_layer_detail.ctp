@@ -197,7 +197,7 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼ Tsf050遷移画面用フォーム ▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(null, ['id' => 'tsf050Form', 'type' => 'post', 'target' => 'windowTsf050', 'url' => '/food/shiire/tsf050']); ?>
 <input type="hidden" name="kigyoCode" value="<?= $headerData['企業CD']; ?>">
-<input type="hidden" name="denpyoNumber" value="<?= $headerData['企業伝票番号']; ?>">
+<input type="hidden" name="denpyoNo" value="<?= $headerData['企業伝票番号']; ?>">
 <input type="hidden" name="requestMode" value="0">
 <input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
