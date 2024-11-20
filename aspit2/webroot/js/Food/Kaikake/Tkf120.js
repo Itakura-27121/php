@@ -33,6 +33,8 @@
  */
 
 //DateObj
+// ポップアップウィンドウ
+let windowTsf050;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -72,7 +74,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerDetail();
                 break;
-            case "commandGotoTsf050":
+            case "commandGotoTsf050_loadLayerDetail":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTsf050();
                 break;
@@ -990,7 +992,9 @@ function as_updateRecords(vData) {
  */
 function asOnClick_gotoTsf050() {
     if (afConfirmForPageClosing()) {
-        gotoTsf050Form.submit();
+        //ポップアップ表示
+        windowTsf050 = aspit.openWindow(URL_BLANK, "windowTsf050", 1250, 750);
+        $("#tsf050Form").submit();
     }
 }
 

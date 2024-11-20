@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
     <div class="flexbox-space-between">
         <div class="title-main">買掛明細照合</div>
         <div class="flexbox-flex-end">
-            <div id="commandGotoTjf060_loadLayerDetail"
+            <div id="commandGotoTsf050_loadLayerDetail"
                  class="command-button text-button <?= $shiireCorrect ? '' : 'display-none' ?>">
                 仕入訂正
             </div>
