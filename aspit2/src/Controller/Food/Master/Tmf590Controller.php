@@ -39,11 +39,12 @@ use Cake\Http\Response;
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  * @version  Rev 24.6.24  V2A9-1067 休憩打刻支援ボタンの時間数追加対応（s-1340） by 白水
+ * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.6.24';
+    const REVISION = '24.11.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

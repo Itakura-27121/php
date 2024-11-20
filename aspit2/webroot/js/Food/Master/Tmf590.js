@@ -58,6 +58,7 @@
  *           Rev 22.6.27  V2A9-400 勤怠基本マスタにて内部エラーが発生する不具合 by 大隈
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 
 var urlString = "";
@@ -493,6 +494,20 @@ function afOnloadOnce() { // jshint ignore:line
     });
     $(document).on("change", "[name=recalculateTimingKubun]", function () {
         asChangeRecalculateTimingKubun();
+    });
+    $(document).on("change", "#criteriaTabContent_5 [name='provisionalDataHandling']", (event) => {
+        const $showNextWorkDate1span = $("#showNextWorkDate1span");
+        switch ($(event.currentTarget).val()) {
+            case "1": //確定シフトとして表示する
+                $showNextWorkDate1span.text("直近のシフトから算出");
+                break;
+            case "2": //仮入力シフトとして表示する（シフト予定欄に[仮]で表示する）
+                $showNextWorkDate1span.text("直近の通知済シフトから算出・仮入力シフトを含まない");
+                break;
+            case "0": //表示しない
+                $showNextWorkDate1span.text("直近の通知済シフトから算出");
+                break;
+        }
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input, #meisaiForm select", function () {
@@ -1087,6 +1102,7 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
             asChangeTankaChangeDate();
             asChangeCalculateTargetHolidayShift();
             asChangeGainfulControlSettingFlag();
+            $("#criteriaTabContent_5 [name='provisionalDataHandling']:checked").change();
             $("#resultContainer").show();
             $("#commandUpdate").removeClass("display-none");
 

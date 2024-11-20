@@ -33,6 +33,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -248,6 +249,8 @@ SELECT
 , ISNULL(M_勤怠基本.勤怠申請使用フラグ,0) AS 勤怠申請使用フラグ
 , ISNULL(M_勤怠基本.シフト申請使用フラグ,0) AS シフト申請使用フラグ
 , ISNULL(M_勤怠基本.休暇申請使用フラグ,0) AS 休暇申請使用フラグ
+, ISNULL(M_勤怠基本.通知送信前シフトデータ取扱区分,1) AS 通知送信前シフトデータ取扱区分
+, ISNULL(M_勤怠基本.次回勤務日表示区分,1) AS 次回勤務日表示区分
 
  FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
@@ -487,6 +490,8 @@ SET
   , 勤怠申請使用フラグ = :kintaiShinsei
   , シフト申請使用フラグ = :shiftShinsei
   , 休暇申請使用フラグ = :kyukaShinsei
+  , 通知送信前シフトデータ取扱区分 = :provisionalDataHandling
+  , 次回勤務日表示区分 = :showNextWorkDate
 
 WHERE 企業CD = :kigyoCode
 
@@ -680,6 +685,8 @@ INSERT INTO M_勤怠基本
 , 勤怠申請使用フラグ
 , シフト申請使用フラグ
 , 休暇申請使用フラグ
+, 通知送信前シフトデータ取扱区分
+, 次回勤務日表示区分
 
 )
 VALUES(
@@ -853,6 +860,8 @@ VALUES(
   , :kintaiShinsei
   , :shiftShinsei
   , :kyukaShinsei
+  , :provisionalDataHandling
+  , :showNextWorkDate
 
 )
 SQL;
@@ -1071,6 +1080,8 @@ SQL;
         $stmt->bindIntValue('kintaiShinsei', $dataList['kintaiShinsei']);
         $stmt->bindDecValue('shiftShinsei', $dataList['shiftShinsei']);
         $stmt->bindIntValue('kyukaShinsei', $dataList['kyukaShinsei']);
+        $stmt->bindIntValue('provisionalDataHandling', $dataList['provisionalDataHandling']);
+        $stmt->bindIntValue('showNextWorkDate', $dataList['showNextWorkDate']);
 
 
         return $stmt;
