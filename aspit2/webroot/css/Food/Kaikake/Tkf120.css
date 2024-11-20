@@ -109,13 +109,6 @@ div.color-sample-container > .column,
     padding: 10px;
 }
 
-/* 伝票ヘッダ・帳合仕入先情報 */
-#denpyoHeader_loadLayerDetail,
-#choaiTable_loadLayerDetail {
-    width: 600px;
-    margin-bottom: 20px;
-}
-
 /* 差異金額情報 */
 #differenceKingakuTable_loadLayerDetail {
     width: 301px;
