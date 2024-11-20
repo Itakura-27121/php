@@ -697,97 +697,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     aspit.closeLoadingWait();
 }
 
-//region スマートフォンの場合のみ有効な関数（明細画面）
-
-/**
- * loadMeisai用のスクロール時処理
- */
-function asScroll_loadMeisai() {
-    if (aspit.isSmartphone()) {
-        const $window = $(window);
-        if (appendable_loadMeisai) {
-            if ($(document).height() - $window.height() <= $window.scrollTop()) {
-                //画面下端への到達時
-                const randomTimeout = Math.random() * 10 + 1;
-                setTimeout(() => {
-                    if (appendable_loadMeisai) {
-                        if ($(scrollForm).length) {
-                            appendable_loadMeisai = false;
-                            //明細データの追加処理呼び出し
-                            as_loadMeisai_forAppend(aspit.getFormData(scrollForm, null, "next"));
-                        }
-                    }
-                }, randomTimeout);
-            }
-        }
-        //ボタン領域の表示位置制御
-        $("#buttonArea_loadMeisai").toggleClass("bottom-fixed", $window.scrollTop() > 40);
-    }
-}
-
-/**
- * loadMeisai用の明細データの追加処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisai_forAppend(vData) {
-    const $loadingWait = $("#loadingWait_loadMeisai");
-    const $endBlock = $("#endBlock_loadMeisai");
-    //明細部処理待ち画像表示
-    $loadingWait.removeClass("display-none");
-    //Ajax呼び出し
-    aspit.ajaxHtml({
-        name: "as_loadMeisai_forAppend"
-        , url: URL_LOAD_MEISAI_FOR_APPEND
-        , data: vData
-        , success: responseHtml => {
-            const $temp = $("<div>").append(responseHtml);
-            const resultCode = $temp.find(".resultCode").val() - 0;
-            const page = $temp.find(".page").val() - 0;
-            switch (resultCode) {
-                case CODE_SUCCESSFUL:
-                    //読込HTMLを追加
-                    $loadingWait.before(responseHtml);
-                    //ページを更新
-                    $(scrollForm.page).val(page);
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    //明細追加可否フラグを追加可に戻す
-                    appendable_loadMeisai = true;
-                    break;
-                case CODE_NO_RECORD:
-                    // データ無し：スクロール処理の終了
-                    //終了ブロックを表示
-                    $endBlock.removeClass("display-none");
-                    //明細部処理待ち画像非表示
-                    $loadingWait.addClass("display-none");
-                    break;
-                default:
-                    // エラー時
-                    as_loadMeisai_forAppend_error(resultCode);
-                    break;
-            }
-        }
-        , error: () => {
-            as_loadMeisai_forAppend_error(CODE_DB_ERROR);
-        }
-    });
-}
-
-/**
- * as_loadMeisai_forAppendのエラー時処理。
- *
- * @param code エラーメッセージのコード
- */
-function as_loadMeisai_forAppend_error(code) {
-    $("#resultContainer").empty().hide();
-    const message = getAspitMessage(code);
-    asShowMainMessage(message);
-    asToggleSearchBlock(false);
-}
-
-//endregion
-
 //endregion
 
 //region loadLayerDetail用の関数（詳細レイヤ）
@@ -800,67 +709,9 @@ function asOnClick_loadLayerDetail(rowNumber) {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     const xMergeData = [{"name": "rowNumber", "value": rowNumber}];
     as_loadLayerDetail(aspit.getFormData(meisaiForm, xMergeData));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerDetail() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerDetail");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerDetail");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerDetail");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -869,14 +720,9 @@ function afValidate_loadLayerDetail() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerDetail(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -891,6 +737,7 @@ function as_loadLayerDetail(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                asChangeDifferenceInfoClass();
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -904,6 +751,33 @@ function as_loadLayerDetail(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 差異あり項目の背景色変更処理
+ *
+ * ・出荷情報と買掛情報に差異がある場合、背景色を変更する。
+ */
+function asChangeDifferenceInfoClass() {
+    const xShukkaIdList = ["shukkaKingaku_", "shukkaAmount_", "shukkaTanka_", "shukkaTax_", "shukkaTaxRate_"];
+    const xKaikakeIdList = ["kaikakeKingaku_", "kaikakeAmount_", "kaikakeTanka_", "kaikakeTax_", "kaikakeTaxRate_"];
+
+    let rowCount = $("#detailTable_loadLayerDetail>tbody>tr").length;
+    // 2行で1データのため
+    rowCount = Math.floor(rowCount / 2);
+
+    for (let xRow = 0; xRow < rowCount; xRow++) {
+        for (let xIdx = 0; xIdx < 5; xIdx++) {
+            const xShukkaId = xShukkaIdList[xIdx] + xRow;
+            const xKaikakeId = xKaikakeIdList[xIdx] + xRow;
+            const $shukkaInfo = $("#" + xShukkaId);
+            const $kaikakeInfo = $("#" + xKaikakeId);
+            if ($shukkaInfo.text() !== $kaikakeInfo.text()) {
+                $shukkaInfo.addClass("difference-item");
+                $kaikakeInfo.addClass("difference-item");
+            }
+        }
+    }
 }
 
 //endregion
