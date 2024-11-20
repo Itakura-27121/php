@@ -66,7 +66,7 @@ SELECT
  [E_勤怠F].[年月日]
 SQL;
         if ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分') == '0') {
-            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] IS NOT NULL」のみを抽出
             $search = "AND [E_勤怠F].[年月日] BETWEEN :from AND :to";
             $replace = <<<SQL_PARTS
 AND [E_勤怠F].[年月日] BETWEEN :from AND :to
@@ -75,7 +75,7 @@ AND [E_勤怠F].[年月日] BETWEEN :from AND :to
   WHERE [E_人員配置F].[企業CD] = [E_勤怠F].[企業CD]
     AND [E_人員配置F].[社員CD] = [E_勤怠F].[社員CD]
     AND [E_人員配置F].[年月日] = [E_勤怠F].[年月日]
-    AND [E_人員配置F].[アプリ通知日時] > ''
+    AND [E_人員配置F].[アプリ通知日時] IS NOT NULL
  )
 SQL_PARTS;
             $sql = str_replace($search, $replace, $sql);
@@ -257,9 +257,9 @@ SELECT
 ,[E_人員配置F].[出勤時間]
 SQL;
         if ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分') == '0') {
-            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+            //0:表示しないの場合、通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] IS NOT NULL」のみを抽出
             $search = "AND [E_人員配置F].[年月日] BETWEEN :from AND :to";
-            $replace = "AND [E_人員配置F].[年月日] BETWEEN :from AND :to AND [E_人員配置F].[アプリ通知日時] > ''";
+            $replace = "AND [E_人員配置F].[年月日] BETWEEN :from AND :to AND [E_人員配置F].[アプリ通知日時] IS NOT NULL";
             $sql = str_replace($search, $replace, $sql);
         }
 

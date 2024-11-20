@@ -286,9 +286,9 @@ SQL;
         switch ($kintaiMaster->getByColName('通知送信前シフトデータ取扱区分')) {
             case 0: //0:表示しない
             case 2: //2:仮入力シフトとして表示する（シフト予定欄に[仮]表示）
-                //通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] > ''」のみを抽出
+                //通知済シフト、すなわち「[E_人員配置F].[アプリ通知日時] IS NOT NULL」のみを抽出
                 $search = "AND [E_人員配置F].[出勤時間] <> ''";
-                $replace = "AND [E_人員配置F].[出勤時間] <> '' AND [E_人員配置F].[アプリ通知日時] > ''";
+                $replace = "AND [E_人員配置F].[出勤時間] <> '' AND [E_人員配置F].[アプリ通知日時] IS NOT NULL";
                 $sql = str_replace($search, $replace, $sql);
                 break;
         }
