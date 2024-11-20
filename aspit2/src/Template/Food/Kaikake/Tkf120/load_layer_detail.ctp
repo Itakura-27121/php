@@ -48,19 +48,19 @@ use App\View\AspitFoodView;
             <table id="denpyoHeader_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">企業名</td>
+                    <td class="criteria-cell-label">仕入先名</td>
                     <td class="cell-criteria-field">
-                        <?= h($headerData['企業略称']); ?>
+                        <?= h($headerData['仕入先略称']); ?>
                     </td>
-                    <td class="criteria-cell-label">出荷日</td>
+                    <td class="criteria-cell-label">仕入日</td>
                     <td class="cell-criteria-field">
-                        <?= h($headerData['出荷日']); ?>
+                        <?= h($headerData['仕入日']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">店舗名</td>
+                    <td class="criteria-cell-label">企業名</td>
                     <td class="cell-criteria-field">
-                        <?= h($headerData['店舗名称']); ?>
+                        <?= h($headerData['企業略称']); ?>
                     </td>
                     <td class="criteria-cell-label">精算仕入日</td>
                     <td class="cell-criteria-field">
@@ -68,13 +68,19 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">伝票番号</td>
-                    <td class="cell-criteria-field table-cell-right">
-                        <?= h($headerData['企業伝票番号']); ?>
+                    <td class="criteria-cell-label">店舗名</td>
+                    <td class="cell-criteria-field">
+                        <?= h($headerData['店舗名称']); ?>
                     </td>
                     <td class="criteria-cell-label">売上日</td>
                     <td class="cell-criteria-field">
                         <?= h($headerData['売上日']); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">伝票番号</td>
+                    <td class="cell-criteria-field table-cell-right">
+                        <?= h($headerData['企業伝票番号']); ?>
                     </td>
                 </tr>
                 </tbody>
