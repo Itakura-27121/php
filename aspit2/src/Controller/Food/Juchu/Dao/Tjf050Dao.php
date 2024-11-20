@@ -39,6 +39,7 @@ use App\Controller\Food\Juchu\Tjf050Controller;
  * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version  Rev 23.6.01  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
+ * @version  Rev 24.11.19 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  */
 class Tjf050Dao extends JuchuDao
 {
@@ -1783,6 +1784,10 @@ SQL;
         $this->logger->debug('Tjf050Dao->updateDenpyo：S_入出荷予定伝票ｻﾌﾞHFへの更新');
         $rowCount += $this->updateNyushukkaYoteiDenpyoSubHF($updateDateTime, $insertDateTime);
 
+        //ストアド [PJ_売上伝票更新] の実行
+        $this->logger->debug('Tjf050Dao->updateDenpyo：ストアド [PJ_売上伝票更新] の実行');
+        $this->executePJUriageDenpyoUpdate($createDateTime);
+
         $this->logger->debug('Tjf050Dao->updateDenpyo：ストアド [PW_違算チェック_複数伝票] の実行');
         $this->executePWIsanCheckMultipleDenpyo($createDateTime);
 
@@ -2348,6 +2353,43 @@ SQL;
         return $count;
     }
 
+    /**
+     * ストアド [PJ_売上伝票更新] の実行処理
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function executePJUriageDenpyoUpdate(string $createDateTime)
+    {
+        //更新対象の企業CD、伝票番号取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  [企業CD]
+, [企業伝票番号]
+FROM [WTJ_出荷確定一覧] WITH(NOLOCK)
+WHERE [WTJ_出荷確定一覧].[作成日時] = :createDateTime
+  AND [WTJ_出荷確定一覧].[AspitID] = :aspitId
+  AND [WTJ_出荷確定一覧].[ﾏｽﾀ単価反映ﾌﾗｸﾞ] = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $targetList = $stmt->selectArrayData();
+
+        foreach ($targetList as $target) {
+            //[PJ_売上伝票更新] 企業CD, 伝票番号
+            $sql = 'EXECUTE [dbo].[PJ_売上伝票更新] :kigyoCD, :kigyoDenpyoNo';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCD', $target['企業CD']);
+            $stmt->bindIntValue('kigyoDenpyoNo', $target['企業伝票番号']);
+            //ストアドプロシージャの実行
+            $stmt->executeProcedure('PJ_売上伝票更新');
+        }
+    }
     //endregion
 
     //region 違算チェック関連処理
