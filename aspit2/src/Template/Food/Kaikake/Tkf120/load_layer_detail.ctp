@@ -200,5 +200,6 @@ use App\View\AspitFoodView;
 <input type="hidden" name="denpyoNo" value="<?= $headerData['企業伝票番号']; ?>">
 <input type="hidden" name="requestMode" value="0">
 <input type="hidden" name="popup" value="1">
+<input type="hidden" name="fcmode" value="<?= $requestData['fcmode']; ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ Tsf050遷移画面用フォーム ▲▲▲*/ ?>
