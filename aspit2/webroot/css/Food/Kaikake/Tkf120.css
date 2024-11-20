@@ -5,9 +5,6 @@
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
-
 /*region index用 */
 #criteriaTable {
     width: calc(100% - 5px);
@@ -46,7 +43,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 100%;
@@ -106,15 +104,118 @@ div.color-sample-container > .column,
 
 /*region loadLayerDetail用 */
 #layerContainer_loadLayerDetail {
-    width: 600px;
+    width: 1100px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetail {
+/* 伝票ヘッダ・帳合仕入先情報 */
+#denpyoHeader_loadLayerDetail,
+#choaiTable_loadLayerDetail {
+    width: 600px;
+    margin-bottom: 20px;
+}
+
+/* 差異金額情報 */
+#differenceKingakuTable_loadLayerDetail {
+    width: 301px;
+    margin-bottom: 10px;
+}
+
+/* ヘッダ項目名 */
+#detailArea_loadLayerDetail tr td.criteria-cell-label {
+    width: 120px;
+}
+
+/* ヘッダ項目内容 */
+#detailArea_loadLayerDetail tr td.cell-criteria-field {
+    width: 180px;
+}
+
+/*明細表示テーブルの明細行の奇数番目データ行のセル*/
+#detailTable_loadLayerDetail tbody tr:nth-child(4n+1) td,
+#detailTable_loadLayerDetail tbody tr:nth-child(4n+2) td {
+    color: #333333;
+    background-color: white;
+}
+
+/*明細表示テーブルの明細行の偶数番目データ行のセル*/
+#detailTable_loadLayerDetail tbody tr:nth-child(4n+3) td,
+#detailTable_loadLayerDetail tbody tr:nth-child(4n+4) td {
+    color: #333333;
+    background-color: #f5f9fc;
+}
+
+/*出荷金額・差異金額*/
+#detailTable_loadLayerDetail tr td.shukka-kingaku,
+#detailTable_loadLayerDetail tr td.difference-kingaku {
     width: 80px;
-    height: 25px;
-    margin: 15px;
+}
+
+/*食材コード*/
+#detailTable_loadLayerDetail tr td.shokuzai-code {
+    width: 70px;
+}
+
+/*食材名*/
+#detailTable_loadLayerDetail tr td.shokuzai-name {
+    width: 150px;
+}
+
+/*規格*/
+#detailTable_loadLayerDetail tr td.kikaku {
+    width: 50px;
+}
+
+/*出荷数量*/
+#detailTable_loadLayerDetail tr td.shukka-amount {
+    width: 70px;
+}
+
+/*単位*/
+#detailTable_loadLayerDetail tr td.unit-name {
+    width: 50px;
+}
+
+/*入数*/
+#detailTable_loadLayerDetail tr td.irisu {
+    width: 50px;
+}
+
+/*出荷単価*/
+#detailTable_loadLayerDetail tr td.shukka-tanka {
+    width: 70px;
+}
+
+/*税区分*/
+#detailTable_loadLayerDetail tr td.shukka-tax {
+    width: 75px;
+}
+
+/*税率区分*/
+#detailTable_loadLayerDetail tr td.shukka-tax-rate {
+    width: 90px;
+}
+
+/* 差異あり項目 */
+#detailTable_loadLayerDetail tbody tr td.difference-item,
+div.denpyo-sample.difference-item {
+    background-color: #FFC000;
+}
+
+/*差異有項目の凡例*/
+div.denpyo-sample {
+    display: inline-block;
+    width: 90px;
+    height: 18px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    border: solid;
+}
+
+/*詳細レイヤーのメッセージ表示エリア*/
+#messageContainer_loadLayerDetail {
+    margin-top: 30px;
 }
 
 /*endregion*/
