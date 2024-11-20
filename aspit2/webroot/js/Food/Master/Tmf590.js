@@ -60,63 +60,62 @@
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
-
-var urlString = "";
+let urlString = "";
 if (IS_POPUP) {
     urlString = "?popup=1";
 }
 
 //DateObj
-var myCarTankaChangeDate;
+let myCarTankaChangeDate;
 //編集フラグ
-var isModified_meisaiForm;
-var isModified_insertForm;
+let isModified_meisaiForm;
+let isModified_insertForm;
 //セレクトボックス用のDeferredインタフェース
 
 /** 日付切替。 */
-var TENPO_SETTING_DATE_CHANGE_SETTING = "1";
+const TENPO_SETTING_DATE_CHANGE_SETTING = "1";
 /** 勤怠データ修正。 */
-var TENPO_SETTING_KINTAI_DATA_RETOUCH = "2";
+const TENPO_SETTING_KINTAI_DATA_RETOUCH = "2";
 /** 単価時間帯名称。 */
-var TENPO_SETTING_TANKA_TIME_RANGE_NAME = "3";
+const TENPO_SETTING_TANKA_TIME_RANGE_NAME = "3";
 /** カウント名称。 */
-var TENPO_SETTING_COUNT_NAME = "4";
+const TENPO_SETTING_COUNT_NAME = "4";
 /** 人件費表示。 */
-var TENPO_SETTING_PERSONAL_COST_DISPLAY = "5";
+const TENPO_SETTING_PERSONAL_COST_DISPLAY = "5";
 /** 交通費上限。 */
-var TENPO_SETTING_TRAFFIC_COST_LIMIT = "6";
+const TENPO_SETTING_TRAFFIC_COST_LIMIT = "6";
 /** 休憩打刻支援。 */
-var TENPO_SETTING_REST_DAKOKU_SUPPORT = "7";
+const TENPO_SETTING_REST_DAKOKU_SUPPORT = "7";
 /** シフト時間。 */
-var TENPO_SETTING_SHIFT_TIME = "8";
+const TENPO_SETTING_SHIFT_TIME = "8";
 /** シフト申請設定。 */
-var TENPO_SETTING_SHIFT_APPLY_SETTING = "9";
+const TENPO_SETTING_SHIFT_APPLY_SETTING = "9";
 
 /** 画面毎の末尾※例：単価時間設定tmf591→1*/
 /** 0:基本設定 */
-var KINTAI_PROCESS_BASE_SETTING = "0";
+const KINTAI_PROCESS_BASE_SETTING = "0";
 /** 1:単価時間設定 */
-var KINTAI_PROCESS_TANKA_SETTING = "1";
+const KINTAI_PROCESS_TANKA_SETTING = "1";
 /** 2:勤務区分設定 */
-var KINTAI_PROCESS_WORK_KUBUN_SETTING = "2";
+const KINTAI_PROCESS_WORK_KUBUN_SETTING = "2";
 /** 3:勤怠入力制御 */
-var KINTAI_PROCESS_KINTAI_INPUT = "3";
+const KINTAI_PROCESS_KINTAI_INPUT = "3";
 /** 4:ﾀｲﾑﾚｺｰﾀﾞｰ入力制御 */
-var KINTAI_PROCESS_TIME_RECORDER = "4";
+const KINTAI_PROCESS_TIME_RECORDER = "4";
 /** 5:勤怠シフト時間帯 */
-var KINTAI_PROCESS_SHIFT_TIME_RANGE = "5";
+const KINTAI_PROCESS_SHIFT_TIME_RANGE = "5";
 /** 6:店舗別応援設定 */
-var KINTAI_PROCESS_OUEN_TENPO = "6";
+const KINTAI_PROCESS_OUEN_TENPO = "6";
 /** 7:所定時間所定日数 */
-var KINTAI_PROCESS_FIXED_TIME_FIXED_DAY = "7";
+const KINTAI_PROCESS_FIXED_TIME_FIXED_DAY = "7";
 /** 8:有休ﾊﾟﾀｰﾝ設定 */
-var KINTAI_PROCESS_GAINFUL_PATTERN = "8";
+const KINTAI_PROCESS_GAINFUL_PATTERN = "8";
 
 /** 店舗別登録削除モード*/
 /** 1:登録更新 */
-var TENPO_SETTING_INSERT = 1;
+const TENPO_SETTING_INSERT = 1;
 /** 2:削除 */
-var TENPO_SETTING_DELETE = 2;
+const TENPO_SETTING_DELETE = 2;
 
 //region 共通定義の上書き関数
 
@@ -127,8 +126,6 @@ var TENPO_SETTING_DELETE = 2;
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function afOnloadOnce() { // jshint ignore:line
 
@@ -373,9 +370,9 @@ function afOnloadOnce() { // jshint ignore:line
     //リンク押下時処理
     $(document).on("click", "span.link-text", function () {
         //店舗CD取得
-        var xType = $(this).parent().parent().find("input.record-type").val();
-        var xValue = $(this).parent().parent().find("input.record-value").val();
-        var xMode = $("#hidTenpoSettingMode").val();
+        const xType = $(this).parent().parent().find("input.record-type").val();
+        const xValue = $(this).parent().parent().find("input.record-value").val();
+        const xMode = $("#hidTenpoSettingMode").val();
         aspit.closeLayer(1);
         openTenpoSettingTargetFunction(xMode, xValue, xType);
     });
@@ -470,7 +467,7 @@ function afOnloadOnce() { // jshint ignore:line
         asChangeTankaChangeDate();
     });
     $("#layerCalenderContainer").find("table.calendar-main>tbody>tr>td").on("click", function () {
-        var xDate = $(this).find(".calendar-date").val();
+        const xDate = $(this).find(".calendar-date").val();
         if (xDate) {
             switch ($(this).parent().parent().parent().parent().find("#layerCalender_labelCalendarTitle").text()) {
                 case "単価切替日":
@@ -536,7 +533,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -558,7 +554,6 @@ function asInitialize(vResetFlg) {
 /**
  * 更新ボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnClickUpdateData() {
 
@@ -574,7 +569,7 @@ function asOnClickUpdateData() {
         return;
     }
 
-    var xUpdateData = aspit.getFormData(meisaiForm, null, null);
+    const xUpdateData = aspit.getFormData(meisaiForm, null, null);
 
     asUpdateData(xUpdateData);
 }
@@ -582,15 +577,14 @@ function asOnClickUpdateData() {
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateBaseMethod() {
 
-    var xIdx;
-    var xIndexString;
+    let xIdx;
+    let xIndexString;
     //=========基本情報=========
     //入退社前後猶予期間　入社前
-    var $xEntryWaitTerm = $("#enterCompanyWaitTerm");
+    const $xEntryWaitTerm = $("#enterCompanyWaitTerm");
     if (!aspit.validateNumericCode0($xEntryWaitTerm, "入社前猶予期間", 2, {})) {
         asOnClick_loadTabBaseMethod();
         aspit.setFocus($xEntryWaitTerm);
@@ -598,7 +592,7 @@ function afValidateUpdateBaseMethod() {
     }
 
     //入退社前後猶予期間　退社前
-    var $xLeaveWaitTerm = $("#leaveCompanyWaitTerm");
+    const $xLeaveWaitTerm = $("#leaveCompanyWaitTerm");
     if (!aspit.validateNumericCode0($xLeaveWaitTerm, "退社前猶予期間", 2, {})) {
         asOnClick_loadTabBaseMethod();
         aspit.setFocus($xLeaveWaitTerm);
@@ -606,8 +600,8 @@ function afValidateUpdateBaseMethod() {
     }
 
     //単価時間設定　使用個数
-    var $TankaNmUsingCount = $("#tankaTimeRangeUsingCount");
-    var xTankaNmIdList = ["tankaTimeRangeName1", "tankaTimeRangeName2", "tankaTimeRangeName3", "tankaTimeRangeName4"];
+    const $TankaNmUsingCount = $("#tankaTimeRangeUsingCount");
+    const xTankaNmIdList = ["tankaTimeRangeName1", "tankaTimeRangeName2", "tankaTimeRangeName3", "tankaTimeRangeName4"];
     for (xIdx = 3; xIdx >= 1; xIdx--) {
         if ($TankaNmUsingCount.val() < (xIdx + 1).toString()) {
             if ($("#" + xTankaNmIdList[xIdx]).val() !== "") {
@@ -620,7 +614,7 @@ function afValidateUpdateBaseMethod() {
 
     //単価の名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xTankaNmIdList) {
-        var $xTankaNm = $("#" + xTankaNmIdList[xIdx]);
+        const $xTankaNm = $("#" + xTankaNmIdList[xIdx]);
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xTankaNm, "単価時間帯名称" + xIndexString, 10)) {
             asOnClick_loadTabBaseMethod();
@@ -630,9 +624,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //カウント名称　使用個数
-    var $CountNmUsingCount = $("#countUsingCount");
-    var xCountNmIdList = ["countName1", "countName2", "countName3", "countName4", "countName5"];
-    var xCountIdList = ["countTanka1", "countTanka2", "countTanka3", "countTanka4", "countTanka5"];
+    const $CountNmUsingCount = $("#countUsingCount");
+    const xCountNmIdList = ["countName1", "countName2", "countName3", "countName4", "countName5"];
+    const xCountIdList = ["countTanka1", "countTanka2", "countTanka3", "countTanka4", "countTanka5"];
     for (xIdx = 4; xIdx >= 1; xIdx--) {
         if ($CountNmUsingCount.val() < (xIdx + 1).toString()) {
             if ($("#" + xCountNmIdList[xIdx]).val() !== "") {
@@ -641,7 +635,7 @@ function afValidateUpdateBaseMethod() {
                 return false;
             }
 
-            var xCountTanka = $("#" + xCountIdList[xIdx]);
+            const xCountTanka = $("#" + xCountIdList[xIdx]);
             if (xCountTanka.val() !== "" &&
                 xCountTanka.val() !== "0") {
                 alert("カウント設定使用個数を超えてカウントを設定しています。");
@@ -653,7 +647,7 @@ function afValidateUpdateBaseMethod() {
 
     //カウントの名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xCountNmIdList) {
-        var $xCountNm = $("#" + xCountNmIdList[xIdx]);
+        const $xCountNm = $("#" + xCountNmIdList[xIdx]);
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xCountNm, "カウント名称" + xIndexString, 10)) {
             asOnClick_loadTabBaseMethod();
@@ -664,7 +658,7 @@ function afValidateUpdateBaseMethod() {
 
     //カウント1～5（数値チェック・桁数チェック）
     for (xIdx in xCountIdList) {
-        var $xCount = $("#" + xCountIdList[xIdx]);
+        const $xCount = $("#" + xCountIdList[xIdx]);
 
         if ($xCount.val() !== "") {
 
@@ -680,9 +674,9 @@ function afValidateUpdateBaseMethod() {
     //=========人件費・研修=========
 
     //優先順位
-    var $order1 = $("#tankaCalculatePriorityTimeRange");
-    var $order2 = $("#tankaCalculatePriorityWeek");
-    var $order3 = $("#tankaCalculatePriorityOuen");
+    const $order1 = $("#tankaCalculatePriorityTimeRange");
+    const $order2 = $("#tankaCalculatePriorityWeek");
+    const $order3 = $("#tankaCalculatePriorityOuen");
     if (parseInt($order1.val(), 10) + parseInt($order2.val(), 10) + parseInt($order3.val(), 10) !== 6) {
         alert("単価計算の優先順位は重複登録できません");
         asOnClick_loadTabPersonalCostTrain();
@@ -691,9 +685,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //手当の名称1～名称5（禁則チェック・全角文字数チェック(10)）
-    var xControlPersonalCostNmIdList = ["controlPersonalCostName1", "controlPersonalCostName2", "controlPersonalCostName3"];
+    const xControlPersonalCostNmIdList = ["controlPersonalCostName1", "controlPersonalCostName2", "controlPersonalCostName3"];
     for (xIdx in xControlPersonalCostNmIdList) {
-        var $xControlPersonalCostNm = $("#" + xControlPersonalCostNmIdList[xIdx]);
+        const $xControlPersonalCostNm = $("#" + xControlPersonalCostNmIdList[xIdx]);
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xControlPersonalCostNm, "調整人件費" + xIndexString, 10, {})) {
             asOnClick_loadTabPersonalCostTrain();
@@ -703,9 +697,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //手当の名称1～名称5（禁則チェック・全角文字数チェック(10)）
-    var xTeateNmIdList = ["teateName1", "teateName2", "teateName3", "teateName4", "teateName5"];
+    const xTeateNmIdList = ["teateName1", "teateName2", "teateName3", "teateName4", "teateName5"];
     for (xIdx in xTeateNmIdList) {
-        var $xTeateNm = $("#" + xTeateNmIdList[xIdx]);
+        const $xTeateNm = $("#" + xTeateNmIdList[xIdx]);
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xTeateNm, "手当名称" + xIndexString, 10)) {
             asOnClick_loadTabPersonalCostTrain();
@@ -715,9 +709,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //控除の名称1～名称5（禁則チェック・全角文字数チェック(10)）
-    var xKoujoNmIdList = ["koujoName1", "koujoName2", "koujoName3", "koujoName4", "koujoName5"];
+    const xKoujoNmIdList = ["koujoName1", "koujoName2", "koujoName3", "koujoName4", "koujoName5"];
     for (xIdx in xKoujoNmIdList) {
-        var $xKoujoNm = $("#" + xKoujoNmIdList[xIdx]);
+        const $xKoujoNm = $("#" + xKoujoNmIdList[xIdx]);
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xKoujoNm, "控除名称" + xIndexString, 10)) {
             asOnClick_loadTabPersonalCostTrain();
@@ -727,7 +721,7 @@ function afValidateUpdateBaseMethod() {
     }
 
     // 交通費の上限設定（数値チェック(8,0)・マイナスチェック）
-    var $trafficCostKigyoLimitSetting = $("#trafficCostKigyoLimitSetting");
+    const $trafficCostKigyoLimitSetting = $("#trafficCostKigyoLimitSetting");
     if ($trafficCostKigyoLimitSetting.val() !== "") {
         if (!aspit.validateNumericCode1($trafficCostKigyoLimitSetting, "企業上限設定", 8)) {
             asOnClick_loadTabPersonalCostTrain();
@@ -737,13 +731,13 @@ function afValidateUpdateBaseMethod() {
     }
 
     //研修期間（禁則チェック・数値チェック(在籍期間(2,0)/勤務日数(3,0)/勤務時間(3,0))・正数チェック）
-    var xSuffixList = ["Shain", "Part", "Arbeit"];
+    const xSuffixList = ["Shain", "Part", "Arbeit"];
     for (xIdx in xSuffixList) {
-        var $xTrainTerm = $("#trainTermValue" + xSuffixList[xIdx]);
-        var xTrainTermKubun = $("input[name=trainTermKubun" + xSuffixList[xIdx] + "]:checked").val();
+        const $xTrainTerm = $("#trainTermValue" + xSuffixList[xIdx]);
+        const xTrainTermKubun = $("input[name=trainTermKubun" + xSuffixList[xIdx] + "]:checked").val();
 
         if ($xTrainTerm.val() !== "") {
-            var xLength;
+            let xLength;
             switch (xTrainTermKubun) {
                 case "0": //在籍期間
                     if ($("input[name=trainTermUnit" + xSuffixList[xIdx] + "]:checked").val() === "0") {
@@ -779,9 +773,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //日付妥当性チェック
-    var $myCarNewYear = $("#myCarTankaChangeDate_Y");
-    var $myCarNewMonth = $("#myCarTankaChangeDate_M");
-    var $myCarNewDay = $("#myCarTankaChangeDate_D");
+    const $myCarNewYear = $("#myCarTankaChangeDate_Y");
+    const $myCarNewMonth = $("#myCarTankaChangeDate_M");
+    const $myCarNewDay = $("#myCarTankaChangeDate_D");
     if (!aspit.validateDateByPrefix("myCarTankaChangeDate", "単価切替日", false, false)) {
         asOnClick_loadTabPersonalCostTrain();
         aspit.setFocus($myCarNewYear);
@@ -789,9 +783,9 @@ function afValidateUpdateBaseMethod() {
     }
 
     //リッター旧単価
-    var $xMyCarLitterTanka = $("#myCarLitterTanka");
-    var $xMileagePerLiter = $("#mileagePerLiter");
-    var $xMyCarLitterNewTanka = $("#myCarLitterNewTanka");
+    const $xMyCarLitterTanka = $("#myCarLitterTanka");
+    const $xMileagePerLiter = $("#mileagePerLiter");
+    const $xMyCarLitterNewTanka = $("#myCarLitterNewTanka");
     if ($xMileagePerLiter.val() !== "" && $xMyCarLitterTanka.val() === "") {
         //走行距離が入力されている場合のみ入力必須
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "リッター単価"));
@@ -860,10 +854,10 @@ function afValidateUpdateBaseMethod() {
     //=========タイムレコーダー=========
 
     // 入力値を検証する
-    var xDakokuSupport = $("[name=restDakokuSupportKubun]:checked").val();
-    var $restSupport1 = $("#restDakokuSupportMinuteSetting1");
-    var $restSupport2 = $("#restDakokuSupportMinuteSetting2");
-    var $hasuShoriRestTime = $("#hasuShoriRestTime"); //休憩時間　端数処理
+    const xDakokuSupport = $("[name=restDakokuSupportKubun]:checked").val();
+    const $restSupport1 = $("#restDakokuSupportMinuteSetting1");
+    const $restSupport2 = $("#restDakokuSupportMinuteSetting2");
+    const $hasuShoriRestTime = $("#hasuShoriRestTime"); //休憩時間　端数処理
     if (xDakokuSupport === "1") {
         //必須チェック
         if ($restSupport1.val() === "0" && $restSupport2.val() === "0") {
@@ -892,10 +886,10 @@ function afValidateUpdateBaseMethod() {
     //=========シフト=========
 
     //-- 日付切替時刻とシフト開始～終了時間の関係
-    var $objFocus = $("#shiftTimeHourFrom");
-    var xTimeFrom = $objFocus.val() + ":" + $("#shiftTimeMinuteFrom").val();
-    var xTimeTo = $("#shiftTimeHourTo").val() + ":" + $("#shiftTimeMinuteTo").val();
-    var xDateChangeTime = $("#dateChangeTimeHour").val() + ":" + $("#dateChangeTimeMinute").val();
+    const $objFocus = $("#shiftTimeHourFrom");
+    const xTimeFrom = $objFocus.val() + ":" + $("#shiftTimeMinuteFrom").val();
+    const xTimeTo = $("#shiftTimeHourTo").val() + ":" + $("#shiftTimeMinuteTo").val();
+    const xDateChangeTime = $("#dateChangeTimeHour").val() + ":" + $("#dateChangeTimeMinute").val();
     if (!afValidateUpdateShiftTimeSetting(xTimeFrom, xTimeTo, xDateChangeTime, $objFocus)) {
         asOnClick_loadTabShift();
         aspit.setFocus($objFocus);
@@ -909,7 +903,6 @@ function afValidateUpdateBaseMethod() {
  * 更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateData(vData) {
     //処理待ち画像表示
@@ -964,7 +957,6 @@ function asUpdateData(vData) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -982,7 +974,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_insertForm) {
@@ -1005,7 +996,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -1020,7 +1010,6 @@ function asShowMeisaiMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asHideMainMessage() {
     $("#messageText").empty();
@@ -1034,8 +1023,6 @@ function asHideMainMessage() {
 /**
  * loadTabBaseMethodボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabBaseMethod() {
 
@@ -1056,7 +1043,6 @@ function asOnClick_loadTabBaseMethod() {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadTabBaseMethod(vData) {
     //処理待ち画像表示
@@ -1083,7 +1069,6 @@ function as_loadTabBaseMethod(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadTabBaseMethod").val() - 0) {
@@ -1143,7 +1128,6 @@ function as_loadTabBaseMethod_success(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadTabBaseMethod_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -1156,7 +1140,6 @@ function as_loadTabBaseMethod_error(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadTabBaseMethod_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
@@ -1170,8 +1153,6 @@ function as_loadTabBaseMethod_complete(responseText, textStatus, jqXHR) {
 /**
  * loadTabPersonalCostTrainボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabPersonalCostTrain() {
 
@@ -1195,8 +1176,6 @@ function asOnClick_loadTabPersonalCostTrain() {
 /**
  * loadTabTimeRecorderボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabTimeRecorder() {
 
@@ -1220,8 +1199,6 @@ function asOnClick_loadTabTimeRecorder() {
 /**
  * loadTabShiftボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  */
 function asOnClick_loadTabShift() {
 
@@ -1245,7 +1222,6 @@ function asOnClick_loadTabShift() {
 /**
  * loadTabAppボタン押下時処理。
  *
- * @version Rev 21.9.29  No.243 勤怠シフトアプリ 新規作成　by 川上
  */
 function asOnClick_loadTabApp() {
 
@@ -1269,15 +1245,14 @@ function asOnClick_loadTabApp() {
 /**
  * loadLayerSearchボタン押下時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnClick_loadLayerSearch(vMode) {
 
     isModified_insertForm = false;
 
-    var xLimit = aspit.loadCookie("pageLimit", 10);
-    var xDisplayOrder = aspit.loadCookie("displayOrder", 1);
-    var xMergeData = [];
+    const xLimit = aspit.loadCookie("pageLimit", 10);
+    const xDisplayOrder = aspit.loadCookie("displayOrder", 1);
+    const xMergeData = [];
     xMergeData.push({"name": "mode", "value": vMode});
     xMergeData.push({"name": "pageLimit", "value": xLimit});
     xMergeData.push({"name": "displayOrder", "value": xDisplayOrder});
@@ -1290,11 +1265,10 @@ function asOnClick_loadLayerSearch(vMode) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerSearch(vData) {
 
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     asHideMainMessage();
@@ -1333,10 +1307,10 @@ function as_searchLayerSearch(vData) {
         , url: URL_LOAD_LAYER_SEARCH_MEISAI
         , data: vData
         , success: function () {
-            var resultCode = ($("#resultCode").val() - 0);
+            const resultCode = ($("#resultCode").val() - 0);
             if (resultCode === CODE_SUCCESSFUL) {
                 //明細表示＆縦位置調整
-                var $xLayerContainer = $("#layerLevel1Container");
+                const $xLayerContainer = $("#layerLevel1Container");
                 aspit.adjustLayerVerticalPosition($xLayerContainer, vData["layerTop"]);
                 $("#searchTenpoKintaiMaster_meisaiContainer").show();
             } else {
@@ -1360,7 +1334,6 @@ function as_searchLayerSearch(vData) {
  *
  * @param vObj           押下ボタン<img> or 選択変更<select>
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asStartMeisaiPaginationTenpoSetting(vObj, vPaginatorName) {
     //検索実行
@@ -1376,10 +1349,9 @@ function asStartMeisaiPaginationTenpoSetting(vObj, vPaginatorName) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerTankaTimeNameSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -1409,7 +1381,6 @@ function as_loadLayerTankaTimeNameSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateTankaTimeNameSetting(xMergeData, vUpdateMode) {
 
@@ -1434,22 +1405,21 @@ function asOnclick_updateTankaTimeNameSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerTankaTimeNameSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerTankaTimeNameSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerTankaTimeNameSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerTankaTimeNameSetting, xMergeData, null);
     asUpdateDataTankaTimeNameSetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateTankaTimeNameSetting() {
 
-    var xIdx;
+    let xIdx;
 
     //単価時間設定　使用個数
-    var $TankaNmUsingCount = $("#tankaTimeRangeUsingCount_loadLayerTankaTimeNameSetting");
-    var xTankaNmIdList = ["tankaTimeName1", "tankaTimeName2", "tankaTimeName3", "tankaTimeName4"];
+    const $TankaNmUsingCount = $("#tankaTimeRangeUsingCount_loadLayerTankaTimeNameSetting");
+    const xTankaNmIdList = ["tankaTimeName1", "tankaTimeName2", "tankaTimeName3", "tankaTimeName4"];
     for (xIdx = 3; xIdx >= 1; xIdx--) {
         if ($TankaNmUsingCount.val() < (xIdx + 1).toString()) {
             if ($("#" + xTankaNmIdList[xIdx] + "_loadLayerTankaTimeNameSetting").val() !== "") {
@@ -1462,8 +1432,8 @@ function afValidateUpdateTankaTimeNameSetting() {
 
     //単価の名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xTankaNmIdList) {
-        var $xTankaNm = $("#" + xTankaNmIdList[xIdx] + "_loadLayerTankaTimeNameSetting");
-        var xIndexString = String(parseInt(xIdx, 10) + 1);
+        const $xTankaNm = $("#" + xTankaNmIdList[xIdx] + "_loadLayerTankaTimeNameSetting");
+        const xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xTankaNm, "単価時間帯名称" + xIndexString, 10)) {
             return false;
         }
@@ -1477,7 +1447,6 @@ function afValidateUpdateTankaTimeNameSetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataTankaTimeNameSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -1522,7 +1491,6 @@ function asUpdateDataTankaTimeNameSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerTankaTimeNameSetting(vMessage) {
     $("#messageText_loadLayerTankaTimeNameSetting").html(aspit.lfToBr(vMessage));
@@ -1537,10 +1505,9 @@ function asShowMainMessage_loadLayerTankaTimeNameSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerCountSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -1570,7 +1537,6 @@ function as_loadLayerCountSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateCountSetting(xMergeData, vUpdateMode) {
 
@@ -1595,35 +1561,34 @@ function asOnclick_updateCountSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerCountSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerCountSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerCountSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerCountSetting, xMergeData, null);
     asUpdateDataCountSetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateCountSetting() {
 
 
-    var xIdx;
-    var xIndexString;
+    let xIdx;
+    let xIndexString;
 
     //カウント名称　使用個数
-    var $CountNmUsingCount = $("#countUsingCount_loadLayerCountSetting");
-    var xCountNmIdList = ["countTankaName1", "countTankaName2", "countTankaName3", "countTankaName4", "countTankaName5"];
-    var xCountIdList = ["countTanka1", "countTanka2", "countTanka3", "countTanka4", "countTanka5"];
+    const $CountNmUsingCount = $("#countUsingCount_loadLayerCountSetting");
+    const xCountNmIdList = ["countTankaName1", "countTankaName2", "countTankaName3", "countTankaName4", "countTankaName5"];
+    const xCountIdList = ["countTanka1", "countTanka2", "countTanka3", "countTanka4", "countTanka5"];
     for (xIdx = 4; xIdx >= 1; xIdx--) {
         if ($CountNmUsingCount.val() < (xIdx + 1).toString()) {
-            var $CountName = $("#" + xCountNmIdList[xIdx] + "_loadLayerCountSetting");
+            const $CountName = $("#" + xCountNmIdList[xIdx] + "_loadLayerCountSetting");
             if ($CountName.val() !== "") {
                 alert("カウント設定使用個数を超えてカウントを設定しています。");
                 aspit.setFocus($CountName);
                 return false;
             }
 
-            var $CountTanka = $("#" + xCountIdList[xIdx] + "_loadLayerCountSetting");
+            const $CountTanka = $("#" + xCountIdList[xIdx] + "_loadLayerCountSetting");
             if ($CountTanka.val() !== "" &&
                 $CountTanka.val() !== "0") {
                 alert("カウント設定使用個数を超えてカウントを設定しています。");
@@ -1636,7 +1601,7 @@ function afValidateUpdateCountSetting() {
 
     //カウントの名称1～名称5（禁則チェック・全角文字数チェック(10)）
     for (xIdx in xCountNmIdList) {
-        var $xCountNm = $("#" + xCountNmIdList[xIdx] + "_loadLayerCountSetting");
+        const $xCountNm = $("#" + xCountNmIdList[xIdx] + "_loadLayerCountSetting");
         xIndexString = String(parseInt(xIdx, 10) + 1);
         if (!aspit.validateMaxLength($xCountNm, "カウント名称" + xIndexString, 10)) {
             return false;
@@ -1645,7 +1610,7 @@ function afValidateUpdateCountSetting() {
 
     //カウント1～5（数値チェック・桁数チェック）
     for (xIdx in xCountIdList) {
-        var $xCount = $("#" + xCountIdList[xIdx] + "_loadLayerCountSetting");
+        const $xCount = $("#" + xCountIdList[xIdx] + "_loadLayerCountSetting");
 
         if ($xCount.val() !== "") {
             xIndexString = String(parseInt(xIdx, 10) + 1);
@@ -1663,7 +1628,6 @@ function afValidateUpdateCountSetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataCountSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -1712,7 +1676,6 @@ function asUpdateDataCountSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerCountSetting(vMessage) {
     $("#messageText_loadLayerCountSetting").html(aspit.lfToBr(vMessage));
@@ -1727,10 +1690,9 @@ function asShowMainMessage_loadLayerCountSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerDateChangeTimeSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -1761,7 +1723,6 @@ function as_loadLayerDateChangeTimeSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateDataDateChangeTimeSetting(xMergeData, vUpdateMode) {
 
@@ -1786,21 +1747,20 @@ function asOnclick_updateDataDateChangeTimeSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerDateChangeTimeSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerDateChangeTimeSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerDateChangeTimeSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerDateChangeTimeSetting, xMergeData, null);
     asUpdateDataDateChangeTimeSetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateDataDateChangeTimeSetting() {
 
-    var $objFocus = $("#dateChangeTimeHour_loadLayerDateChangeTimeSetting");
-    var xDateChangeTime = $objFocus.val() + ":" + $("#dateChangeTimeMinute_loadLayerDateChangeTimeSetting").val();
-    var xTimeFrom = $("#shiftTimeFrom_loadLayerDateChangeTimeSetting").val();
-    var xTimeTo = $("#shiftTimeTo_loadLayerDateChangeTimeSetting").val();
+    const $objFocus = $("#dateChangeTimeHour_loadLayerDateChangeTimeSetting");
+    const xDateChangeTime = $objFocus.val() + ":" + $("#dateChangeTimeMinute_loadLayerDateChangeTimeSetting").val();
+    const xTimeFrom = $("#shiftTimeFrom_loadLayerDateChangeTimeSetting").val();
+    const xTimeTo = $("#shiftTimeTo_loadLayerDateChangeTimeSetting").val();
 
     return afValidateUpdateShiftTimeSetting(xTimeFrom, xTimeTo, xDateChangeTime, $objFocus);
 }
@@ -1810,7 +1770,6 @@ function afValidateUpdateDataDateChangeTimeSetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataDateChangeTimeSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -1854,7 +1813,6 @@ function asUpdateDataDateChangeTimeSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerDateChangeTimeSetting(vMessage) {
     $("#messageText_loadLayerDateChangeTimeSetting").html(aspit.lfToBr(vMessage));
@@ -1869,10 +1827,9 @@ function asShowMainMessage_loadLayerDateChangeTimeSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerKintaiDataRetouchSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -1902,7 +1859,6 @@ function as_loadLayerKintaiDataRetouchSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateKintaiDataRetouchSetting(xMergeData, vUpdateMode) {
 
@@ -1927,14 +1883,13 @@ function asOnclick_updateKintaiDataRetouchSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerKintaiDataRetouchSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerKintaiDataRetouchSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerKintaiDataRetouchSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerKintaiDataRetouchSetting, xMergeData, null);
     asUpdateDataKintaiDataRetouchSetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateKintaiDataRetouchSetting() {
     return true;
@@ -1945,7 +1900,6 @@ function afValidateUpdateKintaiDataRetouchSetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataKintaiDataRetouchSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -1992,7 +1946,6 @@ function asUpdateDataKintaiDataRetouchSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerKintaiDataRetouchSetting(vMessage) {
     $("#messageText_loadLayerKintaiDataRetouchSetting").html(aspit.lfToBr(vMessage));
@@ -2007,10 +1960,9 @@ function asShowMainMessage_loadLayerKintaiDataRetouchSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerPersonalCostDisplaySetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -2040,7 +1992,6 @@ function as_loadLayerPersonalCostDisplaySetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updatePersonalCostDisplaySetting(xMergeData, vUpdateMode) {
 
@@ -2065,14 +2016,13 @@ function asOnclick_updatePersonalCostDisplaySetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerPersonalCostDisplaySetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerPersonalCostDisplaySetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerPersonalCostDisplaySetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerPersonalCostDisplaySetting, xMergeData, null);
     asUpdateDataPersonalCostDisplaySetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdatePersonalCostDisplaySetting() {
     return true;
@@ -2083,7 +2033,6 @@ function afValidateUpdatePersonalCostDisplaySetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataPersonalCostDisplaySetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -2130,7 +2079,6 @@ function asUpdateDataPersonalCostDisplaySetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerPersonalCostDisplaySetting(vMessage) {
     $("#messageText_loadLayerPersonalCostDisplaySetting").html(aspit.lfToBr(vMessage));
@@ -2145,10 +2093,9 @@ function asShowMainMessage_loadLayerPersonalCostDisplaySetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerTrafficCostLimit(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -2178,7 +2125,6 @@ function as_loadLayerTrafficCostLimit(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateTrafficCostLimit(xMergeData, vUpdateMode) {
 
@@ -2203,19 +2149,18 @@ function asOnclick_updateTrafficCostLimit(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerTrafficCostLimit").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerTrafficCostLimit").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerTrafficCostLimit, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerTrafficCostLimit, xMergeData, null);
     asUpdateDataTrafficCostLimit(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateTrafficCostLimit() {
 
     // 交通費の上限設定（数値チェック(8,0)・マイナスチェック）
-    var $trafficCostKigyoLimitSetting = $("#trafficCostLimit_loadLayerTrafficCostLimit");
+    const $trafficCostKigyoLimitSetting = $("#trafficCostLimit_loadLayerTrafficCostLimit");
     if ($trafficCostKigyoLimitSetting.val() !== "") {
         if (!aspit.validateNumericCode0($trafficCostKigyoLimitSetting, "交通費上限", 8)) {
             return false;
@@ -2230,7 +2175,6 @@ function afValidateUpdateTrafficCostLimit() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataTrafficCostLimit(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -2281,7 +2225,6 @@ function asUpdateDataTrafficCostLimit(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerTrafficCostLimit(vMessage) {
     $("#messageText_loadLayerTrafficCostLimit").html(aspit.lfToBr(vMessage));
@@ -2296,10 +2239,9 @@ function asShowMainMessage_loadLayerTrafficCostLimit(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerRestDakokuSupportSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -2331,15 +2273,14 @@ function as_loadLayerRestDakokuSupportSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateRestDakokuSupportSetting(xMergeData, vUpdateMode) {
 
     // 入力値を検証する
-    var xDakokuSupport = $("[name=restDakokuSupportExists_loadLayerRestDakokuSupportSetting]:checked").val();
-    var $restSupport1 = $("#restDakokuSupportSetting1_loadLayerRestDakokuSupportSetting");
-    var $restSupport2 = $("#restDakokuSupportSetting2_loadLayerRestDakokuSupportSetting");
-    var $hasuShoriRestTime = $("#hasuShoriRestTime"); //休憩時間　端数処理
+    const xDakokuSupport = $("[name=restDakokuSupportExists_loadLayerRestDakokuSupportSetting]:checked").val();
+    const $restSupport1 = $("#restDakokuSupportSetting1_loadLayerRestDakokuSupportSetting");
+    const $restSupport2 = $("#restDakokuSupportSetting2_loadLayerRestDakokuSupportSetting");
+    const $hasuShoriRestTime = $("#hasuShoriRestTime"); //休憩時間　端数処理
     if (vUpdateMode === TENPO_SETTING_INSERT) {
         if (!afValidateUpdateRestDakokuSupportSetting(xDakokuSupport, $restSupport1, $restSupport2, $hasuShoriRestTime)) {
             return;
@@ -2360,7 +2301,7 @@ function asOnclick_updateRestDakokuSupportSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerRestDakokuSupportSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerRestDakokuSupportSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerRestDakokuSupportSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerRestDakokuSupportSetting, xMergeData, null);
     asUpdateDataRestDakokuSupportSetting(xSearchData, vUpdateMode);
 }
 
@@ -2371,7 +2312,6 @@ function asOnclick_updateRestDakokuSupportSetting(xMergeData, vUpdateMode) {
  * @param vObjRestSupport1 打刻支援分1
  * @param vObjRestSupport2 打刻支援分2
  * @param vObjHasuShoriRestTime 休憩時間端数処理
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateRestDakokuSupportSetting(vDakokuSupportKubun, vObjRestSupport1, vObjRestSupport2, vObjHasuShoriRestTime) {
 
@@ -2407,7 +2347,6 @@ function afValidateUpdateRestDakokuSupportSetting(vDakokuSupportKubun, vObjRestS
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataRestDakokuSupportSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -2452,7 +2391,6 @@ function asUpdateDataRestDakokuSupportSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerRestDakokuSupportSetting(vMessage) {
     $("#messageText_loadLayerRestDakokuSupportSetting").html(aspit.lfToBr(vMessage));
@@ -2467,10 +2405,9 @@ function asShowMainMessage_loadLayerRestDakokuSupportSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerShiftTimeSetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -2500,15 +2437,14 @@ function as_loadLayerShiftTimeSetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateShiftTimeSetting(xMergeData, vUpdateMode) {
 
     // 入力値を検証する
-    var $objFocus = $("#shiftStartTimeHour_loadLayerShiftTimeSetting");
-    var xTimeFrom = $objFocus.val() + ":" + $("#shiftStartTimeMinute_loadLayerShiftTimeSetting").val();
-    var xTimeTo = $("#shiftEndTimeHour_loadLayerShiftTimeSetting").val() + ":" + $("#shiftEndTimeMinute_loadLayerShiftTimeSetting").val();
-    var xDateChangeTime = $("#dateChangeTime_loadLayerShiftTimeSetting").val();
+    const $objFocus = $("#shiftStartTimeHour_loadLayerShiftTimeSetting");
+    const xTimeFrom = $objFocus.val() + ":" + $("#shiftStartTimeMinute_loadLayerShiftTimeSetting").val();
+    const xTimeTo = $("#shiftEndTimeHour_loadLayerShiftTimeSetting").val() + ":" + $("#shiftEndTimeMinute_loadLayerShiftTimeSetting").val();
+    const xDateChangeTime = $("#dateChangeTime_loadLayerShiftTimeSetting").val();
     if (vUpdateMode === TENPO_SETTING_INSERT) {
         if (!afValidateUpdateShiftTimeSetting(xTimeFrom, xTimeTo, xDateChangeTime, $objFocus)) {
             return;
@@ -2529,18 +2465,17 @@ function asOnclick_updateShiftTimeSetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerShiftTimeSetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerShiftTimeSetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerShiftTimeSetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerShiftTimeSetting, xMergeData, null);
     asUpdateDataShiftTimeSetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateShiftTimeSetting(vShiftTimeFrom, vShiftTimeTo, vDateChangeTime, vObjFocus) {
 
-    var xShiftTimeIsError = false;
+    let xShiftTimeIsError = false;
     //-- シフト開始時間がシフト終了時間より小さい場合（0時跨ぎ考慮）
     if (vShiftTimeFrom > vShiftTimeTo) {
         //-- 「シフト開始時間～24時」と「0時～シフト終了時間」の範囲をﾁｪｯｸ
@@ -2571,7 +2506,6 @@ function afValidateUpdateShiftTimeSetting(vShiftTimeFrom, vShiftTimeTo, vDateCha
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataShiftTimeSetting(vData, vUpdateMode) {
     //処理待ち画像表示
@@ -2616,7 +2550,6 @@ function asUpdateDataShiftTimeSetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerShiftTimeSetting(vMessage) {
     $("#messageText_loadLayerShiftTimeSetting").html(aspit.lfToBr(vMessage));
@@ -2631,10 +2564,9 @@ function asShowMainMessage_loadLayerShiftTimeSetting(vMessage) {
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_loadLayerShiftApplySetting(vData) {
-    var xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示・レイヤラッパーをクリア
@@ -2665,7 +2597,6 @@ function as_loadLayerShiftApplySetting(vData) {
 /**
  * 更新実行処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnclick_updateShiftApplySetting(xMergeData, vUpdateMode) {
 
@@ -2690,14 +2621,13 @@ function asOnclick_updateShiftApplySetting(xMergeData, vUpdateMode) {
     xMergeData.push({"name": "tenpoCode", "value": $("#tenpoCode_loadLayerShiftApplySetting").val()});
     xMergeData.push({"name": "gyotaiCode", "value": $("#gyotaiCode_loadLayerShiftApplySetting").val()});
 
-    var xSearchData = aspit.getFormData(layerForm_loadLayerShiftApplySetting, xMergeData, null);
+    const xSearchData = aspit.getFormData(layerForm_loadLayerShiftApplySetting, xMergeData, null);
     asUpdateDataShiftApplySetting(xSearchData, vUpdateMode);
 }
 
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateUpdateShiftApplySetting() {
     return true;
@@ -2708,7 +2638,6 @@ function afValidateUpdateShiftApplySetting() {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asUpdateDataShiftApplySetting(vData, vUpdateMode) {
 
@@ -2754,7 +2683,6 @@ function asUpdateDataShiftApplySetting(vData, vUpdateMode) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerShiftApplySetting(vMessage) {
     $("#messageText_loadLayerShiftApplySetting").html(aspit.lfToBr(vMessage));
@@ -2766,12 +2694,11 @@ function asShowMainMessage_loadLayerShiftApplySetting(vMessage) {
 /**
  * 休憩打刻支援ラジオボタン変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeRestDakokuSupportKubun() {
     //休憩打刻支援「設定１」「設定２」の活性を操作
-    var $objSetting1 = $("#restDakokuSupportMinuteSetting1");
-    var $objSetting2 = $("#restDakokuSupportMinuteSetting2");
+    const $objSetting1 = $("#restDakokuSupportMinuteSetting1");
+    const $objSetting2 = $("#restDakokuSupportMinuteSetting2");
     switch ($("[name=restDakokuSupportKubun]:checked").val()) {
         case "0":
             $objSetting1.prop("disabled", true);
@@ -2787,12 +2714,11 @@ function asChangeRestDakokuSupportKubun() {
 /**
  * 勤怠データ再計算変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeRecalculateTimingKubun() {
-    var xValue = $("[name=recalculateTimingKubun]:checked").val();
-    var xHour = $("#recalculateTimeHour");
-    var xMinute = $("#recalculateTimeMinute");
+    const xValue = $("[name=recalculateTimingKubun]:checked").val();
+    const xHour = $("#recalculateTimeHour");
+    const xMinute = $("#recalculateTimeMinute");
     if (xValue === "1") {
         //日次
         xHour.prop("disabled", false);
@@ -2807,12 +2733,11 @@ function asChangeRecalculateTimingKubun() {
 /**
  * 休憩打刻支援ラジオボタン変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeRestDakokuSupportKubun_loadLayerRestDakokuSupportSetting() {
     //休憩打刻支援「設定１」「設定２」の活性を操作
-    var $objSetting1 = $("#restDakokuSupportSetting1_loadLayerRestDakokuSupportSetting");
-    var $objSetting2 = $("#restDakokuSupportSetting2_loadLayerRestDakokuSupportSetting");
+    const $objSetting1 = $("#restDakokuSupportSetting1_loadLayerRestDakokuSupportSetting");
+    const $objSetting2 = $("#restDakokuSupportSetting2_loadLayerRestDakokuSupportSetting");
     switch ($("[name=restDakokuSupportExists_loadLayerRestDakokuSupportSetting]:checked").val()) {
         case "0":
             $objSetting1.prop("disabled", true);
@@ -2828,13 +2753,12 @@ function asChangeRestDakokuSupportKubun_loadLayerRestDakokuSupportSetting() {
 /**
  * シフト申請開始セレクトボックス変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeShiftApplyFrom() {
     //シフト申請期間セレクトボックスの表示非表示を操作
-    var $objToNone = $("#shiftApplyToNone");
-    var $objToWeek = $("#shiftApplyToWeek");
-    var $objToMonth = $("#shiftApplyToMonth");
+    const $objToNone = $("#shiftApplyToNone");
+    const $objToWeek = $("#shiftApplyToWeek");
+    const $objToMonth = $("#shiftApplyToMonth");
     switch ($("#shiftApplyFrom").val()) {
         case "0":
             $objToNone.removeClass("display-none");
@@ -2858,13 +2782,12 @@ function asChangeShiftApplyFrom() {
 /**
  * シフト申請開始セレクトボックス変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeShiftApplyFrom_loadLayerShiftApplySetting() {
     //シフト申請期間セレクトボックスの表示非表示を操作
-    var $objToNone = $("#shiftApplyToNone_loadLayerShiftApplySetting");
-    var $objToWeek = $("#shiftApplyToWeek_loadLayerShiftApplySetting");
-    var $objToMonth = $("#shiftApplyToMonth_loadLayerShiftApplySetting");
+    const $objToNone = $("#shiftApplyToNone_loadLayerShiftApplySetting");
+    const $objToWeek = $("#shiftApplyToWeek_loadLayerShiftApplySetting");
+    const $objToMonth = $("#shiftApplyToMonth_loadLayerShiftApplySetting");
     switch ($("#shiftApplyFrom_loadLayerShiftApplySetting").val()) {
         case "0":
             $objToNone.removeClass("display-none");
@@ -2888,13 +2811,12 @@ function asChangeShiftApplyFrom_loadLayerShiftApplySetting() {
 /**
  * 店舗別レイヤ表示処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function openTenpoSettingTargetFunction(vMode, vValue, vType) {
 
     asHideMainMessage();
 
-    var xMergeData = [];
+    const xMergeData = [];
     xMergeData.push({"name": "mode", "value": vMode});
     xMergeData.push({"name": "value", "value": vValue});
     xMergeData.push({"name": "type", "value": vType});
@@ -2945,11 +2867,10 @@ function openTenpoSettingTargetFunction(vMode, vValue, vType) {
  *
  * @param vMode 登録/削除を行う機能「TENPO_SETTING_～」参照
  * @param vUpdateMode 1:登録/更新 2:削除
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function insertTenpoSettingTargetFunction(vMode, vUpdateMode) {
 
-    var xMergeData = [];
+    const xMergeData = [];
     xMergeData.push({"name": "updateMode", "value": vUpdateMode});
 
     switch (vMode) {
@@ -2995,11 +2916,10 @@ function insertTenpoSettingTargetFunction(vMode, vUpdateMode) {
 /**
  * 研修期間区分変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeTrainTermKubun(vType) {
 
-    var xTargetName = "";
+    let xTargetName = "";
     switch (vType) {
         case 0: //社員
             xTargetName = "Shain";
@@ -3011,17 +2931,17 @@ function changeTrainTermKubun(vType) {
             xTargetName = "Arbeit";
             break;
     }
-    var xTrainTermKubun = $("input[name=trainTermKubun" + xTargetName + "]:checked").val();
-    var xTrainTermUnitArbeit = $("input[name=trainTermUnit" + xTargetName + "]:checked").val();
+    const xTrainTermKubun = $("input[name=trainTermKubun" + xTargetName + "]:checked").val();
+    const xTrainTermUnitArbeit = $("input[name=trainTermUnit" + xTargetName + "]:checked").val();
 
-    var $preTextTrainTermValue = $("#preTextTrainTermValue" + xTargetName);
-    var $textTrainTermValue = $("#textTrainTermValue" + xTargetName);
-    var $trainTermUnit = $("#spanTrainTermUnit" + xTargetName);
+    const $preTextTrainTermValue = $("#preTextTrainTermValue" + xTargetName);
+    const $textTrainTermValue = $("#textTrainTermValue" + xTargetName);
+    const $trainTermUnit = $("#spanTrainTermUnit" + xTargetName);
 
-    var $trainTermValue = $("#trainTermValue" + xTargetName);
-    var $trainTermValueMonth = $("#trainTermValue" + xTargetName + "_hidMonth");
-    var $trainTermValueDay = $("#trainTermValue" + xTargetName + "_hidDay");
-    var $trainTermValueTime = $("#trainTermValue" + xTargetName + "_hidTime");
+    const $trainTermValue = $("#trainTermValue" + xTargetName);
+    const $trainTermValueMonth = $("#trainTermValue" + xTargetName + "_hidMonth");
+    const $trainTermValueDay = $("#trainTermValue" + xTargetName + "_hidDay");
+    const $trainTermValueTime = $("#trainTermValue" + xTargetName + "_hidTime");
 
     switch (xTrainTermKubun) {
         case "0": //在籍期間
@@ -3052,12 +2972,11 @@ function changeTrainTermKubun(vType) {
 /**
  * 分析時間変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeTimeUnitAnalysis() {
-    var xValue = $("[name=timeUnitAnalysis]:checked").val();
-    var $shiftTimeMinuteFrom = $("#shiftTimeMinuteFrom");
-    var $shiftTimeMinuteTo = $("#shiftTimeMinuteTo");
+    const xValue = $("[name=timeUnitAnalysis]:checked").val();
+    const $shiftTimeMinuteFrom = $("#shiftTimeMinuteFrom");
+    const $shiftTimeMinuteTo = $("#shiftTimeMinuteTo");
     if (xValue === "0") {
         $shiftTimeMinuteFrom.prop("disabled", true);
         $shiftTimeMinuteTo.prop("disabled", true);
@@ -3070,11 +2989,10 @@ function changeTimeUnitAnalysis() {
 /**
  * 研修期間変更時処理。(研修期間区分変更時、値が戻るよう保持)
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeTrainTermValue(vType) {
 
-    var xTargetName = "";
+    let xTargetName = "";
     switch (vType) {
         case 0: //社員
             xTargetName = "Shain";
@@ -3087,11 +3005,11 @@ function asChangeTrainTermValue(vType) {
             break;
     }
 
-    var xTrainTermKubun = $("input[name=trainTermKubun" + xTargetName + "]:checked").val();
-    var $trainTermValue = $("#trainTermValue" + xTargetName);
-    var $trainTermValueMonth = $("#trainTermValue" + xTargetName + "_hidMonth");
-    var $trainTermValueDay = $("#trainTermValue" + xTargetName + "_hidDay");
-    var $trainTermValueTime = $("#trainTermValue" + xTargetName + "_hidTime");
+    const xTrainTermKubun = $("input[name=trainTermKubun" + xTargetName + "]:checked").val();
+    const $trainTermValue = $("#trainTermValue" + xTargetName);
+    const $trainTermValueMonth = $("#trainTermValue" + xTargetName + "_hidMonth");
+    const $trainTermValueDay = $("#trainTermValue" + xTargetName + "_hidDay");
+    const $trainTermValueTime = $("#trainTermValue" + xTargetName + "_hidTime");
 
     switch (xTrainTermKubun) {
         case "0": //在籍期間
@@ -3111,11 +3029,10 @@ function asChangeTrainTermValue(vType) {
 /**
  * 店舗レイヤ非活性処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function tenpoSearchLayerDisableMethod() {
-    var $CodeTo = $("input[name=codeTo]");
-    var xTenpoCodeMethod = $("input[name=tenpoCodeMethod]:checked").val();
+    const $CodeTo = $("input[name=codeTo]");
+    const xTenpoCodeMethod = $("input[name=tenpoCodeMethod]:checked").val();
     if (xTenpoCodeMethod === "1") {
         $CodeTo.prop("disabled", true);
     } else {
@@ -3126,14 +3043,13 @@ function tenpoSearchLayerDisableMethod() {
 /**
  * 人件費累計開始日ラベルの内容日付をセット。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asSetPersonalCostTotalStartDayLbl() {
-    var xMonthShain;
-    var xMonthPA;
+    let xMonthShain;
+    let xMonthPA;
     //parseInt→→"01"などの文字を1などのInt型に変換（パラメータ：(文字列,何進数)）
     //社員
-    var $shimeDayShain = $("#shimeDayShain");
+    const $shimeDayShain = $("#shimeDayShain");
     if ($shimeDayShain.val() !== "99") {
         if ($("input[name=getsudoFlag]:checked").val() === "0") {
             //締め日が開始月の場合→月 , 日+1
@@ -3150,7 +3066,7 @@ function asSetPersonalCostTotalStartDayLbl() {
         $("#lblNendoStartDayShain").text(parseInt($("#personalCostTotalStartDayShain").val(), 10) + "月" + "1" + "日");
     }
     //PA [name=getsudoFlagPA], #shimeDayPA, #personalCostTotalStartDayPA
-    var $shimeDayPA = $("#shimeDayPA");
+    const $shimeDayPA = $("#shimeDayPA");
     if ($shimeDayPA.val() !== "99") {
         if ($("input[name=getsudoFlagPA]:checked").val() === "0") {
             //締め日が開始月の場合→月 , 日+1
@@ -3172,10 +3088,9 @@ function asSetPersonalCostTotalStartDayLbl() {
  * 日付切替時刻変更時。
  * @param mode 1:企業設定 2:店舗設定
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asOnchangeDayChange(mode) {
-    var tenpoSettingName = "";
+    let tenpoSettingName = "";
     if (mode === 2) {
         tenpoSettingName = "_loadLayerDateChangeTimeSetting";
     }
@@ -3191,7 +3106,6 @@ function asOnchangeDayChange(mode) {
 /**
  * 店舗レイヤ検索時。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function preSearchTenpoProcess() {
 
@@ -3200,15 +3114,15 @@ function preSearchTenpoProcess() {
         return;
     }
 
-    var xLimit = $("[name=pageLimit]").val();
-    var xDisplayOrder = $("input[name=displayOrder]:checked").val();
+    const xLimit = $("[name=pageLimit]").val();
+    const xDisplayOrder = $("input[name=displayOrder]:checked").val();
     aspit.saveCookie("pageLimit", xLimit);
     aspit.saveCookie("displayOrder", xDisplayOrder);
 
-    var xMergeData = [
+    const xMergeData = [
         {"name": "mode", "value": $("#hidTenpoSettingMode").val()}
     ];
-    var xSearchData = aspit.getFormData(searchTenpoKintaiMaster_criteriaForm, xMergeData, null);
+    const xSearchData = aspit.getFormData(searchTenpoKintaiMaster_criteriaForm, xMergeData, null);
 
     as_searchLayerSearch(xSearchData);
 }
@@ -3216,13 +3130,12 @@ function preSearchTenpoProcess() {
 /**
  * 店舗検索時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function afValidateSearchTenpo() {
 
     //コード：半角変換・コードチェック(最大4桁)・大小比較チェック
-    var $codeFrom = $(searchTenpoKintaiMaster_criteriaForm.codeFrom);
-    var $codeTo = $(searchTenpoKintaiMaster_criteriaForm.codeTo);
+    const $codeFrom = $(searchTenpoKintaiMaster_criteriaForm.codeFrom);
+    const $codeTo = $(searchTenpoKintaiMaster_criteriaForm.codeTo);
     aspit.modifyZenkakuToHankaku($codeFrom);
     aspit.modifyZenkakuToHankaku($codeTo);
     if (!aspit.validateNumericCode1($codeFrom, "店舗コード(開始)", 4)) {
@@ -3235,7 +3148,7 @@ function afValidateSearchTenpo() {
         return false;
     }
     //名称：全角文字数チェック(30)
-    var $name = $("#tenpoName");
+    const $name = $("#tenpoName");
     if (!aspit.validateMaxLength($name, "店舗名", 30)) {
         return false;
     }
@@ -3246,13 +3159,12 @@ function afValidateSearchTenpo() {
 /**
  * 単価切替日変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function asChangeTankaChangeDate() {
-    var xYear = $("#myCarTankaChangeDate_Y").val();
-    var xMonth = $("#myCarTankaChangeDate_M").val();
-    var xDay = $("#myCarTankaChangeDate_D").val();
-    var $newLitter = $("#myCarLitterNewTanka");
+    const xYear = $("#myCarTankaChangeDate_Y").val();
+    const xMonth = $("#myCarTankaChangeDate_M").val();
+    const xDay = $("#myCarTankaChangeDate_D").val();
+    const $newLitter = $("#myCarLitterNewTanka");
 
     if (xYear !== "" && xMonth !== "" && xDay !== "") {
         $newLitter.prop("disabled", false);
@@ -3292,7 +3204,6 @@ function asChangeGainfulControlSettingFlag() {
 /**
  * 遷移前メッセージ表示処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function movePageProcessMessage() {
     if (isModified_meisaiForm) {
@@ -3315,13 +3226,12 @@ function movePageProcessMessage() {
  *               7:所定時間所定日数
  *               8:有休ﾊﾟﾀｰﾝ設定
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function movePageProcess(vMode) {
     if (!movePageProcessMessage()) {
         return false;
     }
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./tmf59" + vMode.toString() + urlString);
     $movePageForm.submit();
 }
@@ -3329,10 +3239,9 @@ function movePageProcess(vMode) {
 /**
  * TBF320遷移処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function onclickToIsanPersonalCost() {
-    var $movePageForm = $("#movePageForm");
+    const $movePageForm = $("#movePageForm");
     $movePageForm.attr("action", "./../kintai/tbf320" + urlString);
     $movePageForm.submit();
 }

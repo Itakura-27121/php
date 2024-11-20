@@ -1,4 +1,6 @@
 <?php
+/** @noinspection PhpUnreachableStatementInspection 未実装部分は到達しない */
+
 //インポート
 use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
@@ -1001,14 +1003,14 @@ use App\View\AspitFoodView;
                     </span>
 
                     <span id="preTextTrainTermValueShain">入社日より</span>
-                    <?= $this->AspitFood->text('trainTermValueShain', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['社員研修期間'], 0)]); ?>
+                    <?= $this->AspitFood->text('trainTermValueShain', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['社員研修期間'])]); ?>
 
                     <input type="hidden" id="trainTermValueShain_hidMonth"
-                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '0' && number_format($baseInformationDataList['社員研修期間'], 0) !== '0' ? number_format($baseInformationDataList['社員研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '0' && number_format($baseInformationDataList['社員研修期間']) !== '0' ? number_format($baseInformationDataList['社員研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValueShain_hidDay"
-                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '1' && number_format($baseInformationDataList['社員研修期間'], 0) !== '0' ? number_format($baseInformationDataList['社員研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '1' && number_format($baseInformationDataList['社員研修期間']) !== '0' ? number_format($baseInformationDataList['社員研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValueShain_hidTime"
-                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '2' && number_format($baseInformationDataList['社員研修期間'], 0) !== '0' ? number_format($baseInformationDataList['社員研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['社員研修期間区分'] === '2' && number_format($baseInformationDataList['社員研修期間']) !== '0' ? number_format($baseInformationDataList['社員研修期間']) : '') ?>"/>
                     <span id="textTrainTermValueShain"></span>
                 </td>
             </tr>
@@ -1026,14 +1028,14 @@ use App\View\AspitFoodView;
                         　　
                     </span>
                     <span id="preTextTrainTermValuePart">入社日より</span>
-                    <?= $this->AspitFood->text('trainTermValuePart', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['パート研修期間'], 0)]); ?>
+                    <?= $this->AspitFood->text('trainTermValuePart', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['パート研修期間'])]); ?>
 
                     <input type="hidden" id="trainTermValuePart_hidMonth"
-                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '0' && number_format($baseInformationDataList['パート研修期間'], 0) !== '0' ? number_format($baseInformationDataList['パート研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '0' && number_format($baseInformationDataList['パート研修期間']) !== '0' ? number_format($baseInformationDataList['パート研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValuePart_hidDay"
-                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '1' && number_format($baseInformationDataList['パート研修期間'], 0) !== '0' ? number_format($baseInformationDataList['パート研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '1' && number_format($baseInformationDataList['パート研修期間']) !== '0' ? number_format($baseInformationDataList['パート研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValuePart_hidTime"
-                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '2' && number_format($baseInformationDataList['パート研修期間'], 0) !== '0' ? number_format($baseInformationDataList['パート研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['パート研修期間区分'] === '2' && number_format($baseInformationDataList['パート研修期間']) !== '0' ? number_format($baseInformationDataList['パート研修期間']) : '') ?>"/>
                     <span id="textTrainTermValuePart"></span>
                 </td>
             </tr>
@@ -1051,14 +1053,14 @@ use App\View\AspitFoodView;
                         　　
                     </span>
                     <span id="preTextTrainTermValueArbeit">入社日より</span>
-                    <?= $this->AspitFood->text('trainTermValueArbeit', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['アルバイト研修期間'], 0)]); ?>
+                    <?= $this->AspitFood->text('trainTermValueArbeit', 3, ['class' => 'numeric-3', 'value' => number_format($baseInformationDataList['アルバイト研修期間'])]); ?>
 
                     <input type="hidden" id="trainTermValueArbeit_hidMonth"
-                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '0' && number_format($baseInformationDataList['アルバイト研修期間'], 0) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '0' && number_format($baseInformationDataList['アルバイト研修期間']) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValueArbeit_hidDay"
-                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '1' && number_format($baseInformationDataList['アルバイト研修期間'], 0) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '1' && number_format($baseInformationDataList['アルバイト研修期間']) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間']) : '') ?>"/>
                     <input type="hidden" id="trainTermValueArbeit_hidTime"
-                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '2' && number_format($baseInformationDataList['アルバイト研修期間'], 0) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間'], 0) : '') ?>"/>
+                           value="<?= h($baseInformationDataList['アルバイト研修期間区分'] === '2' && number_format($baseInformationDataList['アルバイト研修期間']) !== '0' ? number_format($baseInformationDataList['アルバイト研修期間']) : '') ?>"/>
                     <span id="textTrainTermValueArbeit"></span>
                 </td>
             </tr>
@@ -1382,7 +1384,7 @@ use App\View\AspitFoodView;
 
 <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
 <?= $this->AspitFood->hidden('notInsertFlag', ['val' => $baseInformationDataList['勤怠基本初期登録ﾌﾗｸﾞ']]); ?>
-<?= $this->AspitFood->hidden('hidPaidHolidayKubun', ['val' => $baseInformationDataList['年次有給休暇管理']]); //「有休付与パターン設定(tmf598)コマンドボタン」制御用                                             ?>
+<?= $this->AspitFood->hidden('hidPaidHolidayKubun', ['val' => $baseInformationDataList['年次有給休暇管理']]); //「有休付与パターン設定(tmf598)コマンドボタン」制御用                                              ?>
 <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?= $this->AspitFood->hidden('resultCode_loadTabBaseMethod', ['val' => $resultCode]); ?>
