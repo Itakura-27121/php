@@ -398,6 +398,20 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_loadLayerInsert = true;
     });
 
+    // 店舗価格登録レイヤ：整数桁数チェックNGメッセージの定義を上書き
+    // デフォルト："%1$sに規定以上の数値を入力しています。"
+    // 変更理由：ULのチェックでは、チェックNG時に既定の桁数を表示する仕様のため、それに合わせる
+    window.getAspitMessage = (function (original) {
+        return function (messageCode, targetName, digit) {
+            if (targetName === "価格設定") {  // 価格設定に関するメッセージのみ変更
+                switch (messageCode) {
+                    case CODE_VALIDATE_OUT_OF_MAX_DIGIT:
+                        return `価格設定の整数部は${digit}桁以内です。`;
+                }
+            }
+            return original.apply(this, arguments);
+        };
+    })(window.getAspitMessage);
 
     /*--------------------
      * 複写登録画面イベント割り当て
@@ -1322,6 +1336,7 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             return false;
         }
         //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
+        // 店舗価格登録レイヤイベント割り当てで、整数桁数チェックNGメッセージの定義を上書き済
         if ($("#settingKubun_now").val() === "0") {
             if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
                 return false;
