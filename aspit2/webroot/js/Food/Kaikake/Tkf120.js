@@ -1,19 +1,13 @@
 /*以下、グローバル変数定義 */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_GET_SEISAN_SHIIRE_DAY: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global FC_MODE: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「買掛照合」画面用JavaScriptファイル
@@ -780,6 +774,24 @@ function asChangeDifferenceInfoClass() {
     }
 }
 
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage(vMessage) {
+    $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerDetail").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessage() {
+    $("#messageText_loadLayerDetail").empty();
+    $("#messageContainer_loadLayerDetail").addClass("display-none");
+}
+
 //endregion
 
 //region updateRecords用の関数（違算消込処理）
@@ -788,35 +800,18 @@ function asChangeDifferenceInfoClass() {
  * updateRecordsボタン押下時処理。
  */
 function asOnClick_updateRecords() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateRecords() の実行順は設計に合わせて変更してもよい
+    asHideLayerMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //入力内容を検証する
-    if (!afValidate_updateRecords()) {
-        return;
-    }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    const xMessage = "売上日・出荷量・出荷単価に合わせて、精算仕入日・買掛量・買掛単価を訂正します";
+    if (!confirm(xMessage)) {
         return;
     }
     isModified_meisaiForm = false;
 
     //更新実行
     as_updateRecords(aspit.getFormData(meisaiForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateRecords() {
-    if (!afValidateMeisai_loadMeisai()) {
-        return false;
-    }
-    //チェックOK
-    return true;
 }
 
 /**
@@ -828,10 +823,10 @@ function as_updateRecords(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
     //コマンドボタンを非表示
-    $("#commandUpdateRecords").addClass("display-none");
+    $("#commandIsanClearing_loadLayerDetail").addClass("display-none");
     //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
+    $("#detailArea_loadLayerDetail").empty().hide();
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecords"
@@ -842,15 +837,13 @@ function as_updateRecords(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            asShowLayerMessage(json.resultMessage);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
