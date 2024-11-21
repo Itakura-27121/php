@@ -27,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 20.6.30  No.167 【保守】勤怠一覧表で人件費が表示されない（月給）(help-5716) by 松尾
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.11.21 V2A9-1165 勤怠基本マスタ所定時間、所定日数の設定タイムアウト対応（help-12817） by 横尾
  */
 class Tmf597Dao extends BaseAspitFoodDao
 {
@@ -1106,7 +1107,7 @@ INSERT INTO [B_勤怠実績再計算対象]
        ON B_勤怠実績F.企業CD = VM_勤怠基本勤務区分設定2018.企業CD
       AND B_勤怠実績F.店舗CD = VM_勤怠基本勤務区分設定2018.店舗CD
       AND B_勤怠実績F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分
-    WHERE [B_勤怠実績F].[企業CD]  =[WM_勤怠実績再計算対象社員].[企業CD]
+    WHERE [B_勤怠実績F].[企業CD]  = :kigyoCode
     AND [B_勤怠実績F].[社員CD] = [WM_勤怠実績再計算対象社員].[社員CD]
     AND [B_勤怠実績F].[年月日] BETWEEN [WM_勤怠実績再計算対象社員].[対象月度開始日] AND [WM_勤怠実績再計算対象社員].[対象月度終了日]
     AND ([B_勤怠実績F].[実労働時間] > 0
@@ -1137,6 +1138,7 @@ SQL;
         $stmt->bindStrValue('updateDatetime', $createDatetime);
         $stmt->bindStrValue('aspitId', $this->getAspitSession()->aspitId());
         $stmt->bindDecValue('reCalculateTargetKubun', self::RE_CALCULATE_KUBUN_PERSONAL_COST);
+        $stmt->bindDecValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         //SQL実行
         return $stmt->executeSql();
