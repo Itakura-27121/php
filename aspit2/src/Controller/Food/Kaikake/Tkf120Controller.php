@@ -246,18 +246,35 @@ class Tkf120Controller extends BaseAspitKaikakeController
      */
     public function loadLayerDetail()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('詳細レイヤHTML読み込み処理');
         $this->logger->debug('Tkf120Controller->loadLayerDetail：詳細レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Tkf120Dao($this);
+        $headerData = [];
         $settingList = [];
+        //仕入訂正ボタン・違算消込ボタン制御（true:表示/false:非表示）
+        $shiireCorrect = true;
+        $isanClearing = true;
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            $headerData = $dao->selectHeaderData($requestData['createDateTime'], $requestData['rowNumber']);
+            $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], $requestData['kingakuDisplayKubun']);
+
+            //ボタン制御
+            if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
+                $shiireCorrect = false;
+                $isanClearing = false;
+            }
+            if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
+                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['売上日'])))
+                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['売上日']))) {
+                $shiireCorrect = false;
+            }
+            if (!$dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号'])) {
+                $isanClearing = false;
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -266,8 +283,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'requestData', 'headerData', 'settingList', 'shiireCorrect', 'isanClearing'));
     }
 
     /**
