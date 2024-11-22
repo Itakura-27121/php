@@ -39,14 +39,16 @@ use Cake\Http\Response;
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  * @version  Rev 24.6.24  V2A9-1067 休憩打刻支援ボタンの時間数追加対応（s-1340） by 白水
+ * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class Tmf590Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.6.24';
+    const REVISION = '24.11.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
+    //region 定数・変数
     private const RECORD_TYPE_GYOTAI = '1';
     private const RECORD_TYPE_TENPO  = '3';
 
@@ -87,6 +89,7 @@ class Tmf590Controller extends BaseAspitMasterController
     private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
+    //endregion
 
     /**
      * 共通で呼び出される初期処理。
@@ -112,7 +115,7 @@ class Tmf590Controller extends BaseAspitMasterController
      * @return Response|null
      * @throws AspitException DBエラー発生時
      */
-    public function beforeFilter(Event $event)
+    public function beforeFilter(Event $event): ?Response
     {
         //・DB接続（勤怠DB接続）
         $this->connectDatabase(ConnectionNo::KINTAI);
@@ -184,8 +187,8 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('更新処理');
 
         $baseInformationDataList = $this->request->getData();
-        $baseInformationDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
-        $baseInformationDataList['fcTenpoSetting'] = $baseInformationDataList['fcTenpoSetting'] ? $baseInformationDataList['fcTenpoSetting'] : '0';
+        $baseInformationDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
+        $baseInformationDataList['fcTenpoSetting'] = $baseInformationDataList['fcTenpoSetting'] ?: '0';
         $baseInformationDataList['holidayShiftIn40Hour'] = $baseInformationDataList['calculateTargetHolidayShift'] ? $baseInformationDataList['holidayShiftIn40Hour'] : '1';
         $baseInformationDataList['myCarLitterTanka'] = $baseInformationDataList['myCarLitterTanka'] !== '' ? $baseInformationDataList['myCarLitterTanka'] : '0';
         if ($baseInformationDataList['myCarTankaChangeDate'] !== '') {
@@ -197,6 +200,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $baseInformationDataList['leaveCompanyWaitTerm'] = $baseInformationDataList['leaveCompanyWaitTerm'] !== '' ? $baseInformationDataList['leaveCompanyWaitTerm'] : '0';
         $dao = new Tmf590Dao($this);
 
+        $count = 0;
         try {
             //マスタ値取得
             $kintaiMasterDataList = $dao->selectKintaiMasterBaseInformation();
@@ -218,7 +222,6 @@ class Tmf590Controller extends BaseAspitMasterController
             //再計算対象ワーク登録
             $this->insertReCalculateTargetWork($dao, $baseInformationDataList, $kintaiMasterDataList);
 
-            $count = 0;
             $this->transaction(function () use ($dao, $baseInformationDataList, $kintaiMasterDataList, &$count) {
                 //勤怠基本マスタ
                 $kintaiDao = new KintaiDao($this);
@@ -312,8 +315,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
         $hidPaidHolidayKubun = $baseInformationDataList['gainfulControlSettingFlag'];
 
-        $this->set(compact('resultCode',
-            'resultMessage', 'count', 'hidPaidHolidayKubun'));
+        $this->set(compact('resultMessage', 'count', 'hidPaidHolidayKubun'));
 
     }
 
@@ -323,19 +325,18 @@ class Tmf590Controller extends BaseAspitMasterController
      * @param Tmf590Dao $dao                     データベースアクセス
      * @param array     $baseInformationDataList 更新値
      * @param array     $kintaiMasterDataList    マスタ値
-     * @return bool true:成功 false:失敗
      * @throws AspitDatabaseException
      */
-    public function insertReCalculateTargetWork(Tmf590Dao $dao, array $baseInformationDataList, array $kintaiMasterDataList)
+    private function insertReCalculateTargetWork(Tmf590Dao $dao, array $baseInformationDataList, array $kintaiMasterDataList): void
     {
 
         //ない場合、新規として再計算対象なし
         if (!$kintaiMasterDataList) {
-            return true;
+            return;
         }
         //人件費に関わる項目に変更がない場合、再計算対象なし
         if (!$this->validateChangePersonalCostColumn($kintaiMasterDataList, $baseInformationDataList)) {
-            return true;
+            return;
         }
 
         $shoriDate = date_create_immutable($baseInformationDataList['updateDatetime'])->format(DateTimeUtility::DATE);
@@ -408,7 +409,6 @@ class Tmf590Controller extends BaseAspitMasterController
 
                 $kintaiMasterDataList['人件費まるめ区分'] !== $baseInformationDataList['personalCostRound'] ||
                 $kintaiMasterDataList['人件費適用区分'] !== $baseInformationDataList['personalCostApply'] ||
-                $kintaiMasterDataList['人件費まるめ区分'] !== $baseInformationDataList['personalCostRound'] ||
                 $kintaiMasterDataList['人件費端数'] !== $baseInformationDataList['personalCostHasu'] ||
                 $kintaiMasterDataList['月給計上'] !== $baseInformationDataList['salaryOfMonthCalculateMethod'] ||
                 $kintaiMasterDataList['月給変動単価算出区分'] !== $baseInformationDataList['salaryOfMonthTankaCalculate'] ||
@@ -507,7 +507,6 @@ class Tmf590Controller extends BaseAspitMasterController
 
         }
 
-        return true;
     }
 
     /**
@@ -516,16 +515,15 @@ class Tmf590Controller extends BaseAspitMasterController
      * @param Tmf590Dao $dao        データベースアクセス
      * @param array     $dataList   ['マスタ']マスタ値 ['更新値']更新値
      * @param string    $deleteMode 店舗設定削除モード(削除の場合、再計算対象となる)0:削除なし 1:人件費設定削除 2:交通費設定削除
-     * @return bool true:成功 false:失敗
      * @throws AspitDatabaseException
      */
-    public function insertReCalculateTargetWorkByTenpo(Tmf590Dao $dao, array $dataList, string $deleteMode)
+    private function insertReCalculateTargetWorkByTenpo(Tmf590Dao $dao, array $dataList, string $deleteMode): void
     {
 
         //人件費に関わる項目に変更がない場合、再計算対象なし
         if (!($deleteMode !== self::TENPO_SETTING_DELETE_NONE)) {
             if (!$this->validateChangePersonalCostColumnByTenpo($dataList)) {
-                return true;
+                return;
             }
         }
 
@@ -552,8 +550,8 @@ class Tmf590Controller extends BaseAspitMasterController
         //月度単位のループ
         for ($idx = 0; $idx <= 2; $idx++) {
             //対象月度の設定
-            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("-{$idx} month")->format('Y/m');
-            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("-{$idx} month")->format('Y/m');
+            $getsudo = date_create_immutable($baseGetsudo . '/01')->modify("-$idx month")->format('Y/m');
+            $getsudoPa = date_create_immutable($baseGetsudoPa . '/01')->modify("-$idx month")->format('Y/m');
 
             //対象月度開始日、終了日の取得
             $getsudoDate = $this->getGetsudoDate($getsudo, $dataList['マスタ']['締日'], $dataList['マスタ']['月度ﾌﾗｸﾞ']);
@@ -604,7 +602,6 @@ class Tmf590Controller extends BaseAspitMasterController
 
         }
 
-        return true;
     }
 
     /**
@@ -687,7 +684,7 @@ class Tmf590Controller extends BaseAspitMasterController
      * @param array $baseInformationDataList 更新値
      * @return bool true:変更あり false:変更なし
      */
-    public function validateChangePersonalCostColumn(array $kintaiMasterDataList, array $baseInformationDataList)
+    public function validateChangePersonalCostColumn(array $kintaiMasterDataList, array $baseInformationDataList): bool
     {
 
         if ($kintaiMasterDataList['締日'] === $baseInformationDataList['shimeDayShain'] &&
@@ -756,7 +753,7 @@ class Tmf590Controller extends BaseAspitMasterController
      * @param array $dataList ['マスタ']マスタ値 ['更新値']更新値
      * @return bool true:変更あり false:変更なし
      */
-    public function validateChangePersonalCostColumnByTenpo(array $dataList)
+    public function validateChangePersonalCostColumnByTenpo(array $dataList): bool
     {
 
         if ($dataList['マスタ']['ｶｳﾝﾄ単価1'] === $dataList['更新値']['ｶｳﾝﾄ単価1'] &&
@@ -874,6 +871,11 @@ class Tmf590Controller extends BaseAspitMasterController
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $baseInformationDataList = null;
+            $isExistFcSetting = null;
+            $meisaiFormData = null;
+            $minYear = null;
+            $maxYear = null;
         }
 
 
@@ -961,13 +963,13 @@ class Tmf590Controller extends BaseAspitMasterController
             $pagingData = $dao->selectSearchLayerPageData($criteria, $pagingData, $requestData['mode']);
             $this->logger->debug('SearchlayerController->loadLayerMeisai：pagingData：' . var_export($pagingData, TRUE));
             if ($pagingData->total > 0) {
-                $this->set(compact('requestData', 'pagingData', 'currentSelected', 'resultCode'));
+                $this->set(compact('requestData', 'pagingData', 'resultCode'));
             } else {
                 $resultCode = CODE_NO_RECORD;
                 $this->set(compact('resultCode'));
             }
         } catch (AspitException $e) {
-            $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
+            $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), $e, var_export($requestData, TRUE)));
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $this->set(compact('resultCode'));
         }
@@ -984,16 +986,16 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerTankaTimeNameSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         $dao = new Tmf590Dao($this);
         try {
-
-            $requestData = $this->request->getData();
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1008,7 +1010,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('単価時間帯名称 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1044,8 +1046,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1059,20 +1060,20 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerCountSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         $dao = new Tmf590Dao($this);
         try {
 
-            $requestData = $this->request->getData();
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultList', 'requestData'));
         $this->set(compact('resultCode', 'resultList', 'requestData'));
     }
 
@@ -1084,10 +1085,11 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('カウント設定 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
+        $count = 0;
         try {
             //マスタ値取得
             if ($updateDataList['tenpoCode'] !== '0') {
@@ -1107,7 +1109,6 @@ class Tmf590Controller extends BaseAspitMasterController
             $this->insertReCalculateTargetWorkByTenpo($dao, $reCalculateDataList,
                 $updateDataList['updateMode'] === self::TENPO_SETTING_DELETE ? self::TENPO_SETTING_DELETE_PERSONAL_COST : self::TENPO_SETTING_DELETE_NONE);
 
-            $count = 0;
             $this->transaction(function () use ($dao, $updateDataList, $reCalculateDataList, &$count) {
                 $updateMode = $updateDataList['updateMode'];
 
@@ -1172,8 +1173,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage', 'count'));
+        $this->set(compact('resultMessage', 'count'));
     }
 
     /**
@@ -1187,6 +1187,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerDateChangeTimeSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
 
         $dao = new Tmf590Dao($this);
@@ -1204,16 +1205,16 @@ class Tmf590Controller extends BaseAspitMasterController
             $minuteList['30'] = '30';
             $minuteList['45'] = '45';
 
-            $requestData = $this->request->getData()
-                + [
-                    'hourList'   => $hourList,
-                    'minuteList' => $minuteList,
-                ];
+            $requestData += [
+                'hourList'   => $hourList,
+                'minuteList' => $minuteList,
+            ];
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
 
@@ -1229,7 +1230,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('日付切替 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1264,8 +1265,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1279,16 +1279,17 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerKintaiDataRetouchSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
 
         $dao = new Tmf590Dao($this);
         try {
 
-            $requestData = $this->request->getData();
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1303,7 +1304,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('勤怠データ修正 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1338,8 +1339,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1353,16 +1353,17 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerPersonalCostDisplaySetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         $dao = new Tmf590Dao($this);
         try {
 
-            $requestData = $this->request->getData();
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1377,7 +1378,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('人件費表示 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1413,8 +1414,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1428,17 +1428,18 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerTrafficCostLimit：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
 
         $dao = new Tmf590Dao($this);
         try {
 
-            $requestData = $this->request->getData();
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1453,10 +1454,11 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('交通費上限 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
+        $count = 0;
         try {
             //マスタ値取得
             if ($updateDataList['tenpoCode'] !== '0') {
@@ -1476,7 +1478,6 @@ class Tmf590Controller extends BaseAspitMasterController
             $this->insertReCalculateTargetWorkByTenpo($dao, $reCalculateDataList,
                 $updateDataList['updateMode'] === self::TENPO_SETTING_DELETE ? self::TENPO_SETTING_DELETE_TRAFFIC_COST : self::TENPO_SETTING_DELETE_NONE);
 
-            $count = 0;
             $this->transaction(function () use ($dao, $updateDataList, $reCalculateDataList, &$count) {
 
                 $updateMode = $updateDataList['updateMode'];
@@ -1523,8 +1524,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage', 'count'));
+        $this->set(compact('resultMessage', 'count'));
     }
 
     /**
@@ -1538,6 +1538,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerRestDakokuSupportSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
 
         $dao = new Tmf590Dao($this);
@@ -1557,15 +1558,15 @@ class Tmf590Controller extends BaseAspitMasterController
             $dakokuSupportList['80'] = '80';
             $dakokuSupportList['90'] = '90';
 
-            $requestData = $this->request->getData()
-                + [
-                    'dakokuSupportList' => $dakokuSupportList,
-                ];
+            $requestData += [
+                'dakokuSupportList' => $dakokuSupportList,
+            ];
 
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1580,7 +1581,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('休憩打刻支援 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1617,8 +1618,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1632,6 +1632,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerShiftTimeSetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         $dao = new Tmf590Dao($this);
         try {
@@ -1642,10 +1643,9 @@ class Tmf590Controller extends BaseAspitMasterController
                 $hourList[str_pad((string)$idx, 2, '0', STR_PAD_LEFT)] = str_pad((string)$idx, 2, '0', STR_PAD_LEFT);
             }
 
-            $requestData = $this->request->getData()
-                + [
-                    'hourList' => $hourList,
-                ];
+            $requestData += [
+                'hourList' => $hourList,
+            ];
 
             switch ($requestData['type']) {
                 case self::RECORD_TYPE_GYOTAI:
@@ -1664,6 +1664,7 @@ class Tmf590Controller extends BaseAspitMasterController
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1678,7 +1679,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('シフト時間 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1715,8 +1716,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1730,6 +1730,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf590Controller->loadLayerShiftApplySetting：レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
         $resultCode = CODE_SUCCESSFUL;
         $dao = new Tmf590Dao($this);
         try {
@@ -1752,16 +1753,16 @@ class Tmf590Controller extends BaseAspitMasterController
                 $shiftApplyLimitList[(string)$idx] = (string)$idx;
             }
 
-            $requestData = $this->request->getData()
-                + [
-                    'shiftApplyStartList' => $shiftApplyStartList,
-                    'shiftApplyTermList'  => $shiftApplyTermList,
-                    'shiftApplyLimitList' => $shiftApplyLimitList,
-                ];
+            $requestData += [
+                'shiftApplyStartList' => $shiftApplyStartList,
+                'shiftApplyTermList'  => $shiftApplyTermList,
+                'shiftApplyLimitList' => $shiftApplyLimitList,
+            ];
             $resultList = $dao->selectKintaiMasterByTenpo($requestData['mode'], $requestData['type'], $requestData['value']);
 
         } catch (AspitDatabaseException $e) {
             $resultCode = CODE_DB_ERROR;
+            $resultList = null;
         }
 
         //・画面固有View変数の初期化
@@ -1776,7 +1777,7 @@ class Tmf590Controller extends BaseAspitMasterController
         $this->getLogger()->operation('シフト申請 更新処理');
 
         $updateDataList = $this->request->getData();
-        $updateDataList['updateDatetime'] = date_create('now')->format(DateTimeUtility::DATE_TIME);
+        $updateDataList['updateDatetime'] = date_create()->format(DateTimeUtility::DATE_TIME);
 
         $dao = new Tmf590Dao($this);
 
@@ -1816,8 +1817,7 @@ class Tmf590Controller extends BaseAspitMasterController
         }
 
 
-        $this->set(compact('resultCode',
-            'resultMessage'));
+        $this->set(compact('resultMessage'));
     }
 
     /**
@@ -1826,7 +1826,7 @@ class Tmf590Controller extends BaseAspitMasterController
      * @param Event $event The beforeRender event.
      * @return Response|null
      */
-    public function beforeRender(Event $event)
+    public function beforeRender(Event $event): ?Response
     {
         return parent::beforeRender($event);
     }
