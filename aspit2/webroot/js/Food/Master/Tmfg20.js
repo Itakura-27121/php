@@ -1496,7 +1496,7 @@ function validatePriceSettingNumeric($target, name, intDigit, decDigit, minValue
     if (typeof intDigit === "number" && isFinite(intDigit)) {
         if (numericData["intDigit"] > intDigit) {
             //整数部桁数オーバー
-            alert(`価格設定の整数部は${intDigit}桁以内です。`);
+            alert(`${name}の整数部は${intDigit}桁以内です。`);
             aspit.setFocus($target);
             return false;
         }
