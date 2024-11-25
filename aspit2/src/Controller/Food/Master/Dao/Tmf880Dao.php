@@ -17,7 +17,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxEigyoshoDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Master\Item\Tmf880Define;
@@ -67,19 +66,6 @@ class Tmf880Dao extends BaseAspitFoodDao
     public function selectExistTenpoList(array $criteria): bool
     {
         $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 営業所リストの存在チェック処理。
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistEigyoshoList(array $criteria): bool
-    {
-        $dao = new SelectboxEigyoshoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
