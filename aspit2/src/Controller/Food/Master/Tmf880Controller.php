@@ -116,12 +116,6 @@ class Tmf880Controller extends BaseAspitMasterController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                 return;
             }
-            //-->営業所リストの存在チェック
-            if (!$dao->selectExistEigyoshoList($criteria)) {
-                $this->viewBuilder()->setTemplate('error');
-                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '営業所'));
-                return;
-            }
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf880', 'loadMeisai');
