@@ -1232,7 +1232,7 @@ function afValidate_loadConfirm() {
     }
     // メニュー名称：50桁・必須
     const $menuNameOld = $("#menuNameOld");
-    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称")) {
+    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称", {"removeComma": true})) {
         return false;
     }
     if (!aspit.validateMaxLength($menuNameOld, "メニュー名称", 50)) {
@@ -1317,7 +1317,7 @@ function afValidate_loadConfirm() {
                 }
             }
             // メニュー名称：50桁・必須
-            if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
+            if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称", {"removeComma": true})) {
                 return false;
             }
             if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
