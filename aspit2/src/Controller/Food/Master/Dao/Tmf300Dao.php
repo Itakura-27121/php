@@ -412,7 +412,7 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
 
         //ページ制御取得
-        return $stmt->selectPageDataForVariable($pagingData);
+        return $stmt->selectPageData($pagingData);
     }
     //endregion
 }
