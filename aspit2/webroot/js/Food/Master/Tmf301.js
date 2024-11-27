@@ -1253,13 +1253,13 @@ function afValidate_loadConfirm() {
     // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
     const $genkaOld = $("#genkaOld");
     const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
-    let decDigit = 0;
     aspit.modifyZenkakuToHankaku($genkaOld);
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
-    decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
-    if (!aspit.validateNumeric($genkaOld, "原価", 6, decDigit, 0)) {
+    const decDigit = $menuGenkaDecimalFlg === 0 ? 0 : 2;
+    const maxValue = $menuGenkaDecimalFlg === 0 ? 999999 : 999999.99;
+    if (!aspit.validateNumeric($genkaOld, "原価", 9, decDigit, 0, maxValue)) {
         genkaOldErrFlg = true;
         return false;
     }
@@ -1338,7 +1338,7 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genkaNew, "原価", 6, decDigit, 0)) {
+            if (!aspit.validateNumeric($genkaNew, "原価", 9, decDigit, 0, maxValue)) {
                 genkaNewErrFlg = true;
                 return false;
             }
