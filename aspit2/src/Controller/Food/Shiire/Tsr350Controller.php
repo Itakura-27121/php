@@ -29,11 +29,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/shiire/tsr350/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
  *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
@@ -64,7 +59,7 @@ class Tsr350Controller extends BaseAspitShiireController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '24.11.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
