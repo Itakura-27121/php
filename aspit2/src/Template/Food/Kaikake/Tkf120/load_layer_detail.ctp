@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\View\AspitFoodView;
 
 /**
@@ -45,46 +46,83 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetail', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerDetail">
-            <table id="denpyoHeader_loadLayerDetail" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">仕入先名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['仕入先略称']); ?>
-                    </td>
-                    <td class="criteria-cell-label">仕入日</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['仕入日']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">企業名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['企業略称']); ?>
-                    </td>
-                    <td class="criteria-cell-label">精算仕入日</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['精算仕入日']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">店舗名</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['店舗名称']); ?>
-                    </td>
-                    <td class="criteria-cell-label">売上日</td>
-                    <td class="cell-criteria-field">
-                        <?= h($headerData['売上日']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">伝票番号</td>
-                    <td class="cell-criteria-field table-cell-right">
-                        <?= h($headerData['企業伝票番号']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
+            <?php if ($requestData['fcmode'] == FcMode::NORMAL): ?>
+                <table id="denpyoHeader_loadLayerDetail" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">仕入先名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['仕入先略称']); ?>
+                        </td>
+                        <td class="criteria-cell-label">仕入日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['仕入日']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">店舗名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['店舗名称']); ?>
+                        </td>
+                        <td class="criteria-cell-label">精算仕入日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['精算仕入日']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">伝票番号</td>
+                        <td class="cell-criteria-field table-cell-right">
+                            <?= h($headerData['企業伝票番号']); ?>
+                        </td>
+                        <td class="criteria-cell-label">売上日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['売上日']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            <?php else: ?>
+                <table id="denpyoHeader_loadLayerDetail" class="criteria-table">
+                    <tbody>
+                    <tr>
+                        <td class="criteria-cell-label">仕入先名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['仕入先略称']); ?>
+                        </td>
+                        <td class="criteria-cell-label">仕入日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['仕入日']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">企業名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['企業略称']); ?>
+                        </td>
+                        <td class="criteria-cell-label">精算仕入日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['精算仕入日']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">店舗名</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['店舗名称']); ?>
+                        </td>
+                        <td class="criteria-cell-label">売上日</td>
+                        <td class="cell-criteria-field">
+                            <?= h($headerData['売上日']); ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">伝票番号</td>
+                        <td class="cell-criteria-field table-cell-right">
+                            <?= h($headerData['企業伝票番号']); ?>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            <?php endif; ?>
             <table id="differenceKingakuTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
