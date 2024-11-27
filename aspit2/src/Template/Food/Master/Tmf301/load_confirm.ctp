@@ -22,11 +22,6 @@ use App\View\AspitFoodView;
  * @version  Rev 24.6.28a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
-$isGenkaDecimalFlg = $menuData['menuGenkaDecimalFlg'] === "1";
-if (!$isGenkaDecimalFlg) {
-    $menuData['genkaOld'] = floor($menuData['genkaOld']);
-    $menuData['genkaNew'] = floor($menuData['genkaNew']);
-}
 ?>
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'confirmForm', 'type' => 'post']); ?>
 <div id="criteriaAreaLoadConfirm">
@@ -193,18 +188,10 @@ if (!$isGenkaDecimalFlg) {
                     原価
                 </td>
                 <td>
-                    <?php if ($isGenkaDecimalFlg): ?>
-                        <?= number_format($menuData['genkaOld'], 2) ?>
-                    <?php else: ?>
-                        <?= number_format($menuData['genkaOld']) ?>
-                    <?php endif; ?>
+                    <?= rtrim(rtrim(number_format($menuData['genkaOld'], 4), '0'), '.') ?>
                 </td>
                 <td>
-                    <?php if ($isGenkaDecimalFlg): ?>
-                        <?= number_format($menuData['genkaNew'], 2) ?>
-                    <?php else: ?>
-                        <?= number_format($menuData['genkaNew']) ?>
-                    <?php endif; ?>
+                    <?= rtrim(rtrim(number_format($menuData['genkaNew'], 4), '0'), '.') ?>
                 </td>
             </tr>
             <tr>
