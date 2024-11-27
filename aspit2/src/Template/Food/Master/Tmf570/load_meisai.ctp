@@ -135,11 +135,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= $row['新売価'] ? number_format($row['新売価']) : h($row['新売価']) ?>
                         </td>
                         <td class="genka-new">
-                            <?php if ($row['新原価']): ?>
-                                <?= rtrim(rtrim(number_format($row['原価'], 4), '0'), '.') ?>
-                            <?php else: ?>
-                                <?= h($row['新原価']) ?>
-                            <?php endif; ?>
+                            <?= $row['新原価'] ? rtrim(rtrim(number_format($row['新原価'], 4), '0'), '.') : h($row['新原価']) ?>
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>
