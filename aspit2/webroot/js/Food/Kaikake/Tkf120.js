@@ -5,6 +5,7 @@
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_GET_SEISAN_SHIIRE_DAY: false */
+/*global layerForm_loadLayerDetail: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global FC_MODE: false */
@@ -72,7 +73,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTsf050();
                 break;
-            case "commandUpdateRecords":
+            case "commandIsanClearing_loadLayerDetail":
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
@@ -811,7 +812,7 @@ function asOnClick_updateRecords() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateRecords(aspit.getFormData(meisaiForm, null, null));
+    as_updateRecords(aspit.getFormData(layerForm_loadLayerDetail, null, null));
 }
 
 /**
