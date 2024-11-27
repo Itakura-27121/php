@@ -5,6 +5,7 @@
 /*global URL_LOAD_MEISAI: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global SEARCH_RESULT_LIMIT: false */
 
 
 /**
@@ -486,6 +487,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RESULT_LIMIT));
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));

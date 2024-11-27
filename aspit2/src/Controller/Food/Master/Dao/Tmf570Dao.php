@@ -137,10 +137,7 @@ SELECT
 ,IsNull([M_ﾒﾆｭｰ部門_現].[ﾒﾆｭｰ部門名称], '') AS [メニュー部門名称]
 ,メニュー.[発注ﾘｰﾄﾞﾀｲﾑ]
 ,メニュー.[売価]
-,CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-    WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[原価], 2, 1))
-    ELSE CONVERT(VARCHAR, FLOOR(メニュー.[原価]))
-    END AS [原価]
+,メニュー.[原価]
 ,CONVERT(VARCHAR, ROUND(メニュー.[原価率], 2)) AS [原価率]
 ,CASE メニュー.[消費税区分]
     WHEN 0 THEN '外税'
@@ -173,10 +170,7 @@ SELECT
       END AS [新売価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
-      ELSE CASE [M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
-           WHEN 1 THEN CONVERT(VARCHAR, ROUND(メニュー.[新原価], 2, 1))
-           ELSE CONVERT(VARCHAR, FLOOR(メニュー.[新原価]))
-           END
+      ELSE メニュー.[新原価]
       END AS [新原価]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN NULL
@@ -414,7 +408,7 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
 
         //ページ制御取得
-        return $stmt->selectPageDataForVariable($pagingData);
+        return $stmt->selectPageData($pagingData);
     }
     //endregion
 }
