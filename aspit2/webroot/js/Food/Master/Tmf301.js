@@ -710,8 +710,9 @@ function asOnClick_recalculateGenkaRateNew() {
  * @param {boolean} genkaToRate  原価から原価率の場合true、原価率から原価の場合false
  * @param {boolean} isNew        新の場合true、現の場合false
  * @param {string} recipeGenkaValue 再計算ボタン押下の場合　""、レシピ原価率計算の場合　レシピ原価の値
+ * @param {boolean} isBatch      バッチ実行時の場合true、それ以外false
  */
-function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
+function recalculateTanka(genkaToRate, isNew, recipeGenkaValue, isBatch = false) {
     const $genka = $("#genka" + (isNew ? "New" : "Old"));
     const $rate = $("#genkaRate" + (isNew ? "New" : "Old"));
     const $baika = $("#baika" + (isNew ? "New" : "Old"));
@@ -755,9 +756,21 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     if (genkaToRate) {
         // 原価入力チェック：半角変換・禁則文字除去
         aspit.modifyZenkakuToHankaku($genka);
+        let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
+            }
+            decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
+            if (!isBatch) {
+                if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
+                    if (isNew) {
+                        genkaNewErrFlg = true;
+                    } else {
+                        genkaOldErrFlg = true;
+                    }
+                    return false;
+                }
             }
         }
         const genka = $genka.val();
@@ -978,7 +991,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                                 $("#recipeGenkaOld").text(json.recipeGenkaOld);
                                 $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
                                 //レシピ原価率を計算し画面に表示
-                                recalculateTanka(true, false, json.recipeGenkaOld);
+                                recalculateTanka(true, false, json.recipeGenkaOld, true);
 
                             }
                             if (json.recipeGenkaNew > "0") {
@@ -989,7 +1002,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                                     $("#recipeGenkaNew").text(json.recipeGenkaNew);
                                     $("#recipeGenkaNewValue").val(json.recipeGenkaNew);
                                     //レシピ原価率を計算し画面に表示
-                                    recalculateTanka(true, true, json.recipeGenkaNew);
+                                    recalculateTanka(true, true, json.recipeGenkaNew, true);
                                 }
                             }
                             break;
