@@ -759,12 +759,6 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            if (isNew) {
-                genkaNewErrFlg = true;
-            } else {
-                genkaOldErrFlg = true;
-            }
-            return false;
         }
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
