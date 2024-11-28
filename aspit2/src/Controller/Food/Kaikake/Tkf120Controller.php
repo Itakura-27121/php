@@ -263,7 +263,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
             $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], $requestData['kingakuDisplayKubun']);
 
             //ボタン制御
-            if ($requestData['fcMode'] !== FcMode::NORMAL) {
+            if ($requestData['fcmode'] !== FcMode::NORMAL) {
                 $shiireCorrect = false;
             }
             if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
@@ -314,14 +314,20 @@ class Tkf120Controller extends BaseAspitKaikakeController
             //処理続行可能ならば更新処理
             if ($tempMessage == '') {
                 //・トランザクションテーブルの更新
-                $this->transaction(function () use ($dao, $kigyoCode, $denpyoNumber) {
+                $this->transaction(function () use ($dao, $kigyoCode, $denpyoNumber, $requestData) {
                     $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                    // [W_仕入伝票更新2019HF] の登録
                     $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    // [W_仕入伝票更新2019MF] の登録
                     $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
-
+                    // [PS_仕入伝票更新2019] の実行
+                    $intError = $dao->executeUpdateShiireDenpyoProcedure($requestData, $updateDateTime);
+                    if ($intError <> 0) {
+                        throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
+                    }
+                    // [S_違算伝票明細] の削除
                     $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
                 }, $dao->getConnectionNo());
-
                 $this->logger->debug('Tkf120Controller->updateRecords：違算消込処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '違算消込が完了しました。';
@@ -418,6 +424,46 @@ class Tkf120Controller extends BaseAspitKaikakeController
         $this->set(compact('resultCode', 'seisanShiireGetsudo', 'seisanShiireDayFrom', 'seisanShiireDayTo'));
     }
 
+    /**
+     * エラーメッセージの返却
+     *
+     * @param string $errorCode   エラーコード
+     * @param array  $requestData 画面引継値
+     * @return string エラーメッセージ
+     */
+    private function getErrorMessageByProcedureErrorCode(string $errorCode, array $requestData)
+    {
+        switch ($errorCode) {
+            case 100:
+                return "企業マスタに必要なデータが存在しませんでした";
+            default:
+                $message = '';
+                switch (substr($errorCode, 0, 1)) {
+                    case 7:
+                        $message = "在庫締済みです。";
+                        break;
+                    case 8:
+                        $message = "在庫締以降２ヶ月間のデータのみ修正可能です。";
+                        break;
+                    case 9:
+                        $message = "買掛締済みです。";
+                        break;
+                }
+                if (substr($errorCode, 7, 2) === '99') {
+                    $temp = DateTimeUtility::modifySameDay(substr($errorCode, 1, 4) . '/' . substr($errorCode, 5, 2) . '/01', '+1 month');
+                    $temp = $temp->modify('-1 day')->format(DateTimeUtility::DATE);
+                } else {
+                    $temp = substr($errorCode, 1, 4) . '/' . substr($errorCode, 5, 2) . '/' . substr($errorCode, 7, 2);
+                }
+                switch (substr($errorCode, 0, 1)) {
+                    case 5:
+                    case 8:
+                        return $message . "『{$temp}』以降の精算仕入日の登録および訂正はできません。";
+                    default:
+                        return $message . "『{$temp}』以前の精算仕入日の登録および訂正はできません。";
+                }
+        }
+    }
 
     /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
