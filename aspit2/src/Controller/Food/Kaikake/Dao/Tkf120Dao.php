@@ -26,6 +26,7 @@ use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use PDO;
 
 
 /**
@@ -1221,13 +1222,13 @@ SQL;
      * @return int エラーコード
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function executeUpdateShiireDenpyoProcedure(array $requestData): int
+    public function executeUpdateShiireDenpyoProcedure(array $requestData, string $createDateTime): int
     {
         //[PS_仕入伝票更新2019] 作成日時, AspitID, 訂正可否
         $sql = 'EXECUTE :intError = [dbo].[PS_仕入伝票更新2019] :createDateTime, :aspitId, :isModify';
         //プリペアドステートメント（タイムアウト秒数を 120秒 に設定）
         $stmt = $this->prepare($sql, 120);
-        $stmt->bindStrValue('createDateTime', $requestData->nowDateTime());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('isModify', '1');
         $stmt->getPDOStatement()->bindParam('intError', $intError, PDO::PARAM_INT | PDO::PARAM_INPUT_OUTPUT, 10);
