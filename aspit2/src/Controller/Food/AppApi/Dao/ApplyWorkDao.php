@@ -23,6 +23,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.10.16 V2A9-953 【保守対応】アスピットタイムで表示されない勤務区分がある不具合（help-10288） by 松尾
+ * @version  Rev 24.11.28 V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class ApplyWorkDao extends BaseAppKintaiDao
 {
@@ -289,6 +290,7 @@ SQL;
      */
     public function selectKintaiShimeDate(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster): string
     {
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<'SQL'
 SELECT
  [B_勤怠実績締F].[締年月度PA]
@@ -342,6 +344,10 @@ SQL;
      *
      * ※$fromと$toが降順なことに注意
      *
+     * [B_勤怠実績申請F].[承認ステータス]が、0:未承認、1:承認の場合、申請データをそのまま取得する
+     * [B_勤怠実績申請F].[承認ステータス]が、2:却下の場合、申請データは表示しない。[B_勤怠実績F]があれば取得するが、無ければ却下理由以外は公休扱い
+     * ※『help-12839 勤怠承認がエラーになり承認できない』の対応
+     *
      * @param AspitAppAccessData $accessData      アクセスデータ
      * @param string             $from            開始日付
      * @param string             $to              終了日付
@@ -391,27 +397,32 @@ SELECT
 ,[却下理由] AS rejectReason
  FROM
 (SELECT
- [企業CD]
-,[年月日]
-,[社員CD]
-,[申請日時]
-,[申請理由]
-,[承認ステータス]
-,[勤務区分]
-,[出勤時間]
-,[退勤時間]
-,[休憩1開始時間]
-,[休憩1終了時間]
-,[休憩2開始時間]
-,[休憩2終了時間]
-,[休憩3開始時間]
-,[休憩3終了時間]
-,[却下理由]
-,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク
+ [B_勤怠実績申請F].[企業CD]
+,[B_勤怠実績申請F].[年月日]
+,[B_勤怠実績申請F].[社員CD]
+,[B_勤怠実績申請F].[申請日時]
+,[B_勤怠実績申請F].[申請理由]
+,[B_勤怠実績申請F].[承認ステータス]
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[勤務区分], 2) ELSE [B_勤怠実績申請F].[勤務区分] END AS 勤務区分
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[出勤時間], '') ELSE [B_勤怠実績申請F].[出勤時間] END AS 出勤時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[退勤時間], '') ELSE [B_勤怠実績申請F].[退勤時間] END AS 退勤時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩1開始時間], '') ELSE [B_勤怠実績申請F].[休憩1開始時間] END AS 休憩1開始時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩1終了時間], '') ELSE [B_勤怠実績申請F].[休憩1終了時間] END AS 休憩1終了時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩2開始時間], '') ELSE [B_勤怠実績申請F].[休憩2開始時間] END AS 休憩2開始時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩2終了時間], '') ELSE [B_勤怠実績申請F].[休憩2終了時間] END AS 休憩2終了時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩3開始時間], '') ELSE [B_勤怠実績申請F].[休憩3開始時間] END AS 休憩3開始時間
+,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩3終了時間], '') ELSE [B_勤怠実績申請F].[休憩3終了時間] END AS 休憩3終了時間
+,[B_勤怠実績申請F].[却下理由]
+,ROW_NUMBER() OVER (PARTITION BY [B_勤怠実績申請F].[年月日] ORDER BY [B_勤怠実績申請F].[申請日時] DESC) AS ランク
  FROM [B_勤怠実績申請F] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode_1
- AND [年月日] BETWEEN :to_1 AND :from_1
- AND [社員CD] = :employeeCode_1
+ LEFT JOIN [B_勤怠実績F] WITH(NOLOCK)
+ ON [B_勤怠実績F].[企業CD] = [B_勤怠実績申請F].[企業CD]
+ AND [B_勤怠実績F].[年月日] = [B_勤怠実績申請F].[年月日]
+ AND [B_勤怠実績F].[社員CD] = [B_勤怠実績申請F].[社員CD]
+ AND [B_勤怠実績申請F].[承認ステータス] = 2
+ WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode_1
+ AND [B_勤怠実績申請F].[年月日] BETWEEN :to_1 AND :from_1
+ AND [B_勤怠実績申請F].[社員CD] = :employeeCode_1
 ) AS TMP
  WHERE TMP.ランク = 1
  UNION ALL
@@ -491,6 +502,16 @@ SQL;
      *
      * ※$fromと$toが降順なことに注意
      *
+     * [B_応援実績F]が持つ打刻時のカウント情報を引き継ぐため、アプリ画面非表示のsourceOuenTenpoCode、sourceOuenTimeF、sourceOuenTimeTも返す
+     * ※『help-12215 勤怠承認エラー「データの取得に失敗しました」 承認できない』の対応
+     *
+     * [B_応援実績F].[応援開始時間] = '99:99'は応援開始時間としては未入力と同じように扱う。実績応援開始時間としてはそのまま
+     * ※『help-12140 勤怠承認がエラーになり承認できない』の対応
+     *
+     * [B_勤怠実績申請F].[承認ステータス]が、0:未承認、1:承認の場合、申請データをそのまま取得する
+     * [B_勤怠実績申請F].[承認ステータス]が、2:却下の場合、申請データは取得しない。[B_応援実績F]があれば取得するが、無ければ取得しない
+     * ※『help-12839 勤怠承認がエラーになり承認できない』の対応
+     *
      * @param AspitAppAccessData $accessData アクセスデータ
      * @param string             $from       開始日付
      * @param string             $to         終了日付
@@ -509,7 +530,9 @@ SELECT
 ,ISNULL([M_部署].[部署名称], '') AS bushoName
 ,ouenTimeF
 ,ouenTimeT
+,ISNULL(sourceOuenTenpoCode, 0) AS sourceOuenTenpoCode
 ,ISNULL(sourceOuenTimeF, '') AS sourceOuenTimeF
+,ISNULL(sourceOuenTimeT, '') AS sourceOuenTimeT
  FROM
 (SELECT
  [年月日] AS targetDate
@@ -517,7 +540,9 @@ SELECT
 ,[部署CD] AS bushoCode
 ,[応援開始時間] AS ouenTimeF
 ,[応援終了時間] AS ouenTimeT
+,[実績応援店舗CD] AS sourceOuenTenpoCode
 ,[実績応援開始時間] AS sourceOuenTimeF
+,[実績応援終了時間] AS sourceOuenTimeT
  FROM [B_応援実績申請F] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM
@@ -525,6 +550,7 @@ SELECT
  WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode_1
  AND [B_勤怠実績申請F].[年月日] BETWEEN :to_1 AND :from_1
  AND [B_勤怠実績申請F].[社員CD] = :employeeCode_1
+ AND [B_勤怠実績申請F].[承認ステータス] IN (0, 1)
 ) AS TMP
  WHERE TMP.ランク = 1
  AND [B_応援実績申請F].[企業CD] = TMP.[企業CD]
@@ -537,9 +563,11 @@ SELECT
  [年月日] AS targetDate
 ,[店舗CD] AS tenpoCode
 ,[部署CD] AS bushoCode
-,[応援開始時間] AS ouenTimeF
-,[応援終了時間] AS ouenTimeF
+,CASE WHEN [応援開始時間] = '99:99' THEN '' ELSE [応援開始時間] END AS ouenTimeF
+,[応援終了時間] AS ouenTimeT
+,[店舗CD] AS sourceOuenTenpoCode
 ,[応援開始時間] AS sourceOuenTimeF
+,[応援終了時間] AS sourceOuenTimeT
  FROM [B_応援実績F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_2
  AND [年月日] BETWEEN :to_2 AND :from_2
@@ -549,6 +577,7 @@ SELECT
  WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績F].[企業CD]
  AND [B_勤怠実績申請F].[年月日] = [B_応援実績F].[年月日]
  AND [B_勤怠実績申請F].[社員CD] = [B_応援実績F].[社員CD]
+ AND [B_勤怠実績申請F].[承認ステータス] IN (0, 1)
 )
 ) AS OUEN
  LEFT JOIN [M_店舗] WITH(NOLOCK)
@@ -752,15 +781,17 @@ INSERT INTO [B_応援実績申請F]
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
+,[実績応援店舗CD]
 ,[実績応援開始時間]
+,[実績応援終了時間]
 ,[ユーザID]
 ,[更新日付]
 )
  VALUES
-(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
+(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTenpoCode,:sourceOuenTimeF,:sourceOuenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
 SQL;
         //SQLのVALUE部は置き換えを行う
-        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
+        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTenpoCode,:sourceOuenTimeF,:sourceOuenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
         $suffixList = [];
         $sqlValueList = [];
         foreach ($applyData['ouen'] as $index => $ouen) {
@@ -775,7 +806,9 @@ SQL;
 ,:bushoCode_$suffix
 ,:ouenTimeF_$suffix
 ,:ouenTimeT_$suffix
+,:sourceOuenTenpoCode_$suffix
 ,:sourceOuenTimeF_$suffix
+,:sourceOuenTimeT_$suffix
 ,LEFT(:userId_$suffix, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
@@ -785,7 +818,6 @@ VALUES;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $orderNumber = 1;
         foreach ($applyData['ouen'] as $index => $ouenData) {
             $suffix = $suffixList[$index];
             $stmt->bindIntValue("kigyoCode_$suffix", $accessData->kigyoCode());
@@ -796,9 +828,10 @@ VALUES;
             $stmt->bindIntValue("bushoCode_$suffix", $ouenData['bushoCode']);
             $stmt->bindStrValue("ouenTimeF_$suffix", $ouenData['ouenTimeF']);
             $stmt->bindStrValue("ouenTimeT_$suffix", $ouenData['ouenTimeT']);
+            $stmt->bindIntValue("sourceOuenTenpoCode_$suffix", $ouenData['sourceOuenTenpoCode']);
             $stmt->bindStrValue("sourceOuenTimeF_$suffix", $ouenData['sourceOuenTimeF']);
+            $stmt->bindStrValue("sourceOuenTimeT_$suffix", $ouenData['sourceOuenTimeT']);
             $stmt->bindStrValue("userId_$suffix", $accessData->employeeCode());
-            $orderNumber++;
         }
         //登録処理
         return $stmt->executeSql();
