@@ -11,22 +11,14 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
- * @var array         $downloadLogList
- * @var array         $downloadCriteriaList
- * @var array         $uploadLogList
  * @var array         $previewLogList
  * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
- * @var int           $downloadKeepDays
  * @var int           $limitCount
  * @var int           $previewKeepDays
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
-//TODO: 一般的な画面では、ダウンロード・アップロード・帳票の履歴が全て必要になることはありません。必要なもの以外は削除してください。
-//TODO: ※履歴レイヤが複数存在するパターンは想定されていません。
-//TODO: ※その場合はidやnameの設定に細心の注意を払って修正してください。
 
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す
@@ -47,7 +39,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
 
 <div id="layerContainer_loadHistoryLayer">
     <div class="flexbox-space-between">
-        <div class="title-main">履歴レイヤのサンプル（loadHistoryLayer）</div>
+        <div class="title-main">出力履歴</div>
         <div>
             <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -62,182 +54,16 @@ $getStatusColorClass = function (?string $shoriStatus) {
     </div>
     <div id="progressMessage_loadHistoryLayer" class="display-none"></div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <div id="tabArea_loadHistoryLayer" class="criteria-tab-area flexbox-flex-start">
-            <div id="criteriaTab_download" class="criteria-tab-item criteria-tab-item-on" data-tab-type="download">
-                ダウンロード
-            </div>
-            <div id="criteriaTab_upload" class="criteria-tab-item criteria-tab-item-off" data-tab-type="upload">
-                アップロード
-            </div>
-            <div id="criteriaTab_preview" class="criteria-tab-item criteria-tab-item-off" data-tab-type="preview">
-                帳票
-            </div>
-            <div class="criteria-tab-after"></div>
-        </div>
 
         <div id="detailArea_loadHistoryLayer">
-            <?php
-            //★ダウンロード履歴の領域・ココカラ
-            ?>
-            <div class="criteria-tab-content" id="criteriaTabContent_download">
-                <div class="table-caption">直近<?= number_format($downloadKeepDays); ?>日分を表示</div>
-                <?php if ($downloadLogList): ?>
-                    <table id="downloadTable_loadHistoryLayer" class="detail-table">
-                        <thead>
-                        <tr>
-                            <td class="table-cell-file-name">DLファイル名</td>
-                            <td class="table-cell-create-time">実行日時</td>
-                            <td class="table-cell-execute-user-id">実行ユーザID</td>
-                            <td class="table-cell-process-status">処理ステータス</td>
-                            <td class="table-cell-detail-information">詳細情報</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($downloadLogList as $downloadLog): ?>
-                            <?php
-                            $statusColorClass = $getStatusColorClass($downloadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($downloadLog['処理ｽﾃｰﾀｽ'], 5);
-                            ?>
-                            <tr>
-                                <td class="table-cell-file-name">
-                                    <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
-                                        <span class="link-text download-file" data-source-type="download"
-                                              data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-create-time">
-                                    <?= h(substr($downloadLog['作成日時'], 0, 19)) ?>
-                                </td>
-                                <td class="table-cell-execute-user-id">
-                                    <?= h($downloadLog['実行ﾕｰｻﾞID']) ?>
-                                </td>
-                                <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusDownload_<?= h($downloadLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
-                                    </div>
-                                </td>
-                                <td class="table-cell-detail-information">
-                                    <span class="show-detail link-text">検索設定参照</span>
-                                </td>
-                            </tr>
-                            <tr class="detail-row display-none">
-                                <td colspan="5">
-                                    <table class="detail-table search-condition-table">
-                                        <?php foreach ($downloadCriteriaList[$downloadLog['処理ID']] as $downloadCriteria): ?>
-                                            <tr>
-                                                <td>
-                                                    <span><?= h($downloadCriteria['検索条件名']) ?></span>
-                                                </td>
-                                                <td>
-                                                    <span><?= lfToBr(h($downloadCriteria['検索条件値'])) ?></span>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </table>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php else: ?>
-                    <div>
-                        <div class="notice-message">ダウンロード履歴はありません。</div>
-                    </div>
-                <?php endif; ?>
-            </div>
-            <?php
-            //★ダウンロード履歴の領域・ココマデ
-            ?>
-
-            <?php
-            //★アップロード履歴の領域・ココカラ
-            ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_upload">
-                <div class="table-caption">直近<?= number_format($limitCount); ?>件を表示</div>
-                <?php if ($uploadLogList): ?>
-                    <table id="uploadTable_loadHistoryLayer" class="detail-table">
-                        <thead>
-                        <tr>
-                            <td class="table-cell-file-name">ULファイル名</td>
-                            <td class="table-cell-create-time">実行日時</td>
-                            <td class="table-cell-execute-user-id">実行ユーザID</td>
-                            <td class="table-cell-process-status">処理ステータス</td>
-                            <td class="table-cell-target-count">対象件数</td>
-                            <td class="table-cell-processed-count">処理件数</td>
-                            <td class="table-cell-error-count">エラー件数</td>
-                            <td class="table-cell-target-detail">エラー情報</td>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <?php foreach ($uploadLogList as $uploadLog): ?>
-                            <?php
-                            $statusColorClass = $getStatusColorClass($uploadLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($uploadLog['処理ｽﾃｰﾀｽ'], 5);
-                            ?>
-                            <tr>
-                                <td class="table-cell-file-name">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['バックアップファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="upload"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= h($uploadLog['ファイル名']) ?></span>
-                                        <?php else: ?>
-                                            <?= h($uploadLog['ファイル名']) ?>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-create-time">
-                                    <?= h(substr($uploadLog['実行日時'], 0, 19)) ?>
-                                </td>
-                                <td class="table-cell-execute-user-id">
-                                    <?= h($uploadLog['実行ユーザID']) ?>
-                                </td>
-                                <td class="table-cell-process-status <?= h($statusColorClass) ?>">
-                                    <div id="shoriStatusUpload_<?= h($uploadLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
-                                    </div>
-                                </td>
-                                <td class="table-cell-target-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['対象件数']) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-processed-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['処理件数']) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-error-count">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] >= LStatusCode::SUCCESSFUL): ?>
-                                        <?= number_format($uploadLog['エラー件数']) ?>
-                                    <?php endif; ?>
-                                </td>
-                                <td class="table-cell-error-detail">
-                                    <?php if ($uploadLog['処理ｽﾃｰﾀｽ'] > LStatusCode::SUCCESSFUL): ?>
-                                        <?php if ($uploadLog['エラーファイルパス']): ?>
-                                            <span class="link-text download-file" data-source-type="uploadError"
-                                                  data-shori-id="<?= h($uploadLog["処理ID"]) ?>"><?= $this->AspitFood->fileIcon(); ?></span>
-                                        <?php endif; ?>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                <?php else: ?>
-                    <div>
-                        <div class="notice-message">アップロード履歴はありません。</div>
-                    </div>
-                <?php endif; ?>
-            </div>
-            <?php
-            //★アップロード履歴の領域・ココマデ
-            ?>
-
-            <?php
-            //★帳票履歴の領域・ココカラ
-            ?>
-            <div class="criteria-tab-content display-none" id="criteriaTabContent_preview">
+            <div id="criteriaContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
+                <?php
+                //TODO:Dao製造後、消す
+                $previewLogList = [
+                    ["処理ｽﾃｰﾀｽ" => '100', "処理ID" => 1, 'ﾌｧｲﾙ名' => 'ﾌｧｲﾙ名', '作成日時' => '2024/11/28', '実行ﾕｰｻﾞID' => 1]
+                ]
+                ?>
                 <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">
                         <thead>
@@ -283,7 +109,10 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr class="detail-row display-none">
                                 <td colspan="5">
                                     <table class="detail-table search-condition-table">
-                                        <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
+                                        <?php
+                                        //TODO:製造後コメントアウト外す　
+                                        //foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
+                                        <?php foreach ([['検索条件名' => '検索条件名', '検索条件値' => '検索条件値']] as $previewCriteria): ?>
                                             <tr>
                                                 <td>
                                                     <span><?= h($previewCriteria['検索条件名']) ?></span>
@@ -299,15 +128,18 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <?php endforeach; ?>
                         </tbody>
                     </table>
+                    <div id="countOverCaution">
+                        <br>※補足：処理ステータスの内容について
+                        <br>　　「出力件数オーバー」：出力件数が規定(10,000件)を超えています。
+                        <br>　　「時間切れ」：アクセスが集中しているか、処理に時間がかかっている可能性があります。
+                        <br>　いずれの場合も、条件を絞って再度実行してください。
+                    </div>
                 <?php else: ?>
                     <div>
                         <div class="notice-message">出力履歴はありません。</div>
                     </div>
                 <?php endif; ?>
             </div>
-            <?php
-            //★帳票履歴の領域・ココマデ
-            ?>
         </div>
     <?php endif; ?>
 </div>

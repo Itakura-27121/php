@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -15,55 +14,68 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
+    <div id="checkButtonArea_loadMeisai" class="flexbox-flex-start">
+        <div id="all_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
+        <div id="all_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
         <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-        </div>
+    </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_',); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
+                <td class="select-flg">出力</td>
+                <td class="denpyo-no">伝票番号</td>
                 <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="target-date">精算仕入日</td>
+                <td class="tenpo-name">店舗名</td>
+                <td class="bumon-name">部門名</td>
+                <td class="shiiresaki-name">仕入先名</td>
+                <td class="shiire-amount">仕入金額</td>
+                <td class="revision-no">改訂番号</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="select-flg">
+                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="denpyo-no">
+                        <span class="link-text">
+                            <?= h('12345678') ?>
+                            <input type="hidden" name="hidDenpyoNo" id="hidDenpyoNo"
+                                   value="<?= h('12345678') ?>"/>
+                        </span>
                     </td>
                     <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                        <?= h('返品') ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="target-date">
+                        <?= h('2024/11/28') ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="tenpo-name">
+                        <?= h('店舗名') ?>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
+                    <td class="bumon-name">
+                        <?= h('部門名') ?>
                     </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="shiiresaki-name">
+                        <?= h('仕入先名') ?>
+                    </td>
+                    <td class="shiire-amount">
+                        <?= h('仕入金額') ?>
+                    </td>
+                    <td class="revision-no">
+                        <?= h('1') ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -84,7 +96,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['selectFlg_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;
