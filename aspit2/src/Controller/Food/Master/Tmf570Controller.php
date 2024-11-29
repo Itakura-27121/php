@@ -29,14 +29,17 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.6.28b  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 class Tmf570Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.1.31';
+    const REVISION = '24.6.28b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+    /** 検索結果上限値。 */
+    const SEARCH_RESULT_LIMIT = 1000;
     //endregion
 
     /** @var string FCMode。 */
@@ -118,6 +121,8 @@ class Tmf570Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmf570', 'loadMeisai');
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+            $this->addJsNumberParameter('SEARCH_RESULT_LIMIT', self::SEARCH_RESULT_LIMIT);
+
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit', 'menuBunruiList_1', 'menuBunruiList_2', 'searchFormData'));
@@ -172,6 +177,9 @@ class Tmf570Controller extends BaseAspitMasterController
             $pagingData = $dao->selectSearchMeisai($requestData, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
+            } else if ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
+                // 件数オーバー
+                $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }

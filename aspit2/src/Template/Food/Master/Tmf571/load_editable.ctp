@@ -18,7 +18,7 @@ use App\View\AspitFoodView;
  * @var array         $saleChannelList
  * @var string        $nextMode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
- * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.4.1a   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 ?>
 <?php
@@ -242,7 +242,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     </div>
                 </td>
                 <td>
-                    <span id="recipeGenkaReflectOld" class="text-button input-button normal-color-button display-none">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectOld" class="text-button input-button normal-color-button disabled-button">レシピ原価反映</span>
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
@@ -250,7 +250,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     </div>
                 </td>
                 <td>
-                    <span id="recipeGenkaReflectNew" class="text-button input-button normal-color-button display-none">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectNew" class="text-button input-button normal-color-button disabled-button">レシピ原価反映</span>
                 </td>
             </tr>
             <tr>
@@ -303,14 +303,14 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld'] ?? 0, 'placeholder' => '0']); ?>
+                        <?= $this->AspitFood->text('genkaRateOld', 6, ['class' => 'numeric-8', 'val' => $menuData['genkaRateOld'], 'placeholder' => '0']); ?>
                         <span id="recalculateGenkaRateOld" class="text-button input-button normal-color-button text-button-size">再計算</span>
                     </div>
                 </td>
                 <td id="recipeGenkaRateOld"></td>
                 <td>
                     <div class="flexbox-flex-start">
-                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaRateNew'] ?? 0, 'placeholder' => '0', 'disabled' => true]); ?>
+                        <?= $this->AspitFood->text('genkaRateNew', 6, ['class' => 'numeric-8 new-items', 'val' => $menuData['genkaRateNew'], 'placeholder' => '0', 'disabled' => true]); ?>
                         <span id="recalculateGenkaRateNew"
                               class="text-button input-button normal-color-button text-button-size display-none">再計算</span>
                     </div>
