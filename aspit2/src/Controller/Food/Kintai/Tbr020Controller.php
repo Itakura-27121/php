@@ -820,7 +820,11 @@ class Tbr020Controller extends BaseAspitKintaiController
                 }
 
                 // 勤怠申請の表示制御設定
-                $kintaiShiftAppUseFlag = $meisaiData[0]['勤怠シフトアプリ使用フラグ'];
+                if ($meisaiData) {
+                    $kintaiShiftAppUseFlag = $meisaiData[0]['勤怠シフトアプリ使用フラグ'];
+                } else {
+                    $kintaiShiftAppUseFlag = Tbr020Dao::FLG_OFF;
+                }
 
                 //検索画面からの引継ぎ項目
                 $searchCondition = $meisaiFormData['searchCondition'];
