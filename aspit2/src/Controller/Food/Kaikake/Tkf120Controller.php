@@ -332,7 +332,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
                     // [W_仕入伝票更新2019MF] の登録
                     $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
                     // [PS_仕入伝票更新2019] の実行
-                    $intError = $dao->executeUpdateShiireDenpyoProcedure($requestData, $updateDateTime);
+                    $intError = $dao->executeUpdateShiireDenpyoProcedure($updateDateTime);
                     if ($intError <> 0) {
                         throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
                     }
