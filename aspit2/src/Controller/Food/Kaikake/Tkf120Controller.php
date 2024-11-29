@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
+use App\Common\Dao\Food\Shiire\ShiireDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -301,7 +302,11 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $aspitSession = $this->getAspitSession();
+
         $dao = new Tkf120Dao($this);
+        $shiireDao = new ShiireDao($this);
+
         $kigyoCode = $requestData['kigyoCode'];
         $denpyoNumber = $requestData['denpyoNumber'];
         $createDateTime = $requestData['createDateTime'];
@@ -311,10 +316,16 @@ class Tkf120Controller extends BaseAspitKaikakeController
             //伝票更新チェック
             $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
 
+            //在庫締処理の最新状況を取得（トランザクション前）
+            $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+            if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+            }
+
             //処理続行可能ならば更新処理
             if ($tempMessage == '') {
                 //・トランザクションテーブルの更新
-                $this->transaction(function () use ($dao, $kigyoCode, $denpyoNumber, $requestData) {
+                $this->transaction(function () use ($dao, $shiireDao, $kigyoCode, $denpyoNumber, $requestData, $aspitSession, $zaikoShimeStatus_PreTransaction) {
                     $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                     // [W_仕入伝票更新2019HF] の登録
                     $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
@@ -327,6 +338,12 @@ class Tkf120Controller extends BaseAspitKaikakeController
                     }
                     // [S_違算伝票明細] の削除
                     $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
+
+                    // 在庫締処理の最新状況を取得（コミット前）
+                    $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                    if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                        throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                    }
                 }, $dao->getConnectionNo());
                 $this->logger->debug('Tkf120Controller->updateRecords：違算消込処理成功');
                 $resultCode = CODE_SUCCESSFUL;
