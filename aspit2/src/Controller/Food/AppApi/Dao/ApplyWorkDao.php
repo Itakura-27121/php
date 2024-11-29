@@ -819,6 +819,9 @@ VALUES;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         foreach ($applyData['ouen'] as $index => $ouenData) {
+            //sourceOuenTenpoCodeとsourceOuenTimeTはアプリバージョン1.0.12の追加パラメータのため、アプリ旧バージョン対応でデフォルト値を設定
+            $ouenData += ['sourceOuenTenpoCode' => $ouenData['tenpoCode'], 'sourceOuenTimeT' => $ouenData['ouenTimeT']];
+
             $suffix = $suffixList[$index];
             $stmt->bindIntValue("kigyoCode_$suffix", $accessData->kigyoCode());
             $stmt->bindStrValue("targetDate_$suffix", $applyData['targetDate']);

@@ -7,37 +7,33 @@
  *
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 24.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 川村
- * @version  Rev 24.11.27 V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176）
  */
 
 //グローバル定数設定
 /**
  * 標準のアップロードファイルサイズ最大値（単位：MB）
  */
-const UPLOAD_FILE_SIZE_MAX_MB = 15;
+define('UPLOAD_FILE_SIZE_MAX_MB', 15);
 /**
  * holidays-aspit.jsのリビジョン
  */
-const HOLIDAYS_ASPIT_JS_REVISION = '21.7.14';
+define('HOLIDAYS_ASPIT_JS_REVISION', '21.7.14');
 /**
  * Aspitモバイルアプリの許容最低バージョン
  * （このバージョン未満ならばアプリ更新を促す）
  */
-const ASPIT_APP_ALLOWABLE_VERSION = '1.0.12';
+define('ASPIT_APP_ALLOWABLE_VERSION', '1.0.0');
 
 //グローバル関数設定
 if (!function_exists('lfToBr')) {
     /**
      * 文字列「\n」を文字列「<br>」に変換する。
      *
-     * @param string|null $value 変換元文字列。
+     * @param string $value 変換元文字列。
      * @return string 変換後文字列。
      */
-    function lfToBr(?string $value): string
+    function lfToBr(string $value): string
     {
-        if (is_null($value)) {
-            return '';
-        }
         return str_replace("\n", '<br>', $value);
     }
 }
