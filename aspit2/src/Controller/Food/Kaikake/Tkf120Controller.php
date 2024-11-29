@@ -306,7 +306,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
                 // [PS_仕入伝票更新2019] の実行
                 $intError = $dao->executeUpdateShiireDenpyoProcedure($updateDateTime);
                 if ($intError <> 0) {
-                    throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
+                    throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError));
                 }
                 // [S_違算伝票明細] の削除
                 $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
@@ -316,6 +316,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
                 if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
                     throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
                 }
+                return '';
             }, $dao->getConnectionNo());
             if ($tempMessage == '') {
                 $this->logger->debug('Tkf120Controller->updateRecords：違算消込処理成功');
@@ -417,11 +418,10 @@ class Tkf120Controller extends BaseAspitKaikakeController
     /**
      * エラーメッセージの返却
      *
-     * @param string $errorCode   エラーコード
-     * @param array  $requestData 画面引継値
+     * @param string $errorCode エラーコード
      * @return string エラーメッセージ
      */
-    private function getErrorMessageByProcedureErrorCode(string $errorCode, array $requestData)
+    private function getErrorMessageByProcedureErrorCode(string $errorCode): string
     {
         switch ($errorCode) {
             case 100:
