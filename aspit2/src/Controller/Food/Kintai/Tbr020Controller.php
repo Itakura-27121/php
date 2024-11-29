@@ -40,11 +40,12 @@ use Exception;
  * @version  Rev 20.6.22  No.162 勤怠一覧表の出力履歴の表示件数制御(help-5655)  by 吉村み
  * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
  * @version  Rev 22.8.1  V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
+ * @version  Rev 24.11.22 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '22.8.1';
+    const REVISION = '24.11.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -818,6 +819,9 @@ class Tbr020Controller extends BaseAspitKintaiController
                     $countNumber = $ouenOutData[0]['カウント使用数'];
                 }
 
+                // 勤怠申請の表示制御設定
+                $kintaiShiftAppUseFlag = $meisaiData[0]['勤怠シフトアプリ使用フラグ'];
+
                 //検索画面からの引継ぎ項目
                 $searchCondition = $meisaiFormData['searchCondition'];
                 if ($searchCondition === $dao::SEARCH_DATE) {
@@ -852,7 +856,7 @@ class Tbr020Controller extends BaseAspitKintaiController
         //View変数の初期化
         $this->set(compact('resultCode', 'meisaiFormData', 'tenpoList', 'bushoList', 'employeeList', 'meisaiData', 'ouenInData', 'ouenOutData',
             'pageNumber', 'totalPageNumber', 'selectedTenpoPkey', 'selectedBushoPkey', 'selectedEmployeeCode', 'tankaNumber', 'countNumber', 'tankaName',
-            'countName', 'tankaNameOuenIn', 'tankaNameOuenOut', 'searchCondition', 'targetDate', 'meisaiDakokuDisplay', 'fcmode'));
+            'countName', 'tankaNameOuenIn', 'tankaNameOuenOut', 'searchCondition', 'targetDate', 'meisaiDakokuDisplay', 'fcmode', 'kintaiShiftAppUseFlag'));
 
         $this->logger->accessSuccess('勤怠一覧表');
     }
