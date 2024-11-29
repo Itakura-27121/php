@@ -760,9 +760,10 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue, isBatch = false)
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
+            decDigit = $menuGenkaDecimalFlg === 0 ? 0 : 2;
             if (!isBatch) {
-                if (!aspit.validateNumeric($genka, "原価", 6, decDigit, 0)) {
+                const maxValue = $menuGenkaDecimalFlg === 0 ? 999999 : 999999.99;
+                if (!aspit.validateNumeric($genka, "原価", 9, decDigit, 0, maxValue)) {
                     if (isNew) {
                         genkaNewErrFlg = true;
                     } else {
