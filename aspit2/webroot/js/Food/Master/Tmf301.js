@@ -600,7 +600,7 @@ function as_loadEditable(vData) {
     //処理フェーズを非表示
     $("#registerStepsConfirm,#deleteStepsConfirm").removeClass("setting-step-current");
     //ボタンを非表示
-    $("#oldCopy,#recipeGenkaReflectOld,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
+    $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //登録内容の確認画面用変数をクリア
@@ -985,7 +985,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                         case "backToUpdate":
                             //レシピ原価・原価率を画面表示
                             if (json.recipeGenkaOld > "0") {
-                                $("#recipeGenkaReflectOld").removeClass("display-none");
+                                $("#recipeGenkaReflectOld").removeClass("disabled-button");
                                 //レシピ原価を画面に表示
                                 $("#recipeGenkaOld").text(json.recipeGenkaOld);
                                 $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
@@ -996,7 +996,7 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                             if (json.recipeGenkaNew > "0") {
                                 //M_メニュー新情報にデータがあるか確認
                                 if (recipeFlg) {
-                                    $("#recipeGenkaReflectNew").removeClass("display-none");
+                                    $("#recipeGenkaReflectNew").removeClass("disabled-button");
                                     //レシピ原価・レシピ原価率を画面に表示
                                     $("#recipeGenkaNew").text(json.recipeGenkaNew);
                                     $("#recipeGenkaNewValue").val(json.recipeGenkaNew);

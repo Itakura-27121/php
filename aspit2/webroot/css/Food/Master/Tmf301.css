@@ -195,4 +195,21 @@ div#actionUpdate_loadLayerSetMenuBunrui {
     margin-top: 10px;
 }
 
+/*region レシピ原価反映ボタン非活性 */
+.disabled-button {
+    background-color: #888888;
+    border-color: #888888;
+}
+
+.disabled-button {
+    pointer-events: none;
+    cursor: default;
+}
+
+.disabled-button:hover {
+    opacity: 1;
+}
+
+/*endregion*/
+
 /*endregion*/
