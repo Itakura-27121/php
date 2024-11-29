@@ -242,7 +242,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     </div>
                 </td>
                 <td>
-                    <span id="recipeGenkaReflectOld" class="text-button input-button normal-color-button display-none">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectOld" class="text-button input-button normal-color-button disabled-button">レシピ原価反映</span>
                 </td>
                 <td>
                     <div class="flexbox-flex-start">
@@ -250,7 +250,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                     </div>
                 </td>
                 <td>
-                    <span id="recipeGenkaReflectNew" class="text-button input-button normal-color-button display-none">レシピ原価反映</span>
+                    <span id="recipeGenkaReflectNew" class="text-button input-button normal-color-button disabled-button">レシピ原価反映</span>
                 </td>
             </tr>
             <tr>
