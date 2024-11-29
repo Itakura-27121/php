@@ -284,38 +284,40 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
         //・更新処理
         try {
-            //伝票更新チェック
-            $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
-
             //在庫締処理の最新状況を取得（トランザクション前）
             $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
             if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
                 throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
             }
 
-            //処理続行可能ならば更新処理
-            if ($tempMessage == '') {
-                //・トランザクションテーブルの更新
-                $this->transaction(function () use ($dao, $shiireDao, $kigyoCode, $denpyoNumber, $requestData, $aspitSession, $zaikoShimeStatus_PreTransaction) {
-                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                    // [W_仕入伝票更新2019HF] の登録
-                    $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
-                    // [W_仕入伝票更新2019MF] の登録
-                    $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
-                    // [PS_仕入伝票更新2019] の実行
-                    $intError = $dao->executeUpdateShiireDenpyoProcedure($updateDateTime);
-                    if ($intError <> 0) {
-                        throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
-                    }
-                    // [S_違算伝票明細] の削除
-                    $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
+            //更新処理
+            //・トランザクションテーブルの更新
+            $tempMessage = $this->transaction(function () use ($dao, $shiireDao, $kigyoCode, $denpyoNumber, $createDateTime, $requestData, $aspitSession, $zaikoShimeStatus_PreTransaction) {
+                //伝票更新チェック
+                $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
+                if ($tempMessage !== '') {
+                    return $tempMessage;
+                }
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                // [W_仕入伝票更新2019HF] の登録
+                $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                // [W_仕入伝票更新2019MF] の登録
+                $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
+                // [PS_仕入伝票更新2019] の実行
+                $intError = $dao->executeUpdateShiireDenpyoProcedure($updateDateTime);
+                if ($intError <> 0) {
+                    throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
+                }
+                // [S_違算伝票明細] の削除
+                $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
 
-                    // 在庫締処理の最新状況を取得（コミット前）
-                    $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
-                    if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
-                        throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
-                    }
-                }, $dao->getConnectionNo());
+                // 在庫締処理の最新状況を取得（コミット前）
+                $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                    throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                }
+            }, $dao->getConnectionNo());
+            if ($tempMessage == '') {
                 $this->logger->debug('Tkf120Controller->updateRecords：違算消込処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '違算消込が完了しました。';
