@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
+//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>

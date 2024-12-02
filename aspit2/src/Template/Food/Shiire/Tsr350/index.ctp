@@ -26,6 +26,8 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
+//TODO: 各プログラムでは画面設計に合わせて実装してください。
+//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -84,13 +86,14 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php
-                $outputMethod = [
+                $outputMethodList = [
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
+                $outputMethod = 0;
                 ?>
                 <?php /* TODO: valダミー値 */ ?>
-                <?= $this->Form->radio('outputMethod', $outputMethod, ['val' => h(0)]); ?>
+                <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
         </tr>
         <tr>
