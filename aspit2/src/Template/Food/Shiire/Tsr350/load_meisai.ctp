@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -15,6 +16,26 @@ use App\View\AspitFoodView;
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
+
+$this->loadHelper('AspitFood');
+
+switch ($this->getAspitSession()->workUserType()) {
+    case UserType::HONBU:
+        $isKigyo = true;
+        $dateLabel = '精算仕入日';
+        $kingakuLabel = '仕入金額';
+        break;
+    case UserType::SHIIRE:
+        $isKigyo = false;
+        $dateLabel = '売上日';
+        $kingakuLabel = '出荷金額';
+        break;
+    default:
+        $isKigyo = false;
+        $dateLabel = '';
+        $kingakuLabel = '';
+        break;
+}
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -36,11 +57,18 @@ use App\View\AspitFoodView;
                 <td class="select-flg">出力</td>
                 <td class="denpyo-no">伝票番号</td>
                 <td class="kubun">区分</td>
-                <td class="target-date">精算仕入日</td>
-                <td class="tenpo-name">店舗名</td>
-                <td class="bumon-name">部門名</td>
-                <td class="shiiresaki-name">仕入先名</td>
-                <td class="shiire-amount">仕入金額</td>
+                <td class="target-date"><?= $dateLabel ?></td>
+                <?php if ($isKigyo): ?>
+                    <td class="tenpo-name">店舗名</td>
+                    <td class="bumon-name">部門名</td>
+                    <td class="shiiresaki-name">仕入先名</td>
+                <?php else: ?>
+                    <td class="kigyo-name">企業名</td>
+                    <td class="fc-owner-name">FCｵｰﾅｰ企業名</td>
+                    <td class="tenpo-name">店舗名</td>
+                    <td class="bumon-name">部門名</td>
+                <?php endif; ?>
+                <td class="kingaku"><?= $kingakuLabel ?></td>
                 <td class="revision-no">改訂番号</td>
             </tr>
             </thead>
@@ -63,16 +91,31 @@ use App\View\AspitFoodView;
                     <td class="target-date">
                         <?= h('2024/11/28') ?>
                     </td>
-                    <td class="tenpo-name">
-                        <?= h('店舗名') ?>
-                    </td>
-                    <td class="bumon-name">
-                        <?= h('部門名') ?>
-                    </td>
-                    <td class="shiiresaki-name">
-                        <?= h('仕入先名') ?>
-                    </td>
-                    <td class="shiire-amount">
+                    <?php if ($isKigyo): ?>
+                        <td class="tenpo-name">
+                            <?= h('店舗名') ?>
+                        </td>
+                        <td class="bumon-name">
+                            <?= h('部門名') ?>
+                        </td>
+                        <td class="shiiresaki-name">
+                            <?= h('仕入先名') ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="kigyo-name">
+                            <?= h('企業名') ?>
+                        </td>
+                        <td class="fc-owner-name">
+                            <?= h('FCｵｰﾅｰ企業') ?>
+                        </td>
+                        <td class="tenpo-name">
+                            <?= h('店舗名') ?>
+                        </td>
+                        <td class="bumon-name">
+                            <?= h('部門名') ?>
+                        </td>
+                    <?php endif; ?>
+                    <td class="kingaku">
                         <?= h('仕入金額') ?>
                     </td>
                     <td class="revision-no">
