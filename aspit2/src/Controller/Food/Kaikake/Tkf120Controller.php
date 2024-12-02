@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Kaikake;
 
 //インポート
+use App\Common\Dao\Food\Shiire\ShiireDao;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -24,34 +25,6 @@ use Cake\Http\Response;
  * 「買掛照合」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/kaikake/tkf120/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tkf120Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
@@ -99,7 +72,6 @@ class Tkf120Controller extends BaseAspitKaikakeController
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
             $this->mainTitle = '買掛照合';
 
             //・変数初期化処理
@@ -301,33 +273,52 @@ class Tkf120Controller extends BaseAspitKaikakeController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
+        $aspitSession = $this->getAspitSession();
+
         $dao = new Tkf120Dao($this);
+        $shiireDao = new ShiireDao($this);
+
         $kigyoCode = $requestData['kigyoCode'];
         $denpyoNumber = $requestData['denpyoNumber'];
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
         try {
-            //伝票更新チェック
-            $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
+            //在庫締処理の最新状況を取得（トランザクション前）
+            $zaikoShimeStatus_PreTransaction = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+            if ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] === '1') {
+                throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+            }
 
-            //処理続行可能ならば更新処理
+            //更新処理
+            //・トランザクションテーブルの更新
+            $tempMessage = $this->transaction(function () use ($dao, $shiireDao, $kigyoCode, $denpyoNumber, $createDateTime, $requestData, $aspitSession, $zaikoShimeStatus_PreTransaction) {
+                //伝票更新チェック
+                $tempMessage = $dao->validateUpdateDateTime($kigyoCode, $denpyoNumber, $createDateTime);
+                if ($tempMessage !== '') {
+                    return $tempMessage;
+                }
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                // [W_仕入伝票更新2019HF] の登録
+                $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                // [W_仕入伝票更新2019MF] の登録
+                $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
+                // [PS_仕入伝票更新2019] の実行
+                $intError = $dao->executeUpdateShiireDenpyoProcedure($updateDateTime);
+                if ($intError <> 0) {
+                    throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError));
+                }
+                // [S_違算伝票明細] の削除
+                $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
+
+                // 在庫締処理の最新状況を取得（コミット前）
+                $zaikoShimeStatus_PreCommit = $shiireDao->selectZaikoShimeStatus($aspitSession->workComCode());
+                if (($zaikoShimeStatus_PreTransaction['締年月'] !== $zaikoShimeStatus_PreCommit['締年月']) || ($zaikoShimeStatus_PreTransaction['処理ｽﾃｰﾀｽ'] !== $zaikoShimeStatus_PreCommit['処理ｽﾃｰﾀｽ'])) {
+                    throw new AspitException('在庫締処理中のため更新できませんでした。時間をおいて再度実行してください。', CODE_UPDATE_FAILED);
+                }
+                return '';
+            }, $dao->getConnectionNo());
             if ($tempMessage == '') {
-                //・トランザクションテーブルの更新
-                $this->transaction(function () use ($dao, $kigyoCode, $denpyoNumber, $requestData) {
-                    $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                    // [W_仕入伝票更新2019HF] の登録
-                    $dao->insertWorkForUpdateShiireDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
-                    // [W_仕入伝票更新2019MF] の登録
-                    $dao->insertWorkForUpdateShiireDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
-                    // [PS_仕入伝票更新2019] の実行
-                    $intError = $dao->executeUpdateShiireDenpyoProcedure($requestData, $updateDateTime);
-                    if ($intError <> 0) {
-                        throw new AspitException($this->getErrorMessageByProcedureErrorCode((string)$intError, $requestData));
-                    }
-                    // [S_違算伝票明細] の削除
-                    $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
-                }, $dao->getConnectionNo());
                 $this->logger->debug('Tkf120Controller->updateRecords：違算消込処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = '違算消込が完了しました。';
@@ -427,11 +418,10 @@ class Tkf120Controller extends BaseAspitKaikakeController
     /**
      * エラーメッセージの返却
      *
-     * @param string $errorCode   エラーコード
-     * @param array  $requestData 画面引継値
+     * @param string $errorCode エラーコード
      * @return string エラーメッセージ
      */
-    private function getErrorMessageByProcedureErrorCode(string $errorCode, array $requestData)
+    private function getErrorMessageByProcedureErrorCode(string $errorCode): string
     {
         switch ($errorCode) {
             case 100:
