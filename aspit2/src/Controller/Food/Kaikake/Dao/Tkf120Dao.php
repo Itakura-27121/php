@@ -1170,11 +1170,11 @@ SELECT :createDateTime
      , [S_売上伝票MF].[店舗税抜単価]
      , [S_売上伝票MF].[単価消費税]
      , [S_売上伝票MF].[店舗単価消費税]
-     , [S_仕入伝票ｻﾌﾞMF].[実施日]
-     , [S_仕入伝票ｻﾌﾞMF].[食種名]
-     , [S_仕入伝票ｻﾌﾞMF].[提供時間CD]
-     , [S_仕入伝票ｻﾌﾞMF].[料理名]
-     , [S_仕入伝票ｻﾌﾞMF].[小分け行番号]
+     , ISNULL([S_仕入伝票ｻﾌﾞMF].[実施日], '')
+     , ISNULL([S_仕入伝票ｻﾌﾞMF].[食種名], '')
+     , ISNULL([S_仕入伝票ｻﾌﾞMF].[提供時間CD], 0)
+     , ISNULL([S_仕入伝票ｻﾌﾞMF].[料理名], '')
+     , ISNULL([S_仕入伝票ｻﾌﾞMF].[小分け行番号], 1)
      , :userID
   FROM [S_仕入伝票MF] WITH(NOLOCK)
  INNER JOIN [S_売上伝票MF] WITH(NOLOCK)
