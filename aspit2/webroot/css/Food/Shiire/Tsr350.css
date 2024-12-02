@@ -25,21 +25,25 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
+/*-- 伝票番号 --*/
+#denpyoNoList {
+    width: 92px;
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea {
     width: 180px;
 }
 
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
+/*１伝票を表示する*/
+#actionSearchOneDenpyo {
+    background-color: #ff5050;
+    color: white;
+    margin: 0 0 0 50px;
+    width: 150px;
+    height: 22px;
+    padding: 0;
 }
 
 #requestAdditionFlexContainer {
@@ -61,7 +65,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
@@ -72,32 +77,47 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+/* 企業ユーザ・仕入先ユーザ共有 */
+#detailTable_loadMeisai tbody tr td.select-flg {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.denpyo-no {
+    width: 75px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
-}
-
 #detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+    width: 50px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.target-date {
+    width: 100px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.revision-no {
+    width: 75px;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
+/* 企業ユーザ */
+#detailTable_loadMeisai tbody tr td.tenpo-name {
+    width: 250px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.bumon-name {
+    width: 150px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.shiiresaki-name {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.shiire-amount {
+    width: 100px;
+    text-align: left;
 }
 
 /*endregion*/
@@ -117,49 +137,13 @@
     margin-top: 8px;
 }
 
-#criteriaTabContent_download, #criteriaTabContent_upload, #criteriaTabContent_preview {
+#criteriaContent_preview {
     min-height: 50px;
 }
 
 #detailArea_loadHistoryLayer .table-caption {
     margin-bottom: 5px;
     text-align: right;
-}
-
-/* ダウンロードテーブル */
-#downloadTable_loadHistoryLayer > tbody > tr > td {
-    text-align: center;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
-    background-color: white;
-}
-
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
-#downloadTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
-    background-color: #f5f9fc;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#downloadTable_loadHistoryLayer > tbody td.table-cell-detail-information {
-    width: 100px;
 }
 
 /* 帳票テーブル */
@@ -225,57 +209,26 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     background-color: #f5f9fc;
 }
 
-/* アップロードテーブル */
-#uploadTable_loadHistoryLayer > tbody td {
-    text-align: center;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-file-name {
-    word-break: break-all;
-    text-align: left;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-create-time {
-    width: 130px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
-    width: 100px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-process-status {
-    width: 170px;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-count,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-processed-count,
-#uploadTable_loadHistoryLayer > tbody td.table-cell-error-count {
-    width: 75px;
-    text-align: right;
-}
-
-#uploadTable_loadHistoryLayer > tbody td.table-cell-target-detail {
-    width: 75px;
-}
-
 /* ステータスカラー */
-#downloadTable_loadHistoryLayer td.status-processing,
-#uploadTable_loadHistoryLayer td.status-processing,
 #previewTable_loadHistoryLayer td.status-processing {
     color: blue;
 }
 
-#downloadTable_loadHistoryLayer td.status-processing-error,
-#uploadTable_loadHistoryLayer td.status-processing-error,
 #previewTable_loadHistoryLayer td.status-processing-error {
     color: red;
+}
+
+/*件数オーバーメッセージ用*/
+#countOverCaution {
+    color: red;
+    line-height: 1.3em;
 }
 
 /*endregion*/
 
 /*region loadLayerDenpyoDetails用 */
 #layerContainer_loadLayerDenpyoDetails {
-    width: 600px;
+    width: 1000px;
     height: auto;
     padding: 10px;
 }
@@ -286,4 +239,46 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     margin: 15px;
 }
 
+#topArea, #bottomArea {
+    display: flex;
+    padding-top: 10px;
+}
+
+#middleArea {
+    padding-top: 10px;
+}
+
+/* ヘッダー部 */
+
+/* 明細部 */
+
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-name,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-code,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-amount,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-amount,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku-exclude-tax,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.meisai-biko {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kikaku,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.irisu,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-unit,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-unit,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.tax-rate {
+    width: 50px;
+}
+
+/* フッター部 */
+#bikoArea {
+    border: 3px solid #cccccc;
+    width: 50%;
+}
+
+#bottomTable {
+    width: 50%;
+}
+
 /*endregion*/
+
