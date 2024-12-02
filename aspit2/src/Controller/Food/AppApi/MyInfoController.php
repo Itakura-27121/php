@@ -23,6 +23,7 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
+ * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class MyInfoController extends BaseAppApiController
 {
@@ -79,7 +80,7 @@ class MyInfoController extends BaseAppApiController
             $applyWorkSubTitle = $dao->selectApplyWorkMessage($accessData, $kintaiMaster);
 
             //・次回勤務予定の取得
-            $workSubTitle = $dao->selectWorkMessage($accessData);
+            $workSubTitle = $dao->selectWorkMessage($accessData, $kintaiMaster);
 
             //・勤務実績の取得
             $beforeMonthDetails = $dao->selectMonthDetails($accessData, $kintaiMaster, $beforeGetsudoDate['from'], $beforeGetsudoDate['to']);

@@ -88,7 +88,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
             $searchFormData = [
                 'today'             => $todayDate->format(DateTimeUtility::DATE),
                 'minYear'           => $todayDate->modify('-2 year')->format('Y'),
-                'maxYear'           => $todayDate->modify('+2 year')->format('Y'),
+                'maxYear'           => $todayDate->modify('+1 day')->format('Y'),
                 'targetDateTo'      => $defaultDate,
                 'logonEigyoshoCode' => $this->getAspitSession()->workBrcCode(),
             ];

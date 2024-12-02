@@ -1,0 +1,284 @@
+@charset "utf-8";
+/**
+ * 「訂正伝票・削除履歴画面」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
+ */
+
+/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
+
+
+/*region index用 */
+#criteriaTable {
+    width: 99%; /*iOS～5.1、Android～4.3*/
+    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/*-- 伝票番号 --*/
+#denpyoNoList {
+    width: 92px;
+    text-align: right;
+}
+
+#denpyoNoRangeArea,
+#denpyoNoListArea {
+    width: 180px;
+}
+
+/*１伝票を表示する*/
+#actionSearchOneDenpyo {
+    background-color: #ff5050;
+    color: white;
+    margin: 0 0 0 50px;
+    width: 150px;
+    height: 22px;
+    padding: 0;
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+    /* .flexbox-space-between も指定*/
+}
+
+#requestAdditionFlexLeft,
+#requestAdditionFlexRight {
+    width: calc(50% - 150px);
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 1000px;
+}
+
+#loadMeisai_preview {
+    width: 70px;
+}
+
+#detailTable_loadMeisai {
+    width: 1000px;
+    /*table.detail-table 指定*/
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+/* 企業ユーザ・仕入先ユーザ共有 */
+#detailTable_loadMeisai tbody tr td.select-flg {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.denpyo-no {
+    width: 75px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.kubun {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.target-date {
+    width: 100px;
+}
+
+#detailTable_loadMeisai tbody tr td.revision-no {
+    width: 75px;
+}
+
+/* 企業ユーザ */
+#detailTable_loadMeisai tbody tr td.tenpo-name {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.bumon-name {
+    width: 150px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.shiiresaki-name {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.shiire-amount {
+    width: 100px;
+    text-align: left;
+}
+
+/*endregion*/
+
+/*region loadHistoryLayer用 */
+#layerContainer_loadHistoryLayer {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#progressMessage_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#tabArea_loadHistoryLayer {
+    margin-top: 8px;
+}
+
+#criteriaContent_preview {
+    min-height: 50px;
+}
+
+#detailArea_loadHistoryLayer .table-caption {
+    margin-bottom: 5px;
+    text-align: right;
+}
+
+/* 帳票テーブル */
+#previewTable_loadHistoryLayer > tbody > tr > td {
+    text-align: center;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+1) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+2) > td {
+    background-color: white;
+}
+
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n+3) > td,
+#previewTable_loadHistoryLayer > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-file-name {
+    word-break: break-all;
+    text-align: left;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-create-time {
+    width: 130px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-execute-user-id {
+    width: 100px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-process-status {
+    width: 170px;
+}
+
+#previewTable_loadHistoryLayer > tbody td.table-cell-detail-information {
+    width: 100px;
+}
+
+/* 検索設定のテーブル */
+table.search-condition-table {
+    width: 450px;
+}
+
+table.search-condition-table td:nth-child(1) {
+    width: 150px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table td:nth-child(2) {
+    width: 300px;
+    height: auto;
+    text-align: left;
+    white-space: nowrap;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n+1) > td {
+    background-color: white;
+}
+
+table.search-condition-table > tbody > tr:nth-child(2n) > td {
+    background-color: #f5f9fc;
+}
+
+/* ステータスカラー */
+#previewTable_loadHistoryLayer td.status-processing {
+    color: blue;
+}
+
+#previewTable_loadHistoryLayer td.status-processing-error {
+    color: red;
+}
+
+/*件数オーバーメッセージ用*/
+#countOverCaution {
+    color: red;
+    line-height: 1.3em;
+}
+
+/*endregion*/
+
+/*region loadLayerDenpyoDetails用 */
+#layerContainer_loadLayerDenpyoDetails {
+    width: 1000px;
+    height: auto;
+    padding: 10px;
+}
+
+#actionInsert_loadLayerDenpyoDetails {
+    width: 80px;
+    height: 25px;
+    margin: 15px;
+}
+
+#topArea, #bottomArea {
+    display: flex;
+    padding-top: 10px;
+}
+
+#middleArea {
+    padding-top: 10px;
+}
+
+/* ヘッダー部 */
+
+/* 明細部 */
+
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-name,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-code,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-amount,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-amount,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku-exclude-tax,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.meisai-biko {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.kikaku,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.irisu,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-unit,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-unit,
+#criteriaTable_loadLayerDenpyoDetails tbody tr td.tax-rate {
+    width: 50px;
+}
+
+/* フッター部 */
+#bikoArea {
+    border: 3px solid #cccccc;
+    width: 50%;
+}
+
+#bottomTable {
+    width: 50%;
+}
+
+/*endregion*/
+

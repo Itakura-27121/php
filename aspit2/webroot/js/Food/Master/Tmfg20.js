@@ -398,7 +398,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_loadLayerInsert = true;
     });
 
-
     /*--------------------
      * 複写登録画面イベント割り当て
      */
@@ -1323,11 +1322,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
         }
         //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
         if ($("#settingKubun_now").val() === "0") {
-            if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+            if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                 return false;
             }
         } else {
-            if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+            if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                 return false;
             }
         }
@@ -1342,11 +1341,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             }
             //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
             if ($("#settingKubun_new_new").val() === "0") {
-                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                     return false;
                 }
             } else {
-                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                     return false;
                 }
             }
@@ -1372,11 +1371,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             }
             //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
             if ($("#settingKubun_now").val() === "0") {
-                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                     return false;
                 }
             } else {
-                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                     return false;
                 }
             }
@@ -1392,11 +1391,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             }
             //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
             if ($("#settingKubun_new_new").val() === "0") {
-                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                     return false;
                 }
             } else {
-                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                     return false;
                 }
             }
@@ -1428,11 +1427,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             }
             //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
             if ($("#settingKubun_now_old").val() === "0") {
-                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                     return false;
                 }
             } else {
-                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                     return false;
                 }
             }
@@ -1442,11 +1441,11 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
             }
             //「UP率(％)」の場合は正数３桁・小数１桁、それ以外は正数５桁・小数２桁
             if ($("#settingKubun_now_new").val() === "0") {
-                if (!aspit.validateNumeric($obj, "価格設定", 3, 1, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 3, 1, 0)) {
                     return false;
                 }
             } else {
-                if (!aspit.validateNumeric($obj, "価格設定", 5, 2, 0)) {
+                if (!validatePriceSettingNumeric($obj, "価格設定", 5, 2, 0)) {
                     return false;
                 }
             }
@@ -1470,6 +1469,66 @@ function afValidate_insertRecord(vUpdateMode, vHasOldSetting, vHasNewSetting, vT
     return true;
 }
 
+/**
+ * 入力された価格設定の数値判定+桁数判定を行う。
+ * 整数桁数チェックのNGメッセージをULバッチと合わせるため、aspit.validateNumericを元に実装
+ *
+ * @param {object} $target    判定対象のテキスト要素。
+ * @param {string} name       判定対象の名称。
+ * @param {number} intDigit   整数部桁数。
+ * @param {number} [decDigit] 小数部桁数。
+ * @param {number} [minValue] 最小値。
+ * @param {number} [maxValue] 最大長。
+ * @returns {boolean} 妥当な場合true
+ */
+function validatePriceSettingNumeric($target, name, intDigit, decDigit, minValue, maxValue) {
+    const value = $target.val();
+    if (value === "") {
+        return true;
+    }
+    if (!aspit.isValidNumeric(value)) {
+        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, name));
+        aspit.setFocus($target);
+        return false;
+    }
+    const numericData = aspit.getNumericData(value);
+    $target.val(numericData["value"]);
+    if (typeof intDigit === "number" && isFinite(intDigit)) {
+        if (numericData["intDigit"] > intDigit) {
+            //整数部桁数オーバー
+            alert(`${name}の整数部は${intDigit}桁以内です。`);
+            aspit.setFocus($target);
+            return false;
+        }
+    }
+    decDigit = (typeof decDigit === "number" && isFinite(decDigit)) ? decDigit : 0;
+    if (numericData["decDigit"] > decDigit) {
+        //小数部桁数オーバー
+        if (decDigit === 0) {
+            alert(getAspitMessage(CODE_VALIDATE_ILLEGAL_DECIMAL, name));
+        } else {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_DEC_DIGIT, name, decDigit));
+        }
+        aspit.setFocus($target);
+        return false;
+    }
+    if (typeof minValue === "number" && isFinite(minValue)) {
+        if (value - 0 < minValue) {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, name, minValue));
+            aspit.setFocus($target);
+            return false;
+        }
+    }
+    if (typeof maxValue === "number" && isFinite(maxValue)) {
+        if (value - 0 > maxValue) {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_VALUE, name, maxValue));
+            aspit.setFocus($target);
+            return false;
+        }
+    }
+    //OK
+    return true;
+}
 
 /**
  * 登録実行処理。

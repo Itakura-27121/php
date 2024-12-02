@@ -2428,7 +2428,7 @@ SQL;
         }
 
         //・配送設定と発注締時間の整合性チェック
-        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional, true);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmfb70Define::ERROR_TYPE_LEAD_TIME, $weekday]), CODE_UPDATE_FAILED);
@@ -2474,7 +2474,7 @@ SQL;
         $result = $this->insertShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $mergeData, $isAdditional);
 
         //・配送設定と発注締時間の整合性チェック
-        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional, false);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmfb70Define::ERROR_TYPE_SHIME_TIME, $weekday]), CODE_UPDATE_FAILED);
@@ -2824,7 +2824,7 @@ SQL;
         }
 
         //・配送設定と発注締時間の整合性チェック
-        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional, true);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmfb70Define::ERROR_TYPE_LEAD_TIME, $weekday]), CODE_DELETE_FAILED);
@@ -3002,7 +3002,7 @@ SQL;
         $result = $this->deleteShimeTimeData($workData['企業CD'], $workData['地区CD'], $workData['店舗CD'], $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
 
         //・配送設定と発注締時間の整合性チェック
-        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional);
+        [$message, $weekday] = $this->validateExistIncorrectShimeTimeAndGetMessage($workData['企業CD'], '0', '0', $workData['配送部門CD'], $workData['配送パターンCD'], $isAdditional, false);
         if ($this->notEmpty($message)) {
             //チェックNGの場合、ロールバックさせる。コントローラ側で、メッセージを分解する。
             throw new AspitException(implode(',', [$message, Tmfb70Define::ERROR_TYPE_SHIME_TIME, $weekday]), CODE_DELETE_FAILED);
@@ -3029,10 +3029,11 @@ SQL;
      * @param string $haisouBumonCode   配送部門CD
      * @param string $haisouPatternCode 配送パターンCD
      * @param bool   $isAdditional      true：{プロシージャ名}_追加 を参照する
+     * @param bool   $isHaisou          true：配送設定を更新
      * @return array チェック結果[メッセージ, エラー曜日(該当しない場合、0)]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function validateExistIncorrectShimeTimeAndGetMessage(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional): array
+    private function validateExistIncorrectShimeTimeAndGetMessage(string $kigyoCode, string $chikuCode, string $tenpoCode, string $haisouBumonCode, string $haisouPatternCode, bool $isAdditional, bool $isHaisou): array
     {
         $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
@@ -3084,7 +3085,11 @@ SQL;
                 $list = array_map(function ($weekday) {
                     return DateTimeUtility::getWeekdayAbbrByWeekdayNumber((string)$weekday) . '曜日';
                 }, $data);
-                return [implode('、', array_unique($list)) . "\nには配送設定が存在するため、締時間の設定が必要です。", $data[0]];
+                if ($isHaisou) {
+                    return [implode('、', array_unique($list)) . "\nの個別の締時間設定が空白のため、配送を設定できません。", $data[0]];
+                } else {
+                    return [implode('、', array_unique($list)) . "\nに個別の配送設定が存在するため、締時間の設定が必要です。", $data[0]];
+                }
             }
 
             //４．臨時配送設定において締時間が設定されているかどうかチェックする

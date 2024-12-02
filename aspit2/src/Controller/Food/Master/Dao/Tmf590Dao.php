@@ -33,6 +33,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 23.10.23 V2A9-512 時間外計算機能の機能向上（s-1216） by 松本
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 24.11.20 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
  */
 class Tmf590Dao extends BaseAspitFoodDao
 {
@@ -248,6 +249,8 @@ SELECT
 , ISNULL(M_勤怠基本.勤怠申請使用フラグ,0) AS 勤怠申請使用フラグ
 , ISNULL(M_勤怠基本.シフト申請使用フラグ,0) AS シフト申請使用フラグ
 , ISNULL(M_勤怠基本.休暇申請使用フラグ,0) AS 休暇申請使用フラグ
+, ISNULL(M_勤怠基本.通知送信前シフトデータ取扱区分,1) AS 通知送信前シフトデータ取扱区分
+, ISNULL(M_勤怠基本.次回勤務日表示区分,1) AS 次回勤務日表示区分
 
  FROM M_企業 WITH(NOLOCK)
  LEFT JOIN M_勤怠基本 WITH(NOLOCK)
@@ -487,6 +490,8 @@ SET
   , 勤怠申請使用フラグ = :kintaiShinsei
   , シフト申請使用フラグ = :shiftShinsei
   , 休暇申請使用フラグ = :kyukaShinsei
+  , 通知送信前シフトデータ取扱区分 = :provisionalDataHandling
+  , 次回勤務日表示区分 = :showNextWorkDate
 
 WHERE 企業CD = :kigyoCode
 
@@ -495,8 +500,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt = $this->bindKintaiMasterParameter($stmt, $dataList);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -680,6 +684,8 @@ INSERT INTO M_勤怠基本
 , 勤怠申請使用フラグ
 , シフト申請使用フラグ
 , 休暇申請使用フラグ
+, 通知送信前シフトデータ取扱区分
+, 次回勤務日表示区分
 
 )
 VALUES(
@@ -853,6 +859,8 @@ VALUES(
   , :kintaiShinsei
   , :shiftShinsei
   , :kyukaShinsei
+  , :provisionalDataHandling
+  , :showNextWorkDate
 
 )
 SQL;
@@ -861,8 +869,7 @@ SQL;
         $stmt = $this->bindKintaiMasterParameter($stmt, $dataList);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1071,6 +1078,8 @@ SQL;
         $stmt->bindIntValue('kintaiShinsei', $dataList['kintaiShinsei']);
         $stmt->bindDecValue('shiftShinsei', $dataList['shiftShinsei']);
         $stmt->bindIntValue('kyukaShinsei', $dataList['kyukaShinsei']);
+        $stmt->bindIntValue('provisionalDataHandling', $dataList['provisionalDataHandling']);
+        $stmt->bindIntValue('showNextWorkDate', $dataList['showNextWorkDate']);
 
 
         return $stmt;
@@ -1169,8 +1178,7 @@ SQL;
         $stmt->bindDecValue('mailPasswordUseKubun', $dataList['mailPasswordUseKubun']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1262,8 +1270,7 @@ SQL;
         $stmt->bindDecValue('commentInputMethod', $dataList['commentInputMethod']);
         $stmt->bindDecValue('mailPasswordUseKubun', $dataList['mailPasswordUseKubun']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -1334,8 +1341,7 @@ SQL;
         $stmt->bindDecValue('shiftPeopleCountTotalDisplay', $dataList['shiftPeopleCountTotalDisplay']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1389,8 +1395,7 @@ SQL;
         $stmt->bindDecValue('tenpoDakokuByMultiShain', $dataList['tenpoDakokuByMultiShain']);
         $stmt->bindDecValue('shiftPeopleCountTotalDisplay', $dataList['shiftPeopleCountTotalDisplay']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -1451,8 +1456,7 @@ SQL;
         $stmt->bindDecValue('shiftApplyLimit', $dataList['shiftApplyLimit']);
         $stmt->bindDecValue('shiftApplyLimitKubun', $dataList['shiftApplyLimitKubun']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1502,8 +1506,7 @@ SQL;
         $stmt->bindDecValue('shiftApplyLimit', $dataList['shiftApplyLimit']);
         $stmt->bindDecValue('shiftApplyLimitKubun', $dataList['shiftApplyLimitKubun']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -1640,8 +1643,7 @@ SQL;
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -1669,8 +1671,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('tenpoCode', $tenpoCode);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1704,7 +1705,6 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @return int 更新数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function updateKintaiBaseTrafficCostMaster(array $dataList, string $tenpoCode): int
     {
@@ -1733,8 +1733,7 @@ SQL;
         $stmt->bindDecValue('trafficCostKigyoLimitSetting', $dataList['trafficCostKigyoLimitSetting'] !== '' ? $dataList['trafficCostKigyoLimitSetting'] : '0');
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1744,7 +1743,6 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @return int 登録数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function insertKintaiBaseTrafficCostMaster(array $dataList, string $tenpoCode): int
     {
@@ -1785,8 +1783,7 @@ SQL;
         $stmt->bindDecValue('trafficCostKigyoLimitSetting', $dataList['trafficCostKigyoLimitSetting'] !== '' ? $dataList['trafficCostKigyoLimitSetting'] : '0');
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -1814,8 +1811,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('tenpoCode', $tenpoCode);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1887,8 +1883,7 @@ SQL;
         $stmt->bindDecValue('countCalculateMethod2', $dataList['countCalculateMethod2']);
         $stmt->bindDecValue('countCalculateMethod3', $dataList['countCalculateMethod3']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -1898,7 +1893,6 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @return int 登録数
      * @throws AspitDatabaseException
-     * @throws \App\Common\Exception\AspitDatabaseArgumentException
      */
     public function insertKintaiBaseCountTankaSettingMaster(array $dataList, string $tenpoCode): int
     {
@@ -1955,8 +1949,7 @@ SQL;
         $stmt->bindDecValue('countCalculateMethod2', $dataList['countCalculateMethod2']);
         $stmt->bindDecValue('countCalculateMethod3', $dataList['countCalculateMethod3']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -2014,8 +2007,7 @@ SQL;
 
         $stmt->bindDecValue('warningSystem', $dataList['warningSystem']);
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -2063,8 +2055,7 @@ SQL;
         $stmt->bindDecValue('warningSystem', $dataList['warningSystem']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -2096,8 +2087,7 @@ SQL;
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -2144,8 +2134,7 @@ SQL;
         $stmt->bindStrValue('updateDatetime', $dataList['updateDatetime']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -2176,8 +2165,7 @@ SQL;
         $stmt->bindStrValue('kigyoCode1', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoCode2', $this->getAspitSession()->workComCode());
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     #endregion
@@ -2216,7 +2204,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function deleteWM_KintaiReCalculate(array $dataList)
+    public function deleteWM_KintaiReCalculate(array $dataList): int
     {
 
         $sql = <<<SQL
@@ -2231,8 +2219,7 @@ SQL;
         $stmt->bindStrValue('createDatetime', $dataList['updateDatetime']);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -2244,7 +2231,7 @@ SQL;
      * @return int
      * @throws AspitDatabaseException
      */
-    public function insertWM_KintaiReCalculate(array $dataList, string $nengappiFrom, string $nengappiTo)
+    public function insertWM_KintaiReCalculate(array $dataList, string $nengappiFrom, string $nengappiTo): int
     {
 
         $sql = <<<SQL
@@ -2308,8 +2295,7 @@ SQL;
         $stmt->bindStrValue('nengappiTo', $nengappiTo);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -3350,8 +3336,7 @@ SQL;
      */
     public function createSQLReCalculateTargetShainInformation(bool $fcFlag, bool $fcChange, string $optionSelect, string $optionWhere): string
     {
-        $sql = '';
-        $sql .= '  SELECT ';
+        $sql = '  SELECT ';
         $sql .= '    [M_社員].[企業CD] ';
         $sql .= '  , [M_社員].[社員CD] ';
         $sql .= '  , [M_社員].[社員区分] ';
@@ -3407,7 +3392,7 @@ SQL;
      */
     public function insertKintaiReCalculatePersonalCost(array  $baseInformationDataList,
                                                         array  $kintaiMasterDataList,
-                                                        string $kigyoCode)
+                                                        string $kigyoCode): int
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3555,7 +3540,7 @@ SQL;
      * @throws AspitDatabaseException
      */
     public function updateKintaiReCalculatePersonalCost(array  $baseInformationDataList,
-                                                        string $kigyoCode)
+                                                        string $kigyoCode): int
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3606,7 +3591,7 @@ SQL;
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculatePersonalCostByTenpo(string $createDatetime, string $tenpoCode)
+    public function insertKintaiReCalculatePersonalCostByTenpo(string $createDatetime, string $tenpoCode): int
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3675,7 +3660,7 @@ SQL;
      * @return int 登録数
      * @throws AspitDatabaseException
      */
-    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $kigyoCode, string $tenpoCode)
+    public function insertKintaiReCalculateTrafficCost(array $baseInformationDataList, string $kigyoCode, string $tenpoCode): int
     {
         /** @noinspection SqlResolve */
         $sql = <<<SQL
@@ -3746,7 +3731,7 @@ SQL;
             'fcmode'        => FcMode::NORMAL,
             'kigyoTenpo'    => KigyoTenpoSelection::KIGYO_SELECTION,
             'tenpoKubun'    => TenpoKubun::ALL,
-            'baseDate'      => date_create('now')->format(DateTimeUtility::DATE),
+            'baseDate'      => date_create()->format(DateTimeUtility::DATE),
             'codeFrom'      => 0,
             'codeTo'        => 9999,
             'name'          => '',
@@ -4204,8 +4189,7 @@ PARATS;
         $stmt->bindIntValue('updateMode', $updateMode === self::TENPO_SETTING_INSERT ? '1' : '0');
         //SQL実行
         $stmt = $this->bindKintaiMasterByTenpoParameter($stmt, $dataList, $tenpoSettingMode);
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -4219,8 +4203,7 @@ PARATS;
     public function insertKintaiMasterByTenpo(array $dataList, string $tenpoSettingMode): int
     {
 
-        $sql = '';
-        $sql .= ' INSERT ';
+        $sql = ' INSERT ';
         $sql .= ' INTO M_勤怠基本_業態店舗 ';
         $sql .= ' ( 企業CD ';
         $sql .= ' , 店舗CD ';
@@ -4354,8 +4337,7 @@ PARATS;
         $stmt = $this->bindKintaiMasterByTenpoParameter($stmt, $dataList, $tenpoSettingMode);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -4504,8 +4486,7 @@ PARATS;
 
         //SQL実行
         $stmt = $this->bindShiftBaseMasterByTenpoParameter($stmt, $dataList, $tenpoSettingMode);
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**
@@ -4519,8 +4500,7 @@ PARATS;
     public function insertShiftBaseMasterByTenpo(array $dataList, string $tenpoSettingMode): int
     {
 
-        $sql = '';
-        $sql .= ' INSERT ';
+        $sql = ' INSERT ';
         $sql .= ' INTO M_ｼﾌﾄ基本_業態店舗 ';
         $sql .= ' ( 企業CD ';
         $sql .= ' , 店舗CD ';
@@ -4581,8 +4561,7 @@ PARATS;
         $stmt = $this->bindShiftBaseMasterByTenpoParameter($stmt, $dataList, $tenpoSettingMode);
 
         //SQL実行
-        $rowCount = $stmt->executeSql();
-        return $rowCount;
+        return $stmt->executeSql();
     }
 
     /**

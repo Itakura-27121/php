@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
- * @version  Rev 24.6.28  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.6.28a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 0 0;';
@@ -104,11 +104,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= number_format($row['売価']) ?>
                         </td>
                         <td class="genka">
-                            <?php if ($row['ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ'] == 1): ?>
-                                <?= number_format($row['原価'], 2, null, ',') ?>
-                            <?php else: ?>
-                                <?= number_format($row['原価']) ?>
-                            <?php endif; ?>
+                            <?= rtrim(rtrim(number_format($row['原価'], 4), '0'), '.') ?>
                         </td>
                         <td class="genka-rate">
                             <?= h($row['原価率']) ?>
@@ -138,15 +134,7 @@ $fixedHead = 'rows: 1; cols: 2; body-header-id:commandContainer; box-shadow:0 0 
                             <?= $row['新売価'] ? number_format($row['新売価']) : h($row['新売価']) ?>
                         </td>
                         <td class="genka-new">
-                            <?php if ($row['新原価']): ?>
-                                <?php if ($row['ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ'] == 1): ?>
-                                    <?= number_format($row['新原価'], 2, null, ',') ?>
-                                <?php else: ?>
-                                    <?= number_format($row['新原価']) ?>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <?= h($row['新原価']) ?>
-                            <?php endif; ?>
+                            <?= $row['新原価'] ? rtrim(rtrim(number_format($row['新原価'], 4), '0'), '.') : h($row['新原価']) ?>
                         </td>
                         <td class="genka-rate-new">
                             <?= h($row['新原価率']) ?>

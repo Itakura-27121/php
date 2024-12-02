@@ -1,0 +1,119 @@
+<?php
+//インポート
+use App\Common\Item\PagingItem;
+use App\View\AspitFoodView;
+
+/**
+ * 「訂正伝票・削除履歴画面」の明細画面のCTPファイル。
+ *
+ * ・Viewクラス
+ * @var AspitFoodView $this
+ * ・コントローラーで設定したView変数
+ * @var int           $resultCode
+ * @var array         $requestData
+ * @var PagingItem    $pagingData
+ * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
+ */
+?>
+
+<?php if ($pagingData->total > 0): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
+    <div id="checkButtonArea_loadMeisai" class="flexbox-flex-start">
+        <div id="all_toggleOn" class="toggle-checkbox-button text-button">全選択</div>
+        <div id="all_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
+        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
+    </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_',); ?>
+    </div>
+    <div id="detailArea_loadMeisai">
+        <table id="detailTable_loadMeisai" class="detail-table">
+            <thead>
+            <tr>
+                <td class="select-flg">出力</td>
+                <td class="denpyo-no">伝票番号</td>
+                <td class="kubun">区分</td>
+                <td class="target-date">精算仕入日</td>
+                <td class="tenpo-name">店舗名</td>
+                <td class="bumon-name">部門名</td>
+                <td class="shiiresaki-name">仕入先名</td>
+                <td class="shiire-amount">仕入金額</td>
+                <td class="revision-no">改訂番号</td>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <tr>
+                    <td class="select-flg">
+                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
+                    </td>
+                    <td class="denpyo-no">
+                        <span class="link-text">
+                            <?= h('12345678') ?>
+                            <input type="hidden" name="hidDenpyoNo" id="hidDenpyoNo"
+                                   value="<?= h('12345678') ?>"/>
+                        </span>
+                    </td>
+                    <td class="kubun">
+                        <?= h('返品') ?>
+                    </td>
+                    <td class="target-date">
+                        <?= h('2024/11/28') ?>
+                    </td>
+                    <td class="tenpo-name">
+                        <?= h('店舗名') ?>
+                    </td>
+                    <td class="bumon-name">
+                        <?= h('部門名') ?>
+                    </td>
+                    <td class="shiiresaki-name">
+                        <?= h('仕入先名') ?>
+                    </td>
+                    <td class="shiire-amount">
+                        <?= h('仕入金額') ?>
+                    </td>
+                    <td class="revision-no">
+                        <?= h('1') ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
+    <?php
+    /**
+     * meisaiFormに含まれる名称かどうか判定
+     *
+     * @param string $name 名称
+     * @return bool meisaiFormに含まれる名称の場合true
+     */
+    $includeFormName = function (string $name) {
+        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        if (in_array($name, $nameList)) {
+            return true;
+        }
+        $prefixList = ['selectFlg_'];
+        foreach ($prefixList as $prefix) {
+            if (strpos($name, $prefix) === 0) {
+                return true;
+            }
+        }
+        return false;
+    };
+    ?>
+    <?php foreach ($requestData as $name => $value): ?>
+        <?php if (!$includeFormName($name)): ?>
+            <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
+        <?php endif; ?>
+    <?php endforeach; ?>
+    <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
+
+    <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
+    <?= $this->AspitFood->formEnd(); ?>
+<?php endif; ?>
+<input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
+

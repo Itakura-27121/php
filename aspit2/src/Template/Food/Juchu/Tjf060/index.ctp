@@ -122,7 +122,6 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
 <div id="messageContainer_header" class="display-none">
     <div class="flexbox-center">
@@ -130,8 +129,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
     </div>
 </div>
 
-<div class="criteria-none-tab-area">
-</div>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 <div class="criteria-none-tab">
     <?php
     //★伝票ヘッダ情報・ココカラ

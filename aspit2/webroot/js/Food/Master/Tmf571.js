@@ -27,8 +27,7 @@
  * 「メニューマスタ詳細」画面用JavaScriptファイル
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
- * @version  Rev 24.4.1   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
- * @version  Rev 24.4.1a   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.4.1b   V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 /**
@@ -604,7 +603,7 @@ function as_loadEditable(vData) {
     //処理フェーズを非表示
     $("#registerStepsConfirm,#deleteStepsConfirm").removeClass("setting-step-current");
     //ボタンを非表示
-    $("#oldCopy,#recipeGenkaReflectOld,#recipeGenkaReflectNew,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
+    $("#oldCopy,#recalculateGenkaNew,#recalculateGenkaRateNew").addClass("display-none");
     //データエリアをクリア
     $("#dataArea").empty();
     //登録内容の確認画面用変数をクリア
@@ -713,8 +712,9 @@ function asOnClick_recalculateGenkaRateNew() {
  * @param {boolean} genkaToRate  原価から原価率の場合true、原価率から原価の場合false
  * @param {boolean} isNew        新の場合true、現の場合false
  * @param {string} recipeGenkaValue 再計算ボタン押下の場合　""、レシピ原価率計算の場合　レシピ原価の値
+ * @param {boolean} isBatch      バッチ実行時の場合true、それ以外false
  */
-function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
+function recalculateTanka(genkaToRate, isNew, recipeGenkaValue, isBatch = false) {
     const $genka = $("#genka" + (isNew ? "New" : "Old"));
     const $rate = $("#genkaRate" + (isNew ? "New" : "Old"));
     const $baika = $("#baika" + (isNew ? "New" : "Old"));
@@ -758,16 +758,23 @@ function recalculateTanka(genkaToRate, isNew, recipeGenkaValue) {
     if (genkaToRate) {
         // 原価入力チェック：半角変換・禁則文字除去
         aspit.modifyZenkakuToHankaku($genka);
+        let decDigit = 0;
         if ($genka.val() !== "") {
             if (!aspit.validateNotEmpty($genka, "原価")) {
                 return false;
             }
-            if (isNew) {
-                genkaNewErrFlg = true;
-            } else {
-                genkaOldErrFlg = true;
+            decDigit = $menuGenkaDecimalFlg === 0 ? 0 : 2;
+            if (!isBatch) {
+                const maxValue = $menuGenkaDecimalFlg === 0 ? 999999 : 999999.99;
+                if (!aspit.validateNumeric($genka, "原価", 9, decDigit, 0, maxValue)) {
+                    if (isNew) {
+                        genkaNewErrFlg = true;
+                    } else {
+                        genkaOldErrFlg = true;
+                    }
+                    return false;
+                }
             }
-            return false;
         }
         const genka = $genka.val();
         const recipeGenka = recipeGenkaValue !== "" ? recipeGenkaValue : $recipeGenka.val();
@@ -981,23 +988,23 @@ function waitRecipeGenkaReflect(jsonOfWaiting, recipeFlg) {
                         case "backToUpdate":
                             //レシピ原価・原価率を画面表示
                             if (json.recipeGenkaOld > "0") {
-                                $("#recipeGenkaReflectOld").removeClass("display-none");
+                                $("#recipeGenkaReflectOld").removeClass("disabled-button");
                                 //レシピ原価を画面に表示
                                 $("#recipeGenkaOld").text(json.recipeGenkaOld);
                                 $("#recipeGenkaOldValue").val(json.recipeGenkaOld);
                                 //レシピ原価率を計算し画面に表示
-                                recalculateTanka(true, false, json.recipeGenkaOld);
+                                recalculateTanka(true, false, json.recipeGenkaOld, true);
 
                             }
                             if (json.recipeGenkaNew > "0") {
                                 //M_メニュー新情報にデータがあるか確認
                                 if (recipeFlg) {
-                                    $("#recipeGenkaReflectNew").removeClass("display-none");
+                                    $("#recipeGenkaReflectNew").removeClass("disabled-button");
                                     //レシピ原価・レシピ原価率を画面に表示
                                     $("#recipeGenkaNew").text(json.recipeGenkaNew);
                                     $("#recipeGenkaNewValue").val(json.recipeGenkaNew);
                                     //レシピ原価率を計算し画面に表示
-                                    recalculateTanka(true, true, json.recipeGenkaNew);
+                                    recalculateTanka(true, true, json.recipeGenkaNew, true);
                                 }
                             }
                             break;
@@ -1233,7 +1240,7 @@ function afValidate_loadConfirm() {
     }
     // メニュー名称：50桁・必須
     const $menuNameOld = $("#menuNameOld");
-    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称")) {
+    if (!aspit.validateNotEmpty($menuNameOld, "メニュー名称", {"removeComma": true})) {
         return false;
     }
     if (!aspit.validateMaxLength($menuNameOld, "メニュー名称", 50)) {
@@ -1257,16 +1264,16 @@ function afValidate_loadConfirm() {
     if (!aspit.validateNumeric($baikaOld, "売価", 6, 0, 0, 999999)) {
         return false;
     }
-    // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
+    // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0、最大値999999または999999.99)
     const $genkaOld = $("#genkaOld");
     const $menuGenkaDecimalFlg = $("#menuGenkaDecimalFlg").val() - 0;
-    let decDigit = 0;
     aspit.modifyZenkakuToHankaku($genkaOld);
     if (!aspit.validateNotEmpty($genkaOld, "原価")) {
         return false;
     }
-    decDigit = ($menuGenkaDecimalFlg === 0) ? 0 : 2;
-    if (!aspit.validateNumeric($genkaOld, "原価", 6, decDigit, 0)) {
+    const decDigit = $menuGenkaDecimalFlg === 0 ? 0 : 2;
+    const maxValue = $menuGenkaDecimalFlg === 0 ? 999999 : 999999.99;
+    if (!aspit.validateNumeric($genkaOld, "原価", 9, decDigit, 0, maxValue)) {
         genkaOldErrFlg = true;
         return false;
     }
@@ -1318,7 +1325,7 @@ function afValidate_loadConfirm() {
                 }
             }
             // メニュー名称：50桁・必須
-            if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称")) {
+            if (!aspit.validateNotEmpty($menuNameNew, "メニュー名称", {"removeComma": true})) {
                 return false;
             }
             if (!aspit.validateMaxLength($menuNameNew, "メニュー名称", 50)) {
@@ -1340,12 +1347,12 @@ function afValidate_loadConfirm() {
             if (!aspit.validateNumeric($baikaNew, "売価", 6, 0, 0, 999999)) {
                 return false;
             }
-            // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0)
+            // 原価：半角変換・必須・数値(整数6桁または整数6桁小数点以下2桁、最小値0、最大値999999または999999.99)
             aspit.modifyZenkakuToHankaku($genkaNew);
             if (!aspit.validateNotEmpty($genkaNew, "原価")) {
                 return false;
             }
-            if (!aspit.validateNumeric($genkaNew, "原価", 6, decDigit, 0)) {
+            if (!aspit.validateNumeric($genkaNew, "原価", 9, decDigit, 0, maxValue)) {
                 genkaNewErrFlg = true;
                 return false;
             }

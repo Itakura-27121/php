@@ -71,8 +71,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            $this->mainTitle = '買掛照合';
+            parent::initializeForIndexPage(11006, 0);
 
             //・変数初期化処理
             $dao = new Tkf120Dao($this);

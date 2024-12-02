@@ -67,7 +67,7 @@ function getTrClass(array $row): string
                 <?php endif; ?>
                 <td class="tenpo-code">店舗コード</td>
                 <td class="tenpo-name">店舗名</td>
-                <td class="shiiresaki-name">仕入先名</td>
+                <td class="shiiresaki-name">仕入先</td>
                 <td class="denpyo-number">伝票番号</td>
                 <td class="shukka-taxExcluded">出荷税抜金額</td>
                 <td class="shukka-taxOnly">出荷消費税</td>
@@ -76,7 +76,7 @@ function getTrClass(array $row): string
                 <td class="difference-taxExcluded">差異税抜金額</td>
                 <td class="difference-taxOnly">差異消費税</td>
                 <td class="difference-total">差異金額累計</td>
-                <td class="jisha-denpyo-number">自社伝票番号</td>
+                <td class="jisha-denpyo-number">仕入先伝票番号</td>
             </tr>
             </thead>
             <tbody>

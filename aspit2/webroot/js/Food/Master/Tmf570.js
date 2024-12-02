@@ -5,12 +5,14 @@
 /*global URL_LOAD_MEISAI: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global SEARCH_RESULT_LIMIT: false */
 
 
 /**
  * 「店舗メニューマスタ」画面用JavaScriptファイル
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 24.11.27  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 /**
@@ -486,6 +488,9 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+            break;
+        case CODE_SEARCHED_RECORD_LIMIT_OVER:
+            asShowMainMessage(getAspitMessage(CODE_SEARCHED_RECORD_LIMIT_OVER, SEARCH_RESULT_LIMIT));
             break;
         case CODE_SQL_TIMEOUT:
             asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
