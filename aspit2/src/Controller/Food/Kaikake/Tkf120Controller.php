@@ -242,8 +242,8 @@ class Tkf120Controller extends BaseAspitKaikakeController
                 $isanClearing = false;
             }
             if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
-                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['売上日'])))
-                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['売上日']))) {
+                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['精算仕入日'])))
+                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['精算仕入日']))) {
                 $shiireCorrect = false;
             }
             if (!$dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号'])) {
