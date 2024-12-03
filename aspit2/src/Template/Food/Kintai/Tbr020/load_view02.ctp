@@ -32,9 +32,11 @@ use App\View\AspitFoodView;
  * @var string        $targetDate
  * @var string        $meisaiDakokuDisplay
  * @var string        $fcmode
+ * @var string        $kintaiShiftAppUseFlag
  * @version  18.5.9   No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
  * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version  Rev 24.11.22 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 ?>
 
@@ -431,6 +433,26 @@ use App\View\AspitFoodView;
                     </thead>
                 </table>
             </td>
+            <?php if ($kintaiShiftAppUseFlag === Tbr020Dao::FLG_ON): ?>
+                <td rowspan="2" class="meisai-head-col10 colKintai-12">
+                    <table class="noDisplayButton-table">
+                        <thead>
+                        <tr>
+                            <td class="noDisplayButton-area">
+                                <div id="12" class="text-button noDisplayKintai-button noDisplayButton">
+                                    ×
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                勤怠<br>申請
+                            </td>
+                        </tr>
+                        </thead>
+                    </table>
+                </td>
+            <?php endif; ?>
         </tr>
         <tr>
             <?php if ($meisaiFormData['searchCondition'] === Tbr020Dao::SEARCH_DATE): ?>
@@ -679,6 +701,11 @@ use App\View\AspitFoodView;
                             <span><?= h(number_format($row['交通費'], 0)) ?></span>
                         <?php endif; ?>
                     </td>
+                    <?php if ($kintaiShiftAppUseFlag === Tbr020Dao::FLG_ON): ?>
+                        <td rowspan="2" class="meisai-data-col10 colKintai-12">
+                            <span><?= h($row['勤怠申請件数']) ?></span>
+                        </td>
+                    <?php endif; ?>
                     <td rowspan="2" id="meisai-dakokuDifference">
                         <span><?= h($row['打刻差異']) ?></span>
                     </td>
@@ -774,6 +801,11 @@ use App\View\AspitFoodView;
                             <span></span>
                         <?php endif; ?>
                     </td>
+                    <?php if ($kintaiShiftAppUseFlag === Tbr020Dao::FLG_ON): ?>
+                        <td class="meisai-data-col10 colKintai-12">
+                            <span><?= h(number_format($row['勤怠申請件数'], 0)) ?></span>
+                        </td>
+                    <?php endif; ?>
                     <td id="meisai-dakokuDifference">
                         <span><?= h($row['打刻差異']) ?></span>
                     </td>
