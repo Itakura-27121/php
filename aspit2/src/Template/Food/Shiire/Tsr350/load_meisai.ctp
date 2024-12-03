@@ -21,6 +21,7 @@ $this->loadHelper('AspitFood');
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
+    case UserType::TENPO:
         $isKigyo = true;
         $dateLabel = '精算仕入日';
         $kingakuLabel = '仕入金額';
