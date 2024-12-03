@@ -2,6 +2,7 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -26,6 +27,28 @@ use App\View\AspitFoodView;
  * @var int           $pageLimit
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
+//TODO: 各プログラムでは画面設計に合わせて実装してください。
+//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
+
+$this->loadHelper('AspitFood');
+
+switch ($this->getAspitSession()->workUserType()) {
+    case UserType::HONBU:
+        $isKigyo = true;
+        $dateLabel = '精算仕入日';
+        $kingakuLabel = '仕入金額';
+        break;
+    case UserType::SHIIRE:
+        $isKigyo = false;
+        $dateLabel = '売上日';
+        $kingakuLabel = '出荷金額';
+        break;
+    default:
+        $isKigyo = false;
+        $dateLabel = '';
+        $kingakuLabel = '';
+        break;
+}
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -84,18 +107,19 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php
-                $outputMethod = [
+                $outputMethodList = [
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
+                $outputMethod = 0;
                 ?>
                 <?php /* TODO: valダミー値 */ ?>
-                <?= $this->Form->radio('outputMethod', $outputMethod, ['val' => h(0)]); ?>
+                <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label" rowspan="2">
-                精算仕入日
+                <?= $dateLabel ?>
             </td>
             <td class="cell-criteria-field">
                 <div id="searchConditions">
@@ -118,39 +142,78 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idTenpoSearch">
-                <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList('tenpo'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label-search" id="idShiireSearch">
-                <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
-                <?php $this->addSearchLayerList('shiire'); ?>
-            </td>
-            <td>
-                <?= $this->AspitFood->select('shiire', [], ['class' => 'width-full', 'multiple' => false]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                仕入先名称種別
-            </td>
-            <td>
-                <?php
-                $shiireName = [
-                    '0' => '正式名称',
-                    '1' => '略称',
-                ];
-                ?>
-                <?php /* TODO: valダミー値 */ ?>
-                <?= $this->Form->radio('shiireName', $shiireName, ['val' => h(0)]); ?>
-            </td>
-        </tr>
+        <?php if ($isKigyo): ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idShiireSearch">
+                    <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('shiire'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiire', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    仕入先名称種別
+                </td>
+                <td>
+                    <?php
+                    $shiireNameList = [
+                        '0' => '正式名称',
+                        '1' => '略称',
+                    ];
+                    //TODO: valダミー値
+                    $shiireName = 0;
+                    ?>
+                    <?= $this->Form->radio('shiireName', $shiireName, ['val' => $shiireName]); ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                    <label>営業所名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('eigyosho'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idKigyoSearch">
+                    <label>企業名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('tenpo'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label" id="idKamokuSearch">
+                    <label>科目</label>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
                 表示条件
@@ -168,39 +231,41 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
+        <?php if ($isKigyo): ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    伝票番号
+                </td>
+                <td>
+                    <div class="flexbox-flex-start">
+                        <div id="denpyoNoRangeArea">
+                            <?= $this->AspitFood->text('denpyoNoFrom', 8, ['class' => 'numeric-8']); ?>
+                            ～
+                            <?= $this->AspitFood->text('denpyoNoTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
+                        </div>
+                        <div id="denpyoNoListArea" class="display-none">
+                            <?= $this->AspitFood->textarea('denpyoNoList', 5, []); ?>
+                        </div>
+                        <div id="denpyoNoMethodArea">
+                            <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['denpyoNoMethod']]); ?>
+                        </div>
+                        <div id="actionSearchOneDenpyo" class="text-button command-button">
+                            １伝票を表示する
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">
-                伝票番号
-            </td>
-            <td>
-                <div class="flexbox-flex-start">
-                    <div id="denpyoNoRangeArea">
-                        <?= $this->AspitFood->text('denpyoNoFrom', 8, ['class' => 'numeric-8']); ?>
-                        ～
-                        <?= $this->AspitFood->text('denpyoNoTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
-                    </div>
-                    <div id="denpyoNoListArea" class="display-none">
-                        <?= $this->AspitFood->textarea('denpyoNoList', 5, []); ?>
-                    </div>
-                    <div id="denpyoNoMethodArea">
-                        <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['denpyoNoMethod']]); ?>
-                    </div>
-                    <div id="actionSearchOneDenpyo" class="text-button command-button">
-                        １伝票を表示する
-                    </div>
-                </div>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                仕入金額
+                <?= $kingakuLabel ?>
             </td>
             <td>
                 <div class="flexbox-flex-start">
                     <div>
-                        <?= $this->AspitFood->text('shiireKingakuFrom', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('kingakuFrom', 8, ['class' => 'numeric-8']); ?>
                         円　～
-                        <?= $this->AspitFood->text('shiireKingakuTo', 8, ['class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('kingakuTo', 8, ['class' => 'numeric-8']); ?>
                         円
                     </div>
                 </div>

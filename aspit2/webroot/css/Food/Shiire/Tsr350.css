@@ -115,7 +115,7 @@
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.shiire-amount {
+#detailTable_loadMeisai tbody tr td.kingaku {
     width: 100px;
     text-align: left;
 }
@@ -239,12 +239,13 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     margin: 15px;
 }
 
-#topArea, #bottomArea {
+div.top-area,
+div.bottom-area {
     display: flex;
     padding-top: 10px;
 }
 
-#middleArea {
+div.middle-area {
     padding-top: 10px;
 }
 
@@ -271,13 +272,20 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 /* フッター部 */
-#bikoArea {
+div.biko-area {
     border: 3px solid #cccccc;
     width: 50%;
 }
 
-#bottomTable {
+div.bottom-table {
     width: 50%;
+}
+
+/* コマンドボタン部 */
+div.button-container {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 10px;
 }
 
 /*endregion*/
