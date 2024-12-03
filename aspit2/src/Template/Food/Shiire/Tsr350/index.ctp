@@ -145,7 +145,7 @@ switch ($this->getAspitSession()->workUserType()) {
         <?php if ($isKigyo): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td>
@@ -154,7 +154,7 @@ switch ($this->getAspitSession()->workUserType()) {
             </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idShiireSearch">
-                    <label>仕入先<?= $this->AspitFood->loupeIcon(); ?></label>
+                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('shiire'); ?>
                 </td>
                 <td>
@@ -180,7 +180,7 @@ switch ($this->getAspitSession()->workUserType()) {
         <?php else: ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                    <label>営業所名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    営業所名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('eigyosho'); ?>
                 </td>
                 <td>
@@ -189,7 +189,7 @@ switch ($this->getAspitSession()->workUserType()) {
             </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
-                    <label>企業名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    企業名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('kigyo'); ?>
                 </td>
                 <td>
@@ -198,7 +198,7 @@ switch ($this->getAspitSession()->workUserType()) {
             </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    <label>店舗名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
                     <?php $this->addSearchLayerList('tenpo'); ?>
                 </td>
                 <td>
@@ -207,7 +207,7 @@ switch ($this->getAspitSession()->workUserType()) {
             </tr>
             <tr>
                 <td class="criteria-cell-label" id="idKamokuSearch">
-                    <label>科目</label>
+                    科目
                 </td>
                 <td>
                     <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full', 'multiple' => false]); ?>
