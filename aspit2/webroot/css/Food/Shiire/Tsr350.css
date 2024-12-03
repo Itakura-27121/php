@@ -297,8 +297,6 @@ div.bottom-table {
 
 /* コマンドボタン部 */
 div.button-container {
-    display: flex;
-    justify-content: space-between;
     padding-top: 10px;
 }
 

@@ -124,14 +124,20 @@ switch ($this->getAspitSession()->workUserType()) {
             </td>
             <td class="cell-criteria-field">
                 <div id="searchConditions">
-                    <?= $this->AspitFood->radio('searchConditions', ['1' => '月度指定', '2' => '単日指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
                 </div>
             </td>
         </tr>
         <tr>
             <td class="cell-criteria-field">
                 <?php /* TODO: 最小、最大、表示日付ダミー値 */ ?>
-                <div class="display-none" id="targetGetsudo">
+                <div id="targetNendo" class="display-none">
+                    <?= $this->AspitFood->numberselect('targetYear_Y', range(2000, 2050), ['id' => 'idTargetYear', 'val' => '2024']); ?>
+                    <label for="shimeY_input">年度</label>
+                    <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
+                    <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
+                </div>
+                <div id="targetGetsudo" class="display-none">
                     <?= $this->AspitFood->nengetsu('targetGetsudo', '2000', '2050', '2024/11/27', ['getsudo' => true]); ?>
                 </div>
                 <div id="targetDateFromTo">
@@ -175,7 +181,7 @@ switch ($this->getAspitSession()->workUserType()) {
                     //TODO: valダミー値
                     $shiireName = 0;
                     ?>
-                    <?= $this->Form->radio('shiireName', $shiireName, ['val' => $shiireName]); ?>
+                    <?= $this->Form->radio('shiireName', $shiireNameList, ['val' => $shiireName]); ?>
                 </td>
             </tr>
         <?php else: ?>
@@ -215,12 +221,12 @@ switch ($this->getAspitSession()->workUserType()) {
                 </td>
             </tr>
         <?php endif; ?>
-        <tr>
+        <tr id="outputCondition" class="display-none">
             <td class="criteria-cell-label">
                 表示条件
             </td>
             <td>
-                <div id="flexbox-flex-start">
+                <div class="flexbox-flex-start">
                     <label>
                         <?= $this->AspitFood->checkbox('outputCondition_subject'); ?>
                         科目計出力
