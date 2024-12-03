@@ -664,7 +664,7 @@ SELECT [WK_買掛照合].[仕入日]
      , [WK_買掛照合].[差異税抜金額]
      , [WK_買掛照合].[差異消費税]
      , [M_企業仕入先].[伝票制御区分]
-     , CASE WHEN 売上日<= Max([S_買掛締F].[買掛締年月日]) THEN 1 ELSE 0 END 買掛締ﾌﾗｸﾞ
+     , CASE WHEN [WK_買掛照合].[精算仕入日]<= Max([S_買掛締F].[買掛締年月日]) THEN 1 ELSE 0 END 買掛締ﾌﾗｸﾞ
   FROM [WK_買掛照合] WITH(NOLOCK)
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
          ON [WK_買掛照合].[企業CD] = [M_企業仕入先].[企業CD]
