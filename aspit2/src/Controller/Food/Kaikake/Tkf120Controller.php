@@ -91,7 +91,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
                 //-->FCジー企業の存在チェック
                 if (!$dao->selectExistFcSeeKigyoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, 'FCジー企業'));
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
                     return;
                 }
             }

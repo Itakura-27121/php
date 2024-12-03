@@ -91,13 +91,13 @@ div.color-sample-container > .column,
 /*未出荷時のテーブルカラー*/
 .denpyo-cell-mi_shukka,
 #detailTable_loadMeisai tbody tr.mi_shukka td {
-    background-color: #bfbfbf;
+    background-color: #ffce48;
 }
 
 /*未検品時のテーブルカラー*/
 .denpyo-cell-mi_kenpin,
 #detailTable_loadMeisai tbody tr.mi_kenpin td {
-    background-color: #ffce48;
+    background-color: #bfbfbf;
 }
 
 /*endregion*/
