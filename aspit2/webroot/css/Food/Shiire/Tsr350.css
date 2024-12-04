@@ -79,44 +79,58 @@
 
 /* 企業ユーザ・仕入先ユーザ共有 */
 #detailTable_loadMeisai tbody tr td.select-flg {
-    width: 50px;
+    width: 35px;
 }
 
 #detailTable_loadMeisai tbody tr td.denpyo-no {
-    width: 75px;
+    width: 65px;
     text-align: right;
 }
 
 #detailTable_loadMeisai tbody tr td.kubun {
-    width: 50px;
+    width: 40px;
 }
 
 #detailTable_loadMeisai tbody tr td.target-date {
-    width: 100px;
+    width: 80px;
 }
 
-#detailTable_loadMeisai tbody tr td.revision-no {
-    width: 75px;
-}
-
-/* 企業ユーザ */
 #detailTable_loadMeisai tbody tr td.tenpo-name {
-    width: 250px;
+    width: 200px;
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.bumon-name {
-    width: 150px;
-    text-align: left;
-}
-
-#detailTable_loadMeisai tbody tr td.shiiresaki-name {
-    width: 250px;
+    width: 110px;
     text-align: left;
 }
 
 #detailTable_loadMeisai tbody tr td.kingaku {
-    width: 100px;
+    width: 90px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.revision-no {
+    width: 80px;
+    text-align: right;
+}
+
+/* 企業ユーザ */
+
+#detailTable_loadMeisai tbody tr td.shiiresaki-name {
+    width: 300px;
+    text-align: left;
+}
+
+/* 仕入先ユーザ */
+
+#detailTable_loadMeisai tbody tr td.kigyo-name {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.fc-owner-name {
+    width: 250px;
     text-align: left;
 }
 
@@ -283,8 +297,6 @@ div.bottom-table {
 
 /* コマンドボタン部 */
 div.button-container {
-    display: flex;
-    justify-content: space-between;
     padding-top: 10px;
 }
 

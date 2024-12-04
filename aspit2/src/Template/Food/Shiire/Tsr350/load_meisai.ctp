@@ -21,6 +21,7 @@ $this->loadHelper('AspitFood');
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
+    case UserType::TENPO:
         $isKigyo = true;
         $dateLabel = '精算仕入日';
         $kingakuLabel = '仕入金額';
@@ -79,7 +80,7 @@ switch ($this->getAspitSession()->workUserType()) {
                         <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
                     </td>
                     <td class="denpyo-no">
-                        <span class="link-text">
+                        <span class="link-text" data-denpyo-no="<?= h('12345678'); ?>">
                             <?= h('12345678') ?>
                             <input type="hidden" name="hidDenpyoNo" id="hidDenpyoNo"
                                    value="<?= h('12345678') ?>"/>
