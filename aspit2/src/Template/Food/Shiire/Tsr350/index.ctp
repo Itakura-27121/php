@@ -212,7 +212,7 @@ switch ($this->getAspitSession()->workUserType()) {
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr id="outputSingleCondition">
                 <td class="criteria-cell-label" id="idKamokuSearch">
                     科目
                 </td>
@@ -221,7 +221,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </td>
             </tr>
         <?php endif; ?>
-        <tr id="outputCondition" class="display-none">
+        <tr id="outputListCondition" class="display-none">
             <td class="criteria-cell-label">
                 表示条件
             </td>

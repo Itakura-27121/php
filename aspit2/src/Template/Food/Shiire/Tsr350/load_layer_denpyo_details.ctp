@@ -164,7 +164,8 @@ use App\View\AspitFoodView;
                             <span id="actionToggleCriteriaSymbol_loadLayerDenpyoDetails" class="toggle-symbol">▼</span>
                         </div>
                     </div>
-                    <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails">
+                    <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails"
+                         data-revision-no="3">
                         プレビュー
                     </div>
                 </div>
@@ -298,7 +299,8 @@ use App\View\AspitFoodView;
 
                     </div>
                     <div class="flexbox-flex-end bottom-area">
-                        <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails">
+                        <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails"
+                             data-revision-no="3">
                             プレビュー
                         </div>
                     </div>

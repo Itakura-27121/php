@@ -213,7 +213,10 @@ function afOnloadOnce() { // jshint ignore:line
                 kigyoCode = $kigyo.val();
             }
             return {
-                "kigyoCode": kigyoCode
+                "kigyoCode": kigyoCode,
+                "fixOnly": (kigyoCode == "0"),
+                "eigyoshoCode": $eigyosho.val(),
+                "excludeUnavailable": 1
             };
         };
         dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
@@ -244,7 +247,8 @@ function afOnloadOnce() { // jshint ignore:line
     if ($eigyosho.length) {
         eigyoshoCriteriaFactory = function () {
             return {
-                "appendZeroValue": "1", "append9999All": "1"
+                "appendZeroValue": "1",
+                "append9999All": "1"
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
@@ -255,10 +259,13 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
             return {
-                "checkTrueFcKubun": 0
+                "kigyoTenpo": 4,//TODO:TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHOに変更
+                "eigyoshoCode": $eigyosho.val(),
+                "fixOnly": ($eigyosho.val() === "9999"),
+                "excludeUnavailable": "1"
             };
         };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
             value: "0", text: "全ての企業"
         }]);
     } else {
@@ -281,6 +288,49 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0",
         text: "全ての科目"
     }]);
+    /*--------------------
+     * セレクトボックス連動設定
+     */
+    if ($eigyosho.length) {
+        // 営業所セレクトの変更イベント
+        $(document).on("change", "#eigyosho", function () {
+            // 処理待ち画像表示
+            aspit.openLoadingWait();
+            // 営業所が変更されたときに企業のセレクトボックスを更新
+            dfd_kigyo().then(function () {
+                return jQuery.when(dfd_tenpo(), dfd_kamoku());
+            }).fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            }).always(aspit.closeLoadingWait);
+        });
+    }
+    if ($kigyo.length) {
+        //企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            dfd_tenpo().then(dfd_kamoku)
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    }
+
+    if ($tenpo.length) {
+        //店舗セレクトの変更イベント
+        $(document).on("change", "#tenpo", function () {
+            //処理待ち画像表示
+            if ($userType.val() != 2) {
+                aspit.openLoadingWait();
+                jQuery.when(dfd_shiiresaki())
+                    .fail(function () {
+                        asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    })
+                    .always(aspit.closeLoadingWait);
+            }
+        });
+    }
 
     /*--------------------
      * 検索レイヤ表示用
@@ -325,6 +375,15 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
+    /*--------------------
+     * 伝票詳細履歴レイヤ部イベント割り当て
+     */
+    //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
+    $(document).on("click", "#layerForm_loadLayerDenpyoDetails div.request-action-button ", function () {
+        const revisionNo = $(this).data("revisionNo");
+        asOnClick_kickExePreview();
+    });
+
     return true;
 }
 
@@ -366,13 +425,13 @@ function asInitialize(vResetFlg) {
             .always(aspit.closeLoadingWait);
     } else {
         //仕入先ユーザ
-        dfd_kigyo()
-            .then(dfd_tenpo)
-            .then(dfd_eigyosho)
-            .then(dfd_kamoku)
-            .fail(function () {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            })
+        dfd_eigyosho().then(function () {
+            return dfd_kigyo();
+        }).then(function () {
+            return jQuery.when(dfd_tenpo(), dfd_kamoku());
+        }).fail(function () {
+            asShowMainMessage(CODE_DB_ERROR);
+        })
             .always(aspit.closeLoadingWait);
 
     }
@@ -462,17 +521,22 @@ function asChangeDenpyoNoMethod() {
  * 出力形式指定の変更時処理。
  */
 function asChangeOutputMethod() {
-    const $outputCondition = $("#outputCondition");
+    const $outputListCondition = $("#outputListCondition");
+    const $outputSingleCondition = $("#outputSingleCondition");
     switch ($(searchForm.outputMethod).filter(":checked").val()) {
         case "0":
             //単票(6行明細)選択
             //表示条件を非表示
-            $outputCondition.addClass("display-none");
+            $outputListCondition.addClass("display-none");
+            //科目セレクトボックスを非表示
+            $outputSingleCondition.removeClass("display-none");
             break;
         case "1":
             //一覧(6行明細×4伝票)選択
             //表示条件を表示
-            $outputCondition.removeClass("display-none");
+            $outputListCondition.removeClass("display-none");
+            //科目セレクトボックスを非表示
+            $outputSingleCondition.addClass("display-none");
             break;
     }
 }
@@ -572,7 +636,12 @@ function afValidate_loadMeisai() {
     if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "精算仕入日")) {
         return false;
     }
-    //TODO:targetDateToが軽減税率対応前の場合、アラート表示する
+    //TODO:軽減税率対応年月を定数宣言しておく
+    //精算仕入日：大小比較チェック(軽減税率対応)
+    if (aspit.getDateByPrefix("targetDateTo") < "2019/10/01") {
+        alert("軽減税率対応以降の日付を選択してください");
+        return false;
+    }
 
     //コード：コードチェック(最大8桁)・大小比較チェック
     const $denpyoNoMethod = $(searchForm.denpyoNoMethod).filter(":checked").val();
