@@ -83,7 +83,7 @@ function getTrClass(array $row): string
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class="<?= getTrClass($row) ?>">
                     <td class="seisan-shiire-date table-cell-center">
-                        <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
+                        <span><?= h($row['精算仕入日'] ?: $row['売上日']) ?></span>
                     </td>
                     <td class="shiire-date table-cell-center">
                         <span><?= h($row['仕入日']) ?></span>
