@@ -38,6 +38,8 @@ let isModified_meisaiForm;
 let dfd_kigyo;
 let dfd_tenpo;
 let dfd_shiiresaki;
+let dfd_eigyosho;
+let dfd_kamoku;
 const $userType = $("#idUserType");
 
 //region 共通定義の上書き関数
@@ -72,6 +74,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //履歴レイヤ（コマンドリスト）
                 asOnClick_loadHistoryLayer();
                 break;
+            case "commandConfigurePdf":
+                //帳票設定（コマンドリスト）
+                aspit.openConfigurePdfLayer();
+                break;
             case "actionSearchOneDenpyo":
                 //１伝票を表示するボタン
                 asOnClick_kickExePreview();
@@ -104,9 +110,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_preview":
                 //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
+                asOnClick_meisaiPreview();
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -139,6 +143,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "all_toggleOff":
                 //全選択解除（明細部）
                 as_updateCheckAll(false);
+                break;
+            case "actionHistory":
+                //履歴の開閉（伝票詳細履歴レイヤ）
+                asToggleDenpyoHistory();
                 break;
 
         }
@@ -195,21 +203,6 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    //企業セレクト用
-    const $kigyo = $("#kigyo");
-    let kigyoCriteriaFactory;
-    if ($kigyo.length) {
-        kigyoCriteriaFactory = function () {
-            return {
-                "checkTrueFcKubun": 0
-            };
-        };
-        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
-            value: "0", text: "全ての企業"
-        }]);
-    } else {
-        dfd_kigyo = aspit.createDummyDeferred();
-    }
     //店舗セレクト用
     const $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
@@ -245,12 +238,57 @@ function afOnloadOnce() { // jshint ignore:line
             value: "0", text: "全ての仕入先"
         }]);
     }
+    //営業所セレクト用
+    const $eigyosho = $("#eigyosho");
+    let eigyoshoCriteriaFactory;
+    if ($eigyosho.length) {
+        eigyoshoCriteriaFactory = function () {
+            return {
+                "appendZeroValue": "1", "append9999All": "1"
+            };
+        };
+        dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
+    }
+    //企業セレクト用
+    const $kigyo = $("#kigyo");
+    let kigyoCriteriaFactory;
+    if ($kigyo.length) {
+        kigyoCriteriaFactory = function () {
+            return {
+                "checkTrueFcKubun": 0
+            };
+        };
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
+            value: "0", text: "全ての企業"
+        }]);
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
+    }
+    //科目セレクト用（集計区分：集計科目以外）
+    let kamokuCriteriaFactory = function () {
+        let kigyoCode = "0";
+        if ($kigyo.length) {
+            kigyoCode = $kigyo.val();
+        }
+        return {
+            "kigyoCode": kigyoCode,
+            "fixOnly": kigyoCode === "0",
+            "summaryKubun": "0",
+            "checkTrueFcKubun": 0
+        };
+    };
+    dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "pkey", "name", kamokuCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての科目"
+    }]);
 
     /*--------------------
      * 検索レイヤ表示用
      */
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
     aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
+    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
 
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
@@ -287,13 +325,6 @@ function afOnloadOnce() { // jshint ignore:line
         isModified_meisaiForm = true;
     });
 
-    /*--------------------
-     * 伝票詳細履歴レイヤ部イベント割り当て
-     */
-    //伝票詳細履歴レイヤフォーム：履歴の表示トグル
-    $(document).on("click", "#actionHistory_loadLayerDenpyoDetails", asToggleDenpyoHistory);
-
-
     return true;
 }
 
@@ -322,16 +353,29 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerDenpyoDetails,#commandKickExePreview,#commandLoadHistoryLayer,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerDenpyoDetails,#commandKickExePreview,#commandLoadHistoryLayer,#commandConfigurePdf,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_kigyo()
-        .then(dfd_tenpo)
-        .then(dfd_shiiresaki)
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
+    if ($userType.val() != "2") { //TODO:USER_TYPE_SHIIREを定数宣言する
+        //企業ユーザ
+        dfd_tenpo()
+            .then(dfd_shiiresaki)
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    } else {
+        //仕入先ユーザ
+        dfd_kigyo()
+            .then(dfd_tenpo)
+            .then(dfd_eigyosho)
+            .then(dfd_kamoku)
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+
+    }
     aspit.closeLoadingWait();
 }
 
@@ -488,9 +532,6 @@ function asHideMainMessage() {
 //endregion
 
 //region loadMeisai用の関数（明細画面）
-
-//同時実行抑止のための、明細追加可否フラグ
-let appendable_loadMeisai = false;
 
 /**
  * loadMeisaiボタン押下時処理。
@@ -749,6 +790,8 @@ function afValidate_kickExePreview() {
  * loadMeisai_previewボタン押下時処理。
  */
 function asOnClick_meisaiPreview() {
+    //TODO:選択ﾌﾗｸﾞのUPDATE必要
+
     //プレビュー用Exe起動処理要求
     as_kickExePreview(aspit.getFormData(meisaiForm));
 }
@@ -1011,15 +1054,12 @@ function as_loadLayerDenpyoDetails(vData) {
  *
  */
 function asToggleDenpyoHistory() {
-    //レイヤ再表示（全伝票履歴取得）
-    asOnClick_loadLayerDenpyoDetails("123456789");
 
-    let targetObj = $("#actionHistory_loadLayerDenpyoDetails");
-    //上位設定行の表示非表示を切り替える
-    targetObj.toggleClass("display-none");
+    const targetObj = $("#historyDenpyo");
 
     //トグルテキストを切り替える( 開く <--> 閉じる )
-    aspit.toggleTargetBlock(targetObj, "履歴", $("#actionHistory_loadLayerDenpyoDetails"), $("#actionToggleCriteriaSymbol_loadLayerDenpyoDetails"), !(targetObj.hasClass("display-none")));
+    aspit.toggleTargetBlock(targetObj, "履歴", $("#actionHistory_loadLayerDenpyoDetails"), $("#actionToggleCriteriaSymbol_loadLayerDenpyoDetails"));
+
 }
 
 //endregion
