@@ -154,15 +154,15 @@ use App\View\AspitFoodView;
                     </table>
 
                 </div>
-                <div class="flexbox-flex-end button-container">
+                <div class="flexbox-space-between">
+                    <div>
+                        <div class="text-button reset-criteria-button">
+                            <span id="actionHistory_loadLayerDenpyoDetails">履歴を表示</span>
+                            <span id="actionToggleCriteriaSymbol_loadLayerDenpyoDetails" class="toggle-symbol">▲</span>
+                        </div>
+                    </div>
                     <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails">
                         プレビュー
-                    </div>
-                </div>
-                <div class="flexbox-flex-start button-container">
-                    <div class="text-button reset-criteria-button">
-                        <span id="actionHistory_loadLayerDenpyoDetails">履歴を表示</span>
-                        <span id="actionToggleCriteriaSymbol_loadLayerDenpyoDetails" class="toggle-symbol">▲</span>
                     </div>
                 </div>
             </div>

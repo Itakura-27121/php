@@ -38,6 +38,7 @@ let isModified_meisaiForm;
 let dfd_kigyo;
 let dfd_tenpo;
 let dfd_shiiresaki;
+const $userType = $("#idUserType");
 
 //region 共通定義の上書き関数
 
@@ -195,7 +196,7 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //企業セレクト用
-    let $kigyo = $("#kigyo");
+    const $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
     if ($kigyo.length) {
         kigyoCriteriaFactory = function () {
@@ -210,7 +211,7 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_kigyo = aspit.createDummyDeferred();
     }
     //店舗セレクト用
-    let $tenpo = $("#tenpo");
+    const $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
@@ -229,24 +230,27 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_tenpo = aspit.createDummyDeferred();
     }
     //仕入先セレクト用
-    let shiiresakiCriteriaFactory = function () {
-        let tenpoCode = 0;
-        if ($tenpo.length) {
-            tenpoCode = $tenpo.val();
-        }
-        return {
-            "tenpoCode": tenpoCode
+    let shiiresakiCriteriaFactory;
+    if ($userType.val() != "2") { //TODO:USER_TYPE_SHIIREを定数宣言する
+        shiiresakiCriteriaFactory = function () {
+            let tenpoCode = 0;
+            if ($tenpo.length) {
+                tenpoCode = $tenpo.val();
+            }
+            return {
+                "tenpoCode": tenpoCode
+            };
         };
-    };
-    dfd_shiiresaki = aspit.createSelectboxDeferred("shiire", "#shiire", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
-        value: "0", text: "全ての仕入先"
-    }]);
+        dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
+            value: "0", text: "全ての仕入先"
+        }]);
+    }
 
     /*--------------------
      * 検索レイヤ表示用
      */
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    aspit.addSearchLayer("shiire", "#idShiireSearch", 1, "#shiire", "value", "name", shiiresakiCriteriaFactory);
+    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
 
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
@@ -323,8 +327,7 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     dfd_kigyo()
         .then(dfd_tenpo)
-        //TODO:後で確認（エラーが出る）
-        //.then(dfd_shiiresaki)
+        .then(dfd_shiiresaki)
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

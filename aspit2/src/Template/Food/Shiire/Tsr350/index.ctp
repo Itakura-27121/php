@@ -160,12 +160,12 @@ switch ($this->getAspitSession()->workUserType()) {
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label-search" id="idShiireSearch">
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
                     仕入先<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiire'); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('shiire', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
                 </td>
             </tr>
             <tr>
@@ -281,6 +281,7 @@ switch ($this->getAspitSession()->workUserType()) {
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
+<input type="hidden" id="idUserType" value="<?= h($this->getAspitSession()->workUserType()) ?>">
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
