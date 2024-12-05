@@ -43,6 +43,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 24.3.28  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 帳合先ユーザの場合もリベート食材を取得するように修正 by 廣瀬
  * @version  Rev 24.11.6  V2A9-1153 伝票登録で追加食材選択するとアクセス集中のエラーが出る(help-12727) by tamura
  * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version  Rev 24.12.5  V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 高柳
  */
 class SelectboxShiiresakiShokuzaiDao extends BaseSelectboxDao
 {
@@ -744,17 +745,11 @@ SQL_PARTS;
             $sql .= " AND 店舗使用食材.[業者削除予定日付] = '9999/99/99'";
         }
 
-        //リベート食材
-        if ($criteria['isRebate']) {
-            $sql .= " AND EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )";
-        } else {
-            $sql .= " AND NOT EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )";
-        }
-
         //帳合先
         if ($criteria['isChoai']) {
             if ($criteria['isRebate']) {
                 $sql .= <<<SQL_PARTS
+ AND EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )
  AND (EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -769,6 +764,7 @@ SQL_PARTS;
 SQL_PARTS;
             } else {
                 $sql .= <<<SQL_PARTS
+ AND NOT EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )
  AND EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -786,24 +782,40 @@ SQL_PARTS;
                     break;
                 case -1: //帳合先なし
                     $sql .= <<<SQL_PARTS
- AND NOT EXISTS
+ AND (NOT EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > :nouhinDate_choai
 )
+ OR EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
+)
+ OR EXISTS
+(SELECT * FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
+  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD] = RIGHT(店舗使用食材.[企業食材CD],7)
+))
 SQL_PARTS;
                     $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
                     break;
                 default: //帳合先指定あり
                     $sql .= <<<SQL_PARTS
- AND EXISTS
+ AND (EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
   AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_受注仕入先] > :nouhinDate_choai
 )
+ OR EXISTS
+(SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK)
+  WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
+)
+ OR EXISTS
+(SELECT * FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
+  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD] = RIGHT(店舗使用食材.[企業食材CD],7)
+))
 SQL_PARTS;
                     $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
                     $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
