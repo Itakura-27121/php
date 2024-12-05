@@ -253,7 +253,14 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     margin: 15px;
 }
 
-div.top-area,
+div.top-area {
+    display: flex;
+    padding-top: 20px;
+    margin-top: 30px;
+    border-top: solid 2px;
+}
+
+div.top-area-new-denpyo,
 div.bottom-area {
     display: flex;
     padding-top: 10px;
@@ -266,6 +273,10 @@ div.middle-area {
 /* ヘッダー部 */
 
 /* 明細部 */
+#criteriaTable_loadLayerDenpyoDetails thead tr:nth-child(1) td {
+    background-color: #99FF66;
+    font-weight: bold;
+}
 
 #criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-name,
 #criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-code,
@@ -293,11 +304,6 @@ div.biko-area {
 
 div.bottom-table {
     width: 50%;
-}
-
-/* コマンドボタン部 */
-div.button-container {
-    padding-top: 10px;
 }
 
 /*endregion*/

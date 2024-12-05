@@ -160,12 +160,12 @@ switch ($this->getAspitSession()->workUserType()) {
                 </td>
             </tr>
             <tr>
-                <td class="criteria-cell-label-search" id="idShiireSearch">
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
                     仕入先<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiire'); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->select('shiire', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
                 </td>
             </tr>
             <tr>
@@ -212,7 +212,7 @@ switch ($this->getAspitSession()->workUserType()) {
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true]); ?>
                 </td>
             </tr>
-            <tr>
+            <tr id="outputSingleCondition">
                 <td class="criteria-cell-label" id="idKamokuSearch">
                     科目
                 </td>
@@ -221,7 +221,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </td>
             </tr>
         <?php endif; ?>
-        <tr id="outputCondition" class="display-none">
+        <tr id="outputListCondition" class="display-none">
             <td class="criteria-cell-label">
                 表示条件
             </td>
@@ -281,6 +281,7 @@ switch ($this->getAspitSession()->workUserType()) {
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
+<input type="hidden" id="idUserType" value="<?= h($this->getAspitSession()->workUserType()) ?>">
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>
