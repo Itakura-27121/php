@@ -281,7 +281,6 @@ switch ($this->getAspitSession()->workUserType()) {
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="idUserType" value="<?= h($this->getAspitSession()->workUserType()) ?>">
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>

@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDenpyoDetails', 'type' => 'post']); ?>
         <div id="newDenpyo">
             <div id="detailArea_loadLayerDenpyoDetails_new">
-                <div class="top-area-new-denpyo">
+                <div class="flexbox-space-between top-area-new-denpyo">
                     <table class="criteria-table flexbox-flex-start">
                         <tr>
                             <td class="criteria-cell-label">改訂番号</td>
@@ -122,7 +122,7 @@ use App\View\AspitFoodView;
                         </tbody>
                     </table>
                 </div>
-                <div class="bottom-area">
+                <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
                         <span>aa</span>
                     </div>
@@ -175,7 +175,7 @@ use App\View\AspitFoodView;
             <?php $historyDenpyoList = [1, 2, 3] //TODO:ダミー値 ?>
             <?php foreach ($historyDenpyoList as $row): ?>
                 <div id="detailArea_loadLayerDenpyoDetails_<?= $row ?>">
-                    <div class="top-area">
+                    <div class="flexbox-space-between top-area">
                         <table class="criteria-table flexbox-flex-start">
                             <tr>
                                 <td class="criteria-cell-label">改訂番号</td>
@@ -262,7 +262,7 @@ use App\View\AspitFoodView;
                             </tbody>
                         </table>
                     </div>
-                    <div class="bottom-area">
+                    <div class="flexbox-space-between bottom-area">
                         <div class="biko-area">
                             <span>aa</span>
                         </div>
