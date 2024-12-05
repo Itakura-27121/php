@@ -9,6 +9,7 @@ namespace App\Controller\Food\Shiire;
 //インポート
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
@@ -599,6 +600,21 @@ class Tsr350Controller extends BaseAspitShiireController
             //}
         }
         return $this->baseDate;
+    }
+
+    /**
+     * 業務モジュールCSSの返却メソッド。
+     *
+     * @return string 業務モジュールCSS。
+     * @see BaseAspitFoodController
+     */
+    protected function getModuleCss(): string
+    {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            return 'Food/Juchu.css';
+        } else {
+            return parent::getModuleCss();
+        }
     }
 
     //endregion
