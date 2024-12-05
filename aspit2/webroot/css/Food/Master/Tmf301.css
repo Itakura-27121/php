@@ -3,7 +3,7 @@
  * 「メニューマスタ詳細」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
- * @version  Rev 24.11.29  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 24.11.29a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  */
 
 
@@ -146,6 +146,11 @@ label.label-with-button {
     color: white;
     border: 1px solid #cccccc;
     border-radius: 5px;
+}
+
+#recipeGenkaReflectOld,
+#recipeGenkaReflectNew {
+    border-radius: 3px;
 }
 
 /*endregion*/
