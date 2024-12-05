@@ -102,6 +102,7 @@
  * @version Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈 & 吉村
  * @version Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  * @version Rev 23.8.21  【保守対応】V2A9-877 勤怠集計表検索後のダウンロードについて（help-10016） by 松尾
+ * @version Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 
 //DateObj
@@ -134,6 +135,7 @@ var useInitValue = true; //True：選択値として遷移時の値を使用 Fal
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
  * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ * @version Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -428,6 +430,7 @@ function afOnloadOnce() { // jshint ignore:line
         aspit.saveCookie("personalCost", "targetNone");
         aspit.saveCookie("personalCostTotal", "targetNone");
         aspit.saveCookie("warning", "targetNone");
+        aspit.saveCookie("kintaiShinsei", "targetNone");
     });
     //明細部フォーム：明細閉じるボタン
     $(document).on("click", ".hide-item", function () {
@@ -1497,6 +1500,7 @@ function as_loadMeisai(vData) {
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
  * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ * @version Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
@@ -1523,6 +1527,7 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $detailTableLoadMeisai.find("." + aspit.loadCookie("personalCost", "targetNone")).addClass("display-none");
             $detailTableLoadMeisai.find("." + aspit.loadCookie("personalCostTotal", "targetNone")).addClass("display-none");
             $detailTableLoadMeisai.find("." + aspit.loadCookie("warning", "targetNone")).addClass("display-none");
+            $detailTableLoadMeisai.find("." + aspit.loadCookie("kintaiShinsei", "targetNone")).addClass("display-none");
             //明細Divを表示
             $("#resultContainer").show();
             break;

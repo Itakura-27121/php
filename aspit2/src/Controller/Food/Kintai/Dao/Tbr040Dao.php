@@ -21,6 +21,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
+ * @version  Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 class Tbr040Dao extends BaseKintaiDao
 {
@@ -497,6 +498,7 @@ SELECT
   , CASE WHEN SVB_勤怠集計表_従業員.適用区分 = 99 AND 応援区分 = 1 THEN 0 ELSE SVB_勤怠集計表_従業員.ｶｳﾝﾄ5金額 END AS ｶｳﾝﾄ5金額_集計用
   , CASE WHEN SVB_勤怠集計表_従業員.適用区分 = 99 AND 応援区分 = 1 THEN 0 ELSE SVB_勤怠集計表_従業員.ｶｳﾝﾄ金額合計 END AS ｶｳﾝﾄ金額合計_集計用
   , CASE WHEN SVB_勤怠集計表_従業員.適用区分 = 99 AND 応援区分 = 1 THEN 0 ELSE SVB_勤怠集計表_従業員.交通費 END AS 交通費_集計用
+  , CASE WHEN SVB_勤怠集計表_従業員.適用区分 = 0 THEN SVB_勤怠集計表_従業員.勤怠申請件数 ELSE 0 END AS 勤怠申請件数_表示集計用
 FROM SVB_勤怠集計表_従業員 WITH(NOLOCK)
   LEFT JOIN (
     SELECT

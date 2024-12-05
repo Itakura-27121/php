@@ -20,8 +20,10 @@ use App\View\AspitFoodView;
  * @var array         $meisaiDataListTotal
  * @var array         $meisaiOuenDataListTotal
  * @var string        $newPageKey
+ * @var string        $kintaiShiftAppUseFlag
  * @version  Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
  * @version  Rev 22.7.5   V2A9-285 勤怠集計表（従業員）における所属店舗表示の仕様変更 by 大隈
+ * @version  Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 ?>
 
@@ -398,6 +400,26 @@ use App\View\AspitFoodView;
                         </thead>
                     </table>
                 </td>
+                <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                    <td class="show-item kintaiShinsei" rowspan="2" nowrap>
+                        <table class="noDisplayButton-table">
+                            <thead>
+                            <tr>
+                                <td class="noDisplayButton-area" nowrap>
+                                    <div id="kintaiShinsei" class="text-button noDisplayButton hide-item">
+                                        ×
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    勤怠<br>申請
+                                </td>
+                            </tr>
+                            </thead>
+                        </table>
+                    </td>
+                <?php endif; ?>
             </tr>
             <tr>
                 <?php for ($i = 1; $i <= (int)$kintaiTotalDataList[0]['単価時間帯使用数']; $i++): ?>
@@ -500,6 +522,10 @@ use App\View\AspitFoodView;
                             </td>
                             <td class="show-item warning" rowspan=<?= h($rowSpan) ?>>
                                 <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
+                            <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                                <td class="show-item kintaiShinsei" rowspan=<?= h($rowSpan) ?>><span><?= h($row['勤怠申請件数_表示集計用']) ?></span>
+                                </td>
+                            <?php endif; ?>
                         <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
@@ -531,6 +557,9 @@ use App\View\AspitFoodView;
                         <td class="total show-item personalCost"><?= h($meisaiDataListTotal['人件費']) ?></td>
                         <td class="total show-item personalCostTotal"><?= h($meisaiDataListTotal['人件費累計']) ?></td>
                         <td class="total show-item warning"></td>
+                        <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                            <td class="total show-item kintaiShinsei"><span><?= h($meisaiDataListTotal['勤怠申請件数']) ?></span></td>
+                        <?php endif; ?>
                     </tr>
                 <?php endif; ?>
             <?php endif; ?>
@@ -604,6 +633,10 @@ use App\View\AspitFoodView;
                             <span><?= h($row['人件費累計応援']) ?></span></td>
                         <td class="record-cell-dakoku-time show-item warning">
                             <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
+                        <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                            <td class="record-cell-dakoku-time show-item kintaiShinsei"><span>0</span></td>
+                        <?php endif; ?>
+
                     </tr>
                 <?php endforeach; ?>
                 <tr>
@@ -633,6 +666,9 @@ use App\View\AspitFoodView;
                     <td class="total show-item personalCost"><?= h($meisaiOuenDataListTotal['人件費応援']) ?></td>
                     <td class="total show-item personalCostTotal"><?= h($meisaiOuenDataListTotal['人件費累計応援']) ?></td>
                     <td class="total show-item warning"></td>
+                    <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                        <td class="total show-item kintaiShinsei"><?= h($meisaiOuenDataListTotal['勤怠申請件数']) ?></td>
+                    <?php endif; ?>
                 </tr>
             <?php endif; ?>
             <tr>
@@ -662,6 +698,9 @@ use App\View\AspitFoodView;
                 <td class="total show-item personalCost"><?= h($kintaiTotalDataTotal['人件費']) ?></td>
                 <td class="total show-item personalCostTotal"><?= h($kintaiTotalDataTotal['人件費累計']) ?></td>
                 <td class="total show-item warning"></td>
+                <?php if ($kintaiShiftAppUseFlag === Tbr040Controller::FLG_ON): ?>
+                    <td class="total show-item kintaiShinsei"><?= h($kintaiTotalDataTotal['勤怠申請件数']) ?></td>
+                <?php endif; ?>
             </tr>
             </tbody>
         </table>

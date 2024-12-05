@@ -43,11 +43,12 @@ use Exception;
  * @version  Rev 22.8.1   V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈 & 吉村
  * @version  Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
  * @version  Rev 23.8.21  【保守対応】V2A9-877 勤怠集計表検索後のダウンロードについて（help-10016） by 松尾
+ * @version  Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 class Tbr040Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '23.8.21';
+    const REVISION = '24.12.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
@@ -130,6 +131,12 @@ class Tbr040Controller extends BaseAspitKintaiController
     const DISPLAY_ORDER_BUSHO = '4';
     /** @var string 表示順：管理区分名 */
     const DISPLAY_ORDER_KANRI_KUBUN = '6';
+
+    /** フラグ */
+    /** False(しない) */
+    const FLG_OFF = '0';
+    /** True(する) */
+    const FLG_ON = '1';
 
     /**
      * 共通で呼び出される初期処理。
@@ -680,6 +687,7 @@ class Tbr040Controller extends BaseAspitKintaiController
             $kintaiTotalDataTotal['出勤日数'] = array_sum(array_column($tempMeisaiDataList, '出勤日数')) + array_sum(array_column($tempMeisaiOuenDataList, '出勤日数応援'));
             $kintaiTotalDataTotal['人件費'] = number_format(((float)array_sum(array_column($tempMeisaiDataList, '人件費')) + (float)array_sum(array_column($tempMeisaiOuenDataList, '人件費応援'))), 0);
             $kintaiTotalDataTotal['人件費累計'] = number_format(((float)array_sum(array_column($tempMeisaiDataList, '人件費累計')) + (float)array_sum(array_column($tempMeisaiOuenDataList, '人件費累計応援'))), 0);
+            $kintaiTotalDataTotal['勤怠申請件数'] = array_sum(array_column($tempMeisaiDataList, '勤怠申請件数_表示集計用')) + array_sum(array_column($tempMeisaiOuenDataList, '勤怠申請件数_表示集計用'));
 
             if ($kintaiTotalDataList[0]['時間表示方法'] === KintaiMaster::TIME_DISPLAY_METHOD_SIXTY) {
                 //時間表示方法：60進表示の場合、合計のデータにフォーマットをかける
@@ -690,6 +698,14 @@ class Tbr040Controller extends BaseAspitKintaiController
                 //明細の合計(応援出以外の小計＋応援入の小計)
                 $kintaiTotalDataTotal = $this->getConvertHourValueToHHMM($kintaiTotalDataTotal, FALSE, $kintaiTotalDataList[0]['単価時間帯使用数']);
             }
+
+            // 勤怠申請の表示制御設定
+            if ($kintaiTotalDataList) {
+                $kintaiShiftAppUseFlag = $kintaiTotalDataList[0]['勤怠シフトアプリ使用フラグ'];
+            } else {
+                $kintaiShiftAppUseFlag = self::FLG_OFF;
+            }
+
             if ($meisaiFormData['newPageKey'] === '') {
                 //データ取得成功時アクセスログの出力
                 $this->logger->accessSuccess('勤怠集計表（従業員）');
@@ -697,7 +713,7 @@ class Tbr040Controller extends BaseAspitKintaiController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'kintaiTotalDataList', 'meisaiFormData', 'searchData', 'newPageKeyList', 'newPageKey', 'meisaiDataList', 'meisaiOuenDataList', 'kintaiTotalDataTotal', 'meisaiDataListTotal', 'meisaiOuenDataListTotal'));
+        $this->set(compact('resultCode', 'kintaiTotalDataList', 'meisaiFormData', 'searchData', 'newPageKeyList', 'newPageKey', 'meisaiDataList', 'meisaiOuenDataList', 'kintaiTotalDataTotal', 'meisaiDataListTotal', 'meisaiOuenDataListTotal', 'kintaiShiftAppUseFlag'));
     }
 
     /**
@@ -1841,6 +1857,7 @@ class Tbr040Controller extends BaseAspitKintaiController
             }
             $totalDataList['ｶｳﾝﾄ金額合計'] = number_format((float)array_sum(array_column($dataList, 'ｶｳﾝﾄ金額合計')), 0);
             $totalDataList['交通費'] = number_format((float)array_sum(array_column($dataList, '交通費')), 0);
+            $totalDataList['勤怠申請件数'] = 0;
         } else {
             //応援出データ含まない
             $totalDataList['実労働時間'] = number_format((float)array_sum(array_column($dataList, '実労働時間')), 2, '.', '');
@@ -1863,6 +1880,7 @@ class Tbr040Controller extends BaseAspitKintaiController
             }
             $totalDataList['ｶｳﾝﾄ金額合計_集計用'] = number_format((float)array_sum(array_column($dataList, 'ｶｳﾝﾄ金額合計_集計用')), 0);
             $totalDataList['交通費_集計用'] = number_format((float)array_sum(array_column($dataList, '交通費_集計用')), 0);
+            $totalDataList['勤怠申請件数'] = array_sum(array_column($dataList, '勤怠申請件数_表示集計用'));
         }
 
         return $totalDataList;
