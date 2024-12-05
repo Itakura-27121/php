@@ -132,12 +132,6 @@ class Tbr040Controller extends BaseAspitKintaiController
     /** @var string 表示順：管理区分名 */
     const DISPLAY_ORDER_KANRI_KUBUN = '6';
 
-    /** フラグ */
-    /** False(しない) */
-    const FLG_OFF = '0';
-    /** True(する) */
-    const FLG_ON = '1';
-
     /**
      * 共通で呼び出される初期処理。
      */
@@ -703,7 +697,7 @@ class Tbr040Controller extends BaseAspitKintaiController
             if ($kintaiTotalDataList) {
                 $kintaiShiftAppUseFlag = $kintaiTotalDataList[0]['勤怠シフトアプリ使用フラグ'];
             } else {
-                $kintaiShiftAppUseFlag = self::FLG_OFF;
+                $kintaiShiftAppUseFlag = false;
             }
 
             if ($meisaiFormData['newPageKey'] === '') {
