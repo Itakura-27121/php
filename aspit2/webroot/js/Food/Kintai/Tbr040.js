@@ -134,8 +134,6 @@ var useInitValue = true; //True：選択値として遷移時の値を使用 Fal
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
- * @version Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
@@ -487,7 +485,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInitialize(vResetFlg) {
     if (vResetFlg) {
@@ -667,7 +664,6 @@ function asInitialize(vResetFlg) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -685,7 +681,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     if (isModified_layerForm_loadLayerPdfPattern) {
@@ -721,8 +716,6 @@ function asToggleSearchBlock(vFlg) {
 
 /**
  * 日付指定の変更時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asChangeDateMethod() {
     var $targetGetsudoArea = $("#targetGetsudo");
@@ -743,8 +736,6 @@ function asChangeDateMethod() {
 
 /**
  * 管理区分条件の変更時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asChangeKanriKubunConditions() {
     var $kanriKubunConditionsOr = $("#kanriKubunConditionsOr");
@@ -765,8 +756,6 @@ function asChangeKanriKubunConditions() {
 
 /**
  * 対象期間の変更時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asChangeTargetDate() {
     var targetDateFrom = $("#targetDateFrom_Y").val() + "/" + ("0" + $("#targetDateFrom_M").val()).slice(-2) + "/" + ("0" + $("#targetDateFrom_D").val()).slice(-2);
@@ -783,8 +772,6 @@ function asChangeTargetDate() {
 
 /**
  * 帳票出力フォーマットの変更時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asChangePdfFormatList() {
     if ($("#pdfFormatList").val() === "0") {
@@ -799,7 +786,6 @@ function asChangePdfFormatList() {
  * ﾊﾟﾀｰﾝ名ﾌﾟﾙﾀﾞｳﾝ変更時(検索画面)
  *
  * @param xSelVal
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asjSetPatternForSearch(xSelVal) {
     var xVal;
@@ -823,7 +809,6 @@ function asjSetPatternForSearch(xSelVal) {
  * ﾊﾟﾀｰﾝ名ﾌﾟﾙﾀﾞｳﾝ変更時(帳票出力ﾊﾟﾀｰﾝ設定画面)
  *
  * @param xSelVal
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asjSetPatternForPattern(xSelVal) {
     var xVal;
@@ -852,8 +837,6 @@ function asjSetPatternForPattern(xSelVal) {
 
 /**
  * 登録ボタン押下時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickInsertData() {
     //一番上にスクロールさせる
@@ -881,7 +864,6 @@ function asOnClickInsertData() {
  * 登録実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInsertData(vData) {
     //処理待ち画像表示
@@ -916,7 +898,6 @@ function asInsertData(vData) {
  * 入力検索条件を検証する(帳票出力ﾊﾟﾀｰﾝレイヤ)。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function afValidate_loadLayerPdfPattern() {
     //パターン名：シングルクォート「'」、ダブルクォート「"」を除去
@@ -939,7 +920,6 @@ function afValidate_loadLayerPdfPattern() {
  * 出力履歴、プレビュー、ダウンロードボタン押下時処理。
  *
  * @param vOutputType 出力タイプ(preview:プレビュー、download:ダウンロード、outputLog:出力履歴)
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickOutputLog(vOutputType) {
     //一番上にスクロールさせる
@@ -980,7 +960,6 @@ function asOnClickOutputLog(vOutputType) {
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param vOutputType 出力タイプ(preview:プレビュー、download:ダウンロード、outputLog:出力履歴)
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOpenOutputLogLayer(vData, vOutputType) {
     if ($(searchForm.outputLogClose).val() === "1") {
@@ -1023,8 +1002,6 @@ function asOpenOutputLogLayer(vData, vOutputType) {
 
 /**
  * 出力履歴レイヤ表示処理(最終)。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOpenOutputLogLayer_last(vData) {
     if ($(searchForm.outputLogClose).val() === "1") {
@@ -1059,8 +1036,6 @@ function asOpenOutputLogLayer_last(vData) {
 
 /**
  * 出力履歴レイヤ初期化処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInitialize_OutputLog() {
     switch ($("#resultCode_loadLayerOutputLog").val() - 0) {
@@ -1083,7 +1058,6 @@ function asInitialize_OutputLog() {
  * 登録実行処理(出力履歴レイヤ)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInsertDataOutputLog(vData) {
     //Ajax呼び出し
@@ -1128,8 +1102,6 @@ function asInsertDataOutputLog(vData) {
  * 処理ステータス更新チェック処理(出力履歴レイヤ)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
- * @version Rev 20.8.27  No.152 PHPバージョンアップ（s-1065） asUpdateCheckOutputLogの再帰実行指示後に処理を終了 by 鈴木
  */
 function asUpdateCheckOutputLog(vData) {
     //Ajax呼び出し
@@ -1199,7 +1171,6 @@ function asUpdateCheckOutputLog(vData) {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -1208,8 +1179,6 @@ function asShowMainMessage(vMessage) {
 
 /**
  * メッセージ表示ブロックを非表示にする。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asHideMainMessage() {
     $("#messageText").empty();
@@ -1220,7 +1189,6 @@ function asHideMainMessage() {
  * メッセージ表示ブロックに指定メッセージを表示する(出力履歴レイヤ)。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asShowOutputLogMessage(vMessage) {
     $("#messageText_loadLayerOutputLog").html(aspit.lfToBr(vMessage));
@@ -1231,8 +1199,6 @@ function asShowOutputLogMessage(vMessage) {
 
 /**
  * メッセージ表示ブロックを非表示にする(出力履歴レイヤ)。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asHideOutputLogMessage() {
     $("#messageText_loadLayerOutputLog").empty();
@@ -1245,7 +1211,6 @@ function asHideOutputLogMessage() {
  * メッセージ表示ブロックに指定メッセージを表示する(帳票出力ﾊﾟﾀｰﾝレイヤ)。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asShowPdfPatternMessage(vMessage) {
     $("#messageText_loadLayerPdfPattern").html(aspit.lfToBr(vMessage));
@@ -1254,8 +1219,6 @@ function asShowPdfPatternMessage(vMessage) {
 
 /**
  * メッセージ表示ブロックを非表示にする(帳票出力ﾊﾟﾀｰﾝレイヤ)。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asHidePdfPatternMessage() {
     $("#messageText_loadLayerPdfPattern").empty();
@@ -1264,8 +1227,6 @@ function asHidePdfPatternMessage() {
 
 /**
  * 検索実行ボタン押下時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClick_loadMeisai() {
     asHideMainMessage();
@@ -1308,7 +1269,6 @@ function asOnClick_loadMeisai() {
  * 登録実行処理(明細)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInsertDataMeisai(vData) {
     //処理待ち画像表示
@@ -1361,7 +1321,6 @@ function asInsertDataMeisai(vData) {
  * asLoadCommonFunctionKintaiBatchの成功時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asLoadCommonFunctionKintaiBatch_success(jsonOfWait) {
     aspit.log(jsonOfWait, "asLoadCommonFunctionKintaiBatch_success");
@@ -1383,7 +1342,6 @@ function asLoadCommonFunctionKintaiBatch_success(jsonOfWait) {
  * asLoadCommonFunctionKintaiBatchのエラー時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asLoadCommonFunctionKintaiBatch_error(jsonOfWait) {
     aspit.log(jsonOfWait, "asLoadCommonFunctionKintaiBatch_error");
@@ -1397,7 +1355,6 @@ function asLoadCommonFunctionKintaiBatch_error(jsonOfWait) {
  * asLoadCommonFunctionKintaiBatchの完了時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asLoadCommonFunctionKintaiBatch_complete(jsonOfWait) {
     aspit.log(jsonOfWait, "asLoadCommonFunctionKintaiBatch_complete");
@@ -1408,7 +1365,6 @@ function asLoadCommonFunctionKintaiBatch_complete(jsonOfWait) {
  * 入力検索条件を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function afValidate_loadMeisai() {
     //対象期間
@@ -1473,7 +1429,6 @@ function afValidate_loadMeisai() {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function as_loadMeisai(vData) {
     //処理待ち画像表示
@@ -1499,8 +1454,6 @@ function as_loadMeisai(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
- * @version Rev 24.12.4  V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
@@ -1549,7 +1502,6 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function as_loadMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -1562,7 +1514,6 @@ function as_loadMeisai_error(responseText, textStatus, jqXHR) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
     //検索条件入力部非表示化
@@ -1575,7 +1526,6 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
  * 全データ出力 or 選択データ出力ボタン押下時処理。
  *
  * @param vButtonType 全データ出力 or 選択データ出力
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickDataOutput(vButtonType) {
     asHideMainMessage();
@@ -1596,7 +1546,6 @@ function asOnClickDataOutput(vButtonType) {
  * 登録実行処理(出力データ)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInsertDataOutputData(vData) {
     //処理待ち画像表示
@@ -1650,7 +1599,6 @@ function asInsertDataOutputData(vData) {
  * asLoadCommonFunctionKintaiBatchの成功時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asLoadCommonFunctionKintaiBatch_preview_success(jsonOfWait) {
     aspit.log(jsonOfWait, "asLoadCommonFunctionKintaiBatch_preview_success");
@@ -1668,7 +1616,6 @@ function asLoadCommonFunctionKintaiBatch_preview_success(jsonOfWait) {
  * 氏名リンク押下時処理。
  *
  * @param vData 勤怠一覧表に必要なデータ
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickShainName(vData) {
     asHideMainMessage();
@@ -1686,7 +1633,6 @@ function asOnClickShainName(vData) {
  * 登録実行処理(勤怠一覧表)。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asInsertDataKintaiResultList(vData) {
     //処理待ち画像表示
@@ -1740,7 +1686,6 @@ function asInsertDataKintaiResultList(vData) {
  * asLoadCommonFunctionKintaiBatchの成功時処理。
  *
  * @param jsonOfWait
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asLoadCommonFunctionKintaiBatch_previewKintaiResult_success(jsonOfWait) {
     aspit.log(jsonOfWait, "asLoadCommonFunctionKintaiBatch_previewKintaiResult_success");
@@ -1756,8 +1701,6 @@ function asLoadCommonFunctionKintaiBatch_previewKintaiResult_success(jsonOfWait)
 
 /**
  * 帳票出力フォーマットリンク押下時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClick_loadLayerPdfPattern() {
     asHideMainMessage();
@@ -1780,7 +1723,6 @@ function asOnClick_loadLayerPdfPattern() {
  * 帳票出力ﾊﾟﾀｰﾝレイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function as_loadLayerPdfPattern(vData) {
     var xLayerLevel = 1;
@@ -1817,7 +1759,6 @@ function as_loadLayerPdfPattern(vData) {
  * 明細部の改ページ単位変更時処理。
  *
  * @param vObj 選択変更<select>
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asChangeNewPageUnit(vObj) {
     searchForm.newPageKey.value = vObj.value;
@@ -1826,8 +1767,6 @@ function asChangeNewPageUnit(vObj) {
 
 /**
  * 前のデータボタン押下時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickPagePrev() {
     searchForm.newPageKey.value = jQuery("#newPageUnit").children(":selected").prev().val();
@@ -1836,8 +1775,6 @@ function asOnClickPagePrev() {
 
 /**
  * 次のデータボタン押下時処理。
- *
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asOnClickPageNext() {
     searchForm.newPageKey.value = jQuery("#newPageUnit").children(":selected").next().val();
@@ -1848,7 +1785,6 @@ function asOnClickPageNext() {
  * ダウンロードファイルを取得する。
  *
  * @param vFileName 対象ファイル名
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asDownloadFile(vFileName) {
     $(downloadFileForm.fileName).prop("value", vFileName);
@@ -1861,7 +1797,6 @@ function asDownloadFile(vFileName) {
  *
  * @param vFileName 対象ファイル名
  * @param vTitle    タイトル
- * @version Rev 18.7.10  No.17_001 勤怠大改修PJ_1次（s-682） 新規作成 by 吉村み
  */
 function asPreviewPdf(vFileName, vTitle) {
     aspit.showFileServerPdf(vFileName, vTitle);
