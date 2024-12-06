@@ -138,6 +138,7 @@
  * @version Rev 19.1.8   No.17_089 勤怠大改修PJ_3次 打刻差異(抽出条件)追加 by 岩武
  * @version Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
  * @version Rev 20.1.30  No.19_017 警告機能追加(s-939、s-1006)  警告者一覧への遷移と戻り処理追加 by 力久
+ * @version Rev 24.11.22 V2A9-454  勤怠申請時の通知・表示機能追加（s-1205） by 堺
  */
 
 //DateObj
@@ -1895,7 +1896,7 @@ function asSetCriteriaForHistoryLog() {
  */
 function asAllDisplay() {
     //勤怠
-    for (var xIdx0 = 0; xIdx0 <= 11; xIdx0++) {
+    for (var xIdx0 = 0; xIdx0 <= 12; xIdx0++) {
         if (xIdx0 === 4) {
             //単価1～4時間
             for (var xIdx1 = 0; xIdx1 <= 4; xIdx1++) {
