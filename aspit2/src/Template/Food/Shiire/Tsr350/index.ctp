@@ -24,6 +24,10 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $settingList
  * @var int           $pageLimit
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var string        $defaultYear
+ * @var string        $defaultDate
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -121,19 +125,19 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
             <td class="cell-criteria-field">
                 <?php /* TODO: 最小、最大、表示日付ダミー値 */ ?>
                 <div id="targetNendo" class="display-none">
-                    <?= $this->AspitFood->numberselect('targetYear_Y', range(2000, 2050), ['id' => 'idTargetYear', 'val' => '2024']); ?>
+                    <?= $this->AspitFood->numberselect('targetYear_Y', range($minYear, $maxYear), ['id' => 'idTargetYear', 'val' => $defaultYear]); ?>
                     <label for="shimeY_input">年度</label>
                     <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
                     <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
                 </div>
                 <div id="targetGetsudo" class="display-none">
-                    <?= $this->AspitFood->nengetsu('targetGetsudo', '2000', '2050', '2024/11/27', ['getsudo' => true]); ?>
+                    <?= $this->AspitFood->nengetsu('targetGetsudo', $minYear, $maxYear, $defaultDate, ['getsudo' => true]); ?>
                 </div>
                 <div id="targetDateFromTo">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', '2000', '2050', '2024/11/27'); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, $defaultDate); ?>
                     ～
                     <span id="targetDateTo">
-                        <?= $this->AspitFood->nengappi('targetDateTo', '2000', '2050', '2024/11/27'); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, $defaultDate); ?>
                     </span>
                 </div>
             </td>

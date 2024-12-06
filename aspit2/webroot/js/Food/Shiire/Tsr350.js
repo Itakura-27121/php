@@ -364,7 +364,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    if (is_Shiiresaki) {
+    if (is_shiiresaki) {
         aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
         aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
     } else {
@@ -449,7 +449,7 @@ function asInitialize(vResetFlg) {
         $("#commandLoadLayerDenpyoDetails,#commandKickExePreview,#commandLoadHistoryLayer,#commandConfigurePdf,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    if (is_Shiiresaki) {
+    if (is_shiiresaki) {
         //仕入先ユーザの場合
         dfd_eigyosho().then(function () {
             return dfd_kigyo();

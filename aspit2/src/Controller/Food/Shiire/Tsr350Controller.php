@@ -7,12 +7,12 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire;
 
 //インポート
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -20,9 +20,7 @@ use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitShiireController;
 use App\Controller\Food\Shiire\Dao\Tsr350Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -59,17 +57,8 @@ class Tsr350Controller extends BaseAspitShiireController
     const REVISION = '24.11.22';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 帳票履歴表示日数　直近1日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 1;
     //TODO: 使わない定数は削除すること
     //endregion
 
@@ -107,30 +96,72 @@ class Tsr350Controller extends BaseAspitShiireController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '訂正伝票・削除履歴画面';
+            parent::initializeForIndexPage(18014, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tsr350Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
-            } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            }
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+            $workUserType = $this->getAspitSession()->workUserType();
+            $defaultDateTime = date_create_immutable('today');
+            $minYear = $defaultDateTime->modify('-10 year')->format('Y');
+            $maxYear = $defaultDateTime->modify('+1 year')->format('Y');
+            $defaultYear = $defaultDateTime->format('Y');
+            $defaultDate = $defaultDateTime->format('Y/m/d');
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //TODO: 企業・科目・仕入先・電子帳簿マスタ存在チェックはDao製造までコメントアウト
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
+            if ($workUserType == UserType::SHIIRE) {
+                //-->企業リストの存在チェック
+//                if (!$dao->selectExistKigyoList($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+//                    return;
+//                }
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
                     return;
                 }
+                //-->科目リストの存在チェック
+//                if (!$dao->selectExistKamokuList($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '科目'));
+//                    return;
+//                }
+                //-->電子帳簿利用区分_納品明細書を利用する仕入先かチェック
+//                if (!$dao->selectExistFlgDenahiChobo($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+//                    return;
+//                }
+            } else {
+                if (!$this->isTenpo()) {
+                    //-->店舗リストの存在チェック
+                    if (!$dao->selectExistTenpoList($criteria)) {
+                        $this->viewBuilder()->setTemplate('error');
+                        $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                        return;
+                    }
+                }
+                //-->仕入先リストの存在チェック
+                if ($this->isTenpo()) {
+                    $criteria += ['tenpoCode' => $this->getWorkBrcCode()];
+                }
+                //-->仕入先リストの存在チェック
+//                if (!$dao->selectExistShiiresakiList($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '仕入先'));
+//                    return;
+//                }
+                //-->電子帳簿利用区分_納品明細書を利用する企業かチェック
+//                if (!$dao->selectExistFlgDenahiChobo($criteria)) {
+//                    $this->viewBuilder()->setTemplate('error');
+//                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+//                    return;
+//                }
             }
 
             //・設定リストの取得
@@ -153,7 +184,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -536,7 +567,6 @@ class Tsr350Controller extends BaseAspitShiireController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
 //    /**
 //     * 企業店舗選択の返却。
 //     *
@@ -547,7 +577,11 @@ class Tsr350Controller extends BaseAspitShiireController
 //     */
 //    public function getKigyoTenpo(): string
 //    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+//        if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
+//            return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+//        } else {
+//            return '';
+//        }
 //    }
 
     /**
@@ -558,14 +592,11 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
+            //引数依存
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -576,7 +607,6 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -589,15 +619,20 @@ class Tsr350Controller extends BaseAspitShiireController
     public function getBaseDate(): string
     {
         if ($this->baseDate === NULL) {
-            $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
+            if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
+                //仕入先ユーザの場合
+                $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
+            } else {
+                $dao = new MKigyoDao($this);
+                try {
+                    //ログイン企業情報取得
+                    $itemKigyo = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
+                    //月度開始日を取得
+                    $this->baseDate = $this->getGetsudoDateByDate(date_create_immutable()->format(DateTimeUtility::DATE), $itemKigyo['締日'])['from'];
+                } catch (AspitException $e) {
+                    $this->baseDate = '';
+                }
+            }
         }
         return $this->baseDate;
     }
