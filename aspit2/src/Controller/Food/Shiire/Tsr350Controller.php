@@ -211,7 +211,13 @@ class Tsr350Controller extends BaseAspitShiireController
             'createDateTime' => '',
             'protoName'      => '',
         ];
-        $dao = new Tsr350Dao($this);
+        $workUserType = $this->getAspitSession()->workUserType();
+        //TODO:利用者区分でDaoを切り替える
+        if ($workUserType == UserType::SHIIRE) {
+            $dao = new Tsr350Dao($this);
+        } else {
+            $dao = new Tsr350Dao($this);
+        }
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
@@ -221,7 +227,13 @@ class Tsr350Controller extends BaseAspitShiireController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Tsr350Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                if ($requestData['outputMethod'] == "0") {
+                    //単票(6行明細)選択
+                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータ登録');
+                } else {
+                    //一覧(6行明細×4伝票)選択
+                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータ登録');
+                }
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -229,7 +241,13 @@ class Tsr350Controller extends BaseAspitShiireController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Tsr350Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                if ($requestData['outputMethod'] == "0") {
+                    //単票(6行明細)選択
+                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータ更新');
+                } else {
+                    //一覧(6行明細×4伝票)選択
+                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータ更新');
+                }
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -238,7 +256,13 @@ class Tsr350Controller extends BaseAspitShiireController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tsr350Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            if ($requestData['outputMethod'] == "0") {
+                //単票(6行明細)選択
+                $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータのレコードを取得');
+            } else {
+                //一覧(6行明細×4伝票)選択
+                $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータのレコードを取得');
+            }
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -253,56 +277,6 @@ class Tsr350Controller extends BaseAspitShiireController
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/shiire/tsr350/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Tsr350Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Tsr350Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Tsr350Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tsr350Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -333,12 +307,20 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 業務要件に応じて実装してください。
         try {
             if ($requestData['createDateTime']) {
-                //ワーク作成済：出力のみ
+                //ワーク作成済
+                //「選択データ出力」押下：ワークの更新と出力
+                //伝票詳細履歴レイヤ「プレビュー」押下：出力のみ
                 $execKubun = '2';
             } else {
-                //プレビュー：ワーク作成と出力
+                //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
                 $execKubun = '3';
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //TODO:ワーク作成
+
+            }
+            if ($requestData['outputMethod'] == "1" || !$requestData['isSinglePreview']) {
+                //TODO：ワークテーブルに各種合計データを登録
+
             }
 
             //・トランザクション処理
@@ -351,7 +333,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（2:出力のみ、3:プレビュー） バッチ処理ID プレビューログID ワーク作成日時 AspitId
+            //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID 帳票出力SQL xml(帳票レイアウトファイル名)
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
@@ -567,6 +549,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
+    //TODO:企業の場合、初期表示でエラーになるため考え直し
 //    /**
 //     * 企業店舗選択の返却。
 //     *
