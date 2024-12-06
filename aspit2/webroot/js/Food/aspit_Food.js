@@ -305,231 +305,299 @@ if (typeof (window.Aspit) === "undefined") {
         const $idScrollBlock = $("#idScrollBlock");
 
         let clickEvent = "click";
-        if (aspit.isSmartphone() || aspit.isTablet()) {
-            clickEvent = "touchend";
+        try {
+            if (aspit.isSmartphone() || aspit.isTablet()) {
+                clickEvent = "touchend";
+            }
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         //メニューに戻るの割り当て
-        $(document).on(clickEvent, "#commandBackToMenu", function () {
-            $("#commandBackToMenu").prop("disabled", true);
-            //メニューに戻る（コマンドリスト）
-            if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+        try {
+            $(document).on(clickEvent, "#commandBackToMenu", function () {
+                $("#commandBackToMenu").prop("disabled", true);
+                //メニューに戻る（コマンドリスト）
+                if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+                    window.setTimeout(function () {
+                        //100ミリ秒後にdisabledを解除
+                        $("#commandBackToMenu").prop("disabled", false);
+                    }, 100);
+                    return;
+                }
+                formBackToMenu.submit();
                 window.setTimeout(function () {
                     //100ミリ秒後にdisabledを解除
                     $("#commandBackToMenu").prop("disabled", false);
                 }, 100);
-                return;
-            }
-            formBackToMenu.submit();
-            window.setTimeout(function () {
-                //100ミリ秒後にdisabledを解除
-                $("#commandBackToMenu").prop("disabled", false);
-            }, 100);
-        });
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
         //ＴＯＰに戻るの割り当て
-        $(document).on("click", "#commandBackToTop", function () {
-            $("#commandBackToTop").prop("disabled", true);
-            //ＴＯＰに戻る（コマンドリスト）
-            if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+        try {
+            $(document).on("click", "#commandBackToTop", function () {
+                $("#commandBackToTop").prop("disabled", true);
+                //ＴＯＰに戻る（コマンドリスト）
+                if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+                    window.setTimeout(function () {
+                        //100ミリ秒後にdisabledを解除
+                        $("#commandBackToTop").prop("disabled", false);
+                    }, 100);
+                    return;
+                }
+                formPortalTop.submit();
                 window.setTimeout(function () {
                     //100ミリ秒後にdisabledを解除
                     $("#commandBackToTop").prop("disabled", false);
                 }, 100);
-                return;
-            }
-            formPortalTop.submit();
-            window.setTimeout(function () {
-                //100ミリ秒後にdisabledを解除
-                $("#commandBackToTop").prop("disabled", false);
-            }, 100);
-        });
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
         //（ウィンドウを）閉じるの割り当て
-        $(document).on("click", "#commandWindowClose", function () {
-            $("#commandWindowClose").prop("disabled", true);
-            //閉じる（コマンドリスト）
-            if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+        try {
+            $(document).on("click", "#commandWindowClose", function () {
+                $("#commandWindowClose").prop("disabled", true);
+                //閉じる（コマンドリスト）
+                if (aspit.isFunction(afConfirmForPageClosing) && !afConfirmForPageClosing()) {
+                    window.setTimeout(function () {
+                        //100ミリ秒後にdisabledを解除
+                        $("#commandWindowClose").prop("disabled", false);
+                    }, 100);
+                    return;
+                }
+                window.close();
                 window.setTimeout(function () {
-                    //100ミリ秒後にdisabledを解除
+                    //（念のため）100ミリ秒後にdisabledを解除
                     $("#commandWindowClose").prop("disabled", false);
                 }, 100);
-                return;
-            }
-            window.close();
-            window.setTimeout(function () {
-                //（念のため）100ミリ秒後にdisabledを解除
-                $("#commandWindowClose").prop("disabled", false);
-            }, 100);
-        });
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
         //帳票設定レイヤのボタンの割り当て
-        $(document).on("click", "#configurePdf_actionClear", function () {
-            $("#configurePdf_actionClear").prop("disabled", true);
-            //クリアボタン（※実質リセット）
-            formConfigurePdf.reset();
-            window.setTimeout(function () {
-                //100ミリ秒後にdisabledを解除
-                $("#configurePdf_actionClear").prop("disabled", false);
-            }, 100);
-        });
-        $(document).on("click", "#configurePdf_actionUpdate", function () {
-            $("#configurePdf_actionUpdate").prop("disabled", true);
-            //設定ボタン
-            aspit.updateConfigurePdfLayer();
-            window.setTimeout(function () {
-                //100ミリ秒後にdisabledを解除
-                $("#configurePdf_actionUpdate").prop("disabled", false);
-            }, 100);
-        });
+        try {
+            $(document).on("click", "#configurePdf_actionClear", function () {
+                $("#configurePdf_actionClear").prop("disabled", true);
+                //クリアボタン（※実質リセット）
+                formConfigurePdf.reset();
+                window.setTimeout(function () {
+                    //100ミリ秒後にdisabledを解除
+                    $("#configurePdf_actionClear").prop("disabled", false);
+                }, 100);
+            });
+            $(document).on("click", "#configurePdf_actionUpdate", function () {
+                $("#configurePdf_actionUpdate").prop("disabled", true);
+                //設定ボタン
+                aspit.updateConfigurePdfLayer();
+                window.setTimeout(function () {
+                    //100ミリ秒後にdisabledを解除
+                    $("#configurePdf_actionUpdate").prop("disabled", false);
+                }, 100);
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
 
         //項目説明レイヤの表示用
-        $(document).on("click", ".description", function () {
-            const xDescriptionId = $(this).find(".id").val();
-            let $xLayerContainer = $("#" + xDescriptionId);
-            if ($xLayerContainer.length === 0) {
-                const xMergeData = [{"name": "descriptionId", "value": xDescriptionId}];
-                const xData = aspit.getFormData(null, xMergeData, null);
-                $.ajax({
-                    url: URL_DESCRIPTION,
-                    data: xData,
-                    type: "POST",
-                    timeout: 0,
-                    cache: false,
-                    dataType: "text",
-                    success: function (data) {
-                        aspit.log(data, "showDescription");
-                        $("#layerDescriptions").append(data);
-                        $xLayerContainer = $("#" + xDescriptionId);
-                        aspit.openLayerByContainerAndBackground($xLayerContainer, $("#layerLevel3Background"));
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        aspit.log(jqXHR, "showDescription");
-                        aspit.log(errorThrown);
-                        if (jqXHR.responseText && (isDebug || jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
-                            //画面全体を受信したページに置換
-                            $("html").empty().append(jqXHR.responseText);
+        try {
+            $(document).on("click", ".description", function () {
+                const xDescriptionId = $(this).find(".id").val();
+                let $xLayerContainer = $("#" + xDescriptionId);
+                if ($xLayerContainer.length === 0) {
+                    const xMergeData = [{"name": "descriptionId", "value": xDescriptionId}];
+                    const xData = aspit.getFormData(null, xMergeData, null);
+                    $.ajax({
+                        url: URL_DESCRIPTION,
+                        data: xData,
+                        type: "POST",
+                        timeout: 0,
+                        cache: false,
+                        dataType: "text",
+                        success: function (data) {
+                            aspit.log(data, "showDescription");
+                            $("#layerDescriptions").append(data);
+                            $xLayerContainer = $("#" + xDescriptionId);
+                            aspit.openLayerByContainerAndBackground($xLayerContainer, $("#layerLevel3Background"));
+                        },
+                        error: function (jqXHR, textStatus, errorThrown) {
+                            aspit.log(jqXHR, "showDescription");
+                            aspit.log(errorThrown);
+                            if (jqXHR.responseText && (isDebug || jqXHR.responseText.indexOf("__ASPIT_CUSTOM_ERROR__") > -1)) {
+                                //画面全体を受信したページに置換
+                                $("html").empty().append(jqXHR.responseText);
+                            }
                         }
+                    });
+                } else {
+                    if (!$xLayerContainer.hasClass("layer-description")) {
+                        $xLayerContainer.addClass("layer-description");
                     }
-                });
-            } else {
-                if (!$xLayerContainer.hasClass("layer-description")) {
-                    $xLayerContainer.addClass("layer-description");
+                    aspit.openLayerByContainerAndBackground($xLayerContainer, $("#layerLevel3Background"));
                 }
-                aspit.openLayerByContainerAndBackground($xLayerContainer, $("#layerLevel3Background"));
-            }
-        });
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
 
         //レイヤ関連の処理紐づけ
-        $("#layerLevel1Background").click(function () {
-            aspit.closeLayer(1);
-        });
-        $("#layerLevel2Background").click(function () {
-            aspit.closeLayer(2);
-        });
-        $("#layerLevel3Background").click(function () {
-            aspit.closeLayer(3);
-        });
-        $(document).on(clickEvent, ".layer-closer-1", function () {
-            aspit.closeLayer(1);
-            return false;
-        });
-        $(document).on(clickEvent, ".layer-closer-2", function () {
-            aspit.closeLayer(2);
-            return false;
-        });
-        $(document).on(clickEvent, ".layer-closer-3, .layer-closer-description", function () {
-            aspit.closeLayer(3);
-            return false;
-        });
+        try {
+            $("#layerLevel1Background").click(function () {
+                aspit.closeLayer(1);
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            $("#layerLevel2Background").click(function () {
+                aspit.closeLayer(2);
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            $("#layerLevel3Background").click(function () {
+                aspit.closeLayer(3);
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            $(document).on(clickEvent, ".layer-closer-1", function () {
+                aspit.closeLayer(1);
+                return false;
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            $(document).on(clickEvent, ".layer-closer-2", function () {
+                aspit.closeLayer(2);
+                return false;
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            $(document).on(clickEvent, ".layer-closer-3, .layer-closer-description", function () {
+                aspit.closeLayer(3);
+                return false;
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
 
         //カレンダーレイヤ関連の処理紐づけ
-        $("#layerCalender_actionClose").on("click", function () {
-            aspit.closeLayer(_CurrentDateObj.layerLevel);
-        });
-        $("#layerCalender_actionCalendarPrevYear").on("click", function () {
-            if ($(this).hasClass("calendar-button")) {
-                aspit.startCalenderPagination("PrevYear");
-            }
-        });
-        $("#layerCalender_actionCalendarNextYear").on("click", function () {
-            if ($(this).hasClass("calendar-button")) {
-                aspit.startCalenderPagination("NextYear");
-            }
-        });
-        $("#layerCalender_actionCalendarPrevMonth").on("click", function () {
-            if ($(this).hasClass("calendar-button")) {
-                aspit.startCalenderPagination("PrevMonth");
-            }
-        });
-        $("#layerCalender_actionCalendarNextMonth").on("click", function () {
-            if ($(this).hasClass("calendar-button")) {
-                aspit.startCalenderPagination("NextMonth");
-            }
-        });
-        $("#layerCalender_actionReset").on("click", function () {
-            aspit.startCalenderPagination("Reset");
-        });
-        $("#layerCalenderContainer").find("table.calendar-main>tbody>tr>td").on("click", function () {
-            const xDate = $(this).find(".calendar-date").val();
-            if (xDate) {
-                aspit.choiceDate(xDate);
-            }
-        });
+        try {
+            $("#layerCalender_actionClose").on("click", function () {
+                aspit.closeLayer(_CurrentDateObj.layerLevel);
+            });
+            $("#layerCalender_actionCalendarPrevYear").on("click", function () {
+                if ($(this).hasClass("calendar-button")) {
+                    aspit.startCalenderPagination("PrevYear");
+                }
+            });
+            $("#layerCalender_actionCalendarNextYear").on("click", function () {
+                if ($(this).hasClass("calendar-button")) {
+                    aspit.startCalenderPagination("NextYear");
+                }
+            });
+            $("#layerCalender_actionCalendarPrevMonth").on("click", function () {
+                if ($(this).hasClass("calendar-button")) {
+                    aspit.startCalenderPagination("PrevMonth");
+                }
+            });
+            $("#layerCalender_actionCalendarNextMonth").on("click", function () {
+                if ($(this).hasClass("calendar-button")) {
+                    aspit.startCalenderPagination("NextMonth");
+                }
+            });
+            $("#layerCalender_actionReset").on("click", function () {
+                aspit.startCalenderPagination("Reset");
+            });
+            $("#layerCalenderContainer").find("table.calendar-main>tbody>tr>td").on("click", function () {
+                const xDate = $(this).find(".calendar-date").val();
+                if (xDate) {
+                    aspit.choiceDate(xDate);
+                }
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
 
         //ウィンドウスクロールイベントに処理紐づけ
         // MEMO：コマンド部は当面固定する。
-        const $commandAnchor = $("#commandAnchor");
-        $commandAnchor.addClass("fixed");
-        // var commandAnchorTop = $commandAnchor.offset().top;
-        $(window).scroll(function () {
-            const scrollTop = jQuery(window).scrollTop();
-            // if (scrollTop > commandAnchorTop) {
-            //     $commandAnchor.addClass("fixed");
-            // } else {
-            //     $commandAnchor.removeClass("fixed");
-            // }
-            if (scrollTop <= 0) {
-                $idScrollBlock.css("display", "none");
-            } else {
-                $idScrollBlock.css("display", "block");
-            }
-        });
+        try {
+            const $commandAnchor = $("#commandAnchor");
+            $commandAnchor.addClass("fixed");
+            // var commandAnchorTop = $commandAnchor.offset().top;
+            $(window).scroll(function () {
+                const scrollTop = jQuery(window).scrollTop();
+                // if (scrollTop > commandAnchorTop) {
+                //     $commandAnchor.addClass("fixed");
+                // } else {
+                //     $commandAnchor.removeClass("fixed");
+                // }
+                if (scrollTop <= 0) {
+                    $idScrollBlock.css("display", "none");
+                } else {
+                    $idScrollBlock.css("display", "block");
+                }
+            });
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
 
         //スクロール用<div>押下時、一番上にスクロールさせる
-        $idScrollBlock.on("click", function () {
-            window.scrollTo(0, 0);
-        });
-
-        if (useChatbot) {
-            //チャットボットの初期化を行う
-            (function (c, n, s) {
-                if (c[n] === void 0) {
-                    c["ULObject"] = n;
-                    c[n] = c[n] || function () {
-                        (c[n].q = c[n].q || []).push(arguments);
-                    };
-                    c[n].l = 1 * new Date();
-                    const e = document.createElement("script");
-                    e.async = 1;
-                    e.src = s + "/chatbot.js";
-                    const t = document.getElementsByTagName("script")[0];
-                    t.parentNode.insertBefore(e, t);
-                }
-            })(window, "ul_widget", "https://support-widget.userlocal.jp");
-            ul_widget("init", {"id": CHATBOT_ID, "lg_id": CHATBOT_LG_ID});
-        }
-        if (useFullstar) {
-            //fullstarの初期化を行う
-            fs.clear();
-            fs.show(FULLSTAR_ID, FULLSTAR_USER_UUID, {
-                company_name: FULLSTAR_COMPANY_NAME,
-                user_name: FULLSTAR_USER_NAME,
-                user_email: FULLSTAR_USER_EMAIL,
-                plan_name: FULLSTAR_PLAN_NAME,
-                tags: ""
+        try {
+            $idScrollBlock.on("click", function () {
+                window.scrollTo(0, 0);
             });
-            fs.tracking();
-            fs.survey();
-            fs.guide();
-            fs.checklist();
-            fs.tooltip();
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+
+        try {
+            if (useChatbot) {
+                //チャットボットの初期化を行う
+                (function (c, n, s) {
+                    if (c[n] === void 0) {
+                        c["ULObject"] = n;
+                        c[n] = c[n] || function () {
+                            (c[n].q = c[n].q || []).push(arguments);
+                        };
+                        c[n].l = 1 * new Date();
+                        const e = document.createElement("script");
+                        e.async = 1;
+                        e.src = s + "/chatbot.js";
+                        const t = document.getElementsByTagName("script")[0];
+                        t.parentNode.insertBefore(e, t);
+                    }
+                })(window, "ul_widget", "https://support-widget.userlocal.jp");
+                ul_widget("init", {"id": CHATBOT_ID, "lg_id": CHATBOT_LG_ID});
+            }
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
+        }
+        try {
+            if (useFullstar) {
+                //fullstarの初期化を行う
+                fs.clear();
+                fs.show(FULLSTAR_ID, FULLSTAR_USER_UUID, {
+                    company_name: FULLSTAR_COMPANY_NAME,
+                    user_name: FULLSTAR_USER_NAME,
+                    user_email: FULLSTAR_USER_EMAIL,
+                    plan_name: FULLSTAR_PLAN_NAME,
+                    tags: ""
+                });
+                fs.tracking();
+                fs.survey();
+                fs.guide();
+                fs.checklist();
+                fs.tooltip();
+            }
+        } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
     };
     //endregion
