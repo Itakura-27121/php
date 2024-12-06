@@ -310,6 +310,7 @@ if (typeof (window.Aspit) === "undefined") {
                 clickEvent = "touchend";
             }
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         //メニューに戻るの割り当て
         try {
@@ -330,6 +331,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }, 100);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         //ＴＯＰに戻るの割り当て
         try {
@@ -350,6 +352,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }, 100);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         //（ウィンドウを）閉じるの割り当て
         try {
@@ -370,6 +373,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }, 100);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         //帳票設定レイヤのボタンの割り当て
         try {
@@ -392,6 +396,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }, 100);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         //項目説明レイヤの表示用
@@ -432,6 +437,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         //レイヤ関連の処理紐づけ
@@ -440,18 +446,21 @@ if (typeof (window.Aspit) === "undefined") {
                 aspit.closeLayer(1);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             $("#layerLevel2Background").click(function () {
                 aspit.closeLayer(2);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             $("#layerLevel3Background").click(function () {
                 aspit.closeLayer(3);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             $(document).on(clickEvent, ".layer-closer-1", function () {
@@ -459,6 +468,7 @@ if (typeof (window.Aspit) === "undefined") {
                 return false;
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             $(document).on(clickEvent, ".layer-closer-2", function () {
@@ -466,6 +476,7 @@ if (typeof (window.Aspit) === "undefined") {
                 return false;
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             $(document).on(clickEvent, ".layer-closer-3, .layer-closer-description", function () {
@@ -473,6 +484,7 @@ if (typeof (window.Aspit) === "undefined") {
                 return false;
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         //カレンダーレイヤ関連の処理紐づけ
@@ -510,6 +522,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         //ウィンドウスクロールイベントに処理紐づけ
@@ -532,6 +545,7 @@ if (typeof (window.Aspit) === "undefined") {
                 }
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         //スクロール用<div>押下時、一番上にスクロールさせる
@@ -540,6 +554,7 @@ if (typeof (window.Aspit) === "undefined") {
                 window.scrollTo(0, 0);
             });
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
 
         try {
@@ -562,6 +577,7 @@ if (typeof (window.Aspit) === "undefined") {
                 ul_widget("init", {"id": CHATBOT_ID, "lg_id": CHATBOT_LG_ID});
             }
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
         try {
             if (useFullstar) {
@@ -581,6 +597,7 @@ if (typeof (window.Aspit) === "undefined") {
                 fs.tooltip();
             }
         } catch (e) {
+            aspit.log(e, "aspit.bindAction()でエラー");
         }
     };
     //endregion
