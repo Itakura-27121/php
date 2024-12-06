@@ -752,29 +752,11 @@ SQL_PARTS;
         } else {
             //リベート伝票以外の場合、[M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材]の食材を含まない
             $sql .= " AND NOT EXISTS (SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK) WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].食材ID = 店舗使用食材.[食材ID] )";
-            //帳合先
-            if ($criteria['isChoai']) {
-                $sql .= <<<SQL_PARTS
- AND (EXISTS
-(SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
-  WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
-  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = 店舗使用食材.[店舗CD]
-  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :choaiSakiCode
-  AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先] > :nouhinDate_choai
-)
- OR EXISTS
-(SELECT * FROM [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材] WITH(NOLOCK)
-  WHERE [M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材].[食材ID] = 店舗使用食材.[食材ID]
-))
-SQL_PARTS;
-                $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
-                $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
-            } else {
-                switch ($criteria['searchShiiresakiShokuzai_choaiSaki']) {
-                    case 0: //全ての帳合先
-                        break;
-                    case -1: //帳合先なし
-                        $sql .= <<<SQL_PARTS
+            switch ($criteria['searchShiiresakiShokuzai_choaiSaki']) {
+                case 0: //全ての帳合先
+                    break;
+                case -1: //帳合先なし
+                    $sql .= <<<SQL_PARTS
  AND (NOT EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -783,13 +765,13 @@ SQL_PARTS;
 )
  OR EXISTS
 (SELECT * FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
-  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD] = RIGHT(店舗使用食材.[企業食材CD],7)
+  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT(店舗使用食材.[企業食材CD],7)
 ))
 SQL_PARTS;
-                        $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
-                        break;
-                    default:
-                        $sql .= <<<SQL_PARTS
+                    $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
+                    break;
+                default:
+                    $sql .= <<<SQL_PARTS
  AND (EXISTS
 (SELECT * FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
   WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = 店舗使用食材.[食材ID]
@@ -799,13 +781,12 @@ SQL_PARTS;
 )
  OR EXISTS
 (SELECT * FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
-  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD] = RIGHT(店舗使用食材.[企業食材CD],7)
+  WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT(店舗使用食材.[企業食材CD],7)
 ))
 SQL_PARTS;
-                        $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
-                        $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
-                        break;
-                }
+                    $parameterInfoList->addStrValue('choaiSakiCode', $criteria['searchShiiresakiShokuzai_choaiSaki']);
+                    $parameterInfoList->addStrValue('nouhinDate_choai', $criteria['nouhinDate']);
+                    break;
             }
         }
 
