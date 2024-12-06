@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
@@ -34,18 +33,30 @@ $this->loadHelper('AspitFood');
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
-    case UserType::TENPO:
         $isKigyo = true;
+        $isTenpo = false;
+        $isShiiresaki = false;
+        $dateLabel = '精算仕入日';
+        $kingakuLabel = '仕入金額';
+        break;
+    case UserType::TENPO:
+        $isKigyo = false;
+        $isTenpo = true;
+        $isShiiresaki = false;
         $dateLabel = '精算仕入日';
         $kingakuLabel = '仕入金額';
         break;
     case UserType::SHIIRE:
         $isKigyo = false;
+        $isTenpo = false;
+        $isShiiresaki = true;
         $dateLabel = '売上日';
         $kingakuLabel = '出荷金額';
         break;
     default:
         $isKigyo = false;
+        $isTenpo = false;
+        $isShiiresaki = false;
         $dateLabel = '';
         $kingakuLabel = '';
         break;
@@ -149,16 +160,18 @@ switch ($this->getAspitSession()->workUserType()) {
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo): ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('tenpo'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
+        <?php if ($isKigyo or $isTenpo): ?>
+            <?php if ($isKigyo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idShiiresakiSearch">
                     仕入先<?= $this->AspitFood->loupeIcon(); ?>
@@ -238,7 +251,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo): ?>
+        <?php if ($isKigyo or $isTenpo): ?>
             <tr>
                 <td class="criteria-cell-label">
                     伝票番号
@@ -281,7 +294,6 @@ switch ($this->getAspitSession()->workUserType()) {
     </table>
 </div>
 <?= $this->AspitFood->formEnd(); ?>
-<input type="hidden" id="idUserType" value="<?= h($this->getAspitSession()->workUserType()) ?>">
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 要求部追加コンテンツの開始 ▼▼▼*/ ?>

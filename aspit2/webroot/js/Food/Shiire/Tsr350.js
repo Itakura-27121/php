@@ -7,6 +7,9 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global URL_LOAD_LAYER_DENPYO_DETAILS: false */
 /*global layerForm_loadLayerDenpyoDetails: false */
+/*global IS_HONBU: false */
+/*global IS_TENPO: false */
+/*global IS_SHIIRESAKI: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -40,7 +43,9 @@ let dfd_tenpo;
 let dfd_shiiresaki;
 let dfd_eigyosho;
 let dfd_kamoku;
-const $userType = $("#idUserType");
+const $is_shiiresaki = 1;//TODO:IS_SHIIRESAKIに変更する(一括置換)
+const $is_honbu = 0;     //TODO:IS_HONBUに変更する(一括置換)
+const $is_tenpo = 0;     //TODO:IS_TENPOに変更する(一括置換)
 
 //region 共通定義の上書き関数
 
@@ -206,7 +211,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗セレクト用
     const $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
-    if ($tenpo.length) {
+    if ($is_honbu || $is_shiiresaki) {
         tenpoCriteriaFactory = function () {
             let kigyoCode = 0;
             if ($kigyo.length) {
@@ -225,9 +230,10 @@ function afOnloadOnce() { // jshint ignore:line
     } else {
         dfd_tenpo = aspit.createDummyDeferred();
     }
+
     //仕入先セレクト用
     let shiiresakiCriteriaFactory;
-    if ($userType.val() != "2") { //TODO:USER_TYPE_SHIIREを定数宣言する
+    if ($is_honbu || $is_tenpo) {
         shiiresakiCriteriaFactory = function () {
             let tenpoCode = 0;
             if ($tenpo.length) {
@@ -240,11 +246,14 @@ function afOnloadOnce() { // jshint ignore:line
         dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
             value: "0", text: "全ての仕入先"
         }]);
+    } else {
+        dfd_shiiresaki = aspit.createDummyDeferred();
     }
+
     //営業所セレクト用
     const $eigyosho = $("#eigyosho");
     let eigyoshoCriteriaFactory;
-    if ($eigyosho.length) {
+    if ($is_shiiresaki) {
         eigyoshoCriteriaFactory = function () {
             return {
                 "appendZeroValue": "1",
@@ -252,11 +261,14 @@ function afOnloadOnce() { // jshint ignore:line
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
+    } else {
+        dfd_eigyosho = aspit.createDummyDeferred();
     }
+
     //企業セレクト用
     const $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
-    if ($kigyo.length) {
+    if ($is_shiiresaki) {
         kigyoCriteriaFactory = function () {
             return {
                 "kigyoTenpo": 4,//TODO:TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHOに変更
@@ -271,45 +283,60 @@ function afOnloadOnce() { // jshint ignore:line
     } else {
         dfd_kigyo = aspit.createDummyDeferred();
     }
+
     //科目セレクト用（集計区分：集計科目以外）
-    let kamokuCriteriaFactory = function () {
-        let kigyoCode = "0";
-        if ($kigyo.length) {
-            kigyoCode = $kigyo.val();
-        }
-        return {
-            "kigyoCode": kigyoCode,
-            "fixOnly": kigyoCode === "0",
-            "summaryKubun": "0",
-            "checkTrueFcKubun": 0
+    if ($is_shiiresaki) {
+        let kamokuCriteriaFactory = function () {
+            let kigyoCode = "0";
+            if ($kigyo.length) {
+                kigyoCode = $kigyo.val();
+            }
+            return {
+                "kigyoCode": kigyoCode,
+                "fixOnly": kigyoCode === "0",
+                "summaryKubun": "0",
+                "checkTrueFcKubun": 0
+            };
         };
-    };
-    dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "pkey", "name", kamokuCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての科目"
-    }]);
+        dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "pkey", "name", kamokuCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての科目"
+        }]);
+    } else {
+        dfd_kamoku = aspit.createDummyDeferred();
+    }
     /*--------------------
      * セレクトボックス連動設定
      */
-    if ($eigyosho.length) {
+    if ($is_shiiresaki) {
         // 営業所セレクトの変更イベント
         $(document).on("change", "#eigyosho", function () {
             // 処理待ち画像表示
             aspit.openLoadingWait();
-            // 営業所が変更されたときに企業のセレクトボックスを更新
-            dfd_kigyo().then(function () {
-                return jQuery.when(dfd_tenpo(), dfd_kamoku());
-            }).fail(function () {
-                asShowMainMessage(CODE_DB_ERROR);
-            }).always(aspit.closeLoadingWait);
+            // 営業所が変更されたときに企業・店舗・科目のセレクトボックスを更新
+            // 営業所 -> 企業 -> 店舗、
+            //              -> 科目
+            dfd_kigyo()
+                .then(() => jQuery.when(
+                        dfd_tenpo(),
+                        dfd_kamoku()
+                    )
+                )
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                }).always(aspit.closeLoadingWait);
         });
     }
-    if ($kigyo.length) {
+    if ($is_shiiresaki) {
         //企業セレクトの変更イベント
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            dfd_tenpo().then(dfd_kamoku)
+            // 企業が変更されたときに店舗・科目のセレクトボックスを更新
+            // 企業 -> 店舗、
+            //     -> 科目
+            dfd_tenpo()
+                .then(dfd_kamoku)
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 })
@@ -317,13 +344,15 @@ function afOnloadOnce() { // jshint ignore:line
         });
     }
 
-    if ($tenpo.length) {
+    if ($is_honbu || $is_shiiresaki) {
         //店舗セレクトの変更イベント
         $(document).on("change", "#tenpo", function () {
             //処理待ち画像表示
-            if ($userType.val() != 2) {
+            if ($is_shiiresaki) {
                 aspit.openLoadingWait();
-                jQuery.when(dfd_shiiresaki())
+                // 店舗が変更されたときに仕入先のセレクトボックスを更新
+                // 店舗 -> 仕入先、
+                dfd_shiiresaki()
                     .fail(function () {
                         asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                     })
@@ -335,10 +364,15 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
-    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
-    aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
+    if ($is_shiiresaki) {
+        aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
+        aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
+    } else {
+        aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
+    }
+    if (!$is_tenpo) {
+        aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
+    }
 
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
@@ -415,15 +449,7 @@ function asInitialize(vResetFlg) {
         $("#commandLoadLayerDenpyoDetails,#commandKickExePreview,#commandLoadHistoryLayer,#commandConfigurePdf,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    if ($userType.val() != "2") { //TODO:USER_TYPE_SHIIREを定数宣言する
-        //企業ユーザ
-        dfd_tenpo()
-            .then(dfd_shiiresaki)
-            .fail(function () {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            })
-            .always(aspit.closeLoadingWait);
-    } else {
+    if ($is_shiiresaki) {
         //仕入先ユーザ
         dfd_eigyosho().then(function () {
             return dfd_kigyo();
@@ -433,7 +459,24 @@ function asInitialize(vResetFlg) {
             asShowMainMessage(CODE_DB_ERROR);
         })
             .always(aspit.closeLoadingWait);
-
+    } else {
+        //企業ユーザ
+        if ($is_honbu) {
+            //本部
+            dfd_tenpo()
+                .then(dfd_shiiresaki)
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
+        } else {
+            //店舗
+            dfd_shiiresaki()
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                })
+                .always(aspit.closeLoadingWait);
+        }
     }
     aspit.closeLoadingWait();
 }

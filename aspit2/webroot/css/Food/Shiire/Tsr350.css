@@ -254,18 +254,13 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 }
 
 div.top-area {
-    display: flex;
     padding-top: 20px;
     margin-top: 30px;
     border-top: solid 2px;
 }
 
 div.top-area-new-denpyo,
-div.bottom-area {
-    display: flex;
-    padding-top: 10px;
-}
-
+div.bottom-area,
 div.middle-area {
     padding-top: 10px;
 }

@@ -21,18 +21,30 @@ $this->loadHelper('AspitFood');
 
 switch ($this->getAspitSession()->workUserType()) {
     case UserType::HONBU:
-    case UserType::TENPO:
         $isKigyo = true;
+        $isTenpo = false;
+        $isShiiresaki = false;
+        $dateLabel = '精算仕入日';
+        $kingakuLabel = '仕入金額';
+        break;
+    case UserType::TENPO:
+        $isKigyo = false;
+        $isTenpo = true;
+        $isShiiresaki = false;
         $dateLabel = '精算仕入日';
         $kingakuLabel = '仕入金額';
         break;
     case UserType::SHIIRE:
         $isKigyo = false;
+        $isTenpo = false;
+        $isShiiresaki = true;
         $dateLabel = '売上日';
         $kingakuLabel = '出荷金額';
         break;
     default:
         $isKigyo = false;
+        $isTenpo = false;
+        $isShiiresaki = false;
         $dateLabel = '';
         $kingakuLabel = '';
         break;
@@ -59,7 +71,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 <td class="denpyo-no">伝票番号</td>
                 <td class="kubun">区分</td>
                 <td class="target-date"><?= $dateLabel ?></td>
-                <?php if ($isKigyo): ?>
+                <?php if ($isKigyo or $isTenpo): ?>
                     <td class="tenpo-name">店舗名</td>
                     <td class="bumon-name">部門名</td>
                     <td class="shiiresaki-name">仕入先名</td>
@@ -92,7 +104,7 @@ switch ($this->getAspitSession()->workUserType()) {
                     <td class="target-date">
                         <?= h('2024/11/28') ?>
                     </td>
-                    <?php if ($isKigyo): ?>
+                    <?php if ($isKigyo or $isTenpo): ?>
                         <td class="tenpo-name">
                             <?= h('店舗名') ?>
                         </td>
