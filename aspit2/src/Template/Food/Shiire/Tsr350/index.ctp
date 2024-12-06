@@ -30,36 +30,14 @@ use App\View\AspitFoodView;
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 
 $this->loadHelper('AspitFood');
-
-switch ($this->getAspitSession()->workUserType()) {
-    case UserType::HONBU:
-        $isKigyo = true;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::TENPO:
-        $isKigyo = false;
-        $isTenpo = true;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::SHIIRE:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = true;
-        $dateLabel = '売上日';
-        $kingakuLabel = '出荷金額';
-        break;
-    default:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '';
-        $kingakuLabel = '';
-        break;
+if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
+    $isShiiresaki = true;
+    $dateLabel = '売上日';
+    $kingakuLabel = '出荷金額';
+} else {
+    $isShiiresaki = false;
+    $dateLabel = '精算仕入日';
+    $kingakuLabel = '仕入金額';
 }
 ?>
 
@@ -160,44 +138,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo or $isTenpo): ?>
-            <?php if ($isKigyo): ?>
-                <tr>
-                    <td class="criteria-cell-label-search" id="idTenpoSearch">
-                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                        <?php $this->addSearchLayerList('tenpo'); ?>
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                    </td>
-                </tr>
-            <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
-                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiiresaki'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    仕入先名称種別
-                </td>
-                <td>
-                    <?php
-                    $shiireNameList = [
-                        '0' => '正式名称',
-                        '1' => '略称',
-                    ];
-                    //TODO: valダミー値
-                    $shiireName = 0;
-                    ?>
-                    <?= $this->Form->radio('shiireName', $shiireNameList, ['val' => $shiireName]); ?>
-                </td>
-            </tr>
-        <?php else: ?>
+        <?php if ($isShiiresaki): ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                     営業所名<?= $this->AspitFood->loupeIcon(); ?>
@@ -233,6 +174,43 @@ switch ($this->getAspitSession()->workUserType()) {
                     <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full', 'multiple' => false]); ?>
                 </td>
             </tr>
+        <?php else: ?>
+            <?php if (!$isTenpo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    仕入先名称種別
+                </td>
+                <td>
+                    <?php
+                    $shiireNameList = [
+                        '0' => '正式名称',
+                        '1' => '略称',
+                    ];
+                    //TODO: valダミー値
+                    $shiireName = 0;
+                    ?>
+                    <?= $this->Form->radio('shiireName', $shiireNameList, ['val' => $shiireName]); ?>
+                </td>
+            </tr>
         <?php endif; ?>
         <tr id="outputListCondition" class="display-none">
             <td class="criteria-cell-label">
@@ -251,7 +229,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo or $isTenpo): ?>
+        <?php if (!$isShiiresaki): ?>
             <tr>
                 <td class="criteria-cell-label">
                     伝票番号
