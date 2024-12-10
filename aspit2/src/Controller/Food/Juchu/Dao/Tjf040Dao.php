@@ -46,6 +46,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 23.12.28 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 松本
  * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
  * @version  Rev 24.10.7  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺、村山
+ * @version  Rev 24.11.18 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -2062,6 +2063,10 @@ SQL;
         $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：ストアド [PG_在庫引当] の実行');
         $this->executePGStockReserved($updateDateTimeMS);
 
+        //ストアド [PJ_売上伝票更新] の実行
+        $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：ストアド [PJ_売上伝票更新] の実行');
+        $this->executePJUriageDenpyoUpdate($createDateTime);
+
         //ストアド [PW_違算チェック_複数伝票]の実行
         $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：ストアド [PW_違算チェック_複数伝票] の実行');
         $this->executePWIsanCheckMultipleDenpyo($createDateTime);
@@ -2763,6 +2768,10 @@ SQL;
         //ストアド [PG_在庫引当] の実行
         $this->logger->debug('Tjf040Dao->updateDenpyoByMasterTankaReflect：ストアド [PG_在庫引当] の実行');
         $this->executePGStockReserved($updateDateTimeMS);
+
+        //ストアド [PJ_売上伝票更新] の実行
+        $this->logger->debug('Tjf040Dao->updateDenpyoByMasterTankaReflect：ストアド [PJ_売上伝票更新] の実行');
+        $this->executePJUriageDenpyoUpdate($createDateTime);
 
         //ストアド [PW_違算チェック_複数伝票]の実行
         $this->logger->debug('Tjf040Dao->updateDenpyoByMasterTankaReflect：ストアド [PW_違算チェック_複数伝票] の実行');
@@ -3656,6 +3665,44 @@ SQL;
         $stmt->bindStrValue('CreateDate', $createDateTime);
         //ストアドプロシージャの実行
         $stmt->executeProcedure('PG_在庫引当');
+    }
+
+    /**
+     * ストアド [PJ_売上伝票更新] の実行処理
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function executePJUriageDenpyoUpdate(string $createDateTime)
+    {
+        //更新対象の企業CD、伝票番号取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  [企業CD]
+, [伝票番号]
+FROM [WTJ_未出荷一覧] WITH(NOLOCK)
+WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
+  AND [WTJ_未出荷一覧].[AspitID] = :aspitId
+  AND [WTJ_未出荷一覧].[出荷確定ﾌﾗｸﾞ] = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $targetList = $stmt->selectArrayData();
+
+        foreach ($targetList as $target) {
+            //[PJ_売上伝票更新] 企業CD, 伝票番号
+            $sql = 'EXECUTE [dbo].[PJ_売上伝票更新] :kigyoCD, :kigyoDenpyoNo';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCD', $target['企業CD']);
+            $stmt->bindIntValue('kigyoDenpyoNo', $target['伝票番号']);
+            //ストアドプロシージャの実行
+            $stmt->executeProcedure('PJ_売上伝票更新');
+        }
     }
 
     /**
