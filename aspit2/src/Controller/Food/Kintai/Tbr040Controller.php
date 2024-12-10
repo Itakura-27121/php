@@ -681,7 +681,6 @@ class Tbr040Controller extends BaseAspitKintaiController
             $kintaiTotalDataTotal['出勤日数'] = array_sum(array_column($tempMeisaiDataList, '出勤日数')) + array_sum(array_column($tempMeisaiOuenDataList, '出勤日数応援'));
             $kintaiTotalDataTotal['人件費'] = number_format(((float)array_sum(array_column($tempMeisaiDataList, '人件費')) + (float)array_sum(array_column($tempMeisaiOuenDataList, '人件費応援'))), 0);
             $kintaiTotalDataTotal['人件費累計'] = number_format(((float)array_sum(array_column($tempMeisaiDataList, '人件費累計')) + (float)array_sum(array_column($tempMeisaiOuenDataList, '人件費累計応援'))), 0);
-            $kintaiTotalDataTotal['勤怠申請件数'] = array_sum(array_column($tempMeisaiDataList, '勤怠申請件数_表示集計用'));
 
             if ($kintaiTotalDataList[0]['時間表示方法'] === KintaiMaster::TIME_DISPLAY_METHOD_SIXTY) {
                 //時間表示方法：60進表示の場合、合計のデータにフォーマットをかける
