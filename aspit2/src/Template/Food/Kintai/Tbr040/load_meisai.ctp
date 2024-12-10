@@ -524,7 +524,7 @@ use App\View\AspitFoodView;
                                 <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                             <?php if ($kintaiShiftAppUseFlag): ?>
                                 <td class="show-item kintaiShinsei" rowspan=<?= h($rowSpan) ?>>
-                                    <span><?= h($row['勤怠申請件数_表示集計用']) ?></span>
+                                    <span><?= (h($row['適用区分']) === Tbr040Controller::APPLY_KUBUN_BASE) ? h($row['勤怠申請件数_表示集計用']) : '' ?></span>
                                 </td>
                             <?php endif; ?>
                         <?php endif; ?>
@@ -635,7 +635,7 @@ use App\View\AspitFoodView;
                         <td class="record-cell-dakoku-time show-item warning">
                             <span><?= ($row['警告設定区分'] === '1') ? '*' : '' ?></span></td>
                         <?php if ($kintaiShiftAppUseFlag): ?>
-                            <td class="record-cell-dakoku-time show-item kintaiShinsei"><span>0</span></td>
+                            <td class="record-cell-dakoku-time show-item kintaiShinsei"></td>
                         <?php endif; ?>
 
                     </tr>
@@ -668,7 +668,7 @@ use App\View\AspitFoodView;
                     <td class="total show-item personalCostTotal"><?= h($meisaiOuenDataListTotal['人件費累計応援']) ?></td>
                     <td class="total show-item warning"></td>
                     <?php if ($kintaiShiftAppUseFlag): ?>
-                        <td class="total show-item kintaiShinsei"><?= h($meisaiOuenDataListTotal['勤怠申請件数']) ?></td>
+                        <td class="total show-item kintaiShinsei"></td>
                     <?php endif; ?>
                 </tr>
             <?php endif; ?>
