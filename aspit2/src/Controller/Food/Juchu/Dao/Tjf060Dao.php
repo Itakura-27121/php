@@ -51,6 +51,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
  * @version  Rev 24.3.11  V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
  * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
+ * @version  Rev 24.11.28  V2A9-1169 help-12400 売上伝票(tjf060)のデッドロックについて by 吉田
  * @version  Rev 24.11.19 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  */
 class Tjf060Dao extends JuchuDao
@@ -2617,7 +2618,7 @@ SQL;
         */
 
         // リトライ回数の限度値
-        $limitRetryNum = 2;
+        $limitRetryNum = 3;
 
         // リトライ回数のカウンター
         $retryCount = 0;
