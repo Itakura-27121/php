@@ -52,6 +52,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 24.3.11  V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
  * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
  * @version  Rev 24.11.28  V2A9-1169 help-12400 売上伝票(tjf060)のデッドロックについて by 吉田
+ * @version  Rev 24.11.19 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -3127,6 +3128,9 @@ SQL;
         $this->insertIsanCheckTargetDenpyo($requestData);
         //PW_違算チェック_複数伝票（ストアド実行）
         $this->executePWIsanCheckMultipleDenpyo($requestData->nowDateTime());
+        
+        //売上伝票更新処理（ストアド）
+        $this->executePJUriageDenpyoUpdate($requestData);
     }
 
     /**
@@ -4575,6 +4579,24 @@ SQL;
         $prepare->bindIntValue('kigyoCode', $requestData->kigyoCode());
         $prepare->bindIntValue('denpyoNumber', $requestData->denpyoNumber());
         return $prepare->selectExistData();
+    }
+
+    /**
+     * ストアド [PJ_売上伝票更新] の実行処理
+     *
+     * @param Tjf060RequestData $requestData 画面引継値
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function executePJUriageDenpyoUpdate(Tjf060RequestData $requestData)
+    {
+        //[PJ_売上伝票更新] 企業CD, 企業伝票番号
+        $sql = 'EXECUTE [dbo].[PJ_売上伝票更新] :kigyoCD, :kigyoDenpyoNo';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCD', $requestData->kigyoCode());
+        $stmt->bindIntValue('kigyoDenpyoNo', $requestData->denpyoNumber());
+        //ストアドプロシージャの実行
+        $stmt->executeProcedure('PJ_売上伝票更新');
     }
 //endregion
 
