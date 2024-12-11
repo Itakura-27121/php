@@ -1472,12 +1472,12 @@ SQLPARTS;
             if ($perTenpoDlFlg) {
                 //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
                 $sql .= <<<SQLPARTS
-    WHERE EXISTS (
+    WHERE (EXISTS (
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode_1
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD])
 
         OR (EXISTS (
         SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
