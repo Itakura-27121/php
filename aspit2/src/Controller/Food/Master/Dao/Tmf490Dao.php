@@ -1476,18 +1476,12 @@ SQLPARTS;
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode_1
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD])
 
-        OR (EXISTS (
+        OR EXISTS (
         SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
-
-        AND EXISTS (
-        SELECT 1 FROM [M_ﾄｰﾎｰ取引帳合先店舗関連]
-        WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode_2
-        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_業者企業食材].[業者CD]))
     )
 SQLPARTS;
             } else {
@@ -1497,23 +1491,17 @@ SQLPARTS;
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode_1)
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode)
 
-        OR (EXISTS (
+        OR EXISTS (
         SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
-
-        AND EXISTS (
-        SELECT 1 FROM [M_ﾄｰﾎｰ取引帳合先店舗関連]
-        WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode_2
-        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_業者企業食材].[企業CD]
-        AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_業者企業食材].[業者CD]))
     )
 SQLPARTS;
             }
         } else {
             //通常ﾓｼﾞｭｰﾙ
-            $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode_1';
+            $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
         }
 
         //--------------------
@@ -1791,10 +1779,7 @@ SQLPARTS;
         //バインド
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('shiiresakiCode_1', $this->getAspitSession()->workComCode());
-        if ($isChoai) {
-            $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
-        }
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙの場合
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
