@@ -42,6 +42,7 @@ use App\Controller\Food\Master\Tmf490Controller;
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 23.10.03  V2A9-98 食の安心情報サービス リニューアル by 村山
  * @version  Rev 23.12.25  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
+ * @version  Rev 24.12.11  V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 高柳
  */
 class Tmf490Dao extends BaseAspitFoodDao
 {
@@ -1471,22 +1472,30 @@ SQLPARTS;
             if ($perTenpoDlFlg) {
                 //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
                 $sql .= <<<SQLPARTS
-    WHERE EXISTS (
+    WHERE (EXISTS (
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD]
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD])
+
+        OR EXISTS (
+        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
+        WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
     )
 SQLPARTS;
             } else {
                 //明細表示の場合は店舗CDの条件が不要
                 $sql .= <<<SQLPARTS
-    WHERE EXISTS (
+    WHERE (EXISTS (
         SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
-        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
+        AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode)
+
+        OR EXISTS (
+        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
+        WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
     )
 SQLPARTS;
             }
