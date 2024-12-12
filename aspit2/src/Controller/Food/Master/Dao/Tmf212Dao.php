@@ -331,7 +331,7 @@ SELECT
           CASE
           WHEN :isInputPhase_10 = 1 THEN
                CASE
-               WHEN :isChoai_10 = 0 AND ISNULL([MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁],0) = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
+               WHEN :isChoai_10 = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_EDIT)}
                WHEN ISNULL([M_業者企業食材_店舗毎].[適用開始日], '') = '' THEN {$def(Tmf212Define::SETTING_DELETABLE)}
                ELSE {$def(Tmf212Define::SETTING_EXISTS)}
                END
@@ -340,7 +340,7 @@ SELECT
      ELSE CASE
           WHEN :isInputPhase_11 = 1 THEN
                CASE
-               WHEN :isChoai_11 = 0 AND ISNULL([MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁],0) = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
+               WHEN :isChoai_11 = 0 AND ISNULL([M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID], 0) <> 0 THEN {$def(Tmf212Define::SETTING_UNABLE_ADD)}
                ELSE {$def(Tmf212Define::SETTING_ADD)}
                END
           ELSE {$def(Tmf212Define::SETTING_NOT_EXISTS)}
@@ -399,11 +399,6 @@ SELECT
     AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_店舗].[店舗CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
     ON [M_仕入先].[仕入先CD] = [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD]
-    LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
-    ON [M_業者企業食材].[企業CD] = [M_店舗].[企業CD]
-    AND [M_業者企業食材].[食材ID] = :shokuzaiId_22
-    LEFT JOIN [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
-    ON [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7)
  ) AS [業者企業食材_店舗毎]
  INNER JOIN [M_業態] WITH(NOLOCK)
  ON [M_業態].[企業CD] = [業者企業食材_店舗毎].[企業CD]
@@ -434,7 +429,6 @@ SQL;
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyoCode']);
         $parameterInfoList->addIntValue('shokuzaiId_20', $criteria['shokuzaiId']);
         $parameterInfoList->addIntValue('shokuzaiId_21', $criteria['shokuzaiId']);
-        $parameterInfoList->addIntValue('shokuzaiId_22', $criteria['shokuzaiId']);
         $parameterInfoList->addStrValue('createDateTime_20', $criteria['createDateTime_tmf210']);
         $parameterInfoList->addStrValue('aspitId_20', $this->getAspitID());
 
