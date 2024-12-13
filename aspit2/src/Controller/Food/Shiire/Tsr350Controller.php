@@ -176,6 +176,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tsr350', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tsr350', 'loadHistoryLayer');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DENPYO_DETAILS', 'tsr350', 'loadLayerDenpyoDetails');
+            $this->addJsBoolParameter('isShiiresaki', ($workUserType == UserType::SHIIRE));
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
@@ -606,12 +607,11 @@ class Tsr350Controller extends BaseAspitShiireController
                 //仕入先ユーザの場合
                 $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
             } else {
+                //企業ユーザの場合
                 $dao = new MKigyoDao($this);
                 try {
-                    //ログイン企業情報取得
-                    $itemKigyo = $dao->selectByKigyoCode($this->getAspitSession()->workComCode());
                     //月度開始日を取得
-                    $this->baseDate = $this->getGetsudoDateByDate(date_create_immutable()->format(DateTimeUtility::DATE), $itemKigyo['締日'])['from'];
+                    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
                 } catch (AspitException $e) {
                     $this->baseDate = '';
                 }
