@@ -8,6 +8,8 @@ namespace App\Controller\Food\Shiire;
 
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
@@ -109,6 +111,12 @@ class Tsr350Controller extends BaseAspitShiireController
             $defaultYear = $defaultDateTime->format('Y');
             $defaultDate = $defaultDateTime->format('Y/m/d');
 
+            $searchFormData = [
+                'outputMethod'     => 0,
+                'searchConditions' => 3,
+                'denpyoNoMethod'   => CodeMethod::VALUE,
+            ];
+
             //・必須マスタ存在チェック
             //TODO: 企業・科目・仕入先・電子帳簿マスタ存在チェックはDao製造までコメントアウト
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
@@ -185,7 +193,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate'));
+            $this->set(compact('searchFormData', 'settingList', 'pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -228,13 +236,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                if ($requestData['outputMethod'] == "0") {
-                    //単票(6行明細)選択
-                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータ登録');
-                } else {
-                    //一覧(6行明細×4伝票)選択
-                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータ登録');
-                }
+                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録');//TODO:Dao側に登録ワークテーブルのログを書く
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -242,13 +244,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                if ($requestData['outputMethod'] == "0") {
-                    //単票(6行明細)選択
-                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータ更新');
-                } else {
-                    //一覧(6行明細×4伝票)選択
-                    $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータ更新');
-                }
+                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ更新[選択ﾌﾗｸﾞ]');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -257,14 +253,18 @@ class Tsr350Controller extends BaseAspitShiireController
             }
 
             //・ワークデータのレコードを取得
-            if ($requestData['outputMethod'] == "0") {
-                //単票(6行明細)選択
-                $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k_通常伝票]ワークデータのレコードを取得');
-            } else {
-                //一覧(6行明細×4伝票)選択
-                $this->logger->debug('Tsr350Controller->loadMeisai：[SVJ_納品明細書k]ワークデータのレコードを取得');
-            }
+            $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
+            //TODO:Dao製造後、削除
+            $pagingData->data = [
+                0 => [
+                    '伝票番号'   => 123456789,
+                    '伝票区分'   => 1,
+                    '精算仕入日' => '2024/12/12',
+                    '金額'       => 100,
+                    '改訂番号'   => 5,
+                ]
+            ];
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
@@ -282,8 +282,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
     /**
      * 帳票生成処理。
-     *
-     * TODO: このサンプルでは、サンプルバッチSPL060/SPL060.exe により帳票生成を行うようにリクエストします。
+     * TSP340.exeにより帳票生成を行うようにリクエスト
      *
      * URL:/ASPIT_BASE/food/shiire/tsr350/kickExePreview で呼ばれる。
      */
@@ -301,6 +300,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 'createDateTime' => '',
                 'batchId'        => '',
             ];
+        $workUserType = $this->getAspitSession()->workUserType();
         $dao = new Tsr350Dao($this);
         $shoriId = '';
         $batchId = '';
@@ -311,31 +311,59 @@ class Tsr350Controller extends BaseAspitShiireController
                 //ワーク作成済
                 //「選択データ出力」押下：ワークの更新と出力
                 //伝票詳細履歴レイヤ「プレビュー」押下：出力のみ
-                $execKubun = '2';
+                //選択ﾌﾗｸﾞの更新処理
+                $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[選択ﾌﾗｸﾞ]');
+                $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
             } else {
                 //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
-                $execKubun = '3';
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                //TODO:ワーク作成
-
+                //ワークデータを登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ登録');
+                $dao->insertWorkTable($requestData['createDateTime'], $requestData);
             }
             if ($requestData['outputMethod'] == "1" || !$requestData['isSinglePreview']) {
-                //TODO：ワークテーブルに各種合計データを登録
+                //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
+                //各種合計データを登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
 
             }
 
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
-                //・ワークに抽出条件を登録
+                //・L_電子帳簿納品明細書ログにログ情報を登録
                 //TODO: 抽出条件をワークに登録する代わりに、PHP側でワーク登録することも可能
-                $this->logger->debug('Tsr350Controller->kickExePreview：[W_抽出条件]へワークデータ登録');
+                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ]へ登録');
                 $dao->insertWConditionByCriteria($requestData['createDateTime'], $requestData, true);
-                //・プレビューログテーブルに保存
+                //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ_検索条件]へ登録');
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
+            //TODO:引数を取得（帳票出力SQL・xml(帳票レイアウトファイル名)）
+            $sqlForPreview = '';
+            $xml = '';
+            if ($workUserType == UserType::SHIIRE) {
+                if ($requestData['outputMethod'] == 0) {
+                    //単票(6行明細)
+                    //TODO:後で修正
+                    //$sqlForPreview = 'SELECT ＊ FROM SVJ_納品明細書k_通常伝票 WHERE SESSIONID, 作成日時, サーバー名';
+                    $xml = 'tjr080k.xml';
+                } else {
+                    //一覧(6行明細×4伝票)
+                    $xml = 'tjr200k.xml';
+                }
+            } else {
+                if ($requestData['outputMethod'] == 0) {
+                    //単票(6行明細)
+                    $xml = 'tsr140k.xml';
+                } else {
+                    //一覧(6行明細×4伝票)
+                    $xml = 'tsr140k_1.xml';
+                }
+            }
+
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID 帳票出力SQL xml(帳票レイアウトファイル名)
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . ' {batchId} ' . ' TSR350 ' . $sqlForPreview . $xml;
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -432,25 +460,11 @@ class Tsr350Controller extends BaseAspitShiireController
         $uploadLogList = [];
         $previewLogList = [];
         $previewCriteriaList = [];
-        $downloadKeepDays = Tsr350Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Tsr350Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Tsr350Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
 
         try {
-            //・ダウンロードログテーブルのレコード取得
-            $this->logger->debug('Tsr350Controller->loadHistoryLayer：ダウンロードログテーブルのレコード取得');
-            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $downloadKeepDays);
-            if ($downloadLogList) {
-                $this->logger->debug('Tsr350Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
-                $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
-            }
-
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Tsr350Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
-
             //・プレビューログテーブルのレコード取得
             $this->logger->debug('Tsr350Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
             $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
@@ -461,26 +475,10 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
-            foreach ($downloadLogList as $downloadLog) {
-                if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
+            foreach ($previewLogList as $previewLog) {
+                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($previewLogList as $previewLog) {
-                    if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
 
@@ -509,13 +507,38 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $requestData += [
+            'kigyoCd' => $this->getAspitSession()->workComCode(),
+        ];
         $dao = new Tsr350Dao($this);
         $settingList = [];
+        $historyDenpyoList = [];
 
         try {
+            if ($requestData['outputMethod'] = 1) {
+                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示していた場合
+                //ワークデータを登録
+                $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
+                //$dao->insertWorkTable($requestData['createDateTime'], $requestData);
+            }
             //TODO: 画面表示に必要な情報の取得
+            //最新伝票を取得
+            //$settingList = $dao->selectSettingList(true);//TODO:引数にisNewをつける事で、最新と履歴取得を区別する
             $settingList = $dao->selectSettingList();
+            //TODO:Dao製造後に消す
+            $settingList = [
+                '改訂番号' => 5,
+                '更新ユーザ'  => 8276,
+                '更新日時' => '2024/12/12',
+                'date'     => [
+                    '商品名' => '商品名',
+                ]
+            ];
+
+            //履歴伝票取得
+            //$historyDenpyoList = $dao->selectSettingList(false);
+            $historyDenpyoList = $dao->selectSettingList(false);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -525,7 +548,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'settingList', 'historyDenpyoList'));
     }
 
 
@@ -537,36 +560,23 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-    //TODO:企業の場合、初期表示でエラーになるため考え直し
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
-//            return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//        } else {
-//            return '';
-//        }
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
+    }
 
     /**
      * FCModeの返却。

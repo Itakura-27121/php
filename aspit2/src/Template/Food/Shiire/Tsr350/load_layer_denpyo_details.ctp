@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var array         $settingList
+ * @var array         $historyDenpyoList
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -39,15 +40,15 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-start">
                         <tr>
                             <td class="criteria-cell-label">改訂番号</td>
-                            <td>999</td>
+                            <td><?= h($settingList['改訂番号']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">更新ユーザ</td>
-                            <td>ＮＮＮＮＮ</td>
+                            <td><?= h($settingList['更新ユーザ']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">更新日時</td>
-                            <td>2022/05/24 09:05:00</td>
+                            <td><?= h($settingList['更新日時']) ?></td>
                         </tr>
                         <tr>
                         </tr>
@@ -55,27 +56,27 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-end">
                         <tr>
                             <td class="criteria-cell-label">伝票番号</td>
-                            <td>99999999</td>
+                            <td><?= h($settingList['企業伝票番号']) ?></td>
                             <td class="criteria-cell-label">区分</td>
-                            <td>返品（返品元年月：2022年4月）</td>
+                            <td><?= h($settingList['伝票区分']) . '(返品元年月：' . h($settingList['返品年月日']) . ')' ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">店舗名</td>
-                            <td>店舗1</td>
+                            <td><?= h($settingList['店舗名']) ?></td>
                             <td class="criteria-cell-label">仕入先名</td>
-                            <td>仕入先1</td>
+                            <td><?= h($settingList['仕入先名']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">部門名</td>
-                            <td>部門1</td>
+                            <td><?= h($settingList['部門名']) ?></td>
                             <td class="criteria-cell-label">営業所名</td>
-                            <td>営業所1</td>
+                            <td><?= h($settingList['営業所名']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">売上日</td>
-                            <td>2022年5月24日（火）</td>
+                            <td><?= h($settingList['売上日']) ?></td>
                             <td class="criteria-cell-label">納品日</td>
-                            <td>2022年5月24日（火）</td>
+                            <td><?= h($settingList['納品日']) ?></td>
                         </tr>
                     </table>
                 </div>
@@ -103,20 +104,20 @@ use App\View\AspitFoodView;
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($settingList->data as $key => $row): ?>
+                        <?php foreach ($settingList['date'] as $key => $row): ?>
                             <tr>
-                                <td class="shohin-name">商品名</td>
-                                <td class="kikaku">規格</td>
-                                <td class="shohin-code">商品コード</td>
-                                <td class="irisu">入数</td>
-                                <td class="hacchu-amount">発注数量</td>
-                                <td class="hacchu-unit">単位</td>
-                                <td class="nouhin-amount">納品数量</td>
-                                <td class="nouhin-unit">単位</td>
-                                <td class="kingaku-exclude-tax">税抜単価</td>
-                                <td class="kingaku">金額</td>
-                                <td class="tax-rate">税率</td>
-                                <td class="meisai-biko">明細備考</td>
+                                <td class="shohin-name"><?= $row['商品名'] ?></td>
+                                <td class="kikaku"><?= $row['規格'] ?></td>
+                                <td class="shohin-code"><?= $row['商品コード'] ?></td>
+                                <td class="irisu"><?= $row['入数'] ?></td>
+                                <td class="hacchu-amount"><?= $row['発注数量'] ?></td>
+                                <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
+                                <td class="nouhin-amount"><?= $row['納品数量'] ?></td>
+                                <td class="nouhin-unit"><?= $row['総品単位'] ?></td>
+                                <td class="kingaku-exclude-tax"><?= $row['税抜単価'] ?></td>
+                                <td class="kingaku"><?= $row['金額'] ?></td>
+                                <td class="tax-rate"><?= $row['税率'] ?></td>
+                                <td class="meisai-biko"><?= $row['明細備考'] ?></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
@@ -124,36 +125,36 @@ use App\View\AspitFoodView;
                 </div>
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
-                        <span>aa</span>
+                        <span><?= h($settingList['備考']) ?></span>
                     </div>
                     <table class="criteria-table flexbox-flex-end bottom-table">
                         <tr>
                             <td class="criteria-cell-label">税別合計</td>
-                            <td>999,999</td>
+                            <td><?= h($settingList['税別合計']) ?></td>
                             <td class="criteria-cell-label">消費税</td>
-                            <td>999</td>
+                            <td><?= h($settingList['消費税']) ?></td>
                             <td class="criteria-cell-label">税込合計</td>
-                            <td>999,999</td>
+                            <td><?= h($settingList['税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">8%対象合計</td>
-                            <td>8</td>
+                            <td><?= h($settingList['8%対象合計']) ?></td>
                             <td class="criteria-cell-label">8%消費税</td>
-                            <td>88</td>
+                            <td><?= h($settingList['8%消費税']) ?></td>
                             <td class="criteria-cell-label">8%税込合計</td>
-                            <td>888</td>
+                            <td><?= h($settingList['8%税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">10%対象合計</td>
-                            <td>8</td>
+                            <td><?= h($settingList['10%対象合計']) ?></td>
                             <td class="criteria-cell-label">10%消費税</td>
-                            <td>88</td>
+                            <td><?= h($settingList['10%消費税']) ?></td>
                             <td class="criteria-cell-label">10%税込合計</td>
-                            <td>888</td>
+                            <td><?= h($settingList['10%税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">非課税</td>
-                            <td>9</td>
+                            <td><?= h($settingList['非課税']) ?></td>
                         </tr>
                     </table>
                 </div>
@@ -179,15 +180,15 @@ use App\View\AspitFoodView;
                         <table class="criteria-table flexbox-flex-start">
                             <tr>
                                 <td class="criteria-cell-label">改訂番号</td>
-                                <td>999</td>
+                                <td><?= h($row['改訂番号']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">更新ユーザ</td>
-                                <td>ＮＮＮＮＮ</td>
+                                <td><?= h($row['更新ユーザ']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">更新日時</td>
-                                <td>2022/05/24 09:05:00</td>
+                                <td><?= h($row['更新日時']) ?></td>
                             </tr>
                             <tr>
                             </tr>
@@ -195,27 +196,27 @@ use App\View\AspitFoodView;
                         <table class="criteria-table flexbox-flex-end">
                             <tr>
                                 <td class="criteria-cell-label">伝票番号</td>
-                                <td>99999999</td>
+                                <td><?= h($row['企業伝票番号']) ?></td>
                                 <td class="criteria-cell-label">区分</td>
-                                <td>返品（返品元年月：2022年4月）</td>
+                                <td><?= h($row['伝票区分']) . '(返品元年月：' . h($row['返品年月日']) . ')' ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">店舗名</td>
-                                <td>店舗1</td>
+                                <td><?= h($row['店舗名']) ?></td>
                                 <td class="criteria-cell-label">仕入先名</td>
-                                <td>仕入先1</td>
+                                <td><?= h($row['仕入先名']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">部門名</td>
-                                <td>部門1</td>
+                                <td><?= h($row['部門名']) ?></td>
                                 <td class="criteria-cell-label">営業所名</td>
-                                <td>営業所1</td>
+                                <td><?= h($row['営業所名']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">売上日</td>
-                                <td>2022年5月24日（火）</td>
+                                <td><?= h($row['売上日']) ?></td>
                                 <td class="criteria-cell-label">納品日</td>
-                                <td>2022年5月24日（火）</td>
+                                <td><?= h($row['納品日']) ?></td>
                             </tr>
                         </table>
                     </div>
@@ -243,20 +244,20 @@ use App\View\AspitFoodView;
                             </tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($settingList->data as $key => $row): ?>
+                            <?php foreach ($historyDenpyoList['date'] as $key => $rowDetails): ?>
                                 <tr>
-                                    <td class="shohin-name">商品名</td>
-                                    <td class="kikaku">規格</td>
-                                    <td class="shohin-code">商品コード</td>
-                                    <td class="irisu">入数</td>
-                                    <td class="hacchu-amount">発注数量</td>
-                                    <td class="hacchu-unit">単位</td>
-                                    <td class="nouhin-amount">納品数量</td>
-                                    <td class="nouhin-unit">単位</td>
-                                    <td class="kingaku-exclude-tax">税抜単価</td>
-                                    <td class="kingaku">金額</td>
-                                    <td class="tax-rate">税率</td>
-                                    <td class="meisai-biko">明細備考</td>
+                                    <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
+                                    <td class="kikaku"><?= $rowDetails['規格'] ?></td>
+                                    <td class="shohin-code"><?= $rowDetails['商品コード'] ?></td>
+                                    <td class="irisu"><?= $rowDetails['入数'] ?></td>
+                                    <td class="hacchu-amount"><?= $rowDetails['発注数量'] ?></td>
+                                    <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
+                                    <td class="nouhin-amount"><?= $rowDetails['納品数量'] ?></td>
+                                    <td class="nouhin-unit"><?= $rowDetails['総品単位'] ?></td>
+                                    <td class="kingaku-exclude-tax"><?= $rowDetails['税抜単価'] ?></td>
+                                    <td class="kingaku"><?= $rowDetails['金額'] ?></td>
+                                    <td class="tax-rate"><?= $rowDetails['税率'] ?></td>
+                                    <td class="meisai-biko"><?= $rowDetails['明細備考'] ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
@@ -264,36 +265,36 @@ use App\View\AspitFoodView;
                     </div>
                     <div class="flexbox-space-between bottom-area">
                         <div class="biko-area">
-                            <span>aa</span>
+                            <span><?= h($row['備考']) ?></span>
                         </div>
                         <table class="criteria-table flexbox-flex-end bottom-table">
                             <tr>
                                 <td class="criteria-cell-label">税別合計</td>
-                                <td>999,999</td>
+                                <td><?= h($row['税別合計']) ?></td>
                                 <td class="criteria-cell-label">消費税</td>
-                                <td>999</td>
+                                <td><?= h($row['消費税']) ?></td>
                                 <td class="criteria-cell-label">税込合計</td>
-                                <td>999,999</td>
+                                <td><?= h($row['税込合計']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">8%対象合計</td>
-                                <td>8</td>
+                                <td><?= h($row['8%対象合計']) ?></td>
                                 <td class="criteria-cell-label">8%消費税</td>
-                                <td>88</td>
+                                <td><?= h($row['8%消費税']) ?></td>
                                 <td class="criteria-cell-label">8%税込合計</td>
-                                <td>888</td>
+                                <td><?= h($row['8%税込合計']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">10%対象合計</td>
-                                <td>8</td>
+                                <td><?= h($row['10%対象合計']) ?></td>
                                 <td class="criteria-cell-label">10%消費税</td>
-                                <td>88</td>
+                                <td><?= h($row['10%消費税']) ?></td>
                                 <td class="criteria-cell-label">10%税込合計</td>
-                                <td>888</td>
+                                <td><?= h($row['10%税込合計']) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">非課税</td>
-                                <td>9</td>
+                                <td><?= h($row['非課税']) ?></td>
                             </tr>
                         </table>
 
