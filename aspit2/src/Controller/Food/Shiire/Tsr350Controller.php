@@ -110,6 +110,9 @@ class Tsr350Controller extends BaseAspitShiireController
             $maxYear = $defaultDateTime->modify('+1 year')->format('Y');
             $defaultYear = $defaultDateTime->format('Y');
             $defaultDate = $defaultDateTime->format('Y/m/d');
+            //TODO:軽減税率対応日を取得　selectData
+            //$taxRateStartDate = $dao->selecttaxRateStartDatet():
+            $taxRateStartDate = '2019/10/01';
 
             $searchFormData = [
                 'outputMethod'     => 0,
@@ -185,11 +188,9 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tsr350', 'loadHistoryLayer');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DENPYO_DETAILS', 'tsr350', 'loadLayerDenpyoDetails');
             $this->addJsBoolParameter('isShiiresaki', ($workUserType == UserType::SHIIRE));
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
+            $this->addJsStringParameter('TAX_RATE_START_DATE', $taxRateStartDate);//TODO:M_コントロール取得した値をいれる
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
@@ -295,10 +296,13 @@ class Tsr350Controller extends BaseAspitShiireController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         $requestData = $this->request->getData() +
             [
                 'createDateTime' => '',
                 'batchId'        => '',
+                'previewType'    => '',
+                'revisionNo'     => null,
             ];
         $workUserType = $this->getAspitSession()->workUserType();
         $dao = new Tsr350Dao($this);
@@ -309,11 +313,12 @@ class Tsr350Controller extends BaseAspitShiireController
         try {
             if ($requestData['createDateTime']) {
                 //ワーク作成済
-                //「選択データ出力」押下：ワークの更新と出力
-                //伝票詳細履歴レイヤ「プレビュー」押下：出力のみ
-                //選択ﾌﾗｸﾞの更新処理
-                $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[選択ﾌﾗｸﾞ]');
-                $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+                if ($requestData['previewType'] = 1) {
+                    //「選択データ出力」押下
+                    //選択ﾌﾗｸﾞの更新処理
+                    $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[選択ﾌﾗｸﾞ]');
+                    $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
+                }
             } else {
                 //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
@@ -321,7 +326,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ登録');
                 $dao->insertWorkTable($requestData['createDateTime'], $requestData);
             }
-            if ($requestData['outputMethod'] == "1" || !$requestData['isSinglePreview']) {
+            if ($requestData['outputMethod'] == "1" || $requestData['previewType'] != 1) {
                 //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
                 //各種合計データを登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
@@ -341,23 +346,26 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //TODO:引数を取得（帳票出力SQL・xml(帳票レイアウトファイル名)）
             $sqlForPreview = '';
-            $xml = '';
             if ($workUserType == UserType::SHIIRE) {
-                if ($requestData['outputMethod'] == 0) {
+                if ($requestData['outputMethod'] == 0 or $requestData['previewType'] == 1) {
                     //単票(6行明細)
-                    //TODO:後で修正
-                    //$sqlForPreview = 'SELECT ＊ FROM SVJ_納品明細書k_通常伝票 WHERE SESSIONID, 作成日時, サーバー名';
+                    //TODO:Dao製造後コメントアウト外す
+                    //$sqlForPreview = $dao->selectSqlForPreview('SVJ_納品明細書k_通常伝票',$requestData['createDateTime']);
+                    $sqlForPreview = 'select * FROM SVJ_納品明細書';
                     $xml = 'tjr080k.xml';
                 } else {
                     //一覧(6行明細×4伝票)
+                    //$sqlForPreview = $dao->selectSqlForPreview('SVJ_納品明細書k',$requestData['createDateTime']);
                     $xml = 'tjr200k.xml';
                 }
             } else {
-                if ($requestData['outputMethod'] == 0) {
+                if ($requestData['outputMethod'] == 0 or $requestData['previewType'] == 1) {
                     //単票(6行明細)
+                    //$sqlForPreview = $dao->selectSqlForPreview('SVS_納品明細書k',$requestData['createDateTime']);
                     $xml = 'tsr140k.xml';
                 } else {
                     //一覧(6行明細×4伝票)
+                    //$sqlForPreview = $dao->selectSqlForPreview('SVS_納品明細書k_4伝票',$requestData['createDateTime']);
                     $xml = 'tsr140k_1.xml';
                 }
             }
@@ -455,9 +463,6 @@ class Tsr350Controller extends BaseAspitShiireController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tsr350Dao($this);
-        $downloadLogList = [];
-        $downloadCriteriaList = [];
-        $uploadLogList = [];
         $previewLogList = [];
         $previewCriteriaList = [];
         $previewKeepDays = Tsr350Controller::PREVIEW_HISTORY_KEEP_DAYS;
@@ -524,8 +529,7 @@ class Tsr350Controller extends BaseAspitShiireController
             }
             //TODO: 画面表示に必要な情報の取得
             //最新伝票を取得
-            //$settingList = $dao->selectSettingList(true);//TODO:引数にisNewをつける事で、最新と履歴取得を区別する
-            $settingList = $dao->selectSettingList();
+            //$settingList = $dao->selectSettingList(true,$requestData);//TODO:引数にisNewをつける事で、最新と履歴取得を区別する
             //TODO:Dao製造後に消す
             $settingList = [
                 '改訂番号' => 5,
@@ -537,8 +541,15 @@ class Tsr350Controller extends BaseAspitShiireController
             ];
 
             //履歴伝票取得
-            //$historyDenpyoList = $dao->selectSettingList(false);
-            $historyDenpyoList = $dao->selectSettingList(false);
+            //$historyDenpyoList = $dao->selectSettingList(false,$requestData);
+            $historyDenpyoList = [
+                '改訂番号' => 5,
+                '更新ユーザ'  => 8276,
+                '更新日時' => '2024/12/12',
+                'date'     => [
+                    '商品名' => '商品名',
+                ]
+            ];
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
