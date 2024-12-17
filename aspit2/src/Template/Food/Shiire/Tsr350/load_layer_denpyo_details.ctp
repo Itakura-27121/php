@@ -308,6 +308,7 @@ use App\View\AspitFoodView;
             <?php endforeach; ?>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
+        <input type="hidden" id="isSinglePreview" value="True">
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerDenpyoDetails" value="<?= h($resultCode) ?>"/>

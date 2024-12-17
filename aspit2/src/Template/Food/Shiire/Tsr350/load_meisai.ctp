@@ -19,36 +19,16 @@ use App\View\AspitFoodView;
 
 $this->loadHelper('AspitFood');
 
-switch ($this->getAspitSession()->workUserType()) {
-    case UserType::HONBU:
-        $isKigyo = true;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::TENPO:
-        $isKigyo = false;
-        $isTenpo = true;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::SHIIRE:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = true;
-        $dateLabel = '売上日';
-        $kingakuLabel = '出荷金額';
-        break;
-    default:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '';
-        $kingakuLabel = '';
-        break;
+if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
+    $isShiiresaki = true;
+    $dateLabel = '売上日';
+    $kingakuLabel = '出荷金額';
+} else {
+    $isShiiresaki = false;
+    $dateLabel = '精算仕入日';
+    $kingakuLabel = '仕入金額';
 }
+
 ?>
 
 <?php if ($pagingData->total > 0): ?>
@@ -71,15 +51,15 @@ switch ($this->getAspitSession()->workUserType()) {
                 <td class="denpyo-no">伝票番号</td>
                 <td class="kubun">区分</td>
                 <td class="target-date"><?= $dateLabel ?></td>
-                <?php if ($isKigyo or $isTenpo): ?>
-                    <td class="tenpo-name">店舗名</td>
-                    <td class="bumon-name">部門名</td>
-                    <td class="shiiresaki-name">仕入先名</td>
-                <?php else: ?>
+                <?php if ($isShiiresaki): ?>
                     <td class="kigyo-name">企業名</td>
                     <td class="fc-owner-name">FCｵｰﾅｰ企業名</td>
                     <td class="tenpo-name">店舗名</td>
                     <td class="bumon-name">部門名</td>
+                <?php else: ?>
+                    <td class="tenpo-name">店舗名</td>
+                    <td class="bumon-name">部門名</td>
+                    <td class="shiiresaki-name">仕入先名</td>
                 <?php endif; ?>
                 <td class="kingaku"><?= $kingakuLabel ?></td>
                 <td class="revision-no">改訂番号</td>
@@ -104,17 +84,7 @@ switch ($this->getAspitSession()->workUserType()) {
                     <td class="target-date">
                         <?= h('2024/11/28') ?>
                     </td>
-                    <?php if ($isKigyo or $isTenpo): ?>
-                        <td class="tenpo-name">
-                            <?= h('店舗名') ?>
-                        </td>
-                        <td class="bumon-name">
-                            <?= h('部門名') ?>
-                        </td>
-                        <td class="shiiresaki-name">
-                            <?= h('仕入先名') ?>
-                        </td>
-                    <?php else: ?>
+                    <?php if ($isShiiresaki): ?>
                         <td class="kigyo-name">
                             <?= h('企業名') ?>
                         </td>
@@ -125,7 +95,16 @@ switch ($this->getAspitSession()->workUserType()) {
                             <?= h('店舗名') ?>
                         </td>
                         <td class="bumon-name">
+                        <?= h('部門名') ?>
+                    <?php else: ?>
+                        <td class="tenpo-name">
+                            <?= h('店舗名') ?>
+                        </td>
+                        <td class="bumon-name">
                             <?= h('部門名') ?>
+                        </td>
+                        <td class="shiiresaki-name">
+                            <?= h('仕入先名') ?>
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
