@@ -10,6 +10,7 @@ namespace App\Controller\Food\Shiire\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Exception\AspitDatabaseException;
@@ -612,6 +613,34 @@ SQL;
     //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * 抽出条件ワークテーブルの登録処理。
+     *
+     * @param string $createDateTime 抽出条件ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWBatchCriteria(string $createDateTime, array $requestData)
+    {
+        $dao = new WBatchCriteriaDao($this->info);
+        //オプション条件
+        $optionCriteria = [
+            'isShiiresaki' => 0,
+        ];
+        if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
+            $optionCriteria += [
+                'outputMethod' => 0
+            ];
+        } else {
+            $optionCriteria += [
+                'outputMethod' => 1
+            ];
+        }
+        //[W_バッチ連携抽出条件]への登録
+        $dao->insertCriteria($createDateTime, '', '', $optionCriteria);
+    }
+
     /**
      * [L_電子帳簿納品明細書ログ]・[L_電子帳簿納品明細書ログ_検索条件F] への登録処理。
      *

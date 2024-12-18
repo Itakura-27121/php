@@ -315,7 +315,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //ワークデータを登録
-                if ($requestData['outputMethod'] == "0" or $requestData['previewType'] == 4) {
+                if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
                     //単票(6行明細)、または、「１伝票を表示する」押下
                     $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（単票(6行明細)）');
                     $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
@@ -325,7 +325,7 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertListWorkTable($requestData['createDateTime'], $requestData);
                 }
             }
-            if ($requestData['outputMethod'] == "1" || $requestData['previewType'] != 1) {
+            if ($requestData['outputMethod'] == "1" || $requestData['previewType'] != 4) {
                 //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
                 //各種合計データを登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
@@ -334,6 +334,8 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
+                //・抽出条件を登録（[W_バッチ連携抽出条件]）
+                $dao->insertWBatchCriteria($requestData['createDateTime'], $requestData);
                 //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ][L_電子帳簿納品明細書ログ_検索条件]へ登録');
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
