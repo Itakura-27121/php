@@ -679,6 +679,7 @@ function afValidate_loadMeisai() {
     //精算仕入日：大小比較チェック(軽減税率対応)
     if (aspit.getDateByPrefix("targetDateTo") < TAX_RATE_START_DATE) {
         alert("軽減税率対応以降の日付を選択してください");
+        aspit.setFocus($("#targetDateTo_Y"));
         return false;
     }
 
@@ -929,6 +930,7 @@ function afValidate_singleDenpyo() {
     //精算仕入日：大小比較チェック(軽減税率対応)
     if (aspit.getDateByPrefix("targetDateTo") < TAX_RATE_START_DATE) {
         alert("軽減税率対応以降の日付を選択してください");
+        aspit.setFocus($("#targetDateTo_Y"));
         return false;
     }
 
