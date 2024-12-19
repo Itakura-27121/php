@@ -273,9 +273,7 @@ INSERT INTO [WU_売掛照合]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
-,[企業略称]
 ,[店舗CD]
-,[店舗名称]
 ,[企業伝票番号]
 ,[売上日]
 ,[発注日]
@@ -285,7 +283,6 @@ INSERT INTO [WU_売掛照合]
 ,[受注仕入先CD]
 ,[受注営業所CD]
 ,[受注仕入先名]
-,[受注営業所名]
 ,[伝票区分]
 ,[伝票合計金額_売上伝票]
 ,[伝票合計金額_仕入伝票]
@@ -301,19 +298,16 @@ SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,[S_売上伝票HF].[企業CD]
-,[M_企業].[企業略称]
 ,[S_売上伝票HF].[店舗CD]
-,[M_店舗].[店舗名称]
 ,[S_売上伝票HF].[企業伝票番号]
 ,[S_売上伝票HF].[売上日]
 ,[S_売上伝票HF].[発注日]
 ,[S_売上伝票HF].[出荷日]
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
 ,0 AS 売掛月度違いﾌﾗｸﾞ
-,S_売上伝票HF.仕入先CD AS 受注仕入先CD
-,S_売上伝票HF.仕入先営業所CD AS 受注営業所CD
-,M_仕入先.仕入先略称 AS 受注仕入先名
-,ISNULL(M_仕入先営業所.営業所略称, '') AS 受注営業所名
+,[S_売上伝票HF].[仕入先CD] AS 受注仕入先CD
+,[S_売上伝票HF].[仕入先営業所CD] AS 受注営業所CD
+,[M_仕入先].[仕入先略称] AS 受注仕入先名
 ,[S_売上伝票HF].[伝票区分]
 ,ISNULL([S_売上伝票HF].[伝票合計金額],0) AS 伝票合計金額_売上伝票
 ,0 AS 伝票合計金額_仕入伝票
@@ -341,11 +335,6 @@ FROM
     LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
-    LEFT JOIN [M_企業] WITH(NOLOCK)
-        ON [M_企業].[企業CD] = [S_売上伝票HF].[企業CD]
-    LEFT JOIN [M_店舗] WITH(NOLOCK)
-        ON [M_店舗].[企業CD] = [S_売上伝票HF].[企業CD]
-        AND [M_店舗].[店舗CD] = [S_売上伝票HF].[店舗CD]
     LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_売上伝票ｻﾌﾞHF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
@@ -354,9 +343,6 @@ FROM
         AND  [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
         ON [M_仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
-    LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
-        ON [M_仕入先営業所].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
-        AND [M_仕入先営業所].[営業所CD] = [S_売上伝票HF].[仕入先営業所CD]
 SQL_PARTS;
         }
         //---------------------------------------------------------
@@ -367,11 +353,6 @@ SQL_PARTS;
 
 FROM
      [S_売上伝票HF] WITH(NOLOCK)
-     LEFT JOIN [M_企業] WITH(NOLOCK)
-         ON [M_企業].[企業CD] = [S_売上伝票HF].[企業CD]
-     LEFT JOIN [M_店舗] WITH(NOLOCK)
-         ON [M_店舗].[企業CD] = [S_売上伝票HF].[企業CD]
-         AND [M_店舗].[店舗CD] = [S_売上伝票HF].[店舗CD]
      LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
@@ -383,9 +364,6 @@ FROM
          AND [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
      LEFT JOIN [M_仕入先] WITH(NOLOCK)
          ON [M_仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
-     LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
-         ON [M_仕入先営業所].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
-         AND [M_仕入先営業所].[営業所CD] = [S_売上伝票HF].[仕入先営業所CD]
 SQL_PARTS;
         }
         //---------------------------------------------------------
@@ -546,9 +524,7 @@ SELECT
  :createDateTime_1 AS [作成日時]
 ,:aspitId_1 AS [AspitID]
 ,[S_仕入伝票HF].[企業CD]
-,[M_企業].[企業略称]
 ,[S_仕入伝票HF].[店舗CD]
-,[M_店舗].[店舗名称]
 ,[S_仕入伝票HF].[企業伝票番号]
 ,[S_仕入伝票HF].[精算仕入日]
 ,[S_仕入伝票HF].[発注日]
@@ -557,7 +533,6 @@ SELECT
 ,[S_仕入伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_仕入伝票HF].[仕入先営業所CD] AS 受注営業所CD
 ,[M_仕入先].[仕入先略称] AS 受注仕入先名
-,ISNULL([M_仕入先営業所].[営業所略称], '') AS 受注営業所名
 ,[S_仕入伝票HF].[伝票区分]
 ,[S_仕入伝票HF].[伝票合計金額] AS 伝票合計金額_仕入伝票
 ,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
@@ -581,11 +556,6 @@ FROM
     LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号]
-    LEFT JOIN [M_企業] WITH(NOLOCK)
-        ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
-    LEFT JOIN [M_店舗] WITH(NOLOCK)
-        ON [M_店舗].[企業CD] = [S_仕入伝票HF].[企業CD]
-        AND [M_店舗].[店舗CD] = [S_仕入伝票HF].[店舗CD]
     LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
@@ -594,9 +564,6 @@ FROM
         AND  [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
         ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-    LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
-        ON [M_仕入先営業所].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-        AND [M_仕入先営業所].[営業所CD] = [S_仕入伝票HF].[仕入先営業所CD]
 
 SQL_PARTS;
         }
@@ -607,11 +574,6 @@ SQL_PARTS;
             $sql .= <<<SQL_PARTS
 FROM
      [S_仕入伝票HF] WITH(NOLOCK)
-     LEFT JOIN [M_企業] WITH(NOLOCK)
-         ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
-     LEFT JOIN [M_店舗] WITH(NOLOCK)
-         ON [M_店舗].[企業CD] = [S_仕入伝票HF].[企業CD]
-         AND [M_店舗].[店舗CD] = [S_仕入伝票HF].[店舗CD]
      LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
@@ -623,9 +585,6 @@ FROM
          AND [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
      LEFT JOIN [M_仕入先] WITH(NOLOCK)
          ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-     LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
-         ON [M_仕入先営業所].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-         AND [M_仕入先営業所].[営業所CD] = [S_仕入伝票HF].[仕入先営業所CD]
 
 SQL_PARTS;
         }
@@ -771,9 +730,7 @@ INSERT(
  [作成日時]
 ,[AspitID]
 ,[企業CD]
-,[企業略称]
 ,[店舗CD]
-,[店舗名称]
 ,[企業伝票番号]
 ,[精算仕入日]
 ,[発注日]
@@ -783,7 +740,6 @@ INSERT(
 ,[受注仕入先CD]
 ,[受注営業所CD]
 ,[受注仕入先名]
-,[受注営業所名]
 ,[伝票区分]
 ,[伝票合計金額_売上伝票]
 ,[伝票合計金額_仕入伝票]
@@ -799,9 +755,7 @@ VALUES(
  :createDateTime_2
 ,:aspitId_2
 ,[仕入伝票].[企業CD]
-,[仕入伝票].[企業略称]
 ,[仕入伝票].[店舗CD]
-,[仕入伝票].[店舗名称]
 ,[仕入伝票].[企業伝票番号]
 ,[仕入伝票].[精算仕入日]
 ,[仕入伝票].[発注日]
@@ -811,7 +765,6 @@ VALUES(
 ,[仕入伝票].[受注仕入先CD]
 ,[仕入伝票].[受注営業所CD]
 ,[仕入伝票].[受注仕入先名]
-,[仕入伝票].[受注営業所名]
 ,[仕入伝票].[伝票区分]
 ,0
 ,[仕入伝票].[伝票合計金額_仕入伝票]
@@ -844,15 +797,29 @@ SQL_PARTS;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WU_売掛照合] SET
- [行番号] = [WU].行番号
+ [企業略称] = [WU].[企業略称]
+,[店舗名称] = [WU].[店舗名称]
+,[受注営業所名] = [WU].[受注営業所名]
+,[行番号] = [WU].[行番号]
  FROM
 (SELECT
  [WU_売掛照合].[作成日時]
 ,[WU_売掛照合].[AspitID]
 ,[WU_売掛照合].[企業CD]
+,[M_企業].[企業略称]
+,[M_店舗].[店舗名称]
+,ISNULL([M_仕入先営業所].[営業所略称],'') AS 受注営業所名
 ,[WU_売掛照合].[企業伝票番号]
 ,ROW_NUMBER() OVER (ORDER BY ISNULL([WU_売掛照合].[売上日],[WU_売掛照合].[精算仕入日]), [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
- FROM [WU_売掛照合]
+ FROM [WU_売掛照合] WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = [WU_売掛照合].[企業CD]
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [WU_売掛照合].[企業CD]
+ AND [M_店舗].[店舗CD] = [WU_売掛照合].[店舗CD]
+ LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+ ON [M_仕入先営業所].[仕入先CD] = [WU_売掛照合].[受注仕入先CD]
+ AND [M_仕入先営業所].[営業所CD] = [WU_売掛照合].[受注営業所CD]
  WHERE [WU_売掛照合].[作成日時] = :createDateTime
  AND [WU_売掛照合].[AspitID] = :aspitId
 ) AS [WU]
