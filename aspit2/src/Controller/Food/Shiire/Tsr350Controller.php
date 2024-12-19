@@ -166,9 +166,9 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
                 //-->電子帳簿利用区分_納品明細書を利用する企業かチェック
-                if (!$dao->selectExistFlgDenshiChobo($criteria)) {
+                if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+                    $this->set('resultMessage', '電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
                     return;
                 }
             }
@@ -329,7 +329,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
                 //各種合計データを登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
-
+                $dao->insertTotalListWorkTable($requestData['createDateTime'], $requestData);
             }
 
             //・トランザクション処理
