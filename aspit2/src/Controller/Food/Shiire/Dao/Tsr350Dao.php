@@ -743,30 +743,44 @@ SQL;
     {
         //初期化処理
         $this->deleteFirstInsertData($createDateTime);
+
         //足りない行を追加
         $this->insertMeisaiData($createDateTime, $requestData);
+
         //伝票計データ作成処理
         $this->insertDenpyoData($createDateTime, $requestData);
+
         //科目計出力がONの場合、科目計データ登録
         if ($requestData['outputCondition_subject']) {
+            //空行データを登録
             $this->insertEmptyData($createDateTime, $requestData, true);
+            //科目計データ登録
             $this->insertKamokuData($createDateTime, $requestData);
-
         }
 
         //総計出力がONの場合、総計データ登録
         if ($requestData['outputCondition_Total']) {
+            //空行データを登録
             $this->insertEmptyData($createDateTime, $requestData, false);
-
+            //税率別計データを登録
+            $this->insertTaxRateData($createDateTime, $requestData);
+            //総計データを登録
+            $this->insertTotalData($createDateTime, $requestData);
         }
 
         //改ページキーを取得し、ページ数をセット
+        $this->updatePageNum($createDateTime, $requestData);
+
+        //科目計出力がONの場合、科目計レコードの行番号をセット
+        if ($requestData['outputCondition_subject']) {
+            $this->updateKamokuLineNumber($createDateTime, $requestData);
+        }
     }
 
     /**
      * 各種合計データの登録処理。(初期化処理)
      *
-     * @param string $createDateTime 抽ワークテーブルの[作成日時]
+     * @param string $createDateTime ワークテーブルの[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteFirstInsertData(string $createDateTime)
@@ -827,9 +841,9 @@ SQL;
         $meisaiData = $stmt->selectArrayData();
 
         //6行未満の伝票は、不足分に1行目のデータを登録する
-        for ($xIdx = 0; $xIdx <= count($meisaiData[2]) - 1; $xIdx++) {
-            if ($meisaiData[2][$xIdx] < 6) {
-                for ($xLineNum = $meisaiData[2][$xIdx] + 1; $xLineNum <= 6; $xLineNum++) {
+        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
+            if ($meisaiData[$xIdx]['最終行'] < 6) {
+                for ($xLineNum = $meisaiData[$xIdx]['最終行'] + 1; $xLineNum <= 6; $xLineNum++) {
                     //SQL構築
                     $sql = <<<SQL
 INSERT INTO [SVS_納品明細書4伝票k]
@@ -964,8 +978,8 @@ SQL;
                     $stmt->bindStrValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $meisaiData[0][$xIdx]);
-                    $stmt->bindStrValue('denpyoNo', $meisaiData[1][$xIdx]);
+                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
+                    $stmt->bindStrValue('denpyoNo', $meisaiData[$xIdx]['企業伝票番号']);
                     //SQL実行
                     $stmt->executeSql();
                 }
@@ -1337,6 +1351,552 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
+    }
+
+    /**
+     * 各種合計データの登録処理。(税率別計データを登録)
+     *
+     * @param string $createDateTime ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertTaxRateData(string $createDateTime, array $requestData)
+    {
+        //税種別合計情報を取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  '旧税率対象' AS [旧税率対象ﾗﾍﾞﾙ]
+ ,SUM([合計欄_旧税率_消費税]) AS [合計欄_旧税率_消費税]
+ ,SUM([合計欄_旧税率_税抜合計]) AS [合計欄_旧税率_税抜合計]
+ ,REPLACE(CONVERT(varchar,[合計欄_軽減税率_税率値]) + '%対象', '.00', '') AS [合計欄_軽減税率_税率値ﾗﾍﾞﾙ]
+ ,SUM([合計欄_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+ ,SUM([合計欄_軽減税率_税抜合計]) AS [合計欄_軽減税率_税抜合計]
+ ,REPLACE(CONVERT(varchar,[合計欄_標準税率_税率値]) + '%対象', '.00', '') AS [合計欄_標準税率_税率値ﾗﾍﾞﾙ]
+ ,SUM([合計欄_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+ ,SUM([合計欄_標準税率_税抜合計]) AS [合計欄_標準税率_税抜合計]
+ ,'非課税対象' AS [非課税対象ﾗﾍﾞﾙ]
+ ,0 AS [合計欄_非課税_消費税]
+ ,SUM([合計欄_非課税合計]) AS [合計欄_非課税合計]
+ ,[企業CD]
+ ,[店舗CD]
+ ,[部門CD]
+ ,[仕入先CD]
+ ,[営業所CD]
+ ,[仕入日]
+ ,[精算仕入日]
+ ,[発注日]
+ ,[税出力区分]
+FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
+WHERE [SESSIONID] = :createDateTime
+  AND [作成日時] = :aspitId
+  AND [選択ﾌﾗｸﾞ] = 1
+  AND [表示ﾌﾗｸﾞ] = 1
+  AND [行番号] = 1
+GROUP BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[仕入先CD]
+,[営業所CD]
+,[仕入日]
+,[精算仕入日]
+,[発注日]
+,[合計欄_軽減税率_税率値]
+,[合計欄_標準税率_税率値]
+,[税出力区分]
+SQL;
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $meisaiData = $stmt->selectArrayData();
+
+        //合計情報毎のループ
+        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
+            $xInsertData = [];  //税率別計登録用配列
+            $taxRate1 = 5;      //表示ﾌﾗｸﾞ:税率別計1
+            $taxRate2 = 6;      //表示ﾌﾗｸﾞ:税率別計2
+
+            if ($meisaiData[$xIdx]['税出力区分'] == "1") {
+                //税出力区分=1(伝票単位)の場合
+                //登録用データ作成
+                $InsertDataCnt = 0;
+                if ($meisaiData[$xIdx]['合計欄_旧税率_税抜合計'] <> 0) {
+                    $xInsertData[$InsertDataCnt] = [
+                        0 => [$meisaiData[$xIdx]['旧税率対象ﾗﾍﾞﾙ']],
+                        1 => [$meisaiData[$xIdx]['合計欄_旧税率_消費税']],
+                        2 => [$meisaiData[$xIdx]['合計欄_旧税率_税抜合計']]
+                    ];
+                    $InsertDataCnt++;
+                }
+                if ($meisaiData[$xIdx]['合計欄_軽減税率_税抜合計'] <> 0) {
+                    $xInsertData[$InsertDataCnt] = [
+                        0 => [$meisaiData[$xIdx]['合計欄_軽減税率_税率値ﾗﾍﾞﾙ']],
+                        1 => [$meisaiData[$xIdx]['合計欄_軽減税率_消費税']],
+                        2 => [$meisaiData[$xIdx]['合計欄_軽減税率_税抜合計']]
+                    ];
+                    $InsertDataCnt++;
+                }
+                if ($meisaiData[$xIdx]['合計欄_標準税率_税抜合計'] <> 0) {
+                    $xInsertData[$InsertDataCnt] = [
+                        0 => [$meisaiData[$xIdx]['合計欄_標準税率_税率値ﾗﾍﾞﾙ']],
+                        1 => [$meisaiData[$xIdx]['合計欄_標準税率_消費税']],
+                        2 => [$meisaiData[$xIdx]['合計欄_標準税率_税抜合計']]
+                    ];
+                    $InsertDataCnt++;
+                }
+                if ($meisaiData[$xIdx]['合計欄_非課税合計'] <> 0) {
+                    $xInsertData[$InsertDataCnt] = [
+                        0 => [$meisaiData[$xIdx]['非課税対象ﾗﾍﾞﾙ']],
+                        1 => [$meisaiData[$xIdx]['合計欄_非課税_消費税']],
+                        2 => [$meisaiData[$xIdx]['合計欄_非課税合計']]
+                    ];
+                    $InsertDataCnt++;
+                }
+                if ($InsertDataCnt < 4) {
+                    for ($i = $InsertDataCnt; 4; $i++) {
+                        $xInsertData[$i] = [
+                            0 => [''],
+                            1 => [0],
+                            2 => [0]
+                        ];
+                    }
+                }
+
+                //税種別合計情報が3件未満の場合は税率別計1のみ登録
+                if ($InsertDataCnt < 3) {
+                    $xLoop = $taxRate1;
+                } else {
+                    $xLoop = $taxRate2;
+                }
+
+                for ($i = $taxRate1; $xLoop; $i++) {
+                    //SQL構築
+                    $sql = <<<SQL
+INSERT INTO [SVS_納品明細書4伝票k]
+([SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[行番号]
+,[選択ﾌﾗｸﾞ]
+,[初回登録ﾌﾗｸﾞ]
+,[ラベル用_税率1]
+,[消費税_税率1]
+,[合計金額_税率1]
+,[ラベル用_税率2]
+,[消費税_税率2]
+,[合計金額_税率2]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+)
+SELECT
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,:displayFlg AS [表示ﾌﾗｸﾞ] --(5:税率別計1, 6:税率別計2)
+,0 AS [控ﾌﾗｸﾞ]
+,0 AS [ﾍﾟｰｼﾞ数]
+,99999999
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,0 AS [科目CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,0 AS [行番号]
+,1 AS [選択ﾌﾗｸﾞ]
+,0 AS [初回登録ﾌﾗｸﾞ]
+,:labelTaxRate1 AS [ラベル用_税率1]
+,:taxRate1 AS [消費税_税率1]
+,:sumTaxRate1 AS [合計金額_税率1]
+,:labelTaxRate2 AS [ラベル用_税率2]
+,:taxRate2 AS [消費税_税率2]
+,:sumTaxRate2 AS [合計金額_税率2]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
+WHERE [SESSIONID] = :createDateTime
+  AND [作成日時] = :aspitId
+  AND [選択ﾌﾗｸﾞ] = 1
+  AND [表示ﾌﾗｸﾞ] = 1
+  AND [行番号] = 1
+  AND [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+  AND [部門CD] = :bumonCode
+  AND [仕入先CD] = :shiiresakiCode
+  AND [営業所CD] = :eigyoshoCode
+  AND [精算仕入日] = :seisanShiireDate
+  AND [発注日] = :hacchuDate
+  AND [仕入日] = :shiireDate
+GROUP BY
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+SQL;
+
+                    if ($requestData['previewType'] != "2") {
+                        //選択データ出力押下以外の場合
+                        $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+                    }
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindIntValue('displayFlg', $i);
+                    if ($i = $taxRate1) {
+                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[0][0]);
+                        $stmt->bindIntValue('taxRate1', $xInsertData[0][1]);
+                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[0][2]);
+                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[1][0]);
+                        $stmt->bindIntValue('taxRate2', $xInsertData[1][1]);
+                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[1][2]);
+                    } else {
+                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[2][0]);
+                        $stmt->bindIntValue('taxRate1', $xInsertData[2][1]);
+                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[2][2]);
+                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[3][0]);
+                        $stmt->bindIntValue('taxRate2', $xInsertData[3][1]);
+                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[3][2]);
+                    }
+                    $stmt->bindStrValue('createDateTime', $createDateTime);
+                    $stmt->bindStrValue('aspitId', $this->getAspitID());
+                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
+                    $stmt->bindStrValue('tenpoCode', $meisaiData[$xIdx]['店舗CD']);
+                    $stmt->bindStrValue('bumonCode', $meisaiData[$xIdx]['部門CD']);
+                    $stmt->bindStrValue('shiiresakiCode', $meisaiData[$xIdx]['仕入先CD']);
+                    $stmt->bindStrValue('eigyoshoCode', $meisaiData[$xIdx]['営業所CD']);
+                    $stmt->bindStrValue('seisanShiireDate', $meisaiData[$xIdx]['精算仕入日']);
+                    $stmt->bindStrValue('hacchuDate', $meisaiData[$xIdx]['発注日']);
+                    $stmt->bindStrValue('shiireDate', $meisaiData[$xIdx]['仕入日']);
+                    //SQL実行
+                    $stmt->executeSql();
+                }
+            }
+        }
+    }
+
+    /**
+     * 各種合計データの登録処理。(総計データを登録)
+     *
+     * @param string $createDateTime 抽ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertTotalData(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [SVS_納品明細書4伝票k]
+([SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[行番号]
+,[税出力区分]
+,[選択ﾌﾗｸﾞ]
+,[初回登録ﾌﾗｸﾞ]
+,[合計欄_税抜合計]
+,[合計欄_消費税]
+,[合計欄_税込合計]
+,[合計欄_旧税率_税抜合計]
+,[合計欄_旧税率_消費税]
+,[合計欄_旧税率_税込合計]
+,[合計欄_旧税率_内税込合計]
+,[合計欄_軽減税率_税率値]
+,[合計欄_軽減税率_税抜合計]
+,[合計欄_軽減税率_消費税]
+,[合計欄_軽減税率_税込合計]
+,[合計欄_軽減税率_内税込合計]
+,[合計欄_標準税率_税率値]
+,[合計欄_標準税率_税抜合計]
+,[合計欄_標準税率_消費税]
+,[合計欄_標準税率_税込合計]
+,[合計欄_標準税率_内税込合計]
+,[合計欄_非課税合計]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+,[合計金額]
+)
+SELECT
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,7 AS [表示ﾌﾗｸﾞ]
+,0 AS [控ﾌﾗｸﾞ]
+,0 AS [ﾍﾟｰｼﾞ数]
+,99999999 AS [伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,0 AS [科目CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,0 AS [行番号]
+,[税出力区分]
+,1 AS [選択ﾌﾗｸ]
+,0 AS [初回登録ﾌﾗｸﾞ]
+,SUM([合計欄_税抜合計])
+,SUM([合計欄_消費税])
+,SUM([合計欄_税込合計])
+,SUM([合計欄_旧税率_税抜合計])
+,SUM([合計欄_旧税率_消費税])
+,SUM([合計欄_旧税率_税込合計])
+,SUM([合計欄_旧税率_内税込合計])
+,MAX([合計欄_軽減税率_税率値])
+,SUM([合計欄_軽減税率_税抜合計])
+,SUM([合計欄_軽減税率_消費税])
+,SUM([合計欄_軽減税率_税込合計])
+,SUM([合計欄_軽減税率_内税込合計])
+,MAX([合計欄_標準税率_税率値])
+,SUM([合計欄_標準税率_税抜合計])
+,SUM([合計欄_標準税率_消費税])
+,SUM([合計欄_標準税率_税込合計])
+,SUM([合計欄_標準税率_内税込合計])
+,SUM([合計欄_非課税合計])
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+,SUM([合計金額])
+FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
+WHERE [SESSIONID] = :createDateTime
+  AND [作成日時] = :aspitId
+  AND [選択ﾌﾗｸﾞ] = 1
+  AND [表示ﾌﾗｸﾞ] = 0
+GROUP BY
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[税出力区分]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[適格請求書_確認メッセージ]
+SQL;
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 各種合計データの登録処理。(改ページキーを取得し、ページ数をセット)
+     *
+     * @param string $createDateTime ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updatePageNum(string $createDateTime, array $requestData)
+    {
+        //改ページキーを取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[仕入先CD]
+,[営業所CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[伝票番号]
+FROM [SVS_納品明細書4伝票k] WITH (NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [SESSIONID] = :aspitId
+  AND [選択ﾌﾗｸﾞ] = 1
+GROUP BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[仕入先CD]
+,[営業所CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[伝票番号]
+ORDER BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[仕入先CD]
+,[営業所CD]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[伝票番号]
+SQL;
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $meisaiData = $stmt->selectArrayData();
+
+        //前回改ページキー
+
+        //TODO:未実装　実際のコードを動かして確認(afUpdateWork_SetPageNum)
+        //伝票ごとのループ
+        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
+
+        }
+
+    }
+
+    /**
+     * 各種合計データの登録処理。(科目計レコードの行番号をセット)
+     *
+     * @param string $createDateTime ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateKamokuLineNumber(string $createDateTime, array $requestData)
+    {
+        //改ページキーを取得
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ﾍﾟｰｼﾞ数]
+,MIN([科目CD]) AS [科目CD]
+FROM [SVS_納品明細書4伝票k] WITH (NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [SESSIONID] = :aspitId
+  AND [表示ﾌﾗｸﾞ] = 3
+GROUP BY [ﾍﾟｰｼﾞ数]
+ORDER BY [ﾍﾟｰｼﾞ数]
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $meisaiData = $stmt->selectArrayData();
+
+        //ﾍﾟｰｼﾞ数のループ
+        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
+
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [SVS_納品明細書4伝票k]
+SET 行番号 = 1
+FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [SESSIONID] = :aspitId
+  AND [表示ﾌﾗｸﾞ] = 3   --科目計
+  AND [ﾍﾟｰｼﾞ数] = :page
+  AND [科目CD] <> :kamokuCode
+SQL;
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('page', $meisaiData[$xIdx]['ﾍﾟｰｼﾞ数']);
+            $stmt->bindStrValue('kamokuCode', $meisaiData[$xIdx]['科目CD']);
+            //SQL実行
+            $stmt->executeSql();
+        }
+
     }
 
     /**
