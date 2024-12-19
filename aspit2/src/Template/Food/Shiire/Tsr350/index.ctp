@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
 use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
@@ -22,6 +23,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
+ * @var array         $searchFormData
  * @var array         $settingList
  * @var int           $pageLimit
  * @var string        $minYear
@@ -105,9 +107,8 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
-                $outputMethod = 0;
+                $outputMethod = $searchFormData['outputMethod'];
                 ?>
-                <?php /* TODO: valダミー値 */ ?>
                 <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
         </tr>
@@ -117,13 +118,12 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
             </td>
             <td class="cell-criteria-field">
                 <div id="searchConditions">
-                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => $searchFormData['searchConditions']]); ?>
                 </div>
             </td>
         </tr>
         <tr>
             <td class="cell-criteria-field">
-                <?php /* TODO: 最小、最大、表示日付ダミー値 */ ?>
                 <div id="targetNendo" class="display-none">
                     <?= $this->AspitFood->numberselect('targetYear_Y', range($minYear, $maxYear), ['id' => 'idTargetYear', 'val' => $defaultYear]); ?>
                     <label for="shimeY_input">年度</label>

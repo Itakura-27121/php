@@ -72,46 +72,46 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                         <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
                     </td>
                     <td class="denpyo-no">
-                        <span class="link-text" data-denpyo-no="<?= h('12345678'); ?>">
-                            <?= h('12345678') ?>
+                        <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>">
+                            <?= h($row['伝票番号']) ?>
                             <input type="hidden" name="hidDenpyoNo" id="hidDenpyoNo"
-                                   value="<?= h('12345678') ?>"/>
+                                   value="<?= h($row['伝票番号']) ?>"/>
                         </span>
                     </td>
                     <td class="kubun">
-                        <?= h('返品') ?>
+                        <?= $row['伝票区分'] == 1 ? '返品' : '' ?>
                     </td>
                     <td class="target-date">
-                        <?= h('2024/11/28') ?>
+                        <?= h($row['精算仕入日']) ?>
                     </td>
                     <?php if ($isShiiresaki): ?>
                         <td class="kigyo-name">
-                            <?= h('企業名') ?>
+                            <?= h($row['企業名']) ?>
                         </td>
                         <td class="fc-owner-name">
-                            <?= h('FCｵｰﾅｰ企業') ?>
+                            <?= h($row['FCｵｰﾅｰ企業']) ?>
                         </td>
                         <td class="tenpo-name">
-                            <?= h('店舗名') ?>
+                            <?= h($row['店舗名']) ?>
                         </td>
                         <td class="bumon-name">
-                        <?= h('部門名') ?>
+                        <?= h($row['部門名']) ?>
                     <?php else: ?>
                         <td class="tenpo-name">
-                            <?= h('店舗名') ?>
+                            <?= h($row['店舗名']) ?>
                         </td>
                         <td class="bumon-name">
-                            <?= h('部門名') ?>
+                            <?= h($row['部門名']) ?>
                         </td>
                         <td class="shiiresaki-name">
-                            <?= h('仕入先名') ?>
+                            <?= h($row['仕入先名']) ?>
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= h('仕入金額') ?>
+                        <?= h($row['金額']) ?>
                     </td>
                     <td class="revision-no">
-                        <?= h('1') ?>
+                        <?= h($row['改訂番号']) ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

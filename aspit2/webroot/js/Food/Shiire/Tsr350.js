@@ -9,6 +9,7 @@
 /*global layerForm_loadLayerDenpyoDetails: false */
 /*global isTenpo: false */
 /*global isShiiresaki: false */
+/*global TAX_RATE_START_DATE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -42,8 +43,6 @@ let dfd_tenpo;
 let dfd_shiiresaki;
 let dfd_eigyosho;
 let dfd_kamoku;
-const is_shiiresaki = 1;//TODO:isShiiresakiに変更する(一括置換)
-const is_tenpo = 0;     //TODO:isTenpoに変更する(一括置換)
 
 //region 共通定義の上書き関数
 
@@ -71,7 +70,7 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandKickExePreview":
                 //プレビューEXE起動（コマンドリスト）
-                asOnClick_kickExePreview();
+                asOnClick_kickExePreview(3);
                 break;
             case "commandLoadHistoryLayer":
                 //履歴レイヤ（コマンドリスト）
@@ -83,7 +82,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionSearchOneDenpyo":
                 //１伝票を表示するボタン
-                asOnClick_kickExePreview();
+                asOnClick_kickExePreview(4);
                 break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
@@ -166,7 +165,7 @@ function afOnloadOnce() { // jshint ignore:line
         asOnClick_loadMeisai();
     });
     $("#dummy_kickExePreview").click(function () {
-        asOnClick_kickExePreview();
+        asOnClick_kickExePreview(2);
     });
     $("#dummy_loadHistoryLayer").click(function () {
         asOnClick_loadHistoryLayer();
@@ -192,13 +191,8 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    aspit.setStandardMinYear(2000);
-    aspit.setStandardMaxYear(2050);
-    /*
-    TODO:MIN_YEAR・ MAX_YEAR設定後コメントアウト外す
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
-    */
     //カレンダーから年月日を取得する
     targetDateFrom = aspit.getDateObj("targetDateFrom", "年月日", "");
     targetDateTo = aspit.getDateObj("targetDateTo", "年月日", "");
@@ -209,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
     //店舗セレクト用
     const $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
-    if (is_tenpo) {
+    if (isTenpo) {
         //店舗セレクトを表示しない
         dfd_tenpo = aspit.createDummyDeferred();
     } else {
@@ -233,7 +227,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //仕入先セレクト用
     let shiiresakiCriteriaFactory;
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         //仕入先セレクトを表示しない
         dfd_shiiresaki = aspit.createDummyDeferred();
     } else {
@@ -255,7 +249,7 @@ function afOnloadOnce() { // jshint ignore:line
     //営業所セレクト用
     const $eigyosho = $("#eigyosho");
     let eigyoshoCriteriaFactory;
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         eigyoshoCriteriaFactory = function () {
             return {
                 "appendZeroValue": "1",
@@ -270,10 +264,10 @@ function afOnloadOnce() { // jshint ignore:line
     //企業セレクト用
     const $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         kigyoCriteriaFactory = function () {
             return {
-                "kigyoTenpo": 4,//TODO:TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHOに変更
+                "kigyoTenpo": KIGYO_TENPO,
                 "eigyoshoCode": $eigyosho.val(),
                 "fixOnly": ($eigyosho.val() === "9999"),
                 "excludeUnavailable": "1"
@@ -287,7 +281,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
 
     //科目セレクト用（集計区分：集計科目以外）
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         let kamokuCriteriaFactory = function () {
             let kigyoCode = "0";
             if ($kigyo.length) {
@@ -310,7 +304,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックス連動設定
      */
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         //仕入先ユーザの場合
         // 営業所 -> 企業 -> 店舗、
         //              -> 科目
@@ -341,7 +335,7 @@ function afOnloadOnce() { // jshint ignore:line
                 .always(aspit.closeLoadingWait);
         });
     } else {
-        if (is_tenpo) {
+        if (isTenpo) {
             //店舗ユーザの場合連動無し
         } else {
             //本部ユーザの場合
@@ -364,13 +358,13 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
         aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
     } else {
         aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
     }
-    if (!is_tenpo) {
+    if (!isTenpo) {
         aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
     }
 
@@ -415,7 +409,7 @@ function afOnloadOnce() { // jshint ignore:line
     //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
     $(document).on("click", "#layerForm_loadLayerDenpyoDetails div.request-action-button ", function () {
         const revisionNo = $(this).data("revisionNo");
-        asOnClick_kickExePreview();
+        asOnClick_denpyoDetailsPreview(revisionNo);
     });
 
     return true;
@@ -449,7 +443,7 @@ function asInitialize(vResetFlg) {
         $("#commandLoadLayerDenpyoDetails,#commandKickExePreview,#commandLoadHistoryLayer,#commandConfigurePdf,#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    if (is_shiiresaki) {
+    if (isShiiresaki) {
         //仕入先ユーザの場合
         dfd_eigyosho().then(function () {
             return dfd_kigyo();
@@ -460,7 +454,7 @@ function asInitialize(vResetFlg) {
         })
             .always(aspit.closeLoadingWait);
     } else {
-        if (is_tenpo) {
+        if (isTenpo) {
             //店舗ユーザの場合
             dfd_shiiresaki()
                 .fail(function () {
@@ -531,6 +525,7 @@ function asToggleSearchBlock(vFlg) {
 function asChangeDenpyoNoMethod() {
     const $denpyoNoRangeArea = $("#denpyoNoRangeArea");
     const $denpyoNoListArea = $("#denpyoNoListArea");
+    const $actionSearchOneDenpyo = $("#actionSearchOneDenpyo");
     switch ($(searchForm.denpyoNoMethod).filter(":checked").val()) {
         case "1":
             //値指定
@@ -539,6 +534,7 @@ function asChangeDenpyoNoMethod() {
             $(searchForm.denpyoNoList).prop("disabled", true);
             $denpyoNoListArea.hide();
             $denpyoNoRangeArea.show();
+            $actionSearchOneDenpyo.show();
             break;
         case "2":
             //複数指定
@@ -547,6 +543,7 @@ function asChangeDenpyoNoMethod() {
             $(searchForm.denpyoNoList).prop("disabled", false);
             $denpyoNoRangeArea.hide();
             $denpyoNoListArea.show();
+            $actionSearchOneDenpyo.hide();
             break;
         case "4":
             //範囲指定
@@ -555,6 +552,7 @@ function asChangeDenpyoNoMethod() {
             $(searchForm.denpyoNoList).prop("disabled", true);
             $denpyoNoListArea.hide();
             $denpyoNoRangeArea.show();
+            $actionSearchOneDenpyo.hide();
             break;
     }
 }
@@ -678,9 +676,8 @@ function afValidate_loadMeisai() {
     if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "精算仕入日")) {
         return false;
     }
-    //TODO:軽減税率対応年月を定数宣言しておく
     //精算仕入日：大小比較チェック(軽減税率対応)
-    if (aspit.getDateByPrefix("targetDateTo") < "2019/10/01") {
+    if (aspit.getDateByPrefix("targetDateTo") < TAX_RATE_START_DATE) {
         alert("軽減税率対応以降の日付を選択してください");
         return false;
     }
@@ -869,30 +866,86 @@ function as_loadMeisai_complete(responseText, textStatus, jqXHR) {
 
 /**
  * kickExePreviewボタン押下時処理。
+ *
+ * @param vPreviewType  3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
  */
-function asOnClick_kickExePreview() {
+function asOnClick_kickExePreview(vPreviewType) {
 
     //入力内容を検証する
-    // TODO:プレビューコマンド押下時・1伝票を表示するボタン押下時のみ実行
-    if (!afValidate_kickExePreview()) {
+    if (!afValidate_kickExePreview(vPreviewType)) {
         return;
     }
 
     //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
 
+    const xMergeData = [
+        //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
+        {"name": "previewType", "value": vPreviewType},
+        {"name": "revisionNo", "value": vRevisionNo},
+    ];
     //プレビュー用Exe起動処理要求
-    as_kickExePreview(aspit.getFormData(searchForm));
+    as_kickExePreview(aspit.getFormData(searchForm, xMergeData));
 }
 
 /**
  * プレビュー用の条件を検証する。
  *
+ * @param vPreviewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_kickExePreview() {
-    if (!afValidate_loadMeisai()) {
+function afValidate_kickExePreview(vPreviewType) {
+    switch (vPreviewType) {
+        case 3:
+            if (!afValidate_loadMeisai()) {
+                return false;
+            }
+            break;
+        case 4:
+            if (!afValidate_singleDenpyo()) {
+                return false;
+            }
+            break;
+    }
+    //チェックOK
+    return true;
+}
+
+/**
+ * 入力検索条件を検証する。
+ * 1伝票を表示する押下時
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_singleDenpyo() {
+
+    //精算仕入日：日付妥当性チェック
+    if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日", true)) {
         return false;
     }
+    //精算仕入日：大小比較チェック
+    if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "精算仕入日")) {
+        return false;
+    }
+    //精算仕入日：大小比較チェック(軽減税率対応)
+    if (aspit.getDateByPrefix("targetDateTo") < TAX_RATE_START_DATE) {
+        alert("軽減税率対応以降の日付を選択してください");
+        return false;
+    }
+
+    //コード：コードチェック(最大8桁)・大小比較チェック
+    const $denpyoNoMethod = $(searchForm.denpyoNoMethod).filter(":checked").val();
+    const $denpyoNoFrom = $(searchForm.denpyoNoFrom);
+    if ($denpyoNoMethod === "1") {
+        //値指定
+        if (!aspit.validateNumericCode1($denpyoNoFrom, "伝票番号", 8)) {
+            return false;
+        }
+    } else {
+        //範囲指定・複数指定
+        //画面制御するため起こりえない
+        alert("１伝票を表示する場合は値指定を選択してください");
+    }
+
     //チェックOK
     return true;
 }
@@ -903,8 +956,29 @@ function afValidate_kickExePreview() {
 function asOnClick_meisaiPreview() {
     //TODO:選択ﾌﾗｸﾞのUPDATE必要
 
+    const xMergeData = [
+        //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
+        {"name": "previewType", "value": 2},
+        {"name": "revisionNo", "value": null},
+    ];
     //プレビュー用Exe起動処理要求
-    as_kickExePreview(aspit.getFormData(meisaiForm));
+    as_kickExePreview(aspit.getFormData(meisaiForm, xMergeData));
+}
+
+/**
+ * 伝票詳細履歴レイヤのプレビューボタン押下時処理。
+ *
+ * @param vRevisionNo   選択改訂番号（伝票詳細履歴レイヤのプレビュー押下以外はNULL）
+ */
+function asOnClick_denpyoDetailsPreview(vRevisionNo) {
+
+    const xMergeData = [
+        //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
+        {"name": "previewType", "value": 1},
+        {"name": "revisionNo", "value": vRevisionNo},
+    ];
+    //プレビュー用Exe起動処理要求
+    as_kickExePreview(aspit.getFormData(layerForm_loadLayerDenpyoDetails, xMergeData));
 }
 
 /**
@@ -1123,8 +1197,11 @@ function previewFile(vObj) {
 function asOnClick_loadLayerDenpyoDetails(vDenpyoNo) {
     asHideMainMessage();
 
+    const xMergeData = [
+        {"name": "denpyoNo", "value": vDenpyoNo},
+    ];
     //レイヤ表示
-    as_loadLayerDenpyoDetails(aspit.getFormData(null, null, null));
+    as_loadLayerDenpyoDetails(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
