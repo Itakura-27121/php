@@ -24,7 +24,6 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
- * @var array         $settingList
  * @var int           $pageLimit
  * @var string        $minYear
  * @var string        $maxYear

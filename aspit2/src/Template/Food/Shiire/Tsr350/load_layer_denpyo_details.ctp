@@ -104,7 +104,7 @@ use App\View\AspitFoodView;
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($settingList['date'] as $key => $row): ?>
+                        <?php foreach ($settingList['date'] as $row): ?>
                             <tr>
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
@@ -244,7 +244,7 @@ use App\View\AspitFoodView;
                             </tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($historyDenpyoList['date'] as $key => $rowDetails): ?>
+                            <?php foreach ($row['date'] as $rowDetails): ?>
                                 <tr>
                                     <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
