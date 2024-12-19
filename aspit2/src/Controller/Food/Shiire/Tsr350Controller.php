@@ -184,7 +184,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsBoolParameter('isShiiresaki', ($workUserType == UserType::SHIIRE));
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-            $this->addJsStringParameter('TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
+            $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
