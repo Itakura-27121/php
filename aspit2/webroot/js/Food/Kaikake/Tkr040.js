@@ -263,7 +263,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 /**
  * クッキーを保存する。
  *
- * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／営業所合計／科目合計／伝票合計／伝票明細）
+ * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／営業所合計／科目合計／伝票合計（店舗部門順）／伝票合計（仕入先営業所順）／伝票明細（店舗部門順）／伝票明細（仕入先営業所順））
  * ・金額表示（本部金額／店舗金額）
  */
 function asSaveCookie() {
@@ -274,7 +274,7 @@ function asSaveCookie() {
 /**
  * クッキーを読み込む。
  *
- * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／科目合計／伝票合計／伝票明細）
+ * ・明細出力内容（店舗合計／部門合計／仕入先合計／仕入先合計（適格請求書事業者表示有）／営業所合計／科目合計／伝票合計（店舗部門順）／伝票合計（仕入先営業所順）／伝票明細（店舗部門順）／伝票明細（仕入先営業所順））
  * ・金額表示選択（本部金額／店舗金額）
  */
 function asLoadCookie() {
@@ -331,12 +331,12 @@ function asChangeMeisaiOutputContentsMethod() {
         $(searchForm.subtotalKamokuCheckBox).prop("disabled", true);
     }
     //店舗小計
-    if (xCheckedValue === "4" || xCheckedValue === "5" || xCheckedValue === "6") {
-        //伝票合計（店舗部門順） or 伝票明細（店舗部門順） or 科目合計 → 活性
-        $(searchForm.subtotalTenpoCheckBox).prop("disabled", false);
-    } else {
-        //それ以外 → 非活性
+    if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "3" || xCheckedValue === "7" || xCheckedValue === "8" || xCheckedValue === "9" || xCheckedValue === "10" || $(searchForm.subtotalEigyoushoCheckBox).prop("checked")) {
+        //店舗合計 or 部門合計 or 仕入先合計 or 仕入先合計（定期各請求書事業者表示有） or 営業所合計 or 伝票合計（仕入先営業所順） or 伝票明細（仕入先営業所順） or 営業所小計→ 非活性
         $(searchForm.subtotalTenpoCheckBox).prop("disabled", true);
+    } else {
+        //それ以外 → 活性
+        $(searchForm.subtotalTenpoCheckBox).prop("disabled", false);
     }
     //部門小計
     if ((xCheckedValue === "4" || xCheckedValue === "5" || xCheckedValue === "6") && ($(searchForm.subtotalTenpoCheckBox).prop("checked") || $(searchForm.subtotalTenpoCheckBox).length === 0)) {
@@ -355,8 +355,8 @@ function asChangeMeisaiOutputContentsMethod() {
         $(searchForm.subtotalDenpyoCheckBox).prop("disabled", true);
     }
     //業態小計、地区小計
-    if (xCheckedValue === "3" || xCheckedValue === "7" || xCheckedValue === "8" || xCheckedValue === "9" || xCheckedValue === "10") {
-        //仕入先合計 or 仕入先合計（適格請求書事業者表示有） or 営業所合計 or 伝票合計（仕入先営業所順） or 伝票明細（仕入先営業所順）→ 非活性
+    if (xCheckedValue === "3" || xCheckedValue === "7" || xCheckedValue === "8" || xCheckedValue === "9" || xCheckedValue === "10" || $(searchForm.subtotalEigyoushoCheckBox).prop("checked")) {
+        //仕入先合計 or 仕入先合計（適格請求書事業者表示有） or 営業所合計 or 伝票合計（仕入先営業所順） or 伝票明細（仕入先営業所順） or 営業所小計→ 非活性
         $(searchForm.subtotalGyotaiCheckBox).prop("disabled", true);
         $(searchForm.subtotalChikuCheckBox).prop("disabled", true);
         $("#subtotalGyotaiCheckBox, #subtotalChikuCheckBox").filter(":checked").change();
@@ -372,8 +372,8 @@ function asChangeMeisaiOutputContentsMethod() {
         $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
     } else {
         //それ以外
-        if ($(searchForm.subtotalGyotaiCheckBox).filter(":checked").val() || $(searchForm.subtotalChikuCheckBox).filter(":checked").val() || $(searchForm.subtotalTenpoCheckBox).filter(":checked").val()) {
-            //業態小計 or 地区小計 or 店舗小計がチェックされている場合 → 非活性
+        if ((xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") && ($(searchForm.subtotalGyotaiCheckBox).prop("checked") || $(searchForm.subtotalTenpoCheckBox).prop("checked") || $(searchForm.subtotalChikuCheckBox).prop("checked"))) {
+            //(店舗合計 or 部門合計 or 科目合計) かつ （業態小計 or 地区小計 or 店舗小計がチェックオン) → 非活性
             $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
         } else {
             //それ以外 → 活性
@@ -386,40 +386,26 @@ function asChangeMeisaiOutputContentsMethod() {
  * 買掛元帳の小計表示：業態小計・変更時処理。
  */
 function asChangeSubtotalGyotaiCheckBox() {
-    var xCheckedValue = $(searchForm.meisaiOutputContentsMethod).filter(":checked").val();
     if ($(searchForm.subtotalGyotaiCheckBox).filter(":checked").val()) {
         $(searchForm.subtotalChikuCheckBox).prop("disabled", true);
-        if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") {
-            //店舗合計 or 部門合計 or 科目合計の場合、営業所小計を非活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
-        }
     } else {
         $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-        if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") {
-            //店舗合計 or 部門合計 or 科目合計の場合、営業所小計を活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", false);
-        }
     }
+    //営業所小計の制御
+    asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(false, $(searchForm.subtotalGyotaiCheckBox).filter(":checked").val());
 }
 
 /**
  * 買掛元帳の小計表示：地区小計・変更時処理。
  */
 function asChangeSubtotalChikuCheckBox() {
-    var xCheckedValue = $(searchForm.meisaiOutputContentsMethod).filter(":checked").val();
     if ($(searchForm.subtotalChikuCheckBox).filter(":checked").val()) {
         $(searchForm.subtotalGyotaiCheckBox).prop("disabled", true);
-        if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") {
-            //店舗合計 or 部門合計 or 科目合計の場合、営業所小計を非活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
-        }
     } else {
         $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-        if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") {
-            //店舗合計 or 部門合計 or 科目合計の場合、営業所小計を活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", false);
-        }
     }
+    //営業所小計の制御
+    asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(false, $(searchForm.subtotalChikuCheckBox).filter(":checked").val());
 }
 
 /**
@@ -429,43 +415,81 @@ function asChangeSubtotalTenpoCheckBox() {
     var xCheckedValue = $(searchForm.meisaiOutputContentsMethod).filter(":checked").val();
     if ($(searchForm.subtotalTenpoCheckBox).filter(":checked").val() && (xCheckedValue === "4" || xCheckedValue === "5" || xCheckedValue === "6")) {
         $(searchForm.subtotalBumonCheckBox).prop("disabled", false);
-        if (xCheckedValue === "6") {
-            //科目合計の場合、営業所小計を非活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
-        }
     } else {
         $(searchForm.subtotalBumonCheckBox).prop("disabled", true);
-        if (xCheckedValue === "6") {
-            //科目合計の場合、営業所小計を活性
-            $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", false);
-
-        }
     }
+    //営業所小計の制御
+    asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(false, $(searchForm.subtotalTenpoCheckBox).filter(":checked").val());
 }
 
 /**
  * 買掛元帳の小計表示：営業所小計・変更時処理。
  */
 function asChangeSubtotalEigyoushoCheckBox() {
+    //営業所小計の制御
+    asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(true, $(searchForm.subtotalEigyoushoCheckBox).filter(":checked").val());
+}
+
+/**
+ * 買掛元帳の小計表示：小計表示変更時の営業所小計の活性非活性制御処理。
+ *
+ * @param vChangeSubtotalEigyoushoCheckBox 営業所小計のチェックボックス変更時：true/営業所小計以外の小計表示チェックボックス変更時：false
+ * @param vCheckSubtotalCheckBox 対象小計表示チェックオン：1/対象小計表示チェックオフ：0
+ */
+function asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(vChangeSubtotalEigyoushoCheckBox, vCheckSubtotalCheckBox) {
     var xCheckedValue = $(searchForm.meisaiOutputContentsMethod).filter(":checked").val();
-    if ($(searchForm.subtotalEigyoushoCheckBox).filter(":checked").val()) {
-        $(searchForm.subtotalGyotaiCheckBox).prop("disabled", true);
-        $(searchForm.subtotalChikuCheckBox).prop("disabled", true);
-        $(searchForm.subtotalTenpoCheckBox).prop("disabled", true);
-        $(searchForm.subtotalBumonCheckBox).prop("disabled", true);
+    if (vChangeSubtotalEigyoushoCheckBox) {
+        //営業所小計のチェックボックス変更時
+        if (vCheckSubtotalCheckBox) {
+            //営業所小計チェックオンの場合
+            //業態小計、地区小計、店舗小計、部門小計 → 非活性
+            $(searchForm.subtotalGyotaiCheckBox).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox).prop("disabled", true);
+            //業態小計、地区小計、店舗小計、部門小計 → チェックを外す
+            $(searchForm.subtotalGyotaiCheckBox).prop("checked", false);
+            $(searchForm.subtotalChikuCheckBox).prop("checked", false);
+            $(searchForm.subtotalTenpoCheckBox).prop("checked", false);
+            $(searchForm.subtotalBumonCheckBox).prop("checked", false);
+        } else {
+            //営業所小計チェックオフの場合
+            if (xCheckedValue === "1" || xCheckedValue === "2") {
+                //店舗合計 or 部門合計の場合
+                //業態小計、地区小計 → 活性
+                $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
+                $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
+            } else if (xCheckedValue === "6") {
+                //科目合計の場合
+                //業態小計、地区小計、店舗小計 → 活性
+                $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
+                $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
+                $(searchForm.subtotalTenpoCheckBox).prop("disabled", false);
+                if ($(searchForm.subtotalTenpoCheckBox).filter(":checked").val()) {
+                    //店舗小計にチェックがある場合
+                    //部門小計 → 活性
+                    $(searchForm.subtotalBumonCheckBox).prop("disabled", false);
+                }
+            }
+        }
     } else {
-        if (xCheckedValue === "1" || xCheckedValue === "2") {
-            //店舗合計 or 部門合計の場合
-            $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-            $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-        } else if (xCheckedValue === "6") {
-            //科目合計の場合
-            $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-            $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-            $(searchForm.subtotalTenpoCheckBox).prop("disabled", false);
-            if ($(searchForm.subtotalTenpoCheckBox).filter(":checked").val()) {
-                //店舗小計にチェックがある場合、部門小計も活性
-                $(searchForm.subtotalBumonCheckBox).prop("disabled", false);
+        //営業所小計以外の小計表示チェックボックス変更時
+        if (xCheckedValue === "1" || xCheckedValue === "2" || xCheckedValue === "6") {
+            //店舗合計 or 部門合計 or 科目合計の場合
+            if (vCheckSubtotalCheckBox) {
+                //チェックオン
+                //営業所小計 → 非活性
+                $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", true);
+            } else {
+                //チェックオフ
+                if ($(searchForm.subtotalGyotaiCheckBox).filter(":checked").val() || $(searchForm.subtotalChikuCheckBox).filter(":checked").val() || $(searchForm.subtotalTenpoCheckBox).filter(":checked").val()) {
+                    //業態小計 or 地区小計 or 店舗小計のいずれかがチェックオンの場合
+                    //営業小計 → 非活性のまま
+                } else {
+                    //業態小計 or 地区小計 or 店舗小計のいずれかもチェックオンではない場合
+                    //営業所小計 → 活性
+                    $(searchForm.subtotalEigyoushoCheckBox).prop("disabled", false);
+                }
             }
         }
     }
