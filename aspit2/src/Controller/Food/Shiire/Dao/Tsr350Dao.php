@@ -8,11 +8,13 @@ namespace App\Controller\Food\Shiire\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
@@ -707,13 +709,9 @@ SQL;
     public function selectSettingList(bool $isNew, array $requestData): array
     {
         if ($isNew) {
-            return [
-                '改訂番号' => 5,
-                '更新ユーザ'  => 8276,
-                '更新日時' => '2024/12/12',
-                'date'     => [
-                    '商品名' => '商品名',
-                ]
+            $resultData = $this->selectSettingListNew($requestData);
+            $resultData['data'] = [
+                '商品名' => '商品名',
             ];
         } else {
             return [
@@ -727,6 +725,43 @@ SQL;
                 ]
             ];
         }
+        return $requestData;
+    }
+
+
+    /**
+     * 伝票履歴取得処理。
+     *
+     * //TODO:中身未実装
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSettingListNew(array $requestData): array
+    {
+        //TODO:SELECT内を実装
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [企業CD]
+FROM
+ [SVS_納品明細書k] WITH (NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [SESSIONID] = :aspitId
+  AND [企業CD] = :kigyoCode
+  AND [伝票番号] = :denpyoNo
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['$createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindStrValue('denpyoNo', $requestData['denpyoNo']);
+        //複数項目取得
+        return $stmt->selectArrayData();
+
     }
     //endregion
 
@@ -1913,28 +1948,58 @@ SQL;
         $optionCriteria = [
             'isShiiresaki' => 0,
         ];
-        if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
-            $optionCriteria += [
-                'outputMethod' => 0
-            ];
-        } else {
-            $optionCriteria += [
-                'outputMethod' => 1
-            ];
+        switch ($requestData['previewType']) {
+            case "1":
+            case "4":
+                //1:伝票詳細履歴レイヤのプレビュー押下
+                //4:1伝票を表示するボタン押下
+                $optionCriteria += [
+                    'outputMethod' => 0,
+                    'isSelected'   => 0
+                ];
+                break;
+            case "2":
+                //2:選択データ出力押下
+                if ($requestData['outputMethod'] == "0") {
+                    $optionCriteria += [
+                        'outputMethod' => 0,
+                        'isSelected'   => 1
+                    ];
+                } else {
+                    $optionCriteria += [
+                        'outputMethod' => 1,
+                        'isSelected'   => 1
+                    ];
+                }
+                break;
+            case "3":
+                //3:プレビューコマンド押下
+                if ($requestData['outputMethod'] == "0") {
+                    $optionCriteria += [
+                        'outputMethod' => 0,
+                        'isSelected'   => 0
+                    ];
+                } else {
+                    $optionCriteria += [
+                        'outputMethod' => 1,
+                        'isSelected'   => 0
+                    ];
+                }
+                break;
         }
         //[W_バッチ連携抽出条件]への登録
         $dao->insertCriteria($createDateTime, '', '', $optionCriteria);
     }
 
     /**
-     * [L_電子帳簿納品明細書ログ]・[L_電子帳簿納品明細書ログ_検索条件F] への登録処理。
+     * [L_電子帳簿検索実行履歴ログ]・[L_電子帳簿検索実行履歴ログ_検索条件F] への登録処理。
      *
      * TODO: 未実装
      *
      * @param string $createDateTime [ワークテーブル].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $programId      プログラムID
-     * @return string [L_電子帳簿納品明細書ログ].[処理ID]
+     * @return string [L_電子帳簿検索実行履歴ログ].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertPreviewLogTables(string $createDateTime, array $requestData, string $programId): string
@@ -1942,23 +2007,68 @@ SQL;
         $criteriaList = [];
         $criteria = '';
 
-        //・コード
-        switch ($requestData['protoCodeMethod']) {
+        //・出力形式
+        $criteria = $requestData['outputMethod'] == "0" ? '単票(6行明細)' : '一覧(6行明細×4伝票)';
+        $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
+
+        //・精算仕入日
+        switch ($requestData['searchConditions']) {
+            case 1:
+                //年度指定
+                $criteria = $requestData['targetYear_Y'] . '（年度指定）';
+                break;
+            case 2:
+                //月度指定
+                $criteria = $requestData['targetGetsudo_Y'] . '/' . $requestData['targetGetsudo_M'] . '（月度指定）';
+                break;
+            case 3:
+                //日付範囲指定
+                $criteria = $requestData['targetDateFrom'] . '～' . $requestData['targetDateTo'] . '（日付範囲指定）';
+                break;
+        }
+        $criteriaList[] = ['name' => '精算仕入日', 'value' => $criteria];
+
+        //・店舗名
+        $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
+        $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+
+        //・店舗名
+        $criteria = $requestData['shiiresaki'] == "0" ? '全ての店舗' : $requestData['shiiresakiName'];
+        $criteriaList[] = ['name' => '仕入先名', 'value' => $criteria];
+
+        //・仕入先名称種別
+        $criteria = $requestData['shiireName'] == "0" ? '正式名称' : '略称';
+        $criteriaList[] = ['name' => '仕入先名称種別', 'value' => $criteria];
+
+        if ($requestData['outputMethod'] == "1") {
+            //・表示条件
+            if ($requestData['outputCondition_subject'] && $requestData['outputCondition_total']) {
+                $criteria = '科目計出力・総計出力';
+            } elseif ($requestData['outputCondition_subject']) {
+                $criteria = '科目計出力';
+            } else {
+                $criteria = '総計出力';
+            }
+            $criteriaList[] = ['name' => '表示条件', 'value' => $criteria];
+        }
+
+        //・伝票番号
+        switch ($requestData['denpyoNoMethod']) {
             case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（値指定）';
+                if ($this->notEmpty($requestData['denpyoNoFrom'])) {
+                    $criteria = $requestData['denpyoNoFrom'] . '（値指定）';
                 } else {
                     $criteria = '指定無し';
                 }
                 break;
             case CodeMethod::MULTIPLE:
-                $protoCodeList = [];
-                if ($this->notEmpty($requestData['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $requestData['protoCodeList']));
+                $denpyoNoList = [];
+                if ($this->notEmpty($requestData['denpyoNoList'])) {
+                    $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $requestData['denpyoNoList']));
                 }
-                if ($protoCodeList) {
-                    $count = count($protoCodeList);
-                    $criteria = $protoCodeList[0];
+                if ($denpyoNoList) {
+                    $count = count($denpyoNoList);
+                    $criteria = $denpyoNoList[0];
                     if ($count > 1) {
                         $criteria .= ' 他' . ($count - 1) . '件';
                     }
@@ -1966,41 +2076,34 @@ SQL;
                     $criteria = '指定無し';
                 }
                 break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'] . '（前方一致）';
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
             case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['protoCodeFrom'])) {
-                    $criteria = $requestData['protoCodeFrom'];
+                if ($this->notEmpty($requestData['denpyoNoFrom'])) {
+                    $criteria = $requestData['denpyoNoFrom'];
                     $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria .= $requestData['protoCodeTo'];
+                    if ($this->notEmpty($requestData['denpyoNoTo'])) {
+                        $criteria .= $requestData['denpyoNoTo'];
                     }
                 } else {
-                    if ($this->notEmpty($requestData['protoCodeTo'])) {
-                        $criteria = ' ～ ' . $requestData['protoCodeTo'];
+                    if ($this->notEmpty($requestData['denpyoNoTo'])) {
+                        $criteria = ' ～ ' . $requestData['denpyoNoTo'];
                     } else {
                         $criteria = '指定無し';
                     }
                 }
                 break;
         }
-        $criteriaList[] = ['name' => 'コード', 'value' => $criteria];
+        $criteriaList[] = ['name' => '伝票番号', 'value' => $criteria];
 
-        //・設定リストの取得
-        $settingList = $this->selectSettingList();
-        if ($settingList['名称検索可否']) {
-            if ($this->notEmpty($requestData['protoName'])) {
-                $criteria = $requestData['protoName'];
-            } else {
-                $criteria = '指定無し';
-            }
-            $criteriaList[] = ['name' => '名称', 'value' => $criteria];
+        //・仕入金額
+        if ($this->notEmpty($requestData['kingakuFrom']) && $this->notEmpty($requestData['kingakuTo'])) {
+            $criteria = $requestData['kingakuFrom'] . '～' . $requestData['kingakuTo'];
+
+        } elseif ($this->notEmpty($requestData['kingakuFrom'])) {
+            $criteria = $requestData['kingakuFrom'] . '～';
+        } else {
+            $criteria = ' ～' . $requestData['kingakuTo'];
         }
+        $criteriaList[] = ['name' => '仕入金額', 'value' => $criteria];
 
 
         $shoriId = $this->insertPreviewLog($createDateTime, $programId, '');
@@ -2009,26 +2112,74 @@ SQL;
     }
 
     /**
-     * [L_電子帳簿納品明細書ログ] への登録処理。
+     * [L_電子帳簿検索実行履歴ログ] への登録処理。
      *
      *
      * @param string $createDateTime 作成日時
      * @param string $programId      プログラムID
      * @param string $fileName       ファイル名
-     * @return string                [L_電子帳簿納品明細書ログ].[処理ID]
+     * @return string                [L_電子帳簿検索実行履歴ログ].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertPreviewLog(string $createDateTime, string $programId, string $fileName): string
     {
-        //TODO:中身未実装（LPreviewLogDaoのinsertPreviewLogを参考）
-        return "1";
+        $aspitSession = $this->getAspitSession();
+        //TODO:未実装
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_電子帳簿検索実行履歴ログ]
+([SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[ProgramId]
+,[実行ﾕｰｻﾞID]
+,[ComType]
+,[ComCD]
+,[BrcCD]
+,[ﾌｧｲﾙ名]
+) VALUES
+(:sessionId
+,:createDateTime
+,:serverName
+,:programId
+,:logonUserId
+,:logonUserType
+,:workComCode
+,:workBrcCode
+,:fileName
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('sessionId', $aspitSession->aspitId());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('serverName', gethostname());
+        $stmt->bindStrValue('programId', $programId);
+        $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        $stmt->bindStrValue('fileName', $fileName);
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            $shoriId = $this->conn->lastInsertId();
+            if (is_numeric($shoriId)) {
+                return $shoriId;
+            } else {
+                throw new AspitDatabaseUnexpectedException();
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
-     * [L_電子帳簿納品明細書ログ_検索条件F] への登録処理。
+     * [L_電子帳簿検索実行履歴ログ_検索条件F] への登録処理。
      *
      *
-     * @param string $shoriId        [L_電子帳簿納品明細書ログ].[処理ID]
+     * @param string $shoriId        [L_電子帳簿検索実行履歴ログ].[処理ID]
      * @param string $createDateTime 作成日時
      * @param array  $criteriaList   [
      *                               'name'  => 検索条件名,
@@ -2039,11 +2190,50 @@ SQL;
      */
     private function insertPreviewCriteria(string $shoriId, string $createDateTime, array $criteriaList)
     {
-        //TODO:中身未実装（LPreviewLogDaoのinsertPreviewCriteriaを参考）
+        //SQL構築
+        //TODO:未実装
+        $sql = <<<SQL
+INSERT INTO [L_プレビュー検索条件F]
+([処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+,[作成日時]
+)
+VALUES
+(:shoriId, :orderNumber, :criteriaName, :criteriaValue, :createDateTime)
+SQL;
+        //SQLのVALUE部は置き換えを行う（検索条件名・検索条件値は文字列が長い場合は切り捨てる）
+        $suffixList = [];
+        $sqlValueList = [];
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
+            $suffixList[$index] = $suffix;
+            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}), :createDateTime_{$suffix})";
+        }
+        $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue, :createDateTime)', implode(',', $sqlValueList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $orderNumber = 1;
+        foreach ($criteriaList as $index => $criteria) {
+            $suffix = $suffixList[$index];
+            $stmt->bindIntValue('shoriId_' . $suffix, $shoriId);
+            $stmt->bindIntValue('orderNumber_' . $suffix, $orderNumber);
+            $stmt->bindStrValue('criteriaName_' . $suffix, $criteria['name']);
+            $stmt->bindStrValue('criteriaValue_' . $suffix, $criteria['value']);
+            $stmt->bindStrValue('createDateTime_' . $suffix, $createDateTime);
+            $orderNumber++;
+        }
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        if ($rowCount <= 0) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
-     * [L_電子帳簿納品明細書ログ]と[L_電子帳簿納品明細書ログ_検索条件F] の削除処理。
+     * [L_電子帳簿検索実行履歴ログ]と[L_電子帳簿検索実行履歴ログ_検索条件F] の削除処理。
      *
      * TODO: 中身未実装
      *
@@ -2055,76 +2245,211 @@ SQL;
      */
     public function deletePreviewLogTables(string $shoriId): int
     {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->deletePreviewLogAndCriteria($shoriId);
+//TODO:未実装
+        $rowCount = 0;
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_プレビューログF] WHERE dbo.[L_プレビューログF].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        try {
+            //SQL構築
+            $sql = 'DELETE FROM dbo.[L_プレビュー検索条件F] WHERE dbo.[L_プレビュー検索条件F].[処理ID] = :shoriId';
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            $rowCount += $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+        }
+        return $rowCount;
     }
     //endregion
 
     //region waitPreviewメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ] の取得処理。
+     * [L_電子帳簿検索実行履歴ログ].[処理ｽﾃｰﾀｽ] の取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param string $shoriId 処理ID
-     * @return string [L_プレビューログF].[処理ｽﾃｰﾀｽ]
+     * @return string [L_電子帳簿検索実行履歴ログ].[処理ｽﾃｰﾀｽ]
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectPreviewStatus(string $shoriId): string
     {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectPreviewStatus($shoriId);
+        //SQL構築(件数取得)
+        $sql = <<<SQL
+SELECT
+ [処理ｽﾃｰﾀｽ]
+ FROM [L_電子帳簿検索実行履歴ログ] WITH(NOLOCK)
+ WHERE [処理ID] = :shoriId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('shoriId', $shoriId);
+        //単一項目取得用
+        try {
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return LStatusCode::NG;
+        }
     }
 
     /**
-     * [L_プレビューログF].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
+     * [L_電子帳簿検索実行履歴ログ].[処理ｽﾃｰﾀｽ]が100未満だった場合に、999(異常終了)に更新する処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * プレビュー用のバッチ起動処理で起動エラーが発生した際に、処理中のレコードを異常終了にするために使用する。
      * この処理自体がエラー時用処理の為、この処理内でDBエラーが発生しても例外をthrowしない。
      *
-     * @param string $shoriId [L_プレビューログF].[処理ID]
+     * @param string $shoriId [L_電子帳簿検索実行履歴ログ].[処理ID]
      * @return int 更新行数
      */
     public function updatePreviewLogStatus_ProcessingToFailed(string $shoriId): int
     {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
+        try {
+            //SQL構築
+            $sql = <<<SQL
+UPDATE [L_電子帳簿検索実行履歴ログ] SET
+ [処理ｽﾃｰﾀｽ] = 999
+ WHERE [処理ID] = :shoriId
+   AND [処理ｽﾃｰﾀｽ] < 100
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shoriId', $shoriId);
+            //DELETE実行
+            return $stmt->executeSql();
+        } catch (AspitDatabaseException $ignore) {
+            return 0;
+        }
     }
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
-     * [L_電子帳簿納品明細書ログ] の取得処理。
+     * [L_電子帳簿検索実行履歴ログ] の取得処理。
      *
-     * TODO: 共通Daoは利用しないで実装する
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
-     * @return array [L_電子帳簿納品明細書ログ]の２次元配列
+     * @return array [L_電子帳簿検索実行履歴ログ]の２次元配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectPreviewLog(string $fcmode, int $keepDays): array
     {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewLog($fcmode, $this->programId, $keepDays);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ログ.[処理ID]
+,ログ.[作成日時]
+,ログ.[実行ﾕｰｻﾞID]
+,ログ.[処理ｽﾃｰﾀｽ]
+,ログ.[ﾌｧｲﾙ名]
+,ログ.[保存先ﾌｧｲﾙﾊﾟｽ]
+ FROM [L_電子帳簿検索実行履歴ログ] AS ログ WITH(NOLOCK)
+ WHERE ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+ ORDER BY ログ.[作成日時] DESC
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴を参照可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            //ユーザ単位で履歴参照範囲を絞るのはSVRだけ
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindStrValue('programId', $this->programId);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //２次元配列取得用
+        return $stmt->selectArrayData();
     }
 
     /**
-     * [L_電子帳簿検索実行履歴ログ] の取得処理（プレビュー実行履歴の検索条件の取得）。
+     * [L_電子帳簿検索実行履歴ログ_検索条件] の取得処理（プレビュー実行履歴の検索条件の取得）。
      *
      * TODO: 共通Daoは利用しないで実装する
      *
      * @param string $fcmode   FCMode
      * @param int    $keepDays 表示日数
-     * @return array ３次元配列（ [ 処理ID =>[L_電子帳簿検索実行履歴ログ]の２次元配列 ] という構造）
+     * @return array ３次元配列（ [ 処理ID =>[L_電子帳簿検索実行履歴ログ_検索条件]の２次元配列 ] という構造）
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectPreviewCriteria(string $fcmode, int $keepDays): array
     {
-        $dao = new LPreviewLogDao($this->info);
-        return $dao->selectListOfPreviewCriteria($fcmode, $this->programId, $keepDays);
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [処理ID]
+,[表示順]
+,[検索条件名]
+,[検索条件値]
+ FROM [L_電子帳簿検索実行履歴ログ_検索条件] WITH(NOLOCK)
+ WHERE EXISTS
+(SELECT * FROM [L_電子帳簿検索実行履歴ログ] AS ログ WITH(NOLOCK)
+ WHERE ログ.[処理ID] = [L_電子帳簿検索実行履歴ログ_検索条件].[処理ID]
+ AND ログ.[作成日時] >= CONVERT(VARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 111)
+ AND ログ.[ProgramId] = :programId
+ AND ログ.[ComType] = :logonUserType
+ AND ログ.[ComCD] = :workComCode
+ AND ログ.[BrcCD] = :workBrcCode
+ AND ログ.[実行ﾕｰｻﾞID] = :logonUserId
+)
+ ORDER BY
+ [処理ID] DESC
+,[表示順]
+SQL;
+        if ($aspitSession->logonUserType() === UserType::ASPIT) {
+            //管理者ユーザは一般ユーザの履歴を参照可能
+            $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
+        }
+        if ($fcmode !== FcMode::SVR) {
+            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('keepDays', $keepDays);
+        $stmt->bindStrValue('programId', $this->programId);
+        if ($aspitSession->logonUserType() !== UserType::ASPIT) {
+            $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        }
+        $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
+        $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
+        if ($fcmode === FcMode::SVR) {
+            $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
+        }
+        //２次元配列取得用
+        $list = $stmt->selectArrayData();
+
+        //処理IDをキーとした３次元配列にする
+        $resultList = [];
+        foreach ($list as $item) {
+            $resultList[$item['処理ID']][] = $item;
+        }
+        return $resultList;
     }
     //endregion
 }

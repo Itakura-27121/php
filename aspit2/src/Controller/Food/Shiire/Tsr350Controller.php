@@ -336,8 +336,8 @@ class Tsr350Controller extends BaseAspitShiireController
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
                 //・抽出条件を登録（[W_バッチ連携抽出条件]）
                 $dao->insertWBatchCriteria($requestData['createDateTime'], $requestData);
-                //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
-                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ][L_電子帳簿納品明細書ログ_検索条件]へ登録');
+                //・L_電子帳簿検索実行履歴ログ_検索条件に抽出条件を登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿検索実行履歴ログ][L_電子帳簿検索実行履歴ログ_検索条件]へ登録');
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
@@ -443,10 +443,10 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ]のレコード取得');
+            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ]のレコード取得');
             $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
             if ($previewLogList) {
-                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ_検索条件]のレコード取得');
+                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ_検索条件]のレコード取得');
                 $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
             }
 
@@ -494,7 +494,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             if ($requestData['outputMethod'] = 1) {
-                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示していた場合
+                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示した場合
                 //ワークデータを登録
                 $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
                 $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
