@@ -539,10 +539,6 @@ SELECT
        END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
 ,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
        END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
-,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異税抜金額
-,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異消費税
 ,[M_企業仕入先].[締日]
 
 SQL_PARTS;
@@ -723,8 +719,8 @@ CASE WHEN [売掛照合].[受注仕入先CD] = [仕入伝票].[受注仕入先CD
 ,[売掛照合].[伝票合計金額_仕入伝票] = [仕入伝票].[伝票合計金額_仕入伝票]
 ,[売掛照合].[買掛税抜金額] = [仕入伝票].[買掛税抜金額]
 ,[売掛照合].[買掛消費税] = [仕入伝票].[買掛消費税]
-,[売掛照合].[差異税抜金額] = [売掛照合].[差異税抜金額] - [仕入伝票].[差異税抜金額]
-,[売掛照合].[差異消費税] = [売掛照合].[差異消費税] - [仕入伝票].[差異消費税]
+,[売掛照合].[差異税抜金額] = [売掛照合].[差異税抜金額] - [仕入伝票].[買掛税抜金額]
+,[売掛照合].[差異消費税] = [売掛照合].[差異消費税] - [仕入伝票].[買掛消費税]
 WHEN NOT MATCHED THEN
 INSERT(
  [作成日時]
@@ -772,8 +768,8 @@ VALUES(
 ,0
 ,[仕入伝票].[買掛税抜金額]
 ,[仕入伝票].[買掛消費税]
-,- [仕入伝票].[差異税抜金額]
-,- [仕入伝票].[差異消費税]
+,- [仕入伝票].[買掛税抜金額]
+,- [仕入伝票].[買掛消費税]
 ,''
 );
 SQL_PARTS;
