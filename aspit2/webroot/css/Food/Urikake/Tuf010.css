@@ -60,7 +60,7 @@ div.color-sample-container {
 div.color-sample-container > div {
     margin-right: 5px;
     color: black;
-    border: 3px #000000 solid;
+    border: 1px #bbbbbb solid;
 }
 
 div.color-sample-container > div:before {
@@ -211,7 +211,7 @@ div.denpyo-sample {
     height: 18px;
     margin-right: 10px;
     margin-bottom: 10px;
-    border: solid;
+    border: 1px #bbbbbb solid;
 }
 
 /*詳細レイヤーのメッセージ表示エリア*/
