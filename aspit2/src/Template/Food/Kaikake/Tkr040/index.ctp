@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @version Rev 19.4.16  No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
  * @version Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
+ * @version Rev 24.12.17  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by 吉田
  */
 ?>
 
@@ -168,9 +169,9 @@ use App\View\AspitFoodView;
             <td colspan="3">
                 <?php
                 if ($isTenpo) {
-                    $meisaiOutputContentsMethodList = ['2' => '部門合計', '3' => '仕入先合計', '6' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'];
+                    $meisaiOutputContentsMethodList = ['2' => '部門合計', '3' => '仕入先合計', '8' => '営業所合計', '6' => '科目合計', '4' => '伝票合計（店舗部門順）', '9' => '伝票合計（仕入先営業所順）', '5' => '伝票明細（店舗部門順）', '10' => '伝票明細（仕入先営業所順）'];
                 } else {
-                    $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '7' => '仕入先合計（適格請求書事業者表示有）', '6' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'];
+                    $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '7' => '仕入先合計（適格請求書事業者表示有）', '8' => '営業所合計', '6' => '科目合計', '4' => '伝票合計（店舗部門順）', '9' => '伝票合計（仕入先営業所順）', '5' => '伝票明細（店舗部門順）', '10' => '伝票明細（仕入先営業所順）'];
                 }
                 ?>
                 <?= $this->AspitFood->radio('meisaiOutputContentsMethod', $meisaiOutputContentsMethodList, ['val' => $isTenpo ? '2' : '1']) ?>
@@ -199,6 +200,10 @@ use App\View\AspitFoodView;
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalBumonCheckBox', ['checked' => '0', 'id' => 'subtotalBumonCheckBox']) ?>
                     部門小計
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('subtotalEigyoushoCheckBox', ['checked' => '0', 'id' => 'subtotalEigyoushoCheckBox']) ?>
+                    営業所小計
                 </label>
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalKamokuCheckBox', ['checked' => '0', 'id' => 'subtotalKamokuCheckBox']) ?>
@@ -271,16 +276,32 @@ use App\View\AspitFoodView;
             </div>
         <?php endif; ?>
         <div class="line-space">
+            ・営業所合計<br>
+            　・・・　営業所単位の合計金額を一覧表示したい場合に選択してください。<br>
+        </div>
+        <div class="line-space">
             ・科目合計<br>
             　・・・　科目単位の合計金額を一覧表示したい場合に選択してください。<br>
         </div>
         <div class="line-space">
-            ・伝票合計<br>
+            ・伝票合計(店舗部門順)<br>
             　・・・　伝票の合計金額を一覧で表示したい場合に選択してください。<br>
+            　　　　 伝票の並び順は店舗CD、部門CD順となります。<br>
         </div>
         <div class="line-space">
-            ・伝票明細<br>
+            ・伝票合計(仕入先営業所順) <br>
+            　・・・　伝票の合計金額を一覧で表示したい場合に選択してください。<br>
+            　　　　 伝票の並び順は仕入先営業所CD順となります。<br>
+        </div>
+        <div class="line-space">
+            ・伝票明細(店舗部門順)<br>
             　・・・　伝票の明細を一覧で表示します。<br>
+            　　　　 伝票の並び順は店舗CD、部門CD順となります。<br>
+        </div>
+        <div class="line-space">
+            ・伝票明細(仕入先営業所順)<br>
+            　・・・　伝票の明細を一覧で表示します。<br>
+            　　　　 伝票の並び順は仕入先営業所CD順となります。<br>
         </div>
     </div>
 </div>
@@ -309,6 +330,10 @@ use App\View\AspitFoodView;
         <div class="line-space">
             ・部門小計<br>
             　・・・　各部門ごとの小計を表示します。<br>
+        </div>
+        <div class="line-space">
+            ・営業所小計<br>
+            　・・・　各営業所ごとの小計を表示します。<br>
         </div>
         <div class="line-space">
             ・科目小計<br>
