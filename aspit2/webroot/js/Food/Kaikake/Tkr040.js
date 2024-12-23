@@ -486,30 +486,7 @@ function asChangeSubtotalCheckBox_EigyoushoCheckBoxControl(vChangeSubtotalEigyou
             $(searchForm.subtotalBumonCheckBox).prop("checked", false);
         } else {
             //営業所小計チェックオフの場合
-            if (xCheckedValue === "1" || xCheckedValue === "2") {
-                //店舗合計 or 部門合計の場合
-                //業態小計、地区小計 → 活性
-                $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-                $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-            } else if (xCheckedValue === "6") {
-                //科目合計の場合
-                //業態小計、地区小計、店舗小計 → 活性
-                $(searchForm.subtotalGyotaiCheckBox).prop("disabled", false);
-                $(searchForm.subtotalChikuCheckBox).prop("disabled", false);
-                $(searchForm.subtotalTenpoCheckBox).prop("disabled", false);
-                if ($(searchForm.subtotalTenpoCheckBox).length === 0) {
-                    //店舗ﾛｸﾞｵﾝ時
-                    //部門小計 → 活性
-                    $(searchForm.subtotalBumonCheckBox).prop("disabled", false);
-                } else {
-                    //店舗ﾛｸﾞｵﾝではない
-                    if ($(searchForm.subtotalTenpoCheckBox).filter(":checked").val()) {
-                        //店舗小計にチェックがある場合
-                        //部門小計 → 活性
-                        $(searchForm.subtotalBumonCheckBox).prop("disabled", false);
-                    }
-                }
-            }
+            asChangeMeisaiOutputContentsMethod();
         }
     } else {
         //営業所小計以外の小計表示チェックボックス変更時
