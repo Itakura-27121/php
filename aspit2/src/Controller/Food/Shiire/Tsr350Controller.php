@@ -166,9 +166,9 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
                 //-->電子帳簿利用区分_納品明細書を利用する企業かチェック
-                if (!$dao->selectExistFlgDenshiChobo($criteria)) {
+                if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+                    $this->set('resultMessage', '電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
                     return;
                 }
             }
@@ -184,7 +184,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsBoolParameter('isShiiresaki', ($workUserType == UserType::SHIIRE));
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-            $this->addJsStringParameter('TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
+            $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
@@ -329,15 +329,15 @@ class Tsr350Controller extends BaseAspitShiireController
                 //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
                 //各種合計データを登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
-
+                $dao->insertTotalListWorkTable($requestData['createDateTime'], $requestData);
             }
 
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
                 //・抽出条件を登録（[W_バッチ連携抽出条件]）
                 $dao->insertWBatchCriteria($requestData['createDateTime'], $requestData);
-                //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
-                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ][L_電子帳簿納品明細書ログ_検索条件]へ登録');
+                //・L_電子帳簿検索実行履歴ログ_検索条件に抽出条件を登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿検索実行履歴ログ][L_電子帳簿検索実行履歴ログ_検索条件]へ登録');
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
@@ -443,10 +443,10 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ]のレコード取得');
+            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ]のレコード取得');
             $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
             if ($previewLogList) {
-                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ_検索条件]のレコード取得');
+                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ_検索条件]のレコード取得');
                 $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
             }
 
@@ -494,7 +494,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             if ($requestData['outputMethod'] = 1) {
-                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示していた場合
+                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示した場合
                 //ワークデータを登録
                 $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
                 $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
