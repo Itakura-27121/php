@@ -32,7 +32,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.10';
+    const REVISION = '24.10.10a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -293,7 +293,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
                     $dao->updateUriageDenpyoSubHF($kigyoCode, $denpyoNumber, $updateDateTime);
                     $dao->updateNyushukkaYoteiDenpyoMF($kigyoCode, $denpyoNumber, $updateDateTime);
                     $dao->updateNyushukkaYoteiDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
-                    $dao->updateNyushukkaYoteiDenpyoSubHF($kigyoCode, $denpyoNumber, $updateDateTime);
+                    $dao->updateNyushukkaYoteiDenpyoSubHF($kigyoCode, $denpyoNumber);
                     $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
                 }, $dao->getConnectionNo());
 

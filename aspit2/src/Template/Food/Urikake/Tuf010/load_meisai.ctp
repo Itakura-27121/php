@@ -39,16 +39,19 @@ function getTrClass(array $row): string
 ?>
 
 <?php if ($pagingData->total > 0): ?>
-    <div class="color-sample-container flexbox-space-between">
-        <div class="denpyo-cell-mi_shukka"></div>
-        <span class="separator">：</span>
-        <span class="denpyo-cell-detail">未出荷</span>
-        <div class="denpyo-cell-mi_kenpin"></div>
-        <span class="separator">：</span>
-        <span class="denpyo-cell-detail">未検品</span>
-        <span class="column">赤字</span>
-        <span class="separator">：</span>
-        <span class="detail">売掛月度違い</span>
+    <div class="color-sample-container">
+        <div class="sample-container">
+            <span class="denpyo-cell-mi_shukka"></span>
+            <span class="denpyo-cell-detail">：&nbsp;&nbsp; 未出荷</span>
+        </div>
+        <div class="sample-container">
+            <span class="denpyo-cell-mi_kenpin"></span>
+            <span class="denpyo-cell-detail">：&nbsp;&nbsp; 未検品</span>
+        </div>
+        <div class="sample-container">
+            <span class="column">赤字</span>
+            <span class="detail">：&nbsp;&nbsp; 売掛月度違い</span>
+        </div>
     </div>
 
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
@@ -173,6 +176,20 @@ function getTrClass(array $row): string
             <?php endforeach; ?>
             </tbody>
         </table>
+        <div class="color-sample-container">
+            <div class="sample-container">
+                <span class="denpyo-cell-mi_shukka"></span>
+                <span class="denpyo-cell-detail">：&nbsp;&nbsp; 未出荷</span>
+            </div>
+            <div class="sample-container">
+                <span class="denpyo-cell-mi_kenpin"></span>
+                <span class="denpyo-cell-detail">：&nbsp;&nbsp; 未検品</span>
+            </div>
+            <div class="sample-container">
+                <span class="column">赤字</span>
+                <span class="detail">：&nbsp;&nbsp; 売掛月度違い</span>
+            </div>
+        </div>
     </div>
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php
