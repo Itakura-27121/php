@@ -15,6 +15,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -297,13 +298,17 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
-        $requestData = $this->request->getData() +
-            [
-                'createDateTime' => '',
-                'batchId'        => '',
-                'previewType'    => '',
-                'revisionNo'     => null,
-            ];
+        $requestData = $this->request->getData();
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
+        $requestData += [
+            'createDateTime' => '',
+            'batchId'        => '',
+            'previewType'    => '',
+            'revisionNo'     => null,
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
+        ];
         $workUserType = $this->getAspitSession()->workUserType();
         $dao = new Tsr350Dao($this);
         $shoriId = '';
@@ -311,6 +316,13 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //TODO: 業務要件に応じて実装してください。
         try {
+            if ($requestData['previewType'] == "1") {
+                //伝票詳細履歴レイヤのプレビュー押下
+                $requestData['createDateTimeFromDenpyoLayer'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['outputMethod'] = "0";
+                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録');
+                $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTimeFromDenpyoLayer'], $requestData);
+            }
             if ($requestData['createDateTime']) {
                 //ワーク作成済
                 if ($requestData['previewType'] == 2) {
@@ -321,8 +333,8 @@ class Tsr350Controller extends BaseAspitShiireController
                 }
             } else {
                 //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //ワークデータを登録
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
                     //単票(6行明細)、または、「１伝票を表示する」押下
                     $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（単票(6行明細)）');
@@ -501,13 +513,6 @@ class Tsr350Controller extends BaseAspitShiireController
         $historyDenpyoList = [];
 
         try {
-            if ($requestData['outputMethod'] == "1") {
-                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示した場合
-                //ワークデータを登録
-                $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
-                $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
-            }
-
             //最新伝票を取得
             $settingList = $dao->selectSettingList(true, $requestData);
             //履歴伝票取得
@@ -517,6 +522,9 @@ class Tsr350Controller extends BaseAspitShiireController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理エラー：レコードが存在しない', $e);
+            $resultCode = CODE_NO_RECORD;
         }
 
         //・画面固有View変数の初期化

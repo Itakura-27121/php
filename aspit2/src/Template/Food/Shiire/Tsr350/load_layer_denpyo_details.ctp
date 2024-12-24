@@ -56,9 +56,9 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-end">
                         <tr>
                             <td class="criteria-cell-label">伝票番号</td>
-                            <td><?= h($settingList['企業伝票番号']) ?></td>
+                            <td><?= h($settingList['伝票番号']) ?></td>
                             <td class="criteria-cell-label">区分</td>
-                            <td><?= h($settingList['伝票区分']) . '(返品元年月：' . h($settingList['返品年月日']) . ')' ?></td>
+                            <td><?= h($settingList['区分']) . '(返品元年月：' . h($settingList['返品年月日']) . ')' ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">店舗名</td>
@@ -104,7 +104,7 @@ use App\View\AspitFoodView;
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($settingList['date'] as $row): ?>
+                        <?php foreach ($settingList['data'] as $row): ?>
                             <tr>
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
@@ -125,7 +125,7 @@ use App\View\AspitFoodView;
                 </div>
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
-                        <span><?= h($settingList['備考']) ?></span>
+                        <span><?= h($settingList['摘要文言']) ?></span>
                     </div>
                     <table class="criteria-table flexbox-flex-end bottom-table">
                         <tr>
