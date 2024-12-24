@@ -141,11 +141,8 @@ use App\View\AspitFoodView;
             </table>
 
             <div id="descriptionArea">
-                <div class="flexbox-flex-start">
-                    <div class="denpyo-sample difference-item"></div>
-                    <span class="separator">：</span>
-                    <span class="detail">差異あり</span>
-                </div>
+                    <span class="denpyo-sample difference-item"></span>
+                    <span class="detail">：&nbsp;&nbsp; 差異あり</span>
             </div>
 
             <table id="detailTable_loadLayerDetail" class="detail-table">
