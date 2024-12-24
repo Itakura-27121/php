@@ -822,7 +822,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $requestData['$createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
         $stmt->bindStrValue('denpyoNo', $requestData['denpyoNo']);
         //複数項目取得
         return $stmt->selectArrayData();
@@ -1114,7 +1114,7 @@ SQL;
                     $stmt->bindStrValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $data['企業CD']);
+                    $stmt->bindIntValue('kigyoCode', $data['企業CD']);
                     $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
                     //SQL実行
                     $stmt->executeSql();
@@ -1660,7 +1660,7 @@ SELECT
 ,[店舗名]
 ,[部門CD]
 ,[部門名]
-,:displayFlag AS [表示ﾌﾗｸﾞ] --(5:税率別計1, 6:税率別計2)
+,:displayFlag AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
 ,99999999
@@ -1736,7 +1736,7 @@ SQL;
 
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $row['企業CD']);
+                    $stmt->bindIntValue('kigyoCode', $row['企業CD']);
                     $stmt->bindStrValue('tenpoCode', $row['店舗CD']);
                     $stmt->bindStrValue('bumonCode', $row['部門CD']);
                     $stmt->bindStrValue('shiiresakiCode', $row['仕入先CD']);
