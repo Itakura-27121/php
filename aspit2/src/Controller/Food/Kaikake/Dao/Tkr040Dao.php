@@ -32,6 +32,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 19.6.26  No.18_015 軽減税率対応(s-57) by 松尾
  * @version  Rev 20.9.10  No.190 help-5898 買掛元帳の前回繰越金額について 閉店店舗の出力に対応 by 鈴木
  * @version  Rev 23.6.22  V2A9-464 適格請求書事業者管理機能の追加（s-1213） by 吉田
+ * @version  Rev 24.12.17  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by 吉田
  */
 class Tkr040Dao extends BaseAspitFoodDao
 {
@@ -196,6 +197,7 @@ SQL;
             'displayChiku'        => $requestData['subtotalChikuCheckBox'],
             'displayTenpo'        => $requestData['subtotalTenpoCheckBox'],
             'displayBumon'        => $requestData['subtotalBumonCheckBox'],
+            'displayEigyousho'    => $requestData['subtotalEigyoushoCheckBox'],
             'displayKamoku'       => $requestData['subtotalKamokuCheckBox'],
             'displayDenpyo'       => $requestData['subtotalDenpyoCheckBox'],
             'kingakuDisplayKubun' => $requestData['kingakuDisplayKubun'],
@@ -268,7 +270,7 @@ SQL;
     {
         $criteriaList = [];
         $kingakuDisplayKubunList = ['0' => '本部金額', '1' => '店舗金額'];
-        $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '7' => '仕入先合計（適格請求書事業者表示有）', '4' => '伝票合計', '5' => '伝票明細', '6' => '科目合計'];
+        $meisaiOutputContentsMethodList = ['1' => '店舗合計', '2' => '部門合計', '3' => '仕入先合計', '7' => '仕入先合計（適格請求書事業者表示有）', '8' => '営業所合計', '4' => '伝票合計', '5' => '伝票明細', '6' => '科目合計'];
 
         //対象日
         if ($requestData['targetDateMethod'] === '0') {
@@ -302,6 +304,9 @@ SQL;
         }
         if ($requestData['subtotalBumonCheckBox']) {
             $subtotalList[] = '部門';
+        }
+        if ($requestData['subtotalEigyoushoCheckBox']) {
+            $subtotalList[] = '営業所';
         }
         if ($requestData['subtotalKamokuCheckBox']) {
             $subtotalList[] = '科目';

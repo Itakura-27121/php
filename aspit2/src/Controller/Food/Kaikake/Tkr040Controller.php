@@ -147,6 +147,7 @@ class Tkr040Controller extends BaseAspitKaikakeController
                 'subtotalGyotaiCheckBox' => '0',
                 'subtotalChikuCheckBox'  => '0',
                 'subtotalDenpyoCheckBox' => '0',
+                'subtotalEigyoushoCheckBox' => '0',
             ];
 
         try {
