@@ -186,6 +186,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                     </td>
                     <td>
                         <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                        <?= $this->AspitFood->hidden('tenpoName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -204,14 +205,14 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                 </td>
                 <td>
                     <?php
-                    $shiireNameList = [
+                    $shiiresakiNameKubunList = [
                         '0' => '正式名称',
                         '1' => '略称',
                     ];
                     //TODO: valダミー値
-                    $shiireName = 0;
+                    $shiiresakiNameKubun = 0;
                     ?>
-                    <?= $this->Form->radio('shiireName', $shiireNameList, ['val' => $shiireName]); ?>
+                    <?= $this->Form->radio('shiiresakiNameKubun', $shiiresakiNameKubunList, ['val' => $shiiresakiNameKubun]); ?>
                 </td>
             </tr>
         <?php endif; ?>

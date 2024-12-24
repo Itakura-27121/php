@@ -215,7 +215,6 @@ function afOnloadOnce() { // jshint ignore:line
             }
             return {
                 "kigyoCode": kigyoCode,
-                "fixOnly": (kigyoCode == "0"),
                 "eigyoshoCode": $eigyosho.val(),
                 "excludeUnavailable": 1
             };
@@ -233,11 +232,17 @@ function afOnloadOnce() { // jshint ignore:line
     } else {
         //仕入先セレクトのための初期化が必要
         shiiresakiCriteriaFactory = function () {
+            let kigyoCode = 0;
             let tenpoCode = 0;
-            if ($tenpo.length) {
-                tenpoCode = $tenpo.val();
+            let tenpoPkey = $tenpo.val() - 0;
+            if (tenpoPkey) {
+                //企業CDは上八桁
+                kigyoCode = Math.floor(tenpoPkey / 10000);
+                //店舗CDは下四桁
+                tenpoCode = tenpoPkey % 10000;
             }
             return {
+                "kigyoCode": kigyoCode,
                 "tenpoCode": tenpoCode
             };
         };

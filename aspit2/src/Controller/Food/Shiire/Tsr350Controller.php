@@ -211,9 +211,13 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
         ];
         $workUserType = $this->getAspitSession()->workUserType();
         //TODO:利用者区分でDaoを切り替える
@@ -493,7 +497,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $historyDenpyoList = [];
 
         try {
-            if ($requestData['outputMethod'] = 1) {
+            if ($requestData['outputMethod'] == "1") {
                 //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示した場合
                 //ワークデータを登録
                 $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
@@ -610,5 +614,51 @@ class Tsr350Controller extends BaseAspitShiireController
         }
     }
 
+    //endregion
+
+
+    //region 検索条件の対象期間
+    /**
+     * 対象期間の返却。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array  [対象期間（年月日）,対象期間テキスト]
+     */
+    public function getTargetDateFromTo(array $requestData): array
+    {
+        $targetDateFromTo = [];
+        $kigyoDao = new MKigyoDao($this);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($requestData['searchConditions']) {
+            case "1"://年度指定
+                $targetDateText = $requestData['targetYear_Y'] . "年度";
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo += ['targetDateText' => $targetDateText,];
+                break;
+            case "2"://月度指定
+                $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudoFrom'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo = [
+                    'from'           => $getsudoDate['from'],
+                    'to'             => $getsudoDate['to'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+            case "3"://日付範囲指定
+                $targetDateFromText = date('Y年m月d日', strtotime($requestData['targetDateFrom']));
+                $targetDateToText = date('Y年m月d日', strtotime($requestData['targetDateTo']));
+                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                //選択日
+                $targetDateFromTo = [
+                    'from'           => $requestData['targetDateFrom'],
+                    'to'             => $requestData['targetDateTo'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+        }
+        return $targetDateFromTo;
+    }
     //endregion
 }

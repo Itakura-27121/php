@@ -168,14 +168,11 @@ SQL;
     private function deleteWorkTable(string $createDateTime, string $outputMethod)
     {
         //SQL構築
-        $sql = <<<SQL
-DELETE FROM [targetTable]
- WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
-SQL;
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $outputMethod == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
-
+        if ($outputMethod == 0) {
+            $sql = 'DELETE FROM [SVS_納品明細書k] WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        } else {
+            $sql = 'DELETE FROM [SVS_納品明細書4伝票k] WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -279,7 +276,10 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
-,[HF].[MST_仕入先名] AS [仕入先名]
+,CASE :shiiresakiNameKubun
+    WHEN 0 THEN [HF].[MST_仕入先名]
+    WHEN 1 THEN [HF].[MST_仕入先略称]
+ END AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[精算仕入日]
@@ -354,13 +354,17 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
+        $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['selectDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['selectDateTo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -368,32 +372,12 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // 精算仕入日
-        //--------------------
-        switch ($criteria['searchConditions']) {
-            case 1:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/01/01');
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/12/31');
-                break;
-            case 2:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo_Y'] . '/' . $criteria['targetGetsudo_M'] . '/01');
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo_Y'] . '/' . $criteria['targetGetsudo_M'] . '/31');
-                break;
-            case 3:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
-                break;
-        }
-
-        //--------------------
         // 店舗
         //--------------------
         if ($criteria['tenpo'] != "0") {
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $parameterInfoList->addStrValue('tenpoCode', $criteria['tenpo']);
+            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
         }
 
         //--------------------
@@ -402,14 +386,6 @@ SQL;
         if ($criteria['shiiresaki'] != "0") {
             $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
             $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
-        }
-
-        //--------------------
-        // 仕入先名称種別
-        // 　検索画面で略称を選択時、[仕入先名]の取得元を変更する
-        //--------------------
-        if ($criteria['shiireName'] != "0") {
-            $sql = str_replace('[MST_仕入先名]', '[MST_仕入先略称]', $sql);
         }
 
         //--------------------
@@ -590,16 +566,11 @@ SQL;
     public function updateWorkByRequestData(string $createDateTime, array $requestData)
     {
         //SQL構築
-        $sql = <<<SQL
-UPDATE [targetTable] SET
- [削除フラグ] = :selectFlg
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-SQL;
-
-        //対象テーブルの置換
-        str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
-
+        if ($requestData['outputMethod'] == 0) {
+            $sql = 'UPDATE [SVS_納品明細書k] SET [選択フラグ] = :selectFlg WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        } else {
+            $sql = 'UPDATE [SVS_納品明細書k4伝票] SET [選択フラグ] = :selectFlg WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        }
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
@@ -669,7 +640,7 @@ SELECT
 ,[店舗名]
 ,[部門名]
 ,[仕入先名]
-,[伝票合計金額] AS [金額]
+,[伝票合計金額]
 ,[改訂番号]
  FROM [targetTable] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -699,7 +670,7 @@ SQL;
     /**
      * 伝票履歴取得処理。
      *
-     * //TODO:中身未実装
+     * //TODO:中身未実装・要見直し
      *
      * @param bool  $isNew       True:最新伝票 , False:履歴伝票
      * @param array $requestData 画面からのリクエストデータ
@@ -873,12 +844,12 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //複数項目取得
-        $meisaiData = $stmt->selectArrayData();
+        $list = $stmt->selectArrayData();
 
         //6行未満の伝票は、不足分に1行目のデータを登録する
-        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-            if ($meisaiData[$xIdx]['最終行'] < 6) {
-                for ($xLineNum = $meisaiData[$xIdx]['最終行'] + 1; $xLineNum <= 6; $xLineNum++) {
+        foreach ($list as $data) {
+            if ($data['最終行'] < 6) {
+                for ($xLineNum = $data['最終行'] + 1; $xLineNum <= 6; $xLineNum++) {
                     //SQL構築
                     $sql = <<<SQL
 INSERT INTO [SVS_納品明細書4伝票k]
@@ -1013,8 +984,8 @@ SQL;
                     $stmt->bindStrValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
-                    $stmt->bindStrValue('denpyoNo', $meisaiData[$xIdx]['企業伝票番号']);
+                    $stmt->bindStrValue('kigyoCode', $data['企業CD']);
+                    $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
                     //SQL実行
                     $stmt->executeSql();
                 }
@@ -1217,7 +1188,7 @@ SELECT
 ,[店舗名]
 ,[部門CD]
 ,[部門名]
-,:displayFlg  AS [表示ﾌﾗｸﾞ]
+,:displayFlag  AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
 ,99999999 As [伝票番号]
@@ -1268,7 +1239,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('displayFlg', $isKamokuFlg ? 2 : 3);
+        $stmt->bindIntValue('displayFlag', $isKamokuFlg ? 2 : 3);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
@@ -1455,65 +1426,63 @@ SQL;
         $meisaiData = $stmt->selectArrayData();
 
         //合計情報毎のループ
-        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-            $xInsertData = [];  //税率別計登録用配列
-            $taxRate1 = 5;      //表示ﾌﾗｸﾞ:税率別計1
-            $taxRate2 = 6;      //表示ﾌﾗｸﾞ:税率別計2
+        foreach ($meisaiData as $row) {
 
-            if ($meisaiData[$xIdx]['税出力区分'] == "1") {
+            if ($row['税出力区分'] == "1") {
                 //税出力区分=1(伝票単位)の場合
-                //登録用データ作成
-                $InsertDataCnt = 0;
-                if ($meisaiData[$xIdx]['合計欄_旧税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['旧税率対象ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_旧税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_旧税率_税抜合計']]
+                //登録用データ作成（縦持ち）
+                $tmpDataList = [];
+                if ($row['合計欄_旧税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['旧税率対象ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_旧税率_消費税'],
+                        'sum'   => $row['合計欄_旧税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_軽減税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['合計欄_軽減税率_税率値ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_軽減税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_軽減税率_税抜合計']]
+                if ($row['合計欄_軽減税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['合計欄_軽減税率_税率値ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_軽減税率_消費税'],
+                        'sum'   => $row['合計欄_軽減税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_標準税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['合計欄_標準税率_税率値ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_標準税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_標準税率_税抜合計']]
+                if ($row['合計欄_標準税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['合計欄_標準税率_税率値ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_標準税率_消費税'],
+                        'sum'   => $row['合計欄_標準税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_非課税合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['非課税対象ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_非課税_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_非課税合計']]
+                if ($row['合計欄_非課税合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['非課税対象ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_非課税_消費税'],
+                        'sum'   => $row['合計欄_非課税合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($InsertDataCnt < 4) {
-                    for ($i = $InsertDataCnt; 4; $i++) {
-                        $xInsertData[$i] = [
-                            0 => [''],
-                            1 => [0],
-                            2 => [0]
+                //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
+                $dataList = [];
+                foreach ($tmpDataList as $tmpIdx => $tmpData) {
+                    if ($tmpIdx % 2 === 0) {
+                        $dataList[] = [
+                            'displayFlag'   => ($tmpIdx === 0 ? 5 : 6),
+                            'labelTaxRate1' => $tmpData['label'],
+                            'taxRate1'      => $tmpData['rate'],
+                            'sumTaxRate1'   => $tmpData['sum'],
+                            'labelTaxRate2' => '',
+                            'taxRate2'      => 0,
+                            'sumTaxRate2'   => 0,
+                        ];
+                    } else {
+                        $dataList[intdiv($tmpIdx, 2)] = [
+                            'labelTaxRate2' => $tmpData['label'],
+                            'taxRate2'      => $tmpData['rate'],
+                            'sumTaxRate2'   => $tmpData['sum'],
                         ];
                     }
                 }
 
-                //税種別合計情報が3件未満の場合は税率別計1のみ登録
-                if ($InsertDataCnt < 3) {
-                    $xLoop = $taxRate1;
-                } else {
-                    $xLoop = $taxRate2;
-                }
-
-                for ($i = $taxRate1; $xLoop; $i++) {
+                foreach ($dataList as $data) {
                     //SQL構築
                     $sql = <<<SQL
 INSERT INTO [SVS_納品明細書4伝票k]
@@ -1561,7 +1530,7 @@ SELECT
 ,[店舗名]
 ,[部門CD]
 ,[部門名]
-,:displayFlg AS [表示ﾌﾗｸﾞ] --(5:税率別計1, 6:税率別計2)
+,:displayFlag AS [表示ﾌﾗｸﾞ] --(5:税率別計1, 6:税率別計2)
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
 ,99999999
@@ -1627,32 +1596,24 @@ SQL;
                     }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $stmt->bindIntValue('displayFlg', $i);
-                    if ($i = $taxRate1) {
-                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[0][0]);
-                        $stmt->bindIntValue('taxRate1', $xInsertData[0][1]);
-                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[0][2]);
-                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[1][0]);
-                        $stmt->bindIntValue('taxRate2', $xInsertData[1][1]);
-                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[1][2]);
-                    } else {
-                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[2][0]);
-                        $stmt->bindIntValue('taxRate1', $xInsertData[2][1]);
-                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[2][2]);
-                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[3][0]);
-                        $stmt->bindIntValue('taxRate2', $xInsertData[3][1]);
-                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[3][2]);
-                    }
+                    $stmt->bindIntValue('displayFlag', $data['displayFlag']);
+                    $stmt->bindStrValue('labelTaxRate1', $data['labelTaxRate1']);
+                    $stmt->bindIntValue('taxRate1', $data['taxRate1']);
+                    $stmt->bindIntValue('sumTaxRate1', $data['sumTaxRate1']);
+                    $stmt->bindStrValue('labelTaxRate2', $data['labelTaxRate2']);
+                    $stmt->bindIntValue('taxRate2', $data['taxRate2']);
+                    $stmt->bindIntValue('sumTaxRate2', $data['sumTaxRate2']);
+
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
-                    $stmt->bindStrValue('tenpoCode', $meisaiData[$xIdx]['店舗CD']);
-                    $stmt->bindStrValue('bumonCode', $meisaiData[$xIdx]['部門CD']);
-                    $stmt->bindStrValue('shiiresakiCode', $meisaiData[$xIdx]['仕入先CD']);
-                    $stmt->bindStrValue('eigyoshoCode', $meisaiData[$xIdx]['営業所CD']);
-                    $stmt->bindStrValue('seisanShiireDate', $meisaiData[$xIdx]['精算仕入日']);
-                    $stmt->bindStrValue('hacchuDate', $meisaiData[$xIdx]['発注日']);
-                    $stmt->bindStrValue('shiireDate', $meisaiData[$xIdx]['仕入日']);
+                    $stmt->bindStrValue('kigyoCode', $row['企業CD']);
+                    $stmt->bindStrValue('tenpoCode', $row['店舗CD']);
+                    $stmt->bindStrValue('bumonCode', $row['部門CD']);
+                    $stmt->bindStrValue('shiiresakiCode', $row['仕入先CD']);
+                    $stmt->bindStrValue('eigyoshoCode', $row['営業所CD']);
+                    $stmt->bindStrValue('seisanShiireDate', $row['精算仕入日']);
+                    $stmt->bindStrValue('hacchuDate', $row['発注日']);
+                    $stmt->bindStrValue('shiireDate', $row['仕入日']);
                     //SQL実行
                     $stmt->executeSql();
                 }
