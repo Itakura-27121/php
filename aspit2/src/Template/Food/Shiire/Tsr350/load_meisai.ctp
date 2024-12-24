@@ -108,7 +108,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= h($row['伝票合計金額']) ?>
+                        <?= h($row['仕入金額']) ?>
                     </td>
                     <td class="revision-no">
                         <?= h($row['改訂番号']) ?>

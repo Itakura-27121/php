@@ -245,13 +245,17 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertListWorkTable($createDateTime, $requestData);
                 }
 
+                //・明細一覧表示用ワークデータを登録
+                $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ更新[選択ﾌﾗｸﾞ]');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・明細一覧表示用ワークデータ更新
+                $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
+                $dao->updateMeisaiWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -259,7 +263,7 @@ class Tsr350Controller extends BaseAspitShiireController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータのレコードを取得');
+            $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $requestData);
 
             if ($pagingData->total === 0) {
@@ -639,7 +643,7 @@ class Tsr350Controller extends BaseAspitShiireController
             case "2"://月度指定
                 $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
                 //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudoFrom'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
                 $targetDateFromTo = [
                     'from'           => $getsudoDate['from'],
                     'to'             => $getsudoDate['to'],

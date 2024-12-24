@@ -555,22 +555,122 @@ SQL;
     }
 
     /**
+     * 明細一覧表示用ワークテーブル登録処理。
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkTable(string $createDateTime, array $criteria): int
+    {
+        //事前削除
+        $this->deleteMeisaiWorkTable($createDateTime);
+        //INSERT実行
+        return $this->insertMeisaiWorkByCriteria($createDateTime, $criteria);
+    }
+
+    /**
+     * ワークテーブル事前削除(明細一覧表示用)
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMeisaiWorkTable(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_納品明細書_企業]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 検索条件指定によるワークテーブル登録処理。(明細一覧表示用)
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertMeisaiWorkByCriteria(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_納品明細書_企業]
+([作成日時]
+,[AspitID]
+,[出力]
+,[伝票番号]
+,[区分]
+,[精算仕入日]
+,[店舗名]
+,[部門名]
+,[仕入先名]
+,[仕入金額]
+,[改訂番号]
+,[行番号]
+)
+SELECT
+ :createDateTime_01 AS [作成日時]
+,:aspitId_01 AS [AspitID]
+,0 AS [出力]
+,[伝票番号]
+,[伝票区分]
+,[精算仕入日]
+,[店舗名]
+,[部門名]
+,[仕入先名]
+,[伝票合計金額]
+,[改訂番号]
+,ROW_NUMBER() OVER (ORDER BY [伝票番号]) AS [行番号]
+ FROM [targetTable] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_02
+   AND [SESSIONID] = :aspitId_02
+   AND [行番号] = 1
+SQL;
+        //対象テーブルの置換
+        $sql = str_replace('targetTable', $criteria['outputMethod'] == "0" ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime_01', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId_01', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime_02', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId_02', $this->getAspitID());
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
+
+    /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 中身未実装
      *
      * @param string $createDateTime [ワークテーブル].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateMeisaiWorkByRequestData(string $createDateTime, array $requestData)
     {
         //SQL構築
-        if ($requestData['outputMethod'] == 0) {
-            $sql = 'UPDATE [SVS_納品明細書k] SET [選択フラグ] = :selectFlg WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
-        } else {
-            $sql = 'UPDATE [SVS_納品明細書k4伝票] SET [選択フラグ] = :selectFlg WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
-        }
+        $sql = <<<SQL
+UPDATE [W_納品明細書_企業]
+ SET [出力] = :selectFlg
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
+SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
@@ -608,13 +708,11 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [targetTable] WITH(NOLOCK)
+ FROM [W_納品明細書_企業] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
+ AND [AspitID] = :aspitId
  AND [行番号] > 0
 SQL;
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -635,23 +733,19 @@ SQL;
         $sql = <<<SQL
 SELECT
  [伝票番号]
-,[伝票区分]
+,[区分]
 ,[精算仕入日]
 ,[店舗名]
 ,[部門名]
 ,[仕入先名]
-,[伝票合計金額]
+,[仕入金額]
 ,[改訂番号]
- FROM [targetTable] WITH(NOLOCK)
+ FROM [W_納品明細書_企業] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
+ AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- AND [行番号] = 1
  ORDER BY [行番号]
 SQL;
-
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -737,6 +831,42 @@ SQL;
     //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+
+
+    /**
+     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     *
+     * TODO: 中身未実装
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [targetTable] SET
+ [選択ﾌﾗｸﾞ] = [出力]
+ FROM [W_納品明細書_企業]
+ WHERE [W_納品明細書_企業].[作成日時] = :createDateTime
+   AND [W_納品明細書_企業].[AspitID] = :aspitId
+   AND [W_納品明細書_企業].[作成日時] = [targetTable].[作成日時]
+   AND [W_納品明細書_企業].[AspitID] = [targetTable].[SESSIONID]
+   AND [W_納品明細書_企業].[企業CD] = [targetTable].[企業CD]
+   AND [W_納品明細書_企業].[伝票番号] = [targetTable].[伝票番号]
+
+SQL;
+        //対象テーブルの置換
+        $sql = str_replace('targetTable', $requestData['outputMethod'] == "0" ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
 
     /**
      * 各種合計データの登録処理。
