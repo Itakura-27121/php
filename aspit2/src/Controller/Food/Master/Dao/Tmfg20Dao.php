@@ -2328,8 +2328,8 @@ SQL;
         $params['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
         $params['updateDateTime'] = ['type' => 'str', 'value' => $createDateTime];
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepare($sql, 180);
         foreach ($params as $key => $value) {
             if ($value['type'] === 'int') {
                 $stmt->bindIntValue($key, $value['value']);

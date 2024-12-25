@@ -180,6 +180,12 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $pagingData->page = (int)$requestData['page'];
             }
 
+            // PHP実行タイムアウトの防止設定
+            // 大量データを扱うクエリ(クエリタイムアウト秒数:180秒)の実行時に、デフォルトの実行時間制限(180秒)では
+            // 処理が完了せずPHPがタイムアウトする可能性があるため、制限時間を240秒に延長する。
+            // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+            ini_set('max_execution_time', '240');
+
             //レコードを取得
             $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
             $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
@@ -383,6 +389,12 @@ class Tmfg20Controller extends BaseAspitMasterController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
+                // PHP実行タイムアウトの防止設定
+                // 大量データを扱うクエリ(クエリタイムアウト秒数:180秒)の実行時に、デフォルトの実行時間制限(180秒)では
+                // 処理が完了せずPHPがタイムアウトする可能性があるため、制限時間を240秒に延長する。
+                // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+                ini_set('max_execution_time', '240');
+
                 //・ワークデータを登録
                 $this->logger->debug('Tmfg20Controller->loadInsertCopyMeisai：[WM_店舗価格複写登録先選択]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -563,6 +575,12 @@ class Tmfg20Controller extends BaseAspitMasterController
             //・トランザクション処理
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+
+                // PHP実行タイムアウトの防止設定
+                // 大量データを扱うクエリ(クエリタイムアウト秒数:180秒)の実行時に、デフォルトの実行時間制限(180秒)では
+                // 処理が完了せずPHPがタイムアウトする可能性があるため、制限時間を240秒に延長する。
+                // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+                ini_set('max_execution_time', '240');
 
                 //ダウンロードデータ取得SQLの登録
                 $batchSqlId = $dao->insertBatchSql_ForSelectData($requestData);
