@@ -1445,7 +1445,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                     $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
                     $i++;
                 }
-                $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.店舗CD IN (' . implode(',', $parameterList) . ')';
+                $sql_Shokuzai .= '   AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
             }
         }
         //--- 仕入先選択
