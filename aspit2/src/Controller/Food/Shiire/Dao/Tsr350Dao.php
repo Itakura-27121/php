@@ -861,7 +861,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingListNew(array $requestData): array
+    public function selectSettingMeisaiListNew(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -923,6 +923,7 @@ SQL;
             return $this->insertSingleWorkTable($createDateTime, $criteria);
         } else {
             //INSERT実行(S_履歴_電子帳簿データ_納品明細書_企業から取得)
+            //TODO:未実装
             return $this->insertSingleWorkTableHistory($createDateTime, $criteria);
         }
     }
@@ -2057,7 +2058,8 @@ SQL;
         //TODO:未実装　実際のコードを動かして確認(afUpdateWork_SetPageNum)
         //伝票ごとのループ
         for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-
+            //TODO:後で消す
+            $a++;
         }
 
     }
