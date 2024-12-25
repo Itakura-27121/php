@@ -498,7 +498,7 @@ function asOnClickKaikakeShogo() {
     if (windowPopupTkf120 && !windowPopupTkf120.closed) {
         windowPopupTkf120.close();
     }
-    windowPopupTkf120 = aspit.openWindow(URL_BLANK, "popupTkf120", 900, 800);
+    windowPopupTkf120 = aspit.openWindow(URL_BLANK, "popupTkf120", 1250, 750);
     popupFormTkf120.submit();
 }
 
