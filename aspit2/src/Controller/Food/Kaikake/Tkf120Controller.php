@@ -55,6 +55,10 @@ class Tkf120Controller extends BaseAspitKaikakeController
         //対応不可端末
         $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            //「popup=1」が指定された場合、ポップアップ画面として扱う
+            $this->setIsPopup();
+        }
     }
 
 

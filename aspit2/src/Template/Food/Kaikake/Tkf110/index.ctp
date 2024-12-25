@@ -204,4 +204,5 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼買掛照合▼▼▼*/ ?>
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'popupFormTkf120', 'type' => 'post', 'target' => 'popupTkf120',
                                         'url' => $this->Url->build(['controller' => 'tkf120/', 'action' => 'index', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
 <?= $this->AspitFood->formEnd(); ?>
