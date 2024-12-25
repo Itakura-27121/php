@@ -1420,6 +1420,60 @@ class Tmfg20Dao extends BaseAspitFoodDao
             $params['sysShokuzaiDate_01'] = ['type' => 'string', 'value' => $criteria['baseDate']];
             $params['sysShokuzaiDate_02'] = ['type' => 'string', 'value' => $criteria['baseDate']];
         }
+        if ($criteria['priceSettingTani'] < 3) {
+            //--- FCｵｰﾅｰ選択
+            $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD > 0';
+            if ($criteria['fcOwner'][0] <> '0') {
+                $parameterList = [];
+                $i = 0;
+                foreach ($criteria['fcOwner'] as $item) {
+                    $suffix = sprintf('%04d', $i);
+                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
+                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $i++;
+                }
+                $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+            }
+        } else {
+            //--- 店舗選択
+            if ($criteria['tenpo'][0] <> '0') {
+                $parameterList = [];
+                $i = 0;
+                foreach ($criteria['tenpo'] as $item) {
+                    $suffix = sprintf('%04d', $i);
+                    $parameterList[] = ':tenpo_Shokuzai_' . $suffix;
+                    $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $i++;
+                }
+                $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.店舗CD IN (' . implode(',', $parameterList) . ')';
+            }
+        }
+        //--- 仕入先選択
+        if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_01';
+            $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+        }
+        //--- 大分類選択
+        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_1';
+            $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+        }
+        //--- 食材ｺｰﾄﾞ（From）
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
+            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD >= :shokuzaiCodeFrom)';
+            $params['shokuzaiCodeFrom'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeFrom']];
+        }
+        //--- 食材ｺｰﾄﾞ（To）
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeTo'] <> '') {
+            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD <= :shokuzaiCodeTo)';
+            $params['shokuzaiCodeTo'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeTo']];
+        }
+        //--- 食材名称
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiName'] <> '') {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.企業食材名称 like :shokuzaiName ';
+            $params['shokuzaiName'] = ['type' => 'string', 'value' => $this->formatToFuzzySearch($criteria['shokuzaiName'])];
+        }
+
         $sql_Shokuzai .= '                 GROUP BY';
         $sql_Shokuzai .= '                       VM_店舗使用食材一覧.企業CD';
         $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
@@ -1564,59 +1618,6 @@ class Tmfg20Dao extends BaseAspitFoodDao
         $sql_Shokuzai .= '       ) WK_食材';
         $sql_Shokuzai .= ' WHERE WK_食材.企業CD = :shokuzaiKigyoCode_01';
         $params['shokuzaiKigyoCode_01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
-        if ($criteria['priceSettingTani'] < 3) {
-            //--- FCｵｰﾅｰ選択
-            $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD > 0';
-            if ($criteria['fcOwner'][0] <> '0') {
-                $parameterList = [];
-                $i = 0;
-                foreach ($criteria['fcOwner'] as $item) {
-                    $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
-                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                    $i++;
-                }
-                $sql_Shokuzai .= '   AND WK_食材.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
-            }
-        } else {
-            //--- 店舗選択
-            if ($criteria['tenpo'][0] <> '0') {
-                $parameterList = [];
-                $i = 0;
-                foreach ($criteria['tenpo'] as $item) {
-                    $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpo_Shokuzai_' . $suffix;
-                    $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                    $i++;
-                }
-                $sql_Shokuzai .= '   AND WK_食材.店舗CD IN (' . implode(',', $parameterList) . ')';
-            }
-        }
-        //--- 仕入先選択
-        if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '   AND WK_食材.仕入先CD = :shiire_Shokuzai_01';
-            $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
-        }
-        //--- 大分類選択
-        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '   AND WK_食材.大分類CD = :daibunrui_Shokuzai_1';
-            $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
-        }
-        //--- 食材ｺｰﾄﾞ（From）
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
-            $sql_Shokuzai .= '   AND (WK_食材.企業食材CD >= :shokuzaiCodeFrom)';
-            $params['shokuzaiCodeFrom'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeFrom']];
-        }
-        //--- 食材ｺｰﾄﾞ（To）
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeTo'] <> '') {
-            $sql_Shokuzai .= '   AND (WK_食材.企業食材CD <= :shokuzaiCodeTo)';
-            $params['shokuzaiCodeTo'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeTo']];
-        }
-        //--- 食材名称
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiName'] <> '') {
-            $sql_Shokuzai .= '   AND WK_食材.企業食材名称 like :shokuzaiName ';
-            $params['shokuzaiName'] = ['type' => 'string', 'value' => $this->formatToFuzzySearch($criteria['shokuzaiName'])];
-        }
 
         return ['sql' => $sql_Shokuzai, 'params' => $params];
     }
