@@ -29,6 +29,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  *
  * @category DataAccessObject
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
+ * @version  Rev 24.12.25  help-13032 店舗価格マスタ複写のタイムアウト, help-13047 店舗価格マスタ検索エラー by 中間
  */
 class Tmfg20Dao extends BaseAspitFoodDao
 {
