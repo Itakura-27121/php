@@ -529,6 +529,12 @@ class Tmfg20Dao extends BaseAspitFoodDao
 
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
 
+        // PHP実行タイムアウトの防止設定
+        // 大量データを扱うクエリの実行時に、デフォルトの実行時間制限(180秒)では
+        // 処理が完了せずタイムアウトする可能性があるため、制限時間を240秒に延長する。
+        // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+        ini_set('max_execution_time', '240');
+
         //プリペアドステートメント（※タイムアウトを180秒に指定）
         $stmt = $this->prepare($sql, 180);
 
@@ -634,6 +640,12 @@ class Tmfg20Dao extends BaseAspitFoodDao
             } else {
                 $sql = str_replace("OR '__DAIBUNRUI__'", "", $sql);
             }
+
+            // PHP実行タイムアウトの防止設定
+            // 大量データを扱うクエリの実行時に、デフォルトの実行時間制限(180秒)では
+            // 処理が完了せずタイムアウトする可能性があるため、制限時間を240秒に延長する。
+            // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+            ini_set('max_execution_time', '240');
 
             //プリペアドステートメント（※タイムアウトを180秒に指定）
             $stmt = $this->prepare($sql, 180);
@@ -2328,8 +2340,14 @@ SQL;
         $params['logonUserId'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
         $params['updateDateTime'] = ['type' => 'str', 'value' => $createDateTime];
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
+        // PHP実行タイムアウトの防止設定
+        // 大量データを扱うクエリの実行時に、デフォルトの実行時間制限(180秒)では
+        // 処理が完了せずタイムアウトする可能性があるため、制限時間を240秒に延長する。
+        // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+        ini_set('max_execution_time', '240');
+
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepare($sql, 180);
         foreach ($params as $key => $value) {
             if ($value['type'] === 'int') {
                 $stmt->bindIntValue($key, $value['value']);
@@ -3650,6 +3668,12 @@ SQL;
         $sql .= ' ORDER BY ' . implode(',', $orderByList);
 
         $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
+
+        // PHP実行タイムアウトの防止設定
+        // 大量データを扱うクエリの実行時に、デフォルトの実行時間制限(180秒)では
+        // 処理が完了せずタイムアウトする可能性があるため、制限時間を240秒に延長する。
+        // この設定はこの後の処理にのみ適用され、php.iniの設定は変更されない。
+        ini_set('max_execution_time', '240');
 
         //プリペアドステートメント（※タイムアウトを180秒に指定）
         $stmt = $this->prepareForBatch($sql, 180);
