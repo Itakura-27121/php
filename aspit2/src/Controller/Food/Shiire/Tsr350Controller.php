@@ -15,6 +15,7 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -211,9 +212,13 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
         ];
         $workUserType = $this->getAspitSession()->workUserType();
         //TODO:利用者区分でDaoを切り替える
@@ -241,13 +246,17 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertListWorkTable($createDateTime, $requestData);
                 }
 
+                //・明細一覧表示用ワークデータを登録
+                $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData);
+
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
-                //・ワークデータ更新
-                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ更新[選択ﾌﾗｸﾞ]');
-                $dao->updateWorkByRequestData($createDateTime, $requestData);
+                //・明細一覧表示用ワークデータ更新
+                $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
+                $dao->updateMeisaiWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
                 $pagingData->limit = (int)$requestData['limit'];
@@ -255,7 +264,7 @@ class Tsr350Controller extends BaseAspitShiireController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータのレコードを取得');
+            $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $requestData);
 
             if ($pagingData->total === 0) {
@@ -289,13 +298,17 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
-        $requestData = $this->request->getData() +
-            [
-                'createDateTime' => '',
-                'batchId'        => '',
-                'previewType'    => '',
-                'revisionNo'     => null,
-            ];
+        $requestData = $this->request->getData();
+        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
+        $requestData += [
+            'createDateTime' => '',
+            'batchId'        => '',
+            'previewType'    => '',
+            'revisionNo'     => null,
+            'targetDateText' => $targetDateFromTo['targetDateText'],
+            'selectDateFrom' => $targetDateFromTo['from'],
+            'selectDateTo'   => $targetDateFromTo['to'],
+        ];
         $workUserType = $this->getAspitSession()->workUserType();
         $dao = new Tsr350Dao($this);
         $shoriId = '';
@@ -303,6 +316,13 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //TODO: 業務要件に応じて実装してください。
         try {
+            if ($requestData['previewType'] == "1") {
+                //伝票詳細履歴レイヤのプレビュー押下
+                $requestData['createDateTimeFromDenpyoLayer'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                $requestData['outputMethod'] = "0";
+                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録');
+                $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTimeFromDenpyoLayer'], $requestData);
+            }
             if ($requestData['createDateTime']) {
                 //ワーク作成済
                 if ($requestData['previewType'] == 2) {
@@ -313,8 +333,8 @@ class Tsr350Controller extends BaseAspitShiireController
                 }
             } else {
                 //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //ワークデータを登録
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
                     //単票(6行明細)、または、「１伝票を表示する」押下
                     $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（単票(6行明細)）');
@@ -493,13 +513,6 @@ class Tsr350Controller extends BaseAspitShiireController
         $historyDenpyoList = [];
 
         try {
-            if ($requestData['outputMethod'] = 1) {
-                //一覧(6行明細×4伝票)を選択し、伝票明細画面を表示した場合
-                //ワークデータを登録
-                $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：ワークデータ登録');
-                $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
-            }
-
             //最新伝票を取得
             $settingList = $dao->selectSettingList(true, $requestData);
             //履歴伝票取得
@@ -509,6 +522,9 @@ class Tsr350Controller extends BaseAspitShiireController
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理エラー：レコードが存在しない', $e);
+            $resultCode = CODE_NO_RECORD;
         }
 
         //・画面固有View変数の初期化
@@ -610,5 +626,51 @@ class Tsr350Controller extends BaseAspitShiireController
         }
     }
 
+    //endregion
+
+
+    //region 検索条件の対象期間
+    /**
+     * 対象期間の返却。
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array  [対象期間（年月日）,対象期間テキスト]
+     */
+    public function getTargetDateFromTo(array $requestData): array
+    {
+        $targetDateFromTo = [];
+        $kigyoDao = new MKigyoDao($this);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($requestData['searchConditions']) {
+            case "1"://年度指定
+                $targetDateText = $requestData['targetYear_Y'] . "年度";
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo += ['targetDateText' => $targetDateText,];
+                break;
+            case "2"://月度指定
+                $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $targetDateFromTo = [
+                    'from'           => $getsudoDate['from'],
+                    'to'             => $getsudoDate['to'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+            case "3"://日付範囲指定
+                $targetDateFromText = date('Y年m月d日', strtotime($requestData['targetDateFrom']));
+                $targetDateToText = date('Y年m月d日', strtotime($requestData['targetDateTo']));
+                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                //選択日
+                $targetDateFromTo = [
+                    'from'           => $requestData['targetDateFrom'],
+                    'to'             => $requestData['targetDateTo'],
+                    'targetDateText' => $targetDateText,
+                ];
+                break;
+        }
+        return $targetDateFromTo;
+    }
     //endregion
 }

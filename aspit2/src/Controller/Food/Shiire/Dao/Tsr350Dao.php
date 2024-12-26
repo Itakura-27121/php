@@ -168,14 +168,11 @@ SQL;
     private function deleteWorkTable(string $createDateTime, string $outputMethod)
     {
         //SQL構築
-        $sql = <<<SQL
-DELETE FROM [targetTable]
- WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
-SQL;
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $outputMethod == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
-
+        if ($outputMethod == "0") {
+            $sql = 'DELETE FROM [SVS_納品明細書k] WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        } else {
+            $sql = 'DELETE FROM [SVS_納品明細書4伝票k] WHERE [作成日時] = :createDateTime AND [SESSIONID] = :aspitId';
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -279,7 +276,10 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
-,[HF].[MST_仕入先名] AS [仕入先名]
+,CASE :shiiresakiNameKubun
+    WHEN 0 THEN [HF].[MST_仕入先名]
+    WHEN 1 THEN [HF].[MST_仕入先略称]
+ END AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[精算仕入日]
@@ -354,111 +354,95 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
+        $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('targetDateFrom', $criteria['selectDateFrom']);
+        $parameterInfoList->addStrValue('targetDateTo', $criteria['selectDateTo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
 
-        //--------------------
-        // 精算仕入日
-        //--------------------
-        switch ($criteria['searchConditions']) {
-            case 1:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/01/01');
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/12/31');
-                break;
-            case 2:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo_Y'] . '/' . $criteria['targetGetsudo_M'] . '/01');
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo_Y'] . '/' . $criteria['targetGetsudo_M'] . '/31');
-                break;
-            case 3:
-                $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
-                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
-                break;
-        }
+        //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
+        if ($criteria['previewType'] == "2" or $criteria['previewType'] == "3") {
+            //--------------------
+            // 店舗
+            //--------------------
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
 
-        //--------------------
-        // 店舗
-        //--------------------
-        if ($criteria['tenpo'] != "0") {
-            $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $parameterInfoList->addStrValue('tenpoCode', $criteria['tenpo']);
-        }
+            //--------------------
+            // 仕入先
+            //--------------------
+            if ($criteria['shiiresaki'] != "0") {
+                $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
+                $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
+            }
 
-        //--------------------
-        // 仕入先
-        //--------------------
-        if ($criteria['shiiresaki'] != "0") {
-            $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
-            $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
+            //--------------------
+            // 仕入金額
+            //--------------------
+            if ($this->notEmpty($criteria['kingakuFrom'])) {
+                $sql .= ' AND [HF].[伝票合計金額] >= :kingakuFrom';
+                $parameterInfoList->addIntValue('kingakuFrom', $criteria['kingakuFrom']);
+            }
+            if ($this->notEmpty($criteria['kingakuTo'])) {
+                $sql .= ' AND [HF].[伝票合計金額] <= :kingakuTo';
+                $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
+            }
         }
-
-        //--------------------
-        // 仕入先名称種別
-        // 　検索画面で略称を選択時、[仕入先名]の取得元を変更する
-        //--------------------
-        if ($criteria['shiireName'] != "0") {
-            $sql = str_replace('[MST_仕入先名]', '[MST_仕入先略称]', $sql);
-        }
-
         //--------------------
         // 伝票番号
         //--------------------
-        $denpyoNoList = [];
-        switch ($criteria['denpyoNoMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
-                    $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['denpyoNoList'])) {
-                    $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $criteria['denpyoNoList']));
-                }
-                if ($denpyoNoList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($denpyoNoList); $idx++) {
-                        $parameter = 'denpyoNo_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
-                    }
-                    $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
-                    $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
-                }
-                if ($this->notEmpty($criteria['denpyoNoTo'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
-                    $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
-                }
-                break;
-        }
 
-        //--------------------
-        // 仕入金額
-        //--------------------
-        if ($this->notEmpty($criteria['kingakuFrom'])) {
-            $sql .= ' AND [HF].[伝票合計金額] >= :kingakuFrom';
-            $parameterInfoList->addIntValue('kingakuFrom', $criteria['kingakuFrom']);
-        }
-        if ($this->notEmpty($criteria['kingakuTo'])) {
-            $sql .= ' AND [HF].[伝票合計金額] <= :kingakuTo';
-            $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
+        if ($criteria['previewType'] == "1") {
+            $sql .= ' AND [HF].[企業伝票番号] = :denpyoNo';
+            $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
+        } else {
+            $denpyoNoList = [];
+            switch ($criteria['denpyoNoMethod']) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($criteria['denpyoNoFrom'])) {
+                        $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
+                        $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
+                    }
+                    break;
+                case CodeMethod::MULTIPLE:
+                    if ($this->notEmpty($criteria['denpyoNoList'])) {
+                        $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $criteria['denpyoNoList']));
+                    }
+                    if ($denpyoNoList) {
+                        $parameterList = [];
+                        for ($idx = 0; $idx < count($denpyoNoList); $idx++) {
+                            $parameter = 'denpyoNo_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                            $parameterList[] = ':' . $parameter;
+                            $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
+                        }
+                        $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($criteria['denpyoNoFrom'])) {
+                        $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
+                        $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
+                    }
+                    if ($this->notEmpty($criteria['denpyoNoTo'])) {
+                        $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
+                        $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
+                    }
+                    break;
+            }
         }
 
         //プリペアドステートメント
@@ -579,27 +563,122 @@ SQL;
     }
 
     /**
+     * 明細一覧表示用ワークテーブル登録処理。
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkTable(string $createDateTime, array $criteria): int
+    {
+        //事前削除
+        $this->deleteMeisaiWorkTable($createDateTime);
+        //INSERT実行
+        return $this->insertMeisaiWorkByCriteria($createDateTime, $criteria);
+    }
+
+    /**
+     * ワークテーブル事前削除(明細一覧表示用)
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteMeisaiWorkTable(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_納品明細書_企業]
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 検索条件指定によるワークテーブル登録処理。(明細一覧表示用)
+     *
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertMeisaiWorkByCriteria(string $createDateTime, array $criteria): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [W_納品明細書_企業]
+([作成日時]
+,[AspitID]
+,[出力]
+,[伝票番号]
+,[区分]
+,[精算仕入日]
+,[店舗名]
+,[部門名]
+,[仕入先名]
+,[仕入金額]
+,[改訂番号]
+,[行番号]
+)
+SELECT
+ :createDateTime_01 AS [作成日時]
+,:aspitId_01 AS [AspitID]
+,0 AS [出力]
+,[伝票番号]
+,[伝票区分]
+,[精算仕入日]
+,[店舗名]
+,[部門名]
+,[仕入先名]
+,[伝票合計金額]
+,[改訂番号]
+,ROW_NUMBER() OVER (ORDER BY [伝票番号]) AS [行番号]
+ FROM [targetTable] WITH(NOLOCK)
+ WHERE [作成日時] = :createDateTime_02
+   AND [SESSIONID] = :aspitId_02
+   AND [行番号] = 1
+SQL;
+        //対象テーブルの置換
+        $sql = str_replace('targetTable', $criteria['outputMethod'] == "0" ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
+
+        $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addStrValue('createDateTime_01', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId_01', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime_02', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId_02', $this->getAspitID());
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        return $stmt->executeSql();
+    }
+
+    /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 中身未実装
      *
      * @param string $createDateTime [ワークテーブル].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateMeisaiWorkByRequestData(string $createDateTime, array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [targetTable] SET
- [削除フラグ] = :selectFlg
+UPDATE [W_納品明細書_企業]
+ SET [出力] = :selectFlg
  WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
+   AND [AspitID] = :aspitId
 SQL;
-
-        //対象テーブルの置換
-        str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
-
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
             for ($key = 0; $key <= $maxKey; $key++) {
@@ -637,13 +716,11 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [targetTable] WITH(NOLOCK)
+ FROM [W_納品明細書_企業] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
+ AND [AspitID] = :aspitId
  AND [行番号] > 0
 SQL;
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -659,28 +736,23 @@ SQL;
             return $pagingData;
         }
 
-        //TODO:行番号について考える
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
  [伝票番号]
-,[伝票区分]
+,[区分]
 ,[精算仕入日]
 ,[店舗名]
 ,[部門名]
 ,[仕入先名]
-,[伝票合計金額] AS [金額]
+,[仕入金額]
 ,[改訂番号]
- FROM [targetTable] WITH(NOLOCK)
+ FROM [W_納品明細書_企業] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
- AND [SESSIONID] = :aspitId
+ AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
- AND [行番号] = 1
  ORDER BY [行番号]
 SQL;
-
-        //対象テーブルの置換
-        $sql = str_replace('targetTable', $requestData['outputMethod'] == 0 ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -693,79 +765,203 @@ SQL;
 
         return $pagingData;
     }
+
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
      * 伝票履歴取得処理。
      *
-     * //TODO:中身未実装
      *
      * @param bool  $isNew       True:最新伝票 , False:履歴伝票
      * @param array $requestData 画面からのリクエストデータ
      * @return array
+     * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(bool $isNew, array $requestData): array
+    public
+    function selectSettingList(bool $isNew, array $requestData): array
     {
         if ($isNew) {
             $resultData = $this->selectSettingListNew($requestData);
-            $resultData['data'] = [
-                '商品名' => '商品名',
-            ];
+            $resultMeisaiData = $this->selectSettingMeisaiListNew($requestData);
+            $resultData += ['data' => $resultMeisaiData];
         } else {
-            return [
-                0 => [
-                    '改訂番号' => 1,
-                    '更新ユーザ'  => 8276,
-                    '更新日時' => '2024/12/12',
-                    'date'     => [
-                        '商品名' => '商品名',
-                    ]
-                ]
-            ];
+            //TODO:未実装　View作成後実装？
+            $resultData = $this->selectSettingListNew($requestData);
+            $resultMeisaiData = $this->selectSettingMeisaiListNew($requestData);
+            $resultData += ['data' => $resultMeisaiData];
         }
-        return $requestData;
+        return $resultData;
     }
-
 
     /**
      * 伝票履歴取得処理。
      *
-     * //TODO:中身未実装
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array
+     * @throws AspitNoRecordException レコードなし時。
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public
+    function selectSettingListNew(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [HF].[改訂番号]
+,[HF].[ﾕｰｻﾞID] AS [更新ユーザ]
+,[HF].[更新日付]
+,[HF].[企業伝票番号] AS [伝票番号]
+,[HF].[MST_店舗名] AS [店舗名]
+,[HF].[MST_部門名] AS [部門名]
+,[HF].[精算仕入日] AS [売上日]
+,[HF].[伝票区分] AS [区分]
+,CASE :shiiresakiNameKubun
+    WHEN 0 THEN [HF].[MST_仕入先名]
+    WHEN 1 THEN [HF].[MST_仕入先略称]
+ END AS [仕入先名]
+,[HF].[MST_営業所名] AS [営業所名]
+,[HF].[仕入日] AS [納品日]
+,'' AS [摘要文言]
+,[V_HF].[店舗伝票金額_税抜] AS [税抜合計]
+,[V_HF].[店舗伝票金額_消費税] AS [消費税]
+,[V_HF].[店舗伝票金額_税込] AS [税込合計]
+,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
+,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
+,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
+,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
+,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
+,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
+,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+ FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+ INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+WHERE [HF].[企業CD] = :kigyoCode
+  AND [HF].[企業伝票番号] = :denpyoNo
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiNameKubun', $requestData['shiiresakiNameKubun']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
+        //１行の全項目取得用
+        return $stmt->selectFirstRow();
+
+    }
+
+    /**
+     * 伝票履歴取得処理。
+     *
      *
      * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingListNew(array $requestData): array
+    public function selectSettingMeisaiListNew(array $requestData): array
     {
-        //TODO:SELECT内を実装
         //SQL構築
         $sql = <<<SQL
 SELECT
- [企業CD]
-FROM
- [SVS_納品明細書k] WITH (NOLOCK)
-WHERE [作成日時] = :createDateTime
-  AND [SESSIONID] = :aspitId
-  AND [企業CD] = :kigyoCode
-  AND [伝票番号] = :denpyoNo
+ [MF].[行番号]
+,[MF].[MST_企業食材名称] AS [商品名]
+,[MF].[MST_規格] AS [規格]
+,[MF].[企業食材CD] AS [商品コード]
+,[MF].[MST_入数] AS [入数]
+,[MF].[発注数量]
+,[MF].[MST_発注単位] AS [発注単位]
+,[MF].[出荷数量] AS [納品数量]
+,[MF].[MST_単価単位] AS [単位]
+,[MF].[店舗仕入単価] AS [税抜単価]
+,[MF].[店舗仕入金額] AS [金額]
+,CASE
+    WHEN [MF].[消費税率区分] = 0
+      THEN [HF].[消費税率_軽減]
+    ELSE [HF].[消費税率]
+ END AS [税率]
+,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
+ FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+ LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [MF].[企業CD]
+   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+WHERE [HF].[企業CD] = :kigyoCode
+  AND [HF].[企業伝票番号] = :denpyoNo
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $requestData['$createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCd']);
-        $stmt->bindStrValue('denpyoNo', $requestData['denpyoNo']);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
         //複数項目取得
         return $stmt->selectArrayData();
 
     }
+
     //endregion
 
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * ワークテーブル登録処理。
+     * 伝票詳細履歴レイヤのプレビュー押下時に単票(6行明細)を登録
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @return int INSERT件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertSingleWorkTableFromDenpyoLayer(string $createDateTime, array $criteria): int
+    {
+        //SVS_納品明細書kの事前削除
+        $this->deleteWorkTable($createDateTime, "0");
+        //登録確認
+        if ($criteria['revisionNo']) {
+            //INSERT実行(S_電子帳簿データ_納品明細書_企業から取得)
+            return $this->insertSingleWorkTable($createDateTime, $criteria);
+        } else {
+            //INSERT実行(S_履歴_電子帳簿データ_納品明細書_企業から取得)
+            //TODO:未実装
+            return $this->insertSingleWorkTableHistory($createDateTime, $criteria);
+        }
+    }
+
+    /**
+     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     *
+     * TODO: 中身未実装
+     *
+     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [targetTable] SET
+ [選択ﾌﾗｸﾞ] = [出力]
+ FROM [W_納品明細書_企業]
+ WHERE [W_納品明細書_企業].[作成日時] = :createDateTime
+   AND [W_納品明細書_企業].[AspitID] = :aspitId
+   AND [W_納品明細書_企業].[作成日時] = [targetTable].[作成日時]
+   AND [W_納品明細書_企業].[AspitID] = [targetTable].[SESSIONID]
+   AND [W_納品明細書_企業].[企業CD] = [targetTable].[企業CD]
+   AND [W_納品明細書_企業].[伝票番号] = [targetTable].[伝票番号]
+
+SQL;
+        //対象テーブルの置換
+        $sql = str_replace('targetTable', $requestData['outputMethod'] == "0" ? 'SVS_納品明細書k' : 'SVS_納品明細書4伝票k', $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
+    }
 
     /**
      * 各種合計データの登録処理。
@@ -873,12 +1069,12 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //複数項目取得
-        $meisaiData = $stmt->selectArrayData();
+        $list = $stmt->selectArrayData();
 
         //6行未満の伝票は、不足分に1行目のデータを登録する
-        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-            if ($meisaiData[$xIdx]['最終行'] < 6) {
-                for ($xLineNum = $meisaiData[$xIdx]['最終行'] + 1; $xLineNum <= 6; $xLineNum++) {
+        foreach ($list as $data) {
+            if ($data['最終行'] < 6) {
+                for ($xLineNum = $data['最終行'] + 1; $xLineNum <= 6; $xLineNum++) {
                     //SQL構築
                     $sql = <<<SQL
 INSERT INTO [SVS_納品明細書4伝票k]
@@ -1013,8 +1209,8 @@ SQL;
                     $stmt->bindStrValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
-                    $stmt->bindStrValue('denpyoNo', $meisaiData[$xIdx]['企業伝票番号']);
+                    $stmt->bindIntValue('kigyoCode', $data['企業CD']);
+                    $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
                     //SQL実行
                     $stmt->executeSql();
                 }
@@ -1217,7 +1413,7 @@ SELECT
 ,[店舗名]
 ,[部門CD]
 ,[部門名]
-,:displayFlg  AS [表示ﾌﾗｸﾞ]
+,:displayFlag  AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
 ,99999999 As [伝票番号]
@@ -1268,7 +1464,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('displayFlg', $isKamokuFlg ? 2 : 3);
+        $stmt->bindIntValue('displayFlag', $isKamokuFlg ? 2 : 3);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
@@ -1455,65 +1651,63 @@ SQL;
         $meisaiData = $stmt->selectArrayData();
 
         //合計情報毎のループ
-        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-            $xInsertData = [];  //税率別計登録用配列
-            $taxRate1 = 5;      //表示ﾌﾗｸﾞ:税率別計1
-            $taxRate2 = 6;      //表示ﾌﾗｸﾞ:税率別計2
+        foreach ($meisaiData as $row) {
 
-            if ($meisaiData[$xIdx]['税出力区分'] == "1") {
+            if ($row['税出力区分'] == "1") {
                 //税出力区分=1(伝票単位)の場合
-                //登録用データ作成
-                $InsertDataCnt = 0;
-                if ($meisaiData[$xIdx]['合計欄_旧税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['旧税率対象ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_旧税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_旧税率_税抜合計']]
+                //登録用データ作成（縦持ち）
+                $tmpDataList = [];
+                if ($row['合計欄_旧税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['旧税率対象ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_旧税率_消費税'],
+                        'sum'   => $row['合計欄_旧税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_軽減税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['合計欄_軽減税率_税率値ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_軽減税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_軽減税率_税抜合計']]
+                if ($row['合計欄_軽減税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['合計欄_軽減税率_税率値ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_軽減税率_消費税'],
+                        'sum'   => $row['合計欄_軽減税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_標準税率_税抜合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['合計欄_標準税率_税率値ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_標準税率_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_標準税率_税抜合計']]
+                if ($row['合計欄_標準税率_税抜合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['合計欄_標準税率_税率値ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_標準税率_消費税'],
+                        'sum'   => $row['合計欄_標準税率_税抜合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($meisaiData[$xIdx]['合計欄_非課税合計'] <> 0) {
-                    $xInsertData[$InsertDataCnt] = [
-                        0 => [$meisaiData[$xIdx]['非課税対象ﾗﾍﾞﾙ']],
-                        1 => [$meisaiData[$xIdx]['合計欄_非課税_消費税']],
-                        2 => [$meisaiData[$xIdx]['合計欄_非課税合計']]
+                if ($row['合計欄_非課税合計']) {
+                    $tmpDataList[] = [
+                        'label' => $row['非課税対象ﾗﾍﾞﾙ'],
+                        'rate'  => $row['合計欄_非課税_消費税'],
+                        'sum'   => $row['合計欄_非課税合計'],
                     ];
-                    $InsertDataCnt++;
                 }
-                if ($InsertDataCnt < 4) {
-                    for ($i = $InsertDataCnt; 4; $i++) {
-                        $xInsertData[$i] = [
-                            0 => [''],
-                            1 => [0],
-                            2 => [0]
+                //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
+                $dataList = [];
+                foreach ($tmpDataList as $tmpIdx => $tmpData) {
+                    if ($tmpIdx % 2 === 0) {
+                        $dataList[] = [
+                            'displayFlag'   => ($tmpIdx === 0 ? 5 : 6),
+                            'labelTaxRate1' => $tmpData['label'],
+                            'taxRate1'      => $tmpData['rate'],
+                            'sumTaxRate1'   => $tmpData['sum'],
+                            'labelTaxRate2' => '',
+                            'taxRate2'      => 0,
+                            'sumTaxRate2'   => 0,
+                        ];
+                    } else {
+                        $dataList[intdiv($tmpIdx, 2)] = [
+                            'labelTaxRate2' => $tmpData['label'],
+                            'taxRate2'      => $tmpData['rate'],
+                            'sumTaxRate2'   => $tmpData['sum'],
                         ];
                     }
                 }
 
-                //税種別合計情報が3件未満の場合は税率別計1のみ登録
-                if ($InsertDataCnt < 3) {
-                    $xLoop = $taxRate1;
-                } else {
-                    $xLoop = $taxRate2;
-                }
-
-                for ($i = $taxRate1; $xLoop; $i++) {
+                foreach ($dataList as $data) {
                     //SQL構築
                     $sql = <<<SQL
 INSERT INTO [SVS_納品明細書4伝票k]
@@ -1561,7 +1755,7 @@ SELECT
 ,[店舗名]
 ,[部門CD]
 ,[部門名]
-,:displayFlg AS [表示ﾌﾗｸﾞ] --(5:税率別計1, 6:税率別計2)
+,:displayFlag AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
 ,99999999
@@ -1627,32 +1821,24 @@ SQL;
                     }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $stmt->bindIntValue('displayFlg', $i);
-                    if ($i = $taxRate1) {
-                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[0][0]);
-                        $stmt->bindIntValue('taxRate1', $xInsertData[0][1]);
-                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[0][2]);
-                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[1][0]);
-                        $stmt->bindIntValue('taxRate2', $xInsertData[1][1]);
-                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[1][2]);
-                    } else {
-                        $stmt->bindStrValue('labelTaxRate1', $xInsertData[2][0]);
-                        $stmt->bindIntValue('taxRate1', $xInsertData[2][1]);
-                        $stmt->bindIntValue('sumTaxRate1', $xInsertData[2][2]);
-                        $stmt->bindStrValue('labelTaxRate2', $xInsertData[3][0]);
-                        $stmt->bindIntValue('taxRate2', $xInsertData[3][1]);
-                        $stmt->bindIntValue('sumTaxRate2', $xInsertData[3][2]);
-                    }
+                    $stmt->bindIntValue('displayFlag', $data['displayFlag']);
+                    $stmt->bindStrValue('labelTaxRate1', $data['labelTaxRate1']);
+                    $stmt->bindIntValue('taxRate1', $data['taxRate1']);
+                    $stmt->bindIntValue('sumTaxRate1', $data['sumTaxRate1']);
+                    $stmt->bindStrValue('labelTaxRate2', $data['labelTaxRate2']);
+                    $stmt->bindIntValue('taxRate2', $data['taxRate2']);
+                    $stmt->bindIntValue('sumTaxRate2', $data['sumTaxRate2']);
+
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindStrValue('kigyoCode', $meisaiData[$xIdx]['企業CD']);
-                    $stmt->bindStrValue('tenpoCode', $meisaiData[$xIdx]['店舗CD']);
-                    $stmt->bindStrValue('bumonCode', $meisaiData[$xIdx]['部門CD']);
-                    $stmt->bindStrValue('shiiresakiCode', $meisaiData[$xIdx]['仕入先CD']);
-                    $stmt->bindStrValue('eigyoshoCode', $meisaiData[$xIdx]['営業所CD']);
-                    $stmt->bindStrValue('seisanShiireDate', $meisaiData[$xIdx]['精算仕入日']);
-                    $stmt->bindStrValue('hacchuDate', $meisaiData[$xIdx]['発注日']);
-                    $stmt->bindStrValue('shiireDate', $meisaiData[$xIdx]['仕入日']);
+                    $stmt->bindIntValue('kigyoCode', $row['企業CD']);
+                    $stmt->bindStrValue('tenpoCode', $row['店舗CD']);
+                    $stmt->bindStrValue('bumonCode', $row['部門CD']);
+                    $stmt->bindStrValue('shiiresakiCode', $row['仕入先CD']);
+                    $stmt->bindStrValue('eigyoshoCode', $row['営業所CD']);
+                    $stmt->bindStrValue('seisanShiireDate', $row['精算仕入日']);
+                    $stmt->bindStrValue('hacchuDate', $row['発注日']);
+                    $stmt->bindStrValue('shiireDate', $row['仕入日']);
                     //SQL実行
                     $stmt->executeSql();
                 }
@@ -1872,7 +2058,8 @@ SQL;
         //TODO:未実装　実際のコードを動かして確認(afUpdateWork_SetPageNum)
         //伝票ごとのループ
         for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-
+            //TODO:後で消す
+            $a++;
         }
 
     }
@@ -2012,21 +2199,7 @@ SQL;
         $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
 
         //・精算仕入日
-        switch ($requestData['searchConditions']) {
-            case 1:
-                //年度指定
-                $criteria = $requestData['targetYear_Y'] . '（年度指定）';
-                break;
-            case 2:
-                //月度指定
-                $criteria = $requestData['targetGetsudo_Y'] . '/' . $requestData['targetGetsudo_M'] . '（月度指定）';
-                break;
-            case 3:
-                //日付範囲指定
-                $criteria = $requestData['targetDateFrom'] . '～' . $requestData['targetDateTo'] . '（日付範囲指定）';
-                break;
-        }
-        $criteriaList[] = ['name' => '精算仕入日', 'value' => $criteria];
+        $criteriaList[] = ['name' => '精算仕入日', 'value' => $requestData['targetDateText']];
 
         //・店舗名
         $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
@@ -2269,6 +2442,7 @@ SQL;
         }
         return $rowCount;
     }
+
     //endregion
 
     //region waitPreviewメソッドでの利用を想定したサンプルメソッド
@@ -2330,6 +2504,7 @@ SQL;
             return 0;
         }
     }
+
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
