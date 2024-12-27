@@ -148,7 +148,6 @@ class Tbr020Controller extends BaseAspitKintaiController
             'initializeTargetYm'    => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
             'initializeGetsudoFrom' => $getsudo['from'],
             'tenpoPkey'             => '',
-            'kigyoCodeForSvr'       => $this->getWorkComCode(),
             'returnToTbr040Url'     => '/food/kintai/tbr040',
             'criteriaJson'          => '',
             'backUrl'               => '',
@@ -925,11 +924,17 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->logger->operation('登録実行処理(検索)');
         $this->logger->debug('Tbr020Controller->insertView02：登録実行処理(VIEW02)：' . var_export($this->request->getData(), TRUE));
 
+        if ($this->getFCMode() === FcMode::SVR) {
+            $kigyoCode = '0';
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
                 'createDateTime'      => date_create('now')->format('Y/m/d H:i:s'),
-                'kigyoCode'           => $this->getWorkComCode(),
+                'kigyoCode'           => $kigyoCode,
                 'bushoUnit'           => '0',
                 'kanriKubunUnit'      => '0',
                 'includeAutoCreation' => '0',
@@ -1091,11 +1096,17 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->logger->access('勤怠一覧表（帳票）');
         $this->logger->debug('Tbr020Controller->insertView03：登録実行処理(VIEW03)：' . var_export($this->request->getData(), TRUE));
 
+        if ($this->getFCMode() === FcMode::SVR) {
+            $kigyoCode = '0';
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         //・変数初期化処理
         $outputLogFormData = $this->request->getData()
             + [
                 'createDateTime'      => date_create('now')->format('Y/m/d H:i:s'),
-                'kigyoCode'           => $this->getWorkComCode(),
+                'kigyoCode'           => $kigyoCode,
                 'bushoUnit'           => '0',
                 'kanriKubunUnit'      => '0',
                 'includeAutoCreation' => '0',
