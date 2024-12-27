@@ -300,9 +300,6 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
-<?php if ($fcmode === FcMode::SVR): ?>
-    <?= $this->AspitFood->hidden('kigyoCode', ['val' => h($searchFormData['kigyoCodeForSvr'])]); ?>
-<?php endif; ?>
 <?= $this->AspitFood->hidden('device', ['val' => ($this->isTablet()) ? 'tablet' : '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
