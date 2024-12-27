@@ -148,7 +148,6 @@ class Tbr020Controller extends BaseAspitKintaiController
             'initializeTargetYm'    => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
             'initializeGetsudoFrom' => $getsudo['from'],
             'tenpoPkey'             => '',
-            'kigyoCodeForSvr'       => $this->getWorkComCode(),
             'returnToTbr040Url'     => '/food/kintai/tbr040',
             'criteriaJson'          => '',
             'backUrl'               => '',
