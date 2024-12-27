@@ -235,17 +235,6 @@ class Tsr350Controller extends BaseAspitShiireController
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 $requestData['createDateTime'] = $createDateTime;
 
-                //・ワークデータを登録
-                if ($requestData['outputMethod'] == "0") {
-                    //単票(6行明細)
-                    $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（単票(6行明細)）');
-                    $dao->insertSingleWorkTable($createDateTime, $requestData);
-                } else {
-                    //一覧(6行明細×4伝票)
-                    $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（一覧(6行明細×4伝票)）');
-                    $dao->insertListWorkTable($createDateTime, $requestData);
-                }
-
                 //・明細一覧表示用ワークデータを登録
                 $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
@@ -316,52 +305,57 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            if ($requestData['previewType'] == "1") {
-                //伝票詳細履歴レイヤのプレビュー押下
-                $requestData['createDateTimeFromDenpyoLayer'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $requestData['outputMethod'] = "0";
-                $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録');
-                $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTimeFromDenpyoLayer'], $requestData);
-            }
-            if ($requestData['createDateTime']) {
-                //ワーク作成済
-                if ($requestData['previewType'] == 2) {
-                    //「選択データ出力」押下
-                    //選択ﾌﾗｸﾞの更新処理
-                    $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[選択ﾌﾗｸﾞ]');
-                    $dao->updateWorkByRequestData($requestData['createDateTime'], $requestData);
-                }
-            } else {
-                //プレビュー：ワーク作成と出力（「プレビュー」・「１伝票を表示する」押下）
-                //ワークデータを登録
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                if ($requestData['outputMethod'] == "0" || $requestData['previewType'] == 4) {
-                    //単票(6行明細)、または、「１伝票を表示する」押下
-                    $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（単票(6行明細)）');
-                    $dao->insertSingleWorkTable($requestData['createDateTime'], $requestData);
-                } else {
-                    //一覧(6行明細×4伝票)
-                    $this->logger->debug('Tsr350Controller->loadMeisai：ワークデータ登録（一覧(6行明細×4伝票)）');
-                    $dao->insertListWorkTable($requestData['createDateTime'], $requestData);
-                }
-            }
-            if ($requestData['outputMethod'] == "1" || $requestData['previewType'] != 4) {
-                //出力形式が「一覧（6行明細×4伝票）」の場合かつ、「１伝票を表示する」押下以外
-                //各種合計データを登録
-                $this->logger->debug('Tsr350Controller->kickExePreview：ワークデータ更新[各種合計データを登録]');
-                $dao->insertTotalListWorkTable($requestData['createDateTime'], $requestData);
+            //・帳票出力用データを登録
+            switch ($requestData['previewType']) {
+                case "1"://伝票詳細履歴レイヤのプレビュー押下
+                    $requestData['outputMethod'] = "0";
+                    $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書kの登録');
+                    $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTimeFromDenpyoLayer'], $requestData);
+                    break;
+                case 2://選択データ出力押下
+                    //・明細一覧表示用ワークデータ更新
+                    $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
+                    $dao->updateMeisaiWorkByRequestData($requestData['createDateTime'], $requestData);
+                    $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書k・SVS_納品明細書k4伝票の登録');
+                    $dao->insertSVSTableFromWork($requestData['createDateTime'], $requestData);
+                    if ($requestData['outputMethod'] == "1") {
+                        //出力形式が「一覧（6行明細×4伝票）」の場合
+                        //各種合計データを登録
+                        $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
+                        $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    }
+                    break;
+                case 3://プレビューコマンド押下
+                    $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書k・SVS_納品明細書k4伝票の登録');
+                    $dao->insertSVSTable($requestData['createDateTime'], $requestData);
+                    if ($requestData['outputMethod'] == "1") {
+                        //出力形式が「一覧（6行明細×4伝票）」の場合
+                        //各種合計データを登録
+                        $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
+                        $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    }
+                    break;
+                case 4://1伝票を表示するボタン押下
+                    $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書k・SVS_納品明細書k4伝票の登録');
+                    $dao->insertSVSTableOne($requestData['createDateTime'], $requestData);
+                    if ($requestData['outputMethod'] == "1") {
+                        //出力形式が「一覧（6行明細×4伝票）」の場合
+                        //各種合計データを登録
+                        $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
+                        $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    }
+                    break;
             }
 
             //・トランザクション処理
             $shoriId = $this->transaction(function () use ($dao, $requestData) {
                 //・抽出条件を登録（[W_バッチ連携抽出条件]）
                 $dao->insertWBatchCriteria($requestData['createDateTime'], $requestData);
-                //・L_電子帳簿検索実行履歴ログ_検索条件に抽出条件を登録
-                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿検索実行履歴ログ][L_電子帳簿検索実行履歴ログ_検索条件]へ登録');
+                //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
+                $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ][L_電子帳簿納品明細書ログ_検索条件]へ登録');
                 return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
             }, $dao->getConnectionNo());
 
-            //TODO:W_バッチ連携抽出条件にバッチに渡す情報を登録
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
             $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . ' {batchId} ' . ' TSR350 ';
@@ -426,7 +420,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・プレビューログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    //・ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
                     $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
@@ -463,10 +457,10 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             //・プレビューログテーブルのレコード取得
-            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ]のレコード取得');
+            $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ]のレコード取得');
             $previewLogList = $dao->selectPreviewLog($this->getFCMode(), $previewKeepDays);
             if ($previewLogList) {
-                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿検索実行履歴ログ_検索条件]のレコード取得');
+                $this->logger->debug('Tsr350Controller->loadHistoryLayer：[L_電子帳簿納品明細書ログ_検索条件]のレコード取得');
                 $previewCriteriaList = $dao->selectPreviewCriteria($this->getFCMode(), $previewKeepDays);
             }
 
@@ -478,7 +472,6 @@ class Tsr350Controller extends BaseAspitShiireController
                     break;
                 }
             }
-
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
         } catch (AspitDatabaseException $e) {
