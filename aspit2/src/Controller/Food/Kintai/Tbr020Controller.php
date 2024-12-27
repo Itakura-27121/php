@@ -925,11 +925,17 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->logger->operation('登録実行処理(検索)');
         $this->logger->debug('Tbr020Controller->insertView02：登録実行処理(VIEW02)：' . var_export($this->request->getData(), TRUE));
 
+        if ($this->getFCMode() === FcMode::SVR) {
+            $kigyoCode = 0;
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
                 'createDateTime'      => date_create('now')->format('Y/m/d H:i:s'),
-                'kigyoCode'           => $this->getWorkComCode(),
+                'kigyoCode'           => $kigyoCode,
                 'bushoUnit'           => '0',
                 'kanriKubunUnit'      => '0',
                 'includeAutoCreation' => '0',
