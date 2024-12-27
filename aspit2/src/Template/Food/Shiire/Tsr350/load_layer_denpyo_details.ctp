@@ -57,6 +57,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label">伝票番号</td>
                             <td><?= h($settingList['伝票番号']) ?></td>
+                            <input type="hidden" name="denpyoNo" value="<?= h($settingList['伝票番号']) ?>"/>
                             <td class="criteria-cell-label">区分</td>
                             <td><?= h($settingList['区分']) . '(返品元年月：' . h($settingList['返品年月日']) . ')' ?></td>
                         </tr>
@@ -165,15 +166,14 @@ use App\View\AspitFoodView;
                             <span id="actionToggleCriteriaSymbol_loadLayerDenpyoDetails" class="toggle-symbol">▼</span>
                         </div>
                     </div>
-                    <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails"
-                         data-revision-no="3">
+                    <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails_new"
+                         data-revision-no=<?= $settingList['改訂番号'] ?>>
                         プレビュー
                     </div>
                 </div>
             </div>
         </div>
         <div id="historyDenpyo" class="display-none">
-            <?php $historyDenpyoList = [1, 2, 3] //TODO:ダミー値 ?>
             <?php foreach ($historyDenpyoList as $row): ?>
                 <div id="detailArea_loadLayerDenpyoDetails_<?= $row ?>">
                     <div class="flexbox-space-between top-area">
@@ -244,7 +244,7 @@ use App\View\AspitFoodView;
                             </tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($row['date'] as $rowDetails): ?>
+                            <?php foreach ($row['data'] as $rowDetails): ?>
                                 <tr>
                                     <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
@@ -301,7 +301,7 @@ use App\View\AspitFoodView;
                     </div>
                     <div class="flexbox-flex-end bottom-area">
                         <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails"
-                             data-revision-no="3">
+                             data-revision-no=<?= $row['改訂番号'] ?>>
                             プレビュー
                         </div>
                     </div>

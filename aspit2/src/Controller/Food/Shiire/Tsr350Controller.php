@@ -220,6 +220,7 @@ class Tsr350Controller extends BaseAspitShiireController
             'selectDateFrom' => $targetDateFromTo['from'],
             'selectDateTo'   => $targetDateFromTo['to'],
         ];
+        $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
         $workUserType = $this->getAspitSession()->workUserType();
         //TODO:利用者区分でDaoを切り替える
         if ($workUserType == UserType::SHIIRE) {
@@ -254,7 +255,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・ワークデータのレコードを取得
             $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData, $requestData);
+            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
 
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -268,7 +269,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun'));
     }
 
     /**
@@ -305,12 +306,16 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //TODO: 業務要件に応じて実装してください。
         try {
+
+            if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            }
             //・帳票出力用データを登録
             switch ($requestData['previewType']) {
                 case "1"://伝票詳細履歴レイヤのプレビュー押下
                     $requestData['outputMethod'] = "0";
                     $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書kの登録');
-                    $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTimeFromDenpyoLayer'], $requestData);
+                    $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTime'], $requestData);
                     break;
                 case 2://選択データ出力押下
                     //・明細一覧表示用ワークデータ更新
@@ -353,7 +358,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 $dao->insertWBatchCriteria($requestData['createDateTime'], $requestData);
                 //・L_電子帳簿納品明細書ログ_検索条件に抽出条件を登録
                 $this->logger->debug('Tsr350Controller->kickExePreview：[L_電子帳簿納品明細書ログ][L_電子帳簿納品明細書ログ_検索条件]へ登録');
-                return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
+                return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData);
             }, $dao->getConnectionNo());
 
 
