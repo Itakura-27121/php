@@ -2,7 +2,6 @@
 //インポート
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -23,24 +22,22 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $searchFormData
  * @var int           $pageLimit
  * @var string        $minYear
  * @var string        $maxYear
  * @var string        $defaultYear
  * @var string        $defaultDate
+ * @var bool          $isShiiresaki
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 
 $this->loadHelper('AspitFood');
-if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
-    $isShiiresaki = true;
+if ($isShiiresaki) {
     $dateLabel = '売上日';
     $kingakuLabel = '出荷金額';
 } else {
-    $isShiiresaki = false;
     $dateLabel = '精算仕入日';
     $kingakuLabel = '仕入金額';
 }
@@ -106,7 +103,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
-                $outputMethod = $searchFormData['outputMethod'];
+                $outputMethod = 0;
                 ?>
                 <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
@@ -117,7 +114,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
             </td>
             <td class="cell-criteria-field">
                 <div id="searchConditions">
-                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => $searchFormData['searchConditions']]); ?>
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => 3]); ?>
                 </div>
             </td>
         </tr>
@@ -209,7 +206,6 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                         '0' => '正式名称',
                         '1' => '略称',
                     ];
-                    //TODO: valダミー値
                     $shiiresakiNameKubun = 0;
                     ?>
                     <?= $this->Form->radio('shiiresakiNameKubun', $shiiresakiNameKubunList, ['val' => $shiiresakiNameKubun]); ?>
@@ -249,7 +245,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
                             <?= $this->AspitFood->textarea('denpyoNoList', 5, []); ?>
                         </div>
                         <div id="denpyoNoMethodArea">
-                            <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['denpyoNoMethod']]); ?>
+                            <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => CodeMethod::VALUE]); ?>
                         </div>
                         <div id="actionSearchOneDenpyo" class="text-button command-button">
                             １伝票を表示する
@@ -275,6 +271,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
         </tr>
     </table>
 </div>
+<input type="hidden" id="isShiiresaki" value="<?= $isShiiresaki ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

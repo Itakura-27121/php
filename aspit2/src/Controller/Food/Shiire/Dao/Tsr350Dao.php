@@ -9,6 +9,7 @@ namespace App\Controller\Food\Shiire\Dao;
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\MControlDao;
+use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
@@ -21,6 +22,8 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\Food\GetsudoTrait;
+use App\Common\Utility\Food\NendoTrait;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
@@ -209,7 +212,6 @@ SELECT
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -217,13 +219,37 @@ SQL;
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addStrValue('targetDateFrom', $criteria['selectDateFrom']);
-        $parameterInfoList->addStrValue('targetDateTo', $criteria['selectDateTo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+
+        //--------------------
+        // 精算仕入日
+        //--------------------
+        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
+        $kigyoDao = new MKigyoDao($this->info);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($criteria['searchConditions']) {
+            case "1"://年度指定
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                break;
+            case "2"://月度指定
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                break;
+            case "3"://日付範囲指定
+                //選択日
+                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                break;
+        }
 
         //--------------------
         // 店舗
@@ -1519,7 +1545,6 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -1528,13 +1553,37 @@ SQL;
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addStrValue('targetDateFrom', $criteria['selectDateFrom']);
-        $parameterInfoList->addStrValue('targetDateTo', $criteria['selectDateTo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+
+        //--------------------
+        // 精算仕入日
+        //--------------------
+        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
+        $kigyoDao = new MKigyoDao($this->info);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($criteria['searchConditions']) {
+            case "1"://年度指定
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                break;
+            case "2"://月度指定
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                break;
+            case "3"://日付範囲指定
+                //選択日
+                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                break;
+        }
 
         //--------------------
         // 店舗
@@ -1795,7 +1844,6 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -1804,13 +1852,37 @@ SQL;
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addStrValue('targetDateFrom', $criteria['selectDateFrom']);
-        $parameterInfoList->addStrValue('targetDateTo', $criteria['selectDateTo']);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+
+        //--------------------
+        // 精算仕入日
+        //--------------------
+        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
+        $kigyoDao = new MKigyoDao($this->info);
+        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        switch ($criteria['searchConditions']) {
+            case "1"://年度指定
+                //選択年度を年月日に変換し、対象期間を出す
+                $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                break;
+            case "2"://月度指定
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
+                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                break;
+            case "3"://日付範囲指定
+                //選択日
+                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                break;
+        }
 
         //--------------------
         // 店舗
@@ -3608,7 +3680,20 @@ SQL;
         $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
 
         //・精算仕入日
-        $criteriaList[] = ['name' => '精算仕入日', 'value' => $requestData['targetDateText']];
+        switch ($requestData['searchConditions']) {
+            case "1"://年度指定
+                $targetDateText = $requestData['targetYear_Y'] . "年度";
+                break;
+            case "2"://月度指定
+                $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
+                break;
+            case "3"://日付範囲指定
+                $targetDateFromText = date_create($requestData['targetDateFrom'])->format('Y年m月d日');
+                $targetDateToText = date_create($requestData['targetDateTo'])->format('Y年m月d日');
+                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                break;
+        }
+        $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
         //・店舗名
         $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
@@ -4022,4 +4107,8 @@ SQL;
         return $resultList;
     }
     //endregion
+
+    //トレイトの追加
+    use GetsudoTrait;
+    use NendoTrait;
 }
