@@ -61,7 +61,6 @@ class Tsr350Controller extends BaseAspitShiireController
     const PAGE_LIMIT_DEFAULT = 10;
     /** 帳票履歴表示日数　直近1日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 1;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
