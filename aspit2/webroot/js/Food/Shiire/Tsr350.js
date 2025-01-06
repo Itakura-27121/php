@@ -43,6 +43,8 @@ let dfd_tenpo;
 let dfd_shiiresaki;
 let dfd_eigyosho;
 let dfd_kamoku;
+//検索条件の仕入先名称種別の情報
+let shiiresakiNameKubun = null;
 
 //region 共通定義の上書き関数
 
@@ -412,9 +414,14 @@ function afOnloadOnce() { // jshint ignore:line
      * 伝票詳細履歴レイヤ部イベント割り当て
      */
     //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
+    $(document).on("click", "#layerForm_loadLayerDenpyoDetails_new div.request-action-button ", function () {
+        const revisionNo = $(this).data("revisionNo");
+        asOnClick_denpyoDetailsPreview(revisionNo, true);
+    });
+    //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
     $(document).on("click", "#layerForm_loadLayerDenpyoDetails div.request-action-button ", function () {
         const revisionNo = $(this).data("revisionNo");
-        asOnClick_denpyoDetailsPreview(revisionNo);
+        asOnClick_denpyoDetailsPreview(revisionNo, false);
     });
 
     return true;
@@ -825,6 +832,8 @@ function as_loadMeisai(vData) {
 function as_loadMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisai").val() - 0) {
         case CODE_SUCCESSFUL:
+            //検索条件の仕入先名称種別情報を保持しておく
+            shiiresakiNameKubun = $("#shiiresakiNameKubun").val();
             //明細Divを表示
             $("#resultContainer").show();
             break;
@@ -961,8 +970,6 @@ function afValidate_singleDenpyo() {
  * loadMeisai_previewボタン押下時処理。
  */
 function asOnClick_meisaiPreview() {
-    //TODO:選択ﾌﾗｸﾞのUPDATE必要
-
     const xMergeData = [
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": 2},
@@ -976,13 +983,16 @@ function asOnClick_meisaiPreview() {
  * 伝票詳細履歴レイヤのプレビューボタン押下時処理。
  *
  * @param vRevisionNo   選択改訂番号（伝票詳細履歴レイヤのプレビュー押下以外はNULL）
+ * @param vIsNew        伝票の新旧判定(True:最新伝票,False:履歴伝票)
  */
-function asOnClick_denpyoDetailsPreview(vRevisionNo) {
+function asOnClick_denpyoDetailsPreview(vRevisionNo, vIsNew) {
 
     const xMergeData = [
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": 1},
         {"name": "revisionNo", "value": vRevisionNo},
+        {"name": "isNew", "value": vIsNew},
+        {"name": "shiiresakiNameKubun", "value": shiiresakiNameKubun},
     ];
     //プレビュー用Exe起動処理要求
     as_kickExePreview(aspit.getFormData(layerForm_loadLayerDenpyoDetails, xMergeData));
