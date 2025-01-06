@@ -355,7 +355,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . ' {batchId} ' . ' TSR350 ';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . ' {batchId} ' . ' TSR350 ';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -417,7 +417,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    //・ログテーブルの[処理ステータス]を999(異常終了)に更新
                     $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
@@ -445,7 +445,15 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $dao = new Tsr350Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'isShiiresaki' => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
+        ];
+        if ($requestData['isShiiresaki']) {
+            $dao = new Tsr350Dao($this);
+        } else {
+            $dao = new Tsr350Dao($this);
+        }
         $previewLogList = [];
         $previewCriteriaList = [];
         $previewKeepDays = Tsr350Controller::PREVIEW_HISTORY_KEEP_DAYS;
@@ -464,7 +472,7 @@ class Tsr350Controller extends BaseAspitShiireController
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($previewLogList as $previewLog) {
-                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
+                if ($previewLog['処理ステータス'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
                 }

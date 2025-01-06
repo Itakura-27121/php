@@ -235,19 +235,19 @@ SQL;
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
                 $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
                 break;
             case "2"://月度指定
                 //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
                 $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
                 break;
             case "3"://日付範囲指定
                 //選択日
-                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
                 break;
         }
 
@@ -1569,19 +1569,19 @@ SQL;
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
                 $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
                 break;
             case "2"://月度指定
                 //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
                 $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
                 break;
             case "3"://日付範囲指定
                 //選択日
-                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
                 break;
         }
 
@@ -1868,19 +1868,19 @@ SQL;
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
                 $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $targetDateFromTo['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $targetDateFromTo['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
                 break;
             case "2"://月度指定
                 //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
                 $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addIntValue('targetDateFrom', $getsudoDate['from']);
-                $parameterInfoList->addIntValue('targetDateTo', $getsudoDate['to']);
+                $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
+                $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
                 break;
             case "3"://日付範囲指定
                 //選択日
-                $parameterInfoList->addIntValue('targetDateFrom', $criteria['targetDateFrom']);
-                $parameterInfoList->addIntValue('targetDateTo', $criteria['targetDateTo']);
+                $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetDateFrom']);
+                $parameterInfoList->addStrValue('targetDateTo', $criteria['targetDateTo']);
                 break;
         }
 
@@ -3673,105 +3673,107 @@ SQL;
             $criteriaList[] = ['name' => '伝票番号', 'value' => $requestData['denpyoNo']];
             //・改訂番号
             $criteriaList[] = ['name' => '改訂番号', 'value' => $requestData['revisionNo']];
-        }
+        } else {
 
-        //・出力形式
-        $criteria = $requestData['outputMethod'] == "0" ? '単票(6行明細)' : '一覧(6行明細×4伝票)';
-        $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
+            //・出力形式
+            $criteria = $requestData['outputMethod'] == "0" ? '単票(6行明細)' : '一覧(6行明細×4伝票)';
+            $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
 
-        //・精算仕入日
-        switch ($requestData['searchConditions']) {
-            case "1"://年度指定
-                $targetDateText = $requestData['targetYear_Y'] . "年度";
-                break;
-            case "2"://月度指定
-                $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
-                break;
-            case "3"://日付範囲指定
-                $targetDateFromText = date_create($requestData['targetDateFrom'])->format('Y年m月d日');
-                $targetDateToText = date_create($requestData['targetDateTo'])->format('Y年m月d日');
-                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
-                break;
-        }
-        $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
-
-        //・店舗名
-        $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
-        $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
-
-        //・店舗名
-        $criteria = $requestData['shiiresaki'] == "0" ? '全ての店舗' : $requestData['shiiresakiName'];
-        $criteriaList[] = ['name' => '仕入先名', 'value' => $criteria];
-
-        //・仕入先名称種別
-        $criteria = $requestData['shiireName'] == "0" ? '正式名称' : '略称';
-        $criteriaList[] = ['name' => '仕入先名称種別', 'value' => $criteria];
-
-        if ($requestData['outputMethod'] == "1") {
-            //・表示条件
-            if ($requestData['outputCondition_subject'] && $requestData['outputCondition_total']) {
-                $criteria = '科目計出力・総計出力';
-            } elseif ($requestData['outputCondition_subject']) {
-                $criteria = '科目計出力';
-            } else {
-                $criteria = '総計出力';
+            //・精算仕入日
+            switch ($requestData['searchConditions']) {
+                case "1"://年度指定
+                    $targetDateText = $requestData['targetYear_Y'] . "年度";
+                    break;
+                case "2"://月度指定
+                    $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
+                    break;
+                case "3"://日付範囲指定
+                    $targetDateFromText = date_create($requestData['targetDateFrom'])->format('Y年m月d日');
+                    $targetDateToText = date_create($requestData['targetDateTo'])->format('Y年m月d日');
+                    $targetDateText = $targetDateFromText . "～" . $targetDateToText;
+                    break;
             }
-            $criteriaList[] = ['name' => '表示条件', 'value' => $criteria];
-        }
+            $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
-        //・伝票番号
-        switch ($requestData['denpyoNoMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($requestData['denpyoNoFrom'])) {
-                    $criteria = $requestData['denpyoNoFrom'] . '（値指定）';
+            //・店舗名
+            $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
+            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+
+            //・店舗名
+            $criteria = $requestData['shiiresaki'] == "0" ? '全ての店舗' : $requestData['shiiresakiName'];
+            $criteriaList[] = ['name' => '仕入先名', 'value' => $criteria];
+
+            //・仕入先名称種別
+            $criteria = $requestData['shiireName'] == "0" ? '正式名称' : '略称';
+            $criteriaList[] = ['name' => '仕入先名称種別', 'value' => $criteria];
+
+            if ($requestData['outputMethod'] == "1") {
+                //・表示条件
+                if ($requestData['outputCondition_subject'] && $requestData['outputCondition_total']) {
+                    $criteria = '科目計出力・総計出力';
+                } elseif ($requestData['outputCondition_subject']) {
+                    $criteria = '科目計出力';
                 } else {
-                    $criteria = '指定無し';
+                    $criteria = '総計出力';
                 }
-                break;
-            case CodeMethod::MULTIPLE:
-                $denpyoNoList = [];
-                if ($this->notEmpty($requestData['denpyoNoList'])) {
-                    $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $requestData['denpyoNoList']));
-                }
-                if ($denpyoNoList) {
-                    $count = count($denpyoNoList);
-                    $criteria = $denpyoNoList[0];
-                    if ($count > 1) {
-                        $criteria .= ' 他' . ($count - 1) . '件';
-                    }
-                } else {
-                    $criteria = '指定無し';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($requestData['denpyoNoFrom'])) {
-                    $criteria = $requestData['denpyoNoFrom'];
-                    $criteria .= ' ～ ';
-                    if ($this->notEmpty($requestData['denpyoNoTo'])) {
-                        $criteria .= $requestData['denpyoNoTo'];
-                    }
-                } else {
-                    if ($this->notEmpty($requestData['denpyoNoTo'])) {
-                        $criteria = ' ～ ' . $requestData['denpyoNoTo'];
+                $criteriaList[] = ['name' => '表示条件', 'value' => $criteria];
+            }
+
+            //・伝票番号
+            switch ($requestData['denpyoNoMethod']) {
+                case CodeMethod::VALUE:
+                    if ($this->notEmpty($requestData['denpyoNoFrom'])) {
+                        $criteria = $requestData['denpyoNoFrom'] . '（値指定）';
                     } else {
                         $criteria = '指定無し';
                     }
-                }
-                break;
+                    break;
+                case CodeMethod::MULTIPLE:
+                    $denpyoNoList = [];
+                    if ($this->notEmpty($requestData['denpyoNoList'])) {
+                        $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $requestData['denpyoNoList']));
+                    }
+                    if ($denpyoNoList) {
+                        $count = count($denpyoNoList);
+                        $criteria = $denpyoNoList[0];
+                        if ($count > 1) {
+                            $criteria .= ' 他' . ($count - 1) . '件';
+                        }
+                    } else {
+                        $criteria = '指定無し';
+                    }
+                    break;
+                case CodeMethod::RANGE:
+                    if ($this->notEmpty($requestData['denpyoNoFrom'])) {
+                        $criteria = $requestData['denpyoNoFrom'];
+                        $criteria .= ' ～ ';
+                        if ($this->notEmpty($requestData['denpyoNoTo'])) {
+                            $criteria .= $requestData['denpyoNoTo'];
+                        }
+                    } else {
+                        if ($this->notEmpty($requestData['denpyoNoTo'])) {
+                            $criteria = ' ～ ' . $requestData['denpyoNoTo'];
+                        } else {
+                            $criteria = '指定無し';
+                        }
+                    }
+                    break;
+            }
+            $criteriaList[] = ['name' => '伝票番号', 'value' => $criteria];
+
+            //・仕入金額
+            if ($this->notEmpty($requestData['kingakuFrom']) && $this->notEmpty($requestData['kingakuTo'])) {
+                $criteria = $requestData['kingakuFrom'] . '～' . $requestData['kingakuTo'];
+
+            } elseif ($this->notEmpty($requestData['kingakuFrom'])) {
+                $criteria = $requestData['kingakuFrom'] . '～';
+            } elseif ($this->notEmpty($requestData['kingakuTo'])) {
+                $criteria = ' ～' . $requestData['kingakuTo'];
+            } else {
+                $criteria = '指定無し';
+            }
+            $criteriaList[] = ['name' => '仕入金額', 'value' => $criteria];
         }
-        $criteriaList[] = ['name' => '伝票番号', 'value' => $criteria];
-
-        //・仕入金額
-        if ($this->notEmpty($requestData['kingakuFrom']) && $this->notEmpty($requestData['kingakuTo'])) {
-            $criteria = $requestData['kingakuFrom'] . '～' . $requestData['kingakuTo'];
-
-        } elseif ($this->notEmpty($requestData['kingakuFrom'])) {
-            $criteria = $requestData['kingakuFrom'] . '～';
-        } else {
-            $criteria = ' ～' . $requestData['kingakuTo'];
-        }
-        $criteriaList[] = ['name' => '仕入金額', 'value' => $criteria];
-
 
         $shoriId = $this->insertPreviewLog($createDateTime);
         $this->insertPreviewCriteria($shoriId, $criteriaList);
@@ -4027,7 +4029,7 @@ SQL;
         }
         if ($fcmode !== FcMode::SVR) {
             //ユーザ単位で履歴参照範囲を絞るのはSVRだけ
-            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+            $sql = str_replace('AND ログ.[実行ユーザID] = :logonUserId', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -4083,7 +4085,7 @@ SQL;
             $sql = str_replace('AND ログ.[ComType] = :logonUserType', '', $sql);
         }
         if ($fcmode !== FcMode::SVR) {
-            $sql = str_replace('AND ログ.[実行ﾕｰｻﾞID] = :logonUserId', '', $sql);
+            $sql = str_replace('AND ログ.[実行ユーザID] = :logonUserId', '', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

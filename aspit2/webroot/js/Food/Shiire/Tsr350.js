@@ -896,7 +896,6 @@ function asOnClick_kickExePreview(vPreviewType) {
     const xMergeData = [
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": vPreviewType},
-        {"name": "revisionNo", "value": vRevisionNo},
     ];
     //プレビュー用Exe起動処理要求
     as_kickExePreview(aspit.getFormData(searchForm, xMergeData));
