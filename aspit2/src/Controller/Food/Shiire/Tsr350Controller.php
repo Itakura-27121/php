@@ -208,6 +208,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
+            'checked'        => '',
             'isShiiresaki'   => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
         $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
@@ -310,6 +311,9 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTime'], $requestData);
                     break;
                 case 2://選択データ出力押下
+                    $requestData += [
+                        'checked' => '',
+                    ];
                     //・明細一覧表示用ワークデータ更新
                     $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
                     $dao->updateMeisaiWorkByRequestData($requestData['createDateTime'], $requestData);

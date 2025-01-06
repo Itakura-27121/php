@@ -339,21 +339,33 @@ UPDATE [W_納品明細書_企業]
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
 SQL;
-        $maxKey = (int)$requestData['key'];
-        for ($key = 0; $key <= $maxKey; $key++) {
-            //行番号の情報があるレコードを１行ずつ更新する
-            $requestData += [
-                'selectFlg_' . $key => 0,
-            ];
+        if ($this->notEmpty($requestData['checked'])) {
+            //全選択・全選択解除を押下
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindBoolValue('selectFlg', $requestData['checked'] == '1');
+            //更新処理
+            $stmt->executeSql();
+        } else {
+            //ページネーション
+            $maxKey = (int)$requestData['key'];
+            for ($key = 0; $key <= $maxKey; $key++) {
+                //行番号の情報があるレコードを１行ずつ更新する
+                $requestData += [
+                    'selectFlg_' . $key => 0,
+                ];
 
-            if ($this->notEmpty($requestData['code_' . $key])) {
-                //プリペアドステートメント
-                $stmt = $this->prepare($sql);
-                $stmt->bindStrValue('createDateTime', $createDateTime);
-                $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindBoolValue('selectFlg', ($requestData['selectFlg_' . $key] === '1'));
-                //更新処理
-                $stmt->executeSql();
+                if ($this->notEmpty($requestData['code_' . $key])) {
+                    //プリペアドステートメント
+                    $stmt = $this->prepare($sql);
+                    $stmt->bindStrValue('createDateTime', $createDateTime);
+                    $stmt->bindStrValue('aspitId', $this->getAspitID());
+                    $stmt->bindBoolValue('selectFlg', ($requestData['selectFlg_' . $key] === '1'));
+                    //更新処理
+                    $stmt->executeSql();
+                }
             }
         }
     }
@@ -396,7 +408,8 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [伝票番号]
+ [出力]
+,[伝票番号]
 ,[区分]
 ,[精算仕入日]
 ,[店舗名]

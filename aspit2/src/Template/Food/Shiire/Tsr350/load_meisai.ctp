@@ -68,7 +68,7 @@ if ($isShiiresaki) {
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="select-flg">
-                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
+                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => $row['出力']]); ?>
                     </td>
                     <td class="denpyo-no">
                         <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>">

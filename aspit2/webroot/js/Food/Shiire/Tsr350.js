@@ -134,11 +134,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.select-flg").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find("input.select-flg").prop("checked", false);
                 break;
             case "all_toggleOn":
                 //全選択（明細部）
@@ -765,7 +765,7 @@ function afValidate_loadMeisai() {
         return false;
     }
     //仕入金額：大小比較チェック
-    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, '仕入金額')) {
+    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, "仕入金額")) {
         return false;
     }
 
@@ -791,12 +791,12 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @param {boolean} checked true:全選択押下時、false:全選択解除押下時
  */
 function as_updateCheckAll(checked) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
 
-    //TODO:ワークテーブル更新処理を実装
+    let xMergeData = [
+        {"name": "checked", "value": checked ? "1" : "0"},
+    ];
 
-    aspit.closeLoadingWait();
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
