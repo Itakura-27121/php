@@ -41,7 +41,7 @@ if ($isShiiresaki) {
         <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
-        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_',); ?>
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
@@ -153,5 +153,4 @@ if ($isShiiresaki) {
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="shiiresakiNameKubun" value="<?= $shiiresakiNameKubun ?>"/>
-<input type="hidden" id="isShiiresaki" value="<?= $isShiiresaki ?>"/>
 <input type="hidden" id="createDateTime" name="createDateTime" value="<?= h($createDateTime) ?>">
