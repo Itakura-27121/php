@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var string        $shiiresakiNameKubun
  * @var bool          $isShiiresaki
+ * @var string        $createDateTime
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -153,3 +154,4 @@ if ($isShiiresaki) {
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="shiiresakiNameKubun" value="<?= $shiiresakiNameKubun ?>"/>
 <input type="hidden" id="isShiiresaki" value="<?= $isShiiresaki ?>"/>
+<input type="hidden" id="createDateTime" name="createDateTime" value="<?= h($createDateTime) ?>">

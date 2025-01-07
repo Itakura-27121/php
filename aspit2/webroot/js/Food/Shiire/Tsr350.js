@@ -782,7 +782,7 @@ function as_updateCheckAll(checked) {
 
     const xMergeData = [
         {"name": "checked", "value": checked ? "1" : "0"},
-        {"name": "createDateTime", "value": $("input[name=createDateTime]").val()}
+        {"name": "createDateTime", "value": $("#createDateTime").val()}
     ];
 
     const vData = aspit.getFormData(null, xMergeData, null);
