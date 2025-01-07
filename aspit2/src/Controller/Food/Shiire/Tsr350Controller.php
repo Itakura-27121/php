@@ -8,7 +8,6 @@ namespace App\Controller\Food\Shiire;
 
 //インポート
 use App\Common\Dao\Food\MKigyoDao;
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
@@ -62,7 +61,6 @@ class Tsr350Controller extends BaseAspitShiireController
     const PAGE_LIMIT_DEFAULT = 10;
     /** 帳票履歴表示日数　直近1日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 1;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -105,7 +103,7 @@ class Tsr350Controller extends BaseAspitShiireController
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = new Tsr350Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
-            $workUserType = $this->getAspitSession()->workUserType();
+            $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
             $defaultDateTime = date_create_immutable('today');
             $minYear = $defaultDateTime->modify('-10 year')->format('Y');
             $maxYear = $defaultDateTime->modify('+1 year')->format('Y');
@@ -113,16 +111,10 @@ class Tsr350Controller extends BaseAspitShiireController
             $defaultDate = $defaultDateTime->format('Y/m/d');
             $reducedTaxRateStartDate = $dao->selectTaxRateStartDate();
 
-            $searchFormData = [
-                'outputMethod'     => 0,
-                'searchConditions' => 3,
-                'denpyoNoMethod'   => CodeMethod::VALUE,
-            ];
-
             //・必須マスタ存在チェック
             //TODO: 企業・科目・仕入先・電子帳簿マスタ存在チェックはDao製造までコメントアウト
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if ($workUserType == UserType::SHIIRE) {
+            if ($isShiiresaki) {
                 //-->企業リストの存在チェック
 //                if (!$dao->selectExistKigyoList($criteria)) {
 //                    $this->viewBuilder()->setTemplate('error');
@@ -182,14 +174,14 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tsr350', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tsr350', 'loadHistoryLayer');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DENPYO_DETAILS', 'tsr350', 'loadLayerDenpyoDetails');
-            $this->addJsBoolParameter('isShiiresaki', ($workUserType == UserType::SHIIRE));
+            $this->addJsBoolParameter('isShiiresaki', $isShiiresaki);
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('searchFormData', 'pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate'));
+            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -212,18 +204,16 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
-        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
-            'targetDateText' => $targetDateFromTo['targetDateText'],
-            'selectDateFrom' => $targetDateFromTo['from'],
-            'selectDateTo'   => $targetDateFromTo['to'],
+            'checked'        => '',
+            'isShiiresaki'   => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
         $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
-        $workUserType = $this->getAspitSession()->workUserType();
+        $isShiiresaki = $requestData['isShiiresaki'];
         //TODO:利用者区分でDaoを切り替える
-        if ($workUserType == UserType::SHIIRE) {
+        if ($isShiiresaki) {
             $dao = new Tsr350Dao($this);
         } else {
             $dao = new Tsr350Dao($this);
@@ -269,7 +259,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun', 'isShiiresaki'));
     }
 
     /**
@@ -289,18 +279,20 @@ class Tsr350Controller extends BaseAspitShiireController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         $requestData = $this->request->getData();
-        $targetDateFromTo = $this->getTargetDateFromTo($requestData);
         $requestData += [
             'createDateTime' => '',
             'batchId'        => '',
             'previewType'    => '',
             'revisionNo'     => null,
-            'targetDateText' => $targetDateFromTo['targetDateText'],
-            'selectDateFrom' => $targetDateFromTo['from'],
-            'selectDateTo'   => $targetDateFromTo['to'],
+            'isShiiresaki'   => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
-        $workUserType = $this->getAspitSession()->workUserType();
-        $dao = new Tsr350Dao($this);
+        $isShiiresaki = $requestData['isShiiresaki'];
+        //TODO:利用者区分でDaoを切り替える
+        if ($isShiiresaki) {
+            $dao = new Tsr350Dao($this);
+        } else {
+            $dao = new Tsr350Dao($this);
+        }
         $shoriId = '';
         $batchId = '';
 
@@ -318,6 +310,9 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTime'], $requestData);
                     break;
                 case 2://選択データ出力押下
+                    $requestData += [
+                        'checked' => '',
+                    ];
                     //・明細一覧表示用ワークデータ更新
                     $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
                     $dao->updateMeisaiWorkByRequestData($requestData['createDateTime'], $requestData);
@@ -363,7 +358,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . ' {batchId} ' . ' TSR350 ';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . ' {batchId} ' . ' TSR350 ';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -425,7 +420,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    //・ログテーブルの[処理ステータス]を999(異常終了)に更新
                     $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
@@ -453,7 +448,15 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $dao = new Tsr350Dao($this);
+        $requestData = $this->request->getData();
+        $requestData += [
+            'isShiiresaki' => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
+        ];
+        if ($requestData['isShiiresaki']) {
+            $dao = new Tsr350Dao($this);
+        } else {
+            $dao = new Tsr350Dao($this);
+        }
         $previewLogList = [];
         $previewCriteriaList = [];
         $previewKeepDays = Tsr350Controller::PREVIEW_HISTORY_KEEP_DAYS;
@@ -472,7 +475,7 @@ class Tsr350Controller extends BaseAspitShiireController
             //・現在日時から１時間以内に開始された処理中レコードの有無を判定する
             $borderTimestamp = date_create_immutable('now -1 hour')->getTimestamp();
             foreach ($previewLogList as $previewLog) {
-                if ($previewLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
+                if ($previewLog['処理ステータス'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($previewLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
                 }
@@ -624,51 +627,5 @@ class Tsr350Controller extends BaseAspitShiireController
         }
     }
 
-    //endregion
-
-
-    //region 検索条件の対象期間
-    /**
-     * 対象期間の返却。
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return array  [対象期間（年月日）,対象期間テキスト]
-     */
-    public function getTargetDateFromTo(array $requestData): array
-    {
-        $targetDateFromTo = [];
-        $kigyoDao = new MKigyoDao($this);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
-        switch ($requestData['searchConditions']) {
-            case "1"://年度指定
-                $targetDateText = $requestData['targetYear_Y'] . "年度";
-                //選択年度を年月日に変換し、対象期間を出す
-                $targetDateFromTo = $this->getNendoDateByNendo($requestData['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $targetDateFromTo += ['targetDateText' => $targetDateText,];
-                break;
-            case "2"://月度指定
-                $targetDateText = $requestData['targetGetsudo_Y'] . "年" . $requestData['targetGetsudo_M'] . "月度";
-                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                $getsudoDate = $this->getGetsudoDate($requestData['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $targetDateFromTo = [
-                    'from'           => $getsudoDate['from'],
-                    'to'             => $getsudoDate['to'],
-                    'targetDateText' => $targetDateText,
-                ];
-                break;
-            case "3"://日付範囲指定
-                $targetDateFromText = date('Y年m月d日', strtotime($requestData['targetDateFrom']));
-                $targetDateToText = date('Y年m月d日', strtotime($requestData['targetDateTo']));
-                $targetDateText = $targetDateFromText . "～" . $targetDateToText;
-                //選択日
-                $targetDateFromTo = [
-                    'from'           => $requestData['targetDateFrom'],
-                    'to'             => $requestData['targetDateTo'],
-                    'targetDateText' => $targetDateText,
-                ];
-                break;
-        }
-        return $targetDateFromTo;
-    }
     //endregion
 }

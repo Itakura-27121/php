@@ -13,7 +13,6 @@
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
 
 /**
  * 「訂正伝票・削除履歴画面」画面用JavaScriptファイル
@@ -25,11 +24,12 @@
  * 検索条件フォームの要素定義
  *
  * @typedef {Object} searchForm
- * @property {Object} protoCodeFrom
- * @property {Object} protoCodeTo
- * @property {Object} protoCodeList
- * @property {Object} protoCodeMethod
  * @property {Object} pageLimit
+ * @property {Object} outputMethod
+ * @property {Object} searchConditions
+ * @property {Object} shiiresakiNameKubun
+ * @property {Object} kingakuFrom
+ * @property {Object} kingakuTo
  */
 
 //DateObj
@@ -58,7 +58,6 @@ let shiiresakiNameKubun = null;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -67,8 +66,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandKickExePreview":
                 //プレビューEXE起動（コマンドリスト）
@@ -134,11 +131,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
+                $(meisaiForm).find("input.select-flg").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+                $(meisaiForm).find("input.select-flg").prop("checked", false);
                 break;
             case "all_toggleOn":
                 //全選択（明細部）
@@ -152,40 +149,11 @@ function afOnloadOnce() { // jshint ignore:line
                 //履歴の開閉（伝票詳細履歴レイヤ）
                 asToggleDenpyoHistory();
                 break;
-
         }
         window.setTimeout(() => {
             //100ミリ秒後にdisabledを解除
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
-    });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-    $("#dummy_kickExePreview").click(function () {
-        asOnClick_kickExePreview(2);
-    });
-    $("#dummy_loadHistoryLayer").click(function () {
-        asOnClick_loadHistoryLayer();
-    });
-    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
-        asOnClick_loadHistoryLayer_detailLink(this);
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .download-file", function () {
-        alert("ダウンロードは未実装です");
-    });
-    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
-        previewFile(this);
-    });
-    $("#dummy_loadLayerDenpyoDetails").click(function () {
-        asOnClick_loadLayerDenpyoDetails("123456789");
-    });
-    $(document).on("click", "#actionInsert_loadLayerDenpyoDetails", function () {
-        alert("ダミーです");
     });
 
 
@@ -376,8 +344,6 @@ function afOnloadOnce() { // jshint ignore:line
     }
 
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -404,7 +370,6 @@ function afOnloadOnce() { // jshint ignore:line
         const denpyoNo = $(this).data("denpyoNo");
         asOnClick_loadLayerDenpyoDetails(denpyoNo);
     });
-
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
@@ -422,6 +387,17 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#layerForm_loadLayerDenpyoDetails div.request-action-button ", function () {
         const revisionNo = $(this).data("revisionNo");
         asOnClick_denpyoDetailsPreview(revisionNo, false);
+    });
+
+    /*--------------------
+     * 履歴レイヤ部イベント割り当て
+     */
+    //帳票のポップアップ表示処理
+    $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
+        previewFile(this);
+    });
+    $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
+        asOnClick_loadHistoryLayer_detailLink(this);
     });
 
     return true;
@@ -444,6 +420,9 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $(searchForm.outputMethod).val(aspit.loadCookie("outputMethod", 0));
+    $(searchForm.searchConditions).val(aspit.loadCookie("searchConditions", 3));
+    $(searchForm.shiiresakiNameKubun).val(aspit.loadCookie("shiiresakiNameKubun", 0));
     //表示制御
     asToggleSearchBlock(true);
     asChangeDenpyoNoMethod();
@@ -668,6 +647,9 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("outputMethod", $(searchForm.outputMethod).filter(":checked").val());
+    aspit.saveCookie("searchConditions", $(searchForm.searchConditions).filter(":checked").val());
+    aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -765,7 +747,7 @@ function afValidate_loadMeisai() {
         return false;
     }
     //仕入金額：大小比較チェック
-    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, '仕入金額')) {
+    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, "仕入金額")) {
         return false;
     }
 
@@ -791,12 +773,12 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @param {boolean} checked true:全選択押下時、false:全選択解除押下時
  */
 function as_updateCheckAll(checked) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
 
-    //TODO:ワークテーブル更新処理を実装
+    let xMergeData = [
+        {"name": "checked", "value": checked ? "1" : "0"},
+    ];
 
-    aspit.closeLoadingWait();
+    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
 }
 
 /**
@@ -896,7 +878,6 @@ function asOnClick_kickExePreview(vPreviewType) {
     const xMergeData = [
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": vPreviewType},
-        {"name": "revisionNo", "value": vRevisionNo},
     ];
     //プレビュー用Exe起動処理要求
     as_kickExePreview(aspit.getFormData(searchForm, xMergeData));
@@ -1138,7 +1119,6 @@ function as_loadHistoryLayer(vData, isProcessing) {
  * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, isProcessing) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
@@ -1193,7 +1173,7 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
 /**
  * previewFileの処理。
  *
- * 帳票のダウンロード or ポップアップ表示処理。
+ * 帳票のポップアップ表示処理。
  *
  * @param {object} vObj クリックされた対象のdivオブジェクト
  */

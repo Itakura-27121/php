@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -14,18 +13,17 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var string        $shiiresakiNameKubun
+ * @var bool          $isShiiresaki
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 
 $this->loadHelper('AspitFood');
 
-if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
-    $isShiiresaki = true;
+if ($isShiiresaki) {
     $dateLabel = '売上日';
     $kingakuLabel = '出荷金額';
 } else {
-    $isShiiresaki = false;
     $dateLabel = '精算仕入日';
     $kingakuLabel = '仕入金額';
 }
@@ -70,7 +68,7 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="select-flg">
-                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => false]); ?>
+                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => $row['出力']]); ?>
                     </td>
                     <td class="denpyo-no">
                         <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>">
@@ -154,4 +152,4 @@ if ($this->getAspitSession()->workUserType() == UserType::SHIIRE) {
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 <input type="hidden" id="shiiresakiNameKubun" value="<?= $shiiresakiNameKubun ?>"/>
-
+<input type="hidden" id="isShiiresaki" value="<?= $isShiiresaki ?>"/>
