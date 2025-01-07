@@ -103,7 +103,7 @@ if ($isShiiresaki) {
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
-                $outputMethod = 0;
+                $outputMethod = '0';
                 ?>
                 <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
@@ -114,7 +114,7 @@ if ($isShiiresaki) {
             </td>
             <td class="cell-criteria-field">
                 <div id="searchConditions">
-                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => 3]); ?>
+                    <?= $this->AspitFood->radio('searchConditions', ['1' => '年度指定', '2' => '月度指定', '3' => '日付範囲指定'], ['val' => '3']); ?>
                 </div>
             </td>
         </tr>
@@ -206,7 +206,7 @@ if ($isShiiresaki) {
                         '0' => '正式名称',
                         '1' => '略称',
                     ];
-                    $shiiresakiNameKubun = 0;
+                    $shiiresakiNameKubun = '0';
                     ?>
                     <?= $this->Form->radio('shiiresakiNameKubun', $shiiresakiNameKubunList, ['val' => $shiiresakiNameKubun]); ?>
                 </td>

@@ -46,7 +46,7 @@ if ($isShiiresaki) {
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="select-flg">出力</td>
+                <td class="is-output">出力</td>
                 <td class="denpyo-no">伝票番号</td>
                 <td class="kubun">区分</td>
                 <td class="target-date"><?= $dateLabel ?></td>
@@ -67,8 +67,8 @@ if ($isShiiresaki) {
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="select-flg">
-                        <?= $this->AspitFood->checkbox('selectFlg_' . $key, ['class' => 'select-flg', 'checked' => $row['出力']]); ?>
+                    <td class="is-output">
+                        <?= $this->AspitFood->checkbox('isOutput_' . $key, ['class' => 'is-output', 'checked' => $row['出力']]); ?>
                     </td>
                     <td class="denpyo-no">
                         <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>">
@@ -131,7 +131,7 @@ if ($isShiiresaki) {
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['selectFlg_'];
+        $prefixList = ['isOutput_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

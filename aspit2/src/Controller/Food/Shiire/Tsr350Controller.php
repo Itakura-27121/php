@@ -174,6 +174,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'tsr350', 'waitPreview');
             $this->addJsUrlParameter('URL_LOAD_HISTORY_LAYER', 'tsr350', 'loadHistoryLayer');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DENPYO_DETAILS', 'tsr350', 'loadLayerDenpyoDetails');
+            $this->addJsUrlParameter('URL_UPDATE_CHECK_ALL', 'tsr350', 'updateCheckAll');
             $this->addJsBoolParameter('isShiiresaki', $isShiiresaki);
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
@@ -207,11 +208,9 @@ class Tsr350Controller extends BaseAspitShiireController
         $requestData += [
             'createDateTime' => '',
             'protoName'      => '',
-            'checked'        => '',
-            'isShiiresaki'   => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
         $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
-        $isShiiresaki = $requestData['isShiiresaki'];
+        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         //TODO:利用者区分でDaoを切り替える
         if ($isShiiresaki) {
             $dao = new Tsr350Dao($this);
@@ -284,9 +283,8 @@ class Tsr350Controller extends BaseAspitShiireController
             'batchId'        => '',
             'previewType'    => '',
             'revisionNo'     => null,
-            'isShiiresaki'   => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
-        $isShiiresaki = $requestData['isShiiresaki'];
+        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         //TODO:利用者区分でDaoを切り替える
         if ($isShiiresaki) {
             $dao = new Tsr350Dao($this);
@@ -310,9 +308,6 @@ class Tsr350Controller extends BaseAspitShiireController
                     $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTime'], $requestData);
                     break;
                 case 2://選択データ出力押下
-                    $requestData += [
-                        'checked' => '',
-                    ];
                     //・明細一覧表示用ワークデータ更新
                     $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
                     $dao->updateMeisaiWorkByRequestData($requestData['createDateTime'], $requestData);
@@ -543,6 +538,41 @@ class Tsr350Controller extends BaseAspitShiireController
     public function beforeRender(Event $event): ?Response
     {
         return parent::beforeRender($event);
+    }
+
+    /**
+     * 出力フラグの全選択・全選択解除処理。
+     *
+     * URL:/ASPIT_BASE/food/shiire/tsr350/updateCheckAll で呼ばれる。
+     */
+
+    public function updateCheckAll()
+    {
+        $this->logger->operation('出力フラグ更新処理');
+        $this->logger->debug('Tsr350Controller->updateCheckAll：出力フラグ更新処理' . var_export($this->request->getData(), TRUE));
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tsr350Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+        $checked = $requestData['checked'];
+
+        //・更新処理
+        try {
+            //・ワークデータ更新
+            $this->logger->debug("Tsr350Controller->updateCheckAll：ワークデータ更新");
+            $dao->updateWorkCheck($createDateTime, $checked === '1');
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitException $e) {
+            $this->logger->error('Tsr350Controller->updateCheckAll：出力フラグ更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->response->withType('json');
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
