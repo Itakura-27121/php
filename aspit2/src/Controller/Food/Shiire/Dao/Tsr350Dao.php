@@ -212,13 +212,16 @@ SELECT
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
+
+        $aspitSession = $this->getAspitSession();
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('kigyoCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -228,9 +231,8 @@ SQL;
         //--------------------
         // 精算仕入日
         //--------------------
-        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
         $kigyoDao = new MKigyoDao($this->info);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        $itemKigyo = $kigyoDao->selectByKigyoCode($aspitSession->workComCode());
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
@@ -335,37 +337,26 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [W_納品明細書_企業]
- SET [出力] = :selectFlg
+ SET [出力] = :isOutput
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
 SQL;
-        if ($this->notEmpty($requestData['checked'])) {
-            //全選択・全選択解除を押下
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->bindBoolValue('selectFlg', $requestData['checked'] == '1');
-            //更新処理
-            $stmt->executeSql();
-        } else {
-            //ページネーション
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                $requestData += [
-                    'selectFlg_' . $key => 0,
-                ];
+        //ページネーション
+        $maxKey = (int)$requestData['key'];
+        for ($key = 0; $key <= $maxKey; $key++) {
+            //行番号の情報があるレコードを１行ずつ更新する
+            $requestData += [
+                'isOutput_' . $key => 0,
+            ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindBoolValue('selectFlg', ($requestData['selectFlg_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
+            if ($this->notEmpty($requestData['code_' . $key])) {
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindBoolValue('isOutput', ($requestData['isOutput_' . $key] === '1'));
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
@@ -1558,14 +1549,17 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
+
+        $aspitSession = $this->getAspitSession();
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('kigyoCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -1575,9 +1569,8 @@ SQL;
         //--------------------
         // 精算仕入日
         //--------------------
-        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
         $kigyoDao = new MKigyoDao($this->info);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        $itemKigyo = $kigyoDao->selectByKigyoCode($aspitSession->workComCode());
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
@@ -1857,14 +1850,17 @@ SELECT
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
 SQL;
+
+        $aspitSession = $this->getAspitSession();
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addStrValue('kigyoCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -1874,9 +1870,8 @@ SQL;
         //--------------------
         // 精算仕入日
         //--------------------
-        $sql .= ' AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo';
         $kigyoDao = new MKigyoDao($this->info);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($this->getAspitSession()->workComCode());
+        $itemKigyo = $kigyoDao->selectByKigyoCode($aspitSession->workComCode());
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
@@ -3693,6 +3688,7 @@ SQL;
             $criteriaList[] = ['name' => '出力形式', 'value' => $criteria];
 
             //・精算仕入日
+            $targetDateText = '';
             switch ($requestData['searchConditions']) {
                 case "1"://年度指定
                     $targetDateText = $requestData['targetYear_Y'] . "年度";
@@ -4121,6 +4117,35 @@ SQL;
         }
         return $resultList;
     }
+    //endregion
+
+    //region updateCheckAllでの利用を想定したメソッド群
+
+    /**
+     * 選択フラグの全選択・全選択解除処理。
+     *
+     * @param string $createDateTime 作成日時
+     * @param bool   $checked        true:出力フラグを1にする,false:出力フラグを0にする
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkCheck(string $createDateTime, bool $checked)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [W_納品明細書_企業] SET
+  [出力] = :outputFlag
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('outputFlag', $checked ? '1' : '0');
+        //更新処理
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //トレイトの追加

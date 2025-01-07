@@ -7,6 +7,7 @@
 /*global URL_LOAD_HISTORY_LAYER: false */
 /*global URL_LOAD_LAYER_DENPYO_DETAILS: false */
 /*global layerForm_loadLayerDenpyoDetails: false */
+/*global URL_UPDATE_CHECK_ALL: false */
 /*global isTenpo: false */
 /*global isShiiresaki: false */
 /*global REDUCED_TAX_RATE_START_DATE: false */
@@ -131,11 +132,11 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "loadMeisai_toggleOn":
                 //ページ内全選択（明細部）
-                $(meisaiForm).find("input.select-flg").prop("checked", true);
+                $(meisaiForm).find("input.is-output").prop("checked", true);
                 break;
             case "loadMeisai_toggleOff":
                 //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.select-flg").prop("checked", false);
+                $(meisaiForm).find("input.is-output").prop("checked", false);
                 break;
             case "all_toggleOn":
                 //全選択（明細部）
@@ -774,11 +775,46 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  */
 function as_updateCheckAll(checked) {
 
-    let xMergeData = [
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    $(meisaiForm).find("input.is-output").prop("checked", checked);
+
+    const xMergeData = [
         {"name": "checked", "value": checked ? "1" : "0"},
+        {"name": "createDateTime", "value": $("input[name=createDateTime]").val()}
     ];
 
-    as_loadMeisai(aspit.getFormData(meisaiForm, xMergeData, null));
+    const vData = aspit.getFormData(null, xMergeData, null);
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "update_check_all"
+        , url: URL_UPDATE_CHECK_ALL
+        , data: vData
+        , success: function (json) { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            if (json.resultMessage !== "") {
+                //サーバーエラー
+                //明細Div・メッセージを非表示
+                $("#resultContainer").empty().hide();
+                asShowMainMessage(json.resultMessage);
+                //検索条件入力部非表示化
+                asToggleSearchBlock(false);
+            }
+        }
+        , error: function () { // Ajaxエラー時処理
+            //Ajaxエラー
+            //明細Div・メッセージを非表示
+            $("#resultContainer").empty().hide();
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //検索条件入力部非表示化
+            asToggleSearchBlock(false);
+        }
+        , complete: aspit.closeLoadingWait
+    });
 }
 
 /**
