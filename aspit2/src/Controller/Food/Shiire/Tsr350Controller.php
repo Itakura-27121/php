@@ -258,7 +258,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun', 'isShiiresaki'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun', 'isShiiresaki', 'createDateTime'));
     }
 
     /**
@@ -553,14 +553,12 @@ class Tsr350Controller extends BaseAspitShiireController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tsr350Dao($this);
-        $createDateTime = $requestData['createDateTime'];
-        $checked = $requestData['checked'];
 
         //・更新処理
         try {
             //・ワークデータ更新
             $this->logger->debug("Tsr350Controller->updateCheckAll：ワークデータ更新");
-            $dao->updateWorkCheck($createDateTime, $checked === '1');
+            $dao->updateWorkCheck($requestData['createDateTime'], $requestData['checked'] === '1');
 
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '';
