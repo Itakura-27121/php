@@ -21,6 +21,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitShiireController;
 use App\Controller\Food\Shiire\Dao\Tsr350Dao;
+use App\Controller\Food\Shiire\Dao\Tsr350ShiiresakiDao;
 use Cake\Event\Event;
 use Cake\Http\Response;
 
@@ -101,7 +102,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
-            $dao = new Tsr350Dao($this);
+            $dao = $this->createTsr350Dao();
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
             $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
             $defaultDateTime = date_create_immutable('today');
@@ -116,11 +117,11 @@ class Tsr350Controller extends BaseAspitShiireController
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if ($isShiiresaki) {
                 //-->企業リストの存在チェック
-//                if (!$dao->selectExistKigyoList($criteria)) {
-//                    $this->viewBuilder()->setTemplate('error');
-//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
-//                    return;
-//                }
+                if (!$dao->selectExistKigyoList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                    return;
+                }
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
@@ -128,17 +129,17 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
                 //-->科目リストの存在チェック
-//                if (!$dao->selectExistKamokuList($criteria)) {
-//                    $this->viewBuilder()->setTemplate('error');
-//                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '科目'));
-//                    return;
-//                }
+                if (!$dao->selectExistKamokuList($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '科目'));
+                    return;
+                }
                 //-->電子帳簿利用区分_納品明細書を利用する仕入先かチェック
-//                if (!$dao->selectExistFlgDenahiChobo($criteria)) {
-//                    $this->viewBuilder()->setTemplate('error');
-//                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
-//                    return;
-//                }
+                if (!$dao->selectExistFlgDenshiChobo($criteria)) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+                    return;
+                }
             } else {
                 if (!$this->isTenpo()) {
                     //-->店舗リストの存在チェック
@@ -211,12 +212,7 @@ class Tsr350Controller extends BaseAspitShiireController
         ];
         $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
         $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
-        //TODO:利用者区分でDaoを切り替える
-        if ($isShiiresaki) {
-            $dao = new Tsr350Dao($this);
-        } else {
-            $dao = new Tsr350Dao($this);
-        }
+        $dao = $this->createTsr350Dao();
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
 
@@ -285,12 +281,7 @@ class Tsr350Controller extends BaseAspitShiireController
             'revisionNo'     => null,
         ];
         $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
-        //TODO:利用者区分でDaoを切り替える
-        if ($isShiiresaki) {
-            $dao = new Tsr350Dao($this);
-        } else {
-            $dao = new Tsr350Dao($this);
-        }
+        $dao = $this->createTsr350Dao();
         $shoriId = '';
         $batchId = '';
 
@@ -398,7 +389,7 @@ class Tsr350Controller extends BaseAspitShiireController
         ];
         $batchId = $requestData['batchId'];
         $shoriId = $requestData['shoriId'];
-        $dao = new Tsr350Dao($this);
+        $dao = $this->createTsr350Dao();
 
         //・バッチ
         $batchStatus = $this->selectBatchStatus($batchId);
@@ -447,11 +438,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $requestData += [
             'isShiiresaki' => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
         ];
-        if ($requestData['isShiiresaki']) {
-            $dao = new Tsr350Dao($this);
-        } else {
-            $dao = new Tsr350Dao($this);
-        }
+        $dao = $this->createTsr350Dao();
         $previewLogList = [];
         $previewCriteriaList = [];
         $previewKeepDays = Tsr350Controller::PREVIEW_HISTORY_KEEP_DAYS;
@@ -504,7 +491,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $requestData += [
             'kigyoCd' => $this->getAspitSession()->workComCode(),
         ];
-        $dao = new Tsr350Dao($this);
+        $dao = $this->createTsr350Dao();
         $settingList = [];
         $historyDenpyoList = [];
 
@@ -652,6 +639,20 @@ class Tsr350Controller extends BaseAspitShiireController
             return 'Food/Juchu.css';
         } else {
             return parent::getModuleCss();
+        }
+    }
+
+    /**
+     * 利用者区分に応じた、Daoの初期化処理。
+     *
+     * @return Tsr350Dao Daoオブジェクト
+     */
+    private function createTsr350Dao(): Tsr350Dao
+    {
+        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
+            return new Tsr350ShiiresakiDao($this);
+        } else {
+            return new Tsr350Dao($this);
         }
     }
 
