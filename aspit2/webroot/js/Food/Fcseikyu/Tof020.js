@@ -379,7 +379,7 @@ function afValidateMeisai_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidInput(vObj, vName, vHusuuFlg) {
+function afValidInput(vObj, vName, vHusuuFlg = false) {
 
     let value;
     value = vObj.val();
