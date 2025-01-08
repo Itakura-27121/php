@@ -122,6 +122,21 @@ SQL;
         //数値型単一項目取得
         return $stmt->selectCaluculateFirst();
     }
+
+    /**
+     * 設定リストの取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 設定リスト
+     */
+    public function selectIndexSettingList(array $criteria): array
+    {
+        //初期化
+        $settingList = [];
+
+        return $settingList;
+
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群

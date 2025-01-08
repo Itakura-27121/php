@@ -109,6 +109,72 @@ SQL;
         //数値型単一項目取得
         return $stmt->selectCaluculateFirst();
     }
+
+    /**
+     * 設定リストの取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 設定リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIndexSettingList(array $criteria): array
+    {
+        //初期化
+        $settingList = [];
+
+        //営業所無しユーザ全営業所操作可否の確認
+        $settingList['isAllEigyoshoControlAble'] = $this->selectExistAllEigyoshoControl();
+
+        //発注グループ利用有無の取得
+        $settingList['existHacchuGroup'] = $this->selectExistHacchuGroup();
+
+        return $settingList;
+
+    }
+
+    /**
+     * 営業所無しユーザ全営業所操作フラグチェック処理。
+     *
+     * @return bool
+     * @throws AspitDatabaseException
+     */
+    private function selectExistAllEigyoshoControl(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_仕入先] WITH(NOLOCK)
+WHERE [仕入先CD] = :shiiresakiCode
+  AND [営業所無しユーザ全営業所操作フラグ]= 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 発注グループ利用企業仕入先有無を取得
+     *
+     * @return bool
+     * @throws AspitDatabaseException
+     */
+    private function selectExistHacchuGroup(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [M_企業仕入先] WITH(NOLOCK)
+WHERE [仕入先CD] = :shiiresakiCode
+  AND [ﾄｰﾎｰ発注グループ利用フラグ]= 1
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectExistData();
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -437,7 +503,7 @@ SQL;
     {
         $resultData = [];
         if ($isNew) {
-            //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
+            //最新伝票を取得(J_電子帳簿データ_納品明細書_仕入先から)
             $resultData = $this->selectSettingListNew($requestData);
             $resultMeisaiData = $this->selectSettingMeisaiListNew($requestData);
             $resultData += ['data' => $resultMeisaiData];
@@ -692,7 +758,7 @@ SQL;
         $this->deleteWorkTable($createDateTime, "0");
         //登録確認
         if ($criteria['isNew']) {
-            //INSERT実行(S_電子帳簿データ_納品明細書_企業から取得)
+            //INSERT実行(J_電子帳簿データ_納品明細書_仕入先から取得)
             return $this->insertSingleOneByCriteria($createDateTime, $criteria);
         } else {
             //INSERT実行(S_履歴_電子帳簿データ_納品明細書_企業から取得)

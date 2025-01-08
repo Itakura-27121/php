@@ -421,6 +421,9 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
+    // $(searchForm.outputMethod).val(aspit.loadCookie("outputMethod", 0));
+    // $(searchForm.searchConditions).val(aspit.loadCookie("searchConditions", 3));
     $(searchForm.shiiresakiNameKubun).val(aspit.loadCookie("shiiresakiNameKubun", 0));
     //表示制御
     asToggleSearchBlock(true);
@@ -646,6 +649,9 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
+    // aspit.saveCookie("outputMethod", $(searchForm.outputMethod).filter(":checked").val());
+    // aspit.saveCookie("searchConditions", $(searchForm.searchConditions).filter(":checked").val());
     aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
 
     //検索実行
