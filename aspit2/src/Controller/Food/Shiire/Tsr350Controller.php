@@ -293,6 +293,7 @@ class Tsr350Controller extends BaseAspitShiireController
             if ($requestData['createDateTime'] === '') {
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             }
+
             //・帳票出力用データを登録
             switch ($requestData['previewType']) {
                 case "1"://伝票詳細履歴レイヤのプレビュー押下
