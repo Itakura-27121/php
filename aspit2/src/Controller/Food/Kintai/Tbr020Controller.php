@@ -41,11 +41,12 @@ use Exception;
  * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
  * @version  Rev 22.8.1  V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
  * @version  Rev 24.11.22 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
+ * @version  Rev 25.01.08 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205）SVRログオンかつ全ての店舗選択時、ログオン企業の店舗のみ抽出される既存不具合対応 by 高柳
  */
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.11.22';
+    const REVISION = '25.01.08';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
