@@ -11,6 +11,7 @@
  * 「FC入金入力」画面用JavaScriptファイル
  *
  * @version  Rev 23.4.27  V2A9-72 FC請求の適格請求書対応 新規作成 by 鷺山
+ * @version  Rev 25.1.6 V2A9-1177 【保守対応】FC入金入力の調整金額チェック修正対応（help-12980） by 末永
  */
 
 /**
@@ -335,22 +336,22 @@ function afValidateMeisai_loadMeisai() {
     let name;
     for (xIdx = 0; xIdx < detailCount; xIdx++) {
 
-        //入金金額・数値検証(整数9桁)
+        //入金金額・数値検証(正の整数9桁)
         $obj = $("#nyukinKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "入金金額";
-            if(!afValidInput($obj, name)){
+            if(!afValidInput($obj, name, false)){
                 return false;
             }
         } else {
             $obj.val("0");
         }
 
-        //振込手数料・数値検証(整数9桁)
+        //振込手数料・数値検証(正の整数9桁)
         $obj = $("#furikomiTesuryo_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "振込手数料";
-            if(!afValidInput($obj, name)){
+            if(!afValidInput($obj, name, false)){
                 return false;
             }
         } else {
@@ -361,7 +362,7 @@ function afValidateMeisai_loadMeisai() {
         $obj = $("#choseiKingaku_" + xIdx);
         if (aspit.notEmpty($obj)) {
             name = "調整金額";
-            if(!afValidInput($obj, name)){
+            if(!afValidInput($obj, name, true)){
                 return false;
             }
         } else {
@@ -378,16 +379,23 @@ function afValidateMeisai_loadMeisai() {
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidInput(vObj, vName) {
+function afValidInput(vObj, vName, vHusuuFlg) {
 
     let value;
     value = vObj.val();
     value = aspit.trim(value);
     value = aspit.removeComma(value);
     vObj.val(value);
-    if (!aspit.validateNumeric(vObj, vName, 9, 0, 0)) {
-        return false;
+    if (vHusuuFlg) {
+        if (!aspit.validateNumeric(vObj, vName, 9, 0)) {
+            return false;
+        }    
+    } else {
+        if (!aspit.validateNumeric(vObj, vName, 9, 0, 0)) {
+            return false;
+        }
     }
+
 
     //チェックOK
     return true;
