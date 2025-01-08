@@ -24,13 +24,14 @@ use App\Controller\Food\Fcseikyu\Dao\Tof020Dao;
  *
  * @category Controller
  * @version  Rev 23.4.27  V2A9-72 FC請求の適格請求書対応 新規作成 by 鷺山
+ * @version  Rev 25.1.6   V2A9-1177 【保守対応】FC入金入力の調整金額チェック修正対応（help-12980） by 末永
  */
 class Tof020Controller extends BaseAspitFcseikyuController
 {
     //region 定数
 
     /** 画面Revision。 */
-    const REVISION = '23.4.27';
+    const REVISION = '25.1.6';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
