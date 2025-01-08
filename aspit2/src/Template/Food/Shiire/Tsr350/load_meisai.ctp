@@ -72,7 +72,7 @@ if ($isShiiresaki) {
                         <?= $this->AspitFood->checkbox('isOutput_' . $key, ['class' => 'is-output', 'checked' => $row['出力']]); ?>
                     </td>
                     <td class="denpyo-no">
-                        <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>">
+                        <span class="link-text" data-denpyo-no="<?= h($row['伝票番号']); ?>" data-kigyo-code="<?= h($row['企業CD']) ?>">
                             <?= h($row['伝票番号']) ?>
                             <input type="hidden" name="hidDenpyoNo" id="hidDenpyoNo"
                                    value="<?= h($row['伝票番号']) ?>"/>

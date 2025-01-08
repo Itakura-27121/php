@@ -126,7 +126,12 @@ use App\View\AspitFoodView;
                 </div>
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
-                        <span><?= h($settingList['摘要文言']) ?></span>
+                        <span>
+                            <?php foreach ($settingList['data'] as $row): ?>
+                                <?= h($row['摘要文言']) ?>
+                                <br>
+                            <?php endforeach; ?>
+                        </span>
                     </div>
                     <table class="criteria-table flexbox-flex-end bottom-table">
                         <tr>
@@ -265,7 +270,12 @@ use App\View\AspitFoodView;
                     </div>
                     <div class="flexbox-space-between bottom-area">
                         <div class="biko-area">
-                            <span><?= h($row['備考']) ?></span>
+                            <span>
+                            <?php foreach ($row['data'] as $rowDetails): ?>
+                                <?= h($rowDetails['摘要文言']) ?>
+                                <br>
+                            <?php endforeach; ?>
+                            </span>
                         </div>
                         <table class="criteria-table flexbox-flex-end bottom-table">
                             <tr>

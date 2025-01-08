@@ -369,7 +369,8 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：伝票番号リンク押下(伝票詳細履歴レイヤ表示)
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         const denpyoNo = $(this).data("denpyoNo");
-        asOnClick_loadLayerDenpyoDetails(denpyoNo);
+        const kigyoCode = $(this).data("kigyoCode");
+        asOnClick_loadLayerDenpyoDetails(denpyoNo, kigyoCode);
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -1229,11 +1230,12 @@ function previewFile(vObj) {
  *
  * @param {object} vDenpyoNo クリックされた対象の伝票番号
  */
-function asOnClick_loadLayerDenpyoDetails(vDenpyoNo) {
+function asOnClick_loadLayerDenpyoDetails(vDenpyoNo, kigyoCode) {
     asHideMainMessage();
 
     const xMergeData = [
         {"name": "denpyoNo", "value": vDenpyoNo},
+        {"name": "kigyoCode", "value": kigyoCode},
     ];
     //レイヤ表示
     as_loadLayerDenpyoDetails(aspit.getFormData(meisaiForm, xMergeData, null));

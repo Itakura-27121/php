@@ -491,9 +491,6 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $requestData += [
-            'kigyoCd' => $this->getAspitSession()->workComCode(),
-        ];
         $dao = $this->createTsr350Dao();
         $settingList = [];
         $historyDenpyoList = [];
