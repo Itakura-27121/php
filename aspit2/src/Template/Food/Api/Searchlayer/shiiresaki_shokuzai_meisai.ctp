@@ -9,7 +9,8 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this 本当はAjaxViewだがAspitFoodHelper＆AspitPaginatorHelperをloadしているので。
- *                          ・コントローラーで設定したView変数
+ *
+ * ・コントローラーで設定したView変数
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @var array         $currentSelected
