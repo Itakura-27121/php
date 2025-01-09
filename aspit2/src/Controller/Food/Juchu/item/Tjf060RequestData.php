@@ -937,7 +937,7 @@ class Tjf060RequestData
      * @param array $meisaiDataList 明細リスト
      * @return bool 表示する場合true
      */
-    public function showShukkaAmountForJuchu(array $meisaiDataList): bool
+    public function showShukkaAmountJuchuUnit(array $meisaiDataList): bool
     {
         if (!$this->isEditHeader()) {
             return false;

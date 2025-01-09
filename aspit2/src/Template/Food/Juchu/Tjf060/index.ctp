@@ -826,8 +826,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
             <td class="tenpo-tanka tenpo-column <?= h($tenpoColumnClass); ?>">店舗単価</td>
             <td class="tenpo-kingaku tenpo-column <?= h($tenpoColumnClass); ?>">店舗金額</td>
             <td class="irisu">入数</td>
-            <?php if ($requestMode->showShukkaAmountForJuchu($meisaiDataList)): ?>
-                <td class="shukka-amount-for-juchu">出荷数量(受注単位)</td>
+            <?php if ($requestMode->showShukkaAmountJuchuUnit($meisaiDataList)): ?>
+                <td class="shukka-amount-juchu-unit">出荷数量(受注単位)</td>
             <?php endif; ?>
             <td class="juchu">受注数</td>
             <td class="juchu-unit-name">受注単位</td>
@@ -1011,18 +1011,18 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 <td class="irisu">
                     <?= h($meisaiData['発注入数'] > '' ? (float)$meisaiData['発注入数'] : ''); /* nullの場合も空欄表示。 */ ?>
                 </td>
-                <?php if ($requestMode->showShukkaAmountForJuchu($meisaiDataList)): ?>
-                    <td class="shukka-amount-for-juchu">
-                        <?php $shukkaAmountForJuchu = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
+                <?php if ($requestMode->showShukkaAmountJuchuUnit($meisaiDataList)): ?>
+                    <td class="shukka-amount-juchu-unit">
+                        <?php $shukkaAmountJuchuUnit = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
                         <?php $attributes = [
-                            'val'                 => $shukkaAmountForJuchu,
+                            'val'                 => $shukkaAmountJuchuUnit,
                             'data-irisu'          => $meisaiData['発注入数'],
                             'data-decimal-hacchu' => $meisaiData['小数発注'],
                             'data-row-index'      => $xIdx,
                         ]; ?>
                         <?php if ($this->isPc()): ?>
                             <?=
-                            $this->AspitFood->text('shukkaAmountForJuchu_' . $xIdx, 13, array_merge(
+                            $this->AspitFood->text('shukkaAmountJuchuUnit_' . $xIdx, 13, array_merge(
                                 ['class' => 'numeric-13 ' . ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none')],
                                 $attributes
                             )); ?>
@@ -1030,10 +1030,10 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <?php /* ソフトウェアキーボード */ ?>
                             <div
                                 class="software-keyboard-area <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
-                                <div id="shukkaAmountForJuchuText_<?= h($xIdx); ?>"
-                                     class="number-text shukka-amount-for-juchu-text"><?= h($shukkaAmountForJuchu); ?></div>
-                                <?= $this->AspitFood->hidden('shukkaAmountForJuchu_' . $xIdx, array_merge(
-                                    ['id' => 'shukkaAmountForJuchu_' . $xIdx],
+                                <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
+                                     class="number-text shukka-amount-juchu-unit-text"><?= h($shukkaAmountJuchuUnit); ?></div>
+                                <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, array_merge(
+                                    ['id' => 'shukkaAmountJuchuUnit_' . $xIdx],
                                     $attributes
                                 )); ?>
                             </div>
@@ -1177,7 +1177,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                         </span>
                     </td>
                     <td></td>
-                    <?php if ($requestMode->showShukkaAmountForJuchu($meisaiDataList)): ?>
+                    <?php if ($requestMode->showShukkaAmountJuchuUnit($meisaiDataList)): ?>
                         <td></td>
                     <?php endif; ?>
                     <td></td>

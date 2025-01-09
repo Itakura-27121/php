@@ -772,15 +772,15 @@ use App\View\AspitFoodView;
             <?php if ($requestMode->isEditHeader()): ?>
                 <tr class="<?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
                     <td class="criteria-cell-label">出荷数量<br>(受注単位)</td>
-                    <td class="cell-criteria-field shukka-amount-for-juchu">
-                        <?php $shukkaAmountForJuchu = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
+                    <td class="cell-criteria-field shukka-amount-juchu-unit">
+                        <?php $shukkaAmountJuchuUnit = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
                         <?php /* ソフトウェアキーボード */ ?>
                         <div class="software-keyboard-area">
-                            <div id="shukkaAmountForJuchuText_<?= h($xIdx); ?>"
-                                 class="number-text shukka-amount-for-juchu-text"><?= h($shukkaAmountForJuchu); ?></div>
-                            <?= $this->AspitFood->hidden('shukkaAmountForJuchu_' . $xIdx, [
-                                'id'                  => 'shukkaAmountForJuchu_' . $xIdx,
-                                'val'                 => $shukkaAmountForJuchu,
+                            <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
+                                 class="number-text shukka-amount-juchu-unit-text"><?= h($shukkaAmountJuchuUnit); ?></div>
+                            <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, [
+                                'id'                  => 'shukkaAmountJuchuUnit_' . $xIdx,
+                                'val'                 => $shukkaAmountJuchuUnit,
                                 'data-irisu'          => $meisaiData['発注入数'],
                                 'data-decimal-hacchu' => $meisaiData['小数発注'],
                                 'data-row-index'      => $xIdx,
