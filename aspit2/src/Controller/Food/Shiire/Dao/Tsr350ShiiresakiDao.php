@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire\Dao;
 
 //インポート
-use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
@@ -284,10 +283,6 @@ SQL;
         //--------------------
         // 売上日
         //--------------------
-        if ($criteria['kigyo'] != "0") {
-            $kigyoDao = new MKigyoDao($this->info);
-            $itemKigyo = $kigyoDao->selectByKigyoCode($criteria['kigyo']);
-        }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
@@ -2260,10 +2255,6 @@ SQL;
         //--------------------
         // 売上日
         //--------------------
-        if ($criteria['kigyo'] != "0") {
-            $kigyoDao = new MKigyoDao($this->info);
-            $itemKigyo = $kigyoDao->selectByKigyoCode($criteria['kigyo']);
-        }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
@@ -2624,10 +2615,6 @@ SQL;
         //--------------------
         // 売上日
         //--------------------
-        if ($criteria['kigyo'] != "0") {
-            $kigyoDao = new MKigyoDao($this->info);
-            $itemKigyo = $kigyoDao->selectByKigyoCode($criteria['kigyo']);
-        }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
