@@ -369,7 +369,8 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部：伝票番号リンク押下(伝票詳細履歴レイヤ表示)
     $(document).on("click", "#detailTable_loadMeisai span.link-text", function () {
         const denpyoNo = $(this).data("denpyoNo");
-        asOnClick_loadLayerDenpyoDetails(denpyoNo);
+        const kigyoCode = $(this).data("kigyoCode");
+        asOnClick_loadLayerDenpyoDetails(denpyoNo, kigyoCode);
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
@@ -421,6 +422,9 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
+    // $(searchForm.outputMethod).val(aspit.loadCookie("outputMethod", 0));
+    // $(searchForm.searchConditions).val(aspit.loadCookie("searchConditions", 3));
     $(searchForm.shiiresakiNameKubun).val(aspit.loadCookie("shiiresakiNameKubun", 0));
     //表示制御
     asToggleSearchBlock(true);
@@ -646,6 +650,9 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
+    // aspit.saveCookie("outputMethod", $(searchForm.outputMethod).filter(":checked").val());
+    // aspit.saveCookie("searchConditions", $(searchForm.searchConditions).filter(":checked").val());
     aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
 
     //検索実行
@@ -1223,11 +1230,12 @@ function previewFile(vObj) {
  *
  * @param {object} vDenpyoNo クリックされた対象の伝票番号
  */
-function asOnClick_loadLayerDenpyoDetails(vDenpyoNo) {
+function asOnClick_loadLayerDenpyoDetails(vDenpyoNo, kigyoCode) {
     asHideMainMessage();
 
     const xMergeData = [
         {"name": "denpyoNo", "value": vDenpyoNo},
+        {"name": "kigyoCode", "value": kigyoCode},
     ];
     //レイヤ表示
     as_loadLayerDenpyoDetails(aspit.getFormData(meisaiForm, xMergeData, null));

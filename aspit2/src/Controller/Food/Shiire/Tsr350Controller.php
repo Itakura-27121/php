@@ -135,7 +135,7 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
                 //-->電子帳簿利用区分_納品明細書を利用する仕入先かチェック
-                if (!$dao->selectExistFlgDenshiChobo($criteria)) {
+                if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
                     return;
@@ -166,6 +166,8 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
             }
+            //・設定リストの取得
+            $settingList = $dao->selectIndexSettingList($criteria);
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -183,7 +185,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki'));
+            $this->set(compact('pageLimit', 'settingList', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -291,6 +293,7 @@ class Tsr350Controller extends BaseAspitShiireController
             if ($requestData['createDateTime'] === '') {
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             }
+
             //・帳票出力用データを登録
             switch ($requestData['previewType']) {
                 case "1"://伝票詳細履歴レイヤのプレビュー押下
@@ -488,9 +491,6 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $requestData += [
-            'kigyoCd' => $this->getAspitSession()->workComCode(),
-        ];
         $dao = $this->createTsr350Dao();
         $settingList = [];
         $historyDenpyoList = [];

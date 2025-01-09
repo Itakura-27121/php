@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var int           $pageLimit
+ * @var array         $settingList
  * @var string        $minYear
  * @var string        $maxYear
  * @var string        $defaultYear
@@ -139,15 +140,17 @@ if ($isShiiresaki) {
             </td>
         </tr>
         <?php if ($isShiiresaki): ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                    営業所名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('eigyosho'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
+            <?php if ($settingList['isAllEigyoshoControlAble'] || $settingList['existHacchuGroup']): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                        営業所名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('eigyosho'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     企業名<?= $this->AspitFood->loupeIcon(); ?>

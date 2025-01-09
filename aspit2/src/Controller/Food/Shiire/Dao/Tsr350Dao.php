@@ -122,6 +122,21 @@ SQL;
         //数値型単一項目取得
         return $stmt->selectCaluculateFirst();
     }
+
+    /**
+     * 設定リストの取得処理。
+     *
+     * @param array $criteria 検索条件
+     * @return array 設定リスト
+     */
+    public function selectIndexSettingList(array $criteria): array
+    {
+        //初期化
+        $settingList = [];
+
+        return $settingList;
+
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -490,7 +505,6 @@ SELECT
  END AS [仕入先名]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[仕入日] AS [納品日]
-,'' AS [摘要文言]
 ,[V_HF].[店舗伝票金額_税抜] AS [税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [消費税]
 ,[V_HF].[店舗伝票金額_税込] AS [税込合計]
@@ -512,7 +526,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiNameKubun', $requestData['shiiresakiNameKubun']);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
         //１行の全項目取得用
         return $stmt->selectFirstRow();
@@ -549,6 +563,7 @@ SELECT
     ELSE [HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
+,'' AS [摘要文言]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
@@ -559,7 +574,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
         //複数項目取得
         return $stmt->selectArrayData();
@@ -594,7 +609,6 @@ SELECT
  END AS [仕入先名]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[仕入日] AS [納品日]
-,'' AS [摘要文言]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [税抜合計]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票外税消費税金額 + IsNull([ｻﾌﾞHF].店舗伝票内税消費税金額, 0)) AS [消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票合計金額 + [LOG_HF].店舗伝票外税消費税金額) AS [税込合計]
@@ -623,7 +637,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiNameKubun', $requestData['shiiresakiNameKubun']);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCd']);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
         //１行の全項目取得用
         return $stmt->selectArrayData();
@@ -660,6 +674,7 @@ SELECT
     ELSE [LOG_HF].[消費税率]
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
+,'' AS [摘要文言]
  FROM [S_履歴_電子帳簿データHF_納品明細書_企業] AS LOG_HF WITH(NOLOCK)
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
