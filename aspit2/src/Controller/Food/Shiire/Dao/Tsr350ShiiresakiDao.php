@@ -262,6 +262,8 @@ SELECT
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
 ,[HF].[仕入先CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+   ON [HF].[企業CD] = [M_企業].[企業CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [HF].[店舗CD] IN (:tenpoCode)
@@ -288,26 +290,18 @@ SQL;
         }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択年度を年月日に変換し、対象期間を出す
-                    $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/00/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/99/99');
-                }
+                //選択年度を年月日に変換し、対象期間を出す
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                    $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo'] . '/99');
-                }
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -501,7 +495,7 @@ SQL;
     {
         $resultData = [];
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($requestData, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
 
         if ($isNew) {
             //最新伝票を取得(J_電子帳簿データ_納品明細書_仕入先から)
@@ -530,8 +524,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectSettingListNew(array $requestData, string $hacchuKubun): array
+    private function selectSettingListNew(array $requestData, string $hacchuKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -646,7 +639,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingListOld(array $requestData, string $hacchuKubun): array
+    private function selectSettingListOld(array $requestData, string $hacchuKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -747,12 +740,15 @@ SELECT
  LEFT JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+ INNER JOIN [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+   ON  [LOG_HF].[企業CD] = [HF].[企業CD]
+   AND [LOG_HF].[企業伝票番号] = [HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
  WHERE [LOG_HF].[企業CD] = :kigyoCode
    AND [LOG_HF].[企業伝票番号] = :denpyoNo
-   AND [LOG_HF].[仕入先CD] = :shiiresakiCode
+   AND [HF].[仕入先CD] = :shiiresakiCode
 SQL;
 
         //プリペアドステートメント
@@ -773,12 +769,12 @@ SQL;
     /**
      * 仕入先発注区分の取得
      *
-     * @param array  $criteria                 画面からのリクエストデータ
-     * @param string $isAllEigyoshoControlAble 営業所セレクトボックス表示
+     * @param array $criteria                 画面からのリクエストデータ
+     * @param bool  $isAllEigyoshoControlAble 営業所セレクトボックス表示
      * @return string 仕入先発注区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHacchuKubun(array $criteria, string $isAllEigyoshoControlAble): string
+    public function selectHacchuKubun(array $criteria, bool $isAllEigyoshoControlAble): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -828,7 +824,7 @@ SQL;
         //SVJ_納品明細書k_通常伝票の事前削除
         $this->deleteWorkTable($createDateTime, "0");
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         //登録確認
         if ($criteria['isNew']) {
@@ -1249,7 +1245,7 @@ SELECT
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額])
-    ELSE CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額]) + CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票内税消費税金額])
+    ELSE CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額]) + CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税消費税金額])
  END AS [消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
@@ -1413,7 +1409,7 @@ SQL;
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
@@ -1988,7 +1984,7 @@ SQL;
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
@@ -2270,26 +2266,19 @@ SQL;
         }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択年度を年月日に変換し、対象期間を出す
-                    $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/00/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/99/99');
-                }
+                //選択年度を年月日に変換し、対象期間を出す
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                    $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo'] . '/99');
-                }
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
+                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -2641,26 +2630,19 @@ SQL;
         }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択年度を年月日に変換し、対象期間を出す
-                    $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/00/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/99/99');
-                }
+                //選択年度を年月日に変換し、対象期間を出す
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                    $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo'] . '/99');
-                }
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
+                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
