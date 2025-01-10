@@ -3124,25 +3124,27 @@ function calculateShukkaAmountJuchuUnit(vObj) {
         const rowIndex = $(elem).data("rowIndex");
         const xShukkaAmount = aspit.removeComma($(elem).val().trim());
         const $shukkaAmountJuchuUnit = $("#shukkaAmountJuchuUnit_" + rowIndex);
-        const xIrisu = $shukkaAmountJuchuUnit.data("irisu") - 0;
-        const xDecimalHacchu = $shukkaAmountJuchuUnit.data("decimalHacchu") - 0;
+        if ($shukkaAmountJuchuUnit.length) {
+            const xIrisu = $shukkaAmountJuchuUnit.data("irisu") - 0;
+            const xDecimalHacchu = $shukkaAmountJuchuUnit.data("decimalHacchu") - 0;
 
-        let xValue = "";
-        if (isFinite(xShukkaAmount) && xShukkaAmount !== "") {
-            //出荷数量に数値が入力されている場合
-            if (!isNaN(xIrisu) && xIrisu !== 1 && xIrisu !== 0) {
-                //入数が1または0以外の場合
-                const xCalcValue = parseFloat(xShukkaAmount / xIrisu);
-                if (!isNaN(xCalcValue) && (xCalcValue % 1 === 0 || xDecimalHacchu !== 0)) {
-                    //計算結果が整数または小数発注可の場合、計算処理をセット
-                    xValue = aspit.numberFormat(xCalcValue, 3);
+            let xValue = "";
+            if (isFinite(xShukkaAmount) && xShukkaAmount !== "") {
+                //出荷数量に数値が入力されている場合
+                if (!isNaN(xIrisu) && xIrisu !== 1 && xIrisu !== 0) {
+                    //入数が1または0以外の場合
+                    const xCalcValue = parseFloat(xShukkaAmount / xIrisu);
+                    if (!isNaN(xCalcValue) && (xCalcValue % 1 === 0 || xDecimalHacchu !== 0)) {
+                        //計算結果が整数または小数発注可の場合、計算処理をセット
+                        xValue = aspit.numberFormat(xCalcValue, 3);
+                    }
                 }
             }
-        }
-        $shukkaAmountJuchuUnit.val(xValue);
-        if (!aspit.isPc()) {
-            //ソフトウェアキーボード用
-            $("#shukkaAmountJuchuUnitText_" + rowIndex).text(xValue);
+            $shukkaAmountJuchuUnit.val(xValue);
+            if (!aspit.isPc()) {
+                //ソフトウェアキーボード用
+                $("#shukkaAmountJuchuUnitText_" + rowIndex).text(xValue);
+            }
         }
     });
 }
@@ -3807,12 +3809,16 @@ function afValidate_update() {
 
             //出荷数量(受注単位)：小数許容チェック
             $obj = $row.find(".shukka-amount-juchu-unit input");
-            if ($obj.data("irisu") - 0 !== 1) {
-                xValue = +aspit.removeComma($obj.val());
-                if (xValue % 1 !== 0 && $obj.data("decimalHacchu") - 0 === 0) {
-                    alert("受注単位の数量に小数は入力できません。");
-                    aspit.setFocus($obj);
-                    return false;
+            if ($obj.length && $obj.data("irisu") - 0 !== 1) {
+                //入数が1以外の場合
+                xValue = aspit.removeComma($obj.val());
+                if (isFinite(xValue) && xValue.trim() !== "") {
+                    //数値が入力されている場合
+                    if (xValue % 1 !== 0 && $obj.data("decimalHacchu") - 0 === 0) {
+                        alert("受注単位の数量に小数は入力できません。");
+                        aspit.setFocus($obj);
+                        return false;
+                    }
                 }
             }
 
