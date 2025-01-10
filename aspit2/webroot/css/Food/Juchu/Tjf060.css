@@ -7,7 +7,8 @@
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
- * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version Rev 24.11.13 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 
 /*region 伝票ヘッダ情報用 */
@@ -267,6 +268,11 @@ tr.isan-info-meisai-row td span.isan-info-difference {
     min-width: 100px;
 }
 
+/*出荷数量(受注単位)*/
+#denpyoMeisaiTable tr td.shukka-amount-juchu-unit {
+    min-width: 128px;
+}
+
 /*入数・受注数*/
 #denpyoMeisaiTable tr td.irisu,
 #denpyoMeisaiTable tr td.juchu {
@@ -350,6 +356,7 @@ tr.isan-info-meisai-row td span.isan-info-difference {
 }
 
 #denpyoMeisaiTable tbody tr td.shukka-amount,
+#denpyoMeisaiTable tbody tr td.shukka-amount-juchu-unit,
 #denpyoMeisaiTable tbody tr td.irisu,
 #denpyoMeisaiTable tbody tr td.juchu,
 #denpyoMeisaiTable tbody tr td.honbu-tanka,
@@ -414,8 +421,9 @@ div.denpyo-sample {
     width: 60px;
 }
 
-/*出荷数量・単価・店舗単価*/
+/*出荷数量・出荷数量(受注単位)・単価・店舗単価*/
 #denpyoMeisaiTable tr td div.shukka-amount-text,
+#denpyoMeisaiTable tr td div.shukka-amount-juchu-unit-text,
 #denpyoMeisaiTable tr td div.text-honbu-tanka-text,
 #denpyoMeisaiTable tr td div.text-tenpo-tanka-text {
     width: 87px;
