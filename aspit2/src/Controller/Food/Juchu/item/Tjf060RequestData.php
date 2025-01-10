@@ -23,6 +23,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
+ * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 class Tjf060RequestData
 {
@@ -925,6 +926,31 @@ class Tjf060RequestData
     public function showActionGoBack(): bool
     {
         return !$this->isModify() && ($this->tempMotoProgramId() === self::MOTO_PROGRAM_ID_TJF040 || $this->tempMotoProgramId() === self::MOTO_PROGRAM_ID_TJF050);
+    }
+
+    /**
+     * 明細：出荷数量(受注単位)の表示判定 を返却する。
+     *
+     * ・確定不可の場合非表示にする。
+     * ・登録モードまたは入数が1以外の食材が存在する場合表示する。
+     *
+     * @param array $meisaiDataList 明細リスト
+     * @return bool 表示する場合true
+     */
+    public function showShukkaAmountJuchuUnit(array $meisaiDataList): bool
+    {
+        if (!$this->isEditHeader()) {
+            return false;
+        }
+        if (!$this->isModify()) {
+            return true;
+        }
+        foreach ($meisaiDataList as $meisaiData) {
+            if ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

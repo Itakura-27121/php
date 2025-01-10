@@ -49,6 +49,7 @@ use App\View\AspitFoodView;
  * @version Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 ?>
 
@@ -768,6 +769,26 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
             </tr>
+            <?php if ($requestMode->isEditHeader()): ?>
+                <tr class="<?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
+                    <td class="criteria-cell-label">出荷数量<br>(受注単位)</td>
+                    <td class="cell-criteria-field shukka-amount-juchu-unit">
+                        <?php $shukkaAmountJuchuUnit = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
+                        <?php /* ソフトウェアキーボード */ ?>
+                        <div class="software-keyboard-area">
+                            <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
+                                 class="number-text shukka-amount-juchu-unit-text"><?= h($shukkaAmountJuchuUnit); ?></div>
+                            <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, [
+                                'id'                  => 'shukkaAmountJuchuUnit_' . $xIdx,
+                                'val'                 => $shukkaAmountJuchuUnit,
+                                'data-irisu'          => $meisaiData['発注入数'],
+                                'data-decimal-hacchu' => $meisaiData['小数発注'],
+                                'data-row-index'      => $xIdx,
+                            ]); ?>
+                        </div>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">出荷単位</td>
                 <td class="cell-criteria-field tanka-unit-name">
