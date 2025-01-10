@@ -41,19 +41,19 @@ use App\View\AspitFoodView;
  * @var string            $showDenpyoType
  * @var bool              $isTohoTradeKigyo
  * @var array             $directDeliveryList
- * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
- * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
- * @version  Rev 19.3.11  No.18_015 軽減税率対応 s-57 修正(ロジック実装) by 村井
- * @version  Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
- * @version  Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
- * @version  Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
- * @version  Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
- * @version  Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
- * @version  Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
- * @version  Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
- * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
- * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
- * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 新規作成(ロジック未実装) by 白水
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
+ * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 修正(ロジック実装) by 村井
+ * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
+ * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
+ * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
+ * @version Rev 24.2.7   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 発注No表示対応 by 森口
+ * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
+ * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
+ * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version Rev 24.11.13 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 
 //タイトルの変更
@@ -1013,9 +1013,8 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                 </td>
                 <?php if ($requestMode->showShukkaAmountJuchuUnit($meisaiDataList)): ?>
                     <td class="shukka-amount-juchu-unit">
-                        <?php $shukkaAmountJuchuUnit = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
                         <?php $attributes = [
-                            'val'                 => $shukkaAmountJuchuUnit,
+                            'val'                 => '', //Jsの表示初期処理で計算する想定
                             'data-irisu'          => $meisaiData['発注入数'],
                             'data-decimal-hacchu' => $meisaiData['小数発注'],
                             'data-row-index'      => $xIdx,
@@ -1031,7 +1030,7 @@ $getIsanInfoClass = function (?string $value1, ?string $value2) {
                             <div
                                 class="software-keyboard-area <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
                                 <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
-                                     class="number-text shukka-amount-juchu-unit-text"><?= h($shukkaAmountJuchuUnit); ?></div>
+                                     class="number-text shukka-amount-juchu-unit-text"></div>
                                 <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, array_merge(
                                     ['id' => 'shukkaAmountJuchuUnit_' . $xIdx],
                                     $attributes
