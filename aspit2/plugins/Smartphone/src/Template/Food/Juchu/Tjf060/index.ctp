@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
  * @version Rev 23.5.16  V2A9-488トーホー様買掛システム（1次フェーズ）（s-1190） by 中間
  * @version Rev 23.12.1  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.3.13  V2A9-1008 伝票の複写登録機能（s-1309）by 川上
- * @version Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
+ * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 堺
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
@@ -773,14 +773,13 @@ use App\View\AspitFoodView;
                 <tr class="<?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
                     <td class="criteria-cell-label">出荷数量<br>(受注単位)</td>
                     <td class="cell-criteria-field shukka-amount-juchu-unit">
-                        <?php $shukkaAmountJuchuUnit = ($requestMode->isModify() && !$requestMode->isReturnOrDiffer() && $meisaiData['数量_受注単位'] != 0 ? number_format($meisaiData['数量_受注単位'], 3) : ''); ?>
                         <?php /* ソフトウェアキーボード */ ?>
                         <div class="software-keyboard-area">
                             <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
-                                 class="number-text shukka-amount-juchu-unit-text"><?= h($shukkaAmountJuchuUnit); ?></div>
+                                 class="number-text shukka-amount-juchu-unit-text"></div>
                             <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, [
                                 'id'                  => 'shukkaAmountJuchuUnit_' . $xIdx,
-                                'val'                 => $shukkaAmountJuchuUnit,
+                                'val'                 => '', //Jsの表示初期処理で計算する想定
                                 'data-irisu'          => $meisaiData['発注入数'],
                                 'data-decimal-hacchu' => $meisaiData['小数発注'],
                                 'data-row-index'      => $xIdx,
