@@ -3082,15 +3082,15 @@ function asChange_tenpoTanka(vObj) {
  */
 function calculateShukkaAmount(vObj) {
     const rowIndex = $(vObj).data("rowIndex");
-    const xShukkaAmountJuchuUnit = aspit.removeComma($(vObj).val().trim());
+    const xShukkaAmountJuchuUnit = aspit.convertByRule($(vObj).val(), {"removeComma": true});
     const xIrisu = $(vObj).data("irisu") - 0;
 
     let xValue = "";
-    if (isFinite(xShukkaAmountJuchuUnit) && xShukkaAmountJuchuUnit !== "") {
+    if (aspit.isValidNumeric(xShukkaAmountJuchuUnit) && xShukkaAmountJuchuUnit > "") {
         //出荷数量(受注単位)に数値が入力されている場合
-        if (!isNaN(xIrisu)) {
+        if (aspit.isValidNumeric(xIrisu)) {
             const xCalcValue = parseFloat(xShukkaAmountJuchuUnit * xIrisu);
-            if (!isNaN(xCalcValue)) {
+            if (aspit.isValidNumeric(xCalcValue)) {
                 xValue = aspit.numberFormat(xCalcValue, 3);
             }
         }
@@ -3122,19 +3122,19 @@ function calculateShukkaAmountJuchuUnit(vObj) {
     //計算処理
     $list.forEach(function (elem) {
         const rowIndex = $(elem).data("rowIndex");
-        const xShukkaAmount = aspit.removeComma($(elem).val().trim());
+        const xShukkaAmount = aspit.convertByRule($(elem).val(), {"removeComma": true});
         const $shukkaAmountJuchuUnit = $("#shukkaAmountJuchuUnit_" + rowIndex);
         if ($shukkaAmountJuchuUnit.length) {
             const xIrisu = $shukkaAmountJuchuUnit.data("irisu") - 0;
             const xDecimalHacchu = $shukkaAmountJuchuUnit.data("decimalHacchu") - 0;
 
             let xValue = "";
-            if (isFinite(xShukkaAmount) && xShukkaAmount !== "") {
+            if (aspit.isValidNumeric(xShukkaAmount) && xShukkaAmount > "") {
                 //出荷数量に数値が入力されている場合
-                if (!isNaN(xIrisu) && xIrisu !== 1 && xIrisu !== 0) {
+                if (aspit.isValidNumeric(xIrisu) && xIrisu !== 1 && xIrisu !== 0) {
                     //入数が1または0以外の場合
                     const xCalcValue = parseFloat(xShukkaAmount / xIrisu);
-                    if (!isNaN(xCalcValue) && (xCalcValue % 1 === 0 || xDecimalHacchu !== 0)) {
+                    if (aspit.isValidNumeric(xCalcValue) && (xCalcValue % 1 === 0 || xDecimalHacchu !== 0)) {
                         //計算結果が整数または小数発注可の場合、計算処理をセット
                         xValue = aspit.numberFormat(xCalcValue, 3);
                     }
@@ -3811,8 +3811,8 @@ function afValidate_update() {
             $obj = $row.find(".shukka-amount-juchu-unit input");
             if ($obj.length && $obj.data("irisu") - 0 !== 1) {
                 //入数が1以外の場合
-                xValue = aspit.removeComma($obj.val());
-                if (isFinite(xValue) && xValue.trim() !== "") {
+                xValue = aspit.convertByRule($obj.val(), {"removeComma": true});
+                if (aspit.isValidNumeric(xValue) && xValue > "") {
                     //数値が入力されている場合
                     if (xValue % 1 !== 0 && $obj.data("decimalHacchu") - 0 === 0) {
                         alert("受注単位の数量に小数は入力できません。");
