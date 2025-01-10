@@ -3805,6 +3805,17 @@ function afValidate_update() {
                 xIsNotAllZero = true;
             }
 
+            //出荷数量(受注単位)：小数許容チェック
+            $obj = $row.find(".shukka-amount-juchu-unit input");
+            if ($obj.data("irisu") - 0 !== 1) {
+                xValue = +aspit.removeComma($obj.val());
+                if (xValue % 1 !== 0 && $obj.data("decimalHacchu") - 0 === 0) {
+                    alert("受注単位の数量に小数は入力できません。");
+                    aspit.setFocus($obj);
+                    return false;
+                }
+            }
+
             //単価：必須チェック・数値チェック(整数7桁,小数2桁)・マスタ単価チェック
             $obj = $row.find(".honbu-tanka input");
             if (!$obj.parent().hasClass("display-none")) {
