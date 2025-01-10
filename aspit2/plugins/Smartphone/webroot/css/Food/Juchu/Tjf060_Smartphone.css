@@ -6,6 +6,7 @@
  * @version Rev 19.3.11  No.18_015 軽減税率対応 s-57 コードレビュー修正 by 吉村
  * @version Rev 19.5.9   No.18_015 軽減税率対応 s-57 ロジック実装 by 川村
  * @version Rev 20.1.22  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 
 /* region commonCSS　上書き */
@@ -46,7 +47,7 @@ table.denpyo-meisai-row {
 }
 
 /*ヘッダタイトル*/
-#denpyoKubun_denpyoHeader{
+#denpyoKubun_denpyoHeader {
     color: red;
     font-weight: bold;
 }
@@ -161,8 +162,9 @@ table.denpyo-meisai-row tr td.criteria-cell-label-search {
     cursor: default;
 }
 
-/*出荷数量・単価・店舗単価（ソフトウェアキーボード）*/
+/*出荷数量・出荷数量(受注単位)・単価・店舗単価（ソフトウェアキーボード）*/
 table.denpyo-meisai-row tbody tr td div.shukka-amount-text,
+table.denpyo-meisai-row tbody tr td div.shukka-amount-juchu-unit-text,
 table.denpyo-meisai-row tbody tr td div.text-honbu-tanka-text,
 table.denpyo-meisai-row tbody tr td div.text-tenpo-tanka-text {
     width: 87px;
@@ -177,6 +179,7 @@ table.denpyo-meisai-row tbody tr td.remarks {
 }
 
 table.denpyo-meisai-row tbody tr td.shukka-amount,
+table.denpyo-meisai-row tbody tr td.shukka-amount-juchu-unit,
 table.denpyo-meisai-row tbody tr td.tanka-unit-name,
 table.denpyo-meisai-row tbody tr td.juchu-unit-name,
 table.denpyo-meisai-row tbody tr td.tax-rate-name,

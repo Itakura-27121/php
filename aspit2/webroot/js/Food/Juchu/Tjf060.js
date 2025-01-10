@@ -60,7 +60,8 @@
  * @version Rev 24.4.5   V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version Rev 24.7.19  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 吉村
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
- * @version  Rev 24.11.13  V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version Rev 24.11.13 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 
 /**
@@ -881,6 +882,11 @@ function afOnloadOnce() { // jshint ignore:line
         asChange_shukkaAmount(this);
         asChangeBodyWidth();
     });
+    //明細部フォーム：出荷数量(受注単位)
+    $(document).on("change", "#dataForm .shukka-amount-juchu-unit input", function () {
+        asChange_shukkaAmountJuchuUnit(this);
+        asChangeBodyWidth();
+    });
     //明細部フォーム：本部単価
     $(document).on("change", "#dataForm .honbu-tanka input", function () {
         asChange_honbuTanka(this);
@@ -958,6 +964,7 @@ function afOnloadOnce() { // jshint ignore:line
                 const rowIndex = $row.data("rowIndex");
                 if ($row.data("addFlag")) {
                     asInitializeSoftwareKeyboard_shukkaAmount(rowIndex);
+                    asInitializeSoftwareKeyboard_shukkaAmountJuchuUnit(rowIndex);
                     asInitializeSoftwareKeyboard_honbuTanka(rowIndex);
                     asInitializeSoftwareKeyboard_tenpoTanka(rowIndex);
                 }
@@ -994,8 +1001,10 @@ function asInitialize(vResetFlg) {
     asChangeSelectBox_initialize();
     asOnClickDenpyoType();
 
-    //伝票金額計算
+    //計算処理
+    calculateShukkaAmountJuchuUnit();
     calculateKingakuAndTax();
+
     if (IS_SHOW_ISAN_INFO) {
         //違算情報を表示する場合、違算行も計算する
         calculateKingakuAndTax_isanInfo();
@@ -1092,6 +1101,22 @@ function asInitializeSoftwareKeyboard_shukkaAmount(vRowIndex) {
         $input.change();
     })) {
         aspit.log("出荷数量の紐づけ失敗");
+    }
+}
+
+/**
+ * ソフトウェアキーボード初期化処理：出荷数量(受注単位)
+ *
+ * @param {number} vRowIndex 行INDEX
+ */
+function asInitializeSoftwareKeyboard_shukkaAmountJuchuUnit(vRowIndex) {
+    const $div = $("#shukkaAmountJuchuUnitText_" + vRowIndex);
+    const $input = $("#shukkaAmountJuchuUnit_" + vRowIndex);
+    if (!aspit.bindInputNumber($div, $input, "出荷数量(受注単位)", 7, 3, true, function () {
+        isModified_dataForm = true;
+        $input.change();
+    })) {
+        aspit.log("出荷数量(受注単位)の紐づけ失敗");
     }
 }
 
@@ -1627,7 +1652,7 @@ function asShowAfterReduceTaxRateColumn() {
 /**
  * 売上日が軽減税率開始日"より前"かどうかの判定処理
  *
- * @return {bool} 売上日が軽減税率開始日"より前"の場合true
+ * @return {boolean} 売上日が軽減税率開始日"より前"の場合true
  */
 function afGet_isUriageDateIsBeforeReducedTaxRateStartDate() {
     let xIsBefore = true;
@@ -1646,7 +1671,7 @@ function afGet_isUriageDateIsBeforeReducedTaxRateStartDate() {
 /**
  * 納品日が新消費税開始日"より前"かつ、売上日が新消費税開始日"以降"かどうかの判定処理
  *
- * @return {bool} 納品日が新消費税開始日"より前"かつ、売上日が新消費税開始日"以降"の場合True
+ * @return {boolean} 納品日が新消費税開始日"より前"かつ、売上日が新消費税開始日"以降"の場合True
  */
 function afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate() {
     let xIsInside = false;
@@ -1669,7 +1694,7 @@ function afGet_isNewTaxStartDateBetweenNouhinDateToUriageDate() {
  *
  * ・金額計算処理（消費税出力時）でも利用。
  *
- * @return {bool} 売上月度が軽減税率開始月度"より前"の場合true
+ * @return {boolean} 売上月度が軽減税率開始月度"より前"の場合true
  */
 function afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo() {
     let xIsBefore = false;
@@ -1691,7 +1716,7 @@ function afGet_isUriageGetsudoIsBeforeReducedTaxRateStartGetsudo() {
  * ・仕入伝票：旧税率ﾌﾗｸﾞがONの場合
  * ・返品伝票：返品元年月が軽減税率開始月より前の場合
  *
- * @return {bool} 旧税率の場合True
+ * @return {boolean} 旧税率の場合True
  */
 function afGet_isOldTaxRateAfterReduceTaxRateStart() {
     const $oldTaxRateFlag = $("#oldTaxRateFlag");
@@ -2246,6 +2271,7 @@ function asShowCriteria(vSettingList, vObj) {
  * @typedef {Object} vSelectedData
  * @property {string} taxKubunForSwitch
  * @property {string} hacchuIrisu
+ * @property {string} decimalHacchu
  * @property {number} shokuchiKubun
  * @property {string} honbuBaika
  * @property {string} tenpoBaika
@@ -2262,10 +2288,12 @@ function af_addMeisaiRow(vSelectedData, vObj) {
         xDataForAddMeisai = vSelectedData;
         xDataForAddMeisai["taxKubun"] = vSelectedData.taxKubunForSwitch - 0;
         xDataForAddMeisai["irisu"] = vSelectedData.hacchuIrisu - 0;
+        xDataForAddMeisai["decimalHacchu"] = vSelectedData.decimalHacchu - 0;
         xDataForAddMeisai["honbuTanka"] = vSelectedData.shokuchiKubun === 1 ? "" : aspit.numberFormat(vSelectedData.honbuBaika, 2);
         xDataForAddMeisai["tenpoTanka"] = vSelectedData.shokuchiKubun === 1 ? "" : aspit.numberFormat(vSelectedData.tenpoBaika, 2);
     }
     xDataForAddMeisai["shukkaAmountValue"] = "";
+    xDataForAddMeisai["shukkaAmountJuchuUnitValue"] = "";
     xDataForAddMeisai["honbuKingaku"] = "0";
     xDataForAddMeisai["tenpoKingaku"] = "0";
     xDataForAddMeisai["juchuAmount"] = "0";
@@ -2328,7 +2356,7 @@ function af_addMeisaiRow(vSelectedData, vObj) {
  * @return {array} 列情報リスト
  */
 function as_addMeisaiRow_createColList() {
-    return ["食材名", "規格", "出荷数量", "出荷単位", "単価", "金額", "店舗単価", "店舗金額", "入数", "受注数", "受注単位", "税率区分", "食材ｺｰﾄﾞ", "出荷明細備考", "実施日", "提供時間", "食種", "料理名", "行削除"];
+    return ["食材名", "規格", "出荷数量", "出荷単位", "単価", "金額", "店舗単価", "店舗金額", "入数", "出荷数量(受注単位)", "受注数", "受注単位", "税率区分", "食材ｺｰﾄﾞ", "出荷明細備考", "実施日", "提供時間", "食種", "料理名", "行削除"];
 }
 
 /**
@@ -2392,7 +2420,7 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
                 //スマホ・タブレット：ソフトウェアキーボード使用
                 asInitializeSoftwareKeyboard_shukkaAmount(rowIndex);
                 $div = $targetRow.find(".shukka-amount div.software-keyboard-area");
-                $targetRow.find(".shukka-amount div.software-keyboard-area").removeClass("display-none");
+                $div.removeClass("display-none");
                 $div.find("div").text(vDataForAddMeisaiRow.shukkaAmountValue);
                 $div.find("input").val(vDataForAddMeisaiRow.shukkaAmountValue);
             }
@@ -2473,6 +2501,29 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
             break;
         case "入数":
             $targetRow.find(".irisu").text(vDataForAddMeisaiRow.irisu);
+            break;
+        case "出荷数量(受注単位)":
+            const xIsHide = vDataForAddMeisaiRow.irisu === 1;
+            if (aspit.isPc()) {
+                $input = $targetRow.find(".shukka-amount-juchu-unit input").toggleClass("display-none", xIsHide);
+            } else {
+                //スマホ・タブレット：ソフトウェアキーボード使用
+                asInitializeSoftwareKeyboard_shukkaAmountJuchuUnit(rowIndex);
+                $div = $targetRow.find(".shukka-amount-juchu-unit div.software-keyboard-area");
+                if (aspit.isTablet()) {
+                    //タブレット：テキストの表示
+                    $div.toggleClass("display-none", xIsHide);
+                } else {
+                    //スマホ：行の表示
+                    $div.closest("tr").toggleClass("display-none", xIsHide);
+                }
+                $div.find("div").text(vDataForAddMeisaiRow.shukkaAmountJuchuUnitValue);
+                $input = $div.find("input");
+            }
+            //・共通部分
+            $input.val(vDataForAddMeisaiRow.shukkaAmountJuchuUnitValue);
+            $input.data("irisu", vDataForAddMeisaiRow.irisu);
+            $input.data("decimalHacchu", vDataForAddMeisaiRow.decimalHacchu);
             break;
         case "受注数":
             $targetRow.find(".juchu").text(vDataForAddMeisaiRow.juchuAmount);
@@ -2675,6 +2726,23 @@ function as_resetTargetRow($row) {
     $row.find(".tenpo-kingaku span").text("");
     //入数
     $row.find(".irisu").text("");
+    //出荷数量(受注単位)
+    if (aspit.isPc()) {
+        $input = $row.find(".shukka-amount-juchu-unit input").addClass("display-none");
+    } else {
+        const $div = $row.find(".shukka-amount-juchu-unit div.software-keyboard-area");
+        if (aspit.isTablet()) {
+            $div.addClass("display-none");
+        } else {
+            $div.closest("tr").addClass("display-none");
+        }
+        $div.find("div").text("");
+        $input = $div.find("input");
+    }
+    //・共通部分
+    $input.val("");
+    $input.data("irisu", "");
+    $input.data("decimalHacchu", "");
     //受注数
     $row.find(".juchu").text("");
     //受注単位
@@ -2800,9 +2868,14 @@ function asOnClick_resetDenpyo() {
     $rows.each(function () {
         const $row = $(this);
         if ($row.data("addFlag")) {
-            const $shukkaAmount = $row.find(".shukka-amount input");
             //数量に0セット
-            $shukkaAmount.val("0.000");
+            $row.find(".shukka-amount input").val("0.000");
+            $row.find(".shukka-amount-juchu-unit input").val("0.000");
+            if (!aspit.isPc()) {
+                //ソフトウェアキーボード用<div>要素にも適用
+                $row.find(".shukka-amount div.shukka-amount-text").text("0.000");
+                $row.find(".shukka-amount-juchu-unit div.shukka-amount-juchu-unit-text").text("0.000");
+            }
         }
     });
 
@@ -2906,6 +2979,8 @@ function asOnClick_ClearIsan() {
                 $row.find(".text-honbu-tanka div.text-honbu-tanka-text").text($textHonbuTanka.val());
                 $row.find(".text-tenpo-tanka div.text-tenpo-tanka-text").text($textTenpoTanka.val());
             }
+            //出荷数量(受注単位)計算
+            calculateShukkaAmountJuchuUnit($shukkaAmount.get());
         }
     }
 }
@@ -2916,9 +2991,33 @@ function asOnClick_ClearIsan() {
  * @param {object} vObj テキストオブジェクト
  */
 function asChange_shukkaAmount(vObj) {
+    //出荷数量(受注単位)計算
+    calculateShukkaAmountJuchuUnit(vObj);
+
     const rowIndex = $(vObj).data("rowIndex");
     //出荷数量、本部単価、店舗単価のフォーマット
     afFormat_shukkaAmount(rowIndex);
+    afFormat_tanka(rowIndex);
+    if (!afFormat_tenpoTanka(rowIndex)) {
+        const $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
+        $textTenpoTanka.val($textTenpoTanka.data("defaultValue"));
+    }
+    //伝票金額計算
+    calculateKingakuAndTax();
+}
+
+/**
+ * 出荷数量(受注単位)の変更時処理。
+ *
+ * @param {object} vObj テキストオブジェクト
+ */
+function asChange_shukkaAmountJuchuUnit(vObj) {
+    //出荷数量計算
+    calculateShukkaAmount(vObj);
+
+    const rowIndex = $(vObj).data("rowIndex");
+    //出荷数量(受注単位)、本部単価、店舗単価のフォーマット
+    afFormat_shukkaAmountJuchuUnit(rowIndex);
     afFormat_tanka(rowIndex);
     if (!afFormat_tenpoTanka(rowIndex)) {
         const $textTenpoTanka = $("#textTenpoTanka_" + rowIndex);
@@ -2972,6 +3071,80 @@ function asChange_tenpoTanka(vObj) {
     afFormat_shukkaAmount(rowIndex);
     //伝票金額計算
     calculateKingakuAndTax();
+}
+
+/**
+ * 計算処理：出荷数量
+ *
+ * ・出荷数量 = 出荷数量(受注単位) * 入数
+ *
+ * @param {object} vObj テキストオブジェクト（出荷数量(受注単位)）
+ */
+function calculateShukkaAmount(vObj) {
+    const rowIndex = $(vObj).data("rowIndex");
+    const xShukkaAmountJuchuUnit = aspit.removeComma($(vObj).val().trim());
+    const xIrisu = $(vObj).data("irisu") - 0;
+
+    let xValue = "";
+    if (isFinite(xShukkaAmountJuchuUnit) && xShukkaAmountJuchuUnit !== "") {
+        //出荷数量(受注単位)に数値が入力されている場合
+        if (!isNaN(xIrisu)) {
+            const xCalcValue = parseFloat(xShukkaAmountJuchuUnit * xIrisu);
+            if (!isNaN(xCalcValue)) {
+                xValue = aspit.numberFormat(xCalcValue, 3);
+            }
+        }
+    }
+    $("#shukkaAmount_" + rowIndex).val(xValue);
+    if (!aspit.isPc()) {
+        //ソフトウェアキーボード用
+        $("#shukkaAmountText_" + rowIndex).text(xValue);
+    }
+}
+
+/**
+ * 計算処理：出荷数量(受注単位)
+ *
+ * ・引数無しの場合、全行を計算する
+ * ・出荷数量(受注単位) = 出荷数量 / 入数
+ * ・小数発注不可の食材かつ上記の計算結果が小数ありの場合、空文字にする。
+ *
+ * @param {object} vObj テキストオブジェクト（出荷数量）
+ */
+function calculateShukkaAmountJuchuUnit(vObj) {
+    //出荷数量テキストボックスの取得
+    let $list;
+    if (vObj && $(vObj).is(".shukka-amount input")) {
+        $list = Array.from($(vObj));
+    } else {
+        $list = $(".shukka-amount input").toArray();
+    }
+    //計算処理
+    $list.forEach(function (elem) {
+        const rowIndex = $(elem).data("rowIndex");
+        const xShukkaAmount = aspit.removeComma($(elem).val().trim());
+        const $shukkaAmountJuchuUnit = $("#shukkaAmountJuchuUnit_" + rowIndex);
+        const xIrisu = $shukkaAmountJuchuUnit.data("irisu") - 0;
+        const xDecimalHacchu = $shukkaAmountJuchuUnit.data("decimalHacchu") - 0;
+
+        let xValue = "";
+        if (isFinite(xShukkaAmount) && xShukkaAmount !== "") {
+            //出荷数量に数値が入力されている場合
+            if (!isNaN(xIrisu) && xIrisu !== 1 && xIrisu !== 0) {
+                //入数が1または0以外の場合
+                const xCalcValue = parseFloat(xShukkaAmount / xIrisu);
+                if (!isNaN(xCalcValue) && (xCalcValue % 1 === 0 || xDecimalHacchu !== 0)) {
+                    //計算結果が整数または小数発注可の場合、計算処理をセット
+                    xValue = aspit.numberFormat(xCalcValue, 3);
+                }
+            }
+        }
+        $shukkaAmountJuchuUnit.val(xValue);
+        if (!aspit.isPc()) {
+            //ソフトウェアキーボード用
+            $("#shukkaAmountJuchuUnitText_" + rowIndex).text(xValue);
+        }
+    });
 }
 
 /**
@@ -3293,6 +3466,30 @@ function afFormat_shukkaAmount(vIdx) {
     if (!aspit.isPc()) {
         //ソフトウェアキーボード用
         $("#shukkaAmountText_" + vIdx).text(xValue);
+    }
+    return true;
+}
+
+/**
+ * 出荷数量(受注単位)のフォーマット処理。
+ *
+ * ・明細のテキストが変更されたとき呼ばれる想定。
+ *
+ * @param {number} vIdx 対象INDEX
+ * @return {boolean} true:フォーマット成功、false:失敗
+ */
+function afFormat_shukkaAmountJuchuUnit(vIdx) {
+    const $shukkaAmountJuchuUnit = $("#shukkaAmountJuchuUnit_" + vIdx);
+    const xTemp = aspit.convertByRule($shukkaAmountJuchuUnit.val(), {"removeComma": true});
+    const xValue = aspit.numberFormat(xTemp, 3);
+    if (xValue === "NaN" || xTemp === "") {
+        //更新しない
+        return false;
+    }
+    $shukkaAmountJuchuUnit.val(xValue);
+    if (!aspit.isPc()) {
+        //ソフトウェアキーボード用
+        $("#shukkaAmountJuchuUnitText_" + vIdx).text(xValue);
     }
     return true;
 }
