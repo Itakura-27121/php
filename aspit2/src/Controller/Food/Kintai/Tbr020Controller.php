@@ -41,11 +41,12 @@ use Exception;
  * @version  Rev 22.6.3  V2A9-383 勤怠一覧表の従業員CDの表示順修正対応  by 川上
  * @version  Rev 22.8.1  V2A9-412 勤怠一覧表の帳票設定・勤怠集計表検索画面での表示設定修正 by 大隈
  * @version  Rev 24.11.22 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205） by 堺
+ * @version  Rev 25.01.08 V2A9-454 勤怠申請時の通知・表示機能追加（s-1205）SVRログオンかつ全ての店舗選択時、ログオン企業の店舗のみ抽出される既存不具合対応 by 高柳
  */
 class Tbr020Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.11.22';
+    const REVISION = '25.01.08';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -148,7 +149,6 @@ class Tbr020Controller extends BaseAspitKintaiController
             'initializeTargetYm'    => $this->getGetsudo('today', $kintaiMaster_tenpo->getByColName('締日'), $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ')),
             'initializeGetsudoFrom' => $getsudo['from'],
             'tenpoPkey'             => '',
-            'kigyoCodeForSvr'       => $this->getWorkComCode(),
             'returnToTbr040Url'     => '/food/kintai/tbr040',
             'criteriaJson'          => '',
             'backUrl'               => '',
@@ -925,11 +925,17 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->logger->operation('登録実行処理(検索)');
         $this->logger->debug('Tbr020Controller->insertView02：登録実行処理(VIEW02)：' . var_export($this->request->getData(), TRUE));
 
+        if ($this->getFCMode() === FcMode::SVR) {
+            $kigyoCode = '0';
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
                 'createDateTime'      => date_create('now')->format('Y/m/d H:i:s'),
-                'kigyoCode'           => $this->getWorkComCode(),
+                'kigyoCode'           => $kigyoCode,
                 'bushoUnit'           => '0',
                 'kanriKubunUnit'      => '0',
                 'includeAutoCreation' => '0',
@@ -1091,11 +1097,17 @@ class Tbr020Controller extends BaseAspitKintaiController
         $this->logger->access('勤怠一覧表（帳票）');
         $this->logger->debug('Tbr020Controller->insertView03：登録実行処理(VIEW03)：' . var_export($this->request->getData(), TRUE));
 
+        if ($this->getFCMode() === FcMode::SVR) {
+            $kigyoCode = '0';
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         //・変数初期化処理
         $outputLogFormData = $this->request->getData()
             + [
                 'createDateTime'      => date_create('now')->format('Y/m/d H:i:s'),
-                'kigyoCode'           => $this->getWorkComCode(),
+                'kigyoCode'           => $kigyoCode,
                 'bushoUnit'           => '0',
                 'kanriKubunUnit'      => '0',
                 'includeAutoCreation' => '0',

@@ -1,7 +1,7 @@
 <?php
 //インポート
+use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\PageLimit;
-use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -22,44 +22,25 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var int           $pageLimit
+ * @var array         $settingList
+ * @var string        $minYear
+ * @var string        $maxYear
+ * @var string        $defaultYear
+ * @var string        $defaultDate
+ * @var bool          $isShiiresaki
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
 //TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 
 $this->loadHelper('AspitFood');
-
-switch ($this->getAspitSession()->workUserType()) {
-    case UserType::HONBU:
-        $isKigyo = true;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::TENPO:
-        $isKigyo = false;
-        $isTenpo = true;
-        $isShiiresaki = false;
-        $dateLabel = '精算仕入日';
-        $kingakuLabel = '仕入金額';
-        break;
-    case UserType::SHIIRE:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = true;
-        $dateLabel = '売上日';
-        $kingakuLabel = '出荷金額';
-        break;
-    default:
-        $isKigyo = false;
-        $isTenpo = false;
-        $isShiiresaki = false;
-        $dateLabel = '';
-        $kingakuLabel = '';
-        break;
+if ($isShiiresaki) {
+    $dateLabel = '売上日';
+    $kingakuLabel = '出荷金額';
+} else {
+    $dateLabel = '精算仕入日';
+    $kingakuLabel = '仕入金額';
 }
 ?>
 
@@ -123,9 +104,8 @@ switch ($this->getAspitSession()->workUserType()) {
                     '0' => '単票(6行明細)',
                     '1' => '一覧(6行明細×4伝票)',
                 ];
-                $outputMethod = 0;
+                $outputMethod = '0';
                 ?>
-                <?php /* TODO: valダミー値 */ ?>
                 <?= $this->AspitFood->radio('outputMethod', $outputMethodList, ['val' => $outputMethod]); ?>
             </td>
         </tr>
@@ -141,72 +121,36 @@ switch ($this->getAspitSession()->workUserType()) {
         </tr>
         <tr>
             <td class="cell-criteria-field">
-                <?php /* TODO: 最小、最大、表示日付ダミー値 */ ?>
                 <div id="targetNendo" class="display-none">
-                    <?= $this->AspitFood->numberselect('targetYear_Y', range(2000, 2050), ['id' => 'idTargetYear', 'val' => '2024']); ?>
+                    <?= $this->AspitFood->numberselect('targetYear_Y', range($minYear, $maxYear), ['id' => 'idTargetYear', 'val' => $defaultYear]); ?>
                     <label for="shimeY_input">年度</label>
                     <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
                     <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
                 </div>
                 <div id="targetGetsudo" class="display-none">
-                    <?= $this->AspitFood->nengetsu('targetGetsudo', '2000', '2050', '2024/11/27', ['getsudo' => true]); ?>
+                    <?= $this->AspitFood->nengetsu('targetGetsudo', $minYear, $maxYear, $defaultDate, ['getsudo' => true]); ?>
                 </div>
                 <div id="targetDateFromTo">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', '2000', '2050', '2024/11/27'); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, $defaultDate); ?>
                     ～
                     <span id="targetDateTo">
-                        <?= $this->AspitFood->nengappi('targetDateTo', '2000', '2050', '2024/11/27'); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, $defaultDate); ?>
                     </span>
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo or $isTenpo): ?>
-            <?php if ($isKigyo): ?>
+        <?php if ($isShiiresaki): ?>
+            <?php if ($settingList['isAllEigyoshoControlAble'] || $settingList['existHacchuGroup']): ?>
                 <tr>
-                    <td class="criteria-cell-label-search" id="idTenpoSearch">
-                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    <td class="criteria-cell-label-search" id="idEigyoshoSearch">
+                        営業所名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('eigyosho'); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                        <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
                     </td>
                 </tr>
             <?php endif; ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
-                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('shiiresaki'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label">
-                    仕入先名称種別
-                </td>
-                <td>
-                    <?php
-                    $shiireNameList = [
-                        '0' => '正式名称',
-                        '1' => '略称',
-                    ];
-                    //TODO: valダミー値
-                    $shiireName = 0;
-                    ?>
-                    <?= $this->Form->radio('shiireName', $shiireNameList, ['val' => $shiireName]); ?>
-                </td>
-            </tr>
-        <?php else: ?>
-            <tr>
-                <td class="criteria-cell-label-search" id="idEigyoshoSearch">
-                    営業所名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('eigyosho'); ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
             <tr>
                 <td class="criteria-cell-label-search" id="idKigyoSearch">
                     企業名<?= $this->AspitFood->loupeIcon(); ?>
@@ -233,6 +177,43 @@ switch ($this->getAspitSession()->workUserType()) {
                     <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full', 'multiple' => false]); ?>
                 </td>
             </tr>
+        <?php else: ?>
+            <?php if (!$isTenpo): ?>
+                <tr>
+                    <td class="criteria-cell-label-search" id="idTenpoSearch">
+                        店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                        <?php $this->addSearchLayerList('tenpo'); ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                        <?= $this->AspitFood->hidden('tenpoName'); ?>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <tr>
+                <td class="criteria-cell-label-search" id="idShiiresakiSearch">
+                    仕入先<?= $this->AspitFood->loupeIcon(); ?>
+                    <?php $this->addSearchLayerList('shiiresaki'); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    仕入先名称種別
+                </td>
+                <td>
+                    <?php
+                    $shiiresakiNameKubunList = [
+                        '0' => '正式名称',
+                        '1' => '略称',
+                    ];
+                    $shiiresakiNameKubun = '0';
+                    ?>
+                    <?= $this->Form->radio('shiiresakiNameKubun', $shiiresakiNameKubunList, ['val' => $shiiresakiNameKubun]); ?>
+                </td>
+            </tr>
         <?php endif; ?>
         <tr id="outputListCondition" class="display-none">
             <td class="criteria-cell-label">
@@ -251,7 +232,7 @@ switch ($this->getAspitSession()->workUserType()) {
                 </div>
             </td>
         </tr>
-        <?php if ($isKigyo or $isTenpo): ?>
+        <?php if (!$isShiiresaki): ?>
             <tr>
                 <td class="criteria-cell-label">
                     伝票番号
@@ -267,7 +248,7 @@ switch ($this->getAspitSession()->workUserType()) {
                             <?= $this->AspitFood->textarea('denpyoNoList', 5, []); ?>
                         </div>
                         <div id="denpyoNoMethodArea">
-                            <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => $searchFormData['denpyoNoMethod']]); ?>
+                            <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => CodeMethod::VALUE]); ?>
                         </div>
                         <div id="actionSearchOneDenpyo" class="text-button command-button">
                             １伝票を表示する
@@ -293,6 +274,7 @@ switch ($this->getAspitSession()->workUserType()) {
         </tr>
     </table>
 </div>
+<input type="hidden" id="isShiiresaki" value="<?= $isShiiresaki ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
@@ -303,15 +285,6 @@ switch ($this->getAspitSession()->workUserType()) {
         検索
     </div>
     <div id="requestAdditionFlexRight"></div>
-</div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-    <input type="button" id="dummy_kickExePreview" value="kickExePreview">
-    <input type="button" id="dummy_loadHistoryLayer" value="loadHistoryLayer">
-    <input type="button" id="dummy_loadLayerDenpyoDetails" value="loadLayerDenpyoDetails">
-
 </div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 

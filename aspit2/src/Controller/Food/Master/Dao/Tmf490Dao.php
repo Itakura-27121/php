@@ -1409,7 +1409,7 @@ SQLPARTS;
        FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
       WHERE NOT EXISTS
         (SELECT *
-           FROM [M_業者企業食材_承認履歴] AS TMP
+           FROM [M_業者企業食材_承認履歴] AS TMP WITH(NOLOCK)
           WHERE TMP.[食材ID] = [M_業者企業食材_承認履歴].[食材ID]
             AND TMP.[更新日時] > [M_業者企業食材_承認履歴].[更新日時]
         )
@@ -1473,14 +1473,14 @@ SQLPARTS;
                 //店舗毎単価ダウンロードの場合は店舗CDの条件を加える
                 $sql .= <<<SQLPARTS
     WHERE (EXISTS (
-        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[店舗CD] = [M_業者企業食材_店舗毎].[店舗CD])
 
         OR EXISTS (
-        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
+        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
     )
 SQLPARTS;
@@ -1488,13 +1488,13 @@ SQLPARTS;
                 //明細表示の場合は店舗CDの条件が不要
                 $sql .= <<<SQLPARTS
     WHERE (EXISTS (
-        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連]
+        SELECT 1 FROM [M_ﾄｰﾎｰ食材店舗帳合先関連] WITH(NOLOCK)
         WHERE [M_ﾄｰﾎｰ食材店舗帳合先関連].[食材ID] = [M_業者企業食材].[食材ID]
         AND :createDateTime_2 < [M_ﾄｰﾎｰ食材店舗帳合先関連].[削除日_帳合仕入先]
         AND [M_ﾄｰﾎｰ食材店舗帳合先関連].[帳合先CD] = :shiiresakiCode)
 
         OR EXISTS (
-        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要]
+        SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
     )
 SQLPARTS;

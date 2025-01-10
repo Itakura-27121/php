@@ -32,7 +32,7 @@ use Cake\Event\Event;
 class Tkf110Controller extends BaseAspitKaikakeController
 {
     /** 画面Revision。 */
-    const REVISION = '24.11.15';
+    const REVISION = '24.11.15a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 

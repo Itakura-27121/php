@@ -59,12 +59,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
         <div id="detailArea_loadHistoryLayer">
             <div id="criteriaContent_preview">
                 <div class="table-caption">直近<?= number_format($previewKeepDays); ?>日分を表示</div>
-                <?php
-                //TODO:Dao製造後、消す
-                $previewLogList = [
-                    ["処理ｽﾃｰﾀｽ" => '100', "処理ID" => 1, 'ﾌｧｲﾙ名' => 'ﾌｧｲﾙ名', '作成日時' => '2024/11/28', '実行ﾕｰｻﾞID' => 1]
-                ]
-                ?>
                 <?php if ($previewLogList): ?>
                     <table id="previewTable_loadHistoryLayer" class="detail-table">
                         <thead>
@@ -79,12 +73,12 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <tbody>
                         <?php foreach ($previewLogList as $previewLog): ?>
                             <?php
-                            $statusColorClass = $getStatusColorClass($previewLog["処理ｽﾃｰﾀｽ"]);
-                            $statusName = LStatusCode::getDisplayName($previewLog['処理ｽﾃｰﾀｽ'], 5);
+                            $statusColorClass = $getStatusColorClass($previewLog["処理ステータス"]);
+                            $statusName = LStatusCode::getDisplayName($previewLog['処理ステータス'], 5);
                             ?>
                             <tr>
                                 <td class="table-cell-file-name">
-                                    <?php if ($previewLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
+                                    <?php if ($previewLog['処理ステータス'] === LStatusCode::SUCCESSFUL): ?>
                                         <div class="preview-download-button text-button preview-file"
                                              data-shori-id="<?= h($previewLog["処理ID"]) ?>">
                                             <?= $this->AspitFood->pdfIcon() ?>
@@ -96,7 +90,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                     <?= h(substr($previewLog['作成日時'], 0, 19)) ?>
                                 </td>
                                 <td class="table-cell-execute-user-id">
-                                    <?= h($previewLog['実行ﾕｰｻﾞID']) ?>
+                                    <?= h($previewLog['実行ユーザID']) ?>
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusPreview_<?= h($previewLog['処理ID']) ?>">
@@ -110,10 +104,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                             <tr class="detail-row display-none">
                                 <td colspan="5">
                                     <table class="detail-table search-condition-table">
-                                        <?php
-                                        //TODO:製造後コメントアウト外す　
-                                        //foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
-                                        <?php foreach ([['検索条件名' => '検索条件名', '検索条件値' => '検索条件値']] as $previewCriteria): ?>
+                                        <?php foreach ($previewCriteriaList[$previewLog['処理ID']] as $previewCriteria): ?>
                                             <tr>
                                                 <td>
                                                     <span><?= h($previewCriteria['検索条件名']) ?></span>

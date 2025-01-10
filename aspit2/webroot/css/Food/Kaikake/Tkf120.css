@@ -53,37 +53,27 @@
 
 div.color-sample-container {
     margin: 20px 0;
-    min-width: 400px;
 }
 
-div.color-sample-container > div {
+div.color-sample-container > div.sample-container > .denpyo-cell-mi_shukka,
+div.color-sample-container > div.sample-container > .denpyo-cell-mi_kenpin {
     margin-right: 5px;
     color: black;
-    border: 3px #000000 solid;
+    border: 1px #bbbbbb solid;
 }
 
-div.color-sample-container > div:before {
+div.color-sample-container > div.sample-container > .denpyo-cell-mi_shukka:before,
+div.color-sample-container > div.sample-container > .denpyo-cell-mi_kenpin:before {
     content: "\003000\003000\003000";
 }
 
-div.color-sample-container > .denpyo-cell-detail {
-    margin-right: 40px;
+div.color-sample-container > div.sample-container {
+    margin-bottom: 10px;
 }
 
-div.color-sample-container > div:last-child {
-    margin-right: 0;
-}
-
-
-div.color-sample-container {
-    width: 30%;
-    height: auto;
-    margin-top: 10px;
-    padding: 10px;
-}
 
 /*買掛月度違いの文字色*/
-div.color-sample-container > .column,
+div.color-sample-container > div.sample-container > .column,
 #detailTable_loadMeisai tbody tr.difference-kaikakeGetsudo td.seisan-shiire-date {
     color: red;
 }
@@ -198,18 +188,23 @@ div.color-sample-container > .column,
 
 /* 差異あり項目 */
 #detailTable_loadLayerDetail tbody tr td.difference-item,
-div.denpyo-sample.difference-item {
+span.denpyo-sample.difference-item {
     background-color: #FFC000;
 }
 
 /*差異有項目の凡例*/
-div.denpyo-sample {
-    display: inline-block;
-    width: 90px;
-    height: 18px;
-    margin-right: 10px;
+span.denpyo-sample {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div#descriptionArea {
     margin-bottom: 10px;
-    border: solid;
+}
+
+span.denpyo-sample:before {
+    content: "\003000\003000\003000";
 }
 
 /*詳細レイヤーのメッセージ表示エリア*/
