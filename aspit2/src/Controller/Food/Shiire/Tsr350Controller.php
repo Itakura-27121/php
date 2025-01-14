@@ -347,7 +347,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . ' {shoriId} ' . 'TSR350';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . " {$shoriId} " . 'TSR350';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
