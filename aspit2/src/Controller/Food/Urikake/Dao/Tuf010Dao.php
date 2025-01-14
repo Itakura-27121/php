@@ -341,6 +341,8 @@ FROM
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_売上伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
+    LEFT JOIN [M_企業] WITH(NOLOCK)
+        ON [M_企業].[企業CD] = [S_売上伝票HF].[企業CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
         ON [M_仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
 SQL_PARTS;
@@ -362,6 +364,8 @@ FROM
      LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
          ON [M_企業仕入先].[企業CD]   = [S_売上伝票HF].[企業CD]
          AND [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
+    LEFT JOIN [M_企業] WITH(NOLOCK)
+        ON [M_企業].[企業CD] = [S_売上伝票HF].[企業CD]
      LEFT JOIN [M_仕入先] WITH(NOLOCK)
          ON [M_仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
 SQL_PARTS;
@@ -558,6 +562,8 @@ FROM
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+    LEFT JOIN [M_企業] WITH(NOLOCK)
+        ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
         ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
 
@@ -579,6 +585,8 @@ FROM
      LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
          ON [M_企業仕入先].[企業CD]   = [S_仕入伝票HF].[企業CD]
          AND [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+    LEFT JOIN [M_企業] WITH(NOLOCK)
+        ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
      LEFT JOIN [M_仕入先] WITH(NOLOCK)
          ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
 
