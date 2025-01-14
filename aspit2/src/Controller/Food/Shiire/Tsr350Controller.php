@@ -180,7 +180,8 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsBoolParameter('isShiiresaki', $isShiiresaki);
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-            $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);//TODO:M_コントロール取得した値をいれる
+            $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);
+            $this->addJsBoolParameter('isEdge', $this->isEdge());
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
@@ -491,12 +492,12 @@ class Tsr350Controller extends BaseAspitShiireController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = $this->createTsr350Dao();
-        $settingList = [];
+        $newDenpyoList = [];
         $historyDenpyoList = [];
 
         try {
             //最新伝票を取得
-            $settingList = $dao->selectSettingList(true, $requestData);
+            $newDenpyoList = $dao->selectSettingList(true, $requestData);
             //履歴伝票取得
             $historyDenpyoList = $dao->selectSettingList(false, $requestData);
 
@@ -511,7 +512,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList', 'historyDenpyoList'));
+        $this->set(compact('resultCode', 'newDenpyoList', 'historyDenpyoList'));
     }
 
 
