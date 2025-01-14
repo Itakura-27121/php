@@ -26,7 +26,8 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
  * @version  Rev 24.2.13   V2A9-1026 【保守対応】タイムレコーダー入力制御設定の表示内容修正(help-10993) by 西野
-  */
+ * @version  Rev 25.1.14   V2A9-870 勤怠締プログラム強化（s-1270） by 松本
+ */
 class Tmf594Dao extends BaseAspitFoodDao
 {
     /**
@@ -45,7 +46,7 @@ class Tmf594Dao extends BaseAspitFoodDao
      * @return array
      * @throws AspitDatabaseException
      */
-    public function selectMKintaiMasterOwnKigyo():array
+    public function selectMKintaiMasterOwnKigyo(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -316,9 +317,6 @@ SQL;
 
             $sql .= ' , 4 AS 企業業態店舗区分 '; //企業設定
             $sql .= ' FROM M_企業 WITH(NOLOCK) ';
-            $sql .= ' LEFT JOIN B_勤怠実績締F AS B_勤怠実績締F WITH(NOLOCK) ';
-            $sql .= ' ON B_勤怠実績締F.企業CD = M_企業.企業CD ';
-            $sql .= ' AND B_勤怠実績締F.店舗CD = 0 ';
             $sql .= ' LEFT JOIN M_ﾀｲﾑﾚｺｰﾀﾞｰ  WITH(NOLOCK) ';
             $sql .= ' ON M_ﾀｲﾑﾚｺｰﾀﾞｰ.企業CD = M_企業.企業CD ';
             $sql .= ' AND M_ﾀｲﾑﾚｺｰﾀﾞｰ.店舗CD = 0 ';
@@ -571,7 +569,7 @@ SQL;
     /**
      * [M_ﾀｲﾑﾚｺｰﾀﾞｰ]登録処理
      *
-     * @param array  $dataList       登録用データ
+     * @param array $dataList 登録用データ
      * @return int 登録数
      * @throws AspitDatabaseException
      */
@@ -647,7 +645,7 @@ SQL;
     /**
      * [MNT_AIZE_API管理]更新処理
      *
-     * @param array  $dataList      更新用データ
+     * @param array $dataList 更新用データ
      * @return int 更新数
      * @throws AspitDatabaseException
      */
