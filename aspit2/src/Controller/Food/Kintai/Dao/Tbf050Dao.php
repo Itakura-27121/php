@@ -40,6 +40,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 24.3.12  V2A9-878 勤怠締店舗確認済時の勤怠データ再計算の仕様変更（s-1273）  by 山下
  * @version  Rev 24.4.17  【保守対応】交通費が反映していない原因を教えていただきたい (help-11227) by 廣瀬
  * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 25.1.14  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -2137,11 +2138,12 @@ SQL;
         $sql .= ' ON M_社員.企業CD = M_店舗.企業CD';
         $sql .= ' AND (CASE WHEN M_社員.新店舗開始日 <= B_勤怠実績F.年月日 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END) = M_店舗.店舗CD';
         $sql .= ' LEFT JOIN';
-        $sql .= ' (SELECT B_勤怠実績締F.企業CD, B_勤怠実績締F.締年月度, B_勤怠実績締F.締年月度PA';
+        $sql .= ' (SELECT B_勤怠実績締F.企業CD, B_勤怠実績締F.店舗CD, B_勤怠実績締F.締年月度, B_勤怠実績締F.締年月度PA';
         $sql .= '  FROM B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  WHERE B_勤怠実績締F.企業CD = :kigyoCode_3';
-        $sql .= '  AND B_勤怠実績締F.店舗CD = 0) AS 勤怠締企業CHK';
-        $sql .= ' ON M_社員.企業CD = 勤怠締企業CHK.企業CD';
+        $sql .= ' ) AS 勤怠締店舗CHK';
+        $sql .= ' ON M_社員.企業CD = 勤怠締店舗CHK.企業CD';
+        $sql .= ' AND (CASE WHEN M_社員.新店舗開始日 <= B_勤怠実績F.年月日 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END) = 勤怠締店舗CHK.店舗CD';
         $sql .= ' LEFT JOIN';
         $sql .= ' (SELECT B_勤怠実績締集計F.企業CD, B_勤怠実績締集計F.社員CD, MAX(B_勤怠実績締集計F.年月) AS 締年月';
         $sql .= '  FROM B_勤怠実績締集計F WITH(NOLOCK)';
@@ -2227,18 +2229,18 @@ SQL;
             $sql .= ' )';
         }
         $sql .= ' AND (CASE WHEN M_社員.社員区分 = 0';
-        $sql .= '           THEN CASE WHEN 勤怠締企業CHK.締年月度 IS NULL OR 勤怠締企業CHK.締年月度 = \'\'';
+        $sql .= '           THEN CASE WHEN 勤怠締店舗CHK.締年月度 IS NULL OR 勤怠締店舗CHK.締年月度 = \'\'';
         $sql .= '                     THEN \'1999/01\'';
         $sql .= '                     ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞ = 0 AND TMP_店舗別勤怠基本.締日 <> 99';
-        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度 + \'/01\'), 111), 7) ';
-        $sql .= '                               ELSE 勤怠締企業CHK.締年月度 ';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締店舗CHK.締年月度 + \'/01\'), 111), 7) ';
+        $sql .= '                               ELSE 勤怠締店舗CHK.締年月度 ';
         $sql .= '                           END ';
         $sql .= '                 END ';
-        $sql .= '           ELSE CASE WHEN 勤怠締企業CHK.締年月度PA IS NULL OR 勤怠締企業CHK.締年月度PA = \'\'';
+        $sql .= '           ELSE CASE WHEN 勤怠締店舗CHK.締年月度PA IS NULL OR 勤怠締店舗CHK.締年月度PA = \'\'';
         $sql .= '                     THEN \'1999/01\'';
         $sql .= '                     ELSE CASE WHEN TMP_店舗別勤怠基本.月度ﾌﾗｸﾞPA = 0 AND TMP_店舗別勤怠基本.締日PA <> 99';
-        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度PA + \'/01\'), 111), 7) ';
-        $sql .= '                               ELSE 勤怠締企業CHK.締年月度PA ';
+        $sql .= '                               THEN LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締店舗CHK.締年月度PA + \'/01\'), 111), 7) ';
+        $sql .= '                               ELSE 勤怠締店舗CHK.締年月度PA ';
         $sql .= '                           END ';
         $sql .= '                 END ';
         $sql .= '       END ';
@@ -7694,11 +7696,12 @@ SQL;
         $sql .= ' ON M_社員.企業CD = M_店舗.企業CD';
         $sql .= ' AND (CASE WHEN M_社員.新店舗開始日 <= B_勤怠実績F.年月日 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END) = M_店舗.店舗CD';
         $sql .= ' LEFT JOIN';
-        $sql .= ' (SELECT B_勤怠実績締F.企業CD, B_勤怠実績締F.締年月度, B_勤怠実績締F.締年月度PA';
+        $sql .= ' (SELECT B_勤怠実績締F.企業CD, B_勤怠実績締F.店舗CD, B_勤怠実績締F.締年月度, B_勤怠実績締F.締年月度PA';
         $sql .= '  FROM B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  WHERE B_勤怠実績締F.企業CD = :kigyoCode_3';
-        $sql .= '  AND B_勤怠実績締F.店舗CD = 0) AS 勤怠締企業CHK';
-        $sql .= ' ON M_社員.企業CD = 勤怠締企業CHK.企業CD';
+        $sql .= ' ) AS 勤怠締店舗CHK';
+        $sql .= ' ON M_社員.企業CD = 勤怠締店舗CHK.企業CD';
+        $sql .= ' AND (CASE WHEN M_社員.新店舗開始日 <= B_勤怠実績F.年月日 THEN M_社員.新店舗CD ELSE M_社員.店舗CD END) = 勤怠締店舗CHK.店舗CD';
         $sql .= ' LEFT JOIN';
         $sql .= ' (SELECT B_勤怠実績締集計F.企業CD, B_勤怠実績締集計F.社員CD, MAX(B_勤怠実績締集計F.年月) AS 締年月';
         $sql .= '  FROM B_勤怠実績締集計F WITH(NOLOCK)';
@@ -7776,18 +7779,18 @@ SQL;
             $sql .= ' )';
         }
         $sql .= ' AND (CASE WHEN M_社員.社員区分 = 0 THEN';
-        $sql .= '      (CASE WHEN 勤怠締企業CHK.締年月度 IS NULL OR 勤怠締企業CHK.締年月度 = \'\' THEN \'1999/01\'';
+        $sql .= '      (CASE WHEN 勤怠締店舗CHK.締年月度 IS NULL OR 勤怠締店舗CHK.締年月度 = \'\' THEN \'1999/01\'';
         if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞ') === "0" && $kintaiBaseInfo->getByColName('締日') !== "99") {
-            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度 + \'/01\'), 111), 7) END)';
+            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締店舗CHK.締年月度 + \'/01\'), 111), 7) END)';
         } else {
-            $sql .= '    ELSE 勤怠締企業CHK.締年月度 END)';
+            $sql .= '    ELSE 勤怠締店舗CHK.締年月度 END)';
         }
         $sql .= '      ELSE';
-        $sql .= '      (CASE WHEN 勤怠締企業CHK.締年月度PA IS NULL OR 勤怠締企業CHK.締年月度PA = \'\' THEN \'1999/01\'';
+        $sql .= '      (CASE WHEN 勤怠締店舗CHK.締年月度PA IS NULL OR 勤怠締店舗CHK.締年月度PA = \'\' THEN \'1999/01\'';
         if ($kintaiBaseInfo->getByColName('月度ﾌﾗｸﾞPA') === "0" && $kintaiBaseInfo->getByColName('締日PA') !== "99") {
-            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締企業CHK.締年月度PA + \'/01\'), 111), 7) END)';
+            $sql .= '    ELSE LEFT(CONVERT(CHAR, DATEADD(m, +1, 勤怠締店舗CHK.締年月度PA + \'/01\'), 111), 7) END)';
         } else {
-            $sql .= '    ELSE 勤怠締企業CHK.締年月度PA END)';
+            $sql .= '    ELSE 勤怠締店舗CHK.締年月度PA END)';
         }
         $sql .= '      END';
         $sql .= ' + (CASE WHEN M_社員.社員区分 = 0 THEN :shimeDay_1 ELSE :shimeDay_2 END)) < B_勤怠実績F.年月日';
