@@ -1934,6 +1934,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -2577,6 +2578,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -2963,13 +2965,13 @@ SQL;
                     }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('lineNum', $xLineNum);
+                    $stmt->bindIntValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('kigyoCode', $data['企業CD']);
                     $stmt->bindIntValue('tenpoCode', $data['店舗CD']);
                     $stmt->bindIntValue('bumonCode', $data['部門CD']);
-                    $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
+                    $stmt->bindIntValue('denpyoNo', $data['伝票番号']);
                     $stmt->bindStrValue('uriageDate', $data['売上日']);
                     $stmt->bindStrValue('nouhinDate', $data['納品日']);
                     //SQL実行
@@ -4361,23 +4363,31 @@ SQL;
             }
             $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
-            //TODO:セレクトボックスが存在する場合のみ
-            //・営業所名
-            if ($requestData['eigyosho'] == "0") {
-                $criteria = '全ての営業所';
-            } elseif ($requestData['eigyosho'] == "9999") {
-                $criteria = '営業所未設定';
-            } else {
-                $criteria = $requestData['eigyoshoName'];
+            if ($this->selectExistAllEigyoshoControl()) {
+                //セレクトボックスが存在する場合のみ
+                //・営業所名
+                if ($requestData['eigyosho'] == "0") {
+                    $criteria = '全ての営業所';
+                } elseif ($requestData['eigyosho'] == "9999") {
+                    $criteria = '営業所未設定';
+                } else {
+                    $criteria = $requestData['eigyoshoName'];
+                }
+                $criteriaList[] = ['name' => '営業所名', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '営業所名', 'value' => $criteria];
 
             //・企業名
             $criteria = $requestData['kigyo'] == "0" ? '全ての企業' : $requestData['kigyoName'];
             $criteriaList[] = ['name' => '企業名', 'value' => $criteria];
 
             //・店舗名
-            $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
+            if (!is_array($requestData['tenpo']) || in_array('0', $requestData['tenpo'], true)) {
+                //「全ての店舗」指定時
+                $criteria = '全ての店舗';
+            } else {
+                //店舗指定時
+                $criteria = $requestData['tenpoName'] . 'ほか、' . count($requestData['tenpo']) . '件';
+            }
             $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
 
             if ($requestData['outputMethod'] == "0") {

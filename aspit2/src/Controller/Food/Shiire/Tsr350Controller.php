@@ -113,7 +113,6 @@ class Tsr350Controller extends BaseAspitShiireController
             $reducedTaxRateStartDate = $dao->selectTaxRateStartDate();
 
             //・必須マスタ存在チェック
-            //TODO: 企業・科目・仕入先・電子帳簿マスタ存在チェックはDao製造までコメントアウト
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             if ($isShiiresaki) {
                 //-->企業リストの存在チェック
@@ -347,7 +346,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . ' {batchId} ' . ' TSR350 ';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . ' {shoriId} ' . 'TSR350';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];

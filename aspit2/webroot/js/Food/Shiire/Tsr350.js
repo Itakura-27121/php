@@ -398,6 +398,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
         previewFile(this);
     });
+    //出力履歴の検索設定参照
     $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
         asOnClick_loadHistoryLayer_detailLink(this);
     });
@@ -1223,8 +1224,15 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
  * @param {object} vObj クリックされた対象のdivオブジェクト
  */
 function previewFile(vObj) {
-    const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
+    const xFileNamePdf = $(vObj).data("fileNamePdf");
+    if ($("#isEdge").val() === "true") {
+        //PDFＤＬ
+        downloadFileForm.isFileServer.value = 1;
+        downloadFileForm.submit();
+    } else {
+        //PDF表示
+        aspit.showFileServerPdf(xFileNamePdf, "納品明細書電子帳簿");
+    }
 }
 
 //endregion
