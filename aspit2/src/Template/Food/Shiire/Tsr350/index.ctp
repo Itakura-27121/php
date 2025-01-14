@@ -148,6 +148,7 @@ if ($isShiiresaki) {
                     </td>
                     <td>
                         <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                        <?php $this->addSearchLayerList('eigyoshoName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -158,6 +159,7 @@ if ($isShiiresaki) {
                 </td>
                 <td>
                     <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    <?= $this->AspitFood->hidden('kigyoName'); ?>
                 </td>
             </tr>
             <tr>
@@ -167,6 +169,7 @@ if ($isShiiresaki) {
                 </td>
                 <td>
                     <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true]); ?>
+                    <?= $this->AspitFood->hidden('tenpoName'); ?>
                 </td>
             </tr>
             <tr id="outputSingleCondition">
@@ -175,6 +178,7 @@ if ($isShiiresaki) {
                 </td>
                 <td>
                     <?= $this->AspitFood->select('kamoku', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    <?= $this->AspitFood->hidden('kamokuName'); ?>
                 </td>
             </tr>
         <?php else: ?>
@@ -197,6 +201,7 @@ if ($isShiiresaki) {
                 </td>
                 <td>
                     <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full', 'multiple' => false]); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiName'); ?>
                 </td>
             </tr>
             <tr>

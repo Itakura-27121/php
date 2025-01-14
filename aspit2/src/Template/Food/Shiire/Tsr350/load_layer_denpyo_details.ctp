@@ -318,6 +318,8 @@ use App\View\AspitFoodView;
                 </div>
             <?php endforeach; ?>
         </div>
+        <input type="hidden" name="kigyo" value="<?= h($settingList['企業CD']) ?>"/>
+        <input type="hidden" name="eigyosho" value="<?= h($settingList['営業所CD']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

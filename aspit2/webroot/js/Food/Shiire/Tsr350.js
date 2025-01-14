@@ -398,6 +398,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", "#detailArea_loadHistoryLayer .preview-file", function () {
         previewFile(this);
     });
+    //出力履歴の検索設定参照
     $(document).on("click", "#downloadTable_loadHistoryLayer .show-detail, #previewTable_loadHistoryLayer .show-detail", function () {
         asOnClick_loadHistoryLayer_detailLink(this);
     });
@@ -422,10 +423,11 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
-    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
-    // $(searchForm.outputMethod).val(aspit.loadCookie("outputMethod", 0));
-    // $(searchForm.searchConditions).val(aspit.loadCookie("searchConditions", 3));
-    $(searchForm.shiiresakiNameKubun).val(aspit.loadCookie("shiiresakiNameKubun", 0));
+    $(searchForm.outputMethod).val([aspit.loadCookie("outputMethod", 0)]);
+    $(searchForm.searchConditions).val([aspit.loadCookie("searchConditions", 3)]);
+    if (!isShiiresaki) {
+        $(searchForm.shiiresakiNameKubun).val([aspit.loadCookie("shiiresakiNameKubun", 0)]);
+    }
     //表示制御
     asToggleSearchBlock(true);
     asChangeDenpyoNoMethod();
@@ -557,7 +559,11 @@ function asChangeDenpyoNoMethod() {
 function asChangeOutputMethod() {
     const $outputListCondition = $("#outputListCondition");
     const $outputSingleCondition = $("#outputSingleCondition");
-    switch ($(searchForm.outputMethod).filter(":checked").val()) {
+    const selector = searchForm.outputMethod;
+    const $outputMethod = $(selector);
+    const $checked = $outputMethod.filter(":checked");
+    const outputMethod = $checked.val();
+    switch (outputMethod) {
         case "0":
             //単票(6行明細)選択
             //表示条件を非表示
@@ -650,10 +656,11 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
-    //TODO 画面の挙動で不具合が出たので一時的にコメントアウト、対処法がわかってから復活予定
-    // aspit.saveCookie("outputMethod", $(searchForm.outputMethod).filter(":checked").val());
-    // aspit.saveCookie("searchConditions", $(searchForm.searchConditions).filter(":checked").val());
-    aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
+    aspit.saveCookie("outputMethod", $(searchForm.outputMethod).filter(":checked").val());
+    aspit.saveCookie("searchConditions", $(searchForm.searchConditions).filter(":checked").val());
+    if (!isShiiresaki) {
+        aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
+    }
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -1217,8 +1224,15 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
  * @param {object} vObj クリックされた対象のdivオブジェクト
  */
 function previewFile(vObj) {
-    const xShoriId = $(vObj).data("shoriId");
-    aspit.showPdfByPreviewLog(xShoriId, "帳票サンプル");
+    const xFileNamePdf = $(vObj).data("fileNamePdf");
+    if ($("#isEdge").val() === "true") {
+        //PDFＤＬ
+        downloadFileForm.isFileServer.value = 1;
+        downloadFileForm.submit();
+    } else {
+        //PDF表示
+        aspit.showFileServerPdf(xFileNamePdf, "納品明細書電子帳簿");
+    }
 }
 
 //endregion

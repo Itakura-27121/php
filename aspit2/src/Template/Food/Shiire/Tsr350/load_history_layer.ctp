@@ -80,7 +80,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 <td class="table-cell-file-name">
                                     <?php if ($previewLog['処理ステータス'] === LStatusCode::SUCCESSFUL): ?>
                                         <div class="preview-download-button text-button preview-file"
-                                             data-shori-id="<?= h($previewLog["処理ID"]) ?>">
+                                             data-file-name-pdf="<?= h($previewLog["ファイル名"]) ?>">
                                             <?= $this->AspitFood->pdfIcon() ?>
                                             <?= h($this->isEdge() ? '帳票ＤＬ' : '帳票表示') ?>
                                         </div>

@@ -545,6 +545,8 @@ SELECT
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,[HF].[企業CD]
+,[HF].[営業所CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
  INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [V_HF].[企業CD]
@@ -943,6 +945,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[売上日]
@@ -1084,8 +1087,7 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $criteria['kigyo']);
+        $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
         $parameterInfoList->addStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
 
@@ -1208,6 +1210,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[LOG_HF].[売上日]
@@ -1247,12 +1250,7 @@ SELECT
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
 ,[伝票HF].[更新ﾌﾗｸﾞ]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
-,[LOG_HF].[店舗伝票外税対象金額] AS [外税対象金額]
-,[LOG_HF].[店舗伝票外税消費税金額] AS [伝票消費税]
-,[LOG_HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
-,[LOG_HF].[伝票合計金額] AS [伝票合計金額]
-,0 AS [選択ﾌﾗｸﾞ]
+,IsNull([ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
 ,CASE WHEN [ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] IS NULL
     THEN ''
     ELSE (CASE WHEN [ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = 0
@@ -1535,8 +1533,8 @@ INSERT INTO [SVJ_納品明細書k_通常伝票]
 ,[改訂番号]
 )
 SELECT
- :aspitId AS [SESSIONID]
-,:createDateTime AS [作成日時]
+ :aspitId_01 AS [SESSIONID]
+,:createDateTime_01 AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1550,6 +1548,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[売上日]
@@ -1716,7 +1715,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [SVJ_納品明細書k]
-( [SESSIONID]
+([SESSIONID]
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
@@ -1801,7 +1800,7 @@ INSERT INTO [SVJ_納品明細書k]
 )
 SELECT
  :aspitId_01 AS [SESSIONID]
-,:createDateTime_02 AS [作成日時]
+,:createDateTime_01 AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1815,6 +1814,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[売上日]
@@ -1934,6 +1934,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -2102,6 +2103,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[売上日]
@@ -2220,6 +2222,8 @@ SELECT
  LEFT JOIN [M_納品先] WITH (NOLOCK)
    ON [M_納品先部門関連付け].[企業CD] = [M_納品先].[企業CD]
   AND [M_納品先部門関連付け].[納品先CD] = [M_納品先].[納品先CD]
+ LEFT JOIN [M_企業] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_企業].[企業CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [HF].[店舗CD] IN (:tenpoCode)
@@ -2245,7 +2249,8 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('shiiresakiCode', $aspitSession->workComCode());
+        $parameterInfoList->addStrValue('serverName', gethostname());
+        $parameterInfoList->addIntValue('shiiresakiCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -2269,7 +2274,6 @@ SQL;
                 $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
                 $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
                 $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
-                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -2454,6 +2458,7 @@ SELECT
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
 ,[HF].[仕入先CD]
+,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[売上日]
@@ -2573,6 +2578,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -2580,6 +2586,8 @@ SELECT
   AND RTRIM(LTRIM([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位])) <> ''
  LEFT JOIN [M_摘要管理] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_摘要管理].[企業CD]
+ LEFT JOIN [M_企業] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_企業].[企業CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [HF].[店舗CD] IN (:tenpoCode)
@@ -2605,6 +2613,7 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addStrValue('shiiresakiCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
@@ -2629,7 +2638,6 @@ SQL;
                 $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
                 $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
                 $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
-                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -2957,13 +2965,13 @@ SQL;
                     }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('lineNum', $xLineNum);
+                    $stmt->bindIntValue('lineNum', $xLineNum);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('kigyoCode', $data['企業CD']);
                     $stmt->bindIntValue('tenpoCode', $data['店舗CD']);
                     $stmt->bindIntValue('bumonCode', $data['部門CD']);
-                    $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
+                    $stmt->bindIntValue('denpyoNo', $data['伝票番号']);
                     $stmt->bindStrValue('uriageDate', $data['売上日']);
                     $stmt->bindStrValue('nouhinDate', $data['納品日']);
                     //SQL実行
@@ -4355,23 +4363,31 @@ SQL;
             }
             $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
-            //TODO:セレクトボックスが存在する場合のみ
-            //・営業所名
-            if ($requestData['eigyosho'] == "0") {
-                $criteria = '全ての営業所';
-            } elseif ($requestData['eigyosho'] == "9999") {
-                $criteria = '営業所未設定';
-            } else {
-                $criteria = $requestData['eigyoshoName'];
+            if ($this->selectExistAllEigyoshoControl()) {
+                //セレクトボックスが存在する場合のみ
+                //・営業所名
+                if ($requestData['eigyosho'] == "0") {
+                    $criteria = '全ての営業所';
+                } elseif ($requestData['eigyosho'] == "9999") {
+                    $criteria = '営業所未設定';
+                } else {
+                    $criteria = $requestData['eigyoshoName'];
+                }
+                $criteriaList[] = ['name' => '営業所名', 'value' => $criteria];
             }
-            $criteriaList[] = ['name' => '営業所名', 'value' => $criteria];
 
             //・企業名
             $criteria = $requestData['kigyo'] == "0" ? '全ての企業' : $requestData['kigyoName'];
             $criteriaList[] = ['name' => '企業名', 'value' => $criteria];
 
             //・店舗名
-            $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
+            if (!is_array($requestData['tenpo']) || in_array('0', $requestData['tenpo'], true)) {
+                //「全ての店舗」指定時
+                $criteria = '全ての店舗';
+            } else {
+                //店舗指定時
+                $criteria = $requestData['tenpoName'] . 'ほか、' . count($requestData['tenpo']) . '件';
+            }
             $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
 
             if ($requestData['outputMethod'] == "0") {
