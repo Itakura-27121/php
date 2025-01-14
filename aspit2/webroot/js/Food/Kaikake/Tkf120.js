@@ -527,16 +527,16 @@ function afValidate_loadMeisai() {
             break;
         case "2"://単日指定
             //日付妥当性チェック
-            if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日", false, true)) {
+            if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日", false, false)) {
                 return false;
             }
             break;
         case "3"://範囲指定
             //日付妥当性チェック
-            if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日(開始日)", false, true)) {
+            if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日(開始日)", false, false)) {
                 return false;
             }
-            if (!aspit.validateDateByPrefix("targetDateTo", "精算仕入日(終了日)", false, true)) {
+            if (!aspit.validateDateByPrefix("targetDateTo", "精算仕入日(終了日)", false, false)) {
                 return false;
             }
             //大小比較チェック
