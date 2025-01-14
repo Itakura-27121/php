@@ -7,10 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire\Dao;
 
 //インポート
-use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
@@ -263,6 +261,8 @@ SELECT
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
 ,[HF].[仕入先CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+   ON [HF].[企業CD] = [M_企業].[企業CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [HF].[店舗CD] IN (:tenpoCode)
@@ -283,32 +283,20 @@ SQL;
         //--------------------
         // 売上日
         //--------------------
-        if ($criteria['kigyo'] != "0") {
-            $kigyoDao = new MKigyoDao($this->info);
-            $itemKigyo = $kigyoDao->selectByKigyoCode($criteria['kigyo']);
-        }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択年度を年月日に変換し、対象期間を出す
-                    $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/00/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/99/99');
-                }
+                //選択年度を年月日に変換し、対象期間を出す
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                    $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo'] . '/99');
-                }
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -502,7 +490,7 @@ SQL;
     {
         $resultData = [];
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($requestData, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
 
         if ($isNew) {
             //最新伝票を取得(J_電子帳簿データ_納品明細書_仕入先から)
@@ -531,8 +519,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectSettingListNew(array $requestData, string $hacchuKubun): array
+    private function selectSettingListNew(array $requestData, string $hacchuKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -647,7 +634,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingListOld(array $requestData, string $hacchuKubun): array
+    private function selectSettingListOld(array $requestData, string $hacchuKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -748,12 +735,15 @@ SELECT
  LEFT JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+ INNER JOIN [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+   ON  [LOG_HF].[企業CD] = [HF].[企業CD]
+   AND [LOG_HF].[企業伝票番号] = [HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
  WHERE [LOG_HF].[企業CD] = :kigyoCode
    AND [LOG_HF].[企業伝票番号] = :denpyoNo
-   AND [LOG_HF].[仕入先CD] = :shiiresakiCode
+   AND [HF].[仕入先CD] = :shiiresakiCode
 SQL;
 
         //プリペアドステートメント
@@ -774,12 +764,12 @@ SQL;
     /**
      * 仕入先発注区分の取得
      *
-     * @param array  $criteria                 画面からのリクエストデータ
-     * @param string $isAllEigyoshoControlAble 営業所セレクトボックス表示
+     * @param array $criteria                 画面からのリクエストデータ
+     * @param bool  $isAllEigyoshoControlAble 営業所無しユーザ全営業所操作フラグ
      * @return string 仕入先発注区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHacchuKubun(array $criteria, string $isAllEigyoshoControlAble): string
+    public function selectHacchuKubun(array $criteria, bool $isAllEigyoshoControlAble): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -829,7 +819,7 @@ SQL;
         //SVJ_納品明細書k_通常伝票の事前削除
         $this->deleteWorkTable($createDateTime, "0");
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         //登録確認
         if ($criteria['isNew']) {
@@ -1250,7 +1240,7 @@ SELECT
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額])
-    ELSE CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額]) + CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票内税消費税金額])
+    ELSE CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額]) + CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税消費税金額])
  END AS [消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
@@ -1414,7 +1404,7 @@ SQL;
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
@@ -1726,55 +1716,63 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [SVJ_納品明細書k]
-([SESSIONID]
+( [SESSIONID]
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
 ,[企業名]
+,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
+,[FCｵｰﾅｰ企業CD]
+,[FCｵｰﾅｰ企業名]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
-,[表示ﾌﾗｸﾞ]
-,[控ﾌﾗｸﾞ]
-,[ﾍﾟｰｼﾞ数]
+,[部門名称]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[科目CD]
-,[科目名称]
-,[精算仕入日]
+,[売上日]
 ,[発注日]
-,[仕入日]
+,[納品日]
 ,[行番号]
 ,[企業食材CD]
-,[企業食材名]
+,[企業食材名称]
 ,[業者食材CD]
-,[業者食材名]
+,[業者食材名称]
 ,[規格]
 ,[入数]
 ,[発注数量]
 ,[発注単位]
 ,[単位]
-,[出荷数]
-,[店舗単価]
-,[店舗金額]
-,[伝票発行区分]
-,[税出力区分]
+,[納品数量]
+,[単価]
+,[食材合計金額]
+,[消費税]
 ,[合計金額]
+,[店舗仕入単価設定区分]
 ,[選択ﾌﾗｸﾞ]
+,[伝票発行区分]
+,[更新ﾌﾗｸﾞ]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,[科目CD]
+,[科目名称]
+,[税込金額]
+,[備考区分]
+,[備考]
 ,[初回登録ﾌﾗｸﾞ]
 ,[税率]
 ,[出荷明細備考]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -1795,6 +1793,10 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[消費税計算方法区分]
 ,[消費税計算方法切替日]
+,[伝票補足]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
 ,[改訂番号]
 )
 SELECT
@@ -1803,31 +1805,21 @@ SELECT
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
+,[HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
+,[HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
+,[HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
 ,[HF].[店舗CD]
 ,[HF].[MST_店舗名] AS [店舗名]
 ,[HF].[部門CD]
 ,[HF].[MST_部門名] AS [部門名]
-,1 AS [表示フラグ]
-,0 AS [控ﾌﾗｸﾞ]
-,0 AS [ページ数]
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
-,CASE WHEN [HF].[返品元年月] <> ''
-   THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + RIGHT([HF].[返品元年月], 2) + '月）'
-   ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
-          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
-          ELSE ''
-        END
- END AS 伝票補足
 ,[HF].[仕入先CD]
-,[W_納品明細書_仕入先].[仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[科目CD]
-,ISNULL([HF].[MST_科目名],'') AS [科目名称]
-,[HF].[精算仕入日]
+,[HF].[売上日]
 ,[HF].[発注日]
-,[HF].[仕入日]
+,[HF].[納品日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -1838,14 +1830,50 @@ SELECT
 ,[MF].[発注数量]
 ,[MF].[MST_発注単位] AS [発注単位]
 ,[MF].[MST_単価単位] AS [単位]
-,[MF].[出荷数量] AS [出荷数]
-,[MF].[店舗仕入単価] AS [店舗単価]
-,[MF].[店舗仕入金額] AS [店舗金額]
-,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
-,[HF].[店舗伝票合計金額] AS [合計金額]
-,[W_納品明細書_仕入先].[出力] AS [選択ﾌﾗｸﾞ]
-,1 AS [初回登録ﾌﾗｸﾞ]
+,CASE WHEN [HF].[伝票区分] = 1
+    THEN -[MF].[出荷数量]
+    ELSE [MF].[出荷数量]
+ END AS [納品数量]
+,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+ CASE
+     WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+       THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+     ELSE [MF].[店舗売上単価]
+ END AS [食材合計金額]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+    THEN [V_HF].[店舗伝票金額_外税消費税]
+    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+ END AS [消費税]
+,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,[M_企業仕入先].[店舗仕入単価設定区分]
+,0 AS [選択ﾌﾗｸﾞ]
+,1 AS [伝票発行区分]
+,[V_HF].[更新ﾌﾗｸﾞ]
+,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+    THEN ''
+    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+            THEN '基本配送'
+            ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
+          END)
+ END AS [配送ﾊﾟﾀｰﾝ名称]
+,1 AS [表示ﾌﾗｸﾞ]
+,0 AS [控ﾌﾗｸﾞ]
+,0 AS [ﾍﾟｰｼﾞ数]
+,CASE WHEN IsNull([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位数], [MF].[MST_入数])*[MF].[発注数量]=[MF].[出荷数量] THEN 0 ELSE 1 END AS [違算ﾌﾗｸﾞ]
+,0 AS 会社名表示ﾌﾗｸﾞ
+,[HF].[MST_消費税計算区分] AS [消費税計算区分]
+,[HF].[科目CD]
+,[HF].[MST_科目名] AS [科目名称]
+,[V_HF].[店舗伝票金額_税込] AS 税込金額
+,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
+,[HF].[備考]
+,1 AS 初回登録ﾌﾗｸﾞ
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -1859,10 +1887,6 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[HF].[返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
-,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
 ,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
@@ -1883,18 +1907,42 @@ SELECT
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
+,CASE WHEN ISNULL([HF].[返品元年月], '') <> ''
+    THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + SUBSTRING([HF].[返品元年月], 6, 2) + '月）'
+    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+              THEN '（旧税率　' + LEFT([HF].[納品日], 4) + '年' + SUBSTRING([HF].[納品日], 6, 2) + '月' + RIGHT([HF].[納品日], 2) + '日' + '納品）'
+              ELSE ''
+         END
+    END AS [伝票補足]
+,CASE WHEN [HF].[MST_消費税計算区分] = 1
+   THEN '※インボイスとして利用することはできません。'
+   ELSE ''
+ END
+,9999 AS [表示順用配送ﾙｰﾄCD]
+,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
+ FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+ INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [V_HF].[企業CD]
    AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
- LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
+ LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
- LEFT JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
+ LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
+  AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+ LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
+   ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
+  AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
+  AND [MF].[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]
+  AND RTRIM(LTRIM([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位])) <> ''
+ LEFT JOIN [M_摘要管理] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_摘要管理].[企業CD]
+  AND [HF].[仕入先CD] = [M_摘要管理].[仕入先CD]
+ INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
  WHERE [作成日時] = :createDateTime_02
@@ -1931,14 +1979,14 @@ SQL;
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
         //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, '1');//TODO:$isAllEigyoshoControlAbleを取得してくる
+        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
             return $this->insertSingleByCriteria($createDateTime, $criteria, $hacchuKubun);
         } else {
             //INSERT実行（一覧(6行明細×4伝票)）
-            return $this->insertListByCriteria($createDateTime, $criteria);
+            return $this->insertListByCriteria($createDateTime, $criteria, $hacchuKubun);
         }
     }
 
@@ -2207,32 +2255,21 @@ SQL;
         //--------------------
         // 売上日
         //--------------------
-        if ($criteria['kigyo'] != "0") {
-            $kigyoDao = new MKigyoDao($this->info);
-            $itemKigyo = $kigyoDao->selectByKigyoCode($criteria['kigyo']);
-        }
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択年度を年月日に変換し、対象期間を出す
-                    $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetYear_Y'] . '/00/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetYear_Y'] . '/99/99');
-                }
+                //選択年度を年月日に変換し、対象期間を出す
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
-                if ($criteria['kigyo'] != "0") {
-                    //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                    $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                    $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                    $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
-                } else {
-                    $parameterInfoList->addStrValue('targetDateFrom', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('targetDateTo', $criteria['targetGetsudo'] . '/99');
-                }
+                //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
+                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -2309,10 +2346,11 @@ SQL;
      *
      * @param string $createDateTime [SVJ_納品明細書k].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertListByCriteria(string $createDateTime, array $criteria): int
+    private function insertListByCriteria(string $createDateTime, array $criteria, string $hacchuKubun): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2322,50 +2360,58 @@ INSERT INTO [SVJ_納品明細書k]
 ,[サーバー名]
 ,[企業CD]
 ,[企業名]
+,[FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
+,[FCｵｰﾅｰ企業CD]
+,[FCｵｰﾅｰ企業名]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
-,[表示ﾌﾗｸﾞ]
-,[控ﾌﾗｸﾞ]
-,[ﾍﾟｰｼﾞ数]
+,[部門名称]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[科目CD]
-,[科目名称]
-,[精算仕入日]
+,[売上日]
 ,[発注日]
-,[仕入日]
+,[納品日]
 ,[行番号]
 ,[企業食材CD]
-,[企業食材名]
+,[企業食材名称]
 ,[業者食材CD]
-,[業者食材名]
+,[業者食材名称]
 ,[規格]
 ,[入数]
 ,[発注数量]
 ,[発注単位]
 ,[単位]
-,[出荷数]
-,[店舗単価]
-,[店舗金額]
-,[伝票発行区分]
-,[税出力区分]
+,[納品数量]
+,[単価]
+,[食材合計金額]
+,[消費税]
 ,[合計金額]
+,[店舗仕入単価設定区分]
 ,[選択ﾌﾗｸﾞ]
+,[伝票発行区分]
+,[更新ﾌﾗｸﾞ]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,[科目CD]
+,[科目名称]
+,[税込金額]
+,[備考区分]
+,[備考]
 ,[初回登録ﾌﾗｸﾞ]
 ,[税率]
 ,[出荷明細備考]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -2386,6 +2432,10 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[消費税計算方法区分]
 ,[消費税計算方法切替日]
+,[伝票補足]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
 ,[改訂番号]
 )
 SELECT
@@ -2394,34 +2444,21 @@ SELECT
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
+,[HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
+,[HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
+,[HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
 ,[HF].[店舗CD]
 ,[HF].[MST_店舗名] AS [店舗名]
 ,[HF].[部門CD]
 ,[HF].[MST_部門名] AS [部門名]
-,1 AS [表示フラグ]
-,0 AS [控ﾌﾗｸﾞ]
-,0 AS [ページ数]
 ,[HF].[企業伝票番号] AS [伝票番号]
 ,[HF].[伝票区分]
-,CASE WHEN [HF].[返品元年月] <> ''
-   THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + RIGHT([HF].[返品元年月], 2) + '月）'
-   ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
-          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
-          ELSE ''
-        END
- END AS 伝票補足
 ,[HF].[仕入先CD]
-,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
- END AS [仕入先名]
 ,[HF].[営業所CD]
 ,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[科目CD]
-,ISNULL([HF].[MST_科目名],'') AS [科目名称]
-,[HF].[精算仕入日]
+,[HF].[売上日]
 ,[HF].[発注日]
-,[HF].[仕入日]
+,[HF].[納品日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -2432,14 +2469,50 @@ SELECT
 ,[MF].[発注数量]
 ,[MF].[MST_発注単位] AS [発注単位]
 ,[MF].[MST_単価単位] AS [単位]
-,[MF].[出荷数量] AS [出荷数]
-,[MF].[店舗仕入単価] AS [店舗単価]
-,[MF].[店舗仕入金額] AS [店舗金額]
-,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
-,[HF].[店舗伝票合計金額] AS [合計金額]
+,CASE WHEN [HF].[伝票区分] = 1
+    THEN -[MF].[出荷数量]
+    ELSE [MF].[出荷数量]
+ END AS [納品数量]
+,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+ CASE
+     WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+       THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+     ELSE [MF].[店舗売上単価]
+ END AS [食材合計金額]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+    THEN [V_HF].[店舗伝票金額_外税消費税]
+    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+ END AS [消費税]
+,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
-,1 AS [初回登録ﾌﾗｸﾞ]
+,1 AS [伝票発行区分]
+,[V_HF].[更新ﾌﾗｸﾞ]
+,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+    THEN ''
+    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+            THEN '基本配送'
+            ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
+          END)
+ END AS [配送ﾊﾟﾀｰﾝ名称]
+,1 AS [表示ﾌﾗｸﾞ]
+,0 AS [控ﾌﾗｸﾞ]
+,0 AS [ﾍﾟｰｼﾞ数]
+,CASE WHEN IsNull([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位数], [MF].[MST_入数])*[MF].[発注数量]=[MF].[出荷数量] THEN 0 ELSE 1 END AS [違算ﾌﾗｸﾞ]
+,0 AS 会社名表示ﾌﾗｸﾞ
+,[HF].[MST_消費税計算区分] AS [消費税計算区分]
+,[HF].[科目CD]
+,[HF].[MST_科目名] AS [科目名称]
+,[V_HF].[店舗伝票金額_税込] AS 税込金額
+,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
+,[HF].[備考]
+,1 AS 初回登録ﾌﾗｸﾞ
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -2453,10 +2526,6 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[HF].[返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
-,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
 ,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
@@ -2477,29 +2546,66 @@ SELECT
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
+,CASE WHEN ISNULL([HF].[返品元年月], '') <> ''
+    THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + SUBSTRING([HF].[返品元年月], 6, 2) + '月）'
+    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+              THEN '（旧税率　' + LEFT([HF].[納品日], 4) + '年' + SUBSTRING([HF].[納品日], 6, 2) + '月' + RIGHT([HF].[納品日], 2) + '日' + '納品）'
+              ELSE ''
+         END
+    END AS [伝票補足]
+,CASE WHEN [HF].[MST_消費税計算区分] = 1
+   THEN '※インボイスとして利用することはできません。'
+   ELSE ''
+ END
+,9999 AS [表示順用配送ﾙｰﾄCD]
+,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
+ FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+ INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [V_HF].[企業CD]
    AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
- LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
+ LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+ LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
+  AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
+ LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
+   ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
+  AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
+  AND [MF].[行番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[行番号]
+  AND RTRIM(LTRIM([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位])) <> ''
+ LEFT JOIN [M_摘要管理] WITH (NOLOCK)
+   ON [HF].[企業CD] = [M_摘要管理].[企業CD]
+ WHERE [HF].[仕入先CD] = :shiiresakiCode
+   AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
+
+        if ($hacchuKubun > 2) {
+            //発注区分 > 2 (FAX,未参加)  の場合
+            $search = [
+                '0 AS [伝票判定区分]',
+                '[MF].[摘要文言]',
+                'VJ_電子帳簿データHF_納品明細書_売上伝票',
+            ];
+            $replace = [
+                '1 AS [伝票判定区分]',
+                ' "" AS [摘要文言]',
+                'VJ_電子帳簿データHF_納品明細書_入出荷予定伝票',
+            ];
+            $sql = str_replace($search, $replace, $sql);
+        }
 
         $aspitSession = $this->getAspitSession();
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $aspitSession->workComCode());
+        $parameterInfoList->addStrValue('shiiresakiCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -2507,22 +2613,23 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // 精算仕入日
+        // 売上日
         //--------------------
-        $kigyoDao = new MKigyoDao($this->info);
-        $itemKigyo = $kigyoDao->selectByKigyoCode($aspitSession->workComCode());
         switch ($criteria['searchConditions']) {
             case "1"://年度指定
                 //選択年度を年月日に変換し、対象期間を出す
-                $targetDateFromTo = $this->getNendoDateByNendo($criteria['targetYear_Y'], $itemKigyo['決算月'], $itemKigyo['決算日'], $itemKigyo['年度ﾌﾗｸﾞ'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addStrValue('targetDateFrom', $targetDateFromTo['from']);
-                $parameterInfoList->addStrValue('targetDateTo', $targetDateFromTo['to']);
+                $sql = str_replace(':targetDateFrom', 'LEFT(dbo.fn_GetNendoHanni2(:targetYear_Y_01, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $sql = str_replace(':targetDateTo', 'RIGHT(dbo.fn_GetNendoHanni2(:targetYear_Y_02, [決算月], [決算日], [年度ﾌﾗｸﾞ], [月度ﾌﾗｸﾞ]) , 10)', $sql);
+                $parameterInfoList->addStrValue('targetYear_Y_01', $criteria['targetYear_Y']);
+                $parameterInfoList->addStrValue('targetYear_Y_02', $criteria['targetYear_Y']);
                 break;
             case "2"://月度指定
                 //選択月度から月度開始日・月度終了日を取得(開始・終了)し、対象期間を求める
-                $getsudoDate = $this->getGetsudoDate($criteria['targetGetsudo'], $itemKigyo['決算日'], $itemKigyo['月度ﾌﾗｸﾞ']);
-                $parameterInfoList->addStrValue('targetDateFrom', $getsudoDate['from']);
-                $parameterInfoList->addStrValue('targetDateTo', $getsudoDate['to']);
+                $sql = str_replace(':targetDateFrom', 'dbo.fn_Get月度開始日(:targetGetsudo_01, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $sql = str_replace(':targetDateTo', 'dbo.fn_Get月度終了日(:targetGetsudo_02, [決算日], [月度ﾌﾗｸﾞ])', $sql);
+                $parameterInfoList->addStrValue('targetGetsudo_01', $criteria['targetGetsudo']);
+                $parameterInfoList->addStrValue('targetGetsudo_02', $criteria['targetGetsudo']);
+                break;
                 break;
             case "3"://日付範囲指定
                 //選択日
@@ -2532,24 +2639,43 @@ SQL;
         }
 
         //--------------------
+        // 営業所
+        //--------------------
+        if ($criteria['eigyosho'] != "9999") {
+            $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
+            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+        }
+
+        //--------------------
+        // 企業
+        //--------------------
+        if ($criteria['kigyo'] != "0") {
+            $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
+            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
+            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+        }
+
+        //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
-            $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+        if (!is_array($criteria['tenpo']) || in_array('0', $criteria['tenpo'], true)) {
+            //「全ての店舗」指定時
+            $search = " AND [HF].[店舗CD] IN (:tenpoCode)";
+            $sql = str_replace($search, '', $sql);
+        } else {
+            //店舗指定時
+            $parameterList = [];
+            foreach ($criteria['tenpo'] as $key => $tenpoCode) {
+                $suffix = str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterList[] = ':tenpoCode_' . $suffix;
+                $parameterInfoList->addIntValue('tenpoCode_' . $suffix, $tenpoCode);
+            }
+            $replace = ' (' . implode(',', $parameterList) . ')';
+            $sql = str_replace(' (:tenpoCode)', $replace, $sql);
         }
 
         //--------------------
-        // 仕入先
-        //--------------------
-        if ($criteria['shiiresaki'] != "0") {
-            $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
-            $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
-        }
-
-        //--------------------
-        // 仕入金額
+        // 出荷金額
         //--------------------
         if ($this->notEmpty($criteria['kingakuFrom'])) {
             $sql .= ' AND [HF].[伝票合計金額] >= :kingakuFrom';
@@ -2558,44 +2684,6 @@ SQL;
         if ($this->notEmpty($criteria['kingakuTo'])) {
             $sql .= ' AND [HF].[伝票合計金額] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
-        }
-
-        //--------------------
-        // 伝票番号
-        //--------------------
-
-        $denpyoNoList = [];
-        switch ($criteria['denpyoNoMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
-                    $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
-                }
-                break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['denpyoNoList'])) {
-                    $denpyoNoList = explode("\n", str_replace("\r\n", "\n", $criteria['denpyoNoList']));
-                }
-                if ($denpyoNoList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($denpyoNoList); $idx++) {
-                        $parameter = 'denpyoNo_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
-                    }
-                    $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
-                }
-                break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
-                    $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
-                }
-                if ($this->notEmpty($criteria['denpyoNoTo'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
-                    $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
-                }
-                break;
         }
 
         //プリペアドステートメント
@@ -2625,6 +2713,9 @@ SQL;
         //伝票計データ作成処理
         $this->insertDenpyoData($createDateTime, $requestData);
 
+        //備考データ作成処理
+        $this->insertBikoData($createDateTime, $requestData);
+
         //科目計出力がONの場合、科目計データ登録
         if ($requestData['outputCondition_subject']) {
             //空行データを登録
@@ -2646,10 +2737,8 @@ SQL;
         //改ページキーを取得し、ページ数をセット
         $this->updatePageNum($createDateTime, $requestData);
 
-        //科目計出力がONの場合、科目計レコードの行番号をセット
-        if ($requestData['outputCondition_subject']) {
-            $this->updateKamokuLineNumber($createDateTime);
-        }
+        //FC企業関連データ更新
+        $this->updateFCKigyoData($createDateTime);
     }
 
     /**
@@ -2690,7 +2779,11 @@ SQL;
         $sql = <<<SQL
 SELECT
  [企業CD]
+,[店舗CD]
+,[部門CD]
 ,[伝票番号]
+,[売上日]
+,[納品日]
 ,MAX([行番号]) AS 最終行
 FROM
  [SVJ_納品明細書k] WITH (NOLOCK)
@@ -2700,7 +2793,11 @@ WHERE [作成日時] = :createDateTime
   AND [表示ﾌﾗｸﾞ] = 1
 GROUP BY
  [企業CD]
+,[店舗CD]
+,[部門CD]
 ,[伝票番号]
+,[売上日]
+,[納品日]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -2730,33 +2827,35 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
+,[売上日]
 ,[発注日]
-,[仕入日]
+,[納品日]
 ,[行番号]
-,[伝票発行区分]
-,[税出力区分]
 ,[合計金額]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[伝票補足]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
+,[インボイス利用不可文言]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -2775,8 +2874,9 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_標準税率_税込合計]
 ,[合計欄_標準税率_内税込合計]
 ,[合計欄_非課税合計]
-,[消費税計算方法区分]
-,[消費税計算方法切替日]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -2787,33 +2887,35 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
-,1 AS [表示ﾌﾗｸﾞ]
-,0 AS [控ﾌﾗｸﾞ]
-,0 AS [ﾍﾟｰｼﾞ数]
+,[部門名称]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
+,[売上日]
 ,[発注日]
-,[仕入日]
+,[納品日]
 ,:lineNum AS [行番号]
-,[伝票発行区分]
-,[税出力区分]
 ,[合計金額]
-,1 AS [選択ﾌﾗｸﾞ]
-,0 AS [初回登録ﾌﾗｸﾞ]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[伝票補足]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
+,[インボイス利用不可文言]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -2832,13 +2934,18 @@ SELECT
 ,[合計欄_標準税率_税込合計]
 ,[合計欄_標準税率_内税込合計]
 ,[合計欄_非課税合計]
-,[消費税計算方法区分]
-,[消費税計算方法切替日]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
   AND [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+  AND [部門CD] = :bumonCode
   AND [伝票番号] = :denpyoNo
+  AND [売上日] = :uriageDate
+  AND [納品日] = :nouhinDate
   AND [行番号] = 1
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
@@ -2854,7 +2961,11 @@ SQL;
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('kigyoCode', $data['企業CD']);
+                    $stmt->bindIntValue('tenpoCode', $data['店舗CD']);
+                    $stmt->bindIntValue('bumonCode', $data['部門CD']);
                     $stmt->bindIntValue('denpyoNo', $data['企業伝票番号']);
+                    $stmt->bindStrValue('uriageDate', $data['売上日']);
+                    $stmt->bindStrValue('nouhinDate', $data['納品日']);
                     //SQL実行
                     $stmt->executeSql();
                 }
@@ -2882,33 +2993,34 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[行番号]
-,[伝票発行区分]
-,[税出力区分]
 ,[合計金額]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[伝票補足]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
+,[インボイス利用不可文言]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -2927,8 +3039,9 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_標準税率_税込合計]
 ,[合計欄_標準税率_内税込合計]
 ,[合計欄_非課税合計]
-,[消費税計算方法区分]
-,[消費税計算方法切替日]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -2939,33 +3052,34 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,0 AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
+,0 AS [違算ﾌﾗｸﾞ]
+,1 AS [選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[伝票区分]
-,[伝票補足]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,0 AS [行番号]
-,[伝票発行区分]
-,[税出力区分]
 ,[合計金額]
-,1 AS [選択ﾌﾗｸﾞ]
-,0 AS [初回登録ﾌﾗｸﾞ]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[伝票補足]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[返品元年月]
-,[適格請求書_確認メッセージ]
-,[旧税率ﾌﾗｸﾞ]
+,[インボイス利用不可文言]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -2984,14 +3098,204 @@ SELECT
 ,[合計欄_標準税率_税込合計]
 ,[合計欄_標準税率_内税込合計]
 ,[合計欄_非課税合計]
-,[消費税計算方法区分]
-,[消費税計算方法切替日]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
   AND [行番号] = 1
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
+GROUP BY
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名称]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,[伝票番号]
+,[伝票区分]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[科目名称]
+,[売上日]
+,[納品日]
+,[合計金額]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[伝票補足]
+,[単価ラベル]
+,[インボイス利用不可文言]
+,[合計欄_税抜合計]
+,[合計欄_消費税]
+,[合計欄_税込合計]
+,[合計欄_旧税率_税抜合計]
+,[合計欄_旧税率_消費税]
+,[合計欄_旧税率_税込合計]
+,[合計欄_旧税率_内税込合計]
+,[合計欄_軽減税率_税率値]
+,[合計欄_軽減税率_税抜合計]
+,[合計欄_軽減税率_消費税]
+,[合計欄_軽減税率_税込合計]
+,[合計欄_軽減税率_内税込合計]
+,[合計欄_標準税率_税率値]
+,[合計欄_標準税率_税抜合計]
+,[合計欄_標準税率_消費税]
+,[合計欄_標準税率_税込合計]
+,[合計欄_標準税率_内税込合計]
+,[合計欄_非課税合計]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
+ORDER BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[売上日]
+,[納品日]
+,[伝票番号]
+SQL;
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 各種合計データの登録処理。(備考データを登録)
+     *
+     * @param string $createDateTime 抽ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertBikoData(string $createDateTime, array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [SVJ_納品明細書k]
+( [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名称]
+,[表示ﾌﾗｸﾞ]
+,[控ﾌﾗｸﾞ]
+,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[選択ﾌﾗｸﾞ]
+,[伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[売上日]
+,[発注日]
+,[納品日]
+,[行番号]
+,[備考区分]
+,[備考]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[単価ラベル]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
+)
+SELECT
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名称]
+,2 AS [表示ﾌﾗｸﾞ]
+,0 AS [控ﾌﾗｸﾞ]
+,0 AS [ﾍﾟｰｼﾞ数]
+,0 AS [違算ﾌﾗｸﾞ]
+,1 AS [選択ﾌﾗｸﾞ]
+,[伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[売上日]
+,[発注日]
+,[納品日]
+,0 AS 行番号
+,[備考区分]
+,[備考]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[単価ラベル]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
+FROM [SVJ_納品明細書k] WITH(NOLOCK)
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
+  AND [選択ﾌﾗｸﾞ] = 1
+  AND [備考区分] = 1
+GROUP BY
+ [SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名称]
+,[伝票番号]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[科目CD]
+,[売上日]
+,[発注日]
+,[納品日]
+,[備考区分]
+,[備考]
+,[店舗仕入単価設定区分]
+,[配送ﾊﾟﾀｰﾝCD]
+,[配送ﾊﾟﾀｰﾝ名称]
+,[単価ラベル]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3011,7 +3315,7 @@ SQL;
      *
      * @param string $createDateTime 抽ワークテーブルの[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
-     * @param bool   $isKamokuFlg    表示ﾌﾗｸﾞ(True:科目計前, false:総計前)
+     * @param bool   $isKamokuFlg    表示ﾌﾗｸﾞ(True:科目計前 → 3, false:総計前 → 5)
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertEmptyData(string $createDateTime, array $requestData, bool $isKamokuFlg)
@@ -3027,25 +3331,30 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[行番号]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
+,[合計金額]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3056,25 +3365,30 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,:displayFlag  AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
-,99999999 As [伝票番号]
+,1 AS [選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,99999999 AS [伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,0 AS [科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,0 AS [行番号]
-,1 AS [選択ﾌﾗｸﾞ]
-,0 AS [初回登録ﾌﾗｸﾞ]
+,SUM([合計金額]) AS [合計金額]
+,SUM([消費税]) AS [消費税]
+,SUM([税込金額]) AS [税込金額]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :createDateTime
   AND [作成日時] = :aspitId
@@ -3089,17 +3403,21 @@ GROUP BY
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3108,7 +3426,7 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('displayFlag', $isKamokuFlg ? 2 : 3);
+        $stmt->bindIntValue('displayFlag', $isKamokuFlg ? 3 : 5);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
@@ -3124,8 +3442,75 @@ SQL;
      */
     private function insertKamokuData(string $createDateTime, array $requestData)
     {
+        //改ページキーを取得
         //SQL構築
         $sql = <<<SQL
+SELECT
+ RIGHT('00000000' + CONVERT(VARCHAR,[企業CD]), 8)
+     + RIGHT('0000' + CONVERT(VARCHAR,[店舗CD]), 4)
+     + RIGHT('0000' + CONVERT(VARCHAR,[部門CD]), 4)
+     + REPLACE([売上日],'/','')
+     + REPLACE([納品日],'/','') AS KeyCD
+,[企業CD]
+,[店舗CD]
+,[部門CD]
+,[売上日]
+,[納品日]
+,[科目CD]
+FROM [SVJ_納品明細書k] WITH (NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [SESSIONID] = :aspitId
+  AND [選択ﾌﾗｸﾞ] = 1
+  AND [表示ﾌﾗｸﾞ] = 0
+GROUP BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[売上日]
+,[納品日]
+,[科目CD]
+ORDER BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[売上日]
+,[納品日]
+,[科目CD]
+SQL;
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //複数項目取得
+        $meisaiData = $stmt->selectArrayData();
+
+
+        //伝票ごとのループ
+        $key = '';
+        $kamokuCode = '';
+        $rowCnt = 0;
+        foreach ($meisaiData as $row) {
+            //前回改ページキーと一致しない値があるか判定
+            if ($key == $row['keyCD']) {
+                //行番号のセット
+                if ($kamokuCode == $row['科目CD']) {
+                    $rowCnt = 0;
+                } else {
+                    $rowCnt++;
+                }
+            } else {
+                //行番号をクリア
+                $rowCnt = 0;
+            }
+
+
+            //SQL構築
+            $sql = <<<SQL
 INSERT INTO [SVJ_納品明細書k]
 ([SESSIONID]
 ,[作成日時]
@@ -3135,10 +3520,14 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[違算ﾌﾗｸﾞ]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
@@ -3146,16 +3535,18 @@ INSERT INTO [SVJ_納品明細書k]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[行番号]
 ,[合計金額]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3166,30 +3557,42 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
-,3 AS [表示ﾌﾗｸﾞ]
-,0 AS [控ﾌﾗｸﾞ]
-,0 AS [ﾍﾟｰｼﾞ数]
-,99999999 AS [伝票番号]
+,[部門名称]
+,4 AS 表示ﾌﾗｸﾞ
+,0 AS 控ﾌﾗｸﾞ
+,0 AS ﾍﾟｰｼﾞ数
+,0 AS 違算ﾌﾗｸﾞ
+,1 AS 選択ﾌﾗｸﾞ
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,99999999 AS 伝票番号
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
-,0 AS [行番号]
-,SUM([合計金額]) AS [合計金額]
-,1 AS [選択ﾌﾗｸﾞ]
-,0 AS [初回登録ﾌﾗｸﾞ]
+,[売上日]
+,[納品日]
+,:lineNum AS 行番号
+,SUM([合計金額]) AS 合計金額
+,SUM([消費税]) AS 消費税
+,SUM([税込金額]) AS 税込金額
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :createDateTime
   AND [作成日時] = :aspitId
+  AND [企業CD] = :kigyoCode
+  AND [店舗CD] = :tenpoCode
+  AND [部門CD] = :bumonCode
+  AND [科目CD] = :kamokuCode
+  AND [売上日] = :uriageDate
+  AND [納品日] = :nouhinDate
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -3201,31 +3604,53 @@ GROUP BY
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
 ,[科目CD]
 ,[科目名称]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
+ORDER BY
+ [企業CD]
+,[店舗CD]
+,[部門CD]
+,[売上日]
+,[納品日]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+            if ($requestData['previewType'] != "2") {
+                //選択データ出力押下以外の場合
+                $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('lineNum', $rowCnt);
+            $stmt->bindIntValue('kigyoCode', $row['企業CD']);
+            $stmt->bindIntValue('tenpoCode', $row['店舗CD']);
+            $stmt->bindIntValue('bumonCode', $row['部門CD']);
+            $stmt->bindIntValue('kamokuCode', $row['科目CD']);
+            $stmt->bindStrValue('uriageDate', $row['売上日']);
+            $stmt->bindStrValue('nouhinDate', $row['納品日']);
+            //SQL実行
+            $stmt->executeSql();
+
+            //キーを更新
+            $key = $row['keyCD'];
+            $kamokuCode = $row['科目CD'];
         }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //SQL実行
-        $stmt->executeSql();
     }
 
     /**
@@ -3244,12 +3669,18 @@ SELECT
   '旧税率対象' AS [旧税率対象ﾗﾍﾞﾙ]
  ,SUM([合計欄_旧税率_消費税]) AS [合計欄_旧税率_消費税]
  ,SUM([合計欄_旧税率_税抜合計]) AS [合計欄_旧税率_税抜合計]
- ,REPLACE(CONVERT(varchar,[合計欄_軽減税率_税率値]) + '%対象', '.00', '') AS [合計欄_軽減税率_税率値ﾗﾍﾞﾙ]
+ ,SUM([合計欄_旧税率_税込合計]) AS [合計欄_旧税率_税込合計]
+ ,SUM([合計欄_旧税率_内税込合計]) AS [合計欄_旧税率_内税込合計]
+ ,MAX(CASE WHEN [合計欄_旧税率_税込合計] = 0 THEN [合計欄_軽減税率_税率値] ELSE 0 END) AS [合計欄_軽減税率_税率値]
  ,SUM([合計欄_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
  ,SUM([合計欄_軽減税率_税抜合計]) AS [合計欄_軽減税率_税抜合計]
- ,REPLACE(CONVERT(varchar,[合計欄_標準税率_税率値]) + '%対象', '.00', '') AS [合計欄_標準税率_税率値ﾗﾍﾞﾙ]
+ ,SUM([合計欄_軽減税率_税込合計]) AS [合計欄_軽減税率_税込合計]
+ ,SUM([合計欄_軽減税率_内税込合計]) AS [合計欄_軽減税率_内税込合計]
+ ,MAX(CASE WHEN [合計欄_旧税率_税込合計] = 0 THEN [合計欄_標準税率_税率値] ELSE 0 END) AS [合計欄_標準税率_税率値]
  ,SUM([合計欄_標準税率_消費税]) AS [合計欄_標準税率_消費税]
  ,SUM([合計欄_標準税率_税抜合計]) AS [合計欄_標準税率_税抜合計]
+ ,SUM([合計欄_標準税率_税込合計]) AS [合計欄_標準税率_税込合計]
+ ,SUM([合計欄_標準税率_内税込合計]) AS [合計欄_標準税率_内税込合計]
  ,'非課税対象' AS [非課税対象ﾗﾍﾞﾙ]
  ,0 AS [合計欄_非課税_消費税]
  ,SUM([合計欄_非課税合計]) AS [合計欄_非課税合計]
@@ -3258,28 +3689,32 @@ SELECT
  ,[部門CD]
  ,[仕入先CD]
  ,[営業所CD]
- ,[仕入日]
- ,[精算仕入日]
- ,[発注日]
- ,[税出力区分]
+ ,[消費税計算方法区分]
+ ,[消費税計算方法切替日]
+ ,[売上日]
+ ,[消費税計算区分]
+ ,[納品日]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :createDateTime
   AND [作成日時] = :aspitId
   AND [選択ﾌﾗｸﾞ] = 1
-  AND [表示ﾌﾗｸﾞ] = 1
+  AND [店舗仕入単価設定区分] <> 1
   AND [行番号] = 1
 GROUP BY
  [企業CD]
 ,[店舗CD]
 ,[部門CD]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[仕入先CD]
 ,[営業所CD]
-,[仕入日]
-,[精算仕入日]
-,[発注日]
-,[合計欄_軽減税率_税率値]
-,[合計欄_標準税率_税率値]
-,[税出力区分]
+,[売上日]
+,[納品日]
+,[店舗仕入単価設定区分]
+,[単価ラベル]
+,[消費税計算区分]
+,[消費税計算方法区分]
+,[消費税計算方法切替日]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3297,27 +3732,27 @@ SQL;
         //合計情報毎のループ
         foreach ($meisaiData as $row) {
 
-            if ($row['税出力区分'] == "1") {
-                //税出力区分=1(伝票単位)の場合
+            if ($row['消費税計算区分'] == "1") {
+                //消費税計算区分=1(伝票単位)の場合
                 //登録用データ作成（縦持ち）
                 $tmpDataList = [];
-                if ($row['合計欄_旧税率_税抜合計']) {
+                if ($row['合計欄_旧税率_税込合計']) {
                     $tmpDataList[] = [
                         'label' => $row['旧税率対象ﾗﾍﾞﾙ'],
                         'rate'  => $row['合計欄_旧税率_消費税'],
                         'sum'   => $row['合計欄_旧税率_税抜合計'],
                     ];
                 }
-                if ($row['合計欄_軽減税率_税抜合計']) {
+                if ($row['合計欄_軽減税率_税込合計']) {
                     $tmpDataList[] = [
-                        'label' => $row['合計欄_軽減税率_税率値ﾗﾍﾞﾙ'],
+                        'label' => $row['合計欄_軽減税率_税率値'] . '%対象',
                         'rate'  => $row['合計欄_軽減税率_消費税'],
                         'sum'   => $row['合計欄_軽減税率_税抜合計'],
                     ];
                 }
-                if ($row['合計欄_標準税率_税抜合計']) {
+                if ($row['合計欄_標準税率_税込合計']) {
                     $tmpDataList[] = [
-                        'label' => $row['合計欄_標準税率_税率値ﾗﾍﾞﾙ'],
+                        'label' => $row['合計欄_標準税率_税率値'] . '%対象',
                         'rate'  => $row['合計欄_標準税率_消費税'],
                         'sum'   => $row['合計欄_標準税率_税抜合計'],
                     ];
@@ -3325,30 +3760,30 @@ SQL;
                 if ($row['合計欄_非課税合計']) {
                     $tmpDataList[] = [
                         'label' => $row['非課税対象ﾗﾍﾞﾙ'],
-                        'rate'  => $row['合計欄_非課税_消費税'],
+                        'rate'  => 0,
                         'sum'   => $row['合計欄_非課税合計'],
                     ];
                 }
-                //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
+
+                if (count($tmpDataList) % 2 === 0) {
+                    //取得した税率が2の倍数ではない場合、後ろに追加
+                    $tmpDataList[] = [
+                        'label' => '',
+                        'rate'  => 0,
+                        'sum'   => 0,
+                    ];
+                }
                 $dataList = [];
-                foreach ($tmpDataList as $tmpIdx => $tmpData) {
-                    if ($tmpIdx % 2 === 0) {
-                        $dataList[] = [
-                            'displayFlag'   => ($tmpIdx === 0 ? 5 : 6),
-                            'labelTaxRate1' => $tmpData['label'],
-                            'taxRate1'      => $tmpData['rate'],
-                            'sumTaxRate1'   => $tmpData['sum'],
-                            'labelTaxRate2' => '',
-                            'taxRate2'      => 0,
-                            'sumTaxRate2'   => 0,
-                        ];
-                    } else {
-                        $dataList[intdiv($tmpIdx, 2)] = [
-                            'labelTaxRate2' => $tmpData['label'],
-                            'taxRate2'      => $tmpData['rate'],
-                            'sumTaxRate2'   => $tmpData['sum'],
-                        ];
-                    }
+                for ($i = 0; count($tmpDataList) - 1; $i = $i + 2) {
+                    $dataList[] = [
+                        'displayFlag'   => $i % 2 === 0 ? 7 : 6,
+                        'labelTaxRate1' => $tmpDataList[$i]['label'],
+                        'taxRate1'      => $tmpDataList[$i]['rate'],
+                        'sumTaxRate1'   => $tmpDataList[$i]['sum'],
+                        'labelTaxRate2' => $tmpDataList[$i + 1]['label'],
+                        'taxRate2'      => $tmpDataList[$i + 1]['rate'],
+                        'sumTaxRate2'   => $tmpDataList[$i + 1]['sum'],
+                    ];
                 }
 
                 foreach ($dataList as $data) {
@@ -3363,31 +3798,33 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[行番号]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
-,[ラベル用_税率1]
-,[消費税_税率1]
-,[合計金額_税率1]
-,[ラベル用_税率2]
-,[消費税_税率2]
-,[合計金額_税率2]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[ラベル用_税率1]
+,[合計金額_税率1]
+,[消費税_税率1]
+,[ラベル用_税率2]
+,[合計金額_税率2]
+,[消費税_税率2]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3398,31 +3835,33 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,:displayFlag AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
-,99999999
+,1 AS [選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,99999999 AS [伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,0 AS [科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
-,0 AS [行番号]
-,1 AS [選択ﾌﾗｸﾞ]
-,0 AS [初回登録ﾌﾗｸﾞ]
+,[売上日]
+,[納品日]
+,0 AS 行番号
+,[店舗仕入単価設定区分]
+,[単価ラベル]
+,[インボイス利用不可文言]
 ,:labelTaxRate1 AS [ラベル用_税率1]
 ,:taxRate1 AS [消費税_税率1]
 ,:sumTaxRate1 AS [合計金額_税率1]
 ,:labelTaxRate2 AS [ラベル用_税率2]
 ,:taxRate2 AS [消費税_税率2]
 ,:sumTaxRate2 AS [合計金額_税率2]
-,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :createDateTime
   AND [作成日時] = :aspitId
@@ -3434,9 +3873,8 @@ WHERE [SESSIONID] = :createDateTime
   AND [部門CD] = :bumonCode
   AND [仕入先CD] = :shiiresakiCode
   AND [営業所CD] = :eigyoshoCode
-  AND [精算仕入日] = :seisanShiireDate
-  AND [発注日] = :hacchuDate
-  AND [仕入日] = :shiireDate
+  AND [売上日] = :uriageDate
+  AND [納品日] = :nouhinDate
 GROUP BY
  [SESSIONID]
 ,[作成日時]
@@ -3446,17 +3884,21 @@ GROUP BY
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 SQL;
 
                     if ($requestData['previewType'] != "2") {
@@ -3510,23 +3952,27 @@ INSERT INTO [SVJ_納品明細書k]
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
 ,[表示ﾌﾗｸﾞ]
 ,[控ﾌﾗｸﾞ]
 ,[ﾍﾟｰｼﾞ数]
+,[選択ﾌﾗｸﾞ]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[伝票番号]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[行番号]
-,[税出力区分]
-,[選択ﾌﾗｸﾞ]
-,[初回登録ﾌﾗｸﾞ]
+,[合計金額]
+,[消費税]
+,[税込金額]
+,[店舗仕入単価設定区分]
+,[単価ラベル]
+,[インボイス利用不可文言]
 ,[合計欄_税抜合計]
 ,[合計欄_消費税]
 ,[合計欄_税込合計]
@@ -3545,10 +3991,9 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_標準税率_税込合計]
 ,[合計欄_標準税率_内税込合計]
 ,[合計欄_非課税合計]
-,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
-,[合計金額]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3559,45 +4004,48 @@ SELECT
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
-,7 AS [表示ﾌﾗｸﾞ]
-,0 AS [控ﾌﾗｸﾞ]
-,0 AS [ﾍﾟｰｼﾞ数]
-,99999999 AS [伝票番号]
+,[部門名称]
+,8 AS 表示ﾌﾗｸﾞ
+,0 AS 控ﾌﾗｸﾞ
+,0 AS ﾍﾟｰｼﾞ数
+,1 AS 選択ﾌﾗｸﾞ
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
+,99999999 AS 伝票番号
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,0 AS [科目CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
-,0 AS [行番号]
-,[税出力区分]
-,1 AS [選択ﾌﾗｸ]
-,0 AS [初回登録ﾌﾗｸﾞ]
-,SUM([合計欄_税抜合計])
-,SUM([合計欄_消費税])
-,SUM([合計欄_税込合計])
-,SUM([合計欄_旧税率_税抜合計])
-,SUM([合計欄_旧税率_消費税])
-,SUM([合計欄_旧税率_税込合計])
-,SUM([合計欄_旧税率_内税込合計])
-,MAX([合計欄_軽減税率_税率値])
-,SUM([合計欄_軽減税率_税抜合計])
-,SUM([合計欄_軽減税率_消費税])
-,SUM([合計欄_軽減税率_税込合計])
-,SUM([合計欄_軽減税率_内税込合計])
-,MAX([合計欄_標準税率_税率値])
-,SUM([合計欄_標準税率_税抜合計])
-,SUM([合計欄_標準税率_消費税])
-,SUM([合計欄_標準税率_税込合計])
-,SUM([合計欄_標準税率_内税込合計])
-,SUM([合計欄_非課税合計])
+,[売上日]
+,[納品日]
+,0 AS 行番号
+,SUM([合計金額]) AS 合計金額
+,SUM([消費税]) AS 消費税
+,SUM([税込金額]) AS 税込金額
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
-,SUM([合計金額])
+,[インボイス利用不可文言]
+,SUM([合計欄_税抜合計]) AS 合計欄_税抜合計
+,SUM([合計欄_消費税]) AS 合計欄_消費税
+,SUM([合計欄_税込合計]) AS 合計欄_税込合計
+,SUM([合計欄_旧税率_税抜合計]) AS 合計欄_旧税率_税抜合計
+,SUM([合計欄_旧税率_消費税]) AS 合計欄_旧税率_消費税
+,SUM([合計欄_旧税率_税込合計]) AS 合計欄_旧税率_税込合計
+,SUM([合計欄_旧税率_内税込合計]) AS 合計欄_旧税率_内税込合計
+,MAX([合計欄_軽減税率_税率値]) AS 合計欄_軽減税率_税率値
+,SUM([合計欄_軽減税率_税抜合計]) AS 合計欄_軽減税率_税抜合計
+,SUM([合計欄_軽減税率_消費税]) AS 合計欄_軽減税率_消費税
+,SUM([合計欄_軽減税率_税込合計]) AS 合計欄_軽減税率_税込合計
+,SUM([合計欄_軽減税率_内税込合計]) AS 合計欄_軽減税率_内税込合計
+,MAX([合計欄_標準税率_税率値]) AS 合計欄_標準税率_税率値
+,SUM([合計欄_標準税率_税抜合計]) AS 合計欄_標準税率_税抜合計
+,SUM([合計欄_標準税率_消費税]) AS 合計欄_標準税率_消費税
+,SUM([合計欄_標準税率_税込合計]) AS 合計欄_標準税率_税込合計
+,SUM([合計欄_標準税率_内税込合計]) AS 合計欄_標準税率_内税込合計
+,SUM([合計欄_非課税合計]) AS 合計欄_非課税合計
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :createDateTime
   AND [作成日時] = :aspitId
@@ -3612,18 +4060,21 @@ GROUP BY
 ,[店舗CD]
 ,[店舗名]
 ,[部門CD]
-,[部門名]
+,[部門名称]
+,[会社名表示ﾌﾗｸﾞ]
+,[消費税計算区分]
 ,[仕入先CD]
 ,[仕入先名]
 ,[営業所CD]
 ,[営業所名]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
-,[税出力区分]
+,[売上日]
+,[納品日]
+,[店舗仕入単価設定区分]
 ,[単価ラベル]
-,[適格請求書発行事業者番号]
-,[適格請求書_確認メッセージ]
+,[インボイス利用不可文言]
+,[表示順用配送ﾙｰﾄCD]
+,[表示順用優先順位]
+,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3651,44 +4102,42 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [企業CD]
+ RIGHT('00000000' + CONVERT(VARCHAR,[企業CD]), 8)
+     + RIGHT('0000' + CONVERT(VARCHAR,[店舗CD]), 4)
+     + RIGHT('0000' + CONVERT(VARCHAR,[部門CD]), 4)
+     + REPLACE([売上日],'/','')
+     + REPLACE([納品日],'/','') AS [改ページキー]
+,[企業CD]
 ,[店舗CD]
 ,[部門CD]
-,[仕入先CD]
-,[営業所CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[伝票番号]
 FROM [SVJ_納品明細書k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
   AND [選択ﾌﾗｸﾞ] = 1
-GROUP BY
- [企業CD]
-,[店舗CD]
-,[部門CD]
-,[仕入先CD]
-,[営業所CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
-,[伝票番号]
+  AND [表示ﾌﾗｸﾞ] IN (0)
 ORDER BY
  [企業CD]
 ,[店舗CD]
 ,[部門CD]
-,[仕入先CD]
-,[営業所CD]
-,[精算仕入日]
-,[発注日]
-,[仕入日]
+,[売上日]
+,[納品日]
 ,[伝票番号]
+,[行番号]
+,[表示ﾌﾗｸﾞ]
 SQL;
 
         if ($requestData['previewType'] != "2") {
             //選択データ出力押下以外の場合
             $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
+        if ($requestData['outputCondition_subject']) {
+            //科目計選択時
+            $sql = str_replace('AND [表示ﾌﾗｸﾞ] IN (0)', 'AND [表示ﾌﾗｸﾞ] IN (0,4)', $sql);
+        } else {
+            $sql = str_replace('AND [表示ﾌﾗｸﾞ] IN (0)', 'AND [表示ﾌﾗｸﾞ] IN (0,5,6)', $sql);
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3698,36 +4147,24 @@ SQL;
         $meisaiData = $stmt->selectArrayData();
 
         //伝票ごとのループ
-        $keyArray = [];
+        $key = $meisaiData[0]['改ページキー'];
+        $denpyoNo = $meisaiData[0]['伝票番号'];
         $page = 1;
         $denpyoCnt = 0;
         foreach ($meisaiData as $row) {
-            if ($keyArray) {
-                //前回改ページキーと一致しない値があるか判定
-                $diffKeyArray = array_diff_key($row, $keyArray);
-                foreach ($diffKeyArray as $diffKey => $diffValue) {
-                    //改ページキーと一致しない値がある
-                    $page = $page + 2;
-                    $denpyoCnt = 0;
-                    //改ページキーをリセット
-                    $keyArray[$diffKey] = $diffValue;
+            if ($denpyoNo != '99999999' && $row['伝票番号'] != '99999999') {
+                if ($denpyoNo != $row['伝票番号']) {
+                    $denpyoCnt++;
                 }
-            } else {
-                //初回は、改ページキーを登録
-                $keyArray = $row;
-            }
-            $denpyoCnt++;
-
-            //伝票数が4を超えている場合改ページ
-            if ($denpyoCnt > 4) {
-                $page = $page + 2;
-                $denpyoCnt = 1;
-                //改ページキーをリセット
-                $keyArray = $row;
-            }
-
-            //SQL構築
-            $sql = <<<SQL
+                //前回のデータとキー項目が同じかどうか
+                if ($key != $row['改ページキー']) {
+                    //ページ数をカウントアップ
+                    $page += 2;
+                    $denpyoCnt++;
+                }
+                //ページ数をUpdate
+                //SQL構築
+                $sql = <<<SQL
 UPDATE [SVJ_納品明細書k]
 SET ﾍﾟｰｼﾞ数 = :page
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
@@ -3736,87 +4173,79 @@ WHERE [作成日時] = :createDateTime
   AND [企業CD] = :kigyoCode
   AND [店舗CD] = :tenpoCode
   AND [部門CD] = :bumonCode
-  AND [仕入先CD] = :shiiresakiCode
-  AND [営業所CD] = :eigyoshoCode
-  AND [精算仕入日] = :seisanShiireDate
-  AND [発注日] = :hacchuDate
-  AND [仕入日] = :shiireDate
+  AND [売上日] = :uriageDate
+  AND [納品日] = :nouhinDate
   AND [伝票番号] = :denpyoNo
+  AND [選択ﾌﾗｸﾞ] = 1
 SQL;
 
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('page', $page);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->bindIntValue('kigyoCode', $row['企業CD']);
-            $stmt->bindIntValue('tenpoCode', $row['店舗CD']);
-            $stmt->bindIntValue('bumonCode', $row['部門CD']);
-            $stmt->bindIntValue('shiiresakiCode', $row['仕入先CD']);
-            $stmt->bindIntValue('eigyoshoCode', $row['営業所CD']);
-            $stmt->bindStrValue('seisanShiireDate', $row['精算仕入日']);
-            $stmt->bindStrValue('hacchuDate', $row['発注日']);
-            $stmt->bindStrValue('shiireDate', $row['仕入日']);
-            $stmt->bindIntValue('denpyoNo', $row['伝票番号']);
-            //SQL実行
-            $stmt->executeSql();
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('page', $page);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('kigyoCode', $row['企業CD']);
+                $stmt->bindIntValue('tenpoCode', $row['店舗CD']);
+                $stmt->bindIntValue('bumonCode', $row['部門CD']);
+                $stmt->bindStrValue('uriageDate', $row['売上日']);
+                $stmt->bindStrValue('nouhinDate', $row['納品日']);
+                $stmt->bindIntValue('denpyoNo', $row['伝票番号']);
+                //SQL実行
+                $stmt->executeSql();
+
+                //明細が4つになったらページをカウントアップ
+                if ($denpyoCnt % 4 == 0) {
+                    $page = $page + 2;
+                    $denpyoCnt = 0;
+                }
+            } else {
+                if ($denpyoCnt == 0) {
+                    $denpyoCnt = 1;
+                }
+            }
+            $key = $row['改ページキー'];
+            $denpyoNo = $row['伝票番号'];
         }
 
     }
 
     /**
-     * 各種合計データの登録処理。(科目計レコードの行番号をセット)
+     * 各種合計データの登録処理。(FC企業関連データの追加行(空行、備考行など)への更新)
      *
      * @param string $createDateTime ワークテーブルの[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateKamokuLineNumber(string $createDateTime)
+    private function updateFCKigyoData(string $createDateTime)
     {
-        //改ページキーを取得
+        //FCｵｰﾅｰ企業名称を表示する設定のもののみ更新
         //SQL構築
         $sql = <<<SQL
-SELECT
- [ﾍﾟｰｼﾞ数]
-,MIN([科目CD]) AS [科目CD]
-FROM [SVJ_納品明細書k] WITH (NOLOCK)
-WHERE [作成日時] = :createDateTime
-  AND [SESSIONID] = :aspitId
-  AND [表示ﾌﾗｸﾞ] = 3
-GROUP BY [ﾍﾟｰｼﾞ数]
-ORDER BY [ﾍﾟｰｼﾞ数]
+UPDATE [SVJ_納品明細書k]
+ SET
+  [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] = 1
+ ,[FCｵｰﾅｰ企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ ,[FCｵｰﾅｰ企業名] = [M_企業].[企業名称]
+ FROM [SVJ_納品明細書k] AS TMP_納品明細書 WITH (NOLOCK)
+ LEFT JOIN [M_店舗] WITH (NOLOCK)
+    ON [TMP_納品明細書].[企業CD] = [M_店舗].[企業CD]
+   AND [TMP_納品明細書].[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_企業] WITH (NOLOCK)
+    ON [M_店舗].[FCｵｰﾅｰ企業CD] = [M_企業].[企業CD]
+ LEFT JOIN [M_取引設定] WITH (NOLOCK)
+    ON [TMP_納品明細書].[企業CD] = [M_取引設定].[企業CD]
+   AND [TMP_納品明細書].[仕入先CD] = [M_取引設定].[仕入先CD]
+ WHERE [TMP_納品明細書].[SESSIONID] = :createDateTime
+   AND [TMP_納品明細書].[作成日時] = :aspitId
+   AND [TMP_納品明細書].[選択ﾌﾗｸﾞ] = 1
+   AND [M_取引設定].[FCｵｰﾅｰ企業名称表示区分] = 1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //複数項目取得
-        $meisaiData = $stmt->selectArrayData();
-
-        //ﾍﾟｰｼﾞ数のループ
-        for ($xIdx = 0; $xIdx <= count($meisaiData) - 1; $xIdx++) {
-
-            //SQL構築
-            $sql = <<<SQL
-UPDATE [SVJ_納品明細書k]
-SET 行番号 = 1
-FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [作成日時] = :createDateTime
-  AND [SESSIONID] = :aspitId
-  AND [表示ﾌﾗｸﾞ] = 3   --科目計
-  AND [ﾍﾟｰｼﾞ数] = :page
-  AND [科目CD] <> :kamokuCode
-SQL;
-
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
-            $stmt->bindIntValue('page', $meisaiData[$xIdx]['ﾍﾟｰｼﾞ数']);
-            $stmt->bindStrValue('kamokuCode', $meisaiData[$xIdx]['科目CD']);
-            //SQL実行
-            $stmt->executeSql();
-        }
+        //SQL実行
+        $stmt->executeSql();
 
     }
     //endregion

@@ -137,6 +137,36 @@ SQL;
         return $settingList;
 
     }
+
+    /**
+     * 企業リストの存在チェック処理。
+     *
+     * 仕入先用のため、Tsr350Daoでは使用しない
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        //Tsr350Daoでは使用しない
+        throw new AspitDatabaseUnexpectedException();
+    }
+
+    /**
+     * 科目リストの存在チェック処理。
+     *
+     * 仕入先用のため、Tsr350Daoでは使用しない
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKamokuList(array $criteria): bool
+    {
+        //Tsr350Daoでは使用しない
+        throw new AspitDatabaseUnexpectedException();
+    }
     //endregion
 
     //region ワークテーブルの操作関連のサンプルメソッド群
@@ -455,8 +485,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectSettingList(bool $isNew, array $requestData): array
+    public function selectSettingList(bool $isNew, array $requestData): array
     {
         $resultData = [];
         if ($isNew) {
@@ -485,8 +514,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public
-    function selectSettingListNew(array $requestData): array
+    private function selectSettingListNew(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -541,7 +569,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingMeisaiListNew(array $requestData): array
+    private function selectSettingMeisaiListNew(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -589,7 +617,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingListOld(array $requestData): array
+    private function selectSettingListOld(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -652,7 +680,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingMeisaiListOld(array $row): array
+    private function selectSettingMeisaiListOld(array $row): array
     {
         //SQL構築
         $sql = <<<SQL
