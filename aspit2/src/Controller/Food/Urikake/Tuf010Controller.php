@@ -32,7 +32,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.10a';
+    const REVISION = '24.10.10b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
