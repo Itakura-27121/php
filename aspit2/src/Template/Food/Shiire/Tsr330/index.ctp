@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  *
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 ?>
 
@@ -119,7 +120,7 @@ use App\View\AspitFoodView;
                 </label>
             </td>
             <td>
-                <?= $this->AspitFood->radio('meisaiOutputContentsMethod_k', ['1' => '店舗合計', '2' => '部門合計', '3' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'], ['val' => '5']) ?>
+                <?= $this->AspitFood->radio('meisaiOutputContentsMethod_k', ['1' => '店舗合計', '2' => '部門合計', '8' => '営業所合計', '3' => '科目合計', '4' => '伝票合計(店舗部門順)', '9' => '伝票合計(仕入先営業所順)', '5' => '伝票明細(店舗部門順)', '10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
             </td>
         </tr>
         <tr>
@@ -142,6 +143,9 @@ use App\View\AspitFoodView;
                 </label>
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalBumonCheckBox_k', ['checked' => '1']) ?>部門小計
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('subtotalEigyoushoCheckBox_k', ['checked' => '0']) ?>営業所小計
                 </label>
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalKamokuCheckBox_k', ['checked' => '0']) ?>科目小計
@@ -246,9 +250,9 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php if ($isTenpo): ?>
-                    <?= $this->AspitFood->radio('newPageMethod_s', ['1' => '仕入先単位', '3' => '部門単位'], ['val' => '1']) ?>
+                    <?= $this->AspitFood->radio('newPageMethod_s', ['1' => '仕入先単位', '3' => '部門単位', '4' => '営業所単位'], ['val' => '1']) ?>
                 <?php else: ?>
-                    <?= $this->AspitFood->radio('newPageMethod_s', ['1' => '仕入先単位', '2' => '店舗単位', '3' => '部門単位'], ['val' => '1']) ?>
+                    <?= $this->AspitFood->radio('newPageMethod_s', ['1' => '仕入先単位', '2' => '店舗単位', '3' => '部門単位', '4' => '営業所単位'], ['val' => '1']) ?>
                 <?php endif; ?>
             </td>
         </tr>
@@ -262,14 +266,28 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?php if ($isTenpo): ?>
-                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['2' => '部門合計', '3' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'], ['val' => '5']) ?>
+                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['2' => '部門合計', '8' => '営業所合計', '3' => '科目合計', '4' => '伝票合計(店舗部門順)', '9' => '伝票合計(仕入先営業所順)', '5' => '伝票明細(店舗部門順)']) ?>
+                    <label>
+                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox_s', ['checked' => '0']) ?>
+                        条件に一致する明細のみ出力）
+                    </label>
+                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
+                    <label>
+                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox2_s', ['checked' => '0']) ?>
+                        条件に一致する明細のみ出力）
+                    </label>
                 <?php else: ?>
-                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['1' => '店舗合計', '2' => '部門合計', '3' => '科目合計', '4' => '伝票合計', '5' => '伝票明細'], ['val' => '5']) ?>
+                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['1' => '店舗合計', '2' => '部門合計', '8' => '営業所合計', '3' => '科目合計', '4' => '伝票合計(店舗部門順)', '9' => '伝票合計(仕入先営業所順)', '5' => '伝票明細(店舗部門順)']) ?>
+                    <label>
+                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox_s', ['checked' => '0']) ?>
+                        条件に一致する明細のみ出力）
+                    </label>
+                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
+                    <label>
+                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox2_s', ['checked' => '0']) ?>
+                        条件に一致する明細のみ出力）
+                    </label>
                 <?php endif; ?>
-                <label>
-                    （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox_s', ['checked' => '0']) ?>
-                    条件に一致する明細のみ出力）
-                </label>
             </td>
         </tr>
         <tr>
@@ -294,6 +312,9 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalBumonCheckBox_s', ['checked' => '1']) ?>部門小計
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('subtotalEigyoushoCheckBox_s', ['checked' => '0']) ?>営業所小計
                 </label>
                 <label>
                     <?= $this->AspitFood->checkbox('subtotalKamokuCheckBox_s', ['checked' => '0']) ?>科目小計
@@ -413,6 +434,36 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field">
                 <?= $this->AspitFood->text('bumonName_s', 100, ['val' => h($searchFormData['bumonName_s'])]); ?>
+                　部分一致（複数指定の場合は、スペース区切り
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label>営業所コード</label>
+            </td>
+            <td>
+                <div class="flexbox-flex-start">
+                    <div id="eigyoushoCodeRangeArea_s">
+                        <?= $this->AspitFood->text('eigyoushoCodeFrom_s', 4, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeFrom_s'])]); ?>
+                        ～
+                        <?= $this->AspitFood->text('eigyoushoCodeTo_s', 4, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeTo_s'])]); ?>
+                    </div>
+                    <div id="eigyoushoCodeListArea_s" class="display-none">
+                        <textarea name="eigyoushoCodeList_s" id="eigyoushoCodeList_s" title="コード(複数)"
+                                  rows="5"><?= h($searchFormData['eigyoushoCodeList_s']) ?></textarea>
+                    </div>
+                    <div id="eigyoushoCodeMethodArea_s">
+                        <?= $this->AspitFood->radio('eigyoushoCodeMethod_s', [CodeMethod::VALUE => '値指定', CodeMethod::MULTIPLE => '複数指定', CodeMethod::RANGE => '範囲指定'], ['val' => CodeMethod::VALUE]); ?>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label">
+                <label for="eigyoushoName_s">営業所名</label>
+            </td>
+            <td class="cell-criteria-field">
+                <?= $this->AspitFood->text('eigyoushoName_s', 100, ['val' => h($searchFormData['eigyoushoName_s'])]); ?>
                 　部分一致（複数指定の場合は、スペース区切り
             </td>
         </tr>

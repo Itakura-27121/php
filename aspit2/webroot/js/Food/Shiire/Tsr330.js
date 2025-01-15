@@ -23,6 +23,7 @@
  * @property {Object} houseShiiresakiCodeFrom_s
  * @property {Object} tenpoCodeFrom_s
  * @property {Object} bumonCodeFrom_s
+ * @property {Object} eigyoushoCodeFrom_s
  * @property {Object} kamokuCodeFrom_s
  * @property {Object} voucherNumberFrom_s
  * @property {Object} voucherSumAmountFrom_s
@@ -35,6 +36,7 @@
  * @property {Object} houseShiiresakiCodeTo_s
  * @property {Object} tenpoCodeTo_s
  * @property {Object} bumonCodeTo_s
+ * @property {Object} eigyoushoCodeTo_s
  * @property {Object} kamokuCodeTo_s
  * @property {Object} voucherNumberTo_s
  * @property {Object} voucherSumAmountTo_s
@@ -47,6 +49,7 @@
  * @property {Object} houseShiiresakiCodeList_s
  * @property {Object} tenpoCodeList_s
  * @property {Object} bumonCodeList_s
+ * @property {Object} eigyoushoCodeList_s
  * @property {Object} kamokuCodeList_s
  * @property {Object} voucherNumberList_s
  * @property {Object} kigyoShokuzaiCodeList_s
@@ -59,6 +62,7 @@
  * @property {Object} houseShiiresakiCodeMethod_s
  * @property {Object} tenpoCodeMethod_s
  * @property {Object} bumonCodeMethod_s
+ * @property {Object} eigyoushoCodeMethod_s
  * @property {Object} kamokuCodeMethod_s
  * @property {Object} paymentKubunMethod_s
  * @property {Object} voucherKubunMethod_s
@@ -72,6 +76,7 @@
  * @property {Object} subtotalChikuCheckBox_k
  * @property {Object} subtotalTenpoCheckBox_k
  * @property {Object} subtotalBumonCheckBox_k
+ * @property {Object} subtotalEigyoushoCheckBox_k
  * @property {Object} subtotalKamokuCheckBox_k
  * @property {Object} subtotalVoucherCheckBox_k
  * @property {Object} shiiresakiName_k
@@ -80,11 +85,13 @@
  * @property {Object} subtotalChikuCheckBox_s
  * @property {Object} subtotalTenpoCheckBox_s
  * @property {Object} subtotalBumonCheckBox_s
+ * @property {Object} subtotalEigyoushoCheckBox_s
  * @property {Object} subtotalKamokuCheckBox_s
  * @property {Object} subtotalVoucherCheckBox_s
  * @property {Object} shiiresakiName_s
  * @property {Object} tenpoName_s
  * @property {Object} bumonName_s
+ * @property {Object} eigyoushoName_s
  * @property {Object} kamokuName_s
  * @property {Object} remarks_s
  * @property {Object} kigyoShokuzaiName_s
@@ -306,6 +313,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=tenpoCodeMethod_s]", asChangeTenpoCodeMethod_s);
     //検索フォーム：仕入帳の部門コード・指定方法
     $(document).on("change", "#searchForm input[name=bumonCodeMethod_s]", asChangeBumonCodeMethod_s);
+    //検索フォーム：仕入帳の営業所コード・指定方法
+    $(document).on("change", "#searchForm input[name=eigyoushoCodeMethod_s]", asChangeEigyoushoCodeMethod_s);
     //検索フォーム：仕入帳の科目コード・指定方法
     $(document).on("change", "#searchForm input[name=kamokuCodeMethod_s]", asChangeKamokuCodeMethod_s);
     //検索フォーム：仕入帳の伝票番号・指定方法
@@ -391,12 +400,14 @@ function asInitialize(vResetFlg) {
         $(searchForm.subtotalChikuCheckBox_k).prop("checked", aspit.loadCookie("subtotalChikuCheckBox_k"));
         $(searchForm.subtotalTenpoCheckBox_k).prop("checked", aspit.loadCookie("subtotalTenpoCheckBox_k"));
         $(searchForm.subtotalBumonCheckBox_k).prop("checked", aspit.loadCookie("subtotalBumonCheckBox_k"));
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("checked", aspit.loadCookie("subtotalEigyoushoCheckBox_k"));
         $(searchForm.subtotalKamokuCheckBox_k).prop("checked", aspit.loadCookie("subtotalKamokuCheckBox_k"));
         $(searchForm.subtotalVoucherCheckBox_k).prop("checked", aspit.loadCookie("subtotalVoucherCheckBox_k"));
         $(searchForm.subtotalGyotaiCheckBox_s).prop("checked", aspit.loadCookie("subtotalGyotaiCheckBox_s"));
         $(searchForm.subtotalChikuCheckBox_s).prop("checked", aspit.loadCookie("subtotalChikuCheckBox_s"));
         $(searchForm.subtotalTenpoCheckBox_s).prop("checked", aspit.loadCookie("subtotalTenpoCheckBox_s"));
         $(searchForm.subtotalBumonCheckBox_s).prop("checked", aspit.loadCookie("subtotalBumonCheckBox_s"));
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("checked", aspit.loadCookie("subtotalEigyoushoCheckBox_s"));
         $(searchForm.subtotalKamokuCheckBox_s).prop("checked", aspit.loadCookie("subtotalKamokuCheckBox_s"));
         $(searchForm.subtotalVoucherCheckBox_s).prop("checked", aspit.loadCookie("subtotalVoucherCheckBox_s"));
     } else {
@@ -426,6 +437,7 @@ function asInitialize(vResetFlg) {
     asChangeHouseShiiresakiCodeMethod_s();
     asChangeTenpoCodeMethod_s();
     asChangeBumonCodeMethod_s();
+    asChangeEigyoushoCodeMethod_s();
     asChangeKamokuCodeMethod_s();
     asChangeVoucherNumberMethod_s();
     asChangeVoucherSumAmountMethod_s();
@@ -473,6 +485,7 @@ function asOnClickSearchExecute() {
     aspit.saveCookie("meisaiOutputContentsMethod_s", $(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val());
     aspit.saveCookie("meisaiOutputContentsCheckBox_s", $(searchForm.meisaiOutputContentsCheckBox_s).filter(":checked").val());
     aspit.saveCookie("subtotalBumonCheckBox_s", $(searchForm.subtotalBumonCheckBox_s).filter(":checked").val());
+    aspit.saveCookie("subtotalEigyoushoCheckBox_s", $(searchForm.subtotalEigyoushoCheckBox_s).filter(":checked").val());
     aspit.saveCookie("subtotalKamokuCheckBox_s", $(searchForm.subtotalKamokuCheckBox_s).filter(":checked").val());
     aspit.saveCookie("subtotalVoucherCheckBox_s", $(searchForm.subtotalVoucherCheckBox_s).filter(":checked").val());
     aspit.saveCookie("meisaiOutputContentsMethod_k", $(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val());
@@ -480,6 +493,7 @@ function asOnClickSearchExecute() {
     aspit.saveCookie("subtotalChikuCheckBox_k", $(searchForm.subtotalChikuCheckBox_k).filter(":checked").val());
     aspit.saveCookie("subtotalTenpoCheckBox_k", $(searchForm.subtotalTenpoCheckBox_k).filter(":checked").val());
     aspit.saveCookie("subtotalBumonCheckBox_k", $(searchForm.subtotalBumonCheckBox_k).filter(":checked").val());
+    aspit.saveCookie("subtotalEigyoushoCheckBox_k", $(searchForm.subtotalEigyoushoCheckBox_k).filter(":checked").val());
     aspit.saveCookie("subtotalKamokuCheckBox_k", $(searchForm.subtotalKamokuCheckBox_k).filter(":checked").val());
     aspit.saveCookie("subtotalVoucherCheckBox_k", $(searchForm.subtotalVoucherCheckBox_k).filter(":checked").val());
     aspit.saveCookie("subtotalGyotaiCheckBox_s", $(searchForm.subtotalGyotaiCheckBox_s).filter(":checked").val());
@@ -1475,6 +1489,7 @@ function asOnClickOutputLog(vOutputType) {
                                 aspit.saveCookie("meisaiOutputContentsMethod_s", $(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val());
                                 aspit.saveCookie("meisaiOutputContentsCheckBox_s", $(searchForm.meisaiOutputContentsCheckBox_s).filter(":checked").val());
                                 aspit.saveCookie("subtotalBumonCheckBox_s", $(searchForm.subtotalBumonCheckBox_s).filter(":checked").val());
+                                aspit.saveCookie("subtotalEigyoushoCheckBox_s", $(searchForm.subtotalEigyoushoCheckBox_s).filter(":checked").val());
                                 aspit.saveCookie("subtotalKamokuCheckBox_s", $(searchForm.subtotalKamokuCheckBox_s).filter(":checked").val());
                                 aspit.saveCookie("subtotalVoucherCheckBox_s", $(searchForm.subtotalVoucherCheckBox_s).filter(":checked").val());
                                 aspit.saveCookie("meisaiOutputContentsMethod_k", $(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val());
@@ -1482,6 +1497,7 @@ function asOnClickOutputLog(vOutputType) {
                                 aspit.saveCookie("subtotalChikuCheckBox_k", $(searchForm.subtotalChikuCheckBox_k).filter(":checked").val());
                                 aspit.saveCookie("subtotalTenpoCheckBox_k", $(searchForm.subtotalTenpoCheckBox_k).filter(":checked").val());
                                 aspit.saveCookie("subtotalBumonCheckBox_k", $(searchForm.subtotalBumonCheckBox_k).filter(":checked").val());
+                                aspit.saveCookie("subtotalEigyoushoCheckBox_k", $(searchForm.subtotalEigyoushoCheckBox_k).filter(":checked").val());
                                 aspit.saveCookie("subtotalKamokuCheckBox_k", $(searchForm.subtotalKamokuCheckBox_k).filter(":checked").val());
                                 aspit.saveCookie("subtotalVoucherCheckBox_k", $(searchForm.subtotalVoucherCheckBox_k).filter(":checked").val());
                                 aspit.saveCookie("subtotalGyotaiCheckBox_s", $(searchForm.subtotalGyotaiCheckBox_s).filter(":checked").val());
@@ -2099,6 +2115,42 @@ function asChangeBumonCodeMethod_s() {
 }
 
 /**
+ * 仕入帳の営業所コード・指定方法の変更時処理。
+ *
+ * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
+ */
+function asChangeEigyoushoCodeMethod_s() {
+    var $eigyoushoCodeRangeArea = $("#eigyoushoCodeRangeArea_s");
+    var $eigyoushoCodeListArea = $("#eigyoushoCodeListArea_s");
+    switch ($(searchForm.eigyoushoCodeMethod_s).filter(":checked").val()) {
+        case "1":
+            //値指定
+            $(searchForm.eigyoushoCodeFrom_s).prop("disabled", false);
+            $(searchForm.eigyoushoCodeTo_s).prop("disabled", true);
+            $(searchForm.eigyoushoCodeList_s).prop("disabled", true);
+            $eigyoushoCodeListArea.hide();
+            $eigyoushoCodeRangeArea.show();
+            break;
+        case "2":
+            //複数指定
+            $(searchForm.eigyoushoCodeFrom_s).prop("disabled", true);
+            $(searchForm.eigyoushoCodeTo_s).prop("disabled", true);
+            $(searchForm.eigyoushoCodeList_s).prop("disabled", false);
+            $eigyoushoCodeRangeArea.hide();
+            $eigyoushoCodeListArea.show();
+            break;
+        case "4":
+            //範囲指定
+            $(searchForm.eigyoushoCodeFrom_s).prop("disabled", false);
+            $(searchForm.eigyoushoCodeTo_s).prop("disabled", false);
+            $(searchForm.eigyoushoCodeList_s).prop("disabled", true);
+            $eigyoushoCodeListArea.hide();
+            $eigyoushoCodeRangeArea.show();
+            break;
+    }
+}
+
+/**
  * 仕入帳の科目コード・指定方法の変更時処理。
  *
  * @version Rev 18.1.15  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
@@ -2270,6 +2322,7 @@ function asChangeShiireAmountMethod_s() {
  * 買掛元帳の明細出力内容・変更時処理。
  *
  * @version Rev 18.1.16  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeMeisaiOutputContentsMethod_k() {
     switch ($(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val()) {
@@ -2287,24 +2340,51 @@ function asChangeMeisaiOutputContentsMethod_k() {
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
             break;
+        case "8":
+            //営業所合計
+            $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
+            break;
         case "3":
             //科目合計
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_k();
             break;
         case "4":
-            //伝票合計
+            //伝票合計(店舗部門順)
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_k();
             break;
+        case "9":
+            //伝票合計(仕入先営業所順)
+            $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
+            asChangeSubtotalTenpoCheckBox_k();
+            break;
         case "5":
-            //伝票明細
+            //伝票明細(店舗部門順)
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", false);
+            asChangeSubtotalTenpoCheckBox_k();
+            break;
+        case "10":
+            //伝票明細(仕入先営業所順)
+            $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", false);
             asChangeSubtotalTenpoCheckBox_k();
             break;
@@ -2334,6 +2414,7 @@ function asChangeNewPageUnit(vObj) {
 function asChangeSubtotalGyotaiCheckBox_k() {
     if ($(searchForm.subtotalGyotaiCheckBox_k).filter(":checked").val()) {
         $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
     }
@@ -2347,6 +2428,7 @@ function asChangeSubtotalGyotaiCheckBox_k() {
 function asChangeSubtotalChikuCheckBox_k() {
     if ($(searchForm.subtotalChikuCheckBox_k).filter(":checked").val()) {
         $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
     }

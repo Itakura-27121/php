@@ -28,11 +28,12 @@ use Exception;
  * @version  Rev 18.1.10  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
  * @version  Rev 18.6.1   月度判定不具合対応・初期値を修正 by 吉村
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 class Tsr330Controller extends BaseAspitShiireController
 {
     /** 画面Revision。 */
-    const REVISION = '19.7.25';
+    const REVISION = '25.1.14';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -177,6 +178,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_k'        => '0',
                 'subtotalTenpoCheckBox_k'        => '0',
                 'subtotalBumonCheckBox_k'        => '0',
+                'subtotalEigyoushoCheckBox_k'    => '0',
                 'subtotalKamokuCheckBox_k'       => '0',
                 'subtotalVoucherCheckBox_k'      => '0',
                 'meisaiOutputContentsCheckBox_s' => '0',
@@ -184,6 +186,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_s'        => '0',
                 'subtotalTenpoCheckBox_s'        => '0',
                 'subtotalBumonCheckBox_s'        => '0',
+                'subtotalEigyoushoCheckBox_s'    => '0',
                 'subtotalKamokuCheckBox_s'       => '0',
                 'subtotalVoucherCheckBox_s'      => '0',
                 'tenpoCodeMethod_s'              => '0',
@@ -324,6 +327,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_k'        => '0',
                 'subtotalTenpoCheckBox_k'        => '0',
                 'subtotalBumonCheckBox_k'        => '0',
+                'subtotalEigyoushoCheckBox_k'    => '0',
                 'subtotalKamokuCheckBox_k'       => '0',
                 'subtotalVoucherCheckBox_k'      => '0',
                 'meisaiOutputContentsCheckBox_s' => '0',
@@ -331,6 +335,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_s'        => '0',
                 'subtotalTenpoCheckBox_s'        => '0',
                 'subtotalBumonCheckBox_s'        => '0',
+                'subtotalEigyoushoCheckBox_s'    => '0',
                 'subtotalKamokuCheckBox_s'       => '0',
                 'subtotalVoucherCheckBox_s'      => '0',
                 'tenpoCodeMethod_s'              => '0',
@@ -370,8 +375,8 @@ class Tsr330Controller extends BaseAspitShiireController
             $command = Configure::read('Aspit.path.batch.dotNet') . '\TSP340\TSP340.exe ' . $shoriID;
             $result = $this->requestBatchCommand($command);
 
-                $resultCode = 0;
-                $resultMessage = '';
+            $resultCode = 0;
+            $resultMessage = '';
             $batchId = $result['batchId'];
         } catch (AspitException $e) {
             //登録失敗
@@ -402,6 +407,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_k'        => '0',
                 'subtotalTenpoCheckBox_k'        => '0',
                 'subtotalBumonCheckBox_k'        => '0',
+                'subtotalEigyoushoCheckBox_k'    => '0',
                 'subtotalKamokuCheckBox_k'       => '0',
                 'subtotalVoucherCheckBox_k'      => '0',
                 'meisaiOutputContentsCheckBox_s' => '0',
@@ -409,6 +415,7 @@ class Tsr330Controller extends BaseAspitShiireController
                 'subtotalChikuCheckBox_s'        => '0',
                 'subtotalTenpoCheckBox_s'        => '0',
                 'subtotalBumonCheckBox_s'        => '0',
+                'subtotalEigyoushoCheckBox_s'    => '0',
                 'subtotalKamokuCheckBox_s'       => '0',
                 'subtotalVoucherCheckBox_s'      => '0',
                 'tenpoCodeMethod_s'              => '0',
@@ -471,12 +478,12 @@ class Tsr330Controller extends BaseAspitShiireController
                 $command = Configure::read('Aspit.path.batch.dotNet') . '\TSP340\TSP340.exe ' . $shoriID;
                 $result = $this->requestBatchCommand($command);
                 $batchId = $result['batchId'];
-                } else {
+            } else {
                 $shoriID = $insertFormData['shoriID'];
             }
             //登録成功
-                $resultCode = 0;
-                $resultMessage = '';
+            $resultCode = 0;
+            $resultMessage = '';
         } catch (AspitException $e) {
             //登録失敗
             $resultCode = $e->getCode();

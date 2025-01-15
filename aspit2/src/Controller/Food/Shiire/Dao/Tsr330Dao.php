@@ -24,6 +24,7 @@ use App\Common\Utility\Food\GetsudoTrait;
  * @category DataAccessObject
  * @version  Rev 18.1.10  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 class Tsr330Dao extends BaseAspitFoodDao
 {
@@ -208,13 +209,13 @@ class Tsr330Dao extends BaseAspitFoodDao
     {
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
   [M_企業仕入先].[仕入先CD]
  ,[M_企業仕入先].[締日]
  ,[M_企業仕入先].[消費税計算方法切替月度]
 FROM [M_企業仕入先] WITH(NOLOCK)
 LEFT JOIN [M_仕入先] WITH(NOLOCK)
-  ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD] 
+  ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
 WHERE [M_企業仕入先].[企業CD] = :kigyoCode
 
 SQL;
@@ -420,14 +421,23 @@ SQL;
             case "2":
                 $searchCondValue = '部門合計';
                 break;
+            case "8":
+                $searchCondValue = '営業所合計';
+                break;
             case "3":
                 $searchCondValue = '科目合計';
                 break;
             case "4":
-                $searchCondValue = '伝票合計';
+                $searchCondValue = '伝票合計(店舗部門順)';
+                break;
+            case "9":
+                $searchCondValue = '伝票合計(仕入先営業所順)';
                 break;
             case "5":
-                $searchCondValue = '伝票明細';
+                $searchCondValue = '伝票明細(店舗部門順)';
+                break;
+            case "10":
+                $searchCondValue = '伝票明細(仕入先営業所順)';
                 break;
         }
         $this->insertSearchLogDetail($shoriID, $searchCondName, $searchCondValue);
@@ -446,6 +456,9 @@ SQL;
         }
         if ($criteria['subtotalBumonCheckBox_k'] === "1") {
             $subTotal[] = '部門小計';
+        }
+        if ($criteria['subtotalEigyoushoCheckBox_k'] === "1") {
+            $subTotal[] = '営業所小計';
         }
         if ($criteria['subtotalKamokuCheckBox_k'] === "1") {
             $subTotal[] = '科目小計';
@@ -632,6 +645,9 @@ SQL;
                 case "3":
                     $searchCondValue = '部門単位';
                     break;
+                case "4":
+                    $searchCondValue = '営業所単位';
+                    break;
             }
             $this->insertSearchLogDetail($shoriID, $searchCondName, $searchCondValue);
         }
@@ -646,15 +662,27 @@ SQL;
             case "2":
                 $searchCondValue = '部門合計';
                 break;
+            case "8":
+                $searchCondValue = '営業所合計';
+                break;
             case "3":
                 $searchCondValue = '科目合計';
                 break;
             case "4":
-                $searchCondValue = '伝票合計';
+                $searchCondValue = '伝票合計(店舗部門順)';
+                break;
+            case "9":
+                $searchCondValue = '伝票合計(仕入先営業所順)';
                 break;
             case "5":
-                $searchCondValue = '伝票明細';
+                $searchCondValue = '伝票明細(店舗部門順)';
                 if ($criteria['meisaiOutputContentsCheckBox_s'] === "1") {
+                    $searchCondValue = $searchCondValue . '（条件に一致する明細のみ出力）';
+                }
+                break;
+            case "10":
+                $searchCondValue = '伝票明細(仕入先営業所順)';
+                if ($criteria['meisaiOutputContentsCheckBox2_s'] === "1") {
                     $searchCondValue = $searchCondValue . '（条件に一致する明細のみ出力）';
                 }
                 break;
@@ -676,6 +704,9 @@ SQL;
             }
             if ($criteria['subtotalBumonCheckBox_s'] === "1") {
                 $subTotal[] = '部門小計';
+            }
+            if ($criteria['subtotalEigyoushoCheckBox_s'] === "1") {
+                $subTotal[] = '営業所小計';
             }
             if ($criteria['subtotalKamokuCheckBox_s'] === "1") {
                 $subTotal[] = '科目小計';
@@ -1417,6 +1448,7 @@ INSERT INTO [WS_電子帳簿_検索条件_買掛元帳]
 ,[小計表示_地区]
 ,[小計表示_店舗]
 ,[小計表示_部門]
+,[小計表示_営業所]
 ,[小計表示_科目]
 ,[小計表示_伝票]
 ,[仕入先CD指定]
@@ -1429,7 +1461,7 @@ INSERT INTO [WS_電子帳簿_検索条件_買掛元帳]
 ,[自社仕入先CDTo]
 ,[自社仕入先CD複数指定]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kigyoCode
@@ -1441,6 +1473,7 @@ INSERT INTO [WS_電子帳簿_検索条件_買掛元帳]
 ,:subtotalChikuCheckBox_k
 ,:subtotalTenpoCheckBox_k
 ,:subtotalBumonCheckBox_k
+,:subtotalEigyoushoCheckBox_k
 ,:subtotalKamokuCheckBox_k
 ,:subtotalVoucherCheckBox_k
 ,:shiiresakiCodeMethod_k
@@ -1467,6 +1500,7 @@ SQL;
         $stmt->bindIntValue('subtotalChikuCheckBox_k', $criteria['subtotalChikuCheckBox_k']);
         $stmt->bindIntValue('subtotalTenpoCheckBox_k', $criteria['subtotalTenpoCheckBox_k']);
         $stmt->bindIntValue('subtotalBumonCheckBox_k', $criteria['subtotalBumonCheckBox_k']);
+        $stmt->bindIntValue('subtotalEigyoushoCheckBox_k', $criteria['subtotalEigyoushoCheckBox_k']);
         $stmt->bindIntValue('subtotalKamokuCheckBox_k', $criteria['subtotalKamokuCheckBox_k']);
         $stmt->bindIntValue('subtotalVoucherCheckBox_k', $criteria['subtotalVoucherCheckBox_k']);
         $stmt->bindIntValue('shiiresakiCodeMethod_k', $criteria['shiiresakiCodeMethod_k']);
@@ -1606,6 +1640,7 @@ INSERT INTO [WS_電子帳簿_検索条件_仕入帳]
 ,[小計表示_地区]
 ,[小計表示_店舗]
 ,[小計表示_部門]
+,[小計表示_営業所]
 ,[小計表示_科目]
 ,[小計表示_伝票]
 ,[仕入先CD指定]
@@ -1656,7 +1691,7 @@ INSERT INTO [WS_電子帳簿_検索条件_仕入帳]
 ,[仕入金額To]
 ,[摘要文言指定]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kigyoCode
@@ -1669,6 +1704,7 @@ INSERT INTO [WS_電子帳簿_検索条件_仕入帳]
 ,:subtotalChikuCheckBox_s
 ,:subtotalTenpoCheckBox_s
 ,:subtotalBumonCheckBox_s
+,:subtotalEigyoushoCheckBox_s
 ,:subtotalKamokuCheckBox_s
 ,:subtotalVoucherCheckBox_s
 ,:shiiresakiCodeMethod_s
@@ -1752,6 +1788,7 @@ SQL;
         $stmt->bindIntValue('subtotalChikuCheckBox_s', $criteria['subtotalChikuCheckBox_s']);
         $stmt->bindIntValue('subtotalTenpoCheckBox_s', $criteria['subtotalTenpoCheckBox_s']);
         $stmt->bindIntValue('subtotalBumonCheckBox_s', $criteria['subtotalBumonCheckBox_s']);
+        $stmt->bindIntValue('subtotalEigyoushoCheckBox_s', $criteria['subtotalEigyoushoCheckBox_s']);
         $stmt->bindIntValue('subtotalKamokuCheckBox_s', $criteria['subtotalKamokuCheckBox_s']);
         $stmt->bindIntValue('subtotalVoucherCheckBox_s', $criteria['subtotalVoucherCheckBox_s']);
         $stmt->bindIntValue('shiiresakiCodeMethod_s', $criteria['shiiresakiCodeMethod_s']);
@@ -2207,7 +2244,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力仕入先コード]
 ,[AspitID]
 ,[入力仕入先CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:shiiresakiCode
@@ -2270,7 +2307,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力仕入先名]
 ,[AspitID]
 ,[入力仕入先名]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:shiiresakiName
@@ -2333,7 +2370,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力自社仕入先コード]
 ,[AspitID]
 ,[入力自社仕入先CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:houseShiiresakiCode
@@ -2396,7 +2433,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力店舗コード]
 ,[AspitID]
 ,[入力店舗CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:tenpoCode
@@ -2459,7 +2496,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力店舗名]
 ,[AspitID]
 ,[入力店舗名]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:tenpoName
@@ -2522,7 +2559,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力部門コード]
 ,[AspitID]
 ,[入力部門CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:bumonCode
@@ -2585,7 +2622,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力部門名]
 ,[AspitID]
 ,[入力部門名]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:bumonName
@@ -2648,7 +2685,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力科目コード]
 ,[AspitID]
 ,[入力科目CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kamokuCode
@@ -2711,7 +2748,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力科目名]
 ,[AspitID]
 ,[入力科目名]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kamokuName
@@ -2774,7 +2811,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力伝票番号]
 ,[AspitID]
 ,[入力伝票番号]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:voucherNumber
@@ -2837,7 +2874,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力備考]
 ,[AspitID]
 ,[入力備考]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:remarks
@@ -2900,7 +2937,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力企業食材コード]
 ,[AspitID]
 ,[入力企業食材CD]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kigyoShokuzaiCode
@@ -2963,7 +3000,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力企業食材名]
 ,[AspitID]
 ,[入力企業食材名]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:kigyoShokuzaiName
@@ -3026,7 +3063,7 @@ INSERT INTO [WS_電子帳簿_検索条件_入力摘要文言]
 ,[AspitID]
 ,[入力摘要文言]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:summary
@@ -3073,7 +3110,7 @@ INSERT INTO [L_電子帳簿検索実行履歴ログ]
 ,[電子帳簿開始年月]
 ,[テーブル区分]
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitID
 ,:userID
@@ -3155,7 +3192,7 @@ INSERT INTO [L_電子帳簿検索実行履歴ログ_検索条件]
 ,[検索条件名]
 ,[検索条件値]
 )
- VALUES 
+ VALUES
 (:shoriID
 ,:displayOrder
 ,:searchCondName
