@@ -33,6 +33,7 @@ use Cake\Http\Response;
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
+ * @version  Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
@@ -109,6 +110,10 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $existNotApproved = false;
     /** @var bool 未承認(PA)が締範囲内にいるかどうか。 */
     private $existNotApprovedPa = false;
+    /** @var bool 違算人件費/再計算対象(社員)が締範囲内にいるかどうか。 */
+    private $existIsanPersonalCost = false;
+    /** @var bool 違算人件費/再計算対象(PA)が締範囲内にいるかどうか。 */
+    private $existIsanPersonalCostPa = false;
     /** @var string 処理中ﾌﾗｸﾞ。 */
     private $shoriFlg = NULL;
     /** @var string 処理中ﾌﾗｸﾞPA。 */
@@ -1692,7 +1697,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
                     }
                 } elseif ($criteria['targetYm'] > $shimeZenGetsudo) {
-                        //締対象月の前月度以前のデータが締められていない場合
+                    //締対象月の前月度以前のデータが締められていない場合
                     $html .= '<div class="font_red">「' . date_create($shimeZenGetsudo . '/01')->format('Y年m月度') . '」を先に勤怠締を行ってください</div>';
                 } else {
                     $html .= '<div class="font_black">「' . substr($criteria['targetYm'], 0, 4) . '年' . substr($criteria['targetYm'], 5, 2) . '月度」の' . $shoriName . 'を行います</div>';
@@ -2049,12 +2054,25 @@ class Tbf080Controller extends BaseAspitKintaiController
                     'shimeDateFrom' => $this->shimeDateFrom,
                     'shimeDateTo'   => $this->shimeDateTo,
                 ];
+
+            $KintaiMasterDao = new KintaiMasterDao($this);
+            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
+            $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
+            $getsudoFlag = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
+            $touGetsudo = $this->getGetsudo('today', $shimeDay, $getsudoFlag);
+            $criteria['getsudoFrom'] = date_create_immutable($touGetsudo . '/01')->modify('-2 month')->format('Y/m');
+            $criteria['getsudoTo'] = date_create_immutable($touGetsudo . '/01')->modify('3 month')->format('Y/m');
+
             //研修者存在判断(社員)
             $this->logger->debug('Tbf080Controller->getShimeData：研修者存在判断(社員)');
             $this->trainingExistFlg = $dao->selectTrainingEmployeeData($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $tenpoList, '0', $criteria);
             //未承認存在判断(社員)
             $this->logger->debug('Tbf080Controller->getShimeData：未承認存在判断(社員)');
             $this->existNotApproved = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
+            //違算人件費/再計算対象存在判断(社員)
+            $this->logger->debug('Tbf080Controller->getShimeData：違算人件費/再計算対象存在判断(社員)');
+            $this->existIsanPersonalCost = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
             //勤怠・応援データ取得(社員)
             if ($this->notEmpty($this->lastShimeGetsudo)) {
                 $this->shimeDataFlg = '1';
@@ -2079,6 +2097,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             //未承認存在判断(PA)
             $this->logger->debug('Tbf080Controller->getShimeData：未承認存在判断(PA)');
             $this->existNotApprovedPa = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
+            //違算人件費/再計算対象存在判断(PA)
+            $this->logger->debug('Tbf080Controller->getShimeData：違算人件費/再計算対象存在判断(PA)');
+            $this->existIsanPersonalCostPa = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
             //勤怠・応援データ取得(PA)
             if ($this->notEmpty($this->lastShimeGetsudoPa)) {
                 $this->shimeDataFlgPa = '1';
