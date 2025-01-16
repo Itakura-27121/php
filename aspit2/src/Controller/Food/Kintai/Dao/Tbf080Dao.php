@@ -765,8 +765,8 @@ SQL;
 
         $sql = <<<'SQL'
 SELECT *
-  FROM [B_勤怠実績再計算対象]
- INNER JOIN [M_社員]
+  FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ INNER JOIN [M_社員] WITH(NOLOCK)
          ON [M_社員].[企業CD] = [B_勤怠実績再計算対象].[企業CD]
         AND [M_社員].[社員CD] = [B_勤怠実績再計算対象].[社員CD]
  WHERE [B_勤怠実績再計算対象].[対象月度] = :targetDate
