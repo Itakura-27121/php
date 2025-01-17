@@ -38,7 +38,7 @@ use Cake\Http\Response;
 class Tbf080Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '22.10.5';
+    const REVISION = '24.1.16';
 
     //region 定数
     /** 処理区分 */
@@ -368,6 +368,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $html = '<div id="view02Meisai">';
             $html .= '<div id="trainingExistMessage" style="color:red; padding-left:15px;"></div>';
             $html .= '<div id="notApprovedExistMessage" style="color:red; padding-left:15px;"></div>';
+            $html .= '<div id="isanPersonalCostExistMessage" style="color:red; padding-left:15px;"></div>';
             $html .= '<table width="100%">';
             $html .= '<tr valign="middle">';
             $html .= '<td class="cell_center">';
@@ -1740,6 +1741,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         if ($shainDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlg . '">';
             $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApproved ? 1 : 0) . '">';
+            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($this->existIsanPersonalCost ? 1 : 0) . '">';
         }
         $html .= '</tr>';
         $html .= '<tr>';
@@ -1833,6 +1835,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         if ($paDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlgPa . '">';
             $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApprovedPa ? 1 : 0) . '">';
+            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($this->existIsanPersonalCostPa ? 1 : 0) . '">';
         }
         $html .= '</tr>';
 
