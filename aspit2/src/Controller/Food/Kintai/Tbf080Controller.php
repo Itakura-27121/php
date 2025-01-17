@@ -110,10 +110,6 @@ class Tbf080Controller extends BaseAspitKintaiController
     private $existNotApproved = false;
     /** @var bool 未承認(PA)が締範囲内にいるかどうか。 */
     private $existNotApprovedPa = false;
-    /** @var bool 違算人件費/再計算対象(社員)が締範囲内にいるかどうか。 */
-    private $existIsanPersonalCost = false;
-    /** @var bool 違算人件費/再計算対象(PA)が締範囲内にいるかどうか。 */
-    private $existIsanPersonalCostPa = false;
     /** @var string 処理中ﾌﾗｸﾞ。 */
     private $shoriFlg = NULL;
     /** @var string 処理中ﾌﾗｸﾞPA。 */
@@ -945,7 +941,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $isPaErrorText = false;
 
         //締データ取得
-        $this->getShimeData($criteria, $kigyoCode);
+        $shimeDataList = $this->getShimeData($criteria, $kigyoCode);
         if ($this->getShimeDataFlg === self::GET_SHIME_DATA_CONTINUE) {
             return true;
         } elseif ($this->getShimeDataFlg === self::GET_SHIME_DATA_FAIL) {
@@ -1741,7 +1737,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         if ($shainDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlg . '">';
             $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApproved ? 1 : 0) . '">';
-            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($this->existIsanPersonalCost ? 1 : 0) . '">';
+            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgShain_' . $this->kigyoSettingCount . '" value="' . ($shimeDataList['existIsanPersonalCost'] ? 1 : 0) . '">';
         }
         $html .= '</tr>';
         $html .= '<tr>';
@@ -1835,7 +1831,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         if ($paDisabled !== 'disabled') {
             $html .= '<input type="hidden" id="hidTrainingExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . $this->trainingExistFlgPa . '">';
             $html .= '<input type="hidden" id="hidNotApprovedExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($this->existNotApprovedPa ? 1 : 0) . '">';
-            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($this->existIsanPersonalCostPa ? 1 : 0) . '">';
+            $html .= '<input type="hidden" id="hidIsanPersonalCostExistMeisaiFlgPa_' . $this->kigyoSettingCount . '" value="' . ($shimeDataList['existIsanPersonalCostPa'] ? 1 : 0) . '">';
         }
         $html .= '</tr>';
 
@@ -2014,13 +2010,15 @@ class Tbf080Controller extends BaseAspitKintaiController
      *
      * @param array  $criteria  検索条件
      * @param string $kigyoCode 企業CD
+     * @return array 締情報
      * @throws AspitException DBエラー発生時
      */
-    private function getShimeData(array $criteria, string $kigyoCode)
+    private function getShimeData(array $criteria, string $kigyoCode): array
     {
         //・変数初期化処理
         $dao = new Tbf080Dao($this);
         $wkTenpoCode = [];
+        $returnData = [];
 
         //対象企業のﾏｽﾀﾃﾞｰﾀ取得
         $this->getShimeDataFlg = $this->getMasterData($criteria, $this->mstKigyoCode);
@@ -2075,7 +2073,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $this->existNotApproved = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
             //違算人件費/再計算対象存在判断(社員)
             $this->logger->debug('Tbf080Controller->getShimeData：違算人件費/再計算対象存在判断(社員)');
-            $this->existIsanPersonalCost = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
+            $returnData['existIsanPersonalCost'] = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, false, $criteria);
             //勤怠・応援データ取得(社員)
             if ($this->notEmpty($this->lastShimeGetsudo)) {
                 $this->shimeDataFlg = '1';
@@ -2102,7 +2100,7 @@ class Tbf080Controller extends BaseAspitKintaiController
             $this->existNotApprovedPa = $dao->selectExistNotApproved($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
             //違算人件費/再計算対象存在判断(PA)
             $this->logger->debug('Tbf080Controller->getShimeData：違算人件費/再計算対象存在判断(PA)');
-            $this->existIsanPersonalCostPa = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
+            $returnData['existIsanPersonalCostPa'] = $dao->selectExistIsanPersonalCost($this->getFCMode(), $this->getBaseDate(), $kigyoCode, $tenpoList, true, $criteria);
             //勤怠・応援データ取得(PA)
             if ($this->notEmpty($this->lastShimeGetsudoPa)) {
                 $this->shimeDataFlgPa = '1';
@@ -2138,6 +2136,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $this->lastShimeGetsudoPa = date_create($temp)->modify('-1 month')->format('Y/m');
             }
         }
+        return $returnData;
     }
 
     /**
