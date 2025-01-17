@@ -2058,8 +2058,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                     'shimeDateTo'   => $this->shimeDateTo,
                 ];
 
-            $KintaiMasterDao = new KintaiMasterDao($this);
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
+            $kintaiMasterDao = new KintaiMasterDao($this);
+            $tmpKintaiMaster = $kintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $this->getWorkBrcCode()]);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $this->getWorkBrcCode());
             $shimeDay = $kintaiMaster_tenpo->getByColName('締日');
             $getsudoFlag = $kintaiMaster_tenpo->getByColName('月度ﾌﾗｸﾞ');
