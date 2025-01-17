@@ -769,11 +769,13 @@ SELECT *
  INNER JOIN [M_社員] WITH(NOLOCK)
          ON [M_社員].[企業CD] = [B_勤怠実績再計算対象].[企業CD]
         AND [M_社員].[社員CD] = [B_勤怠実績再計算対象].[社員CD]
- WHERE [B_勤怠実績再計算対象].[対象月度] = :targetDate
+ WHERE [B_勤怠実績再計算対象].[企業CD] = :kigyoCode
+   AND [B_勤怠実績再計算対象].[対象月度] = :targetDate
    AND [B_勤怠実績再計算対象].[対象月度] BETWEEN :getsudoFrom AND :getsudoTo
    AND [B_勤怠実績再計算対象].[再計算対象区分] = 1
 SQL;
 
+        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
         $parameterInfoList->addStrValue('targetDate', $criteria['targetYm']);
         $parameterInfoList->addStrValue('getsudoFrom', $criteria['getsudoFrom']);
         $parameterInfoList->addStrValue('getsudoTo', $criteria['getsudoTo']);
@@ -789,8 +791,6 @@ SQL;
         } else {
             $sql .= ' AND [M_社員].[社員区分] = 0';
         }
-        $sql .= ' AND [M_社員].[企業CD] = :kigyoCode';
-        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
         if ($tenpoList) {
             $sqlPartsList = [];
             for ($idx = 0; $idx < count($tenpoList); $idx++) {
