@@ -750,8 +750,8 @@ SQL;
      * @param string $tenpoCode 店舗CD
      * @param bool   $isPa      PAかどうか
      * @param array  $criteria  検索条件['targetYm' =>'指定月度', 'getsudoFrom' =>'対象月度_From', 'getsudoTo' =>'対象月度_To']
-     * @return bool
-     * @throws AspitDatabaseException
+     * @return bool true:存在する、false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectExistIsanPersonalCost(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, bool $isPa, array $criteria): bool
     {
