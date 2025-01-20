@@ -543,41 +543,41 @@ function asOnClickShime(vKbn) {
 
     //研修者存在判断(チェックボックスONが対象)
     var xCount = $("#hidKigyoSettingCount").val() - 0;
-    var xExistTraining = false;
-    var xExistNotApproved = false;
-    var xIsTouGetsudo = false;
-    var xIsTouGetsudoPa = false;
+    let xExistTraining = false;
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if (($("#chkShain_" + xIdx).prop("checked") && $("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") ||
+            ($("#chkPa_" + xIdx).prop("checked") && $("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1")) {
+            xExistTraining = true;
+            break;
+        }
+    }
+
+    //未承認存在判断(チェックボックスONが対象)
+    let xExistNotApproved = false;
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if (($("#chkShain_" + xIdx).prop("checked") && $("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") ||
+            ($("#chkPa_" + xIdx).prop("checked") && $("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1")) {
+            xExistNotApproved = true;
+            break;
+        }
+    }
+
+    //当月締判断(チェックボックスONが対象)
+    let xIsTouGetsudo = false;
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if (($("#chkShain_" + xIdx).prop("checked") && $("#hidShimeDayEnabled_" + xIdx).val() === "1") ||
+            ($("#chkPa_" + xIdx).prop("checked") && $("#hidShimeDayEnabledPa_" + xIdx).val() === "1")) {
+            xIsTouGetsudo = true;
+            break;
+        }
+    }
+
+    //違算人件費/再計算対象存在判断(チェックボックスONが対象)
     let xExistIsanPersonalCost = false;
-    for (var xIdx = 0; xIdx < xCount; xIdx++) {
-        if ($("#chkShain_" + xIdx).prop("checked")) {
-            if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") {
-                xExistTraining = true;
-            }
-            if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") {
-                xExistNotApproved = true;
-            }
-            if ($("#hidShimeDayEnabled_" + xIdx).val() === "1") {
-                xIsTouGetsudo = true;
-            }
-            if ($("#hidIsanPersonalCostExistMeisaiFlgShain_" + xIdx).val() === "1") {
-                xExistIsanPersonalCost = true;
-            }
-        }
-        if ($("#chkPa_" + xIdx).prop("checked")) {
-            if ($("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1") {
-                xExistTraining = true;
-            }
-            if ($("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
-                xExistNotApproved = true;
-            }
-            if ($("#hidShimeDayEnabledPa_" + xIdx).val() === "1") {
-                xIsTouGetsudoPa = true;
-            }
-            if ($("#hidIsanPersonalCostExistMeisaiFlgPa_" + xIdx).val() === "1") {
-                xExistIsanPersonalCost = true;
-            }
-        }
-        if (xExistTraining && xExistNotApproved && (xIsTouGetsudo || xIsTouGetsudoPa) && xExistIsanPersonalCost) {
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if (($("#chkShain_" + xIdx).prop("checked") && $("#hidIsanPersonalCostExistMeisaiFlgShain_" + xIdx).val() === "1") ||
+            ($("#chkPa_" + xIdx).prop("checked") && $("#hidIsanPersonalCostExistMeisaiFlgPa_" + xIdx).val() === "1")) {
+            xExistIsanPersonalCost = true;
             break;
         }
     }
@@ -591,13 +591,13 @@ function asOnClickShime(vKbn) {
         if (xExistNotApproved) {
             xMessage += "・未承認の勤怠データが存在\n";
         }
-        if (xIsTouGetsudo || xIsTouGetsudoPa) {
+        if (xIsTouGetsudo) {
             xMessage += "・対象月度が当月\n";
         }
         if (xExistIsanPersonalCost) {
             xMessage += "・「違算人件費チェック／再計算」対象となるデータが存在\n";
         }
-        if (xExistTraining || xExistNotApproved || xIsTouGetsudo || xIsTouGetsudoPa) {
+        if (xExistTraining || xExistNotApproved || xIsTouGetsudo || xExistIsanPersonalCost) {
             xMessage += "となりますが、締処理を実行してよろしいですか？";
         } else {
             xMessage = "締処理を実行します。よろしいですか？";
