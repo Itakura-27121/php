@@ -2018,7 +2018,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $dao = new Tbf080Dao($this);
         $wkTenpoCode = [];
-        $returnData = [];
+        $returnData = ['existIsanPersonalCost' => false, 'existIsanPersonalCostPa' => false];
 
         //対象企業のﾏｽﾀﾃﾞｰﾀ取得
         $this->getShimeDataFlg = $this->getMasterData($criteria, $this->mstKigyoCode);
