@@ -133,6 +133,12 @@ class Tuf010Controller extends BaseAspitUrikakeController
                     //基点日を元に月度,月度開始日,月度終了日を取得
                     $targetDateGetsudo = $this->getGetsudo($tempYmd, $data['締日'], $data['月度ﾌﾗｸﾞ']);
                     $targetDateFromTo = $this->getGetsudoDateByDate($tempYmd, $data['締日']);
+
+                    //本来選択される年がセレクトボックスに存在しない場合、システム日付－１か月の年月～システム日付の年月
+                    if (substr($tempYmd, 0, 4) < $searchFormData['minYear'] || substr($tempYmd, 0, 4) > $searchFormData['maxYear']) {
+                        $targetDateFromTo['from'] = $todayDate->modify('-1 month')->format('Y/m') . substr($targetDateFromTo['from'], 7);
+                        $targetDateFromTo['to'] = $todayDate->format('Y/m') . substr($targetDateFromTo['to'], 7);
+                    }
                 }
 
                 //システム日以降の場合、システム日に成形
