@@ -466,50 +466,39 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
 
     //研修者存在判断＆未承認存在判断
     var xCount = $("#hidKigyoSettingCount").val() - 0;
-    var xExistTraining = false;
-    var xExistNotApproved = false;
-    let xExistIsanPersonalCost = false;
-    for (var xIdx = 0; xIdx < xCount; xIdx++) {
-        if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1") {
-            xExistTraining = true;
-        }
-        if ($("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1") {
-            xExistTraining = true;
-        }
-        if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1") {
-            xExistNotApproved = true;
-        }
-        if ($("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
-            xExistNotApproved = true;
-        }
-        if ($("#hidIsanPersonalCostExistMeisaiFlgShain_" + xIdx).val() === "1") {
-            xExistIsanPersonalCost = true;
-        }
-        if ($("#hidIsanPersonalCostExistMeisaiFlgPa_" + xIdx).val() === "1") {
-            xExistIsanPersonalCost = true;
-        }
-        if (xExistTraining && xExistNotApproved && xExistIsanPersonalCost) {
+
+    // 研修者存在時の警告文表示
+    let xMessageExistTraining = "";
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if ($("#hidTrainingExistMeisaiFlgShain_" + xIdx).val() === "1" ||
+            $("#hidTrainingExistMeisaiFlgPa_" + xIdx).val() === "1") {
+            xMessageExistTraining = $("#hidTargetYm").val() + "月度の従業員に研修者が存在します。研修者一覧を確認してください。";
             break;
         }
     }
-    // 研修者存在時の警告文表示
-    if (xExistTraining) {
-        $("#trainingExistMessage").text($("#hidTargetYm").val() + "月度の従業員に研修者が存在します。研修者一覧を確認してください。");
-    } else {
-        $("#trainingExistMessage").text("");
-    }
+    $("#trainingExistMessage").text(xMessageExistTraining);
+
     // 未承認存在時の警告文表示
-    if (xExistNotApproved) {
-        $("#notApprovedExistMessage").text($("#hidTargetYm").val() + "月度に未承認の勤怠データが存在します。勤怠承認を確認してください。");
-    } else {
-        $("#notApprovedExistMessage").text("");
+    let xMessageExistNotApproved = "";
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if ($("#hidNotApprovedExistMeisaiFlgShain_" + xIdx).val() === "1" ||
+            $("#hidNotApprovedExistMeisaiFlgPa_" + xIdx).val() === "1") {
+            xMessageExistNotApproved = $("#hidTargetYm").val() + "月度に未承認の勤怠データが存在します。勤怠承認を確認してください。";
+            break;
+        }
     }
+    $("#notApprovedExistMessage").text(xMessageExistNotApproved);
+
     // 違算人件費/再計算対象存在時の警告文表示
-    if (xExistIsanPersonalCost) {
-        $("#isanPersonalCostExistMessage").text($("#hidTargetYm").val() + "月度の従業員に人件費再計算対象のデータが存在します。「違算人件費チェック／再計算」を確認してください。");
-    } else {
-        $("#isanPersonalCostExistMessage").text("");
+    let xMessageExistIsanPersonalCost = "";
+    for (let xIdx = 0; xIdx < xCount; xIdx++) {
+        if ($("#hidIsanPersonalCostExistMeisaiFlgShain_" + xIdx).val() === "1" ||
+            $("#hidIsanPersonalCostExistMeisaiFlgPa_" + xIdx).val() === "1") {
+            xMessageExistIsanPersonalCost = $("#hidTargetYm").val() + "月度の従業員に人件費再計算対象のデータが存在します。「違算人件費チェック／再計算」を確認してください。";
+            break;
+        }
     }
+    $("#isanPersonalCostExistMessage").text(xMessageExistIsanPersonalCost);
 }
 
 /**
