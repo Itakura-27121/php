@@ -755,6 +755,9 @@ SQL;
      */
     public function selectExistIsanPersonalCost(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, bool $isPa, array $criteria): bool
     {
+        if ($criteria['targetYm'] < $criteria['getsudoFrom'] || $criteria['getsudoTo'] < $criteria['targetYm'] || $criteria['getsudoTo'] < $criteria['getsudoFrom']) {
+            return false;
+        }
         if ($this->notEmpty($tenpoCode)) {
             $tenpoList = explode(',', $tenpoCode);
         } else {
@@ -771,14 +774,11 @@ SELECT *
         AND [M_社員].[社員CD] = [B_勤怠実績再計算対象].[社員CD]
  WHERE [B_勤怠実績再計算対象].[企業CD] = :kigyoCode
    AND [B_勤怠実績再計算対象].[対象月度] = :targetYm
-   AND [B_勤怠実績再計算対象].[対象月度] BETWEEN :getsudoFrom AND :getsudoTo
    AND [B_勤怠実績再計算対象].[再計算対象区分] = 1
 SQL;
 
         $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
         $parameterInfoList->addStrValue('targetYm', $criteria['targetYm']);
-        $parameterInfoList->addStrValue('getsudoFrom', $criteria['getsudoFrom']);
-        $parameterInfoList->addStrValue('getsudoTo', $criteria['getsudoTo']);
 
         $sql .= ' AND EXISTS (SELECT * FROM (';
         $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, 'prefix');
