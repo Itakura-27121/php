@@ -402,6 +402,14 @@ class Tkf120Controller extends BaseAspitKaikakeController
                     //基点日を元に月度,月度開始日,月度終了日を取得
                     $seisanShiireGetsudo = $this->getGetsudo($tempYmd, $data['企業仕入先締日'], $data['月度ﾌﾗｸﾞ']);
                     $getsudoDate = $this->getGetsudoDateByDate($tempYmd, $data['企業仕入先締日']);
+
+                    //本来選択される年がセレクトボックスに存在しない場合、システム日付－１か月の年月～システム日付の年月
+                    if (substr($tempYmd, 0, 4) < date_create_immutable('today')->modify('-2 year')->format('Y') ||
+                        substr($tempYmd, 0, 4) > date_create_immutable('today')->modify('+1 day')->format('Y')) {
+                        $getsudoDate['from'] = $todayDate->modify('-1 month')->format('Y/m') . substr($getsudoDate['from'], 7);
+                        $getsudoDate['to'] = $todayDate->format('Y/m') . substr($getsudoDate['to'], 7);
+                    }
+
                     $seisanShiireDayFrom = $getsudoDate['from'];
                     $seisanShiireDayTo = $getsudoDate['to'];
                 }
