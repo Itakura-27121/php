@@ -285,6 +285,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=subtotalGyotaiCheckBox_k]", asChangeSubtotalGyotaiCheckBox_k);
     //検索フォーム：買掛元帳の小計表示：地区小計・チェック
     $(document).on("change", "#searchForm input[name=subtotalChikuCheckBox_k]", asChangeSubtotalChikuCheckBox_k);
+    //検索フォーム：買掛元帳の小計表示：営業所小計・チェック
+    $(document).on("change", "#searchForm input[name=subtotalEigyoushoCheckBox_k]", asChangeSubtotalEigyoushoCheckBox_k);
     //検索フォーム：買掛元帳の小計表示：店舗小計・チェック
     $(document).on("change", "#searchForm input[name=subtotalTenpoCheckBox_k]", asChangeSubtotalTenpoCheckBox_k);
     //検索フォーム：買掛元帳の明細出力内容・指定方法
@@ -424,6 +426,8 @@ function asInitialize(vResetFlg) {
     aspit.toggleSearchBlock(true);
     asChangeSubtotalGyotaiCheckBox_k();
     asChangeSubtotalChikuCheckBox_k();
+    asChangeSubtotalEigyoushoCheckBox_k();
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
     asChangeSubtotalTenpoCheckBox_k();
     asChangeMeisaiOutputContentsMethod_k();
     asChangeShiiresakiCodeMethod_k();
@@ -2322,26 +2326,37 @@ function asChangeShiireAmountMethod_s() {
  * 買掛元帳の明細出力内容・変更時処理。
  *
  * @version Rev 18.1.16  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
- * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
+ * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeMeisaiOutputContentsMethod_k() {
     switch ($(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val()) {
         case "1":
             //店舗合計
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_k).prop("checked", false);
+            $(searchForm.subtotalBumonCheckBox_k).prop("checked", false);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_k).prop("checked", false);
             break;
         case "2":
             //部門合計
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
             break;
         case "8":
             //営業所合計
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
@@ -2350,14 +2365,18 @@ function asChangeMeisaiOutputContentsMethod_k() {
             break;
         case "3":
             //科目合計
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
-            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_k();
+            asChangeSubtotalEigyoushoCheckBox_k();
             break;
         case "4":
             //伝票合計(店舗部門順)
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", false);
@@ -2366,6 +2385,8 @@ function asChangeMeisaiOutputContentsMethod_k() {
             break;
         case "9":
             //伝票合計(仕入先営業所順)
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
@@ -2374,18 +2395,20 @@ function asChangeMeisaiOutputContentsMethod_k() {
             break;
         case "5":
             //伝票明細(店舗部門順)
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
-            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", false);
             asChangeSubtotalTenpoCheckBox_k();
             break;
         case "10":
             //伝票明細(仕入先営業所順)
+            $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
-            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
+            $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
-            $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", false);
             asChangeSubtotalTenpoCheckBox_k();
             break;
     }
@@ -2417,6 +2440,7 @@ function asChangeSubtotalGyotaiCheckBox_k() {
         $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
     }
 }
 
@@ -2431,6 +2455,35 @@ function asChangeSubtotalChikuCheckBox_k() {
         $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
+    }
+}
+
+/**
+ * 買掛元帳の小計表示：営業所小計・変更時処理。
+ *
+ * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
+ */
+function asChangeSubtotalEigyoushoCheckBox_k() {
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
+}
+
+/**
+ * 買掛元帳の小計表示：買掛元帳の小計表示/明細出力内容による営業所小計・変更時処理。
+ *
+ * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
+ */
+function asChangeMeisaiOutputContentsEigyoushoCheckBox_k() {
+    if ($(searchForm.subtotalChikuCheckBox_k).filter(":checked").val() ||
+        $(searchForm.subtotalGyotaiCheckBox_k).filter(":checked").val() ||
+        $(searchForm.subtotalTenpoCheckBox_k).filter(":checked").val() ||
+        $(searchForm.subtotalBumonCheckBox_k).filter(":checked").val() ||
+        $(searchForm.subtotalKamokuCheckBox_k).filter(":checked").val() ||
+        $(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val() === "4" ||
+        $(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val() === "5") {
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
+    } else {
+        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
     }
 }
 
@@ -2438,6 +2491,7 @@ function asChangeSubtotalChikuCheckBox_k() {
  * 買掛元帳の小計表示：店舗小計・変更時処理。
  *
  * @version Rev 18.1.16  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
+ * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeSubtotalTenpoCheckBox_k() {
     if ($(searchForm.subtotalTenpoCheckBox_k).filter(":checked").val()) {
@@ -2449,6 +2503,7 @@ function asChangeSubtotalTenpoCheckBox_k() {
     } else {
         $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
     }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
 }
 
 /**
