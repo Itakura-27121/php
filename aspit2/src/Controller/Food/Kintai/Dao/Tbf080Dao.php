@@ -25,6 +25,7 @@ use App\Controller\Food\Kintai\Tbf080Controller;
  * @version  Rev 18.6.22  No.17_001 勤怠大改修PJ（s-682） 新規作成 by 岩武
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
+ * @version  Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
  */
 class Tbf080Dao extends BaseKintaiDao
 {
@@ -740,6 +741,74 @@ SQL;
         return $stmt->selectExistData();
     }
 
+    /**
+     * 違算人件費/再計算対象の有無判定処理。
+     *
+     * @param string $fcmode    FCMode
+     * @param string $baseDate  閉店基点日
+     * @param string $kigyoCode 企業CD
+     * @param string $tenpoCode 店舗CD
+     * @param bool   $isPa      PAかどうか
+     * @param array  $criteria  検索条件['targetYm' =>'指定月度', 'getsudoFrom' =>'対象月度_From', 'getsudoTo' =>'対象月度_To']
+     * @return bool true:存在する、false:存在しない
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistIsanPersonalCost(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, bool $isPa, array $criteria): bool
+    {
+        if ($this->notEmpty($tenpoCode)) {
+            $tenpoList = explode(',', $tenpoCode);
+        } else {
+            $tenpoList = [];
+        }
+
+        $parameterInfoList = new ParameterInfoList();
+
+        $sql = <<<'SQL'
+SELECT *
+  FROM [B_勤怠実績再計算対象] WITH(NOLOCK)
+ INNER JOIN [M_社員] WITH(NOLOCK)
+         ON [M_社員].[企業CD] = [B_勤怠実績再計算対象].[企業CD]
+        AND [M_社員].[社員CD] = [B_勤怠実績再計算対象].[社員CD]
+ WHERE [B_勤怠実績再計算対象].[企業CD] = :kigyoCode
+   AND [B_勤怠実績再計算対象].[対象月度] = :targetDate
+   AND [B_勤怠実績再計算対象].[対象月度] BETWEEN :getsudoFrom AND :getsudoTo
+   AND [B_勤怠実績再計算対象].[再計算対象区分] = 1
+SQL;
+
+        $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+        $parameterInfoList->addStrValue('targetDate', $criteria['targetYm']);
+        $parameterInfoList->addStrValue('getsudoFrom', $criteria['getsudoFrom']);
+        $parameterInfoList->addStrValue('getsudoTo', $criteria['getsudoTo']);
+
+        $sql .= ' AND EXISTS (SELECT * FROM (';
+        $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, 'prefix');
+        $sql .= ') AS 対象店舗';
+        $sql .= ' WHERE 対象店舗.[企業CD] = [M_社員].[企業CD]';
+        $sql .= ' AND 対象店舗.[店舗CD] = [M_社員].[店舗CD]';
+        $sql .= ')';
+        if ($isPa) {
+            $sql .= ' AND [M_社員].[社員区分] IN (1, 2)';
+        } else {
+            $sql .= ' AND [M_社員].[社員区分] = 0';
+        }
+        if ($tenpoList) {
+            $sqlPartsList = [];
+            for ($idx = 0; $idx < count($tenpoList); $idx++) {
+                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $sqlPartsList[] = ":tenpoCode_$suffix";
+                $parameterInfoList->addIntValue("tenpoCode_$suffix", $tenpoList[$idx]);
+            }
+            $sql .= ' AND [M_社員].[店舗CD] IN (' . implode(', ', $sqlPartsList) . ')';
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, 'prefix');
+
+        //存在チェック
+        return $stmt->selectExistData();
+    }
 
     /**
      * [B_勤怠実績F]レコード取得処理。
