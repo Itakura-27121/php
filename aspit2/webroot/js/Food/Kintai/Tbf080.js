@@ -465,7 +465,7 @@ function asSearchMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
     aspit.closeLoadingWait();
 
-    //研修者存在判断＆未承認存在判断
+    //研修者存在判断＆未承認存在判断&違算人件費/再計算対象存在判断
     var xCount = $("#hidKigyoSettingCount").val() - 0;
 
     // 研修者存在時の警告文表示
