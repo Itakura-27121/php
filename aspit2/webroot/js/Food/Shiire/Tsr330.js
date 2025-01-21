@@ -146,6 +146,7 @@
  *
  * @version Rev 18.1.10  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 
 // 出力タイプ(1:プレビュー、2:ダウンロード、3:出力履歴、4:検索実行)
@@ -2121,7 +2122,6 @@ function asChangeBumonCodeMethod_s() {
 /**
  * 仕入帳の営業所コード・指定方法の変更時処理。
  *
- * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeEigyoushoCodeMethod_s() {
     var $eigyoushoCodeRangeArea = $("#eigyoushoCodeRangeArea_s");
@@ -2326,7 +2326,6 @@ function asChangeShiireAmountMethod_s() {
  * 買掛元帳の明細出力内容・変更時処理。
  *
  * @version Rev 18.1.16  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
- * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeMeisaiOutputContentsMethod_k() {
     switch ($(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val()) {
@@ -2462,7 +2461,6 @@ function asChangeSubtotalChikuCheckBox_k() {
 /**
  * 買掛元帳の小計表示：営業所小計・変更時処理。
  *
- * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeSubtotalEigyoushoCheckBox_k() {
     asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
@@ -2471,7 +2469,6 @@ function asChangeSubtotalEigyoushoCheckBox_k() {
 /**
  * 買掛元帳の小計表示：買掛元帳の小計表示/明細出力内容による営業所小計・変更時処理。
  *
- * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeMeisaiOutputContentsEigyoushoCheckBox_k() {
     if ($(searchForm.subtotalChikuCheckBox_k).filter(":checked").val() ||
@@ -2491,7 +2488,6 @@ function asChangeMeisaiOutputContentsEigyoushoCheckBox_k() {
  * 買掛元帳の小計表示：店舗小計・変更時処理。
  *
  * @version Rev 18.1.16  No.17_002 電子帳簿保存（s-599） 新規作成 by 岩武
- * @version Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 function asChangeSubtotalTenpoCheckBox_k() {
     if ($(searchForm.subtotalTenpoCheckBox_k).filter(":checked").val()) {
