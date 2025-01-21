@@ -1781,6 +1781,9 @@ SQL;
         }
         if ($criteria['meisaiOutputContentsCheckBox_s'] === "1") {
             $stmt->bindIntValue('meisaiOutputContentsMethod_s', "6");
+        }
+        if ($criteria['meisaiOutputContentsCheckBox2_s'] === "1") {
+            $stmt->bindIntValue('meisaiOutputContentsMethod_s', "11");
         } else {
             $stmt->bindIntValue('meisaiOutputContentsMethod_s', $criteria['meisaiOutputContentsMethod_s']);
         }
