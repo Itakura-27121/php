@@ -298,6 +298,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=houseShiiresakiCodeMethod_k]", asChangeHouseShiiresakiCodeMethod_k);
     //検索フォーム：仕入帳の明細出力内容：条件に～・チェック
     $(document).on("change", "#searchForm input[name=meisaiOutputContentsCheckBox_s]", asChangeMeisaiOutputContentsCheckBox_s);
+    //検索フォーム：仕入帳の明細出力内容：条件に～・チェック
+    $(document).on("change", "#searchForm input[name=meisaiOutputContentsCheckBox2_s]", asChangeMeisaiOutputContentsCheckBox2_s);
     //検索フォーム：仕入帳の小計表示：業態小計・チェック
     $(document).on("change", "#searchForm input[name=subtotalGyotaiCheckBox_s]", asChangeSubtotalGyotaiCheckBox_s);
     //検索フォーム：仕入帳の小計表示：地区小計・チェック
@@ -433,6 +435,7 @@ function asInitialize(vResetFlg) {
     asChangeShiiresakiCodeMethod_k();
     asChangeHouseShiiresakiCodeMethod_k();
     asChangeMeisaiOutputContentsCheckBox_s();
+    asChangeMeisaiOutputContentsCheckBox2_s();
     asChangeSubtotalGyotaiCheckBox_s();
     asChangeSubtotalChikuCheckBox_s();
     asChangeSubtotalTenpoCheckBox_s();
@@ -2465,8 +2468,8 @@ function asChangeSubtotalTenpoCheckBox_k() {
  *
  */
 function asChangeNewPageMethod_s() {
+    $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
     if ($(searchForm.newPageMethod_s).filter(":checked").val() === "3" && !$(searchForm.isTenpo).val()) {
-        $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
         if ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "1") {
             $(searchForm.meisaiOutputContentsMethod_s[6]).prop("checked", true);
             $(searchForm.meisaiOutputContentsCheckBox_s).prop("disabled", false);
@@ -2481,6 +2484,7 @@ function asChangeNewPageMethod_s() {
         $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
         $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", true);
         $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", false);
+        asChangeMeisaiOutputContentsMethod_s();
     } else {
         $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", true);
     }
@@ -2518,14 +2522,28 @@ function asChangeMeisaiOutputContentsCheckBox_s() {
 }
 
 /**
+ * 仕入帳の明細出力内容：条件に～・変更時処理。
+ *
+ */
+function asChangeMeisaiOutputContentsCheckBox2_s() {
+    if ($(searchForm.meisaiOutputContentsCheckBox2_s).filter(":checked").val()) {
+        $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
+    } else {
+        $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
+    }
+}
+
+/**
  * 仕入帳の小計表示：業態小計・変更時処理。
  *
  */
 function asChangeSubtotalGyotaiCheckBox_s() {
     if ($(searchForm.subtotalGyotaiCheckBox_s).filter(":checked").val()) {
         $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
     } else {
         $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
     }
 }
 
@@ -2536,8 +2554,10 @@ function asChangeSubtotalGyotaiCheckBox_s() {
 function asChangeSubtotalChikuCheckBox_s() {
     if ($(searchForm.subtotalChikuCheckBox_s).filter(":checked").val()) {
         $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", true);
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
     } else {
         $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
     }
 }
 
@@ -2549,13 +2569,19 @@ function asChangeMeisaiOutputContentsMethod_s() {
     switch ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val()) {
         case "1":
             //店舗合計
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
 
             //部門コード、部門名を非活性
             asDepartmentInvalid();
+
+            //営業所コード、営業所名を非活性
+            asEigyoushoInvalid();
 
             //科目コード、科目名を非活性
             asSubjectInvalid();
@@ -2568,13 +2594,44 @@ function asChangeMeisaiOutputContentsMethod_s() {
             break;
         case "2":
             //部門合計
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
 
             //部門コード、部門名を活性
             asDepartmentValid();
+
+            //営業所コード、営業所名を非活性
+            asEigyoushoInvalid();
+
+            //科目コード、科目名を非活性
+            asSubjectInvalid();
+
+            //伝票情報を非活性
+            asVoucherInfoInvalid();
+
+            //伝票明細情報を非活性
+            asVoucherDetailsInfoInvalid();
+            break;
+        case "8":
+            //営業所合計
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
+
+            //部門コード、部門名を非活性
+            asDepartmentInvalid();
+
+            //営業所コード、営業所名を活性
+            asEigyoushoValid();
 
             //科目コード、科目名を非活性
             asSubjectInvalid();
@@ -2591,12 +2648,18 @@ function asChangeMeisaiOutputContentsMethod_s() {
             if ($(searchForm.isTenpo).val()) {
                 $(searchForm.subtotalBumonCheckBox_s).prop("disabled", false);
             }
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_s();
 
             //部門コード、部門名を活性
             asDepartmentValid();
+
+            //営業所コード、営業所名を非活性
+            asEigyoushoInvalid();
 
             //科目コード、科目名を活性
             asSubjectValid();
@@ -2608,17 +2671,48 @@ function asChangeMeisaiOutputContentsMethod_s() {
             asVoucherDetailsInfoInvalid();
             break;
         case "4":
-            //伝票合計
+            //伝票合計(店舗部門順)
             $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", false);
             if ($(searchForm.isTenpo).val()) {
                 $(searchForm.subtotalBumonCheckBox_s).prop("disabled", false);
             }
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_s();
 
             //部門コード、部門名を活性
             asDepartmentValid();
+
+            //営業所コード、営業所名を活性
+            asEigyoushoValid();
+
+            //科目コード、科目名を活性
+            asSubjectValid();
+
+            //伝票情報を活性
+            asVoucherInfoValid();
+
+            //伝票明細情報を非活性
+            asVoucherDetailsInfoInvalid();
+            break;
+        case "9":
+            //伝票合計(仕入先営業所順)
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
+
+            //部門コード、部門名を活性
+            asDepartmentValid();
+
+            //営業所コード、営業所名を活性
+            asEigyoushoValid();
 
             //科目コード、科目名を活性
             asSubjectValid();
@@ -2630,21 +2724,48 @@ function asChangeMeisaiOutputContentsMethod_s() {
             asVoucherDetailsInfoInvalid();
             break;
         case "5":
-            //伝票明細
+            //伝票明細(店舗部門順)
             $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", false);
             if ($(searchForm.isTenpo).val()) {
                 $(searchForm.subtotalBumonCheckBox_s).prop("disabled", false);
             }
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", false);
-            if ($(searchForm.meisaiOutputContentsCheckBox_s).filter(":checked").val()) {
-                $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
-            } else {
-                $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
-            }
+            $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
             asChangeSubtotalTenpoCheckBox_s();
 
             //部門コード、部門名を活性
             asDepartmentValid();
+
+            //営業所コード、営業所名を活性
+            asEigyoushoValid();
+
+            //科目コード、科目名を活性
+            asSubjectValid();
+
+            //伝票情報を活性
+            asVoucherInfoValid();
+
+            //伝票明細情報を活性
+            asVoucherDetailsInfoValid();
+            break;
+        case "10":
+            //伝票明細(仕入先営業所順)
+            $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
+            $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
+
+            //部門コード、部門名を活性
+            asDepartmentValid();
+
+            //営業所コード、営業所名を活性
+            asEigyoushoValid();
 
             //科目コード、科目名を活性
             asSubjectValid();
@@ -2672,6 +2793,11 @@ function asChangeSubtotalTenpoCheckBox_s() {
             }
         } else {
             $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+        }
+        if ($(searchForm.subtotalTenpoCheckBox_s).filter(":checked").val() || $(searchForm.subtotalBumonCheckBox_s).filter(":checked").val()) {
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
+        } else {
+            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
         }
     }
 }
@@ -2703,6 +2829,35 @@ function asDepartmentValid() {
     $(searchForm.bumonCodeMethod_s).prop("disabled", false);
     $(searchForm.bumonName_s).prop("disabled", false);
     asChangeBumonCodeMethod_s();
+}
+
+/**
+ * 仕入帳の営業所コード、営業所名・非活性処理。
+ *
+ */
+function asEigyoushoInvalid() {
+    $(searchForm.eigyoushoCodeFrom_s).prop("disabled", true);
+    $(searchForm.eigyoushoCodeFrom_s).prop("value", "");
+    $(searchForm.eigyoushoCodeTo_s).prop("disabled", true);
+    $(searchForm.eigyoushoCodeTo_s).prop("value", "");
+    $(searchForm.eigyoushoCodeList_s).prop("disabled", true);
+    $(searchForm.eigyoushoCodeList_s).prop("value", "");
+    $(searchForm.eigyoushoCodeMethod_s).prop("disabled", true);
+    $(searchForm.eigyoushoName_s).prop("disabled", true);
+    $(searchForm.eigyoushoName_s).prop("value", "");
+}
+
+/**
+ * 仕入帳の営業所コード、営業所名・活性処理。
+ *
+ */
+function asEigyoushoValid() {
+    $(searchForm.eigyoushoCodeFrom_s).prop("disabled", false);
+    $(searchForm.eigyoushoCodeTo_s).prop("disabled", false);
+    $(searchForm.eigyoushoCodeList_s).prop("disabled", false);
+    $(searchForm.eigyoushoCodeMethod_s).prop("disabled", false);
+    $(searchForm.eigyoushoName_s).prop("disabled", false);
+    asChangeEigyoushoCodeMethod_s();
 }
 
 /**
