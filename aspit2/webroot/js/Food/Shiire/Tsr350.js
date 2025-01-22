@@ -34,6 +34,14 @@
  * @property {Object} kingakuTo
  */
 
+/**
+ * ダウンロードファイルフォームの要素定義
+ *
+ * @typedef {Object} downloadFileForm
+ * @property {Object} fileName
+ * @property {Object} isFileServer
+ */
+
 //DateObj
 let targetDateFrom;
 let targetDateTo;
@@ -1224,8 +1232,7 @@ function previewFile(vObj) {
     const xFileNamePdf = $(vObj).data("fileNamePdf");
     if (isEdge) {
         //PDFＤＬ
-        $(downloadFileForm.fileName).prop("value", xFileNamePdf);
-        downloadFileForm.isFileServer.value = 1;
+        $(downloadFileForm.fileName).val(xFileNamePdf);
         downloadFileForm.submit();
     } else {
         //PDF表示

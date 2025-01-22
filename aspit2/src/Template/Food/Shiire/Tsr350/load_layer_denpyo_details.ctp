@@ -9,7 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $newDenpyoList
+ * @var array         $latestDenpyo
  * @var array         $historyDenpyoList
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
@@ -40,15 +40,15 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-start header-table">
                         <tr>
                             <td class="criteria-cell-label">改訂番号</td>
-                            <td><?= h($newDenpyoList['改訂番号']) ?></td>
+                            <td><?= h($latestDenpyo['改訂番号']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">更新ユーザ</td>
-                            <td><?= h($newDenpyoList['更新ユーザ']) ?></td>
+                            <td><?= h($latestDenpyo['更新ユーザ']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">更新日時</td>
-                            <td><?= h($newDenpyoList['更新日時']) ?></td>
+                            <td><?= h($latestDenpyo['更新日時']) ?></td>
                         </tr>
                         <tr>
                         </tr>
@@ -56,28 +56,28 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-end header-table">
                         <tr>
                             <td class="criteria-cell-label">伝票番号</td>
-                            <td><?= h($newDenpyoList['伝票番号']) ?></td>
-                            <input type="hidden" name="denpyoNo" value="<?= h($newDenpyoList['伝票番号']) ?>"/>
+                            <td><?= h($latestDenpyo['伝票番号']) ?></td>
+                            <input type="hidden" name="denpyoNo" value="<?= h($latestDenpyo['伝票番号']) ?>"/>
                             <td class="criteria-cell-label">区分</td>
-                            <td><?= ($newDenpyoList['区分'] == 0 ? '' : ('返品(返品元年月：' . h($newDenpyoList['返品年月日']) . ')')) ?></td>
+                            <td><?= ($latestDenpyo['区分'] == 0 ? '' : ('返品(返品元年月：' . h($latestDenpyo['返品年月日']) . ')')) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">店舗名</td>
-                            <td><?= h($newDenpyoList['店舗名']) ?></td>
+                            <td><?= h($latestDenpyo['店舗名']) ?></td>
                             <td class="criteria-cell-label">仕入先名</td>
-                            <td><?= h($newDenpyoList['仕入先名']) ?></td>
+                            <td><?= h($latestDenpyo['仕入先名']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">部門名</td>
-                            <td><?= h($newDenpyoList['部門名']) ?></td>
+                            <td><?= h($latestDenpyo['部門名']) ?></td>
                             <td class="criteria-cell-label">営業所名</td>
-                            <td><?= h($newDenpyoList['営業所名']) ?></td>
+                            <td><?= h($latestDenpyo['営業所名']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">売上日</td>
-                            <td><?= h($newDenpyoList['売上日']) ?></td>
+                            <td><?= h($latestDenpyo['売上日']) ?></td>
                             <td class="criteria-cell-label">納品日</td>
-                            <td><?= h($newDenpyoList['納品日']) ?></td>
+                            <td><?= h($latestDenpyo['納品日']) ?></td>
                         </tr>
                     </table>
                 </div>
@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($newDenpyoList['data'] as $row): ?>
+                        <?php foreach ($latestDenpyo['data'] as $row): ?>
                             <tr>
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
@@ -127,7 +127,7 @@ use App\View\AspitFoodView;
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
                         <span>
-                            <?php foreach ($newDenpyoList['data'] as $row): ?>
+                            <?php foreach ($latestDenpyo['data'] as $row): ?>
                                 <?= h($row['摘要文言']) ?>
                                 <br>
                             <?php endforeach; ?>
@@ -136,31 +136,31 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-end bottom-table tax-table">
                         <tr>
                             <td class="criteria-cell-label">税別合計</td>
-                            <td><?= h($newDenpyoList['税別合計']) ?></td>
+                            <td><?= h($latestDenpyo['税別合計']) ?></td>
                             <td class="criteria-cell-label">消費税</td>
-                            <td><?= h($newDenpyoList['消費税']) ?></td>
+                            <td><?= h($latestDenpyo['消費税']) ?></td>
                             <td class="criteria-cell-label">税込合計</td>
-                            <td><?= h($newDenpyoList['税込合計']) ?></td>
+                            <td><?= h($latestDenpyo['税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">8%対象合計</td>
-                            <td><?= h($newDenpyoList['8%対象合計']) ?></td>
+                            <td><?= h($latestDenpyo['8%対象合計']) ?></td>
                             <td class="criteria-cell-label">8%消費税</td>
-                            <td><?= h($newDenpyoList['8%消費税']) ?></td>
+                            <td><?= h($latestDenpyo['8%消費税']) ?></td>
                             <td class="criteria-cell-label">8%税込合計</td>
-                            <td><?= h($newDenpyoList['8%税込合計']) ?></td>
+                            <td><?= h($latestDenpyo['8%税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">10%対象合計</td>
-                            <td><?= h($newDenpyoList['10%対象合計']) ?></td>
+                            <td><?= h($latestDenpyo['10%対象合計']) ?></td>
                             <td class="criteria-cell-label">10%消費税</td>
-                            <td><?= h($newDenpyoList['10%消費税']) ?></td>
+                            <td><?= h($latestDenpyo['10%消費税']) ?></td>
                             <td class="criteria-cell-label">10%税込合計</td>
-                            <td><?= h($newDenpyoList['10%税込合計']) ?></td>
+                            <td><?= h($latestDenpyo['10%税込合計']) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">非課税</td>
-                            <td><?= h($newDenpyoList['非課税']) ?></td>
+                            <td><?= h($latestDenpyo['非課税']) ?></td>
                         </tr>
                     </table>
                 </div>
@@ -174,7 +174,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                     </div>
                     <div class="text-button request-action-button" id="actionPreview_loadLayerDenpyoDetails_new"
-                         data-revision-no=<?= $newDenpyoList['改訂番号'] ?>>
+                         data-revision-no=<?= $latestDenpyo['改訂番号'] ?>>
                         プレビュー
                     </div>
                 </div>
@@ -320,13 +320,9 @@ use App\View\AspitFoodView;
                 </div>
             <?php endforeach; ?>
         </div>
-        <input type="hidden" name="kigyo" value="<?= h($newDenpyoList['企業CD']) ?>"/>
-        <input type="hidden" name="eigyosho" value="<?= h($newDenpyoList['営業所CD']) ?>"/>
+        <input type="hidden" name="kigyo" value="<?= h($latestDenpyo['企業CD']) ?>"/>
+        <input type="hidden" name="eigyosho" value="<?= h($latestDenpyo['営業所CD']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
-<?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
-<input type="hidden" name="fileName" id="fileName">
-<input type="hidden" name="isFileServer" id="isFileServer">
-<?= $this->Form->end(); ?>
 <input type="hidden" id="resultCode_loadLayerDenpyoDetails" value="<?= h($resultCode) ?>"/>
