@@ -40,6 +40,7 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 class Fmf020Controller extends BaseAspitSafetyController
 {
@@ -1885,6 +1886,8 @@ HTML;
             $batchId = $result['batchId'];
             if ($resultCode === CODE_SUCCESSFUL) {
                 $this->logger->debug('Fmf020Controller->kickExeDownload：BatchFdb実行：' . $command);
+                //[W_処理状況]の登録
+                $dao->insertProgress($createDateTime);
             } else {
                 $this->logger->error('Fmf020Controller->kickExeDownload：BatchFdb実行エラー：' . $command);
             }
