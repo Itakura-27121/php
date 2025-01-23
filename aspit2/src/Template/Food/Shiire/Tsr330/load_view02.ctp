@@ -139,7 +139,7 @@ use App\View\AspitFoodView;
                     <tbody id="meisai_Body">
                     <?php foreach ($searchResult as $key => $row): ?>
                         <?php /*▼▼▼ 改ページ、小計のヘッダ ▼▼▼*/ ?>
-                        <?php if ($row['明細区分'] === "1" || $row['明細区分'] === "4" || $row['明細区分'] === "5" || $row['明細区分'] === "6" || $row['明細区分'] === "7" || $row['明細区分'] === "8"): ?>
+                        <?php if ($row['明細区分'] === "1" || $row['明細区分'] === "4" || $row['明細区分'] === "5" || $row['明細区分'] === "6" || $row['明細区分'] === "7" || $row['明細区分'] === "8" || $row['明細区分'] === "17"): ?>
                             <tr class="meisai-header-line-<?= h($row['明細区分']) ?>">
                                 <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
                                 <td class="meisai-header" colspan="5">
@@ -166,7 +166,7 @@ use App\View\AspitFoodView;
                         <?php endif; ?>
                         <?php /*▼▼▼ 明細出力 ▼▼▼*/ ?>
                         <?php if ($row['明細区分'] === "9"): ?>
-                            <?php /*▼▼▼ 明細出力単位：店舗/部門/科目合計 ▼▼▼*/ ?>
+                            <?php /*▼▼▼ 明細出力単位：店舗/部門/営業所/科目合計 ▼▼▼*/ ?>
                             <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
                                 <tr>
                                     <td class="meisai-data-tenpo-col1">
@@ -286,7 +286,7 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php /*▼▼▼ 改ページ、小計のフッタ ▼▼▼*/ ?>
-                        <?php if ($row['明細区分'] === "10" || $row['明細区分'] === "11" || $row['明細区分'] === "12" || $row['明細区分'] === "13" || $row['明細区分'] === "14" || $row['明細区分'] === "15" || $row['明細区分'] === "16"): ?>
+                        <?php if ($row['明細区分'] === "10" || $row['明細区分'] === "11" || $row['明細区分'] === "12" || $row['明細区分'] === "13" || $row['明細区分'] === "14" || $row['明細区分'] === "15" || $row['明細区分'] === "16" || $row['明細区分'] === "18"): ?>
                             <tr class="meisai-footer-line-<?= h($row['明細区分']) ?>">
                                 <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
                             <td class="meisai-footer-co1" colspan="2">

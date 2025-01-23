@@ -444,9 +444,9 @@ use App\View\AspitFoodView;
             <td>
                 <div class="flexbox-flex-start">
                     <div id="eigyoushoCodeRangeArea_s">
-                        <?= $this->AspitFood->text('eigyoushoCodeFrom_s', 4, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeFrom_s'])]); ?>
+                        <?= $this->AspitFood->text('eigyoushoCodeFrom_s', 3, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeFrom_s'])]); ?>
                         ～
-                        <?= $this->AspitFood->text('eigyoushoCodeTo_s', 4, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeTo_s'])]); ?>
+                        <?= $this->AspitFood->text('eigyoushoCodeTo_s', 3, ['class' => 'numeric-13', 'val' => h($searchFormData['eigyoushoCodeTo_s'])]); ?>
                     </div>
                     <div id="eigyoushoCodeListArea_s" class="display-none">
                         <textarea name="eigyoushoCodeList_s" id="eigyoushoCodeList_s" title="コード(複数)"

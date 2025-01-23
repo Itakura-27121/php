@@ -18,6 +18,7 @@
   #houseShiiresakiCodeRangeArea_s : 仕入帳の自社仕入先コード(範囲)のブロック
   #tenpoCodeRangeArea_s           : 仕入帳の店舗コード(範囲)のブロック
   #bumonCodeRangeArea_s           : 仕入帳の部門コード(範囲)のブロック
+  #eigyoushoCodeRangeArea_s       : 仕入帳の営業所コード(範囲)のブロック
   #kamokuCodeRangeArea_s          : 仕入帳の科目コード(範囲)のブロック
   #voucherNumberRangeArea_s       : 仕入帳の伝票番号(範囲)のブロック
   #voucherSumAmountRangeArea_s    : 仕入帳の伝票合計金額(範囲)のブロック
@@ -36,6 +37,7 @@
   #houseShiiresakiCodeListArea_s  : 仕入帳の自社仕入先コード(複数)のブロック
   #tenpoCodeListArea_s            : 仕入帳の店舗コード (複数)のブロック
   #bumonCodeListArea_s            : 仕入帳の部門コード(複数)のブロック
+  #eigyoushoCodeListArea_s        : 仕入帳の営業所コード(複数)のブロック
   #kamokuCodeListArea_s           : 仕入帳の科目コード(複数)のブロック
   #voucherNumberListArea_s        : 仕入帳の伝票番号(複数)のブロック
   #kigyoShokuzaiCodeListArea_s    : 仕入帳の企業食材コード(複数)のブロック
@@ -45,6 +47,7 @@
   #houseShiiresakiCodeList_s      : 仕入帳の自社仕入先コードのリスト
   #tenpoCodeList_s                : 仕入帳の店舗コードのリスト
   #bumonCodeList_s                : 仕入帳の部門コードのリスト
+  #eigyoushoCodeList_s            : 仕入帳の営業所コードのリスト
   #kamokuCodeList_s               : 仕入帳の科目コードのリスト
   #voucherNumberList_s            : 仕入帳の伝票番号のリスト
   #kigyoShokuzaiCodeList_s        : 仕入帳の企業食材コードのリスト
@@ -134,6 +137,10 @@
     width: 270px;
 }
 
+#eigyoushoCodeRangeArea_s {
+    width: 270px;
+}
+
 #kamokuCodeRangeArea_s {
     width: 270px;
 }
@@ -206,6 +213,10 @@
     width: 270px;
 }
 
+#eigyoushoCodeListArea_s {
+    width: 270px;
+}
+
 #kamokuCodeListArea_s {
     width: 270px;
 }
@@ -244,6 +255,11 @@
 }
 
 #bumonCodeList_s {
+    width: 260px;
+    height: 75px;
+}
+
+#eigyoushoCodeList_s {
     width: 260px;
     height: 75px;
 }
@@ -342,8 +358,8 @@
 }
 
 /***********************************************************************
- 仕入データ明細コンテンツ　≪明細出力単位：店舗/部門/科目合計≫
-  #detailTableTSR330_meisai_tenpo : 仕入データ明細表（店舗/部門/科目合計）
+ 仕入データ明細コンテンツ　≪明細出力単位：店舗/部門/営業所/科目合計≫
+  #detailTableTSR330_meisai_tenpo : 仕入データ明細表（店舗/部門/営業所/科目合計）
 */
 #detailTableTSR330_meisai_tenpo {
     width: 780px;
@@ -351,12 +367,12 @@
 }
 
 /*ヘッダ項目名*/
-/*店舗/部門/科目コード*/
+/*店舗/部門/営業所/科目コード*/
 .meisai-head-tenpo-col1 {
     width: 100px;
 }
 
-/*店舗/部門/科目名*/
+/*店舗/部門/営業所/科目名*/
 .meisai-head-tenpo-col2 {
     width: 300px;
 }
@@ -377,13 +393,13 @@
 }
 
 /*明細データ*/
-/*店舗/部門/科目コード*/
+/*店舗/部門/営業所/科目コード*/
 .meisai-data-tenpo-col1 {
     width: 100px;
     text-align: right;
 }
 
-/*店舗/部門/科目名*/
+/*店舗/部門/営業所/科目名*/
 .meisai-data-tenpo-col2 {
     width: 300px;
     text-align: left;

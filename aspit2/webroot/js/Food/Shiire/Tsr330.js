@@ -984,6 +984,76 @@ function afValidateSearchForm_s(vOutputType) {
         return false;
     }
 
+    //仕入帳の営業所コード：コードチェック(最大3桁)・大小比較チェック
+    var eigyoushoCodeMethod_s = $(searchForm.eigyoushoCodeMethod_s).filter(":checked").val();
+    var $eigyoushoCodeFrom_s = $(searchForm.eigyoushoCodeFrom_s);
+    var $eigyoushoCodeTo_s = $(searchForm.eigyoushoCodeTo_s);
+    var $eigyoushoCodeList_s = $(searchForm.eigyoushoCodeList_s);
+    switch (eigyoushoCodeMethod_s) {
+        case "1":
+            //値指定
+            if (!aspit.validateNumericCode1($eigyoushoCodeFrom_s, "営業所コード", 3)) {
+                return false;
+            }
+            break;
+        case "4":
+            //範囲指定
+            if (!aspit.validateNumericCode1($eigyoushoCodeFrom_s, "営業所コード(開始)", 3)) {
+                return false;
+            }
+            if (!aspit.validateNumericCode1($eigyoushoCodeTo_s, "営業所コード(終了)", 3)) {
+                return false;
+            }
+            if (!aspit.validateCompareNumeric($eigyoushoCodeFrom_s, $eigyoushoCodeTo_s, "営業所コード")) {
+                return false;
+            }
+            break;
+        case "2":
+            //複数指定の場合は、まず半角変換、空白削除・配列に分解・空要素除去。
+            var eigyoushoCodeList_s = aspit.zenkakuToHankaku($eigyoushoCodeList_s.val());
+            xArray = eigyoushoCodeList_s.replace(/[ 　]/g, "").split(/\r\n|\r|\n/);
+            xArray = _.filter(xArray, function (str) {
+                return (str !== "");
+            });
+            $eigyoushoCodeList_s.val(xArray.join("\n"));
+            //次に配列要素を順番に入力値検証
+            for (xIdx = 0; xIdx < xArray.length; xIdx++) {
+                xTempValue = xArray[xIdx].trim();
+                if (xTempValue !== "") {
+                    if (!aspit.isValidNumericCode(xTempValue)) {
+                        alert(getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, "営業所コード"));
+                        aspit.setFocus($eigyoushoCodeList_s);
+                        return false;
+                    }
+                    if (xTempValue - 0 < 1) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, "営業所コード", 1));
+                        aspit.setFocus($eigyoushoCodeList_s);
+                        return false;
+                    }
+                    if (!aspit.isValidMaxLength(xTempValue, 3)) {
+                        alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, "営業所コード", "半角3文字"));
+                        aspit.setFocus($eigyoushoCodeList_s);
+                        return false;
+                    }
+                } else {
+                    xArray.splice(xIdx, 1);
+                }
+            }
+            if (xArray.length > 20) {
+                alert("20件まで指定可能です");
+                aspit.setFocus($eigyoushoCodeList_s);
+                return false;
+            }
+            $eigyoushoCodeList_s.val(xArray.join("\n"));
+            break;
+    }
+
+    //仕入帳の営業所名：全角文字数チェック(200)
+    var $eigyoushoName_s = $(searchForm.eigyoushoName_s);
+    if (!aspit.validateMaxLength($eigyoushoName_s, "営業所名", 200)) {
+        return false;
+    }
+
     //仕入帳の科目コード：コードチェック(最大4桁)・大小比較チェック
     var kamokuCodeMethod_s = $(searchForm.kamokuCodeMethod_s).filter(":checked").val();
     var $kamokuCodeFrom_s = $(searchForm.kamokuCodeFrom_s);
