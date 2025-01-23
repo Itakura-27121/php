@@ -49,7 +49,6 @@ class Tuf010Controller extends BaseAspitUrikakeController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
     }
 
