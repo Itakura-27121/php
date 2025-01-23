@@ -26,6 +26,7 @@ use App\Controller\Food\Kintai\Tbf080Controller;
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  * @version  Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
+ * @version  Rev 24.1.23  V2A9-870 勤怠締プログラム強化（s-1270） by 森口
  */
 class Tbf080Dao extends BaseKintaiDao
 {
@@ -400,14 +401,14 @@ B_勤怠実績締F.締年月度
 ,B_勤怠実績締F.締年月度PA
 ,B_勤怠実績締F.処理中ﾌﾗｸﾞ
 ,B_勤怠実績締F.処理中ﾌﾗｸﾞPA
-,CASE WHEN B_勤怠実績締F.結果CD = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD
-,CASE WHEN B_勤怠実績締F.結果CD_PA = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA
+,CASE WHEN B_勤怠実績締F.結果CD = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 = 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD
+,CASE WHEN B_勤怠実績締F.結果CD_PA = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 > 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD_PA
 FROM B_勤怠実績締F WITH(NOLOCK)
-LEFT JOIN B_勤怠実績締結果F WITH(NOLOCK)
-ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F.企業CD
-AND B_勤怠実績締F.店舗CD = B_勤怠実績締結果F.店舗CD
+LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)
+ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F2024.企業CD
 WHERE B_勤怠実績締F.企業CD = :kigyoCode_1
 AND B_勤怠実績締F.店舗CD = 0
+AND B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD = 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -448,8 +449,8 @@ SQL;
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') >= ISNULL(WK_企業締.締年月度PA, \'\') THEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') ELSE ISNULL(WK_企業締.締年月度PA, \'\') END AS 締年月度PA';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞ, 0) AS 処理中ﾌﾗｸﾞ';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 = 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 > 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
@@ -460,12 +461,12 @@ SQL;
         $sql .= '   WHERE 企業CD = :kigyoCode_1';
         $sql .= '   AND 店舗CD = 0) AS WK_企業締';
         $sql .= '  ON M_店舗.企業CD = WK_企業締.企業CD';
-        $sql .= '  LEFT JOIN B_勤怠実績締結果F WITH(NOLOCK)';
-        $sql .= '  ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F.企業CD';
-        $sql .= '  AND B_勤怠実績締F.店舗CD = B_勤怠実績締結果F.店舗CD';
+        $sql .= '  LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)';
+        $sql .= '  ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F2024.企業CD';
+        $sql .= '  AND M_店舗.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD';
         $sql .= '  WHERE M_店舗.企業CD = :kigyoCode_2';
         if ($shimeTani === '1') {
-            $sql .= '  AND FCｵｰﾅｰ企業CD IN (:kigyoCode_3)';
+            $sql .= '  AND M_店舗.FCｵｰﾅｰ企業CD IN (:kigyoCode_3)';
         }
         $sql .= '  AND M_店舗.店舗CD IN (0,';
         $sql .= $tenpoCode;
@@ -512,8 +513,8 @@ SQL;
         $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') >= ISNULL(WK_企業締.締年月度PA, \'\') THEN ISNULL(B_勤怠実績締F.締年月度PA, \'\') ELSE ISNULL(WK_企業締.締年月度PA, \'\') END AS 締年月度PA';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞ, 0) AS 処理中ﾌﾗｸﾞ';
         $sql .= '  ,ISNULL(B_勤怠実績締F.処理中ﾌﾗｸﾞPA, 0) AS 処理中ﾌﾗｸﾞPA';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 = 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD';
-        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F.従業員区分 > 0 THEN B_勤怠実績締結果F.結果CD ELSE 0 END) END AS 結果CD_PA';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 = 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD';
+        $sql .= '  ,CASE WHEN ISNULL(B_勤怠実績締F.結果CD_PA, 0) = 0 THEN 0 ELSE (CASE WHEN B_勤怠実績締結果F2024.従業員区分 > 0 THEN B_勤怠実績締結果F2024.結果CD ELSE 0 END) END AS 結果CD_PA';
         $sql .= '  FROM M_店舗 WITH(NOLOCK)';
         $sql .= '  LEFT JOIN B_勤怠実績締F WITH(NOLOCK)';
         $sql .= '  ON M_店舗.企業CD = B_勤怠実績締F.企業CD';
@@ -524,9 +525,9 @@ SQL;
         $sql .= '   WHERE 企業CD = :kigyoCode_1';
         $sql .= '   AND 店舗CD = 0) AS WK_企業締';
         $sql .= '  ON M_店舗.企業CD = WK_企業締.企業CD';
-        $sql .= '  LEFT JOIN B_勤怠実績締結果F WITH(NOLOCK)';
-        $sql .= '  ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F.企業CD';
-        $sql .= '  AND B_勤怠実績締F.店舗CD = B_勤怠実績締結果F.店舗CD';
+        $sql .= '  LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)';
+        $sql .= '  ON B_勤怠実績締F.企業CD = B_勤怠実績締結果F2024.企業CD';
+        $sql .= '  AND M_店舗.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD';
         $sql .= '  WHERE M_店舗.企業CD = :kigyoCode_2';
         if ($this->notEmpty($tenpoCode)) {
             $sql .= '  AND M_店舗.店舗CD IN (';
