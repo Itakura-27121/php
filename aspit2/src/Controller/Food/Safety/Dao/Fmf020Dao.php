@@ -9415,31 +9415,31 @@ SQL;
     }
 
     /**
-     * [W_処理状況]の処理率取得処理。
+     * [W_処理状況]の登録処理。
      *
-     * @return string [W_処理状況].[処理率]
+     * @param string $createDateTime 作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitDatabaseUnexpectedException セッション切れを除き運用上あり得ない。
      */
-    public function selectProgress(string $createDateTime): string
+    public function insertProgress(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [処理率]
- FROM [W_処理状況] WITH(NOLOCK)
- WHERE [SESSIONID] = :aspitId
- AND [作成日時] = :createDateTime
+INSERT INTO [W_処理状況] (
+ [SESSIONID]
+,[作成日時]
+,[処理率]
+) VALUES (
+ :aspitId
+,:createDateTime
+,0
+);
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        //単一項目取得用
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        //INSERT実行
+        $stmt->executeSql();
     }
 
     /**
