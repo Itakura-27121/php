@@ -1533,8 +1533,8 @@ INSERT INTO [SVJ_納品明細書k_通常伝票]
 ,[改訂番号]
 )
 SELECT
- :aspitId_01 AS [SESSIONID]
-,:createDateTime_01 AS [作成日時]
+ [W_納品明細書_仕入先].[AspitID] AS [SESSIONID]
+,[W_納品明細書_仕入先].[作成日時] AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1670,8 +1670,8 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTime_02
-   AND [AspitID] = :aspitId_02
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         if ($hacchuKubun > 2) {
@@ -1690,11 +1690,9 @@ SQL;
         }
 
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime_01', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_01', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('createDateTime_02', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_02', $this->getAspitID());
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -1799,8 +1797,8 @@ INSERT INTO [SVJ_納品明細書k]
 ,[改訂番号]
 )
 SELECT
- :aspitId_01 AS [SESSIONID]
-,:createDateTime_01 AS [作成日時]
+ [W_納品明細書_仕入先].[AspitID] AS [SESSIONID]
+,[W_納品明細書_仕入先].[作成日時] AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1946,16 +1944,14 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTime_02
-   AND [AspitID] = :aspitId_02
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime_01', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_01', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('createDateTime_02', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_02', $this->getAspitID());
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

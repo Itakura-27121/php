@@ -3751,7 +3751,7 @@ SQL;
             $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
             $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
 
-            //・店舗名
+            //・仕入先名
             $criteria = $requestData['shiiresaki'] == "0" ? '全ての店舗' : $requestData['shiiresakiName'];
             $criteriaList[] = ['name' => '仕入先名', 'value' => $criteria];
 

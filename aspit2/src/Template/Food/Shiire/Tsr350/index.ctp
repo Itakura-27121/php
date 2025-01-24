@@ -148,7 +148,7 @@ if ($isShiiresaki) {
                     </td>
                     <td>
                         <?= $this->AspitFood->select('eigyosho', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                        <?php $this->addSearchLayerList('eigyoshoName'); ?>
+                        <?= $this->AspitFood->hidden('eigyoshoName'); ?>
                     </td>
                 </tr>
             <?php endif; ?>

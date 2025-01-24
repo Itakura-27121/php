@@ -247,12 +247,6 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
     padding: 10px;
 }
 
-#actionInsert_loadLayerDenpyoDetails {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
-}
-
 div.top-area {
     padding-top: 20px;
     margin-top: 30px;
@@ -266,28 +260,51 @@ div.middle-area {
 }
 
 /* ヘッダー部 */
+table.header-table tbody tr td {
+    width: 120px;
+}
 
 /* 明細部 */
+#criteriaTable_loadLayerDenpyoDetails_new thead tr:nth-child(1) td,
 #criteriaTable_loadLayerDenpyoDetails thead tr:nth-child(1) td {
     background-color: #99FF66;
     font-weight: bold;
+    text-align: left;
 }
 
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-name,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.shohin-code,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-amount,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-amount,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku-exclude-tax,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.kingaku,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.meisai-biko {
+#criteriaTable_loadLayerDenpyoDetails_new,
+#criteriaTable_loadLayerDenpyoDetails {
+    text-align: center;
+}
+
+tbody tr td.shohin-name,
+tbody tr td.shohin-code,
+tbody tr td.meisai-biko {
+    text-align: left;
     width: 100px;
 }
 
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.kikaku,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.irisu,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.hacchu-unit,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.nouhin-unit,
-#criteriaTable_loadLayerDenpyoDetails tbody tr td.tax-rate {
+tbody tr td.kingaku-exclude-tax,
+tbody tr td.kingaku {
+    text-align: right;
+    width: 100px;
+}
+
+tbody tr td.hacchu-amount,
+tbody tr td.nouhin-amount {
+    width: 100px;
+}
+
+tbody tr td.kikaku {
+    text-align: left;
+    width: 50px;
+}
+
+tbody tr td.kikaku,
+tbody tr td.irisu,
+tbody tr td.hacchu-unit,
+tbody tr td.nouhin-unit,
+tbody tr td.tax-rate {
     width: 50px;
 }
 
@@ -299,6 +316,17 @@ div.biko-area {
 
 div.bottom-table {
     width: 50%;
+}
+
+table.tax-table tbody tr td {
+    width: 80px;
+}
+
+#actionPreview_loadLayerDenpyoDetails_new,
+#actionPreview_loadLayerDenpyoDetails {
+    width: 130px;
+    height: 35px;
+    margin: 15px;
 }
 
 /*endregion*/

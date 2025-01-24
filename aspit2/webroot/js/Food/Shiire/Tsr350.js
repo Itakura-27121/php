@@ -11,6 +11,7 @@
 /*global isTenpo: false */
 /*global isShiiresaki: false */
 /*global REDUCED_TAX_RATE_START_DATE: false */
+/*global isEdge: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -559,11 +560,7 @@ function asChangeDenpyoNoMethod() {
 function asChangeOutputMethod() {
     const $outputListCondition = $("#outputListCondition");
     const $outputSingleCondition = $("#outputSingleCondition");
-    const selector = searchForm.outputMethod;
-    const $outputMethod = $(selector);
-    const $checked = $outputMethod.filter(":checked");
-    const outputMethod = $checked.val();
-    switch (outputMethod) {
+    switch ($(searchForm.outputMethod).filter(":checked").val()) {
         case "0":
             //単票(6行明細)選択
             //表示条件を非表示
@@ -1225,8 +1222,9 @@ function asOnClick_loadHistoryLayer_detailLink(obj) {
  */
 function previewFile(vObj) {
     const xFileNamePdf = $(vObj).data("fileNamePdf");
-    if ($("#isEdge").val() === "true") {
+    if (isEdge) {
         //PDFＤＬ
+        $(downloadFileForm.fileName).prop("value", xFileNamePdf);
         downloadFileForm.isFileServer.value = 1;
         downloadFileForm.submit();
     } else {
