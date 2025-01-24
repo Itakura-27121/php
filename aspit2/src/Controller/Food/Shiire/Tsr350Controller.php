@@ -498,9 +498,9 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             //最新伝票を取得
-            $latestDenpyo = $dao->selectSettingList(true, $requestData);
+            $latestDenpyo = $dao->selectDenpyoList(true, $requestData);
             //履歴伝票取得
-            $historyDenpyoList = $dao->selectSettingList(false, $requestData);
+            $historyDenpyoList = $dao->selectDenpyoList(false, $requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {

@@ -105,7 +105,7 @@ use App\View\AspitFoodView;
                         </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($latestDenpyo['data'] as $row): ?>
+                        <?php foreach ($latestDenpyo['MeisaiList'] as $row): ?>
                             <tr>
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
@@ -251,7 +251,7 @@ use App\View\AspitFoodView;
                             </tr>
                             </thead>
                             <tbody>
-                            <?php foreach ($row['data'] as $rowDetails): ?>
+                            <?php foreach ($row['MeisaiList'] as $rowDetails): ?>
                                 <tr>
                                     <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
