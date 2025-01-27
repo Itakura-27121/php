@@ -1047,33 +1047,34 @@ SQL;
 
     /**
      * [B_勤怠実績締F]更新処理。
-     * 締単位【企業】で企業単位が１つの場合（店舗CD=0）に実行。
      *
-     * @param string $employeeKbn 社員区分(0:社員、1:PA)
-     * @param string $kigyoCode   企業CD
+     * @param string $employeeKbn      社員区分(0:社員、1:PA)
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode): int
+    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-UPDATE B_勤怠実績締F SET
- 処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)
-,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)
-,ﾕｰｻﾞID = :userId_1
-,更新日付 = :updateDate_1
-WHERE 企業CD = :kigyoCode_1
+UPDATE B_勤怠実績締F2024 SET
+ 処理中ﾌﾗｸﾞ = 1
+,ﾕｰｻﾞID = :userId
+,更新日付 = :updateDate
+WHERE 企業CD = :kigyoCode
+  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+  AND 従業員区分 = :employeeKbn
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKbn', $employeeKbn);
 
         //UPDATE実行
         return $stmt->executeSql();
@@ -1081,51 +1082,40 @@ SQL;
 
     /**
      * [B_勤怠実績締F]登録処理。
-     * 締単位【企業】で企業単位が１つの場合（店舗CD=0）に実行。
      *
      * @param string $employeeKbn 社員区分(0:社員、1:PA)
      * @param string $kigyoCode   企業CD
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode): int
+    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-INSERT INTO B_勤怠実績締F
-(企業CD
-,店舗CD
-,締年月度
-,締年月度PA
-,処理中ﾌﾗｸﾞ
-,処理中ﾌﾗｸﾞPA
-,結果CD
-,結果CD_PA
-,ﾕｰｻﾞID
-,更新日付
-)
+INSERT INTO B_勤怠実績締F2024
+     ( 企業CD
+     , FCｵｰﾅｰ企業CD
+     , 従業員区分
+     , 処理中ﾌﾗｸﾞ
+     , ﾕｰｻﾞID
+     , 更新日付)
 VALUES
-(:kigyoCode_1
-,0
-,''
-,''
-,(CASE WHEN :employeeKbn_1 = 1 THEN 0 ELSE 1 END)
-,(CASE WHEN :employeeKbn_2 = 0 THEN 0 ELSE 1 END)
-,0
-,0
-,:userId_1
-,:updateDate_1
-)
+     ( :kigyoCode
+     , :fcOwnerKigyoCode
+     , :employeeKubun
+     , 1
+     , :userId
+     , :updateDate)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKbn', $employeeKbn);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
 
         //INSERT実行
         return $stmt->executeSql();
