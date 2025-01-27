@@ -14,8 +14,6 @@
 /*global isEdge: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「訂正伝票・削除履歴画面」画面用JavaScriptファイル
  *
@@ -924,8 +922,6 @@ function asOnClick_kickExePreview(vPreviewType) {
         return;
     }
 
-    //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
-
     const xMergeData = [
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": vPreviewType},
@@ -1089,7 +1085,6 @@ function as_waitPreview(jsonOfWaiting) {
         name: "as_waitPreview", url: URL_WAIT_PREVIEW, data: xData, success: json => { // 正常系処理
             if ($("#layerLevel1Container").css("display") === "block") {
                 if (json.status < 100) {
-                    //TODO: 必要ならば処理ステータス表示の更新
                     if (json.status > 0) {
                         $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
                     }
