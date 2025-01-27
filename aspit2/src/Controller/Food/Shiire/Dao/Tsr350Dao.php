@@ -22,10 +22,11 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\Food\GetsudoTrait;
+use App\Common\Utility\Food\NendoTrait;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use GetsudoTrait;
-use NendoTrait;
 
 
 /**
@@ -59,6 +60,46 @@ class Tsr350Dao extends BaseAspitFoodDao
     {
         $dao = new MControlDao($this->info);
         return $dao->selectData()['軽減税率開始日'];
+    }
+
+    /**
+     * 企業リストの存在チェック処理。
+     *
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 企業修正リストの存在チェック処理。
+     *
+     *
+     * @param array $criteria 検索条件
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistKigyoReviseList(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT
+    *
+ FROM
+     [M_企業修正]
+ WHERE
+     [企業CD] = :kigyoCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //数値型単一項目取得
+        return $stmt->selectExistData();
     }
 
     /**
@@ -128,21 +169,6 @@ SQL;
 
         return $settingList;
 
-    }
-
-    /**
-     * 企業リストの存在チェック処理。
-     *
-     * 仕入先用のため、Tsr350Daoでは使用しない
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistKigyoList(array $criteria): bool
-    {
-        //Tsr350Daoでは使用しない
-        throw new AspitDatabaseUnexpectedException();
     }
 
     /**
@@ -248,8 +274,11 @@ SELECT
 ,[HF].[改訂番号]
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -1598,8 +1627,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -1899,8 +1931,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -2211,8 +2246,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[企業伝票番号] = :denpyoNo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2415,8 +2453,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[企業伝票番号] = :denpyoNo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -4201,5 +4242,7 @@ SQL;
 
 //endregion
 
-//トレイトの追加
+    //トレイトの追加
+    use GetsudoTrait;
+    use NendoTrait;
 }

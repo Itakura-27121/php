@@ -95,13 +95,13 @@ class Tsr350Controller extends BaseAspitShiireController
 
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            //-->企業リストの存在チェック
+            if (!$dao->selectExistKigyoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
+                return;
+            }
             if ($isShiiresaki) {
-                //-->企業リストの存在チェック
-                if (!$dao->selectExistKigyoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業'));
-                    return;
-                }
                 //-->店舗リストの存在チェック
                 if (!$dao->selectExistTenpoList($criteria)) {
                     $this->viewBuilder()->setTemplate('error');
@@ -121,6 +121,12 @@ class Tsr350Controller extends BaseAspitShiireController
                     return;
                 }
             } else {
+                //-->企業修正リストの存在チェック
+                if (!$dao->selectExistKigyoReviseList()) {
+                    $this->viewBuilder()->setTemplate('error');
+                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業修正'));
+                    return;
+                }
                 if (!$this->isTenpo()) {
                     //-->店舗リストの存在チェック
                     if (!$dao->selectExistTenpoList($criteria)) {

@@ -19,7 +19,6 @@ use App\Common\Item\PagingItem;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Common\Utility\Food\NendoTrait;
 use App\Controller\Food\Api\Dao\SelectboxKamokuDao;
-use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 
 
 /**
@@ -42,21 +41,6 @@ class Tsr350ShiiresakiDao extends Tsr350Dao
     }
 
     //region index等での利用を想定したサンプルメソッド群
-
-
-    /**
-     * 企業リストの存在チェック処理。
-     *
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistKigyoList(array $criteria): bool
-    {
-        $dao = new SelectboxKigyoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
 
     /**
      * 科目リストの存在チェック処理。
@@ -253,10 +237,13 @@ SELECT
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
 ,[HF].[仕入先CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
+ INNER JOIN [M_仕入先] WITH(NOLOCK)
+    ON [M_仕入先].[仕入先CD] = [HF].[仕入先CD]
  LEFT JOIN [M_企業] WITH(NOLOCK)
    ON [HF].[企業CD] = [M_企業].[企業CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
    AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
 
@@ -1070,9 +1057,12 @@ SELECT
  LEFT JOIN [M_納品先] WITH (NOLOCK)
    ON [M_納品先部門関連付け].[企業CD] = [M_納品先].[企業CD]
   AND [M_納品先部門関連付け].[納品先CD] = [M_納品先].[納品先CD]
+ INNER JOIN [M_仕入先] WITH(NOLOCK)
+    ON [M_仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[企業伝票番号] = :denpyoNo
    AND [HF].[仕入先CD] = :shiiresakiCode
+   AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         if ($hacchuKubun > 2) {
@@ -2226,8 +2216,11 @@ SELECT
   AND [M_納品先部門関連付け].[納品先CD] = [M_納品先].[納品先CD]
  LEFT JOIN [M_企業] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_企業].[企業CD]
+ INNER JOIN [M_仕入先] WITH(NOLOCK)
+    ON [M_仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
    AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
 
@@ -2590,8 +2583,11 @@ SELECT
    ON [HF].[企業CD] = [M_摘要管理].[企業CD]
  LEFT JOIN [M_企業] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_企業].[企業CD]
+ INNER JOIN [M_仕入先] WITH(NOLOCK)
+    ON [M_仕入先].[仕入先CD] = [HF].[仕入先CD]
  WHERE [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
    AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
 
