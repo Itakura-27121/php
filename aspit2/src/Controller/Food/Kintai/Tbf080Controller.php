@@ -34,6 +34,7 @@ use Cake\Http\Response;
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  * @version  Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
+ * @version  Rev 24.1.23  V2A9-870 勤怠締プログラム強化（s-1270） by 森口
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
@@ -2035,7 +2036,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
-        $shimeData = $dao->getKintaiShimeData($kigyoCode, $tenpoList, $this->shimeTani, $criteria);
+        $shimeData = $dao->getKintaiShimeData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria);
         $this->lastShimeGetsudo = $shimeData['0']['締年月度'];
         $this->lastShimeGetsudoPa = $shimeData['0']['締年月度PA'];
         $this->shoriFlg = $shimeData['0']['処理中ﾌﾗｸﾞ'];
