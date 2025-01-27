@@ -352,14 +352,14 @@ SQL;
     /**
      * 締データ取得処理。
      *
-     * @param string $kigyoCode    企業CD
-     * @param string $mstKigyoCode FC店舗設定の企業CD
-     * @param string $shimeTani    締単位
-     * @param array  $criteria     検索条件
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $shimeTani        締単位
+     * @param array  $criteria         検索条件
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function getKintaiShimeData(string $kigyoCode, string $mstKigyoCode, string $shimeTani, array $criteria): array
+    public function getKintaiShimeData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria): array
     {
         $array = array();
         switch ($shimeTani) {
@@ -374,7 +374,7 @@ SQL;
             case '2': //FCｼﾞｰ
                 //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, $mstKigyoCode);
+                $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode);
                 break;
         }
         return $array;
