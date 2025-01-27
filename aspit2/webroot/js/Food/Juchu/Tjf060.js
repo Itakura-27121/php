@@ -3083,7 +3083,7 @@ function asChange_tenpoTanka(vObj) {
 function calculateShukkaAmount(vObj) {
     const rowIndex = $(vObj).data("rowIndex");
     const xShukkaAmountJuchuUnit = aspit.convertByRule($(vObj).val(), {"removeComma": true});
-    const xIrisu = String($(vObj).data("irisu"));
+    const xIrisu = +$(vObj).data("irisu");
 
     let xValue = "";
     if (aspit.isValidNumeric(xShukkaAmountJuchuUnit) && xShukkaAmountJuchuUnit !== "") {
@@ -3125,7 +3125,7 @@ function calculateShukkaAmountJuchuUnit(vObj) {
         const xShukkaAmount = aspit.convertByRule($(elem).val(), {"removeComma": true});
         const $shukkaAmountJuchuUnit = $("#shukkaAmountJuchuUnit_" + rowIndex);
         if ($shukkaAmountJuchuUnit.length) {
-            const xIrisu = String($shukkaAmountJuchuUnit.data("irisu"));
+            const xIrisu = +$shukkaAmountJuchuUnit.data("irisu");
             const xDecimalHacchu = String($shukkaAmountJuchuUnit.data("decimalHacchu"));
 
             let xValue = "";
