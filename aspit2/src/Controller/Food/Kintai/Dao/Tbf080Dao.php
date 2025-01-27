@@ -365,17 +365,24 @@ SQL;
         $array = array();
         switch ($shimeTani) {
             case '0': //企業
-                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【企業】の場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, '0', $shimeTani, $employeeKubun);
+                if ($kigyoCode == $fcOwnerKigyoCode) {
+                    //直営店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeData1($kigyoCode, '0', $employeeKubun);
+                } else {
+                    //FC店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
+                }
                 break;
             case '1': //直営/FC
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【直営/FC】の場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode'], $shimeTani, $employeeKubun);
+                $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
                 break;
             case '2': //FCｼﾞｰ
                 //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $shimeTani, $employeeKubun);
+                $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
         }
         return $array;
@@ -386,12 +393,11 @@ SQL;
      *
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
-     * @param string $shimeTani        締単位
      * @param string $employeeKubun    従業員区分
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, string $employeeKubun): array
+    private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -401,18 +407,13 @@ SELECT 従業員区分
      , 結果CD
   FROM B_勤怠実績締F2024 WITH(NOLOCK)
  WHERE 企業CD = :kigyoCode
+   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+   AND 従業員区分 = :employeeKubun
 SQL;
-        if ($shimeTani != '0') {
-            $sql .= ' AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode';
-        }
-        $sql .= ' AND 従業員区分 = :employeeKubun';
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        if ($shimeTani != '0') {
-            $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
-        }
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
         return $stmt->selectArrayData();
@@ -433,17 +434,25 @@ SQL;
         $array = array();
         switch ($shimeTani) {
             case '0': //企業
-                $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【企業】の場合)');
-                $array = $this->selectKintaiShimeResultData1($kigyoCode, '0', $shimeTani, $employeeKubun);
+                if ($kigyoCode == $fcOwnerKigyoCode) {
+                    //直営店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeResultData1($kigyoCode, '0', $employeeKubun);
+                } else {
+                    //FC店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
+                }
                 break;
             case '1': //直営/FC
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【直営/FC】の場合)');
-                $array = $this->selectKintaiShimeResultData1($kigyoCode, $criteria['kigyoCode'], $shimeTani, $employeeKubun);
+                $array = $this->selectKintaiShimeResultData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
+
                 break;
             case '2': //FCｼﾞｰ
                 //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)');
-                $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $shimeTani, $employeeKubun);
+                $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
         }
         return $array;
@@ -454,31 +463,25 @@ SQL;
      *
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
-     * @param string $shimeTani        締単位
      * @param string $employeeKubun    従業員区分
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    private function selectKintaiShimeResultData1(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, string $employeeKubun): array
+    private function selectKintaiShimeResultData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT 結果CD
   FROM B_勤怠実績締結果F2024 WITH(NOLOCK)
  WHERE 企業CD = :kigyoCode
+   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+   AND 従業員区分 = :employeeKubun
+ ORDER BY 結果CD
 SQL;
-        if ($shimeTani != '0') {
-            $sql .= ' AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode';
-        }
-        $sql .= ' AND 従業員区分 = :employeeKubun';
-        $sql .= ' ORDER BY 企業CD, FCｵｰﾅｰ企業CD, 結果CD';
-
-//プリペアドステートメント
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        if ($shimeTani != '0') {
-            $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
-        }
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
         return $stmt->selectArrayData();
