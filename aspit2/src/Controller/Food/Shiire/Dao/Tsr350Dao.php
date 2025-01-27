@@ -485,24 +485,28 @@ SQL;
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(bool $isNew, array $requestData): array
+    public function selectDenpyoList(bool $isNew, array $requestData): array
     {
-        $resultData = [];
+        $denpyoData = [];
         if ($isNew) {
             //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-            $resultData = $this->selectSettingListNew($requestData);
-            $resultMeisaiData = $this->selectSettingMeisaiListNew($requestData);
-            $resultData += ['data' => $resultMeisaiData];
+            //ヘッダーを取得
+            $denpyoData = $this->selectLastDenpyo($requestData);
+            //明細を取得
+            $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
+            $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
         } else {
             //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
-            $resultHeaderData = $this->selectSettingListOld($requestData);
-            foreach ($resultHeaderData as $row) {
-                $resultMeisaiData = $this->selectSettingMeisaiListOld($row);
-                $row += ['data' => $resultMeisaiData];
-                $resultData[] = $row;
+            //ヘッダーを取得
+            $headerData = $this->selectHistoryDenpyo($requestData);
+            foreach ($headerData as $row) {
+                //伝票毎に明細を取得
+                $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
+                $row += ['MeisaiList' => $denpyoMeisaiData];
+                $denpyoData[] = $row;
             }
         }
-        return $resultData;
+        return $denpyoData;
     }
 
     /**
@@ -514,7 +518,7 @@ SQL;
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSettingListNew(array $requestData): array
+    private function selectLastDenpyo(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -569,7 +573,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSettingMeisaiListNew(array $requestData): array
+    private function selectLastDenpyoMeisai(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -617,7 +621,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSettingListOld(array $requestData): array
+    private function selectHistoryDenpyo(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -676,11 +680,11 @@ SQL;
      * 伝票履歴取得処理。
      * 履歴伝票を取得
      *
-     * @param array $row selectSettingListOld()で取得した履歴伝票
+     * @param array $row selectHistoryDenpyo()で取得した履歴伝票
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectSettingMeisaiListOld(array $row): array
+    private function selectHistoryDenpyoMeisai(array $row): array
     {
         //SQL構築
         $sql = <<<SQL

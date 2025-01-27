@@ -24,6 +24,7 @@ use App\Controller\Food\Shiire\Dao\Tsr350Dao;
 use App\Controller\Food\Shiire\Dao\Tsr350ShiiresakiDao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use Exception;
 
 
 /**
@@ -492,14 +493,14 @@ class Tsr350Controller extends BaseAspitShiireController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = $this->createTsr350Dao();
-        $newDenpyoList = [];
+        $latestDenpyo = [];
         $historyDenpyoList = [];
 
         try {
             //最新伝票を取得
-            $newDenpyoList = $dao->selectSettingList(true, $requestData);
+            $latestDenpyo = $dao->selectDenpyoList(true, $requestData);
             //履歴伝票取得
-            $historyDenpyoList = $dao->selectSettingList(false, $requestData);
+            $historyDenpyoList = $dao->selectDenpyoList(false, $requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -512,7 +513,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'newDenpyoList', 'historyDenpyoList'));
+        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList'));
     }
 
 
@@ -558,6 +559,40 @@ class Tsr350Controller extends BaseAspitShiireController
         //・JSON形式で結果返却
         $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * ファイルダウンロード処理。
+     *
+     * URL:/ASPIT_BASE/food/shiire/tsr350/download-file で呼ばれる。
+     */
+    public function downloadFile(): ?Response
+    {
+        $this->logger->operation('ダウンロード処理');
+        $this->logger->debug('tsr350Controller->download：ダウンロード処理：' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $downloadFileFormData = $this->request->getData();
+
+        try {
+            $fileName = $downloadFileFormData['fileName'];
+            $isFileServer = $downloadFileFormData['isFileServer'];
+            $filePath = '';
+            if ($fileName) {
+                if ($isFileServer) {
+                    $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
+                } else {
+                    $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
+                }
+            }
+            // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
+            return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName]);
+        } catch (Exception $e) {
+            $this->logger->error('tsr350Controller->download：ダウンロード失敗：' . strval($e));
+            $this->viewBuilder()->setTemplate('error');
+            $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
+            return null;
+        }
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
