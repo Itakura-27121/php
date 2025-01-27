@@ -33,24 +33,6 @@ use Exception;
  * URL:/ASPIT_BASE/food/shiire/tsr350/ と対応。
  *
  *
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
@@ -92,7 +74,6 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Tsr350Controller->index：検索条件画面初期表示');
 
@@ -102,7 +83,6 @@ class Tsr350Controller extends BaseAspitShiireController
             parent::initializeForIndexPage(18014, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
             $dao = $this->createTsr350Dao();
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
             $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
@@ -137,7 +117,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //-->電子帳簿利用区分_納品明細書を利用する仕入先かチェック
                 if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '>電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+                    $this->set('resultMessage', '電子帳簿機能を利用可能な仕入先ではありません。');
                     return;
                 }
             } else {
@@ -162,7 +142,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //-->電子帳簿利用区分_納品明細書を利用する企業かチェック
                 if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '電子帳簿利用区分_納品明細書を利用する仕入先ではありません');
+                    $this->set('resultMessage', '電子帳簿機能を利用可能な企業ではありません。');
                     return;
                 }
             }
@@ -170,7 +150,6 @@ class Tsr350Controller extends BaseAspitShiireController
             $settingList = $dao->selectIndexSettingList($criteria);
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tsr350', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tsr350', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_KICK_EXE_PREVIEW', 'tsr350', 'kickExePreview');
@@ -185,7 +164,6 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsBoolParameter('isEdge', $this->isEdge());
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
             $this->set(compact('pageLimit', 'settingList', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
@@ -201,13 +179,10 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Tsr350Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -256,7 +231,6 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiNameKubun', 'isShiiresaki', 'createDateTime'));
     }
 
@@ -268,13 +242,10 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function kickExePreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成処理');
         $this->logger->debug('Tsr350Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         $requestData = $this->request->getData();
         $requestData += [
@@ -288,7 +259,6 @@ class Tsr350Controller extends BaseAspitShiireController
         $shoriId = '';
         $batchId = '';
 
-        //TODO: 業務要件に応じて実装してください。
         try {
 
             if ($requestData['createDateTime'] === '') {
@@ -373,7 +343,6 @@ class Tsr350Controller extends BaseAspitShiireController
     /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
      *
      * URL:/ASPIT_BASE/food/shiire/tsr350/waitPreview で呼ばれる。
      */
@@ -384,8 +353,6 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'batchId' => '',
@@ -433,7 +400,6 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tsr350Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -475,7 +441,6 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'resultMessage', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'previewKeepDays'));
     }
 
@@ -486,7 +451,6 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function loadLayerDenpyoDetails()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('伝票詳細履歴レイヤHTML読み込み処理');
         $this->logger->debug('Tsr350Controller->loadLayerDenpyoDetails：伝票詳細履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -498,9 +462,9 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             //最新伝票を取得
-            $latestDenpyo = $dao->selectDenpyoList(true, $requestData);
+            $latestDenpyo = $dao->selectLatestDenpyoList($requestData);
             //履歴伝票取得
-            $historyDenpyoList = $dao->selectDenpyoList(false, $requestData);
+            $historyDenpyoList = $dao->selectHistoryDenpyoList($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -512,7 +476,6 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList'));
     }
 
@@ -576,14 +539,9 @@ class Tsr350Controller extends BaseAspitShiireController
 
         try {
             $fileName = $downloadFileFormData['fileName'];
-            $isFileServer = $downloadFileFormData['isFileServer'];
             $filePath = '';
             if ($fileName) {
-                if ($isFileServer) {
-                    $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
-                } else {
-                    $filePath = AspitPath::getPathOfPdf() . DS . $fileName;
-                }
+                $filePath = AspitPath::getPathOfFileServerPdf() . DS . $fileName;
             }
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName]);

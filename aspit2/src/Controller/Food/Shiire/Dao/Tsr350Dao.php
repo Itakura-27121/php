@@ -22,10 +22,10 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\Food\GetsudoTrait;
-use App\Common\Utility\Food\NendoTrait;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
+use GetsudoTrait;
+use NendoTrait;
 
 
 /**
@@ -476,36 +476,22 @@ SQL;
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
-     * 伝票履歴取得処理。
+     * 伝票履歴取得処理。(最新伝票取得)
      *
-     *
-     * @param bool  $isNew       True:最新伝票 , False:履歴伝票
      * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDenpyoList(bool $isNew, array $requestData): array
+    public function selectLatestDenpyoList(array $requestData): array
     {
-        $denpyoData = [];
-        if ($isNew) {
-            //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-            //ヘッダーを取得
-            $denpyoData = $this->selectLastDenpyo($requestData);
-            //明細を取得
-            $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
-            $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
-        } else {
-            //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
-            //ヘッダーを取得
-            $headerData = $this->selectHistoryDenpyo($requestData);
-            foreach ($headerData as $row) {
-                //伝票毎に明細を取得
-                $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
-                $row += ['MeisaiList' => $denpyoMeisaiData];
-                $denpyoData[] = $row;
-            }
-        }
+        //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
+        //ヘッダーを取得
+        $denpyoData = $this->selectLastDenpyo($requestData);
+        //明細を取得
+        $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
+        $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
+
         return $denpyoData;
     }
 
@@ -611,6 +597,29 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
 
+    }
+
+    /**
+     * 伝票履歴取得処理。(履歴伝票取得)
+     *
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array             履歴伝票リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHistoryDenpyoList(array $requestData): array
+    {
+        $denpyoData = [];
+        //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
+        //ヘッダーを取得
+        $headerData = $this->selectHistoryDenpyo($requestData);
+        foreach ($headerData as $row) {
+            //伝票毎に明細を取得
+            $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
+            $row += ['MeisaiList' => $denpyoMeisaiData];
+            $denpyoData[] = $row;
+        }
+        return $denpyoData;
     }
 
     /**
@@ -727,11 +736,11 @@ SQL;
 
     }
 
-    //endregion
+//endregion
 
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+//region kickExePreviewメソッドでの利用を想定したサンプルメソッド
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
      * 伝票詳細履歴レイヤのプレビュー押下時に単票(6行明細)を登録
@@ -963,9 +972,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（選択データ出力押下時）
+//endregion
+
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（選択データ出力押下時）
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（ワークテーブルから）
      * 選択データ出力押下時
@@ -1399,9 +1409,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
+//endregion
+
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
 
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
@@ -2012,9 +2023,9 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
 
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
@@ -2429,9 +2440,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region 各種合計データの登録処理
+//endregion
+
+//region 各種合計データの登録処理
     /**
      * 各種合計データの登録処理。
      *
@@ -3644,7 +3656,8 @@ SQL;
         }
 
     }
-    //endregion
+
+//endregion
 
     /**
      * 抽出条件ワークテーブルの登録処理。
@@ -3985,9 +3998,9 @@ SQL;
         return $rowCount;
     }
 
-    //endregion
+//endregion
 
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
+//region waitPreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_電子帳簿納品明細書ログ].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -4047,9 +4060,9 @@ SQL;
         }
     }
 
-    //endregion
+//endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+//region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_電子帳簿納品明細書ログ] の取得処理。
      *
@@ -4164,9 +4177,10 @@ SQL;
         }
         return $resultList;
     }
-    //endregion
 
-    //region updateCheckAllでの利用を想定したメソッド群
+//endregion
+
+//region updateCheckAllでの利用を想定したメソッド群
 
     /**
      * 選択フラグの全選択・全選択解除処理。
@@ -4193,9 +4207,7 @@ SQL;
         $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 
-    //トレイトの追加
-    use GetsudoTrait;
-    use NendoTrait;
+//トレイトの追加
 }

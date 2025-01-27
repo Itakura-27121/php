@@ -476,35 +476,24 @@ SQL;
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
-     * 伝票履歴取得処理。
+     * 伝票履歴取得処理。(最新伝票取得)
      *
      *
-     * @param bool  $isNew       True:最新伝票 , False:履歴伝票
      * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDenpyoList(bool $isNew, array $requestData): array
+    public function selectLatestDenpyoList(array $requestData): array
     {
-        $denpyoData = [];
         //仕入先発注区分の取得
         $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
 
-        if ($isNew) {
-            //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-            $denpyoData = $this->selectLastDenpyo($requestData, $hacchuKubun);
-            $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
-            $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
-        } else {
-            //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
-            $headerData = $this->selectHistoryDenpyo($requestData, $hacchuKubun);
-            foreach ($headerData as $row) {
-                $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
-                $row += ['MeisaiList' => $denpyoMeisaiData];
-                $denpyoData[] = $row;
-            }
-        }
+        //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
+        $denpyoData = $this->selectLastDenpyo($requestData, $hacchuKubun);
+        $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
+        $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
+
         return $denpyoData;
     }
 
@@ -624,6 +613,32 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
 
+    }
+
+    /**
+     * 伝票履歴取得処理。(履歴伝票取得)
+     *
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array             履歴伝票リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHistoryDenpyoList(array $requestData): array
+    {
+        $denpyoData = [];
+        //仕入先発注区分の取得
+        $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
+
+        //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
+        //ヘッダーを取得
+        $headerData = $this->selectHistoryDenpyo($requestData, $hacchuKubun);
+        foreach ($headerData as $row) {
+            //伝票毎に明細を取得
+            $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
+            $row += ['MeisaiList' => $denpyoMeisaiData];
+            $denpyoData[] = $row;
+        }
+        return $denpyoData;
     }
 
     /**
