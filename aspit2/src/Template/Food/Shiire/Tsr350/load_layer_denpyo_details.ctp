@@ -56,7 +56,6 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label">伝票番号</td>
                             <td><?= h($latestDenpyo['伝票番号']) ?></td>
-                            <input type="hidden" name="denpyoNo" value="<?= h($latestDenpyo['伝票番号']) ?>"/>
                             <td class="criteria-cell-label">区分</td>
                             <td><?= ($latestDenpyo['区分'] == 0 ? '' : ('返品(返品元年月：' . h($latestDenpyo['返品年月日']) . ')')) ?></td>
                         </tr>
@@ -320,6 +319,7 @@ use App\View\AspitFoodView;
             <?php endforeach; ?>
         </div>
         <input type="hidden" name="kigyo" value="<?= h($latestDenpyo['企業CD']) ?>"/>
+        <input type="hidden" name="denpyoNo" value="<?= h($latestDenpyo['伝票番号']) ?>"/>
         <input type="hidden" name="eigyosho" value="<?= h($latestDenpyo['営業所CD']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

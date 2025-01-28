@@ -12,6 +12,7 @@
 /*global isShiiresaki: false */
 /*global REDUCED_TAX_RATE_START_DATE: false */
 /*global isEdge: false */
+/*global KIGYO_TENPO: false */
 
 
 /**
@@ -1243,6 +1244,7 @@ function previewFile(vObj) {
  * loadLayerDenpyoDetailsボタン押下時処理。
  *
  * @param {object} vDenpyoNo クリックされた対象の伝票番号
+ * @param {object} kigyoCode クリックされた対象の企業CD
  */
 function asOnClick_loadLayerDenpyoDetails(vDenpyoNo, kigyoCode) {
     asHideMainMessage();

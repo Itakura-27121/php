@@ -231,7 +231,7 @@ class Tsr350Controller extends BaseAspitShiireController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitDatabaseException|AspitNoRecordException $e) {
             $this->logger->error('Tsr350Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -260,7 +260,6 @@ class Tsr350Controller extends BaseAspitShiireController
             'previewType'    => '',
             'revisionNo'     => null,
         ];
-        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         $dao = $this->createTsr350Dao();
         $shoriId = '';
         $batchId = '';
@@ -324,7 +323,7 @@ class Tsr350Controller extends BaseAspitShiireController
 
 
             //・プレビュー用バッチを起動： TSP340/TSP340.exe  処理ID 起動元プログラムID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . " {$shoriId} " . 'TSR350';
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TSP340' . DS . 'TSP340.exe ' . " $shoriId " . 'TSR350';
             $this->logger->debug('Tsr350Controller->kickExePreview：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
@@ -410,10 +409,6 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->loadHistoryLayer：履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'isShiiresaki' => ($this->getAspitSession()->workUserType() == UserType::SHIIRE),
-        ];
         $dao = $this->createTsr350Dao();
         $previewLogList = [];
         $previewCriteriaList = [];
@@ -552,7 +547,7 @@ class Tsr350Controller extends BaseAspitShiireController
             // レスポンスオブジェクトを返すとコントローラーがビューの描画を中止します
             return $this->response->withFile($filePath, ['download' => true, 'name' => $fileName]);
         } catch (Exception $e) {
-            $this->logger->error('tsr350Controller->download：ダウンロード失敗：' . strval($e));
+            $this->logger->error('tsr350Controller->download：ダウンロード失敗：' . $e);
             $this->viewBuilder()->setTemplate('error');
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;

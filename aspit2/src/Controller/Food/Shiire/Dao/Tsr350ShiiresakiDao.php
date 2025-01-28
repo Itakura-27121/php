@@ -297,8 +297,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -2290,8 +2289,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -2657,8 +2655,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -4330,7 +4327,6 @@ SQL;
     public function insertPreviewLogTables(string $createDateTime, array $requestData): string
     {
         $criteriaList = [];
-        $criteria = '';
 
         if ($requestData['previewType'] == "1") {
             //1:伝票詳細履歴レイヤのプレビュー押下
@@ -4514,7 +4510,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}))";
+            $sqlValueList[] = "(:shoriId_$suffix, :orderNumber_$suffix, CONVERT(varchar(20), :criteriaName_$suffix), CONVERT(varchar(100), :criteriaValue_$suffix))";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
 

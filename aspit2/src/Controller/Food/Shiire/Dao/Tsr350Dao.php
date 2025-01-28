@@ -80,7 +80,6 @@ class Tsr350Dao extends BaseAspitFoodDao
      * 企業修正リストの存在チェック処理。
      *
      *
-     * @param array $criteria 検索条件
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -164,10 +163,8 @@ SQL;
      */
     public function selectIndexSettingList(array $criteria): array
     {
-        //初期化
-        $settingList = [];
-
-        return $settingList;
+        //企業ログオンでは使用しない
+        return [];
 
     }
 
@@ -196,6 +193,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     public function insertWorkTable(string $createDateTime, array $criteria): int
     {
@@ -236,6 +234,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertMeisaiWorkByCriteria(string $createDateTime, array $criteria): int
     {
@@ -322,10 +321,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -1442,6 +1448,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     public function insertSVSTable(string $createDateTime, array $criteria): int
     {
@@ -1464,6 +1471,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertSingleByCriteria(string $createDateTime, array $criteria): int
     {
@@ -1676,10 +1684,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -1754,6 +1769,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertListByCriteria(string $createDateTime, array $criteria): int
     {
@@ -1980,10 +1996,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -3766,7 +3789,6 @@ SQL;
     public function insertPreviewLogTables(string $createDateTime, array $requestData): string
     {
         $criteriaList = [];
-        $criteria = '';
 
         if ($requestData['previewType'] == "1") {
             //1:伝票詳細履歴レイヤのプレビュー押下
@@ -3973,7 +3995,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}))";
+            $sqlValueList[] = "(:shoriId_$suffix, :orderNumber_$suffix, CONVERT(varchar(20), :criteriaName_$suffix), CONVERT(varchar(100), :criteriaValue_$suffix))";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
 

@@ -292,7 +292,6 @@ if ($isShiiresaki) {
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <input type="hidden" name="fileName" id="fileName">
-<input type="hidden" name="isFileServer" id="isFileServer" value="1">
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
