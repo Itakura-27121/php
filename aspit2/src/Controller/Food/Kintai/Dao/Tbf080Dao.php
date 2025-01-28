@@ -380,7 +380,7 @@ SQL;
                 $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
                 break;
             case '2': //FCｼﾞｰ
-                //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
+                //[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)');
                 $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
@@ -450,7 +450,7 @@ SQL;
 
                 break;
             case '2': //FCｼﾞｰ
-                //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
+                //[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)');
                 $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
@@ -1029,27 +1029,32 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * データ存在チェックを行う。
      *
-     * @param string $kigyoCode 企業CD
-     * @return bool
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
+     * @param string $employeeKubun    従業員区分
+     * @return bool trye:存在する、false:存在しない
      * @throws AspitException DBエラー発生時
      */
-    public function selectKintaiResultShimeForExistCheck(string $kigyoCode): bool
+    public function selectKintaiResultShimeForExistCheck(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
  企業CD
-FROM B_勤怠実績締F WITH(NOLOCK)
+FROM B_勤怠実績締F2024 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
-AND 店舗CD = 0
+  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_1
+  AND 従業員区分 = :employeeKubun_1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode_1', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKubun_1', $employeeKubun);
         return $stmt->selectExistData();
     }
 
