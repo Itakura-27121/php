@@ -176,7 +176,10 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                検索表示指定
+                <span class="description">
+                    検索表示指定
+                    <input type="hidden" class="id" value="description_searchDisplaySetting">
+                </span>
             </td>
             <td>
                 <label id="kensakuDisplay_daibunruiLabel">
@@ -236,17 +239,53 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        <p>店舗価格を設定する際の基準となる単位です。以下の4つの設定方法があります。</p>
-        <p>1. 「FC」： FCオーナーでの価格を設定<br>
-            2. 「FC + 仕入先」： FCオーナーと特定仕入先間での価格を設定<br>
-            3. 「店舗」： 店舗での価格を設定<br>
-            4. 「店舗 + 仕入先」： 店舗と特定仕入先間での価格を設定</p>
+        <p>■設定方法の概要<br>
+            FCオーナーや仕入先との取引における運用ルールに基づいて下記設定からいずれかを選択してください。</p>
+        <p>1.「FC」<br>
+            FCオーナーごとに異なる単価条件設定を行う場合。</p>
+        <p>2.「FC + 仕入先」<br>
+            FCオーナーを指定し、取引のある仕入先ごとに単価条件設定を行う場合。</p>
+        <p>3.「店舗」<br>
+            店舗ごとに異なる単価条件設定を行う場合。</p>
+        <p>4.「店舗 + 仕入先」<br>
+            店舗を指定し、取引のある仕入先ごとに単価条件設定を行う場合。</p>
+
         <p>■優先順位<br>
-            「FC + 仕入先」は「FC」よりも優先されます<br>
-            「店舗 + 仕入先」は「店舗」よりも優先されます<br>
-            全体的な優先順位：「食材」 > 「大分類」 > 「仕入先」 > 「店舗」または「FCオーナー」</p>
+            複数の価格設定をした場合、優先順位は下記のとおりです。<br>
+            価格設定単位：「店舗+仕入先」>「FC+仕入先」>「店舗」>「FC」<br>
     </div>
 </div>
+
+<div class="layer-description" id="description_searchDisplaySetting">
+    <div class="flexbox-space-between">
+        <div class="title-main">「検索表示指定」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定の優先順位は下記のとおりです。<br>
+            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」。<br>
+    </div>
+</div>
+
+<div class="layer-description" id="description_settingTani">
+    <div class="flexbox-space-between">
+        <div class="title-main">「設定単位」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        <p>設定の優先順位は下記のとおりです。<br>
+            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」。<br>
+    </div>
+</div>
+
 <div class="layer-description" id="description_shiiresakiCount">
     <div class="flexbox-space-between">
         <div class="title-main">「現行仕入先登録件数」の説明</div>
