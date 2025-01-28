@@ -55,8 +55,8 @@
   #shiiresakiName_s               : 仕入帳の仕入先名
   #tenpoName_s                    : 仕入帳の店舗名
   #bumonName_s                    : 仕入帳の部門名
-  #kamokuName_s                   : 仕入帳の科目名
   #eigyoushoName_s                : 仕入帳の営業所名
+  #kamokuName_s                   : 仕入帳の科目名
   #remarks_s                      : 仕入帳の備考
   #kigyoShokuzaiName_s            : 仕入帳の企業食材名称
   #summary_s                      : 仕入帳の摘要文言
@@ -295,11 +295,11 @@
     width: 450px;
 }
 
-#kamokuName_s {
+#eigyoushoName_s {
     width: 450px;
 }
 
-#eigyoushoName_s {
+#kamokuName_s {
     width: 450px;
 }
 
@@ -678,6 +678,11 @@ table.detail-table tbody tr.meisai-header-line-6 td {
 /*部門小計のヘッダ行*/
 table.detail-table tbody tr.meisai-header-line-7 td {
     background-color: #CEE3F6;
+}
+
+/*営業所小計のヘッダ行*/
+table.detail-table tbody tr.meisai-header-line-10 td {
+    background-color: #E0ECF8;
 }
 
 /*科目小計のヘッダ行*/
