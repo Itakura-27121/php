@@ -2277,11 +2277,11 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         if ($result) {
             //B_勤怠実績締F2024の更新
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新(企業単位１つ)');
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新');
             $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
         } else {
             //B_勤怠実績締F2024の登録
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録(企業単位１つ)');
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録');
             $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
         }
 
