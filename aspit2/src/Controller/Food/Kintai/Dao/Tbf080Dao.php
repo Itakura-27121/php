@@ -1045,7 +1045,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
      * @param string $employeeKubun    従業員区分
-     * @return bool trye:存在する、false:存在しない
+     * @return bool true:存在する、false:存在しない
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiResultShimeForExistCheck(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): bool
