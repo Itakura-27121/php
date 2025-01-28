@@ -2044,8 +2044,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->lastShimeGetsudoPa = $shimeData_pa['締年月度'];
         $this->shoriFlg = $shimeData_shain['処理中ﾌﾗｸﾞ'];
         $this->shoriFlgPa = $shimeData_pa['処理中ﾌﾗｸﾞ'];
-        $this->shoriResult = empty($shimeResultData_shain) ? 0 : $shimeResultData_shain;
-        $this->shoriResultPa = empty($shimeResultData_pa) ? 0 : $shimeResultData_pa;
+        $this->shoriResult = $shimeResultData_shain;
+        $this->shoriResultPa = $shimeResultData_pa;
 
         $this->shimeDataFlg = '0';
         $this->shimeDataFlgPa = '0';
