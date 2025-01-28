@@ -380,7 +380,7 @@ SQL;
                 $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
                 break;
             case '2': //FCｼﾞｰ
-                //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
+                //[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)');
                 $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
@@ -416,7 +416,17 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
-        return $stmt->selectArrayData();
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //デフォルト値を返す
+            return [
+                '従業員区分' => $employeeKubun,
+                '締年月度'   => '',
+                '処理中ﾌﾗｸﾞ' => '0',
+                '結果CD'     => '0',
+            ];
+        }
     }
 
     /**
@@ -450,7 +460,7 @@ SQL;
 
                 break;
             case '2': //FCｼﾞｰ
-                //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
+                //[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)
                 $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)');
                 $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
@@ -484,7 +494,7 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
-        return $stmt->selectArrayData();
+        return $stmt->selectFirstCol();
     }
 
     /**
@@ -1029,27 +1039,32 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * データ存在チェックを行う。
      *
-     * @param string $kigyoCode 企業CD
-     * @return bool
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
+     * @param string $employeeKubun    従業員区分
+     * @return bool true:存在する、false:存在しない
      * @throws AspitException DBエラー発生時
      */
-    public function selectKintaiResultShimeForExistCheck(string $kigyoCode): bool
+    public function selectKintaiResultShimeForExistCheck(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
  企業CD
-FROM B_勤怠実績締F WITH(NOLOCK)
+FROM B_勤怠実績締F2024 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
-AND 店舗CD = 0
+  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_1
+  AND 従業員区分 = :employeeKubun_1
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode_1', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKubun_1', $employeeKubun);
         return $stmt->selectExistData();
     }
 
@@ -1070,7 +1085,7 @@ SQL;
 UPDATE B_勤怠実績締F2024 SET
  処理中ﾌﾗｸﾞ = 1
 ,ﾕｰｻﾞID = :userId
-,更新日付 = :updateDate
+,更新日付 = GETDATE()
 WHERE 企業CD = :kigyoCode
   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
   AND 従業員区分 = :employeeKbn
@@ -1079,7 +1094,6 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
@@ -1114,7 +1128,7 @@ VALUES
      , :employeeKubun
      , 1
      , :userId
-     , :updateDate)
+     , GETDATE())
 SQL;
 
         //プリペアドステートメント
@@ -1123,7 +1137,6 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
 
         //INSERT実行
         return $stmt->executeSql();
