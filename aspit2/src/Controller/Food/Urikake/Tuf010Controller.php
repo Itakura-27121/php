@@ -27,12 +27,13 @@ use App\Controller\Food\Urikake\Dao\Tuf010Dao;
  *
  * @category Controller
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
+ * @version  Rev 25.1.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by メーダーヴィ
  */
 class Tuf010Controller extends BaseAspitUrikakeController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.10b';
+    const REVISION = '25.1.28b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -300,6 +301,7 @@ class Tuf010Controller extends BaseAspitUrikakeController
                     $dao->updateNyushukkaYoteiDenpyoHF($kigyoCode, $denpyoNumber, $updateDateTime);
                     $dao->updateNyushukkaYoteiDenpyoSubHF($kigyoCode, $denpyoNumber);
                     $dao->deleteIsanDenpyoMeisai($kigyoCode, $denpyoNumber);
+                    $dao->executePJUriageDenpyoUpdate($kigyoCode, $denpyoNumber);
                 }, $dao->getConnectionNo());
 
                 $this->logger->debug('Tuf010Controller->updateRecords：違算消込処理成功');

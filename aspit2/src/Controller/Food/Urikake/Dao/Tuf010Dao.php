@@ -20,6 +20,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
+ * @version  Rev 25.1.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by メーダーヴィ
  */
 class Tuf010Dao extends BaseAspitFoodDao
 {
@@ -1585,6 +1586,25 @@ SQL;
         $stmt->bindStrValue('denpyoNumber', $denpyoNumber);
         //SQL実行
         $stmt->executeSql();
+    }
+
+    /**
+     * ストアド [PJ_売上伝票更新] の実行処理
+     *
+     * @param string $kigyoCode    企業CD
+     * @param string $denpyoNumber 伝票番号
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function executePJUriageDenpyoUpdate(string $kigyoCode, string $denpyoNumber)
+    {
+        //[PJ_売上伝票更新] 企業CD, 企業伝票番号
+        $sql = 'EXECUTE [dbo].[PJ_売上伝票更新] :kigyoCD, :kigyoDenpyoNo';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCD', $kigyoCode);
+        $stmt->bindIntValue('kigyoDenpyoNo', $denpyoNumber);
+        //ストアドプロシージャの実行
+        $stmt->executeProcedure('PJ_売上伝票更新');
     }
     //endregion
 }
