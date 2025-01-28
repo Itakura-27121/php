@@ -416,7 +416,7 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
-        return $stmt->selectArrayData();
+        return $stmt->selectFirstRow();
     }
 
     /**
@@ -484,7 +484,7 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
-        return $stmt->selectArrayData();
+        return $stmt->selectFirstCol();
     }
 
     /**
