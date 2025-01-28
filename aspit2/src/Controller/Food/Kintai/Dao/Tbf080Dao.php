@@ -416,7 +416,17 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
 
-        return $stmt->selectFirstRow();
+        try {
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            //デフォルト値を返す
+            return [
+                '従業員区分' => $employeeKubun,
+                '締年月度'   => '',
+                '処理中ﾌﾗｸﾞ' => '0',
+                '結果CD'     => '0',
+            ];
+        }
     }
 
     /**
