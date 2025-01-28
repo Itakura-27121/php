@@ -1075,7 +1075,7 @@ SQL;
 UPDATE B_勤怠実績締F2024 SET
  処理中ﾌﾗｸﾞ = 1
 ,ﾕｰｻﾞID = :userId
-,更新日付 = :updateDate
+,更新日付 = GETDATE()
 WHERE 企業CD = :kigyoCode
   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
   AND 従業員区分 = :employeeKbn
@@ -1084,7 +1084,6 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
@@ -1119,7 +1118,7 @@ VALUES
      , :employeeKubun
      , 1
      , :userId
-     , :updateDate)
+     , GETDATE())
 SQL;
 
         //プリペアドステートメント
@@ -1128,7 +1127,6 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
 
         //INSERT実行
         return $stmt->executeSql();
