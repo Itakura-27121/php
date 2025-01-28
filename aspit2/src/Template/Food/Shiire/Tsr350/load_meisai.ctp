@@ -78,17 +78,17 @@ if ($isShiiresaki) {
                         </span>
                     </td>
                     <td class="kubun">
-                        <?= $row['伝票区分'] == 1 ? '返品' : '' ?>
+                        <?= $row['区分'] == '1' ? '返品' : '' ?>
                     </td>
                     <td class="target-date">
-                        <?= h($row['精算仕入日']) ?>
+                        <?= $isShiiresaki ? h($row['売上日']) : h($row['精算仕入日']) ?>
                     </td>
                     <?php if ($isShiiresaki): ?>
                         <td class="kigyo-name">
                             <?= h($row['企業名']) ?>
                         </td>
                         <td class="fc-owner-name">
-                            <?= h($row['FCｵｰﾅｰ企業']) ?>
+                            <?= h($row['FCｵｰﾅｰ企業名']) ?>
                         </td>
                         <td class="tenpo-name">
                             <?= h($row['店舗名']) ?>
@@ -107,12 +107,13 @@ if ($isShiiresaki) {
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= h($row['仕入金額']) ?>
+                        <?= $isShiiresaki ? ($row['出荷金額']) : ($row['仕入金額']) ?>
                     </td>
                     <td class="revision-no">
                         <?= h($row['改訂番号']) ?>
                     </td>
                 </tr>
+                <?= $this->AspitFood->hidden('rowNumber_' . $key, ['val' => $row['行番号']]); ?>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -131,7 +132,7 @@ if ($isShiiresaki) {
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['isOutput_'];
+        $prefixList = ['isOutput_', 'rowNumber_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

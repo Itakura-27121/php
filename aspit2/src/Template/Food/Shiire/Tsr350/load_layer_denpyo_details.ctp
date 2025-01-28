@@ -47,7 +47,7 @@ use App\View\AspitFoodView;
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">更新日時</td>
-                            <td><?= h($latestDenpyo['更新日時']) ?></td>
+                            <td><?= h($latestDenpyo['更新日付']) ?></td>
                         </tr>
                         <tr>
                         </tr>
@@ -193,7 +193,7 @@ use App\View\AspitFoodView;
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">更新日時</td>
-                                <td><?= h($row['更新日時']) ?></td>
+                                <td><?= h($row['更新日付']) ?></td>
                             </tr>
                             <tr>
                             </tr>

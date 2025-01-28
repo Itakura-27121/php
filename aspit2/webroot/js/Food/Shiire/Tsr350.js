@@ -13,6 +13,7 @@
 /*global REDUCED_TAX_RATE_START_DATE: false */
 /*global isEdge: false */
 /*global KIGYO_TENPO: false */
+/*global userEigyosho: false */
 
 
 /**
@@ -194,6 +195,7 @@ function afOnloadOnce() { // jshint ignore:line
             }
             return {
                 "kigyoCode": kigyoCode,
+                "fixOnly": (kigyoCode == "0"),
                 "eigyoshoCode": $eigyosho.val(),
                 "excludeUnavailable": 1
             };
@@ -219,13 +221,17 @@ function afOnloadOnce() { // jshint ignore:line
                 kigyoCode = Math.floor(tenpoPkey / 10000);
                 //店舗CDは下四桁
                 tenpoCode = tenpoPkey % 10000;
+            } else {
+                if ($kigyo.length) {
+                    kigyoCode = $kigyo.val();
+                }
             }
             return {
                 "kigyoCode": kigyoCode,
                 "tenpoCode": tenpoCode
             };
         };
-        dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "value", "name", shiiresakiCriteriaFactory, "0", false, [{
+        dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
             value: "0", text: "全ての仕入先"
         }]);
     }
@@ -237,7 +243,7 @@ function afOnloadOnce() { // jshint ignore:line
         eigyoshoCriteriaFactory = function () {
             return {
                 "appendZeroValue": "1",
-                "append9999All": "1"
+                "append9999All": "1",
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
@@ -290,23 +296,25 @@ function afOnloadOnce() { // jshint ignore:line
      */
     if (isShiiresaki) {
         //仕入先ユーザの場合
-        // 営業所 -> 企業 -> 店舗、
-        //              -> 科目
-        // 営業所セレクトの変更イベント
-        $(document).on("change", "#eigyosho", function () {
-            // 処理待ち画像表示
-            aspit.openLoadingWait();
-            // 営業所が変更されたときに企業・店舗・科目のセレクトボックスを更新
-            dfd_kigyo()
-                .then(() => jQuery.when(
-                        dfd_tenpo(),
-                        dfd_kamoku()
+        if (userEigyosho) {
+            // 営業所 -> 企業 -> 店舗、
+            //              -> 科目
+            // 営業所セレクトの変更イベント
+            $(document).on("change", "#eigyosho", function () {
+                // 処理待ち画像表示
+                aspit.openLoadingWait();
+                // 営業所が変更されたときに企業・店舗・科目のセレクトボックスを更新
+                dfd_kigyo()
+                    .then(() => jQuery.when(
+                            dfd_tenpo(),
+                            dfd_kamoku()
+                        )
                     )
-                )
-                .fail(function () {
-                    asShowMainMessage(CODE_DB_ERROR);
-                }).always(aspit.closeLoadingWait);
-        });
+                    .fail(function () {
+                        asShowMainMessage(CODE_DB_ERROR);
+                    }).always(aspit.closeLoadingWait);
+            });
+        }
         //企業セレクトの変更イベント
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
@@ -343,10 +351,10 @@ function afOnloadOnce() { // jshint ignore:line
      * 検索レイヤ表示用
      */
     if (isShiiresaki) {
-        aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "value", "name", kigyoCriteriaFactory);
-        aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "value", "name", eigyoshoCriteriaFactory);
+        aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+        aspit.addSearchLayer("eigyosho", "#idEigyoshoSearch", 1, "#eigyosho", "code", "name", eigyoshoCriteriaFactory);
     } else {
-        aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "value", "name", shiiresakiCriteriaFactory);
+        aspit.addSearchLayer("shiiresaki", "#idShiiresakiSearch", 1, "#shiiresaki", "code", "name", shiiresakiCriteriaFactory);
     }
     if (!isTenpo) {
         aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
@@ -449,14 +457,25 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     if (isShiiresaki) {
         //仕入先ユーザの場合
-        dfd_eigyosho().then(function () {
-            return dfd_kigyo();
-        }).then(function () {
-            return jQuery.when(dfd_tenpo(), dfd_kamoku());
-        }).fail(function () {
-            asShowMainMessage(CODE_DB_ERROR);
-        })
-            .always(aspit.closeLoadingWait);
+        if (userEigyosho) {
+            dfd_eigyosho().then(function () {
+                return dfd_kigyo();
+            }).then(function () {
+                return jQuery.when(dfd_tenpo(), dfd_kamoku());
+            }).fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            })
+                .always(aspit.closeLoadingWait);
+        } else {
+            dfd_kigyo()
+                .then(function () {
+                    return jQuery.when(dfd_tenpo(), dfd_kamoku());
+                })
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        }
     } else {
         if (isTenpo) {
             //店舗ユーザの場合
@@ -678,11 +697,11 @@ function asOnClick_loadMeisai() {
 function afValidate_loadMeisai() {
 
     //精算仕入日：日付妥当性チェック
-    if (!aspit.validateDateByPrefix("targetDateFrom", "精算仕入日", true)) {
+    if (!aspit.validateDateByPrefix("targetDateFrom", isShiiresaki ? "売上日" : "精算仕入日", true)) {
         return false;
     }
     //精算仕入日：大小比較チェック
-    if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", "精算仕入日")) {
+    if (!aspit.validateCompareDateByPrefix("targetDateFrom", "targetDateTo", isShiiresaki ? "売上日" : "精算仕入日")) {
         return false;
     }
     //精算仕入日：大小比較チェック(軽減税率対応)
@@ -755,14 +774,14 @@ function afValidate_loadMeisai() {
     //仕入金額：数値チェック
     const $kingakuFrom = $(searchForm.kingakuFrom);
     const $kingakuTo = $(searchForm.kingakuTo);
-    if (!aspit.validateNumeric($kingakuFrom, "仕入金額(開始)", 8)) {
+    if (!aspit.validateNumeric($kingakuFrom, isShiiresaki ? "出荷金額(開始)" : "仕入金額(開始)", 8)) {
         return false;
     }
-    if (!aspit.validateNumeric($kingakuTo, "仕入金額(終了)", 8)) {
+    if (!aspit.validateNumeric($kingakuTo, isShiiresaki ? "出荷金額(終了)" : "仕入金額(終了)", 8)) {
         return false;
     }
     //仕入金額：大小比較チェック
-    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, "仕入金額")) {
+    if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, isShiiresaki ? "出荷金額" : "仕入金額")) {
         return false;
     }
 
@@ -977,11 +996,16 @@ function afValidate_singleDenpyo() {
         return false;
     }
 
-    //コード：コードチェック(最大8桁)・大小比較チェック
+    //伝票番号
     const $denpyoNoMethod = $(searchForm.denpyoNoMethod).filter(":checked").val();
     const $denpyoNoFrom = $(searchForm.denpyoNoFrom);
     if ($denpyoNoMethod === "1") {
         //値指定
+        //伝票番号：必須チェック
+        if (!aspit.validateNotEmpty($denpyoNoFrom, "伝票番号")) {
+            return false;
+        }
+        //伝票番号：コードチェック(最大8桁)・大小比較チェック
         if (!aspit.validateNumericCode1($denpyoNoFrom, "伝票番号", 8)) {
             return false;
         }
@@ -1118,14 +1142,6 @@ function asOnClick_loadHistoryLayer() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    //確認メッセージ表示
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-            return;
-        }
-    }
-    isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadHistoryLayer(aspit.getFormData(null, null, null));

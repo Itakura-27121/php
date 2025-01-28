@@ -168,6 +168,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);
             $this->addJsBoolParameter('isEdge', $this->isEdge());
+            $this->addJsStringParameter('userEigyosho', $isShiiresaki ? ($settingList['isAllEigyoshoControlAble'] || $settingList['existHacchuGroup'] ? $this->getAspitSession()->logonBrcCode() : '') : '');
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit', 'settingList', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki'));
@@ -504,7 +505,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $this->logger->debug('Tsr350Controller->updateCheckAll：出力フラグ更新処理' . var_export($this->request->getData(), TRUE));
         //・変数初期化処理
         $requestData = $this->request->getData();
-        $dao = new Tsr350Dao($this);
+        $dao = $this->createTsr350Dao();
 
         //・更新処理
         try {
