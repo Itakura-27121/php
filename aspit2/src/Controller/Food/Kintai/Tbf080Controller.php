@@ -2040,10 +2040,10 @@ class Tbf080Controller extends BaseAspitKintaiController
         $shimeData_pa = $dao->getKintaiShimeData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '1');
         $shimeResultData_shain = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '0');
         $shimeResultData_pa = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '1');
-        $this->lastShimeGetsudo = $shimeData_shain['0']['締年月度'];
-        $this->lastShimeGetsudoPa = $shimeData_pa['0']['締年月度'];
-        $this->shoriFlg = $shimeData_shain['0']['処理中ﾌﾗｸﾞ'];
-        $this->shoriFlgPa = $shimeData_pa['0']['処理中ﾌﾗｸﾞ'];
+        $this->lastShimeGetsudo = $shimeData_shain['締年月度'];
+        $this->lastShimeGetsudoPa = $shimeData_pa['締年月度'];
+        $this->shoriFlg = $shimeData_shain['処理中ﾌﾗｸﾞ'];
+        $this->shoriFlgPa = $shimeData_pa['処理中ﾌﾗｸﾞ'];
         $this->shoriResult = empty($shimeResultData_shain) ? 0 : $shimeResultData_shain;
         $this->shoriResultPa = empty($shimeResultData_pa) ? 0 : $shimeResultData_pa;
 
