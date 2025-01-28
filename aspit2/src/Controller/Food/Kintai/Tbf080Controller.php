@@ -2251,7 +2251,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
-        $tenpoList = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode);
+        $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode);
 
         //FCｵｰﾅｰ企業CDの設定
         $fcOwnerKigyoCode = '';
@@ -2307,17 +2307,6 @@ class Tbf080Controller extends BaseAspitKintaiController
         }
         //FCｵｰﾅｰ企業CD、参照企業CD
         if ($criteria['fcmode'] === FcMode::NORMAL) {
-            if ($kigyoCode === $this->getWorkComCode()) {
-                if ($this->shimeTani === '1') {
-                    //締単位が「直営/FC」の場合はM_店舗よりFCｵｰﾅｰ企業CDを取得する
-                    $tenpoCode = explode(',', $tenpoList);
-                    $fcOwnerKigyoCode = $dao->selectTenpoMasterForFcOwnerKigyoCode($kigyoCode, $tenpoCode[0]);
-                } else {
-                    $fcOwnerKigyoCode = '0';
-                }
-            } else {
-                $fcOwnerKigyoCode = $kigyoCode;
-            }
             //FC店舗設定を取得する
             $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $wkTenpoCode[$idx]]);
             $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $wkTenpoCode[$idx]);
@@ -2329,7 +2318,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $referenceKigyoCode = $this->getWorkComCode();
             }
         } else {
-            $fcOwnerKigyoCode = $this->getWorkComCode();
             $referenceKigyoCode = $this->getWorkComCode();
         }
         //基点日
