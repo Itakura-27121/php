@@ -2253,46 +2253,36 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
         $tenpoList = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode);
 
+        //FCｵｰﾅｰ企業CDの設定
+        $fcOwnerKigyoCode = '';
         switch ($this->shimeTani) {
             case '0': //企業
-            case '1': //直営/FC
-                if ($this->shimeTani === '0' && $this->kigyoSettingCount == 1) {
-                    //締単位【企業】で企業単位が１つの場合（店舗CD=0）
-
-                    //B_勤怠実績締Fの存在チェック
-                    $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの存在チェック');
-                    $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode);
-
-                    if ($result) {
-                        //B_勤怠実績締Fの更新(企業単位１つ)
-                        $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新(企業単位１つ)');
-                        $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode);
-                    } else {
-                        //B_勤怠実績締Fの登録(企業単位１つ)
-                        $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録(企業単位１つ)');
-                        $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode);
-                    }
+                if ($this->getWorkComCode() == $kigyoCode) {
+                    $fcOwnerKigyoCode = '0';
                 } else {
-                    //締単位が企業で企業単位が複数ある場合、店舗分のﾃﾞｰﾀを作成
-
-                    //B_勤怠実績締Fの登録(企業単位複数)
-                    $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録(企業単位複数)');
-                    $dao->insertKintaiResultShimeForMulti($this->getFCMode(), $this->getBaseDate(), $wkKigyoCode, $tenpoList, $criteria);
-
-                    //B_勤怠実績締Fの更新(企業単位複数)
-                    $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新(企業単位複数)');
-                    $dao->updateKintaiResultShimeForMulti($this->getFCMode(), $this->getBaseDate(), $employeeKbn, $wkKigyoCode, $tenpoList, $criteria);
+                    $fcOwnerKigyoCode = $kigyoCode;
                 }
                 break;
-            case '2': //FCｼﾞｰ
-                //B_勤怠実績締Fの登録(FCｼﾞｰ)
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録(FCｼﾞｰ)');
-                $dao->insertKintaiResultShimeForFc($this->getFCMode(), $this->getBaseDate(), $wkKigyoCode, $tenpoList, $criteria);
-
-                //B_勤怠実績締Fの更新(FCｼﾞｰ)
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新(FCｼﾞｰ)');
-                $dao->updateKintaiResultShimeForFc($this->getFCMode(), $this->getBaseDate(), $employeeKbn, $wkKigyoCode, $tenpoList);
+            case '1': //直営/FC
+                $fcOwnerKigyoCode = $criteria['hidKigyoCode'];
                 break;
+            case '2': //FCｼﾞｰ
+                $fcOwnerKigyoCode = $this->getWorkComCode();
+                break;
+        }
+
+        //B_勤怠実績締F2024の存在チェック
+        $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの存在チェック');
+        $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode, $fcOwnerKigyoCode, $employeeKbn);
+
+        if ($result) {
+            //B_勤怠実績締F2024の更新
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの更新(企業単位１つ)');
+            $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
+        } else {
+            //B_勤怠実績締F2024の登録
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締Fの登録(企業単位１つ)');
+            $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
         }
 
         //WB_勤怠締対象に登録するデータの編集
