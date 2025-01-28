@@ -352,130 +352,138 @@ SQL;
     /**
      * 締データ取得処理。
      *
-     * @param string $kigyoCode    企業CD
-     * @param string $mstKigyoCode FC店舗設定の企業CD
-     * @param string $shimeTani    締単位
-     * @param array  $criteria     検索条件
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $shimeTani        締単位
+     * @param array  $criteria         検索条件
+     * @param string $employeeKubun    従業員区分
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function getKintaiShimeData(string $kigyoCode, string $mstKigyoCode, string $shimeTani, array $criteria): array
+    public function getKintaiShimeData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
     {
         $array = array();
         switch ($shimeTani) {
             case '0': //企業
-                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F]レコード取得処理(締単位【企業】の場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, '0');
+                if ($kigyoCode == $fcOwnerKigyoCode) {
+                    //直営店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeData1($kigyoCode, '0', $employeeKubun);
+                } else {
+                    //FC店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
+                }
                 break;
             case '1': //直営/FC
-                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F]レコード取得処理(締単位【直営/FC】の場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode']);
+                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(締単位【直営/FC】の場合)');
+                $array = $this->selectKintaiShimeData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
                 break;
             case '2': //FCｼﾞｰ
                 //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
-                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)');
-                $array = $this->selectKintaiShimeData1($kigyoCode, $mstKigyoCode);
+                $this->logger->debug('Tbf080Dao->selectKintaiShimeData1：[B_勤怠実績締F2024]レコード取得処理(FCｼﾞｰの場合)');
+                $array = $this->selectKintaiShimeData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
                 break;
         }
         return $array;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      *
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $employeeKubun    従業員区分
      * @return array
      * @throws AspitException DBエラー発生時
      */
-    private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode): array
+    private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT ISNULL(締年月度, '') 締年月度
-     , ISNULL(締年月度PA, '') 締年月度PA
-     , ISNULL(処理中ﾌﾗｸﾞ, 0) 処理中ﾌﾗｸﾞ
-     , ISNULL(処理中ﾌﾗｸﾞPA, 0) 処理中ﾌﾗｸﾞPA
-     , ISNULL(結果CD, 0) 結果CD
-     , ISNULL(結果CD_PA, 0) 結果CD_PA
-  FROM (SELECT B_勤怠実績締F2024.企業CD
-             , B_勤怠実績締F2024.FCｵｰﾅｰ企業CD
-             , B_勤怠実績締F2024.締年月度
-             , B_勤怠実績締F2024.処理中ﾌﾗｸﾞ
-             , CASE WHEN B_勤怠実績締F2024.結果CD = 0 THEN 0 ELSE B_勤怠実績締結果F2024.結果CD END AS 結果CD
-          FROM B_勤怠実績締F2024 WITH(NOLOCK)
-          LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)
-                 ON B_勤怠実績締F2024.企業CD = B_勤怠実績締結果F2024.企業CD
-                AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD
-                AND B_勤怠実績締F2024.従業員区分 = B_勤怠実績締結果F2024.従業員区分
-         WHERE B_勤怠実績締F2024.企業CD = :kigyoCode_1
-           AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_1
-           AND B_勤怠実績締F2024.従業員区分 = 0
-        ) 勤怠実績締_社員
-  LEFT JOIN (SELECT B_勤怠実績締F2024.企業CD
-                  , B_勤怠実績締F2024.FCｵｰﾅｰ企業CD
-                  , B_勤怠実績締F2024.締年月度 締年月度PA
-                  , B_勤怠実績締F2024.処理中ﾌﾗｸﾞ 処理中ﾌﾗｸﾞPA
-                  , CASE WHEN B_勤怠実績締F2024.結果CD = 0 THEN 0 ELSE B_勤怠実績締結果F2024.結果CD END AS 結果CD_PA
-               FROM B_勤怠実績締F2024 WITH(NOLOCK)
-               LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)
-                      ON B_勤怠実績締F2024.企業CD = B_勤怠実績締結果F2024.企業CD
-                     AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD
-                     AND B_勤怠実績締F2024.従業員区分 = B_勤怠実績締結果F2024.従業員区分
-              WHERE B_勤怠実績締F2024.企業CD = :kigyoCode_2
-                AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_2
-                AND B_勤怠実績締F2024.従業員区分 = 1
-             ) 勤怠実績締_PA
-          ON 勤怠実績締_社員.企業CD = 勤怠実績締_PA.企業CD
-         AND 勤怠実績締_社員.FCｵｰﾅｰ企業CD = 勤怠実績締_PA.FCｵｰﾅｰ企業CD
- UNION
-SELECT ISNULL(締年月度, '') 締年月度
-     , ISNULL(締年月度PA, '') 締年月度PA
-     , ISNULL(処理中ﾌﾗｸﾞ, 0) 処理中ﾌﾗｸﾞ
-     , ISNULL(処理中ﾌﾗｸﾞPA, 0) 処理中ﾌﾗｸﾞPA
-     , ISNULL(結果CD, 0) 結果CD
-     , ISNULL(結果CD_PA, 0) 結果CD_PA
-  FROM (SELECT B_勤怠実績締F2024.企業CD
-             , B_勤怠実績締F2024.FCｵｰﾅｰ企業CD
-             , B_勤怠実績締F2024.締年月度 締年月度PA
-             , B_勤怠実績締F2024.処理中ﾌﾗｸﾞ 処理中ﾌﾗｸﾞPA
-             , CASE WHEN B_勤怠実績締F2024.結果CD = 0 THEN 0 ELSE B_勤怠実績締結果F2024.結果CD END AS 結果CD_PA
-          FROM B_勤怠実績締F2024 WITH(NOLOCK)
-          LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)
-                 ON B_勤怠実績締F2024.企業CD = B_勤怠実績締結果F2024.企業CD
-                AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD
-                AND B_勤怠実績締F2024.従業員区分 = B_勤怠実績締結果F2024.従業員区分
-         WHERE B_勤怠実績締F2024.企業CD = :kigyoCode_3
-           AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_3
-           AND B_勤怠実績締F2024.従業員区分 = 1
-        ) 勤怠実績締_PA
-  LEFT JOIN (SELECT B_勤怠実績締F2024.企業CD
-                  , B_勤怠実績締F2024.FCｵｰﾅｰ企業CD
-                  , B_勤怠実績締F2024.締年月度
-                  , B_勤怠実績締F2024.処理中ﾌﾗｸﾞ
-                  , CASE WHEN B_勤怠実績締F2024.結果CD = 0 THEN 0 ELSE B_勤怠実績締結果F2024.結果CD END AS 結果CD
-               FROM B_勤怠実績締F2024 WITH(NOLOCK)
-               LEFT JOIN B_勤怠実績締結果F2024 WITH(NOLOCK)
-                      ON B_勤怠実績締F2024.企業CD = B_勤怠実績締結果F2024.企業CD
-                     AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = B_勤怠実績締結果F2024.FCｵｰﾅｰ企業CD
-                     AND B_勤怠実績締F2024.従業員区分 = B_勤怠実績締結果F2024.従業員区分
-              WHERE B_勤怠実績締F2024.企業CD = :kigyoCode_4
-                AND B_勤怠実績締F2024.FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode_4
-                AND B_勤怠実績締F2024.従業員区分 = 0
-             ) 勤怠実績締_社員
-          ON 勤怠実績締_PA.企業CD = 勤怠実績締_社員.企業CD
-         AND 勤怠実績締_PA.FCｵｰﾅｰ企業CD = 勤怠実績締_社員.FCｵｰﾅｰ企業CD
+SELECT 従業員区分
+     , 締年月度
+     , 処理中ﾌﾗｸﾞ
+     , 結果CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+   AND 従業員区分 = :employeeKubun
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_4', $kigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode_1', $fcOwnerKigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode_2', $fcOwnerKigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode_3', $fcOwnerKigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode_4', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKubun', $employeeKubun);
+
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 締結果データ取得処理。
+     *
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $shimeTani        締単位
+     * @param array  $criteria         検索条件
+     * @return array
+     * @throws AspitException DBエラー発生時
+     */
+    public function getKintaiShimeResultData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
+    {
+        $array = array();
+        switch ($shimeTani) {
+            case '0': //企業
+                if ($kigyoCode == $fcOwnerKigyoCode) {
+                    //直営店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeResultData1($kigyoCode, '0', $employeeKubun);
+                } else {
+                    //FC店舗分取得
+                    $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【企業】の場合)');
+                    $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
+                }
+                break;
+            case '1': //直営/FC
+                $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(締単位【直営/FC】の場合)');
+                $array = $this->selectKintaiShimeResultData1($kigyoCode, $criteria['kigyoCode'], $employeeKubun);
+
+                break;
+            case '2': //FCｼﾞｰ
+                //[B_勤怠実績締F]レコード取得処理(FCｼﾞｰの場合)
+                $this->logger->debug('Tbf080Dao->selectKintaiShimeResultData1：[B_勤怠実績締結果F2024]レコード取得処理(FCｼﾞｰの場合)');
+                $array = $this->selectKintaiShimeResultData1($kigyoCode, $fcOwnerKigyoCode, $employeeKubun);
+                break;
+        }
+        return $array;
+    }
+
+    /**
+     * [B_勤怠実績締結果F2024]レコード取得処理。
+     *
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $employeeKubun    従業員区分
+     * @return array
+     * @throws AspitException DBエラー発生時
+     */
+    private function selectKintaiShimeResultData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 結果CD
+  FROM B_勤怠実績締結果F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+   AND 従業員区分 = :employeeKubun
+ ORDER BY 結果CD
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKubun', $employeeKubun);
+
         return $stmt->selectArrayData();
     }
 
@@ -1047,33 +1055,34 @@ SQL;
 
     /**
      * [B_勤怠実績締F]更新処理。
-     * 締単位【企業】で企業単位が１つの場合（店舗CD=0）に実行。
      *
-     * @param string $employeeKbn 社員区分(0:社員、1:PA)
-     * @param string $kigyoCode   企業CD
+     * @param string $employeeKbn      社員区分(0:社員、1:PA)
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode): int
+    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-UPDATE B_勤怠実績締F SET
- 処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)
-,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)
-,ﾕｰｻﾞID = :userId_1
-,更新日付 = :updateDate_1
-WHERE 企業CD = :kigyoCode_1
+UPDATE B_勤怠実績締F2024 SET
+ 処理中ﾌﾗｸﾞ = 1
+,ﾕｰｻﾞID = :userId
+,更新日付 = :updateDate
+WHERE 企業CD = :kigyoCode
+  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
+  AND 従業員区分 = :employeeKbn
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKbn', $employeeKbn);
 
         //UPDATE実行
         return $stmt->executeSql();
@@ -1081,51 +1090,40 @@ SQL;
 
     /**
      * [B_勤怠実績締F]登録処理。
-     * 締単位【企業】で企業単位が１つの場合（店舗CD=0）に実行。
      *
      * @param string $employeeKbn 社員区分(0:社員、1:PA)
      * @param string $kigyoCode   企業CD
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode): int
+    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-INSERT INTO B_勤怠実績締F
-(企業CD
-,店舗CD
-,締年月度
-,締年月度PA
-,処理中ﾌﾗｸﾞ
-,処理中ﾌﾗｸﾞPA
-,結果CD
-,結果CD_PA
-,ﾕｰｻﾞID
-,更新日付
-)
+INSERT INTO B_勤怠実績締F2024
+     ( 企業CD
+     , FCｵｰﾅｰ企業CD
+     , 従業員区分
+     , 処理中ﾌﾗｸﾞ
+     , ﾕｰｻﾞID
+     , 更新日付)
 VALUES
-(:kigyoCode_1
-,0
-,''
-,''
-,(CASE WHEN :employeeKbn_1 = 1 THEN 0 ELSE 1 END)
-,(CASE WHEN :employeeKbn_2 = 0 THEN 0 ELSE 1 END)
-,0
-,0
-,:userId_1
-,:updateDate_1
-)
+     ( :kigyoCode
+     , :fcOwnerKigyoCode
+     , :employeeKubun
+     , 1
+     , :userId
+     , :updateDate)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
+        $stmt->bindIntValue('employeeKbn', $employeeKbn);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDate', date_create()->format('Y/m/d H:i:s'));
 
         //INSERT実行
         return $stmt->executeSql();

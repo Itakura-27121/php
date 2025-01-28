@@ -2036,13 +2036,16 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
-        $shimeData = $dao->getKintaiShimeData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria);
-        $this->lastShimeGetsudo = $shimeData['0']['締年月度'];
-        $this->lastShimeGetsudoPa = $shimeData['0']['締年月度PA'];
-        $this->shoriFlg = $shimeData['0']['処理中ﾌﾗｸﾞ'];
-        $this->shoriFlgPa = $shimeData['0']['処理中ﾌﾗｸﾞPA'];
-        $this->shoriResult = array_column($shimeData, '結果CD');
-        $this->shoriResultPa = array_column($shimeData, '結果CD_PA');
+        $shimeData_shain = $dao->getKintaiShimeData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '0');
+        $shimeData_pa = $dao->getKintaiShimeData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '1');
+        $shimeResultData_shain = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '0');
+        $shimeResultData_pa = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '1');
+        $this->lastShimeGetsudo = $shimeData_shain['0']['締年月度'];
+        $this->lastShimeGetsudoPa = $shimeData_pa['0']['締年月度'];
+        $this->shoriFlg = $shimeData_shain['0']['処理中ﾌﾗｸﾞ'];
+        $this->shoriFlgPa = $shimeData_pa['0']['処理中ﾌﾗｸﾞ'];
+        $this->shoriResult = empty($shimeResultData_shain) ? 0 : $shimeResultData_shain;
+        $this->shoriResultPa = empty($shimeResultData_pa) ? 0 : $shimeResultData_pa;
 
         $this->shimeDataFlg = '0';
         $this->shimeDataFlgPa = '0';
