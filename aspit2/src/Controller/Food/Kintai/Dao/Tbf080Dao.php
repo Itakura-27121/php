@@ -16,7 +16,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
-use App\Controller\Food\Kintai\Tbf080Controller;
 
 /**
  * 「勤怠締」画面のDAOクラス。
@@ -1316,39 +1315,23 @@ SQL;
      *
      * @param string $kigyoCode     企業CD
      * @param string $shimeNengetsu 締年月度
-     * @return bool
+     * @return bool True:再計算実行可、False:再計算実行不可
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck(string $kigyoCode, string $shimeNengetsu): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- CASE WHEN (締年月度 >= :shimeNengetsu_1 AND 締年月度PA >= :shimeNengetsu_2) THEN 0 ELSE 1 END 再計算実行可否判定
-,CASE WHEN 締年月度 = '' OR 締年月度 IS NULL THEN 1 ELSE 0 END 締年月度_NULL判定
-,CASE WHEN 締年月度PA = '' OR 締年月度PA IS NULL THEN 1 ELSE 0 END 締年月度PA_NULL判定
-FROM B_勤怠実績締F WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode_1
-AND 店舗CD = 0
+SELECT 企業CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND 締年月度 >= :shimeNengetsu
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        $stmt->bindStrValue('shimeNengetsu_1', $shimeNengetsu);
-        $stmt->bindStrValue('shimeNengetsu_2', $shimeNengetsu);
-        try {
-            $array = $stmt->selectFirstRow();
-            if ($array['再計算実行可否判定'] === '0' && $array['締年月度_NULL判定'] === '0' && $array['締年月度PA_NULL判定'] === '0') {
-                //再計算実行不可
-                return false;
-            } else {
-                //再計算実行可
-                return true;
-            }
-        } catch (AspitNoRecordException $e) {
-            //再計算実行可
-            return true;
-        }
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shimeNengetsu', $shimeNengetsu);
+        return !$stmt->selectExistData();
     }
 
     /**
@@ -1357,34 +1340,22 @@ SQL;
      * 対象企業が締処理中かどうかチェック
      *
      * @param string $kigyoCode 企業CD
-     * @return bool
+     * @return bool True:再計算実行可、False:再計算実行不可
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck2(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- CASE WHEN SUM(処理中ﾌﾗｸﾞ) > 0 THEN 1 ELSE 0 END AS 処理中判定
-FROM B_勤怠実績締F2024 WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode_1
+SELECT 企業CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode_1
+   AND 処理中ﾌﾗｸﾞ > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        try {
-            $array = $stmt->selectFirstRow();
-            if ($array['処理中判定'] === '1') {
-                //再計算実行不可
-                return false;
-            } else {
-                //再計算実行可
-                return true;
-            }
-        } catch (AspitNoRecordException $e) {
-            //再計算実行可
-            return true;
-        }
+        return !$stmt->selectExistData();
     }
 
     /**
@@ -1445,10 +1416,10 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * 締(解除)処理中があるかの判定用。
      *
-     * @param string $kigyoCode [B_勤怠実績締F].[企業CD]
+     * @param string $kigyoCode [B_勤怠実績締F2024].[企業CD]
      * @return bool
      * @throws AspitException DBエラー発生時
      */
@@ -1458,9 +1429,9 @@ SQL;
         $sql = <<<SQL
 SELECT
  企業CD
-FROM B_勤怠実績締F WITH(NOLOCK)
+FROM B_勤怠実績締F2024 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
-AND (処理中ﾌﾗｸﾞ <> 0 OR 処理中ﾌﾗｸﾞPA <> 0)
+AND 処理中ﾌﾗｸﾞ <> 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
