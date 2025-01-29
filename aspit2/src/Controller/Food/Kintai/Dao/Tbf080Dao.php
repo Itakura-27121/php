@@ -1352,7 +1352,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * True:再計算実行可、False:再計算実行不可　を返す。
      * 対象企業が締処理中かどうかチェック
      *
@@ -1366,8 +1366,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  CASE WHEN SUM(処理中ﾌﾗｸﾞ) > 0 THEN 1 ELSE 0 END AS 処理中判定
-,CASE WHEN SUM(処理中ﾌﾗｸﾞPA) > 0 THEN 1 ELSE 0 END AS 処理中PA判定
-FROM B_勤怠実績締F WITH(NOLOCK)
+FROM B_勤怠実績締F2024 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
 SQL;
         //プリペアドステートメント
@@ -1375,7 +1374,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         try {
             $array = $stmt->selectFirstRow();
-            if ($array['処理中判定'] === '1' || $array['処理中PA判定'] === '1') {
+            if ($array['処理中判定'] === '1') {
                 //再計算実行不可
                 return false;
             } else {
