@@ -277,6 +277,8 @@ class Tsr350Controller extends BaseAspitShiireController
                     $requestData['outputMethod'] = "0";
                     $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書kの登録');
                     $dao->insertSingleWorkTableFromDenpyoLayer($requestData['createDateTime'], $requestData);
+                    //伝票別税種別合計情報登録
+                    $dao->insertSingleWorkTableSumInfo($requestData['createDateTime'], $requestData);
                     break;
                 case 2://選択データ出力押下
                     //・明細一覧表示用ワークデータ更新
@@ -289,6 +291,9 @@ class Tsr350Controller extends BaseAspitShiireController
                         //各種合計データを登録
                         $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
                         $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    } else {
+                        //伝票別税種別合計情報登録
+                        $dao->insertSingleWorkTableSumInfo($requestData['createDateTime'], $requestData);
                     }
                     break;
                 case 3://プレビューコマンド押下
@@ -299,6 +304,9 @@ class Tsr350Controller extends BaseAspitShiireController
                         //各種合計データを登録
                         $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
                         $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    } else {
+                        //伝票別税種別合計情報登録
+                        $dao->insertSingleWorkTableSumInfo($requestData['createDateTime'], $requestData);
                     }
                     break;
                 case 4://1伝票を表示するボタン押下
@@ -309,6 +317,9 @@ class Tsr350Controller extends BaseAspitShiireController
                         //各種合計データを登録
                         $this->logger->debug('Tsr350Controller->kickExePreview：SVS_納品明細書k4伝票の更新[各種合計データを登録]');
                         $dao->insertTotalListTable($requestData['createDateTime'], $requestData);
+                    } else {
+                        //伝票別税種別合計情報登録
+                        $dao->insertSingleWorkTableSumInfo($requestData['createDateTime'], $requestData);
                     }
                     break;
             }
