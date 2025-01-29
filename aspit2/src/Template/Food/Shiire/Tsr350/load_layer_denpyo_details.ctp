@@ -125,7 +125,7 @@ use App\View\AspitFoodView;
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
                         <span>
-                            <?php foreach ($latestDenpyo['data'] as $row): ?>
+                            <?php foreach ($latestDenpyo['MeisaiList'] as $row): ?>
                                 <?= h($row['摘要文言']) ?>
                                 <br>
                             <?php endforeach; ?>
@@ -271,7 +271,7 @@ use App\View\AspitFoodView;
                     <div class="flexbox-space-between bottom-area">
                         <div class="biko-area">
                             <span>
-                            <?php foreach ($row['data'] as $rowDetails): ?>
+                            <?php foreach ($row['MeisaiList'] as $rowDetails): ?>
                                 <?= h($rowDetails['摘要文言']) ?>
                                 <br>
                             <?php endforeach; ?>
