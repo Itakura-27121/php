@@ -2515,9 +2515,11 @@ SQL;
      */
     public function insertSingleWorkTableSumInfo(string $createDateTime, array $requestData)
     {
-        $denpyoSumInfo = $this->selectDenpyoSumInfo($createDateTime, $requestData);
-        if ($denpyoSumInfo) {
-            $this->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo, $requestData);
+        $denpyoSumInfoList = $this->selectDenpyoSumInfo($createDateTime, $requestData);
+        if ($denpyoSumInfoList) {
+            foreach ($denpyoSumInfoList as $denpyoSumInfo) {
+                $this->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo, $requestData);
+            }
         }
     }
 
@@ -2586,8 +2588,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //１行の全項目取得
-        return $stmt->selectFirstRow();
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -3286,8 +3288,8 @@ SELECT
 ,[適格請求書発行事業者番号]
 ,[適格請求書_確認メッセージ]
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -3398,8 +3400,8 @@ SELECT
 ,[適格請求書発行事業者番号]
 ,[適格請求書_確認メッセージ]
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -3473,8 +3475,8 @@ SELECT
  ,[発注日]
  ,[税出力区分]
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
@@ -3634,8 +3636,8 @@ SELECT
 ,[適格請求書発行事業者番号]
 ,[適格請求書_確認メッセージ]
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
@@ -3809,8 +3811,8 @@ SELECT
 ,[適格請求書_確認メッセージ]
 ,SUM([合計金額])
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -4136,9 +4138,11 @@ SQL;
             }
             $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
-            //・店舗名
-            $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
-            $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+            if ($this->getAspitSession()->workUserType() != UserType::TENPO) {
+                //・店舗名
+                $criteria = $requestData['tenpo'] == "0" ? '全ての店舗' : $requestData['tenpoName'];
+                $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
+            }
 
             //・仕入先名
             $criteria = $requestData['shiiresaki'] == "0" ? '全ての店舗' : $requestData['shiiresakiName'];
@@ -4154,8 +4158,10 @@ SQL;
                     $criteria = '科目計出力・総計出力';
                 } elseif ($requestData['outputCondition_subject']) {
                     $criteria = '科目計出力';
-                } else {
+                } elseif ($requestData['outputCondition_total']) {
                     $criteria = '総計出力';
+                } else {
+                    $criteria = '選択無し';
                 }
                 $criteriaList[] = ['name' => '表示条件', 'value' => $criteria];
             }
@@ -4263,7 +4269,7 @@ SQL;
         $stmt->bindStrValue('aspitID', $aspitSession->aspitId());
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('comType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('workComType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('workComType', $aspitSession->workUserType());
         $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
         //INSERT実行
