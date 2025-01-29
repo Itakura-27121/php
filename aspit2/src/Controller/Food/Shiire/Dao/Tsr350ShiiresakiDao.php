@@ -229,12 +229,12 @@ SELECT
 ,[HF].[伝票区分]
 ,[HF].[売上日]
 ,[HF].[MST_企業名] AS [企業名]
-,[HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業名]
+,[HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
 ,[HF].[MST_店舗名] AS [店舗名]
 ,[HF].[MST_部門名] AS [部門名]
 ,[HF].[伝票合計金額]
 ,[HF].[改訂番号]
-,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
+,ROW_NUMBER() OVER (ORDER BY [HF].[企業CD], [HF].[企業伝票番号]) AS [行番号]
 ,[HF].[仕入先CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
  INNER JOIN [M_仕入先] WITH(NOLOCK)
@@ -297,8 +297,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -362,21 +361,24 @@ UPDATE [W_納品明細書_仕入先]
  SET [出力] = :isOutput
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
+   AND [行番号] = :rowNumber
 SQL;
         //ページネーション
-        $maxKey = (int)$requestData['key'];
-        for ($key = 0; $key <= $maxKey; $key++) {
-            //行番号の情報があるレコードを１行ずつ更新する
-            $requestData += [
-                'isOutput_' . $key => 0,
-            ];
+        if (array_key_exists('detailCount', $requestData)) {
+            $maxKey = (int)$requestData['detailCount'] - 1;
+            for ($key = 0; $key <= $maxKey; $key++) {
+                //行番号の情報があるレコードを１行ずつ更新する
+                $requestData += [
+                    'isOutput_' . $key  => 0,
+                    'rowNumber_' . $key => '',
+                ];
 
-            if ($this->notEmpty($requestData['isOutput_' . $key])) {
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindBoolValue('isOutput', ($requestData['isOutput_' . $key] === '1'));
+                $stmt->bindIntValue('rowNumber', $requestData['rowNumber_' . $key]);
                 //更新処理
                 $stmt->executeSql();
             }
@@ -424,13 +426,14 @@ SELECT
  [出力]
 ,[企業CD]
 ,[伝票番号]
+,[行番号]
 ,[区分]
 ,[売上日]
 ,[企業名]
 ,[FCｵｰﾅｰ企業名]
 ,[店舗名]
 ,[部門名]
-,[出荷金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY, [出荷金額]), 1), '.00', '') AS [出荷金額]
 ,[改訂番号]
  FROM [W_納品明細書_仕入先] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -465,11 +468,8 @@ SQL;
      */
     public function selectLatestDenpyoList(array $requestData): array
     {
-        //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
-
         //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-        $denpyoData = $this->selectLastDenpyo($requestData, $hacchuKubun);
+        $denpyoData = $this->selectLastDenpyo($requestData);
         $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
         $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
 
@@ -480,13 +480,12 @@ SQL;
      * 伝票履歴取得処理。
      *
      *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $hacchuKubun 発注区分
+     * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectLastDenpyo(array $requestData, string $hacchuKubun): array
+    private function selectLastDenpyo(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -502,38 +501,30 @@ SELECT
 ,[HF].[MST_仕入先名] AS [仕入先名]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[納品日] AS [納品日]
-,[V_HF].[店舗伝票金額_税抜] AS [税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [消費税]
-,[V_HF].[店舗伝票金額_税込] AS [税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜] ,[V_売上HF].[店舗伝票金額_税抜]) AS [税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税] ,[V_売上HF].[店舗伝票金額_消費税]) AS [消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込] ,[V_売上HF].[店舗伝票金額_税込]) AS [税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜] ,[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [8%対象合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税] ,[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [8%消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込] ,[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [8%税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜] ,[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [10%対象合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税] ,[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [10%消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込] ,[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [10%税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象] ,[V_売上HF].[店舗伝票金額_非課税対象]) AS [非課税]
 ,[HF].[企業CD]
 ,[HF].[営業所CD]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
-WHERE [HF].[企業CD] = :kigyoCode
-  AND [HF].[企業伝票番号] = :denpyoNo
-  AND [HF].[仕入先CD] = :shiiresakiCode
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+  AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+  AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
+ WHERE [HF].[企業CD] = :kigyoCode
+   AND [HF].[企業伝票番号] = :denpyoNo
+   AND [HF].[仕入先CD] = :shiiresakiCode
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '[VJ_電子帳簿データHF_納品明細書_売上伝票]',
-            ];
-            $replace = [
-                '[VJ_電子帳簿データHF_納品明細書_入出荷予定伝票]',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
@@ -605,12 +596,10 @@ SQL;
     public function selectHistoryDenpyoList(array $requestData): array
     {
         $denpyoData = [];
-        //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($requestData, $this->selectExistAllEigyoshoControl());
 
         //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
         //ヘッダーを取得
-        $headerData = $this->selectHistoryDenpyo($requestData, $hacchuKubun);
+        $headerData = $this->selectHistoryDenpyo($requestData);
         foreach ($headerData as $row) {
             //伝票毎に明細を取得
             $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
@@ -624,12 +613,11 @@ SQL;
      * 伝票履歴取得処理。
      * 履歴伝票を取得
      *
-     * @param array  $requestData 画面からのリクエストデータ
-     * @param string $hacchuKubun 発注区分
+     * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectHistoryDenpyo(array $requestData, string $hacchuKubun): array
+    private function selectHistoryDenpyo(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -649,20 +637,24 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [税抜合計]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票外税消費税金額 + IsNull([ｻﾌﾞHF].店舗伝票内税消費税金額, 0)) AS [消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票合計金額 + [LOG_HF].店舗伝票外税消費税金額) AS [税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜] ,[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [8%対象合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税] ,[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [8%消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込] ,[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [8%税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜] ,[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [10%対象合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税] ,[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [10%消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込] ,[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [10%税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象] ,[V_売上HF].[店舗伝票金額_非課税対象]) AS [非課税]
  FROM [J_履歴_電子帳簿データHF_納品明細書_仕入先] AS LOG_HF WITH(NOLOCK)
  INNER JOIN [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [LOG_HF].[企業CD]
    AND [HF].[企業伝票番号] = [LOG_HF].[企業伝票番号]
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+  AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+  AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+  AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [S_売上伝票ｻﾌﾞHF] AS ｻﾌﾞHF WITH(NOLOCK)
    ON [LOG_HF].[企業CD] = [ｻﾌﾞHF].[企業CD]
   AND [LOG_HF].[企業伝票番号] = [ｻﾌﾞHF].[企業伝票番号]
@@ -671,20 +663,6 @@ SELECT
    AND [HF].[仕入先CD] = :shiiresakiCode
  ORDER BY [LOG_HF].[改訂番号] DESC
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '[VJ_電子帳簿データHF_納品明細書_売上伝票]',
-                '[S_売上伝票ｻﾌﾞHF]',
-            ];
-            $replace = [
-                '[VJ_電子帳簿データHF_納品明細書_入出荷予定伝票]',
-                '[S_入出荷予定伝票ｻﾌﾞHF]',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
@@ -757,50 +735,6 @@ SQL;
 
     //region SVJ_納品明細書k_通常伝票、SVJ_納品明細書k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
     /**
-     * 仕入先発注区分の取得
-     *
-     * @param array $criteria                 画面からのリクエストデータ
-     * @param bool  $isAllEigyoshoControlAble 営業所無しユーザ全営業所操作フラグ
-     * @return string 仕入先発注区分
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectHacchuKubun(array $criteria, bool $isAllEigyoshoControlAble): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [発注区分]
-FROM
- [M_仕入先] WITH(NOLOCK)
-WHERE [仕入先CD] = :shiiresakiCode
-SQL;
-
-        $aspitSession = $this->getAspitSession();
-        if ($isAllEigyoshoControlAble) {
-            //営業所セレクトボックスが存在する
-            $eigyoshoCode = $criteria['eigyosho'];
-        } else {
-            $eigyoshoCode = $aspitSession->adminBrcCode();
-        }
-        if ($eigyoshoCode != '0' && $eigyoshoCode != '9999') {
-            $sql = str_replace('[M_仕入先]', '[M_仕入先営業所]', $sql);
-            $sql .= ' AND [営業所CD] = :eigyoshoCode ';
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        if ($eigyoshoCode != '0' && $eigyoshoCode != '9999') {
-            $stmt->bindIntValue('eigyoshoCode', $eigyoshoCode);
-        }
-        //単一項目取得用
-        try {
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            return LStatusCode::NG;
-        }
-    }
-
-    /**
      * SVJ_納品明細書k_通常伝票、SVJ_納品明細書k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
      * 伝票詳細履歴レイヤのプレビュー押下時に単票(6行明細)を登録
      *
@@ -813,16 +747,14 @@ SQL;
     {
         //SVJ_納品明細書k_通常伝票の事前削除
         $this->deleteWorkTable($createDateTime, "0");
-        //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
 
         //登録確認
         if ($criteria['isNew']) {
             //INSERT実行(J_電子帳簿データ_納品明細書_仕入先から取得)
-            return $this->insertSingleOneByCriteria($createDateTime, $criteria, $hacchuKubun);
+            return $this->insertSingleOneByCriteria($createDateTime, $criteria);
         } else {
             //INSERT実行(S_履歴_電子帳簿データ_納品明細書_企業から取得)
-            return $this->insertSingleWorkTableHistory($createDateTime, $criteria, $hacchuKubun);
+            return $this->insertSingleWorkTableHistory($createDateTime, $criteria);
         }
     }
 
@@ -832,11 +764,10 @@ SQL;
      *
      * @param string $createDateTime [SVJ_納品明細書k_通常伝票].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertSingleOneByCriteria(string $createDateTime, array $criteria, string $hacchuKubun): int
+    private function insertSingleOneByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -970,31 +901,37 @@ SELECT
      ELSE [MF].[店舗売上単価]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN [V_HF].[店舗伝票金額_外税消費税]
-    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
-,[V_HF].[更新ﾌﾗｸﾞ]
-,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
  END AS [配送ﾊﾟﾀｰﾝ名称]
-,0 AS [伝票判定区分]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN 0
+    ELSE 1
+ END AS [伝票判定区分]
 ,CASE WHEN [HF].[伝票区分]=1 THEN -1 ELSE 1 END AS [伝票符号]
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
-,[V_HF].[伝票金額_内税込] AS 伝票金額
+,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
+,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
-,[MF].[摘要文言]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN [MF].[摘要文言]
+    ELSE ''
+ END AS [摘要文言]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -1008,36 +945,40 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
-,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
-,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
-,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
 ,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
 ,[HF].[消費税率] AS [合計欄_標準税率_税率値]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
-,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
 ,[HF].[返品元年月]
-,[V_HF].[旧税率ﾌﾗｸﾞ]
+,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+  AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+  AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
@@ -1047,7 +988,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [M_発注基本] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_発注基本].[企業CD]
  LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)
@@ -1064,21 +1005,6 @@ SELECT
    AND [HF].[仕入先CD] = :shiiresakiCode
    AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '0 AS [伝票判定区分]',
-                '[LOG_MF].[摘要文言]',
-                '[VJ_電子帳簿データHF_納品明細書_売上伝票]',
-            ];
-            $replace = [
-                '1 AS [伝票判定区分]',
-                ' "" AS [摘要文言]',
-                '[VJ_電子帳簿データHF_納品明細書_入出荷予定伝票]',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -1100,11 +1026,10 @@ SQL;
      *
      * @param string $createDateTime [ワークテーブル].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertSingleWorkTableHistory(string $createDateTime, array $criteria, string $hacchuKubun): int
+    private function insertSingleWorkTableHistory(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1237,32 +1162,38 @@ SELECT
        THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
      ELSE [LOG_MF].[店舗売上単価]
  END AS [食材合計金額]
-,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額])
-    ELSE CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額]) + CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税消費税金額])
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額]) AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
-,[伝票HF].[更新ﾌﾗｸﾞ]
-,IsNull([ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
  END AS [配送ﾊﾟﾀｰﾝ名称]
-,0 AS [伝票判定区分]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN 0
+    ELSE 1
+ END AS [伝票判定区分]
 ,CASE WHEN [HF].[伝票区分]=1 THEN -1 ELSE 1 END AS [伝票符号]
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税対象金額]) AS [外税対象金額]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[伝票合計金額]) AS [伝票金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
+,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
-,[LOG_MF].[摘要文言]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN [MF].[摘要文言]
+    ELSE ''
+ END AS [摘要文言]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN [LOG_HF].[消費税率_軽減]
@@ -1276,42 +1207,40 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [合計欄_税抜合計]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額] + [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [合計欄_消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] + [LOG_HF].[店舗伝票外税消費税金額]) AS [合計欄_税込合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票非課税対象金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額])) END AS [合計欄_旧税率_税抜合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額] + [ｻﾌﾞHF].[店舗伝票内税消費税金額])) END AS [合計欄_旧税率_消費税]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票非課税対象金額] + [LOG_HF].[店舗伝票外税消費税金額])) END AS [合計欄_旧税率_税込合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].店舗伝票内税対象金額)) END
-     +
- CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税対象金額])) END
-    AS [合計欄_旧税率_内税込合計]
-,[LOG_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象] - [ｻﾌﾞHF].[店舗伝票内税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_税抜合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税消費税金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_消費税]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象] + [伝票HF].[店舗伝票外税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_税込合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象])) END
-     +
- CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_軽減税率対象])) END
-    AS [合計欄_軽減税率_内税込合計]
-,[LOG_HF].[消費税率] AS [合計欄_標準税率_税率値]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象] - [ｻﾌﾞHF].[店舗伝票内税消費税金額_標準税率対象])) END AS [合計欄_標準税率_税抜合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税消費税金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税消費税金額_標準税率対象])) END AS [合計欄_標準税率_消費税]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象] + [伝票HF].[店舗伝票外税消費税金額_標準税率対象])) END AS [合計欄_標準税率_税込合計]
-,CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象])) END
-     +
- CASE WHEN [伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([伝票HF].[店舗伝票外税対象金額_標準税率対象])) END
-    AS [合計欄_標準税率_内税込合計]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票非課税対象金額]) AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
+,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
+,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
 ,[LOG_HF].[返品元年月]
-,[伝票HF].[旧税率ﾌﾗｸﾞ]
+,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
 ,[LOG_HF].[改訂番号]
  FROM [J_履歴_電子帳簿データHF_納品明細書_仕入先] AS LOG_HF WITH(NOLOCK)
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [LOG_HF].[企業CD] = [V_入出荷HF].[企業CD]
+  AND [LOG_HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+  AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [LOG_HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [LOG_HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
@@ -1321,19 +1250,13 @@ SELECT
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
- INNER JOIN [S_売上伝票HF] AS 伝票HF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [伝票HF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [伝票HF].[企業伝票番号]
- LEFT JOIN [S_売上伝票ｻﾌﾞHF] AS ｻﾌﾞHF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [ｻﾌﾞHF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [ｻﾌﾞHF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [LOG_HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [LOG_HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [ｻﾌﾞHF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [M_発注基本] WITH (NOLOCK)
    ON [LOG_HF].[企業CD] = [M_発注基本].[企業CD]
  LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)
@@ -1348,24 +1271,6 @@ SELECT
    AND [HF].[仕入先CD] = :shiiresakiCode
    AND [LOG_HF].[改訂番号] = :revisionNo
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '0 AS [伝票判定区分]',
-                '[LOG_MF].[摘要文言]',
-                '[S_売上伝票HF]',
-                '[S_売上伝票ｻﾌﾞHF]',
-            ];
-            $replace = [
-                '1 AS [伝票判定区分]',
-                ' "" AS [摘要文言]',
-                '[S_入出荷予定伝票HF]',
-                '[S_入出荷予定伝票ｻﾌﾞHF]',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
-
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -1397,12 +1302,9 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
-        //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
-
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
-            return $this->insertSingleFromWorkByCriteria($createDateTime, $hacchuKubun);
+            return $this->insertSingleFromWorkByCriteria($createDateTime);
         } else {
             //INSERT実行（一覧(6行明細×4伝票)）
             return $this->insertListFromWorkByCriteria($createDateTime);
@@ -1438,11 +1340,10 @@ SQL;
      *
      *
      * @param string $createDateTime [ワークテーブル].[作成日時]
-     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertSingleFromWorkByCriteria(string $createDateTime, string $hacchuKubun): int
+    private function insertSingleFromWorkByCriteria(string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1576,31 +1477,37 @@ SELECT
      ELSE [MF].[店舗売上単価]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN [V_HF].[店舗伝票金額_外税消費税]
-    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
-,[V_HF].[更新ﾌﾗｸﾞ]
-,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
  END AS [配送ﾊﾟﾀｰﾝ名称]
-,0 AS [伝票判定区分]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN 0
+    ELSE 1
+ END AS [伝票判定区分]
 ,CASE WHEN [HF].[伝票区分]=1 THEN -1 ELSE 1 END AS [伝票符号]
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
-,[V_HF].[伝票金額_内税込] AS 伝票金額
+,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
+,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
-,[MF].[摘要文言]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN [MF].[摘要文言]
+    ELSE ''
+ END AS [摘要文言]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -1614,43 +1521,47 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
-,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
-,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
-,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
 ,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
 ,[HF].[消費税率] AS [合計欄_標準税率_税率値]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
-,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
 ,[HF].[返品元年月]
-,[V_HF].[旧税率ﾌﾗｸﾞ]
+,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+   AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [M_発注基本] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_発注基本].[企業CD]
  LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)
@@ -1669,22 +1580,6 @@ SELECT
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '0 AS [伝票判定区分]',
-                '[MF].[摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_売上伝票',
-            ];
-            $replace = [
-                '1 AS [伝票判定区分]',
-                ' "" AS [摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_入出荷予定伝票',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
-
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
@@ -1840,18 +1735,18 @@ SELECT
      ELSE [MF].[店舗売上単価]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN [V_HF].[店舗伝票金額_外税消費税]
-    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
-,[V_HF].[更新ﾌﾗｸﾞ]
-,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
@@ -1864,7 +1759,7 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [消費税計算区分]
 ,[HF].[科目CD]
 ,[HF].[MST_科目名] AS [科目名称]
-,[V_HF].[店舗伝票金額_税込] AS 税込金額
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込]) AS 税込金額
 ,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
 ,[HF].[備考]
 ,1 AS 初回登録ﾌﾗｸﾞ
@@ -1881,29 +1776,29 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
-,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
-,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
-,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
 ,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
 ,[HF].[消費税率] AS [合計欄_標準税率_税率値]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
-,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,CASE WHEN ISNULL([HF].[返品元年月], '') <> ''
     THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + SUBSTRING([HF].[返品元年月], 6, 2) + '月）'
-    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+    ELSE CASE WHEN ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) = 1
               THEN '（旧税率　' + LEFT([HF].[納品日], 4) + '年' + SUBSTRING([HF].[納品日], 6, 2) + '月' + RIGHT([HF].[納品日], 2) + '日' + '納品）'
               ELSE ''
          END
@@ -1916,9 +1811,13 @@ SELECT
 ,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+   AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
@@ -1928,7 +1827,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -1971,15 +1870,12 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
-        //仕入先発注区分の取得
-        $hacchuKubun = $this->selectHacchuKubun($criteria, $this->selectExistAllEigyoshoControl());
-
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
-            return $this->insertSingleByCriteria($createDateTime, $criteria, $hacchuKubun);
+            return $this->insertSingleByCriteria($createDateTime, $criteria);
         } else {
             //INSERT実行（一覧(6行明細×4伝票)）
-            return $this->insertListByCriteria($createDateTime, $criteria, $hacchuKubun);
+            return $this->insertListByCriteria($createDateTime, $criteria);
         }
     }
 
@@ -1989,11 +1885,10 @@ SQL;
      *
      * @param string $createDateTime [SVJ_納品明細書k_通常伝票].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertSingleByCriteria(string $createDateTime, array $criteria, string $hacchuKubun): int
+    private function insertSingleByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2127,31 +2022,37 @@ SELECT
      ELSE [MF].[店舗売上単価]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN [V_HF].[店舗伝票金額_外税消費税]
-    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
-,[V_HF].[更新ﾌﾗｸﾞ]
-,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
  END AS [配送ﾊﾟﾀｰﾝ名称]
-,0 AS [伝票判定区分]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN 0
+    ELSE 1
+    END AS [伝票判定区分]
 ,CASE WHEN [HF].[伝票区分]=1 THEN -1 ELSE 1 END AS [伝票符号]
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
-,[V_HF].[伝票金額_内税込] AS 伝票金額
+,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
+,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
 ,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
-,[MF].[摘要文言]
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN [MF].[摘要文言]
+    ELSE ''
+    END AS [摘要文言]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -2165,36 +2066,40 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
-,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
-,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
-,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
 ,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
 ,[HF].[消費税率] AS [合計欄_標準税率_税率値]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
-,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
 ,[HF].[返品元年月]
-,[V_HF].[旧税率ﾌﾗｸﾞ]
+,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+  AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+  AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
@@ -2204,7 +2109,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [M_発注基本] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_発注基本].[企業CD]
  LEFT JOIN [M_納品先部門関連付け] WITH (NOLOCK)
@@ -2223,21 +2128,6 @@ SELECT
    AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
    AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '0 AS [伝票判定区分]',
-                '[MF].[摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_売上伝票',
-            ];
-            $replace = [
-                '1 AS [伝票判定区分]',
-                ' "" AS [摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_入出荷予定伝票',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
 
         $aspitSession = $this->getAspitSession();
 
@@ -2290,8 +2180,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -2345,11 +2234,10 @@ SQL;
      *
      * @param string $createDateTime [SVJ_納品明細書k].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @param string $hacchuKubun    発注区分
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertListByCriteria(string $createDateTime, array $criteria, string $hacchuKubun): int
+    private function insertListByCriteria(string $createDateTime, array $criteria): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2485,18 +2373,21 @@ SELECT
      ELSE [MF].[店舗売上単価]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
-    THEN [V_HF].[店舗伝票金額_外税消費税]
-    ELSE [V_HF].[店舗伝票金額_外税消費税] + [V_HF].[店舗伝票金額_内税消費税]
+    THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
+    ELSE ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税]) + ISNULL([V_入出荷HF].[店舗伝票金額_内税消費税],[V_売上HF].[店舗伝票金額_内税消費税])
  END AS [消費税]
-,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
+,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
 ,0 AS [選択ﾌﾗｸﾞ]
-,1 AS [伝票発行区分]
-,[V_HF].[更新ﾌﾗｸﾞ]
-,IsNull([V_HF].[配送ﾊﾟﾀｰﾝCD],-999) AS [配送ﾊﾟﾀｰﾝCD]
-,CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] IS NULL
+,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
+    THEN 0
+    ELSE 1
+ END AS [伝票判定区分]
+,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
+,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
+,CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) IS NULL
     THEN ''
-    ELSE (CASE WHEN [V_HF].[配送ﾊﾟﾀｰﾝCD] = 0
+    ELSE (CASE WHEN ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = 0
             THEN '基本配送'
             ELSE [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝ名称]
           END)
@@ -2509,7 +2400,7 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [消費税計算区分]
 ,[HF].[科目CD]
 ,[HF].[MST_科目名] AS [科目名称]
-,[V_HF].[店舗伝票金額_税込] AS 税込金額
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込]) AS 税込金額
 ,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
 ,[HF].[備考]
 ,1 AS 初回登録ﾌﾗｸﾞ
@@ -2526,29 +2417,29 @@ SELECT
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
-,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
-,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
-,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
-,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税抜],[V_売上HF].[店舗伝票金額_税抜])  AS [合計欄_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_消費税],[V_売上HF].[店舗伝票金額_消費税])  AS [合計欄_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_税込],[V_売上HF].[店舗伝票金額_税込])  AS [合計欄_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税抜],[V_売上HF].[店舗伝票金額_旧税率_税抜])  AS [合計欄_旧税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_消費税],[V_売上HF].[店舗伝票金額_旧税率_消費税])  AS [合計欄_旧税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_税込],[V_売上HF].[店舗伝票金額_旧税率_税込]) AS [合計欄_旧税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_内税対象],[V_売上HF].[店舗伝票金額_旧税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_旧税率_外税対象],[V_売上HF].[店舗伝票金額_旧税率_外税対象]) AS [合計欄_旧税率_内税込合計]
 ,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税抜],[V_売上HF].[店舗伝票金額_軽減税率_税抜]) AS [合計欄_軽減税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_消費税],[V_売上HF].[店舗伝票金額_軽減税率_消費税]) AS [合計欄_軽減税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_税込],[V_売上HF].[店舗伝票金額_軽減税率_税込]) AS [合計欄_軽減税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_内税対象],[V_売上HF].[店舗伝票金額_軽減税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_軽減税率_外税対象],[V_売上HF].[店舗伝票金額_軽減税率_外税対象]) AS [合計欄_軽減税率_内税込合計]
 ,[HF].[消費税率] AS [合計欄_標準税率_税率値]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
-,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税抜],[V_売上HF].[店舗伝票金額_標準税率_税抜]) AS [合計欄_標準税率_税抜合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税],[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [合計欄_標準税率_消費税]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込],[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [合計欄_標準税率_税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_内税対象],[V_売上HF].[店舗伝票金額_標準税率_内税対象]) + ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_外税対象],[V_売上HF].[店舗伝票金額_標準税率_外税対象]) AS [合計欄_標準税率_内税込合計]
+,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象],[V_売上HF].[店舗伝票金額_非課税対象]) AS [合計欄_非課税合計]
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,CASE WHEN ISNULL([HF].[返品元年月], '') <> ''
     THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + SUBSTRING([HF].[返品元年月], 6, 2) + '月）'
-    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+    ELSE CASE WHEN ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) = 1
               THEN '（旧税率　' + LEFT([HF].[納品日], 4) + '年' + SUBSTRING([HF].[納品日], 6, 2) + '月' + RIGHT([HF].[納品日], 2) + '日' + '納品）'
               ELSE ''
          END
@@ -2561,9 +2452,13 @@ SELECT
 ,9999 AS [表示順用優先順位]
 ,[HF].[改訂番号]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
- INNER JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_入出荷HF].[企業伝票番号]
+   AND [V_入出荷HF].[出荷確定ﾌﾗｸﾞ] <> 1
+ LEFT JOIN [VJ_電子帳簿データHF_納品明細書_売上伝票] AS V_売上HF WITH(NOLOCK)
+   ON  [HF].[企業CD] = [V_売上HF].[企業CD]
+   AND [HF].[企業伝票番号] = [V_売上HF].[企業伝票番号]
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
    AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
@@ -2573,7 +2468,7 @@ SELECT
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
-  AND [V_HF].[配送ﾊﾟﾀｰﾝCD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
+  AND ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]) = [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD]
  LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報MF] WITH (NOLOCK)
    ON [HF].[企業CD] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業CD]
   AND [HF].[企業伝票番号] = [S_ﾄｰﾎｰ発注伝票付加情報MF].[企業伝票番号]
@@ -2590,22 +2485,6 @@ SELECT
    AND [HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
    AND [HF].[店舗CD] IN (:tenpoCode)
 SQL;
-
-        if ($hacchuKubun > 2) {
-            //発注区分 > 2 (FAX,未参加)  の場合
-            $search = [
-                '0 AS [伝票判定区分]',
-                '[MF].[摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_売上伝票',
-            ];
-            $replace = [
-                '1 AS [伝票判定区分]',
-                ' "" AS [摘要文言]',
-                'VJ_電子帳簿データHF_納品明細書_入出荷予定伝票',
-            ];
-            $sql = str_replace($search, $replace, $sql);
-        }
-
         $aspitSession = $this->getAspitSession();
 
         $parameterInfoList = new ParameterInfoList();
@@ -2657,8 +2536,7 @@ SQL;
         //--------------------
         if ($criteria['kigyo'] != "0") {
             $sql .= ' AND [HF].[企業CD] = :kigyoCode ';
-            $kigyoCode = (int)floor($criteria['tenpo'] / 10000);//企業CD+店舗CD
-            $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         }
 
         //--------------------
@@ -4330,7 +4208,6 @@ SQL;
     public function insertPreviewLogTables(string $createDateTime, array $requestData): string
     {
         $criteriaList = [];
-        $criteria = '';
 
         if ($requestData['previewType'] == "1") {
             //1:伝票詳細履歴レイヤのプレビュー押下
@@ -4514,7 +4391,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}))";
+            $sqlValueList[] = "(:shoriId_$suffix, :orderNumber_$suffix, CONVERT(varchar(20), :criteriaName_$suffix), CONVERT(varchar(100), :criteriaValue_$suffix))";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
 

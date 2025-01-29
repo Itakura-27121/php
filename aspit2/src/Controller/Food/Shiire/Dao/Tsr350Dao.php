@@ -80,7 +80,6 @@ class Tsr350Dao extends BaseAspitFoodDao
      * 企業修正リストの存在チェック処理。
      *
      *
-     * @param array $criteria 検索条件
      * @return bool レコード有無
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -164,10 +163,8 @@ SQL;
      */
     public function selectIndexSettingList(array $criteria): array
     {
-        //初期化
-        $settingList = [];
-
-        return $settingList;
+        //企業ログオンでは使用しない
+        return [];
 
     }
 
@@ -196,6 +193,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     public function insertWorkTable(string $createDateTime, array $criteria): int
     {
@@ -236,6 +234,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertMeisaiWorkByCriteria(string $createDateTime, array $criteria): int
     {
@@ -272,7 +271,7 @@ SELECT
  END AS [仕入先名]
 ,[HF].[伝票合計金額]
 ,[HF].[改訂番号]
-,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
+,ROW_NUMBER() OVER (ORDER BY [HF].[企業CD], [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  INNER JOIN [M_企業修正] WITH(NOLOCK)
     ON [M_企業修正].[企業CD] = [HF].[企業CD]
@@ -287,7 +286,7 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
-        $parameterInfoList->addStrValue('kigyoCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('kigyoCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -322,10 +321,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -333,7 +339,7 @@ SQL;
         //--------------------
         if ($criteria['shiiresaki'] != "0") {
             $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
-            $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
+            $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
         //--------------------
@@ -406,21 +412,24 @@ UPDATE [W_納品明細書_企業]
  SET [出力] = :isOutput
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitId
+   AND [行番号] = :rowNumber
 SQL;
         //ページネーション
-        $maxKey = (int)$requestData['key'];
-        for ($key = 0; $key <= $maxKey; $key++) {
-            //行番号の情報があるレコードを１行ずつ更新する
-            $requestData += [
-                'isOutput_' . $key => 0,
-            ];
+        if (array_key_exists('detailCount', $requestData)) {
+            $maxKey = (int)$requestData['detailCount'] - 1;
+            for ($key = 0; $key <= $maxKey; $key++) {
+                //行番号の情報があるレコードを１行ずつ更新する
+                $requestData += [
+                    'isOutput_' . $key  => 0,
+                    'rowNumber_' . $key => '',
+                ];
 
-            if ($this->notEmpty($requestData['code_' . $key])) {
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
                 $stmt->bindBoolValue('isOutput', ($requestData['isOutput_' . $key] === '1'));
+                $stmt->bindIntValue('rowNumber', $requestData['rowNumber_' . $key]);
                 //更新処理
                 $stmt->executeSql();
             }
@@ -466,13 +475,15 @@ SQL;
         $sql = <<<SQL
 SELECT
  [出力]
+,[企業CD]
 ,[伝票番号]
+,[行番号]
 ,[区分]
 ,[精算仕入日]
 ,[店舗名]
 ,[部門名]
 ,[仕入先名]
-,[仕入金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY, [仕入金額]), 1), '.00', '') AS [仕入金額]
 ,[改訂番号]
  FROM [W_納品明細書_企業] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
@@ -1442,6 +1453,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     public function insertSVSTable(string $createDateTime, array $criteria): int
     {
@@ -1464,6 +1476,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertSingleByCriteria(string $createDateTime, array $criteria): int
     {
@@ -1676,10 +1689,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -1754,6 +1774,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコードなし時
      */
     private function insertListByCriteria(string $createDateTime, array $criteria): int
     {
@@ -1980,10 +2001,17 @@ SQL;
         //--------------------
         // 店舗
         //--------------------
-        if ($criteria['tenpo'] != "0") {
+        if ($aspitSession->workUserType() == UserType::TENPO) {
+            //店舗ログオン
             $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
-            $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
-            $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
+        } else {
+            //本部ログオン
+            if ($criteria['tenpo'] != "0") {
+                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $tenpoCode = $criteria['tenpo'] % 10000;//企業CD+店舗CD
+                $parameterInfoList->addIntValue('tenpoCode', $tenpoCode);
+            }
         }
 
         //--------------------
@@ -3766,7 +3794,6 @@ SQL;
     public function insertPreviewLogTables(string $createDateTime, array $requestData): string
     {
         $criteriaList = [];
-        $criteria = '';
 
         if ($requestData['previewType'] == "1") {
             //1:伝票詳細履歴レイヤのプレビュー押下
@@ -3973,7 +4000,7 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}))";
+            $sqlValueList[] = "(:shoriId_$suffix, :orderNumber_$suffix, CONVERT(varchar(20), :criteriaName_$suffix), CONVERT(varchar(100), :criteriaValue_$suffix))";
         }
         $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
 

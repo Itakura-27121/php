@@ -120,19 +120,23 @@ if ($isShiiresaki) {
         <tr>
             <td class="cell-criteria-field">
                 <div id="targetNendo" class="display-none">
-                    <?= $this->AspitFood->numberselect('targetYear_Y', range($minYear, $maxYear), ['id' => 'idTargetYear', 'val' => $defaultYear]); ?>
+                    <?php if ($isAspit): ?>
+                        <?= $this->AspitFood->text('targetYear_Y', 4, ['class' => 'numeric-4 nengappi-year', 'value' => $defaultYear]) ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->numberselect('targetYear_Y', range($minYear, $maxYear), ['id' => 'idTargetYear', 'val' => $defaultYear]); ?>
+                    <?php endif; ?>
                     <label for="shimeY_input">年度</label>
                     <?= $this->AspitFood->hidden('targetYear_M', ['val' => '01']); ?>
                     <?= $this->AspitFood->hidden('targetYear_D', ['val' => '01']); ?>
                 </div>
                 <div id="targetGetsudo" class="display-none">
-                    <?= $this->AspitFood->nengetsu('targetGetsudo', $minYear, $maxYear, $defaultDate, ['getsudo' => true]); ?>
+                    <?= $this->AspitFood->nengetsu('targetGetsudo', $minYear, $maxYear, $defaultDate, ['getsudo' => true, 'unlimitedYear' => $isAspit]); ?>
                 </div>
                 <div id="targetDateFromTo">
-                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, $defaultDate); ?>
+                    <?= $this->AspitFood->nengappi('targetDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
                     <span id="targetDateTo">
-                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, $defaultDate); ?>
+                        <?= $this->AspitFood->nengappi('targetDateTo', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     </span>
                 </div>
             </td>
@@ -292,7 +296,6 @@ if ($isShiiresaki) {
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 <?= $this->Form->create(NULL, ['id' => 'downloadFileForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadFile', '_base' => false])]); ?>
 <input type="hidden" name="fileName" id="fileName">
-<input type="hidden" name="isFileServer" id="isFileServer" value="1">
 <?= $this->Form->end(); ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
