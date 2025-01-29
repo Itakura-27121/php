@@ -2662,7 +2662,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('serverName', gethostname());
         return $stmt->selectFirstRow();
     }
 
