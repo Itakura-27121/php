@@ -24,6 +24,7 @@ use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\Food\GetsudoTrait;
 use App\Common\Utility\Food\NendoTrait;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
@@ -31,14 +32,6 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 /**
  * 「訂正伝票・削除履歴画面」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
@@ -67,6 +60,46 @@ class Tsr350Dao extends BaseAspitFoodDao
     {
         $dao = new MControlDao($this->info);
         return $dao->selectData()['軽減税率開始日'];
+    }
+
+    /**
+     * 企業リストの存在チェック処理。
+     *
+     *
+     * @param array $criteria 検索条件
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistKigyoList(array $criteria): bool
+    {
+        $dao = new SelectboxKigyoDao($this->info);
+        return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * 企業修正リストの存在チェック処理。
+     *
+     *
+     * @param array $criteria 検索条件
+     * @return bool レコード有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistKigyoReviseList(): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT
+    *
+ FROM
+     [M_企業修正]
+ WHERE
+     [企業CD] = :kigyoCode
+SQL;
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        //数値型単一項目取得
+        return $stmt->selectExistData();
     }
 
     /**
@@ -136,21 +169,6 @@ SQL;
 
         return $settingList;
 
-    }
-
-    /**
-     * 企業リストの存在チェック処理。
-     *
-     * 仕入先用のため、Tsr350Daoでは使用しない
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistKigyoList(array $criteria): bool
-    {
-        //Tsr350Daoでは使用しない
-        throw new AspitDatabaseUnexpectedException();
     }
 
     /**
@@ -256,8 +274,11 @@ SELECT
 ,[HF].[改訂番号]
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -476,36 +497,22 @@ SQL;
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
-     * 伝票履歴取得処理。
+     * 伝票履歴取得処理。(最新伝票取得)
      *
-     *
-     * @param bool  $isNew       True:最新伝票 , False:履歴伝票
      * @param array $requestData 画面からのリクエストデータ
      * @return array
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDenpyoList(bool $isNew, array $requestData): array
+    public function selectLatestDenpyoList(array $requestData): array
     {
-        $denpyoData = [];
-        if ($isNew) {
-            //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-            //ヘッダーを取得
-            $denpyoData = $this->selectLastDenpyo($requestData);
-            //明細を取得
-            $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
-            $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
-        } else {
-            //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
-            //ヘッダーを取得
-            $headerData = $this->selectHistoryDenpyo($requestData);
-            foreach ($headerData as $row) {
-                //伝票毎に明細を取得
-                $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
-                $row += ['MeisaiList' => $denpyoMeisaiData];
-                $denpyoData[] = $row;
-            }
-        }
+        //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
+        //ヘッダーを取得
+        $denpyoData = $this->selectLastDenpyo($requestData);
+        //明細を取得
+        $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
+        $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
+
         return $denpyoData;
     }
 
@@ -611,6 +618,29 @@ SQL;
         //複数項目取得
         return $stmt->selectArrayData();
 
+    }
+
+    /**
+     * 伝票履歴取得処理。(履歴伝票取得)
+     *
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return array             履歴伝票リスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHistoryDenpyoList(array $requestData): array
+    {
+        $denpyoData = [];
+        //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
+        //ヘッダーを取得
+        $headerData = $this->selectHistoryDenpyo($requestData);
+        foreach ($headerData as $row) {
+            //伝票毎に明細を取得
+            $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
+            $row += ['MeisaiList' => $denpyoMeisaiData];
+            $denpyoData[] = $row;
+        }
+        return $denpyoData;
     }
 
     /**
@@ -727,11 +757,11 @@ SQL;
 
     }
 
-    //endregion
+//endregion
 
-    //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
+//region kickExePreviewメソッドでの利用を想定したサンプルメソッド
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票詳細履歴レイヤーのプレビュー押下）
      * 伝票詳細履歴レイヤのプレビュー押下時に単票(6行明細)を登録
@@ -963,9 +993,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（選択データ出力押下時）
+//endregion
+
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（選択データ出力押下時）
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（ワークテーブルから）
      * 選択データ出力押下時
@@ -1399,9 +1430,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
+//endregion
+
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
 
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（プレビューコマンド押下）
@@ -1595,8 +1627,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -1896,8 +1931,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -2012,9 +2050,9 @@ SQL;
         return $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 
-    //region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
+//region SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
 
     /**
      * SVS_納品明細書k、SVS_納品明細書4伝票k登録処理。（伝票を表示するボタン押下）
@@ -2208,8 +2246,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[企業伝票番号] = :denpyoNo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2412,8 +2453,11 @@ SELECT
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
    AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+ INNER JOIN [M_企業修正] WITH(NOLOCK)
+    ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
    AND [HF].[企業伝票番号] = :denpyoNo
+   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2429,9 +2473,10 @@ SQL;
         $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region 各種合計データの登録処理
+//endregion
+
+//region 各種合計データの登録処理
     /**
      * 各種合計データの登録処理。
      *
@@ -3644,7 +3689,8 @@ SQL;
         }
 
     }
-    //endregion
+
+//endregion
 
     /**
      * 抽出条件ワークテーブルの登録処理。
@@ -3985,9 +4031,9 @@ SQL;
         return $rowCount;
     }
 
-    //endregion
+//endregion
 
-    //region waitPreviewメソッドでの利用を想定したサンプルメソッド
+//region waitPreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_電子帳簿納品明細書ログ].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -4047,9 +4093,9 @@ SQL;
         }
     }
 
-    //endregion
+//endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+//region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_電子帳簿納品明細書ログ] の取得処理。
      *
@@ -4164,9 +4210,10 @@ SQL;
         }
         return $resultList;
     }
-    //endregion
 
-    //region updateCheckAllでの利用を想定したメソッド群
+//endregion
+
+//region updateCheckAllでの利用を想定したメソッド群
 
     /**
      * 選択フラグの全選択・全選択解除処理。
@@ -4193,7 +4240,7 @@ SQL;
         $stmt->executeSql();
     }
 
-    //endregion
+//endregion
 
     //トレイトの追加
     use GetsudoTrait;
