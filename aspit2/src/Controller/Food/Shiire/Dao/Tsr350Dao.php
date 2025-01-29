@@ -555,16 +555,16 @@ SELECT
  END AS [仕入先名]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[仕入日] AS [納品日]
-,[V_HF].[店舗伝票金額_税抜] AS [税抜合計]
-,[V_HF].[店舗伝票金額_消費税] AS [消費税]
-,[V_HF].[店舗伝票金額_税込] AS [税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_税抜]), 1), '.00', '') AS [税抜合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_消費税]), 1), '.00', '') AS [消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_税込]), 1), '.00', '') AS [税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_税抜]), 1), '.00', '') AS [8%対象合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_消費税]), 1), '.00', '') AS [8%消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_税込]), 1), '.00', '') AS [8%税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_税抜]), 1), '.00', '') AS [10%対象合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_消費税]), 1), '.00', '') AS [10%消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_税込]), 1), '.00', '') AS [10%税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_非課税対象]), 1), '.00', '') AS [非課税]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [V_HF].[企業CD]
@@ -600,17 +600,17 @@ SELECT
 ,[MF].[MST_企業食材名称] AS [商品名]
 ,[MF].[MST_規格] AS [規格]
 ,[MF].[企業食材CD] AS [商品コード]
-,[MF].[MST_入数] AS [入数]
-,[MF].[発注数量]
-,[MF].[MST_発注単位] AS [発注単位]
-,[MF].[出荷数量] AS [納品数量]
-,[MF].[MST_単価単位] AS [単位]
-,[MF].[店舗仕入単価] AS [税抜単価]
-,[MF].[店舗仕入金額] AS [金額]
+,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
+,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
+,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
+,REPLACE(CONVERT(NVARCHAR,[MF].[出荷数量]), '.00' , '') AS [納品数量]
+,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
+,REPLACE(CONVERT(NVARCHAR,[MF].[店舗仕入単価]), '.00' , '') AS [税抜単価]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[MF].[店舗仕入金額]), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN REPLACE(CONVERT(NVARCHAR,[HF].[消費税率_軽減] ), '.00' , '') + '%'
+      ELSE REPLACE(CONVERT(NVARCHAR,[HF].[消費税率] ), '.00' , '') + '%'
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
 ,'' AS [摘要文言]
@@ -682,26 +682,23 @@ SELECT
  END AS [仕入先名]
 ,[HF].[MST_営業所名] AS [営業所名]
 ,[HF].[仕入日] AS [納品日]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [税抜合計]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票外税消費税金額 + IsNull([ｻﾌﾞHF].店舗伝票内税消費税金額, 0)) AS [消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].店舗伝票合計金額 + [LOG_HF].店舗伝票外税消費税金額) AS [税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_税抜]), 1), '.00', '') AS [税抜合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_消費税]), 1), '.00', '') AS [消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_税込]), 1), '.00', '') AS [税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_税抜]), 1), '.00', '') AS [8%対象合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_消費税]), 1), '.00', '') AS [8%消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_軽減税率_税込]), 1), '.00', '') AS [8%税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_税抜]), 1), '.00', '') AS [10%対象合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_消費税]), 1), '.00', '') AS [10%消費税]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_標準税率_税込]), 1), '.00', '') AS [10%税込合計]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[V_HF].[店舗伝票金額_非課税対象]), 1), '.00', '') AS [非課税]
  FROM [S_履歴_電子帳簿データHF_納品明細書_企業] AS LOG_HF WITH(NOLOCK)
  INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [LOG_HF].[企業CD]
    AND [HF].[企業伝票番号] = [LOG_HF].[企業伝票番号]
  INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
- LEFT JOIN S_仕入伝票ｻﾌﾞHF AS ｻﾌﾞHF WITH(NOLOCK)
-   ON [LOG_HF].[企業CD] = [ｻﾌﾞHF].[企業CD]
-  AND [LOG_HF].[企業伝票番号] = [ｻﾌﾞHF].[企業伝票番号]
+   ON  [LOG_HF].[企業CD] = [V_HF].[企業CD]
+   AND [LOG_HF].[企業伝票番号] = [V_HF].[企業伝票番号]
  WHERE [LOG_HF].[企業CD] = :kigyoCode
    AND [LOG_HF].[企業伝票番号] = :denpyoNo
  ORDER BY [LOG_HF].[改訂番号] DESC
@@ -734,17 +731,17 @@ SELECT
 ,[MF].[MST_企業食材名称] AS [商品名]
 ,[MF].[MST_規格] AS [規格]
 ,[MF].[企業食材CD] AS [商品コード]
-,[MF].[MST_入数] AS [入数]
-,[MF].[発注数量]
-,[MF].[MST_発注単位] AS [発注単位]
-,[MF].[出荷数量] AS [納品数量]
-,[MF].[MST_単価単位] AS [単位]
-,[LOG_MF].[店舗仕入単価] AS [税抜単価]
-,[LOG_MF].[店舗仕入金額] AS [金額]
+,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
+,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
+,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
+,REPLACE(CONVERT(NVARCHAR,[MF].[出荷数量]), '.00' , '') AS [納品数量]
+,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
+,REPLACE(CONVERT(NVARCHAR,[LOG_MF].[店舗仕入単価]), '.00' , '') AS [税抜単価]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[LOG_MF].[店舗仕入金額]), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
-      THEN [LOG_HF].[消費税率_軽減]
-    ELSE [LOG_HF].[消費税率]
+      THEN REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率_軽減] ), '.00' , '') + '%'
+      ELSE REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率] ), '.00' , '') + '%'
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
 ,'' AS [摘要文言]
@@ -752,17 +749,20 @@ SELECT
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+   AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
  WHERE [LOG_HF].[企業CD] = :kigyoCode
    AND [LOG_HF].[企業伝票番号] = :denpyoNo
+   AND [LOG_HF].[改訂番号] = :historyNo
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $row['企業CD']);
         $stmt->bindIntValue('denpyoNo', $row['伝票番号']);
+        $stmt->bindIntValue('historyNo', $row['改訂番号']);
         //複数項目取得
         return $stmt->selectArrayData();
 
