@@ -57,7 +57,7 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label">伝票番号</td>
                             <td><?= h($latestDenpyo['伝票番号']) ?></td>
                             <td class="criteria-cell-label">区分</td>
-                            <td><?= ($latestDenpyo['区分'] == 0 ? '' : ('返品(返品元年月：' . h($latestDenpyo['返品年月日']) . ')')) ?></td>
+                            <td><?= ($latestDenpyo['区分'] == 0 ? '' : ('返品(返品元年月：' . h($latestDenpyo['返品元年月']) . ')')) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">店舗名</td>
@@ -112,7 +112,7 @@ use App\View\AspitFoodView;
                                 <td class="hacchu-amount"><?= $row['発注数量'] ?></td>
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
                                 <td class="nouhin-amount"><?= $row['納品数量'] ?></td>
-                                <td class="nouhin-unit"><?= $row['総品単位'] ?></td>
+                                <td class="nouhin-unit"><?= $row['単位'] ?></td>
                                 <td class="kingaku-exclude-tax"><?= $row['税抜単価'] ?></td>
                                 <td class="kingaku"><?= $row['金額'] ?></td>
                                 <td class="tax-rate"><?= $row['税率'] ?></td>
@@ -258,7 +258,7 @@ use App\View\AspitFoodView;
                                     <td class="hacchu-amount"><?= $rowDetails['発注数量'] ?></td>
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
                                     <td class="nouhin-amount"><?= $rowDetails['納品数量'] ?></td>
-                                    <td class="nouhin-unit"><?= $rowDetails['総品単位'] ?></td>
+                                    <td class="nouhin-unit"><?= $rowDetails['単位'] ?></td>
                                     <td class="kingaku-exclude-tax"><?= $rowDetails['税抜単価'] ?></td>
                                     <td class="kingaku"><?= $rowDetails['金額'] ?></td>
                                     <td class="tax-rate"><?= $rowDetails['税率'] ?></td>
