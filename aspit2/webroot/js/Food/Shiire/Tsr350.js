@@ -715,6 +715,7 @@ function asOnClick_loadMeisai() {
         if ($shiiresaki) {
             $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
         }
+        $("#shiiresakiNameKubun").val($("input[name='shiiresakiNameKubun']:checked").val());
     }
 
     //検索実行
@@ -1004,6 +1005,7 @@ function asOnClick_kickExePreview(vPreviewType) {
             if ($shiiresaki) {
                 $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
             }
+            $("#shiiresakiNameKubun").val($("input[name='shiiresakiNameKubun']:checked").val());
         }
     }
 
