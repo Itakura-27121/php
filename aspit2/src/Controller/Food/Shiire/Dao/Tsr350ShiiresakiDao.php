@@ -683,7 +683,7 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[LOG_MF].[店舗売上単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[売上金額])), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗売上金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率_軽減] ), '.00' , '') + '%'
