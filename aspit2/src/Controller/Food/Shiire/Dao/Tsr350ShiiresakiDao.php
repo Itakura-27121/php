@@ -683,7 +683,7 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[LOG_MF].[店舗売上単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗売上金額])), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[売上金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率_軽減] ), '.00' , '') + '%'
@@ -1148,12 +1148,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [LOG_MF].[店舗売上単価]
+       THEN [LOG_MF].[店舗売上金額]
      WHEN [HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
      WHEN [HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [LOG_MF].[店舗売上単価]
+     ELSE [LOG_MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額])
