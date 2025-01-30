@@ -685,6 +685,39 @@ function asOnClick_loadMeisai() {
         aspit.saveCookie("shiiresakiNameKubun", $(searchForm.shiiresakiNameKubun).filter(":checked").val());
     }
 
+    //名称格納
+    if (isShiiresaki) {
+        if (userEigyosho) {
+            const $eigyosho = $("#eigyosho");
+            if ($eigyosho) {
+                $("#eigyoshoName").val($eigyosho.find("option:selected").text());
+            }
+        }
+        const $kigyo = $("#kigyo");
+        if ($kigyo) {
+            $("#kigyoName").val($kigyo.find("option:selected").text());
+        }
+        //TODO：$tenpo=arrayが登録される
+        const $tenpo = $("#tenpo");
+        if ($tenpo) {
+            $("#tenpoName").val($tenpo.find("option:selected").text());
+        }
+        const $kamoku = $("#kamoku");
+        if ($kamoku) {
+            $("#kamokuName").val($kamoku.find("option:selected").text());
+        }
+    } else {
+        const $tenpo = $("#tenpo");
+        if ($tenpo) {
+            $("#tenpoName").val($tenpo.find("option:selected").text());
+        }
+        const $shiiresaki = $("#shiiresaki");
+        if ($shiiresaki) {
+            $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
+        }
+        $("#shiiresakiNameKubun").val($("input[name='shiiresakiNameKubun']:checked").val());
+    }
+
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
 }
@@ -940,6 +973,40 @@ function asOnClick_kickExePreview(vPreviewType) {
     //入力内容を検証する
     if (!afValidate_kickExePreview(vPreviewType)) {
         return;
+    }
+
+    //名称格納
+    if (isShiiresaki) {
+        if (userEigyosho) {
+            const $eigyosho = $("#eigyosho");
+            if ($eigyosho) {
+                $("#eigyoshoName").val($eigyosho.find("option:selected").text());
+            }
+        }
+        const $kigyo = $("#kigyo");
+        if ($kigyo) {
+            $("#kigyoName").val($kigyo.find("option:selected").text());
+        }
+        const $tenpo = $("#tenpo");
+        if ($tenpo) {
+            $("#tenpoName").val($tenpo.find("option:selected").text());
+        }
+        const $kamoku = $("#kamoku");
+        if ($kamoku) {
+            $("#kamokuName").val($kamoku.find("option:selected").text());
+        }
+    } else {
+        if (vPreviewType == "3") {
+            const $tenpo = $("#tenpo");
+            if ($tenpo) {
+                $("#tenpoName").val($tenpo.find("option:selected").text());
+            }
+            const $shiiresaki = $("#shiiresaki");
+            if ($shiiresaki) {
+                $("#shiiresakiName").val($shiiresaki.find("option:selected").text());
+            }
+            $("#shiiresakiNameKubun").val($("input[name='shiiresakiNameKubun']:checked").val());
+        }
     }
 
     const xMergeData = [

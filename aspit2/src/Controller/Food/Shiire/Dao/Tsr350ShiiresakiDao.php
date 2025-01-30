@@ -284,12 +284,15 @@ SQL;
                 break;
         }
 
-        //--------------------
-        // 営業所
-        //--------------------
-        if ($criteria['eigyosho'] != "9999") {
-            $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
-            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+        if ($this->selectExistAllEigyoshoControl() || $this->selectExistHacchuGroup()) {
+            //セレクトボックスが存在する場合のみ
+            //--------------------
+            // 営業所
+            //--------------------
+            if ($criteria['eigyosho'] != "9999") {
+                $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
+                $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+            }
         }
 
         //--------------------
@@ -896,12 +899,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN [MF].[店舗売上金額]
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [MF].[店舗売上単価]
+     ELSE [MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
@@ -928,9 +931,9 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
 ,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先名], 2, LEN([HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先住所], 2, LEN([HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
 ,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
     THEN [MF].[摘要文言]
     ELSE ''
@@ -1014,7 +1017,7 @@ SQL;
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
-        $parameterInfoList->addStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
 
 
         //プリペアドステートメント
@@ -1159,9 +1162,9 @@ SELECT
  CASE
      WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
        THEN [LOG_MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
      ELSE [LOG_MF].[店舗売上単価]
  END AS [食材合計金額]
@@ -1190,9 +1193,9 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
 ,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先名], 2, LEN([HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先住所], 2, LEN([HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
 ,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
     THEN [MF].[摘要文言]
     ELSE ''
@@ -1280,7 +1283,7 @@ SQL;
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addStrValue('kigyoCode', $criteria['kigyoCode']);
         $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
-        $parameterInfoList->addStrValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('revisionNo', $criteria['revisionNo']);
 
         //プリペアドステートメント
@@ -1472,12 +1475,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN [MF].[店舗売上金額]
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [MF].[店舗売上単価]
+     ELSE [MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
@@ -1485,7 +1488,7 @@ SELECT
  END AS [消費税]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
-,0 AS [選択ﾌﾗｸﾞ]
+,[W_納品明細書_仕入先].[出力] AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
 ,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
 ,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
@@ -1504,9 +1507,9 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
 ,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先名], 2, LEN([HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先住所], 2, LEN([HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
 ,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
     THEN [MF].[摘要文言]
     ELSE ''
@@ -1730,12 +1733,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN [MF].[店舗売上金額]
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [MF].[店舗売上単価]
+     ELSE [MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
@@ -1743,7 +1746,7 @@ SELECT
  END AS [消費税]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_内税込],[V_売上HF].[店舗伝票金額_内税込]) AS [合計金額]
 ,[M_企業仕入先].[店舗仕入単価設定区分]
-,0 AS [選択ﾌﾗｸﾞ]
+,[W_納品明細書_仕入先].[出力] AS [選択ﾌﾗｸﾞ]
 ,1 AS [伝票発行区分]
 ,ISNULL([V_入出荷HF].[更新ﾌﾗｸﾞ],[V_売上HF].[更新ﾌﾗｸﾞ]) AS [更新ﾌﾗｸﾞ]
 ,IsNull(ISNULL([V_入出荷HF].[配送ﾊﾟﾀｰﾝCD],[V_売上HF].[配送ﾊﾟﾀｰﾝCD]),-999) AS [配送ﾊﾟﾀｰﾝCD]
@@ -2017,12 +2020,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN [MF].[店舗売上金額]
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [MF].[店舗売上単価]
+     ELSE [MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
@@ -2049,9 +2052,9 @@ SELECT
 ,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_外税対象],[V_売上HF].[店舗伝票金額_外税対象]) AS [外税対象金額]
 ,ISNULL([V_入出荷HF].[伝票金額_内税込],[V_売上HF].[伝票金額_内税込]) AS 伝票金額
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先名] ELSE '' END AS [納品先名称]
-,CASE WHEN [M_発注基本].[納品先使用フラグ] = 1 THEN [HF].[MST_納品先住所] ELSE '' END AS [納品先住所]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先名], 2, LEN([HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
+,CASE WHEN LEFT([HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([HF].[MST_納品先住所], 2, LEN([HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
 ,CASE WHEN [V_入出荷HF].[企業CD] IS NULL
     THEN [MF].[摘要文言]
     ELSE ''
@@ -2170,12 +2173,15 @@ SQL;
                 break;
         }
 
-        //--------------------
-        // 営業所
-        //--------------------
-        if ($criteria['eigyosho'] != "9999") {
-            $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
-            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+        if ($this->selectExistAllEigyoshoControl() || $this->selectExistHacchuGroup()) {
+            //セレクトボックスが存在する場合のみ
+            //--------------------
+            // 営業所
+            //--------------------
+            if ($criteria['eigyosho'] != "9999") {
+                $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
+                $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+            }
         }
 
         //--------------------
@@ -2369,12 +2375,12 @@ SELECT
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
-       THEN [MF].[店舗売上単価]
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+       THEN [MF].[店舗売上金額]
+     WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
        THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     WHEN [M_企業仕入先].[消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+     WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-     ELSE [MF].[店舗売上単価]
+     ELSE [MF].[店舗売上金額]
  END AS [食材合計金額]
 ,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
     THEN ISNULL([V_入出荷HF].[店舗伝票金額_外税消費税],[V_売上HF].[店舗伝票金額_外税消費税])
@@ -2495,7 +2501,7 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('shiiresakiCode', $aspitSession->workComCode());
+        $parameterInfoList->addIntValue('shiiresakiCode', $aspitSession->workComCode());
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -2527,12 +2533,15 @@ SQL;
                 break;
         }
 
-        //--------------------
-        // 営業所
-        //--------------------
-        if ($criteria['eigyosho'] != "9999") {
-            $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
-            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+        if ($this->selectExistAllEigyoshoControl() || $this->selectExistHacchuGroup()) {
+            //セレクトボックスが存在する場合のみ
+            //--------------------
+            // 営業所
+            //--------------------
+            if ($criteria['eigyosho'] != "9999") {
+                $sql .= ' AND [HF].[営業所CD] = :eigyoshoCode ';
+                $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
+            }
         }
 
         //--------------------
@@ -2591,13 +2600,14 @@ SQL;
      * @param string $createDateTime 抽ワークテーブルの[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException
      */
     public function insertSingleWorkTableSumInfo(string $createDateTime, array $requestData)
     {
-        $denpyoSumInfo = $this->selectDenpyoSumInfo($createDateTime, $requestData);
-        if ($denpyoSumInfo) {
-            $this->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo, $requestData);
+        $denpyoSumInfoList = $this->selectDenpyoSumInfo($createDateTime, $requestData);
+        if ($denpyoSumInfoList) {
+            foreach ($denpyoSumInfoList as $denpyoSumInfo) {
+                $this->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo, $requestData);
+            }
         }
     }
 
@@ -2608,7 +2618,6 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @return  array 伝票別税種別合計情報
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException
      */
     private function selectDenpyoSumInfo(string $createDateTime, array $requestData): array
     {
@@ -2662,7 +2671,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        return $stmt->selectFirstRow();
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -2935,7 +2945,7 @@ SQL;
         $this->updatePageNum($createDateTime, $requestData);
 
         //FC企業関連データ更新
-        $this->updateFCKigyoData($createDateTime);
+        $this->updateFCKigyoData($createDateTime, $requestData);
     }
 
     /**
@@ -3587,8 +3597,8 @@ SELECT
 ,[表示順用優先順位]
 ,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -3782,8 +3792,8 @@ SELECT
 ,[表示順用優先順位]
 ,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [企業CD] = :kigyoCode
   AND [店舗CD] = :tenpoCode
   AND [部門CD] = :bumonCode
@@ -3892,8 +3902,8 @@ SELECT
  ,[消費税計算区分]
  ,[納品日]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [店舗仕入単価設定区分] <> 1
   AND [行番号] = 1
@@ -4060,8 +4070,8 @@ SELECT
 ,[表示順用優先順位]
 ,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
@@ -4244,8 +4254,8 @@ SELECT
 ,[表示順用優先順位]
 ,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
-WHERE [SESSIONID] = :createDateTime
-  AND [作成日時] = :aspitId
+WHERE [SESSIONID] = :aspitId
+  AND [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
@@ -4376,6 +4386,11 @@ WHERE [作成日時] = :createDateTime
   AND [選択ﾌﾗｸﾞ] = 1
 SQL;
 
+                if ($requestData['previewType'] != "2") {
+                    //選択データ出力押下以外の場合
+                    $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
+                }
+
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
                 $stmt->bindIntValue('page', $page);
@@ -4410,9 +4425,10 @@ SQL;
      * 各種合計データの登録処理。(FC企業関連データの追加行(空行、備考行など)への更新)
      *
      * @param string $createDateTime ワークテーブルの[作成日時]
+     * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateFCKigyoData(string $createDateTime)
+    private function updateFCKigyoData(string $createDateTime, array $requestData)
     {
         //FCｵｰﾅｰ企業名称を表示する設定のもののみ更新
         //SQL構築
@@ -4431,12 +4447,17 @@ UPDATE [SVJ_納品明細書k]
  LEFT JOIN [M_取引設定] WITH (NOLOCK)
     ON [TMP_納品明細書].[企業CD] = [M_取引設定].[企業CD]
    AND [TMP_納品明細書].[仕入先CD] = [M_取引設定].[仕入先CD]
- WHERE [TMP_納品明細書].[SESSIONID] = :createDateTime
-   AND [TMP_納品明細書].[作成日時] = :aspitId
+ WHERE [TMP_納品明細書].[SESSIONID] = :aspitId
+   AND [TMP_納品明細書].[作成日時] = :createDateTime
    AND [TMP_納品明細書].[選択ﾌﾗｸﾞ] = 1
    AND [M_取引設定].[FCｵｰﾅｰ企業名称表示区分] = 1
 SQL;
 
+
+        if ($requestData['previewType'] != "2") {
+            //選択データ出力押下以外の場合
+            $sql = str_replace('AND [TMP_納品明細書].[選択ﾌﾗｸﾞ] = 1', '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -4551,7 +4572,7 @@ SQL;
             }
             $criteriaList[] = ['name' => '精算仕入日', 'value' => $targetDateText];
 
-            if ($this->selectExistAllEigyoshoControl()) {
+            if ($this->selectExistAllEigyoshoControl() || $this->selectExistHacchuGroup()) {
                 //セレクトボックスが存在する場合のみ
                 //・営業所名
                 if ($requestData['eigyosho'] == "0") {
@@ -4588,8 +4609,10 @@ SQL;
                     $criteria = '科目計出力・総計出力';
                 } elseif ($requestData['outputCondition_subject']) {
                     $criteria = '科目計出力';
-                } else {
+                } elseif ($requestData['outputCondition_total']) {
                     $criteria = '総計出力';
+                } else {
+                    $criteria = '選択無し';
                 }
                 $criteriaList[] = ['name' => '表示条件', 'value' => $criteria];
             }
@@ -4655,7 +4678,7 @@ SQL;
         $stmt->bindStrValue('aspitID', $aspitSession->aspitId());
         $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         $stmt->bindIntValue('comType', $aspitSession->logonUserType());
-        $stmt->bindIntValue('workComType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('workComType', $aspitSession->workUserType());
         $stmt->bindIntValue('workComCode', $aspitSession->workComCode());
         $stmt->bindIntValue('workBrcCode', $aspitSession->workBrcCode());
         //INSERT実行

@@ -219,6 +219,7 @@ if ($isShiiresaki) {
                     $shiiresakiNameKubun = '0';
                     ?>
                     <?= $this->Form->radio('shiiresakiNameKubun', $shiiresakiNameKubunList, ['val' => $shiiresakiNameKubun]); ?>
+                    <?= $this->AspitFood->hidden('shiiresakiNameKubun'); ?>
                 </td>
             </tr>
         <?php endif; ?>
