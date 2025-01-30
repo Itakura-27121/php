@@ -1224,7 +1224,7 @@ SELECT
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[LOG_HF].[返品元年月]
+,ISNULL([LOG_HF].[返品元年月],'') AS [返品元年月]
 ,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
@@ -1240,6 +1240,7 @@ SELECT
  LEFT JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+   AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
  LEFT JOIN [S_入出荷予定伝票ｻﾌﾞHF] AS 入出荷ｻﾌﾞHF WITH(NOLOCK)
    ON [V_入出荷HF].[企業CD] = [入出荷ｻﾌﾞHF].[企業CD]
   AND [V_入出荷HF].[企業伝票番号] = [入出荷ｻﾌﾞHF].[企業伝票番号]
@@ -1277,7 +1278,7 @@ SQL;
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('kigyoCode', $criteria['kigyoCode']);
+        $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
         $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNoFrom']);
         $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('revisionNo', $criteria['revisionNo']);
