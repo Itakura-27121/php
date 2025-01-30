@@ -16,7 +16,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\AspitItem;
-use App\Controller\Food\Kintai\Tbf080Controller;
 
 /**
  * 「勤怠締」画面のDAOクラス。
@@ -357,7 +356,7 @@ SQL;
      * @param string $shimeTani        締単位
      * @param array  $criteria         検索条件
      * @param string $employeeKubun    従業員区分
-     * @return array
+     * @return array [B_勤怠実績締F2024]
      * @throws AspitException DBエラー発生時
      */
     public function getKintaiShimeData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
@@ -394,7 +393,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $employeeKubun    従業員区分
-     * @return array
+     * @return array [B_勤怠実績締F2024]データ
      * @throws AspitException DBエラー発生時
      */
     private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
@@ -436,7 +435,8 @@ SQL;
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $shimeTani        締単位
      * @param array  $criteria         検索条件
-     * @return array
+     * @param string $employeeKubun    従業員区分
+     * @return array [B_勤怠実績締結果F2024].[結果CD]
      * @throws AspitException DBエラー発生時
      */
     public function getKintaiShimeResultData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
@@ -1069,7 +1069,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]更新処理。
+     * [B_勤怠実績締F2024]更新処理。
      *
      * @param string $employeeKbn      社員区分(0:社員、1:PA)
      * @param string $kigyoCode        企業CD
@@ -1103,10 +1103,11 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]登録処理。
+     * [B_勤怠実績締F2024]登録処理。
      *
-     * @param string $employeeKbn 社員区分(0:社員、1:PA)
-     * @param string $kigyoCode   企業CD
+     * @param string $employeeKbn      社員区分(0:社員、1:PA)
+     * @param string $kigyoCode        企業CD
+     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
      * @throws AspitException DBエラー発生時
      */
@@ -1139,290 +1140,6 @@ SQL;
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
 
         //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F]登録処理。
-     * 締単位が企業で企業単位が複数ある場合、店舗分のﾃﾞｰﾀを作成。
-     *
-     * @param string $fcmode     FCMode
-     * @param string $baseDate   閉店基点日
-     * @param string $kigyoCode  企業CD
-     * @param string $tenpoCode  店舗CD
-     * @param array  $criteria   検索条件
-     *                           [
-     *                           '$shoriKbn' =>'処理区分',
-     *                           'kigyoCode' =>'選択企業CD',
-     *                           ]
-     * @return int
-     * @throws AspitException DBエラー発生時
-     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
-     */
-    public function insertKintaiResultShimeForMulti(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, array $criteria): int
-    {
-        $ctrl = new Tbf080Controller();
-        //SQL構築
-        $sql = ' INSERT INTO';
-        $sql .= ' B_勤怠実績締F';
-        $sql .= ' (企業CD';
-        $sql .= ' ,店舗CD';
-        $sql .= ' )';
-        $sql .= ' SELECT';
-        $sql .= '  M_店舗.企業CD';
-        $sql .= ' ,M_店舗.店舗CD';
-        $sql .= ' FROM M_店舗 WITH(NOLOCK)';
-        $sql .= ' INNER JOIN (';
-        $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $sql .= ' AND 企業CD = :kigyoCode_1';
-        }
-        $sql .= ' ) AS WK_店舗';
-        $sql .= ' ON M_店舗.企業CD = WK_店舗.企業CD';
-        $sql .= ' AND M_店舗.店舗CD = WK_店舗.店舗CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= ' (SELECT *';
-        $sql .= '  FROM B_勤怠実績締F WITH(NOLOCK)';
-        $sql .= '  WHERE 企業CD = :kigyoCode_2) AS B_勤怠実績締';
-        $sql .= ' ON M_店舗.企業CD = B_勤怠実績締.企業CD';
-        $sql .= ' AND M_店舗.店舗CD = B_勤怠実績締.店舗CD';
-        $sql .= ' WHERE M_店舗.企業CD = :kigyoCode_3';
-        if ($criteria['hidShoriKbn'] === $ctrl::SHORI_SHIME) {
-            if ($criteria['hidKigyoCode'] !== '0') {
-                $sql .= ' AND M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_4';
-            }
-            if ($this->notEmpty($tenpoCode)) {
-                $sql .= ' AND M_店舗.店舗CD IN (';
-                $sql .= $tenpoCode;
-                $sql .= ' )';
-            }
-        }
-        $sql .= ' AND B_勤怠実績締.企業CD IS NULL';
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        }
-        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
-        if ($criteria['hidShoriKbn'] === $ctrl::SHORI_SHIME) {
-            if ($criteria['hidKigyoCode'] !== '0') {
-                $stmt->bindIntValue('kigyoCode_4', $criteria['hidKigyoCode']);
-            }
-        }
-
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F]更新処理。
-     * 締単位が企業で企業単位が複数ある場合、店舗分のﾃﾞｰﾀを作成。
-     *
-     * @param string $fcmode      FCMode
-     * @param string $baseDate    閉店基点日
-     * @param string $employeeKbn 社員区分(0:社員、1:PA)
-     * @param string $kigyoCode   企業CD
-     * @param string $tenpoCode   店舗CD
-     * @param array  $criteria    検索条件
-     *                            [
-     *                            '$shoriKbn' =>'処理区分',
-     *                            'kigyoCode' =>'選択企業CD',
-     *                            ]
-     * @return int
-     * @throws AspitException DBエラー発生時
-     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
-     */
-    public function updateKintaiResultShimeForMulti(string $fcmode, string $baseDate, string $employeeKbn, string $kigyoCode, string $tenpoCode, array $criteria): int
-    {
-        $aspitSession = $this->getAspitSession();
-        $ctrl = new Tbf080Controller();
-        //SQL構築
-        $sql = ' UPDATE B_勤怠実績締F SET';
-        $sql .= '  処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)';
-        $sql .= ' ,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)';
-        $sql .= ' ,ﾕｰｻﾞID = :userId_1';
-        $sql .= ' ,更新日付 = :updateDate_1';
-        $sql .= ' WHERE 企業CD = :kigyoCode_1';
-        $sql .= ' AND 店舗CD IN';
-        $sql .= ' (SELECT';
-        $sql .= '   M_店舗.店舗CD';
-        $sql .= '  FROM M_店舗 WITH(NOLOCK)';
-        $sql .= '  INNER JOIN (';
-        $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $sql .= '  AND 企業CD = :kigyoCode_2';
-        }
-        $sql .= '  ) WK_店舗';
-        $sql .= '  ON M_店舗.企業CD = WK_店舗.企業CD';
-        $sql .= '  AND M_店舗.店舗CD = WK_店舗.店舗CD';
-        if ($criteria['hidKigyoCode'] !== '0') {
-            $sql .= '  WHERE M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_3';
-            if ($criteria['hidShoriKbn'] === $ctrl::SHORI_SHIME) {
-                if ($this->notEmpty($tenpoCode)) {
-                    $sql .= '  AND M_店舗.店舗CD IN (';
-                    $sql .= $tenpoCode;
-                    $sql .= '  )';
-                }
-            }
-        } else {
-            if ($this->notEmpty($tenpoCode)) {
-                $sql .= '  WHERE M_店舗.店舗CD IN (';
-                $sql .= $tenpoCode;
-                $sql .= '  )';
-            }
-        }
-        $sql .= ' )';
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, '');
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        if ($kigyoCode !== '0') {
-            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        }
-        if ($criteria['hidKigyoCode'] !== '0') {
-            $stmt->bindIntValue('kigyoCode_3', $criteria['hidKigyoCode']);
-        }
-
-        //UPDATE実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F]登録処理。
-     * FCｼﾞｰの場合に実行。
-     *
-     * @param string $fcmode     FCMode
-     * @param string $baseDate   閉店基点日
-     * @param string $kigyoCode  企業CD
-     * @param string $tenpoCode  店舗CD
-     * @param array  $criteria   検索条件
-     *                           [
-     *                           '$shoriKbn' =>'処理区分',
-     *                           ]
-     * @return int
-     * @throws AspitException DBエラー発生時
-     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
-     */
-    public function insertKintaiResultShimeForFc(string $fcmode, string $baseDate, string $kigyoCode, string $tenpoCode, array $criteria): int
-    {
-        $aspitSession = $this->getAspitSession();
-        $ctrl = new Tbf080Controller();
-        //SQL構築
-        $sql = ' INSERT INTO';
-        $sql .= ' B_勤怠実績締F';
-        $sql .= ' (企業CD';
-        $sql .= ' ,店舗CD';
-        $sql .= ' )';
-        $sql .= ' SELECT';
-        $sql .= '  M_店舗.企業CD';
-        $sql .= ' ,M_店舗.店舗CD';
-        $sql .= ' FROM M_店舗 WITH(NOLOCK)';
-        $sql .= ' INNER JOIN (';
-        $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $sql .= ' AND 企業CD = :kigyoCode_1';
-        }
-        $sql .= ' ) AS WK_店舗';
-        $sql .= ' ON M_店舗.企業CD = WK_店舗.企業CD';
-        $sql .= ' AND M_店舗.店舗CD = WK_店舗.店舗CD';
-        $sql .= ' LEFT JOIN';
-        $sql .= ' (SELECT *';
-        $sql .= '  FROM B_勤怠実績締F WITH(NOLOCK)';
-        $sql .= '  WHERE 企業CD = :kigyoCode_2) AS B_勤怠実績締';
-        $sql .= ' ON M_店舗.企業CD = B_勤怠実績締.企業CD';
-        $sql .= ' AND M_店舗.店舗CD = B_勤怠実績締.店舗CD';
-        $sql .= ' WHERE M_店舗.企業CD = :kigyoCode_3';
-        if ($criteria['hidShoriKbn'] === $ctrl::SHORI_SHIME) {
-            $sql .= ' AND M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_4';
-            if ($this->notEmpty($tenpoCode)) {
-                $sql .= ' AND M_店舗.店舗CD IN (';
-                $sql .= $tenpoCode;
-                $sql .= ' )';
-            }
-        }
-        $sql .= ' AND B_勤怠実績締.企業CD IS NULL';
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        }
-        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
-        if ($criteria['hidShoriKbn'] === $ctrl::SHORI_SHIME) {
-            $stmt->bindIntValue('kigyoCode_4', $aspitSession->workComCode());
-        }
-
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F]更新処理。
-     * FCｼﾞｰの場合に実行。
-     *
-     * @param string $fcmode      FCMode
-     * @param string $baseDate    閉店基点日
-     * @param string $employeeKbn 社員区分(0:社員、1:PA)
-     * @param string $kigyoCode   企業CD
-     * @param string $tenpoCode   店舗CD
-     * @return int
-     * @throws AspitException DBエラー発生時
-     * @noinspection DuplicatedCode 重複行がたくさん出るのを何とかしたいが、それ以外の問題が大きいので目をつぶる
-     */
-    public function updateKintaiResultShimeForFc(string $fcmode, string $baseDate, string $employeeKbn, string $kigyoCode, string $tenpoCode): int
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = ' UPDATE B_勤怠実績締F SET';
-        $sql .= '  処理中ﾌﾗｸﾞ = (CASE WHEN :employeeKbn_1 = 1 THEN 処理中ﾌﾗｸﾞ ELSE 1 END)';
-        $sql .= ' ,処理中ﾌﾗｸﾞPA = (CASE WHEN :employeeKbn_2 = 0 THEN 処理中ﾌﾗｸﾞPA ELSE 1 END)';
-        $sql .= ' ,ﾕｰｻﾞID = :userId_1';
-        $sql .= ' ,更新日付 = :updateDate_1';
-        $sql .= ' WHERE 企業CD = :kigyoCode_1';
-        $sql .= ' AND 店舗CD IN';
-        $sql .= ' (SELECT';
-        $sql .= '   M_店舗.店舗CD';
-        $sql .= '  FROM M_店舗 WITH(NOLOCK)';
-        $sql .= '  INNER JOIN (';
-        $sql .= $this->getSelectedTenpoSubQuery($fcmode, TenpoKubun::ALL, $baseDate, '');
-        if ($kigyoCode !== '0') {
-            $sql .= '  AND 企業CD = :kigyoCode_2';
-        }
-        $sql .= '  ) WK_店舗';
-        $sql .= '  ON M_店舗.企業CD = WK_店舗.企業CD';
-        $sql .= '  AND M_店舗.店舗CD = WK_店舗.店舗CD';
-        $sql .= '  WHERE M_店舗.FCｵｰﾅｰ企業CD = :kigyoCode_3';
-        if ($this->notEmpty($tenpoCode)) {
-            $sql .= '  AND M_店舗.店舗CD IN (';
-            $sql .= $tenpoCode;
-            $sql .= '  )';
-        }
-        $sql .= ' )';
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, '');
-        $stmt->bindIntValue('employeeKbn_1', $employeeKbn);
-        $stmt->bindIntValue('employeeKbn_2', $employeeKbn);
-        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
-        $stmt->bindStrValue('updateDate_1', date_create()->format('Y/m/d H:i:s'));
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        if ($kigyoCode !== '0') {
-            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-        }
-        $stmt->bindIntValue('kigyoCode_3', $aspitSession->workComCode());
-
-        //UPDATE実行
         return $stmt->executeSql();
     }
 
@@ -1594,82 +1311,53 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * True:再計算実行可、False:再計算実行不可　を返す。
      * 対象月度が締済みかどうかチェック
      *
      * @param string $kigyoCode     企業CD
      * @param string $shimeNengetsu 締年月度
-     * @return bool
+     * @return bool True:再計算実行可、False:再計算実行不可
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck(string $kigyoCode, string $shimeNengetsu): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- CASE WHEN (締年月度 >= :shimeNengetsu_1 AND 締年月度PA >= :shimeNengetsu_2) THEN 0 ELSE 1 END 再計算実行可否判定
-,CASE WHEN 締年月度 = '' OR 締年月度 IS NULL THEN 1 ELSE 0 END 締年月度_NULL判定
-,CASE WHEN 締年月度PA = '' OR 締年月度PA IS NULL THEN 1 ELSE 0 END 締年月度PA_NULL判定
-FROM B_勤怠実績締F WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode_1
-AND 店舗CD = 0
+SELECT 企業CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND 締年月度 >= :shimeNengetsu
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        $stmt->bindStrValue('shimeNengetsu_1', $shimeNengetsu);
-        $stmt->bindStrValue('shimeNengetsu_2', $shimeNengetsu);
-        try {
-            $array = $stmt->selectFirstRow();
-            if ($array['再計算実行可否判定'] === '0' && $array['締年月度_NULL判定'] === '0' && $array['締年月度PA_NULL判定'] === '0') {
-                //再計算実行不可
-                return false;
-            } else {
-                //再計算実行可
-                return true;
-            }
-        } catch (AspitNoRecordException $e) {
-            //再計算実行可
-            return true;
-        }
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shimeNengetsu', $shimeNengetsu);
+        return !$stmt->selectExistData();
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * True:再計算実行可、False:再計算実行不可　を返す。
      * 対象企業が締処理中かどうかチェック
      *
      * @param string $kigyoCode 企業CD
-     * @return bool
+     * @return bool True:再計算実行可、False:再計算実行不可
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck2(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
- CASE WHEN SUM(処理中ﾌﾗｸﾞ) > 0 THEN 1 ELSE 0 END AS 処理中判定
-,CASE WHEN SUM(処理中ﾌﾗｸﾞPA) > 0 THEN 1 ELSE 0 END AS 処理中PA判定
-FROM B_勤怠実績締F WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode_1
+SELECT 企業CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode_1
+   AND 処理中ﾌﾗｸﾞ > 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        try {
-            $array = $stmt->selectFirstRow();
-            if ($array['処理中判定'] === '1' || $array['処理中PA判定'] === '1') {
-                //再計算実行不可
-                return false;
-            } else {
-                //再計算実行可
-                return true;
-            }
-        } catch (AspitNoRecordException $e) {
-            //再計算実行可
-            return true;
-        }
+        return !$stmt->selectExistData();
     }
 
     /**
@@ -1730,10 +1418,10 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F]レコード取得処理。
+     * [B_勤怠実績締F2024]レコード取得処理。
      * 締(解除)処理中があるかの判定用。
      *
-     * @param string $kigyoCode [B_勤怠実績締F].[企業CD]
+     * @param string $kigyoCode [B_勤怠実績締F2024].[企業CD]
      * @return bool
      * @throws AspitException DBエラー発生時
      */
@@ -1743,9 +1431,9 @@ SQL;
         $sql = <<<SQL
 SELECT
  企業CD
-FROM B_勤怠実績締F WITH(NOLOCK)
+FROM B_勤怠実績締F2024 WITH(NOLOCK)
 WHERE 企業CD = :kigyoCode_1
-AND (処理中ﾌﾗｸﾞ <> 0 OR 処理中ﾌﾗｸﾞPA <> 0)
+AND 処理中ﾌﾗｸﾞ <> 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
