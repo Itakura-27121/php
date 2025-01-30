@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\View\AspitFoodView;
 use App\Common\Enum\UserType;
+use App\View\AspitFoodView;
 
 /**
  * 「商品情報条件設定」のDL/ULパターン項目選択のCTPファイル。
@@ -19,6 +19,7 @@ use App\Common\Enum\UserType;
  * @var array         $defaultData
  * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
 
@@ -190,7 +191,7 @@ use App\Common\Enum\UserType;
                         </td>
 
                         <td class="center">
-                            <?php if($requestData["pageType"] === "DL"): ?>
+                            <?php if ($requestData["pageType"] === "DL"): ?>
                                 <div class="text-button select-button normal-color-button"
                                      data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
                                 </div>
@@ -314,7 +315,7 @@ use App\Common\Enum\UserType;
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
                     <?php if (!$row['常時表示ﾌﾗｸﾞ']): ?>
-                        <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?>">
+                        <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> <?= h($row['非表示真偽'] ? 'display-none' : '') ?>">
                             <td class="order">
                                 <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
                                 <?= $this->AspitFood->hidden('masterCode[]', ["value" => h($row['ﾏｽﾀ識別CD'])]); ?>

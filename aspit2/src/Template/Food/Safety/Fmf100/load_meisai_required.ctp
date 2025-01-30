@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * @var string        $label
  * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
 
@@ -229,7 +230,7 @@ use App\View\AspitFoodView;
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($setListData as $key => $row): ?>
-                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> orderRow">
+                    <tr class="bg_color_<?= h($row['ﾏｽﾀ識別CD']); ?> orderRow <?= h($row['非表示真偽'] ? 'display-none' : '') ?>">
                         <td>
                             <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
                                 <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
