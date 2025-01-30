@@ -613,10 +613,10 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,REPLACE(CONVERT(NVARCHAR,[MF].[仕入数量]), '.00' , '') AS [納品数量]
+,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[店舗仕入単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[MF].[店舗仕入金額]), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[店舗仕入金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[HF].[消費税率_軽減] ), '.00' , '') + '%'
@@ -745,10 +745,10 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,REPLACE(CONVERT(NVARCHAR,[MF].[仕入数量]), '.00' , '') AS [納品数量]
+,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[LOG_MF].[店舗仕入単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[LOG_MF].[店舗仕入金額]), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗仕入金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率_軽減] ), '.00' , '') + '%'
@@ -761,6 +761,9 @@ SELECT
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
    AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
+ INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+   ON  [LOG_HF].[企業CD] = [HF].[企業CD]
+   AND [LOG_HF].[企業伝票番号] = [HF].[企業伝票番号]
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
@@ -1008,7 +1011,7 @@ SQL;
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('shiiresakiNameKubun', $criteria['shiiresakiNameKubun']);
         $parameterInfoList->addIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
+        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNoFrom']);
         $parameterInfoList->addIntValue('revisionNo', $criteria['revisionNo']);
 
         //プリペアドステートメント

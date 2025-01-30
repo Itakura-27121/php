@@ -538,10 +538,10 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,REPLACE(CONVERT(NVARCHAR,[MF].[出荷数量]), '.00' , '') AS [納品数量]
+,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[店舗売上単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[MF].[店舗売上金額]), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[店舗売上金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[HF].[消費税率_軽減] ), '.00' , '') + '%'
@@ -680,10 +680,10 @@ SELECT
 ,REPLACE(CONVERT(NVARCHAR,[MF].[MST_入数]), '.00' , '') AS [入数]
 ,REPLACE(CONVERT(NVARCHAR,[MF].[発注数量]), '.00' , '') AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,REPLACE(CONVERT(NVARCHAR,[MF].[出荷数量]), '.00' , '') AS [納品数量]
+,REPLACE(CONVERT(NVARCHAR,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量])), '.00' , '') AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,REPLACE(CONVERT(NVARCHAR,[LOG_MF].[店舗売上単価]), '.00' , '') AS [税抜単価]
-,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,[LOG_MF].[店舗売上金額]), 1), '.00', '') AS [金額]
+,REPLACE(CONVERT(NVARCHAR, CONVERT(MONEY,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗売上金額])), 1), '.00', '') AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN REPLACE(CONVERT(NVARCHAR,[LOG_HF].[消費税率_軽減] ), '.00' , '') + '%'
@@ -1002,7 +1002,7 @@ SQL;
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
-        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
+        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNoFrom']);
         $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
 
 
@@ -1278,7 +1278,7 @@ SQL;
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
         $parameterInfoList->addStrValue('kigyoCode', $criteria['kigyoCode']);
-        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNo']);
+        $parameterInfoList->addIntValue('denpyoNo', $criteria['denpyoNoFrom']);
         $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         $parameterInfoList->addIntValue('revisionNo', $criteria['revisionNo']);
 
@@ -4560,7 +4560,7 @@ SQL;
         if ($requestData['previewType'] == "1") {
             //1:伝票詳細履歴レイヤのプレビュー押下
             //・伝票番号
-            $criteriaList[] = ['name' => '伝票番号', 'value' => $requestData['denpyoNo']];
+            $criteriaList[] = ['name' => '伝票番号', 'value' => $requestData['denpyoNoFrom']];
             //・改訂番号
             $criteriaList[] = ['name' => '改訂番号', 'value' => $requestData['revisionNo']];
         } else {
