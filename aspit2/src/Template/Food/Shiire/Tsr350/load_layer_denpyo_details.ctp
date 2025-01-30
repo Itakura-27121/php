@@ -201,9 +201,9 @@ use App\View\AspitFoodView;
                         <table class="criteria-table flexbox-flex-end header-table">
                             <tr>
                                 <td class="criteria-cell-label">伝票番号</td>
-                                <td><?= h($row['企業伝票番号']) ?></td>
+                                <td><?= h($row['伝票番号']) ?></td>
                                 <td class="criteria-cell-label">区分</td>
-                                <td><?= ($row['伝票区分'] == 0 ? '' : ('返品(返品元年月：' . h($row['返品年月日']) . ')')) ?></td>
+                                <td><?= ($row['区分'] == 0 ? '' : ('返品(返品元年月：' . h($row['返品元年月']) . ')')) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">店舗名</td>
