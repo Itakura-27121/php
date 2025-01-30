@@ -985,8 +985,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績F]データ取得');
         $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $this->shimeDateFrom, $this->shimeDateTo, $this->shimeDatePaFrom, $this->shimeDatePaTo);
 
-        //[B_勤怠実績締F]データ取得
-        $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績締F]データ取得');
+        //[B_勤怠実績締F2024]データ取得
+        $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績締F2024]データ取得');
         $shimeExecute = $dao->selectKintaiResultShimeForCheckProcessing($kigyoCode);
         //処理中データが１つでもあれば処理中フラグを設定する
         if ($shimeExecute) {
