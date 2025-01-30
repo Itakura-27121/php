@@ -996,9 +996,17 @@ function asOnClick_kickExePreview(vPreviewType) {
         if ($kigyo) {
             $("#kigyoName").val($kigyo.find("option:selected").text());
         }
-        const $tenpo = $("#tenpo");
+        const $tenpo = $("#tenpo")[0];
         if ($tenpo) {
-            $("#tenpoName").val($tenpo.find("option:selected").text());
+            const selectedOptions = Array.from($tenpo.selectedOptions);
+            const selectedValues = selectedOptions.map(option => option.value);
+            const selectedTexts = selectedOptions.map(option => option.text);
+            if (selectedValues.includes("0")) {
+                $("#tenpoName").val("全ての店舗");
+            } else {
+                const displayText = selectedTexts[0] + " ほか、" + selectedTexts.length + "件";
+                $("#tenpoName").val(displayText);
+            }
         }
         const $kamoku = $("#kamoku");
         if ($kamoku) {
