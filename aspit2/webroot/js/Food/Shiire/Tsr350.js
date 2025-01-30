@@ -1128,7 +1128,7 @@ function asOnClick_denpyoDetailsPreview(vRevisionNo, vIsNew) {
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         {"name": "previewType", "value": 1},
         {"name": "revisionNo", "value": vRevisionNo},
-        {"name": "isNew", "value": vIsNew},
+        {"name": "isNew", "value": vIsNew ? 1 : 0},
         {"name": "shiiresakiNameKubun", "value": shiiresakiNameKubun},
     ];
     //プレビュー用Exe起動処理要求

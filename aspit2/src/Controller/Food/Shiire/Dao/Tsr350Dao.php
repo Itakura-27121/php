@@ -948,7 +948,7 @@ SELECT
    ELSE ''
  END AS [単価ラベル]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[LOG_HF].[返品元年月]
+,ISNULL([LOG_HF].[返品元年月],'') AS [返品元年月]
 ,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[仕入伝票HF].[旧税率ﾌﾗｸﾞ]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [合計欄_税抜合計]
@@ -985,6 +985,7 @@ SELECT
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+   AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
  INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [LOG_HF].[企業CD]
    AND [HF].[企業伝票番号] = [LOG_HF].[企業伝票番号]
