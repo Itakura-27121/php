@@ -247,6 +247,7 @@ function afOnloadOnce() { // jshint ignore:line
             return {
                 "appendZeroValue": "1",
                 "append9999All": "1",
+                "defaultValue": userEigyosho,
             };
         };
         dfd_eigyosho = aspit.createSelectboxDeferred("eigyosho", "#eigyosho", "code", "name", eigyoshoCriteriaFactory, "9999");
@@ -460,6 +461,7 @@ function asInitialize(vResetFlg) {
     if (isShiiresaki) {
         //仕入先ユーザの場合
         if (userEigyosho) {
+            $("#eigyosho, #kigyo, #tenpo, #kamoku").empty();
             dfd_eigyosho().then(function () {
                 return dfd_kigyo();
             }).then(function () {
@@ -469,6 +471,7 @@ function asInitialize(vResetFlg) {
             })
                 .always(aspit.closeLoadingWait);
         } else {
+            $("#kigyo, #tenpo, #kamoku").empty();
             dfd_kigyo()
                 .then(function () {
                     return jQuery.when(dfd_tenpo(), dfd_kamoku());
@@ -481,6 +484,7 @@ function asInitialize(vResetFlg) {
     } else {
         if (isTenpo) {
             //店舗ユーザの場合
+            $("#shiiresaki").empty();
             dfd_shiiresaki()
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
@@ -488,6 +492,7 @@ function asInitialize(vResetFlg) {
                 .always(aspit.closeLoadingWait);
         } else {
             //企業ユーザの場合
+            $("#shiiresaki, #tenpo").empty();
             dfd_tenpo()
                 .then(dfd_shiiresaki)
                 .fail(function () {

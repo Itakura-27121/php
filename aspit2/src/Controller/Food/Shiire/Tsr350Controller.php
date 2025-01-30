@@ -176,7 +176,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);
             $this->addJsBoolParameter('isEdge', $this->isEdge());
-            $this->addJsBoolParameter('userEigyosho', $userEigyosho);
+            $this->addJsStringParameter('userEigyosho', $userEigyosho ? $this->getAspitSession()->logonBrcCode() : '');
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki', 'userEigyosho'));
