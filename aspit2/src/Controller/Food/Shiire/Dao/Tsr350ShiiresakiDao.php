@@ -4476,6 +4476,20 @@ SQL;
      */
     public function insertWBatchCriteria(string $createDateTime, array $requestData)
     {
+        //[W_バッチ連携抽出条件]の削除
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_バッチ連携抽出条件]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //DELETE実行
+        $stmt->executeSql();
+        
         $dao = new WBatchCriteriaDao($this->info);
         //オプション条件
         $optionCriteria = [
@@ -4589,13 +4603,7 @@ SQL;
             $criteriaList[] = ['name' => '企業名', 'value' => $criteria];
 
             //・店舗名
-            if (!is_array($requestData['tenpo']) || in_array('0', $requestData['tenpo'], true)) {
-                //「全ての店舗」指定時
-                $criteria = '全ての店舗';
-            } else {
-                //店舗指定時
-                $criteria = $requestData['tenpoName'] . 'ほか、' . count($requestData['tenpo']) . '件';
-            }
+            $criteria = $requestData['tenpoName'];
             $criteriaList[] = ['name' => '店舗名', 'value' => $criteria];
 
             if ($requestData['outputMethod'] == "0") {

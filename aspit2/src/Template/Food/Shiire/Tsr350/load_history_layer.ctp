@@ -73,7 +73,6 @@ $getStatusColorClass = function (?string $shoriStatus) {
                         <?php foreach ($previewLogList as $previewLog): ?>
                             <?php
                             $statusColorClass = $getStatusColorClass($previewLog["処理ステータス"]);
-                            $statusName = LStatusCode::getDisplayName($previewLog['処理ステータス'], 5);
                             ?>
                             <tr>
                                 <td class="table-cell-file-name">
@@ -93,7 +92,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
                                 </td>
                                 <td class="table-cell-process-status <?= h($statusColorClass) ?>">
                                     <div id="shoriStatusPreview_<?= h($previewLog['処理ID']) ?>">
-                                        <?= h($statusName) ?>
+                                        <?= h($previewLog['処理ステータス名']) ?>
                                     </div>
                                 </td>
                                 <td class="table-cell-detail-information">

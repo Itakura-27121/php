@@ -1146,8 +1146,8 @@ INSERT INTO [SVS_納品明細書k]
 ,[改訂番号]
 )
 SELECT
- :aspitId_01 AS [SESSIONID]
-,:createDateTime_01 AS [作成日時]
+ [W_納品明細書_企業].[AspitID] AS [SESSIONID]
+,[W_納品明細書_企業].[作成日時] AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1235,16 +1235,14 @@ SELECT
  LEFT JOIN [W_納品明細書_企業] WITH(NOLOCK)
    ON  [W_納品明細書_企業].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_企業].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTime_02
-   AND [AspitID] = :aspitId_02
+ WHERE [W_納品明細書_企業].[作成日時] = :createDateTime
+   AND [W_納品明細書_企業].[AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addStrValue('createDateTime_01', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_01', $this->getAspitID());
+        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
-        $parameterInfoList->addStrValue('createDateTime_02', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_02', $this->getAspitID());
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -4052,6 +4050,20 @@ SQL;
      */
     public function insertWBatchCriteria(string $createDateTime, array $requestData)
     {
+        //[W_バッチ連携抽出条件]の削除
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [W_バッチ連携抽出条件]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitId] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //DELETE実行
+        $stmt->executeSql();
+
         $dao = new WBatchCriteriaDao($this->info);
         //オプション条件
         $optionCriteria = [
@@ -4469,6 +4481,7 @@ SELECT
 ,ログ.[作成日時]
 ,ログ.[実行ユーザID]
 ,ログ.[処理ステータス]
+,ログ.[処理ステータス名]
 ,ログ.[ファイル名]
 ,ログ.[保存先ファイルパス]
  FROM [L_電子帳簿納品明細書ログ] AS ログ WITH(NOLOCK)
