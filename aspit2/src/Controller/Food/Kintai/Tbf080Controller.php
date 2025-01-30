@@ -985,8 +985,8 @@ class Tbf080Controller extends BaseAspitKintaiController
         $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績F]データ取得');
         $reCalculation = $dao->selectKintaiResultDataForReCalculationFlg($kigyoCode, $tenpoCode, $this->shimeDateFrom, $this->shimeDateTo, $this->shimeDatePaFrom, $this->shimeDatePaTo);
 
-        //[B_勤怠実績締F]データ取得
-        $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績締F]データ取得');
+        //[B_勤怠実績締F2024]データ取得
+        $this->logger->debug('Tbf080Controller->makeMeisaiHtml：[B_勤怠実績締F2024]データ取得');
         $shimeExecute = $dao->selectKintaiResultShimeForCheckProcessing($kigyoCode);
         //処理中データが１つでもあれば処理中フラグを設定する
         if ($shimeExecute) {
@@ -1134,10 +1134,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                     switch ($row) {
                         case '11':
                             $shainTextErr .= $text . '月度の締処理時の履歴データが存在しませんでした<br>';
-                            $shainFontColor = 'font_red';
-                            break;
-                        case '21':
-                            $shainTextErr .= $text . '月度より後に締処理された従業員がありました<br>';
                             $shainFontColor = 'font_red';
                             break;
                         case '31':
@@ -1311,7 +1307,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             } else {
                 //締解除
-                if ((!in_array('11', (array)$this->shoriResult) && !in_array('21', (array)$this->shoriResult) &&
+                if ((!in_array('11', (array)$this->shoriResult) &&
                         !in_array('31', (array)$this->shoriResult) && !in_array('991', (array)$this->shoriResult)) ||
                     $criteria['targetYm'] !== date_create($this->lastShimeGetsudo . '/01')->modify('+' . $ctrlShimeGetsudo . ' month')->format('Y/m')) {
                     if ($criteria['targetYm'] < $this->lastShimeGetsudo) {
@@ -1429,10 +1425,6 @@ class Tbf080Controller extends BaseAspitKintaiController
                     switch ($row) {
                         case '11':
                             $paTextErr .= $textPa . '月度の締処理時の履歴データが存在しませんでした<br>';
-                            $paFontColor = 'font_red';
-                            break;
-                        case '21':
-                            $paTextErr .= $textPa . '月度より後に締処理された従業員がありました<br>';
                             $paFontColor = 'font_red';
                             break;
                         case '31':
@@ -1607,7 +1599,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             } else {
                 //締解除
-                if ((!in_array('11', (array)$this->shoriResultPa) && !in_array('21', (array)$this->shoriResultPa) &&
+                if ((!in_array('11', (array)$this->shoriResultPa) &&
                         !in_array('31', (array)$this->shoriResultPa) && !in_array('991', (array)$this->shoriResultPa)) ||
                     $criteria['targetYm'] !== date_create($this->lastShimeGetsudoPa . '/01')->modify('+' . $ctrlShimeGetsudoPa . ' month')->format('Y/m')) {
                     if ($criteria['targetYm'] < $this->lastShimeGetsudoPa) {
