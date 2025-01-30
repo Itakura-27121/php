@@ -9,7 +9,7 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
- * ・BaseAspitFoodControllerで設定したView変数
+ *                                  ・BaseAspitFoodControllerで設定したView変数
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
@@ -21,14 +21,14 @@ use App\View\AspitFoodView;
  * @var bool          $isPopup
  * @var bool          $isAspit
  * @var bool          $isTenpo
- * ・コントローラーで設定したView変数
+ *                                  ・コントローラーで設定したView変数
  * @var int           $pageLimit
- * @var array         $settingList
  * @var string        $minYear
  * @var string        $maxYear
  * @var string        $defaultYear
  * @var string        $defaultDate
  * @var bool          $isShiiresaki
+ * @var bool          $userEigyosho '
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 
@@ -142,7 +142,7 @@ if ($isShiiresaki) {
             </td>
         </tr>
         <?php if ($isShiiresaki): ?>
-            <?php if ($settingList['isAllEigyoshoControlAble'] || $settingList['existHacchuGroup']): ?>
+            <?php if ($userEigyosho): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                         営業所名<?= $this->AspitFood->loupeIcon(); ?>
@@ -253,7 +253,7 @@ if ($isShiiresaki) {
                             <?= $this->AspitFood->text('denpyoNoTo', 8, ['class' => 'numeric-8', 'disabled' => true]); ?>
                         </div>
                         <div id="denpyoNoListArea" class="display-none">
-                            <?= $this->AspitFood->textarea('denpyoNoList', 5, []); ?>
+                            <?= $this->AspitFood->textarea('denpyoNoList', 5); ?>
                         </div>
                         <div id="denpyoNoMethodArea">
                             <?= $this->AspitFood->radio('denpyoNoMethod', CodeMethod::getSpecifiedList([CodeMethod::VALUE, CodeMethod::MULTIPLE, CodeMethod::RANGE]), ['val' => CodeMethod::VALUE]); ?>

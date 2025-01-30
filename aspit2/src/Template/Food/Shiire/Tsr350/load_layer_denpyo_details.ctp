@@ -319,7 +319,7 @@ use App\View\AspitFoodView;
             <?php endforeach; ?>
         </div>
         <input type="hidden" name="kigyo" value="<?= h($latestDenpyo['企業CD']) ?>"/>
-        <input type="hidden" name="denpyoNo" value="<?= h($latestDenpyo['伝票番号']) ?>"/>
+        <input type="hidden" name="denpyoNoFrom" value="<?= h($latestDenpyo['伝票番号']) ?>"/>
         <input type="hidden" name="eigyosho" value="<?= h($latestDenpyo['営業所CD']) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

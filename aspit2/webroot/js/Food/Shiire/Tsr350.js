@@ -14,6 +14,8 @@
 /*global isEdge: false */
 /*global KIGYO_TENPO: false */
 /*global userEigyosho: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
 
 
 /**
@@ -181,6 +183,7 @@ function afOnloadOnce() { // jshint ignore:line
      * セレクトボックスDeferredインタフェース作成
      */
     //店舗セレクト用
+    const $kigyo = $("#kigyo");
     const $tenpo = $("#tenpo");
     let tenpoCriteriaFactory;
     if (isTenpo) {
@@ -195,7 +198,7 @@ function afOnloadOnce() { // jshint ignore:line
             }
             return {
                 "kigyoCode": kigyoCode,
-                "fixOnly": (kigyoCode == "0"),
+                "fixOnly": (kigyoCode === "0"),
                 "eigyoshoCode": $eigyosho.val(),
                 "excludeUnavailable": 1
             };
@@ -252,7 +255,6 @@ function afOnloadOnce() { // jshint ignore:line
     }
 
     //企業セレクト用
-    const $kigyo = $("#kigyo");
     let kigyoCriteriaFactory;
     if (isShiiresaki) {
         kigyoCriteriaFactory = function () {
@@ -996,7 +998,7 @@ function asOnClick_kickExePreview(vPreviewType) {
             $("#kamokuName").val($kamoku.find("option:selected").text());
         }
     } else {
-        if (vPreviewType == "3") {
+        if (vPreviewType === "3") {
             const $tenpo = $("#tenpo");
             if ($tenpo) {
                 $("#tenpoName").val($tenpo.find("option:selected").text());
