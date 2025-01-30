@@ -320,6 +320,12 @@ table.tax-table tbody tr td {
     width: 80px;
 }
 
+table.tax-table tbody tr td:nth-child(2),
+table.tax-table tbody tr td:nth-child(4),
+table.tax-table tbody tr td:nth-child(6) {
+    text-align: right;
+}
+
 #actionPreview_loadLayerDenpyoDetails_new,
 #actionPreview_loadLayerDenpyoDetails {
     width: 130px;
