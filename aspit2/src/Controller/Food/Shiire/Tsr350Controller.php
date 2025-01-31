@@ -264,10 +264,11 @@ class Tsr350Controller extends BaseAspitShiireController
         //previewType  1:伝票詳細履歴レイヤのプレビュー押下 , 2:選択データ出力押下 , 3:プレビューコマンド押下 , 4:1伝票を表示するボタン押下
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime' => '',
-            'batchId'        => '',
-            'previewType'    => '',
-            'revisionNo'     => null,
+            'createDateTime'   => '',
+            'createDateTimeWT' => '',
+            'batchId'          => '',
+            'previewType'      => '',
+            'revisionNo'       => null,
         ];
         $dao = $this->createTsr350Dao();
         $shoriId = '';
@@ -276,6 +277,10 @@ class Tsr350Controller extends BaseAspitShiireController
         try {
 
             if ($requestData['createDateTime'] === '') {
+                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+            } else {
+                //選択データ出力押下
+                $requestData['createDateTimeWT'] = $requestData['createDateTime'];
                 $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
             }
 
@@ -291,9 +296,9 @@ class Tsr350Controller extends BaseAspitShiireController
                 case 2://選択データ出力押下
                     //・明細一覧表示用ワークデータ更新
                     $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
-                    $dao->updateMeisaiWorkByRequestData($requestData['createDateTime'], $requestData);
+                    $dao->updateMeisaiWorkByRequestData($requestData['createDateTimeWT'], $requestData);
                     $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書k・SVS_納品明細書k4伝票の登録');
-                    $dao->insertSVSTableFromWork($requestData['createDateTime'], $requestData);
+                    $dao->insertSVSTableFromWork($requestData['createDateTime'], $requestData['createDateTimeWT'],$requestData);
                     if ($requestData['outputMethod'] == "1") {
                         //出力形式が「一覧（6行明細×4伝票）」の場合
                         //各種合計データを登録
