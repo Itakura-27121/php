@@ -494,7 +494,7 @@ SELECT
 ,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象] ,[V_売上HF].[店舗伝票金額_非課税対象]) AS [非課税]
 ,[HF].[企業CD]
 ,[HF].[営業所CD]
-,[HF].[返品元年月]
+,ISNULL([HF].[返品元年月],'') AS [返品元年月]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
  LEFT JOIN [VJ_電子帳簿データHF_納品明細書_入出荷予定伝票] AS V_入出荷HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [V_入出荷HF].[企業CD]
@@ -626,7 +626,7 @@ SELECT
 ,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_消費税] ,[V_売上HF].[店舗伝票金額_標準税率_消費税]) AS [10%消費税]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_標準税率_税込] ,[V_売上HF].[店舗伝票金額_標準税率_税込]) AS [10%税込合計]
 ,ISNULL([V_入出荷HF].[店舗伝票金額_非課税対象] ,[V_売上HF].[店舗伝票金額_非課税対象]) AS [非課税]
-,[HF].[返品元年月]
+,ISNULL([HF].[返品元年月], '') AS [返品元年月]
  FROM [J_履歴_電子帳簿データHF_納品明細書_仕入先] AS LOG_HF WITH(NOLOCK)
  INNER JOIN [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
    ON  [HF].[企業CD] = [LOG_HF].[企業CD]
@@ -957,7 +957,7 @@ SELECT
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[HF].[返品元年月]
+,ISNULL([HF].[返品元年月],'') AS [返品元年月]
 ,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
@@ -1547,7 +1547,7 @@ SELECT
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[HF].[返品元年月]
+,ISNULL([HF].[返品元年月],'') AS [返品元年月]
 ,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
@@ -1582,12 +1582,12 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTimeWT
+ WHERE [作成日時] = :createWTDateTime
    AND [AspitID] = :aspitId
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
+        $parameterInfoList->addStrValue('createWTDateTime', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
@@ -1846,13 +1846,13 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTimeWT
+ WHERE [作成日時] = :createWTDateTime
    AND [AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
+        $parameterInfoList->addStrValue('createWTDateTime', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
@@ -2096,7 +2096,7 @@ SELECT
 ,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
 ,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,[HF].[返品元年月]
+,ISNULL([HF].[返品元年月],'') AS [返品元年月]
 ,ISNULL([V_入出荷HF].[旧税率ﾌﾗｸﾞ],[V_売上HF].[旧税率ﾌﾗｸﾞ]) AS [旧税率ﾌﾗｸﾞ]
 ,9999 AS [表示順用配送ﾙｰﾄCD]
 ,9999 AS [表示順用優先順位]
