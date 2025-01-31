@@ -28,7 +28,7 @@ use App\View\AspitFoodView;
  * @var string        $defaultYear
  * @var string        $defaultDate
  * @var bool          $isShiiresaki
- * @var bool          $isUserEigyosho '
+ * @var bool          $showEigyosho '
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 
@@ -142,7 +142,7 @@ if ($isShiiresaki) {
             </td>
         </tr>
         <?php if ($isShiiresaki): ?>
-            <?php if ($isUserEigyosho): ?>
+            <?php if ($showEigyosho): ?>
                 <tr>
                     <td class="criteria-cell-label-search" id="idEigyoshoSearch">
                         営業所名<?= $this->AspitFood->loupeIcon(); ?>

@@ -161,7 +161,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 $existHacchuGroup = false;
             }
             //営業所セレクトボックス表示判断
-            $isUserEigyosho = $isAllEigyoshoControlAble || $existHacchuGroup;
+            $showEigyosho = $isAllEigyoshoControlAble || $existHacchuGroup;
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tsr350', 'loadMeisai');
@@ -176,10 +176,10 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);
             $this->addJsBoolParameter('isEdge', $this->isEdge());
-            $this->addJsStringParameter('userEigyosho', $isUserEigyosho ? $this->getAspitSession()->logonBrcCode() : '');
+            $this->addJsStringParameter('userEigyosho', $showEigyosho ? $this->getAspitSession()->logonBrcCode() : '');
 
             //・画面固有View変数の初期化
-            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki', 'isUserEigyosho'));
+            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki', 'showEigyosho'));
         } catch (AspitException $e) {
             $this->logger->error('Tsr350Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
