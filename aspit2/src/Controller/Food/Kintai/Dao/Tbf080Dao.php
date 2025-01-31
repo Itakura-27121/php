@@ -357,7 +357,7 @@ SQL;
      * @param array  $criteria         検索条件
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締F2024]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function getKintaiShimeData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
     {
@@ -394,7 +394,7 @@ SQL;
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締F2024]データ
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
@@ -437,7 +437,7 @@ SQL;
      * @param array  $criteria         検索条件
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締結果F2024].[結果CD]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function getKintaiShimeResultData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
     {
@@ -474,8 +474,8 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $employeeKubun    従業員区分
-     * @return array
-     * @throws AspitException DBエラー発生時
+     * @return array [B_勤怠実績締結果F2024].[結果CD]
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectKintaiShimeResultData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
@@ -1045,7 +1045,7 @@ SQL;
      * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
      * @param string $employeeKubun    従業員区分
      * @return bool true:存在する、false:存在しない
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiResultShimeForExistCheck(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): bool
     {
@@ -1074,7 +1074,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
@@ -1108,7 +1108,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
