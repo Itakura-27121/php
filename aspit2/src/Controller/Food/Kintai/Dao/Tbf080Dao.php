@@ -1125,7 +1125,7 @@ INSERT INTO B_勤怠実績締F2024
 VALUES
      ( :kigyoCode
      , :fcOwnerKigyoCode
-     , :employeeKubun
+     , :employeeKbn
      , 1
      , :userId
      , GETDATE())
