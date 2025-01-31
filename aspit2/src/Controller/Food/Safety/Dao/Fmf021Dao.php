@@ -22,6 +22,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 吉村
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 class Fmf021Dao extends BaseAspitFoodDao
 {
@@ -276,6 +277,7 @@ SQL;
      * ・ITFコード
      * ・内訳商品のメーカープライベートコード
      * ・画像区分
+     * ・アレルギー物質：まつたけ（アレルゲン推奨品目の変更による個別非表示）
      *
      * @param array $requestData リクエストデータ
      * @return array [M_FDBﾏｽﾀ項目名管理]のレコードリスト
@@ -358,7 +360,9 @@ SQL;
                 $sql = str_replace('NOT IN (1,2,3,4)', 'NOT IN (1,2,3,4,5)', $sql);
                 break;
             default:
-                //[ﾏｽﾀ識別CD]＝0の時はNOT IN (1,2,3,4)のまま
+                //以下も取得しない
+                //・項目連番=189：アレルギー物質：まつたけ
+                $sql = str_replace('NOT IN (1,2,3,4)', 'NOT IN (1,2,3,4,189)', $sql);
                 break;
         }
         //プリペアドステートメント
