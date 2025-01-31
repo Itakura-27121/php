@@ -679,7 +679,7 @@ SELECT
 ,[MF].[MST_入数] AS [入数]
 ,[MF].[発注数量] AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量] AS [納品数量]
+,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[出荷数量] AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
 ,[LOG_MF].[店舗売上単価] AS [税抜単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗売上金額] AS [金額]

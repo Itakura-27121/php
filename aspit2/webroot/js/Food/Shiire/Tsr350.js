@@ -400,12 +400,12 @@ function afOnloadOnce() { // jshint ignore:line
      * 伝票詳細履歴レイヤ部イベント割り当て
      */
     //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
-    $(document).on("click", "#layerForm_loadLayerDenpyoDetails_new div.request-action-button ", function () {
+    $(document).on("click", "#actionPreview_loadLayerDenpyoDetails_new", function () {
         const revisionNo = $(this).data("revisionNo");
         asOnClick_denpyoDetailsPreview(revisionNo, true);
     });
     //伝票詳細履歴レイヤ部フォーム：プレビューボタン押下
-    $(document).on("click", "#layerForm_loadLayerDenpyoDetails div.request-action-button ", function () {
+    $(document).on("click", "#actionPreview_loadLayerDenpyoDetails", function () {
         const revisionNo = $(this).data("revisionNo");
         asOnClick_denpyoDetailsPreview(revisionNo, false);
     });
