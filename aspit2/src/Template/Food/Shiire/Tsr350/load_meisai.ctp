@@ -107,7 +107,7 @@ if ($isShiiresaki) {
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= $isShiiresaki ? ($row['出荷金額']) : ($row['仕入金額']) ?>
+                        <?= $isShiiresaki ? number_format_trim_zero($row['出荷金額'], 2, true) : number_format_trim_zero($row['仕入金額'], 2, true) ?>
                     </td>
                     <td class="revision-no">
                         <?= h($row['改訂番号']) ?>
@@ -145,6 +145,9 @@ if ($isShiiresaki) {
         <?php if (!$includeFormName($name)): ?>
             <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
         <?php endif; ?>
+    <?php endforeach; ?>
+    <?php foreach ($requestData['tenpo'] as $value): ?>
+        <input type="hidden" name="tenpo[]" value="<?= h($value) ?>"/>
     <?php endforeach; ?>
     <?php /*▲▲▲ 検索時のパラメータ ▲▲▲*/ ?>
 

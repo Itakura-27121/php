@@ -108,14 +108,14 @@ use App\View\AspitFoodView;
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
                                 <td class="shohin-code"><?= $row['商品コード'] ?></td>
-                                <td class="irisu"><?= $row['入数'] ?></td>
-                                <td class="hacchu-amount"><?= $row['発注数量'] ?></td>
+                                <td class="irisu"><?= number_format_trim_zero($row['入数'], 2) ?></td>
+                                <td class="hacchu-amount"><?= number_format_trim_zero($row['発注数量'], 2) ?></td>
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
-                                <td class="nouhin-amount"><?= $row['納品数量'] ?></td>
+                                <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 2) ?></td>
                                 <td class="nouhin-unit"><?= $row['単位'] ?></td>
-                                <td class="kingaku-exclude-tax"><?= $row['税抜単価'] ?></td>
-                                <td class="kingaku"><?= $row['金額'] ?></td>
-                                <td class="tax-rate"><?= $row['税率'] ?></td>
+                                <td class="kingaku-exclude-tax"><?= number_format_trim_zero($row['税抜単価'], 2, true) ?></td>
+                                <td class="kingaku"><?= number_format_trim_zero($row['金額'], 2, true) ?></td>
+                                <td class="tax-rate"><?= number_format_trim_zero($row['税率'], 2) . '%' ?></td>
                                 <td class="meisai-biko"><?= $row['明細備考'] ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -134,31 +134,31 @@ use App\View\AspitFoodView;
                     <table class="criteria-table flexbox-flex-end bottom-table tax-table">
                         <tr>
                             <td class="criteria-cell-label">税別合計</td>
-                            <td><?= h($latestDenpyo['税別合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['税別合計'], 2, true)) ?></td>
                             <td class="criteria-cell-label">消費税</td>
-                            <td><?= h($latestDenpyo['消費税']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['消費税'], 2, true)) ?></td>
                             <td class="criteria-cell-label">税込合計</td>
-                            <td><?= h($latestDenpyo['税込合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['税込合計'], 2, true)) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">8%対象合計</td>
-                            <td><?= h($latestDenpyo['8%対象合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['8%対象合計'], 2, true)) ?></td>
                             <td class="criteria-cell-label">8%消費税</td>
-                            <td><?= h($latestDenpyo['8%消費税']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['8%消費税'], 2, true)) ?></td>
                             <td class="criteria-cell-label">8%税込合計</td>
-                            <td><?= h($latestDenpyo['8%税込合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['8%税込合計'], 2, true)) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">10%対象合計</td>
-                            <td><?= h($latestDenpyo['10%対象合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['10%対象合計'], 2, true)) ?></td>
                             <td class="criteria-cell-label">10%消費税</td>
-                            <td><?= h($latestDenpyo['10%消費税']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['10%消費税'], 2, true)) ?></td>
                             <td class="criteria-cell-label">10%税込合計</td>
-                            <td><?= h($latestDenpyo['10%税込合計']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['10%税込合計'], 2, true)) ?></td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">非課税</td>
-                            <td><?= h($latestDenpyo['非課税']) ?></td>
+                            <td><?= h(number_format_trim_zero($latestDenpyo['非課税'], 2, true)) ?></td>
                         </tr>
                     </table>
                 </div>
@@ -254,14 +254,14 @@ use App\View\AspitFoodView;
                                     <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
                                     <td class="shohin-code"><?= $rowDetails['商品コード'] ?></td>
-                                    <td class="irisu"><?= $rowDetails['入数'] ?></td>
-                                    <td class="hacchu-amount"><?= $rowDetails['発注数量'] ?></td>
+                                    <td class="irisu"><?= number_format_trim_zero($rowDetails['入数'], 2) ?></td>
+                                    <td class="hacchu-amount"><?= number_format_trim_zero($rowDetails['発注数量'], 2) ?></td>
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
-                                    <td class="nouhin-amount"><?= $rowDetails['納品数量'] ?></td>
+                                    <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 2) ?></td>
                                     <td class="nouhin-unit"><?= $rowDetails['単位'] ?></td>
-                                    <td class="kingaku-exclude-tax"><?= $rowDetails['税抜単価'] ?></td>
-                                    <td class="kingaku"><?= $rowDetails['金額'] ?></td>
-                                    <td class="tax-rate"><?= $rowDetails['税率'] ?></td>
+                                    <td class="kingaku-exclude-tax"><?= number_format_trim_zero($rowDetails['税抜単価'], 2, true) ?></td>
+                                    <td class="kingaku"><?= number_format_trim_zero($rowDetails['金額'], 2, true) ?></td>
+                                    <td class="tax-rate"><?= number_format_trim_zero($rowDetails['税率'], 2) . '%' ?></td>
                                     <td class="meisai-biko"><?= $rowDetails['明細備考'] ?></td>
                                 </tr>
                             <?php endforeach; ?>
@@ -280,31 +280,31 @@ use App\View\AspitFoodView;
                         <table class="criteria-table flexbox-flex-end bottom-table tax-table">
                             <tr>
                                 <td class="criteria-cell-label">税別合計</td>
-                                <td><?= h($row['税別合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['税別合計'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">消費税</td>
-                                <td><?= h($row['消費税']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['消費税'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">税込合計</td>
-                                <td><?= h($row['税込合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['税込合計'], 2, true)) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">8%対象合計</td>
-                                <td><?= h($row['8%対象合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['8%対象合計'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">8%消費税</td>
-                                <td><?= h($row['8%消費税']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['8%消費税'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">8%税込合計</td>
-                                <td><?= h($row['8%税込合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['8%税込合計'], 2, true)) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">10%対象合計</td>
-                                <td><?= h($row['10%対象合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['10%対象合計'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">10%消費税</td>
-                                <td><?= h($row['10%消費税']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['10%消費税'], 2, true)) ?></td>
                                 <td class="criteria-cell-label">10%税込合計</td>
-                                <td><?= h($row['10%税込合計']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['10%税込合計'], 2, true)) ?></td>
                             </tr>
                             <tr>
                                 <td class="criteria-cell-label">非課税</td>
-                                <td><?= h($row['非課税']) ?></td>
+                                <td><?= h(number_format_trim_zero($row['非課税'], 2, true)) ?></td>
                             </tr>
                         </table>
 
