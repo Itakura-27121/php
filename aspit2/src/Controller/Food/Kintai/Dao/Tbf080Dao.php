@@ -1039,8 +1039,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]レコード取得処理。
-     * データ存在チェックを行う。
+     * [B_勤怠実績締F2024]レコード存在チェック処理。
      *
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
