@@ -1294,22 +1294,23 @@ SQL;
      * SVJ_納品明細書k_通常伝票、SVJ_納品明細書k登録処理。（ワークテーブルから）
      * 選択データ出力押下時
      *
-     * @param string $createDateTime [ワークテーブル].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $createDateTime   SVS_納品明細書.[作成日時]
+     * @param string $createDateTimeWT [ワークテーブル].[作成日時]
+     * @param array  $criteria         検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertSVSTableFromWork(string $createDateTime, array $criteria): int
+    public function insertSVSTableFromWork(string $createDateTime, string $createDateTimeWT, array $criteria): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
-            return $this->insertSingleFromWorkByCriteria($createDateTime);
+            return $this->insertSingleFromWorkByCriteria($createDateTime, $createDateTimeWT);
         } else {
             //INSERT実行（一覧(6行明細×4伝票)）
-            return $this->insertListFromWorkByCriteria($createDateTime);
+            return $this->insertListFromWorkByCriteria($createDateTime, $createDateTimeWT);
         }
     }
 
@@ -1341,12 +1342,13 @@ SQL;
      * SVJ_納品明細書k_通常伝票の登録処理。（ワークテーブルから）
      *
      *
-     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param string $createDateTime   [SVS_納品明細書].[作成日時]
+     * @param string $createDateTimeWT [ワークテーブル].[作成日時]
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      * @noinspection SqlConstantExpression 誤検知の警告「条件 '[V_入出荷HF].[企業CD] IS NULL' は常に 'false' です」を抑止
      */
-    private function insertSingleFromWorkByCriteria(string $createDateTime): int
+    private function insertSingleFromWorkByCriteria(string $createDateTime, string $createDateTimeWT): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1434,7 +1436,7 @@ INSERT INTO [SVJ_納品明細書k_通常伝票]
 )
 SELECT
  [W_納品明細書_仕入先].[AspitID] AS [SESSIONID]
-,[W_納品明細書_仕入先].[作成日時] AS [作成日時]
+,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1580,11 +1582,12 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTime
+ WHERE [作成日時] = :createDateTimeWT
    AND [AspitID] = :aspitId
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
@@ -1598,11 +1601,12 @@ SQL;
      * SVJ_納品明細書kの登録処理。（ワークテーブルから）
      *
      *
-     * @param string $createDateTime [ワークテーブル].[作成日時]
+     * @param string $createDateTime   [SVS_納品明細書].[作成日時]
+     * @param string $createDateTimeWT [ワークテーブル].[作成日時]
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertListFromWorkByCriteria(string $createDateTime): int
+    private function insertListFromWorkByCriteria(string $createDateTime, string $createDateTimeWT): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -1692,7 +1696,7 @@ INSERT INTO [SVJ_納品明細書k]
 )
 SELECT
  [W_納品明細書_仕入先].[AspitID] AS [SESSIONID]
-,[W_納品明細書_仕入先].[作成日時] AS [作成日時]
+,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
 ,[HF].[企業CD]
 ,[HF].[MST_企業名] AS [企業名]
@@ -1842,12 +1846,13 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTime
+ WHERE [作成日時] = :createDateTimeWT
    AND [AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
+        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
