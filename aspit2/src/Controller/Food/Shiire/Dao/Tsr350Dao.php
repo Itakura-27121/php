@@ -1262,7 +1262,7 @@ SQL;
      * SVS_納品明細書4伝票kの登録処理。（ワークテーブルから）
      *
      *
-     * @param string $createDateTime   [ワークテーブル].[作成日時]
+     * @param string $createDateTime   [SVS_納品明細書].[作成日時]
      * @param string $createDateTimeWT [ワークテーブル].[作成日時]
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
