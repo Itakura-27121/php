@@ -820,8 +820,8 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $this->set(compact('resultMessage'));
                 return;
             }
-            $result = $dao->selectKintaiShimeDataForReCalculationCheck2($this->getWorkComCode());
-            if (!$result) {
+            $result = $dao->selectKintaiResultShimeForCheckProcessing($this->getWorkComCode());
+            if ($result) {
                 $resultMessage = '締処理中のため実行できません。';
                 //結果返却
                 $this->set(compact('resultMessage'));

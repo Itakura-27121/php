@@ -357,7 +357,7 @@ SQL;
      * @param array  $criteria         検索条件
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締F2024]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function getKintaiShimeData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
     {
@@ -394,7 +394,7 @@ SQL;
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締F2024]データ
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectKintaiShimeData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
@@ -437,7 +437,7 @@ SQL;
      * @param array  $criteria         検索条件
      * @param string $employeeKubun    従業員区分
      * @return array [B_勤怠実績締結果F2024].[結果CD]
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function getKintaiShimeResultData(string $kigyoCode, string $fcOwnerKigyoCode, string $shimeTani, array $criteria, string $employeeKubun): array
     {
@@ -474,8 +474,8 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $employeeKubun    従業員区分
-     * @return array
-     * @throws AspitException DBエラー発生時
+     * @return array [B_勤怠実績締結果F2024].[結果CD]
+     * @throws AspitDatabaseException DBエラー発生時
      */
     private function selectKintaiShimeResultData1(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): array
     {
@@ -1039,14 +1039,13 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]レコード取得処理。
-     * データ存在チェックを行う。
+     * [B_勤怠実績締F2024]レコード存在チェック処理。
      *
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode DCｵｰﾅｰ企業
      * @param string $employeeKubun    従業員区分
      * @return bool true:存在する、false:存在しない
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiResultShimeForExistCheck(string $kigyoCode, string $fcOwnerKigyoCode, string $employeeKubun): bool
     {
@@ -1075,7 +1074,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
@@ -1109,7 +1108,7 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
-     * @throws AspitException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
@@ -1311,14 +1310,12 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]レコード取得処理。
-     * True:再計算実行可、False:再計算実行不可　を返す。
-     * 対象月度が締済みかどうかチェック
+     * [B_勤怠実績締F2024]による指定年月度の締済み判定処理。
      *
      * @param string $kigyoCode     企業CD
      * @param string $shimeNengetsu 締年月度
-     * @return bool True:再計算実行可、False:再計算実行不可
-     * @throws AspitException DBエラー発生時
+     * @return bool true:再計算実行可、false:再計算実行不可（締済）
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck(string $kigyoCode, string $shimeNengetsu): bool
     {
@@ -1333,30 +1330,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('shimeNengetsu', $shimeNengetsu);
-        return !$stmt->selectExistData();
-    }
-
-    /**
-     * [B_勤怠実績締F2024]レコード取得処理。
-     * True:再計算実行可、False:再計算実行不可　を返す。
-     * 対象企業が締処理中かどうかチェック
-     *
-     * @param string $kigyoCode 企業CD
-     * @return bool True:再計算実行可、False:再計算実行不可
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectKintaiShimeDataForReCalculationCheck2(string $kigyoCode): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT 企業CD
-  FROM B_勤怠実績締F2024 WITH(NOLOCK)
- WHERE 企業CD = :kigyoCode_1
-   AND 処理中ﾌﾗｸﾞ > 0
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         return !$stmt->selectExistData();
     }
 
@@ -1418,12 +1391,11 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]レコード取得処理。
-     * 締(解除)処理中があるかの判定用。
+     * [B_勤怠実績締F2024]による指定企業の締(解除)処理中の判定処理。
      *
-     * @param string $kigyoCode [B_勤怠実績締F2024].[企業CD]
-     * @return bool
-     * @throws AspitException DBエラー発生時
+     * @param string $kigyoCode 企業CD
+     * @return bool true:処理中、false:処理中でない
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKintaiResultShimeForCheckProcessing(string $kigyoCode): bool
     {
