@@ -1242,13 +1242,13 @@ SELECT
  LEFT JOIN [W_納品明細書_企業] WITH(NOLOCK)
    ON  [W_納品明細書_企業].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_企業].[伝票番号] = [HF].[企業伝票番号]
- WHERE [W_納品明細書_企業].[作成日時] = :createDateTimeWT
+ WHERE [W_納品明細書_企業].[作成日時] = :createWTDateTime
    AND [W_納品明細書_企業].[AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
+        $parameterInfoList->addStrValue('createWTDateTime', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
@@ -1443,13 +1443,13 @@ SELECT
  LEFT JOIN [W_納品明細書_企業] WITH(NOLOCK)
    ON  [W_納品明細書_企業].[企業CD] = [HF].[企業CD]
    AND [W_納品明細書_企業].[伝票番号] = [HF].[企業伝票番号]
- WHERE [作成日時] = :createDateTimeWT
+ WHERE [作成日時] = :createWTDateTime
    AND [AspitID] = :aspitId
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addStrValue('createDateTimeWT', $createDateTimeWT);
+        $parameterInfoList->addStrValue('createWTDateTime', $createDateTimeWT);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addStrValue('serverName', gethostname());
 
