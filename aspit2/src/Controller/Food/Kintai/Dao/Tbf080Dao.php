@@ -1310,13 +1310,11 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]再計算実行可否チェック処理。
-     * True:再計算実行可、False:再計算実行不可　を返す。
-     * 対象月度が締済みかどうかチェック
+     * [B_勤怠実績締F2024]による指定年月度の締済み判定処理。
      *
      * @param string $kigyoCode     企業CD
      * @param string $shimeNengetsu 締年月度
-     * @return bool True:再計算実行可、False:再計算実行不可
+     * @return bool true:再計算実行可（未締）、false:再計算実行不可（締済）
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck(string $kigyoCode, string $shimeNengetsu): bool
@@ -1336,12 +1334,10 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]再計算実行可否チェック処理。
-     * True:再計算実行可、False:再計算実行不可　を返す。
-     * 対象企業が締処理中かどうかチェック
+     * [B_勤怠実績締F2024]による対象企業の締処理中判定処理。
      *
      * @param string $kigyoCode 企業CD
-     * @return bool True:再計算実行可、False:再計算実行不可
+     * @return bool True:再計算実行可(締処理中でない）、False:再計算実行不可(締処理中)
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiShimeDataForReCalculationCheck2(string $kigyoCode): bool
@@ -1418,10 +1414,9 @@ SQL;
 
     /**
      * [B_勤怠実績締F2024]処理中レコード存在チェック処理。
-     * 締(解除)処理中があるかの判定用。
      *
      * @param string $kigyoCode [B_勤怠実績締F2024].[企業CD]
-     * @return bool
+     * @return bool true:存在する、false:存在しない
      * @throws AspitException DBエラー発生時
      */
     public function selectKintaiResultShimeForCheckProcessing(string $kigyoCode): bool
