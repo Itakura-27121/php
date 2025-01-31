@@ -1303,7 +1303,7 @@ SQL;
     public function insertSVSTableFromWork(string $createDateTime, string $createDateTimeWT, array $criteria): int
     {
         //事前削除
-        $this->deleteWorkTable($createDateTime, $criteria['outputMethod']);
+        $this->deleteWorkTable($createDateTimeWT, $criteria['outputMethod']);
 
         if ($criteria['outputMethod'] == "0") {
             //INSERT実行（単票(6行明細)）
