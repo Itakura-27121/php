@@ -373,7 +373,6 @@ class Tsr350Controller extends BaseAspitShiireController
      */
     public function waitPreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Tsr350Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
 
