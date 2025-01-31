@@ -267,7 +267,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         <p>設定の優先順位は下記のとおりです。<br>
-            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」。<br>
+            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」<br>
     </div>
 </div>
 
@@ -282,7 +282,7 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         <p>設定の優先順位は下記のとおりです。<br>
-            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」。<br>
+            「食材」 > 「大分類」 > 「仕入先」> 「店舗」または「FCオーナー」<br>
     </div>
 </div>
 
