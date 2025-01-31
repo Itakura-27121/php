@@ -992,6 +992,7 @@ SELECT
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [MF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
+   AND [LOG_MF].[行番号] = [MF].[行番号]
  INNER JOIN [S_仕入伝票HF] AS 仕入伝票HF WITH(NOLOCK)
    ON  [LOG_HF].[企業CD] = [仕入伝票HF].[企業CD]
    AND [LOG_HF].[企業伝票番号] = [仕入伝票HF].[企業伝票番号]
