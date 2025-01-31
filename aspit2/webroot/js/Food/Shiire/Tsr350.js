@@ -203,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "excludeUnavailable": 1
             };
         };
-        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+        dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
             value: "0", text: "全ての店舗"
         }]);
     }
@@ -704,18 +704,7 @@ function asOnClick_loadMeisai() {
         if ($kigyo) {
             $("#kigyoName").val($kigyo.find("option:selected").text());
         }
-        const $tenpo = $("#tenpo")[0];
-        if ($tenpo) {
-            const selectedOptions = Array.from($tenpo.selectedOptions);
-            const selectedValues = selectedOptions.map(option => option.value);
-            const selectedTexts = selectedOptions.map(option => option.text);
-            if (selectedValues.includes("0")) {
-                $("#tenpoName").val("全ての店舗");
-            } else {
-                const displayText = selectedTexts[0] + " ほか、" + selectedTexts.length + "件";
-                $("#tenpoName").val(displayText);
-            }
-        }
+        $("#tenpoName").val($("#tenpo").find("option:selected:first").text());
         const $kamoku = $("#kamoku");
         if ($kamoku) {
             $("#kamokuName").val($kamoku.find("option:selected").text());
@@ -1001,18 +990,7 @@ function asOnClick_kickExePreview(vPreviewType) {
         if ($kigyo) {
             $("#kigyoName").val($kigyo.find("option:selected").text());
         }
-        const $tenpo = $("#tenpo")[0];
-        if ($tenpo) {
-            const selectedOptions = Array.from($tenpo.selectedOptions);
-            const selectedValues = selectedOptions.map(option => option.value);
-            const selectedTexts = selectedOptions.map(option => option.text);
-            if (selectedValues.includes("0")) {
-                $("#tenpoName").val("全ての店舗");
-            } else {
-                const displayText = selectedTexts[0] + " ほか、" + selectedTexts.length + "件";
-                $("#tenpoName").val(displayText);
-            }
-        }
+        $("#tenpoName").val($("#tenpo").find("option:selected:first").text());
         const $kamoku = $("#kamoku");
         if ($kamoku) {
             $("#kamokuName").val($kamoku.find("option:selected").text());
