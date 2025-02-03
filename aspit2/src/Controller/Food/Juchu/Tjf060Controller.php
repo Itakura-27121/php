@@ -688,6 +688,11 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
                 }
             }
+            if ($dao->selectDenshiChobo() && $reducedTaxRateStartFlag) {
+                //電子帳簿利用仕入先かつ、軽減税率開始日以降
+                //電子帳簿保存
+                $dao->executePrcDenshiChobo($createDateTime, $requestData);
+            }
 
             //操作監視履歴（開始）
             $operationMonitorHistoryDao->insertForBegin($createDateTime);

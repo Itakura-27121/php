@@ -3315,6 +3315,52 @@ SQL;
     }
 
     /**
+     * 電子帳簿利用ユーザ判定。
+     *
+     * @return string         1:電子帳簿利用ユーザ、0:電子帳簿利用しないユーザ
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectDenshiChobo(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT [電子帳簿利用区分_納品明細書]
+ FROM [M_企業修正]
+ WHERE [企業CD] = :kigyoCode
+
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectFirstData();
+
+    }
+
+    /**
+     * 電子帳簿保存。
+     * PS_電子帳簿データ_納品明細書_企業 実行
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitException DBエラー発生時
+     */
+    public function executePrcDenshiChobo(string $createDateTime)
+    {
+        //サブクエリの作成
+        $subQuery = 'SELECT DISTINCT 企業CD , 伝票番号 AS 企業伝票番号 , 作成日時 FROM SVS_納品明細書k WHERE 作成日時 = \'' . $createDateTime . '\' AND SESSIONID = \'' . $this->getAspitID() . '\'';
+        $subQuery = rtrim($subQuery, '\'') . '\'';
+
+        //[PS_電子帳簿データ_納品明細書_企業] 作成日時 ユーザID サブクエリ(企業CD、企業伝票番号、作成日時)
+        $sql = 'EXECUTE [dbo].[PS_電子帳簿データ_納品明細書_企業] :createDateTime, :userId, :subQuery';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('subQuery', $subQuery);
+        //ストアドプロシージャの実行
+        $stmt->executeProcedure('PS_電子帳簿データ_納品明細書_企業');
+    }
+
+    /**
      * ワーク存在チェックと帳票用SQL取得処理。
      *
      * @param string $createDateTime          作成日時

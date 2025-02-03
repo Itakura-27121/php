@@ -531,6 +531,11 @@ class Tsf050Controller extends BaseAspitShiireController
                     $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
                 }
             }
+            if ($dao->selectDenshiChobo() && $reducedTaxRateStartFlag) {
+                //電子帳簿利用仕入先かつ、軽減税率開始日以降
+                //電子帳簿保存
+                $dao->executePrcDenshiChobo($createDateTime);
+            }
 
             //操作監視履歴（開始）
             $operationMonitorHistoryDao->insertForBegin($createDateTime);

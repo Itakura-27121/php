@@ -422,7 +422,7 @@ SQL;
                 '店舗単価適用区分_本部単価連動用' => '',
                 'UP率'                            => '',
                 'UP額'                            => '',
-                'VM単価の使用判断'                => '',
+                'VM単価の使用判断'                 => '',
                 '端数処理区分'                    => '',
                 '端数桁数'                        => '',
                 '伝票明細入力対象区分'            => DenpyoMeisaiInputTargetKubun::NOT_TARGET,
@@ -1495,10 +1495,10 @@ SQL;
         } catch (AspitNoRecordException $e) {
             //デフォルト値を返す
             return [
-                '企業CD'             => '0',
-                'ｿﾌﾒﾘ使用ﾌﾗｸﾞ'       => '0',
-                '使用日利用区分'     => '0',
-                '使用日初期値'       => '',
+                '企業CD'            => '0',
+                'ｿﾌﾒﾘ使用ﾌﾗｸﾞ'      => '0',
+                '使用日利用区分'    => '0',
+                '使用日初期値'      => '',
                 '小分け入力利用区分' => '0',
             ];
         }
@@ -1521,17 +1521,17 @@ SQL;
         if (!($kigyoCode > 0 && $shiiresakiCode > 0)) {
             //選択無しの場合、デフォルト値を返す
             return [
-                '店舗仕入単価設定区分'     => '0',
+                '店舗仕入単価設定区分'    => '0',
                 '科目違い伝票登録否認区分' => '0',
-                'ﾏｽﾀ単価自動反映区分'      => '0',
-                '伝票単価制御区分'         => '0',
-                '締日'                     => '99',
-                '合計端数処理区分'         => '0',
-                '合計端数桁数'             => '1',
-                '消費税端数処理区分'       => '0',
-                '消費税端数桁数'           => '1',
-                '消費税計算方法区分'       => '1',
-                '消費税計算方法切替月度'   => '2019/10',
+                'ﾏｽﾀ単価自動反映区分'     => '0',
+                '伝票単価制御区分'        => '0',
+                '締日'                    => '99',
+                '合計端数処理区分'        => '0',
+                '合計端数桁数'            => '1',
+                '消費税端数処理区分'      => '0',
+                '消費税端数桁数'          => '1',
+                '消費税計算方法区分'      => '1',
+                '消費税計算方法切替月度'  => '2019/10',
             ];
         }
 
@@ -5429,30 +5429,30 @@ SQL;
     {
         //1：合計行、2：旧税率、3：軽減/標準/非課税
         $tempInfo = [
-            '合計欄_左_ラベル_1' => '',
-            '合計欄_左_ラベル_2' => '',
-            '合計欄_左_ラベル_3' => '',
-            '合計欄_左_ラベル_4' => '',
-            '合計欄_左_金額_1'   => '0',
-            '合計欄_左_金額_2'   => '0',
-            '合計欄_左_金額_3'   => '0',
-            '合計欄_左_金額_4'   => '0',
-            '合計欄_中_ラベル_1' => '',
-            '合計欄_中_ラベル_2' => '',
-            '合計欄_中_ラベル_3' => '',
-            '合計欄_中_ラベル_4' => '',
-            '合計欄_中_金額_1'   => '0',
-            '合計欄_中_金額_2'   => '0',
-            '合計欄_中_金額_3'   => '0',
-            '合計欄_中_金額_4'   => '0',
-            '合計欄_右_ラベル_1' => '',
-            '合計欄_右_ラベル_2' => '',
-            '合計欄_右_ラベル_3' => '',
-            '合計欄_右_ラベル_4' => '',
-            '合計欄_右_金額_1'   => '0',
-            '合計欄_右_金額_2'   => '0',
-            '合計欄_右_金額_3'   => '0',
-            '合計欄_右_金額_4'   => '0',
+            '合計欄_左_ラベル_1'  => '',
+            '合計欄_左_ラベル_2'  => '',
+            '合計欄_左_ラベル_3'  => '',
+            '合計欄_左_ラベル_4'  => '',
+            '合計欄_左_金額_1' => '0',
+            '合計欄_左_金額_2' => '0',
+            '合計欄_左_金額_3' => '0',
+            '合計欄_左_金額_4' => '0',
+            '合計欄_中_ラベル_1'  => '',
+            '合計欄_中_ラベル_2'  => '',
+            '合計欄_中_ラベル_3'  => '',
+            '合計欄_中_ラベル_4'  => '',
+            '合計欄_中_金額_1' => '0',
+            '合計欄_中_金額_2' => '0',
+            '合計欄_中_金額_3' => '0',
+            '合計欄_中_金額_4' => '0',
+            '合計欄_右_ラベル_1'  => '',
+            '合計欄_右_ラベル_2'  => '',
+            '合計欄_右_ラベル_3'  => '',
+            '合計欄_右_ラベル_4'  => '',
+            '合計欄_右_金額_1' => '0',
+            '合計欄_右_金額_2' => '0',
+            '合計欄_右_金額_3' => '0',
+            '合計欄_右_金額_4' => '0',
         ];
 
         $index = 1;
@@ -5634,6 +5634,69 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $denpyoSumInfo['企業CD']);
         $stmt->bindIntValue('denpyoNumber', $denpyoSumInfo['伝票番号']);
         return $stmt->executeSql();
+    }
+
+    /**
+     * 電子帳簿利用ユーザ判定。
+     *
+     * @return string         1:電子帳簿利用ユーザ、0:電子帳簿利用しないユーザ
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectDenshiChobo(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT [電子帳簿利用区分_納品明細書]
+ FROM [M_仕入先]
+ WHERE [仕入先CD] = :shiiresakiCode
+
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectFirstData();
+
+    }
+
+    /**
+     * 電子帳簿保存。
+     * PJ_電子帳簿データ_納品明細書_仕入先 実行
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $requestData    画面引継値
+     * @throws AspitException DBエラー発生時
+     */
+    public function executePrcDenshiChobo(string $createDateTime, array $requestData)
+    {
+        //売上日の取得
+        //SQL構築
+        $sql = <<<SQL
+ SELECT [売上日]
+ FROM [VS_売上伝票HF]
+ WHERE [企業CD] = :kigyoCode
+   AND [企業伝票番号] = :denpyoNumber
+
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('denpyoNumber', $requestData['denpyoNumber']);
+        $uriageDate = $stmt->selectFirstData();
+
+        //サブクエリの作成
+        $subQuery = 'SELECT DISTINCT 企業CD ,伝票番号 AS 企業伝票番号 , 仕入先CD, 作成日時 FROM SVJ_納品明細書k_通常伝票 WHERE 作成日時 = \'' . $createDateTime . '\' AND SESSIONID = \'' . $this->getAspitID() . '\'';
+        $subQuery = rtrim($subQuery, '\'') . '\'';
+
+        //[PJ_電子帳簿データ_納品明細書_仕入先] 作成日時 ユーザID サブクエリ(企業CD、企業伝票番号、作成日時) 売上日
+        $sql = 'EXECUTE [dbo].[PJ_電子帳簿データ_納品明細書_仕入先] :createDateTime, :userId, :subQuery, :uriageDate';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('subQuery', $subQuery);
+        $stmt->bindStrValue('uriageDate', $uriageDate);
+        //ストアドプロシージャの実行
+        $stmt->executeProcedure('PJ_電子帳簿データ_納品明細書_仕入先');
     }
 
     /**
