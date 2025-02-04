@@ -522,13 +522,33 @@ class Tsf050Controller extends BaseAspitShiireController
             $reducedTaxRateStartFlag = $request['seisanShiireDate'] >= $reducedTaxRateStartGetsudoDate['from'];
 
             $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
-            //ワークの削除登録
-            $dao->insertWorkForPdf($createDateTime, $request, $reducedTaxRateStartFlag);
-            if ($reducedTaxRateStartFlag) {
-                //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
-                $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
-                if ($denpyoSumInfo) {
-                    $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
+            //電子帳簿利用ユーザ判定
+            $isDenshiChoboUser = $dao->selectDenshiChobo();
+            if ($isDenshiChoboUser && $dao->selectExistDenshiChobo($request)) {
+                //電子帳簿データが存在する場合
+                //ワークの削除登録
+                $dao->insertWorkForPdfFromDenshiChobo($createDateTime, $request, $reducedTaxRateStartFlag);
+                if ($reducedTaxRateStartFlag) {
+                    //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
+                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
+                    if ($denpyoSumInfo) {
+                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
+                    }
+                }
+            }else{
+                //ワークの削除登録
+                $dao->insertWorkForPdf($createDateTime, $request, $reducedTaxRateStartFlag);
+                if ($reducedTaxRateStartFlag) {
+                    //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
+                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
+                    if ($denpyoSumInfo) {
+                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
+                    }
+                }
+                if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
+                    //電子帳簿利用仕入先かつ、軽減税率開始日以降
+                    //電子帳簿保存
+                    $dao->executePrcDenshiChobo($createDateTime);
                 }
             }
 

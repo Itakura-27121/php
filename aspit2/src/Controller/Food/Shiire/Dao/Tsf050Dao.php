@@ -2508,6 +2508,323 @@ SQL;
     //endregion
 
 //region 納品明細書出力処理用関数群
+
+    /**
+     * 電子帳簿利用ユーザ判定。
+     *
+     * @return string         1:電子帳簿利用ユーザ、0:電子帳簿利用しないユーザ
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectDenshiChobo(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT [電子帳簿利用区分_納品明細書]
+ FROM [M_企業修正]
+ WHERE [企業CD] = :kigyoCode
+
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        return $stmt->selectFirstData();
+
+    }
+
+    /**
+     * 電子帳簿データ存在チェック。
+     *
+     * @param array $requestData 画面引継値
+     * @return bool           True:電子帳簿データが存在する、False:電子帳簿データが存在しない
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistDenshiChobo(array $requestData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+ SELECT *
+ FROM [S_電子帳簿データHF_納品明細書_企業]
+ WHERE [企業CD] = :kigyoCode
+   AND [企業伝票番号] = :denpyoNo
+
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [SVS_納品明細書]（[SVS_納品明細書k]） の登録処理
+     * S_仕入伝票から取得（[SVS_納品明細書]）
+     * J_電子帳簿データ_納品明細書_仕入先から取得（[SVS_納品明細書k]）
+     *
+     * @param string $createDateTime          作成日時
+     * @param array  $requestData             画面引継値
+     * @param bool   $reducedTaxRateStartFlag 軽減税率開始フラグ（精算仕入日 >= 軽減税率開始日のときTrue）
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function insertWorkForPdfFromDenshiChobo(string $createDateTime, array $requestData, bool $reducedTaxRateStartFlag): int
+    {
+        if ($reducedTaxRateStartFlag) {
+            return $this->insertWorkForPdfAfterReducedTaxRateStartFromDenshiChobo($createDateTime, $requestData);
+        } else {
+            return $this->insertWorkForPdfBeforeReducedTaxRateStart($createDateTime, $requestData);
+        }
+    }
+
+    /**
+     * [SVS_納品明細書k] の登録処理（軽減税率開始日以降）
+     * 電子帳簿データから取得
+     *
+     * @param string $createDateTime 作成日時
+     * @param array  $requestData    画面引継値
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    private function insertWorkForPdfAfterReducedTaxRateStartFromDenshiChobo(string $createDateTime, array $requestData): int
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築（事前DELETE）
+        $sql = <<<SQL
+DELETE FROM dbo.[SVS_納品明細書k]
+ WHERE dbo.[SVS_納品明細書k].[作成日時]   = :createDateTime
+   AND dbo.[SVS_納品明細書k].[SESSIONID]  = :aspitId
+   AND dbo.[SVS_納品明細書k].[サーバー名] = :serverName
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+        $stmt->bindStrValue('serverName', gethostname());
+        $stmt->executeSql();
+
+        //SQL構築（INSERT）
+        $sql = <<<SQL
+INSERT INTO [SVS_納品明細書k]
+([SESSIONID]
+,[作成日時]
+,[サーバー名]
+,[企業CD]
+,[企業名]
+,[店舗CD]
+,[店舗名]
+,[部門CD]
+,[部門名]
+,[伝票番号]
+,[伝票区分]
+,[仕入先CD]
+,[仕入先名]
+,[営業所CD]
+,[営業所名]
+,[精算仕入日]
+,[発注日]
+,[仕入日]
+,[行番号]
+,[企業食材CD]
+,[企業食材名]
+,[業者食材CD]
+,[業者食材名]
+,[規格]
+,[入数]
+,[発注数量]
+,[発注単位]
+,[単位]
+,[出荷数]
+,[店舗単価]
+,[店舗金額]
+,[税出力区分]
+,[外税対象金額]
+,[伝票消費税]
+,[店舗伝票合計金額]
+,[伝票合計金額]
+,[選択ﾌﾗｸﾞ]
+,[伝票発行区分]
+,[税率]
+,[出荷明細備考]
+,[単価ラベル]
+,[適格請求書発行事業者番号]
+,[返品元年月]
+,[適格請求書_確認メッセージ]
+,[旧税率ﾌﾗｸﾞ]
+,[合計欄_税抜合計]
+,[合計欄_消費税]
+,[合計欄_税込合計]
+,[合計欄_旧税率_税抜合計]
+,[合計欄_旧税率_消費税]
+,[合計欄_旧税率_税込合計]
+,[合計欄_旧税率_内税込合計]
+,[合計欄_軽減税率_税率値]
+,[合計欄_軽減税率_税抜合計]
+,[合計欄_軽減税率_消費税]
+,[合計欄_軽減税率_税込合計]
+,[合計欄_軽減税率_内税込合計]
+,[合計欄_標準税率_税率値]
+,[合計欄_標準税率_税抜合計]
+,[合計欄_標準税率_消費税]
+,[合計欄_標準税率_税込合計]
+,[合計欄_標準税率_内税込合計]
+,[合計欄_非課税合計]
+,[消費税計算方法区分]
+,[消費税計算方法切替日]
+)
+SELECT
+ :aspitId
+,:createDateTime
+,:serverName
+,[V_電子データHF].[企業CD]
+,[電子帳簿データHF].[MST_企業名] AS [企業名称]
+,[V_電子データHF].[店舗CD]
+,[電子帳簿データHF].[MST_店舗名] AS [店舗名称]
+,[V_電子データHF].[部門CD]
+,ISNULL([電子帳簿データHF].[MST_部門名], '') AS 部門名称
+,[V_電子データHF].[企業伝票番号] AS 伝票番号
+,[V_電子データHF].[伝票区分]
+,[V_電子データHF].[仕入先CD]
+,[電子帳簿データHF].[MST_仕入先略称] AS [仕入先略称]
+,[V_電子データHF].[営業所CD] AS 営業所CD
+,ISNULL([電子帳簿データHF].[MST_営業所名], '') AS 営業所名
+,[V_電子データHF].[精算仕入日]
+,[V_電子データHF].[発注日]
+,[V_電子データHF].[仕入日]
+,[電子帳簿データMF].[行番号]
+,ISNULL([電子帳簿データMF].[企業食材CD], '') AS 企業食材CD
+,ISNULL([電子帳簿データMF].[MST_企業食材名称], '') AS 企業食材名称
+,[電子帳簿データMF].[業者食材CD]
+,[電子帳簿データMF].[MST_業者食材名称]
+,[電子帳簿データMF].[MST_規格]
+,[電子帳簿データMF].[MST_入数] AS 入数
+,ISNULL([電子帳簿データMF].[発注数量], 0) AS 発注数量
+,ISNULL(M_発注単位.単位名称, '') AS 発注単位
+,ISNULL(M_単価単位.単位名称, '') AS 単位
+,CASE WHEN [V_電子データHF].[伝票区分] = 1
+      THEN [電子帳簿データMF].[仕入数量] * (-1)
+      ELSE [電子帳簿データMF].[仕入数量]
+ END AS 出荷数
+,CASE WHEN dbo.fn_GetGetsudo([V_電子データHF].[精算仕入日], [M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+      THEN [電子帳簿データMF].[店舗仕入単価]
+      ELSE CASE WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 1 THEN [電子帳簿データMF].[店舗税抜単価]
+                WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 2 THEN [電子帳簿データMF].[店舗税抜単価] + [電子帳簿データMF].[店舗単価消費税]
+                ELSE 0
+           END
+ END AS 店舗単価
+,CASE WHEN [V_電子データHF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+ CASE WHEN dbo.fn_GetGetsudo([V_電子データHF].[精算仕入日], [M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+           THEN [電子帳簿データMF].[店舗仕入金額]
+      WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 1 AND [電子帳簿データMF].[消費税区分] = 1
+           THEN dbo.fn_金額計算_整数端数処理([電子帳簿データMF].[店舗税抜単価] * [電子帳簿データMF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+      WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 2 AND [電子帳簿データMF].[消費税区分] = 0
+           THEN dbo.fn_金額計算_整数端数処理(([電子帳簿データMF].[店舗税抜単価] + [電子帳簿データMF].[店舗単価消費税]) * [電子帳簿データMF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
+      ELSE [電子帳簿データMF].[店舗仕入金額]
+ END AS 店舗金額
+,[電子帳簿データHF].[MST_消費税計算区分] AS 税出力区分
+,[V_電子データHF].[店舗伝票金額_外税対象] AS 外税対象金額
+,CASE WHEN dbo.fn_GetGetsudo([V_電子データHF].[精算仕入日], [M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+      THEN [V_電子データHF].[店舗伝票金額_外税消費税]
+      ELSE [V_電子データHF].[店舗伝票金額_外税消費税] + [V_電子データHF].[店舗伝票金額_内税消費税]
+ END AS 伝票消費税
+,[V_電子データHF].[店舗伝票金額_内税込] AS 店舗伝票合計金額
+,[V_電子データHF].[伝票金額_内税込] AS 伝票合計金額
+,1 AS 選択ﾌﾗｸﾞ
+,[V_電子データHF].[伝票発行区分]
+,CASE WHEN [電子帳簿データMF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [電子帳簿データMF].[消費税率区分] = 1 OR [V_電子データHF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_電子データHF].[消費税率], 0)
+                ELSE ISNULL([V_電子データHF].[消費税率_軽減], 0)
+           END
+ END AS 税率
+,ISNULL([電子帳簿データMF].[出荷明細備考], '') AS 出荷明細備考
+,CASE WHEN dbo.fn_GetGetsudo([V_電子データHF].[精算仕入日], [M_企業仕入先].[締日], 1) < [M_企業仕入先].[消費税計算方法切替月度]
+      THEN '単価'
+      ELSE CASE WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 1 THEN '税抜単価'
+                WHEN [電子帳簿データHF].[MST_消費税計算方法区分] = 2 THEN '税込単価'
+                ELSE ''
+           END
+ END AS 単価ラベル
+,[電子帳簿データHF].[MST_適格請求書発行事業者番号] AS 適格請求書発行事業者番号
+,ISNULL([V_電子データHF].[返品元年月], '') AS 返品元年月
+,[電子帳簿データHF].[MST_適格請求書_確認メッセージ] AS 適格請求書_確認メッセージ
+,[V_電子データHF].[旧税率ﾌﾗｸﾞ] AS 旧税率ﾌﾗｸﾞ
+,[V_電子データHF].[店舗伝票金額_税抜] AS 合計欄_税抜合計
+,[V_電子データHF].[店舗伝票金額_消費税] AS 合計欄_消費税
+,[V_電子データHF].[店舗伝票金額_税込] AS 合計欄_税込合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN 0
+      ELSE [V_電子データHF].[店舗伝票金額_旧税率_税抜]
+ END AS 合計欄_旧税率_税抜合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN 0
+      ELSE [V_電子データHF].[店舗伝票金額_旧税率_消費税]
+ END AS 合計欄_旧税率_消費税
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN 0
+      ELSE [V_電子データHF].[店舗伝票金額_旧税率_税込]
+ END AS 合計欄_旧税率_税込合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN 0
+      ELSE [V_電子データHF].[店舗伝票金額_旧税率_内税対象] + [V_電子データHF].[店舗伝票金額_旧税率_外税対象]
+ END AS 合計欄_旧税率_内税込合計
+,[V_電子データHF].[消費税率_軽減] AS 合計欄_軽減税率_税率値
+,[V_電子データHF].[店舗伝票金額_軽減税率_税抜] AS 合計欄_軽減税率_税抜合計
+,[V_電子データHF].[店舗伝票金額_軽減税率_消費税] AS 合計欄_軽減税率_消費税
+,[V_電子データHF].[店舗伝票金額_軽減税率_税込] AS 合計欄_軽減税率_税込合計
+,[V_電子データHF].[店舗伝票金額_軽減税率_内税対象] + [V_電子データHF].[店舗伝票金額_軽減税率_外税対象] AS 合計欄_軽減税率_内税込合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN 8
+      ELSE [V_電子データHF].[消費税率]
+ END AS 合計欄_標準税率_税率値
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN [V_電子データHF].[店舗伝票金額_旧税率_税抜]
+      ELSE [V_電子データHF].[店舗伝票金額_標準税率_税抜]
+ END AS 合計欄_標準税率_税抜合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN [V_電子データHF].[店舗伝票金額_旧税率_消費税]
+      ELSE [V_電子データHF].[店舗伝票金額_標準税率_消費税]
+ END AS 合計欄_標準税率_消費税
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN [V_電子データHF].[店舗伝票金額_旧税率_税込]
+      ELSE [V_電子データHF].[店舗伝票金額_標準税率_税込]
+ END AS 合計欄_標準税率_税込合計
+,CASE WHEN [V_電子データHF].[精算仕入日] < [M_ｺﾝﾄﾛｰﾙ].[軽減税率開始日]
+      THEN [V_電子データHF].[店舗伝票金額_旧税率_内税対象] + [V_電子データHF].[店舗伝票金額_旧税率_外税対象]
+      ELSE [V_電子データHF].[店舗伝票金額_標準税率_内税対象] + [V_電子データHF].[店舗伝票金額_標準税率_外税対象]
+ END AS 合計欄_標準税率_内税込合計
+,[V_電子データHF].[店舗伝票金額_非課税対象] AS 合計欄_非課税合計
+,[電子帳簿データHF].[MST_消費税計算方法区分]
+,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度], [M_企業仕入先].[締日], 1), 10) AS 消費税計算方法切替日
+  FROM [VS_電子帳簿データHF_納品明細書_企業] AS [V_電子データHF] WITH(NOLOCK)
+ INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS [電子帳簿データHF] WITH(NOLOCK)
+    ON [V_電子データHF].[企業CD]       = [電子帳簿データHF].[企業CD]
+   AND [V_電子データHF].[企業伝票番号] = [電子帳簿データHF].[企業伝票番号]
+  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS [電子帳簿データMF] WITH(NOLOCK)
+    ON [V_電子データHF].[企業CD]       = [電子帳簿データMF].[企業CD]
+   AND [V_電子データHF].[企業伝票番号] = [電子帳簿データMF].[企業伝票番号]
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+    ON [M_企業仕入先].[企業CD]   = [V_電子データHF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_電子データHF].[仕入先CD]
+  LEFT JOIN [M_単位] AS M_発注単位 WITH(NOLOCK)
+    ON M_発注単位.[単位CD] = [電子帳簿データMF].[MST_発注単位]
+  LEFT JOIN [M_単位] AS M_単価単位 WITH(NOLOCK)
+    ON M_単価単位.[単位CD] = [電子帳簿データMF].[MST_単価単位]
+ INNER JOIN [M_ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+    ON [M_ｺﾝﾄﾛｰﾙ].[ID] = 1
+ WHERE [V_電子データHF].[企業CD] = :kigyoCode
+   AND [V_電子データHF].[店舗CD] = :tenpoCode
+   AND [V_電子データHF].[企業伝票番号] = :denpyoNo
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $aspitSession->aspitId());
+        $stmt->bindStrValue('serverName', gethostname());
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindStrValue('tenpoCode', $requestData['tenpoCode']);
+        $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
+        return $stmt->executeSql();
+    }
+
     /**
      * [SVS_納品明細書]（[SVS_納品明細書k]） の登録処理
      *
@@ -3312,6 +3629,30 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $denpyoSumInfo['企業CD']);
         $stmt->bindIntValue('denpyoNo', $denpyoSumInfo['伝票番号']);
         return $stmt->executeSql();
+    }
+
+    /**
+     * 電子帳簿保存。
+     * PS_電子帳簿データ_納品明細書_企業 実行
+     *
+     * @param string $createDateTime 作成日時
+     * @throws AspitException DBエラー発生時
+     */
+    public function executePrcDenshiChobo(string $createDateTime)
+    {
+        //サブクエリの作成
+        $subQuery = 'SELECT DISTINCT 企業CD , 伝票番号 AS 企業伝票番号 , 作成日時 FROM SVS_納品明細書k WHERE 作成日時 = \'' . $createDateTime . '\' AND SESSIONID = \'' . $this->getAspitID() . '\'';
+        $subQuery = rtrim($subQuery, '\'') . '\'';
+
+        //[PS_電子帳簿データ_納品明細書_企業] 作成日時 ユーザID サブクエリ(企業CD、企業伝票番号、作成日時)
+        $sql = 'EXECUTE [dbo].[PS_電子帳簿データ_納品明細書_企業] :createDateTime, :userId, :subQuery';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('subQuery', $subQuery);
+        //ストアドプロシージャの実行
+        $stmt->executeProcedure('PS_電子帳簿データ_納品明細書_企業');
     }
 
     /**
