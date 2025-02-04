@@ -3720,7 +3720,7 @@ SQL;
      * [SVS_電子帳簿]レコード取得処理。改ページリスト生成のためのデータ取得。
      * ※対象期間が全て軽減税率開始月度よりも前の場合に使用
      *
-     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位)
+     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位, 4:営業所単位)
      * @param string $createDate    [SVS_電子帳簿].[作成日時]
      * @return array
      * @throws AspitException DBエラー発生時および、他ユーザ更新時
@@ -3766,6 +3766,18 @@ SELECT DISTINCT
 ORDER BY [ページ番号]
 SQL;
                 break;
+            case "4":
+                //営業所単位
+                $sql = <<<SQL
+SELECT DISTINCT
+ [ページ番号]
+,[ヘッダ_仕入先名称] + '（' + [ヘッダ_営業所名称] + '）' AS 改ページ単位
+ FROM [SVS_電子帳簿] WITH(NOLOCK)
+ WHERE [作成日時] = :createDate
+ AND AspitID = :aspitID
+ORDER BY [ページ番号]
+SQL;
+                break;
         }
 
         //プリペアドステートメント
@@ -3778,7 +3790,7 @@ SQL;
     /**
      * [SVS_電子帳簿k]レコード取得処理。改ページリスト生成のためのデータ取得。
      *
-     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位)
+     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位, 4:営業所単位)
      * @param string $createDate    [SVS_電子帳簿k].[作成日時]
      * @return array
      * @throws AspitException DBエラー発生時および、他ユーザ更新時
@@ -3824,6 +3836,18 @@ SELECT DISTINCT
 ORDER BY [ページ番号]
 SQL;
                 break;
+            case "4":
+                //営業所単位
+                $sql = <<<SQL
+SELECT DISTINCT
+ [ページ番号]
+,[ヘッダ_仕入先名称] + '（' + [ヘッダ_営業所名称] + '）' AS 改ページ単位
+ FROM [SVS_電子帳簿k] WITH(NOLOCK)
+ WHERE [作成日時] = :createDate
+ AND AspitID = :aspitID
+ORDER BY [ページ番号]
+SQL;
+                break;
         }
 
         //プリペアドステートメント
@@ -3837,7 +3861,7 @@ SQL;
      * [SVS_電子帳簿]レコード取得処理。検索結果表示のためのデータ取得。
      * ※対象期間が全て軽減税率開始月度よりも前の場合に使用
      *
-     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 3:科目合計, 4:伝票合計, 5:伝票明細)
+     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 8:  営業所合計, 3:科目合計, 4:伝票合計(店舗部門順), 5:伝票明細(店舗部門順), 9:伝票合計(仕入先営業所順), 10:伝票明細(仕入先営業所順))
      * @param string $matchCondition             条件に一致する明細のみ出力
      * @param string $createDate                 [SVS_電子帳簿].[作成日時]
      * @param string $pageNumber                 [SVS_電子帳簿].[ページ番号]
@@ -3852,7 +3876,8 @@ SQL;
             case "1":
             case "2":
             case "3":
-                //店舗、部門、科目合計
+            case "8":
+                //店舗、部門、営業所、科目合計
                 $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3873,7 +3898,8 @@ SELECT [明細区分],
 SQL;
                 break;
             case "4":
-                //伝票合計
+            case "9":
+                //伝票合計(店舗部門順)、伝票合計(仕入先営業所順)
                 $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3896,8 +3922,9 @@ SELECT [明細区分],
 SQL;
                 break;
             case "5":
+            case "10":
                 if ($matchCondition === "0") {
-                    //伝票明細（チェック無）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック無）
                     $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3925,7 +3952,7 @@ SELECT [明細区分],
  ORDER BY [ページ行番号]
 SQL;
                 } else {
-                    //伝票明細（チェック有）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック有）
                     $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3964,7 +3991,7 @@ SQL;
     /**
      * [SVS_電子帳簿k]レコード取得処理。検索結果表示のためのデータ取得。
      *
-     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 3:科目合計, 4:伝票合計, 5:伝票明細)
+     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 8:  営業所合計, 3:科目合計, 4:伝票合計(店舗部門順), 5:伝票明細(店舗部門順), 9:伝票合計(仕入先営業所順), 10:伝票明細(仕入先営業所順))
      * @param string $matchCondition             条件に一致する明細のみ出力
      * @param string $createDate                 [SVS_電子帳簿k].[作成日時]
      * @param string $pageNumber                 [SVS_電子帳簿k].[ページ番号]
@@ -3979,7 +4006,8 @@ SQL;
             case "1":
             case "2":
             case "3":
-                //店舗、部門、科目合計
+            case "8":
+                //店舗、部門、営業所、科目合計
                 $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -4006,7 +4034,8 @@ SELECT [明細区分],
 SQL;
                 break;
             case "4":
-                //伝票合計
+            case "9":
+                //伝票合計(店舗部門順)、伝票合計(仕入先営業所順)
                 $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -4035,8 +4064,9 @@ SELECT [明細区分],
 SQL;
                 break;
             case "5":
+            case "10":
                 if ($matchCondition === "0") {
-                    //伝票明細（チェック無）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック無）
                     $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -4069,7 +4099,7 @@ SELECT [明細区分],
  ORDER BY [ページ行番号]
 SQL;
                 } else {
-                    //伝票明細（チェック有）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック有）
                     $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
