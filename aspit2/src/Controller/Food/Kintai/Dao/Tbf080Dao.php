@@ -1333,13 +1333,27 @@ SQL;
 SELECT 企業CD
   FROM B_勤怠実績締F2024 WITH(NOLOCK)
  WHERE 企業CD = :kigyoCode
-   AND 締年月度 >= :shimeNengetsu
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('shimeNengetsu', $shimeNengetsu);
-        return !$stmt->selectExistData();
+        if (!$stmt->selectExistData()) {
+            //勤怠締を1度も実行したことがない企業の場合
+            return true;
+        }
+
+        $sql = <<<SQL
+SELECT 企業CD
+  FROM B_勤怠実績締F WITH(NOLOCK)
+ WHERE 企業CD = :kigyoCode
+   AND (締年月度 < :shimeNengetsu_1 OR 締年月度PA < :shimeNengetsu_2)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('shimeNengetsu_1', $shimeNengetsu);
+        $stmt->bindStrValue('shimeNengetsu_2', $shimeNengetsu);
+        return $stmt->selectExistData();
     }
 
     /**
