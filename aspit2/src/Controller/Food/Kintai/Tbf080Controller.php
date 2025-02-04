@@ -2011,6 +2011,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $dao = new Tbf080Dao($this);
         $wkTenpoCode = [];
+        $fcOwnerKigyoCodeList = [];
         $returnData = ['existIsanPersonalCost' => false, 'existIsanPersonalCostPa' => false];
 
         //対象企業のﾏｽﾀﾃﾞｰﾀ取得
@@ -2024,7 +2025,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->getShimeData：企業設定単位の店舗情報取得');
-        $tenpoList = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria, $wkTenpoCode);
+        $tenpoList = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria, $wkTenpoCode, $fcOwnerKigyoCodeList);
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
@@ -2234,6 +2235,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         $dao = new Tbf080Dao($this);
         $KintaiMasterDao = new KintaiMasterDao($this);
         $wkTenpoCode = [];
+        $fcOwnerKigyoCodeList = [];
 
         if ($criteria['fcmode'] === FcMode::FC_SEE) {
             $wkKigyoCode = $kigyoCode;
@@ -2243,138 +2245,122 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
-        $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode);
+        $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode, $fcOwnerKigyoCodeList);
 
-        //FCｵｰﾅｰ企業CDの設定
-        $fcOwnerKigyoCode = '';
-        switch ($this->shimeTani) {
-            case '0': //企業
-                if ($this->getWorkComCode() == $kigyoCode) {
-                    $fcOwnerKigyoCode = '0';
-                } else {
-                    $fcOwnerKigyoCode = $kigyoCode;
-                }
-                break;
-            case '1': //直営/FC
-                $fcOwnerKigyoCode = $criteria['hidKigyoCode'];
-                break;
-            case '2': //FCｼﾞｰ
-                $fcOwnerKigyoCode = $this->getWorkComCode();
-                break;
-        }
+        foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
+            //B_勤怠実績締F2024の存在チェック
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の存在チェック');
+            $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode, $fcOwnerKigyoCode, $employeeKbn);
 
-        //B_勤怠実績締F2024の存在チェック
-        $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の存在チェック');
-        $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode, $fcOwnerKigyoCode, $employeeKbn);
-
-        if ($result) {
-            //B_勤怠実績締F2024の更新
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の更新');
-            $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-        } else {
-            //B_勤怠実績締F2024の登録
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録');
-            $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-        }
-
-        //WB_勤怠締対象に登録するデータの編集
-        //締単位
-        if ($criteria['fcmode'] === FcMode::NORMAL) {
-            if ($this->notEmpty($criteria['hidShimeTani'])) {
-                $shimeTani = $criteria['hidShimeTani'];
+            if ($result) {
+                //B_勤怠実績締F2024の更新
+                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の更新');
+                $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
             } else {
-                $shimeTani = '0';
+                //B_勤怠実績締F2024の登録
+                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録');
+                $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
             }
-        } else {
-            $shimeTani = '1';
-        }
-        //締開始日、締終了日
-        $this->getMasterData($criteria, $kigyoCode);
-        if ($employeeKbn === '0') {
-            $shimeFrom = $criteria['hidShimeDateFrom_' . $idx];
-            $shimeTo = $criteria['hidShimeDateTo_' . $idx];
-        } else {
-            $shimeFrom = $criteria['hidShimeDatePaFrom_' . $idx];
-            $shimeTo = $criteria['hidShimeDatePaTo_' . $idx];
-        }
-        //FCｵｰﾅｰ企業CD、参照企業CD
-        if ($criteria['fcmode'] === FcMode::NORMAL) {
-            //FC店舗設定を取得する
-            $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $wkTenpoCode[$idx]]);
-            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $wkTenpoCode[$idx]);
-            $fcTenpoConfig = ($kintaiMaster_tenpo->getByColName('FC企業CD') === '0') ? '0' : '1';
-            //FC店舗設定が1の場合はFCｵｰﾅｰ企業CDを設定する
-            if ($fcTenpoConfig === '1') {
-                $referenceKigyoCode = $kintaiMaster_tenpo->getByColName('FC企業CD');
+
+            //WB_勤怠締対象に登録するデータの編集
+            //締単位
+            if ($criteria['fcmode'] === FcMode::NORMAL) {
+                if ($this->notEmpty($criteria['hidShimeTani'])) {
+                    $shimeTani = $criteria['hidShimeTani'];
+                } else {
+                    $shimeTani = '0';
+                }
+            } else {
+                $shimeTani = '1';
+            }
+            //締開始日、締終了日
+            $this->getMasterData($criteria, $kigyoCode);
+            if ($employeeKbn === '0') {
+                $shimeFrom = $criteria['hidShimeDateFrom_' . $idx];
+                $shimeTo = $criteria['hidShimeDateTo_' . $idx];
+            } else {
+                $shimeFrom = $criteria['hidShimeDatePaFrom_' . $idx];
+                $shimeTo = $criteria['hidShimeDatePaTo_' . $idx];
+            }
+            //FCｵｰﾅｰ企業CD、参照企業CD
+            if ($criteria['fcmode'] === FcMode::NORMAL) {
+                //FC店舗設定を取得する
+                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $wkTenpoCode[$idx]]);
+                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $wkTenpoCode[$idx]);
+                $fcTenpoConfig = ($kintaiMaster_tenpo->getByColName('FC企業CD') === '0') ? '0' : '1';
+                //FC店舗設定が1の場合はFCｵｰﾅｰ企業CDを設定する
+                if ($fcTenpoConfig === '1') {
+                    $referenceKigyoCode = $kintaiMaster_tenpo->getByColName('FC企業CD');
+                } else {
+                    $referenceKigyoCode = $this->getWorkComCode();
+                }
             } else {
                 $referenceKigyoCode = $this->getWorkComCode();
             }
-        } else {
-            $referenceKigyoCode = $this->getWorkComCode();
-        }
-        //基点日
-        $this->getMasterData($criteria, $this->getWorkComCode());
-        $baseDate = $this->shimeDateFrom;
+            //基点日
+            $this->getMasterData($criteria, $this->getWorkComCode());
+            $baseDate = $this->shimeDateFrom;
 
-        //従業員マスタ復元登録区分
-        $restoreInsertKubun = 0;
-        //従業員マスタ復元実施区分
-        $restoreExecuteKubun = 0;
-        //当月度区分
-        $touGetsudoKubun = 0;
+            //従業員マスタ復元登録区分
+            $restoreInsertKubun = 0;
+            //従業員マスタ復元実施区分
+            $restoreExecuteKubun = 0;
+            //当月度区分
+            $touGetsudoKubun = 0;
 
-        //MNT_勤怠締解除可能企業に企業がある企業のみの処理
-        switch ($criteria['hidShoriKbn']) {
-            case '0':
-                //従業員マスタ復元実施区分
-                if ($criteria['hidJugyoinMaster'] === '0') {
-                    $restoreExecuteKubun = 1; //締解除時に戻す
-                } else {
-                    $restoreExecuteKubun = 2; //締解除時に戻さない
-                }
-                break;
-            case '1':
-                //従業員マスタ復元登録区分
-                if ($dao->selectExistMNTShimeCancel()) {
-                    $restoreInsertKubun = 1;//登録を行う
-                } else {
-                    $restoreInsertKubun = 2;//登録を行わない
-                }
-                break;
-            default:
-                break;
-        }
-
-        // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
-        if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
-            //当月度区分の登録
-            if ($shimeFrom <= $this->today && $this->today <= $shimeTo) {
-                $touGetsudoKubun = 1;//当月度である
-            } else {
-                $touGetsudoKubun = 2;//当月度ではない
+            //MNT_勤怠締解除可能企業に企業がある企業のみの処理
+            switch ($criteria['hidShoriKbn']) {
+                case '0':
+                    //従業員マスタ復元実施区分
+                    if ($criteria['hidJugyoinMaster'] === '0') {
+                        $restoreExecuteKubun = 1; //締解除時に戻す
+                    } else {
+                        $restoreExecuteKubun = 2; //締解除時に戻さない
+                    }
+                    break;
+                case '1':
+                    //従業員マスタ復元登録区分
+                    if ($dao->selectExistMNTShimeCancel()) {
+                        $restoreInsertKubun = 1;//登録を行う
+                    } else {
+                        $restoreInsertKubun = 2;//登録を行わない
+                    }
+                    break;
+                default:
+                    break;
             }
+
+            // 締処理 かつ MNT_勤怠締解除可能企業に企業登録がある
+            if ($criteria['hidShoriKbn'] === '0' && $dao->selectMNTKintaiShimeDay() !== '') {
+                //当月度区分の登録
+                if ($shimeFrom <= $this->today && $this->today <= $shimeTo) {
+                    $touGetsudoKubun = 1;//当月度である
+                } else {
+                    $touGetsudoKubun = 2;//当月度ではない
+                }
+            }
+
+            $data = [
+                'createDateTime'      => $criteria['createDateTime'],
+                'shimeGetsudo'        => $criteria['targetYm'],
+                'shimeTani'           => $shimeTani,
+                'kigyoCode'           => $wkKigyoCode,
+                'employeeKbn'         => $employeeKbn,
+                'shimeFrom'           => $shimeFrom,
+                'shimeTo'             => $shimeTo,
+                'baseDate'            => $baseDate,
+                'fcOwnerKigyoCode'    => $fcOwnerKigyoCode,
+                'referenceKigyoCode'  => $referenceKigyoCode,
+                'fcmode'              => $criteria['fcmode'],
+                'restoreInsertKubun'  => $restoreInsertKubun,
+                'restoreExecuteKubun' => $restoreExecuteKubun,
+                'touGetsudoKubun'     => $touGetsudoKubun
+            ];
+
+            //WB_勤怠締対象の登録
+            $this->logger->debug('Tbf080Controller->insertView02Shime：WB_勤怠締対象の登録');
+            $dao->insertKintaiShimeTarget($data);
         }
-
-        $data = [
-            'createDateTime'        => $criteria['createDateTime'],
-            'shimeGetsudo'          => $criteria['targetYm'],
-            'shimeTani'             => $shimeTani,
-            'kigyoCode'             => $wkKigyoCode,
-            'employeeKbn'           => $employeeKbn,
-            'shimeFrom'             => $shimeFrom,
-            'shimeTo'               => $shimeTo,
-            'baseDate'              => $baseDate,
-            'fcOwnerKigyoCode'      => $fcOwnerKigyoCode,
-            'referenceKigyoCode'    => $referenceKigyoCode,
-            'fcmode'                => $criteria['fcmode'],
-            'restoreInsertKubun'    => $restoreInsertKubun,
-            'restoreExecuteKubun'   => $restoreExecuteKubun,
-            'touGetsudoKubun'       => $touGetsudoKubun
-        ];
-
-        //WB_勤怠締対象の登録
-        $this->logger->debug('Tbf080Controller->insertView02Shime：WB_勤怠締対象の登録');
-        $dao->insertKintaiShimeTarget($data);
     }
 
     /**
