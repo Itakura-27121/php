@@ -2340,26 +2340,27 @@ class Tbf080Controller extends BaseAspitKintaiController
                 }
             }
 
-        $data = [
-            'createDateTime'        => $criteria['createDateTime'],
-            'shimeGetsudo'          => $criteria['targetYm'],
-            'shimeTani'             => $shimeTani,
-            'kigyoCode'             => $wkKigyoCode,
-            'employeeKbn'           => $employeeKbn,
-            'shimeFrom'             => $shimeFrom,
-            'shimeTo'               => $shimeTo,
-            'baseDate'              => $baseDate,
-            'fcOwnerKigyoCode'      => $fcOwnerKigyoCode,
-            'referenceKigyoCode'    => $referenceKigyoCode,
-            'fcmode'                => $criteria['fcmode'],
-            'restoreInsertKubun'    => $restoreInsertKubun,
-            'restoreExecuteKubun'   => $restoreExecuteKubun,
-            'touGetsudoKubun'       => $touGetsudoKubun
-        ];
+            $data = [
+                'createDateTime'      => $criteria['createDateTime'],
+                'shimeGetsudo'        => $criteria['targetYm'],
+                'shimeTani'           => $shimeTani,
+                'kigyoCode'           => $wkKigyoCode,
+                'employeeKbn'         => $employeeKbn,
+                'shimeFrom'           => $shimeFrom,
+                'shimeTo'             => $shimeTo,
+                'baseDate'            => $baseDate,
+                'fcOwnerKigyoCode'    => $fcOwnerKigyoCode,
+                'referenceKigyoCode'  => $referenceKigyoCode,
+                'fcmode'              => $criteria['fcmode'],
+                'restoreInsertKubun'  => $restoreInsertKubun,
+                'restoreExecuteKubun' => $restoreExecuteKubun,
+                'touGetsudoKubun'     => $touGetsudoKubun
+            ];
 
-        //WB_勤怠締対象の登録
-        $this->logger->debug('Tbf080Controller->insertView02Shime：WB_勤怠締対象の登録');
-        $dao->insertKintaiShimeTarget($data);
+            //WB_勤怠締対象の登録
+            $this->logger->debug('Tbf080Controller->insertView02Shime：WB_勤怠締対象の登録');
+            $dao->insertKintaiShimeTarget($data);
+        }
     }
 
     /**
