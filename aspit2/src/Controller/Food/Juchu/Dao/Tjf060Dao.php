@@ -3089,6 +3089,7 @@ SQL;
      * @param string            $autoKenpinKubun  自動検品区分
      * @param string            $motoDenpyoNumber 元企業伝票番号
      * @throws AspitDatabaseException DBエラー発生時。
+     * @throws AspitException         DBエラー発生時
      */
     public function executeTransactionSql(Tjf060RequestData $requestData, string $autoKenpinKubun, string $motoDenpyoNumber)
     {
@@ -3132,8 +3133,10 @@ SQL;
         //PW_違算チェック_複数伝票（ストアド実行）
         $this->executePWIsanCheckMultipleDenpyo($requestData->nowDateTime());
 
-        //売上伝票更新処理（ストアド）
-        $this->executePJUriageDenpyoUpdate($requestData);
+        if ($this->selectDenshiChobo()) {
+            //売上伝票更新処理（ストアド）
+            $this->executePJUriageDenpyoUpdate($requestData);
+        }
     }
 
     /**
@@ -4626,7 +4629,7 @@ SQL;
     }
 
     /**
-     * 電子帳簿利用ユーザ判定。
+     * 電子帳簿データ存在チェック。
      *
      * @param array $requestData 画面引継値
      * @return bool           True:電子帳簿データが存在する、False:電子帳簿データが存在しない
@@ -4671,6 +4674,7 @@ SQL;
 
     /**
      * [SVJ_納品明細書k_通常伝票] の登録処理（軽減税率開始日以降）
+     * 電子帳簿データから取得
      *
      * @param string $createDateTime 作成日時
      * @param array  $requestData    画面引継値
