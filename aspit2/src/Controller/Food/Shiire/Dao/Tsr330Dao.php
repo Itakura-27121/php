@@ -1348,10 +1348,10 @@ SQL;
             $eigyoushoCodeList_s = explode("\n", str_replace("\r\n", "\n", $criteria['eigyoushoCodeList_s']));
             $eigyoushoCodeList_s_unique = array_values(array_unique($eigyoushoCodeList_s));
             foreach ($eigyoushoCodeList_s_unique as $key => $row) {
-                // WS_電子帳簿_検索条件_入力科目コード 事前削除
+                // WS_電子帳簿_検索条件_入力営業所コード 事前削除
                 $this->logger->debug('Tsr330Dao->deleteEigyoushoCodeWorkByKey：ワークテーブル内のデータ事前削除');
                 $this->deleteEigyoushoCodeWorkByKey($createDateTime, $eigyoushoCodeList_s_unique[$key]);
-                // WS_電子帳簿_検索条件_入力科目コード 登録
+                // WS_電子帳簿_検索条件_入力営業所コード 登録
                 $this->logger->debug('Tsr330Dao->insertEigyoushoCodeWorkByCriteria：検索条件をワークテーブルに登録');
                 $this->insertEigyoushoCodeWorkByCriteria($createDateTime, $eigyoushoCodeList_s_unique[$key]);
             }
@@ -1362,10 +1362,10 @@ SQL;
             $eigyoushoName_s_unique = array_values(array_unique($eigyoushoName_s));
             foreach ($eigyoushoName_s_unique as $key => $row) {
                 if ($this->notEmpty($eigyoushoName_s_unique[$key])) {
-                    // WS_電子帳簿_検索条件_入力科目名 事前削除
+                    // WS_電子帳簿_検索条件_入力営業所名 事前削除
                     $this->logger->debug('Tsr330Dao->deleteEigyoushoNameWorkByKey：ワークテーブル内のデータ事前削除');
                     $this->deleteEigyoushoNameWorkByKey($createDateTime, $eigyoushoName_s_unique[$key]);
-                    // WS_電子帳簿_検索条件_入力科目名 登録
+                    // WS_電子帳簿_検索条件_入力営業所名 登録
                     $this->logger->debug('Tsr330Dao->insertEigyoushoNameWorkByCriteria：検索条件をワークテーブルに登録');
                     $this->insertEigyoushoNameWorkByCriteria($createDateTime, $eigyoushoName_s_unique[$key]);
                 }
