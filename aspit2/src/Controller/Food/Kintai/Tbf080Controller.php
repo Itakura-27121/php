@@ -2241,7 +2241,10 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
+
+        //FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ店舗CDの登録のあるFCｵｰﾅｰのリストを取得
         $fcOwnerKigyoCodeList = $dao->getFcOwnerKigyoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
+        //FCｵｰﾅｰ企業単位の登録のある店舗の先頭行を取得
         $tenpoCodeList = $dao->getTenpoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
         foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
