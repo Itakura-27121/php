@@ -2023,7 +2023,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->getShimeData：企業設定単位の店舗情報取得');
-        $tenpoList = implode(',', $dao->getKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria));
+        $tenpoList = implode(',', $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria));
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
@@ -2242,10 +2242,9 @@ class Tbf080Controller extends BaseAspitKintaiController
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
 
-        //FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ店舗CDの登録のあるFCｵｰﾅｰのリストを取得
-        $fcOwnerKigyoCodeList = $dao->getFcOwnerKigyoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
-        //FCｵｰﾅｰ企業単位の登録のある店舗の先頭行を取得
-        $tenpoCodeList = $dao->getTenpoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
+        //$fcOwnerKigyoCodeList = FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ店舗CDの登録のあるFCｵｰﾅｰのリスト
+        //$tenpoCodeList = FCｵｰﾅｰ企業単位の登録のある店舗の先頭行
+        list($tenpoCodeList, $fcOwnerKigyoCodeList) = $dao->selectKigyoSettingTenpoListForUpdate($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
         foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
             //B_勤怠実績締F2024の登録・更新処理
