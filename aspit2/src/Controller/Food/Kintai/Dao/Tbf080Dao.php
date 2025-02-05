@@ -1085,7 +1085,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]更新処理。
+     * [B_勤怠実績締F2024]登録・更新処理。
      *
      * @param string $employeeKbn      社員区分(0:社員、1:PA)
      * @param string $kigyoCode        企業CD
@@ -1093,59 +1093,43 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
+    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-UPDATE B_勤怠実績締F2024 SET
- 処理中ﾌﾗｸﾞ = 1
-,ﾕｰｻﾞID = :userId
-,更新日付 = GETDATE()
-WHERE 企業CD = :kigyoCode
-  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
-  AND 従業員区分 = :employeeKbn
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
-        $stmt->bindIntValue('employeeKbn', $employeeKbn);
-
-        //UPDATE実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F2024]登録処理。
-     *
-     * @param string $employeeKbn      社員区分(0:社員、1:PA)
-     * @param string $kigyoCode        企業CD
-     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO B_勤怠実績締F2024
-     ( 企業CD
-     , FCｵｰﾅｰ企業CD
-     , 従業員区分
-     , 処理中ﾌﾗｸﾞ
-     , ﾕｰｻﾞID
-     , 更新日付)
-VALUES
-     ( :kigyoCode
-     , :fcOwnerKigyoCode
-     , :employeeKbn
-     , 1
-     , :userId
-     , GETDATE())
+ MERGE INTO [B_勤怠実績締F2024]
+ USING (SELECT :kigyoCode AS 企業CD
+             , :fcOwnerKigyoCode AS FCｵｰﾅｰ企業CD
+             , :employeeKbn AS 従業員区分
+             , 1 AS 処理中ﾌﾗｸﾞ
+             , :userId AS ﾕｰｻﾞID
+             , Replace(CONVERT(VARCHAR,GetDate(),120),'-','/') AS 更新日付
+       ) AS WORK
+    ON [B_勤怠実績締F2024].[企業CD] = WORK.企業CD
+   AND [B_勤怠実績締F2024].[FCｵｰﾅｰ企業CD] = WORK.FCｵｰﾅｰ企業CD
+   AND [B_勤怠実績締F2024].[従業員区分] = WORK.従業員区分
+  WHEN MATCHED THEN
+UPDATE SET [処理中ﾌﾗｸﾞ] = WORK.処理中ﾌﾗｸﾞ
+         , [ﾕｰｻﾞID] = WORK.ﾕｰｻﾞID
+         , [更新日付] = WORK.更新日付
+  WHEN NOT MATCHED THEN
+INSERT (
+       [企業CD]
+     , [FCｵｰﾅｰ企業CD]
+     , [従業員区分]
+     , [処理中ﾌﾗｸﾞ]
+     , [ﾕｰｻﾞID]
+     , [更新日付]
+     )
+VALUES (
+       WORK.企業CD
+     , WORK.FCｵｰﾅｰ企業CD
+     , WORK.従業員区分
+     , WORK.処理中ﾌﾗｸﾞ
+     , WORK.ﾕｰｻﾞID
+     , WORK.更新日付
+     );
 SQL;
 
         //プリペアドステートメント
@@ -1155,7 +1139,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
 
-        //INSERT実行
+        //SQL実行
         return $stmt->executeSql();
     }
 

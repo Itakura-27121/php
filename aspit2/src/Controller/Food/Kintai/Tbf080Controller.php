@@ -2244,19 +2244,9 @@ class Tbf080Controller extends BaseAspitKintaiController
         list ($tenpoList, $wkTenpoCode, $fcOwnerKigyoCodeList) = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
         foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
-            //B_勤怠実績締F2024の存在チェック
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の存在チェック');
-            $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode, $fcOwnerKigyoCode, $employeeKbn);
-
-            if ($result) {
-                //B_勤怠実績締F2024の更新
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の更新');
-                $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-            } else {
-                //B_勤怠実績締F2024の登録
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録');
-                $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-            }
+            //B_勤怠実績締F2024の登録・更新処理
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録・更新処理');
+            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
 
             //WB_勤怠締対象に登録するデータの編集
             //締単位
