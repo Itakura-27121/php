@@ -236,17 +236,141 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @param array  $wkTenpoCode          店舗CD(参照渡し)
-     * @param array  $fcOwnerKigyoCodeList FCｵｰﾅｰ企業CD(参照渡し)
-     * @return string
-     * @throws AspitException DBエラー発生時
+     * @return string 店舗CD
+     * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria, array &$wkTenpoCode, array &$fcOwnerKigyoCodeList): string
+    public function getKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): string
     {
         $aspitSession = $this->getAspitSession();
+
+        //企業設定単位の店舗情報取得
+        if ($kigyoCode === $aspitSession->workComCode()) {
+            $sqlKigyoCode = '0';
+        } else {
+            $sqlKigyoCode = $kigyoCode;
+        }
+
+        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
+
+        $tenpoCode = '';
+        $kigyoTaniFlg = '1';
+        foreach ($array as $key => $row) {
+            if ($shimeTani === '0') {
+                //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
+                if ($row['FC店舗設定'] === '1') {
+                    $kigyoTaniFlg = '0';
+                }
+                if ($sqlKigyoCode === $row['設定対象企業CD']) {
+                    if ($this->notEmpty($tenpoCode)) {
+                        $tenpoCode .= ',';
+                    }
+                    $tenpoCode .= $row['店舗CD'];
+                }
+            } else {
+                if ($key > 0) {
+                    $tenpoCode .= ',';
+                }
+                $tenpoCode .= $row['店舗CD'];
+            }
+        }
+        //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
+        if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
+            $tenpoCode = '';
+        }
+
+        return $tenpoCode;
+    }
+
+    /**
+     * 企業設定単位の先頭店舗CDを取得する。
+     *
+     * @param string $fcmode               FCMode
+     * @param string $baseDate             閉店基点日
+     * @param string $shimeTani            締単位
+     * @param string $kigyoCode            企業CD
+     * @param array  $criteria             検索条件
+     *                                     [
+     *                                     'kigyoCode' =>'選択企業CD',
+     *                                     ]
+     * @return array 店舗CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getTenpoCodeList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
+    {
         $temp = '';
         $idx = 0;
-        $countFcOwnerKigyoCode = 0;
+        $wkTenpoCode = [];
+
+        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
+
+        //店舗CDを取得する
+        foreach ($array as $row) {
+            if ($temp !== $row['設定対象企業CD']) {
+                //企業設定単位の先頭の店舗コードを取得する
+                $wkTenpoCode[$idx] = $row['店舗CD'];
+                $temp = $row['設定対象企業CD'];
+                $idx += 1;
+            }
+        }
+        return $wkTenpoCode;
+    }
+
+    /**
+     * FCｵｰﾅｰ企業CDを取得する。
+     *
+     * @param string $fcmode               FCMode
+     * @param string $baseDate             閉店基点日
+     * @param string $shimeTani            締単位
+     * @param string $kigyoCode            企業CD
+     * @param array  $criteria             検索条件
+     *                                     [
+     *                                     'kigyoCode' =>'選択企業CD',
+     *                                     ]
+     * @return array FCｵｰﾅｰ企業CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getFcOwnerKigyoCodeList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
+    {
+        $aspitSession = $this->getAspitSession();
+
+        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
+
+        if ($kigyoCode === $aspitSession->workComCode()) {
+            $sqlKigyoCode = '0';
+        } else {
+            $sqlKigyoCode = $kigyoCode;
+        }
+
+        //FCｵｰﾅｰ企業CDを取得する
+        return array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+            if ($shimeTani === '0') {
+                if ($sqlKigyoCode === $item['設定対象企業CD']) {
+                    $carry[] = $item['FCｵｰﾅｰ企業CD'];
+                }
+            } else {
+                $carry[] = $item['FCｵｰﾅｰ企業CD'];
+            }
+            return array_unique($carry);
+        }, []);
+    }
+
+    /**
+     * 企業設定単位の店舗情報を取得する。
+     *
+     * @param string $fcmode               FCMode
+     * @param string $baseDate             閉店基点日
+     * @param string $shimeTani            締単位
+     * @param string $kigyoCode            企業CD
+     * @param array  $criteria             検索条件
+     *                                     [
+     *                                     'kigyoCode' =>'選択企業CD',
+     *                                     ]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
+    {
+        $aspitSession = $this->getAspitSession();
 
         //企業設定単位の店舗情報取得
         if ($kigyoCode === $aspitSession->workComCode()) {
@@ -314,47 +438,7 @@ SQL;
                 }
                 break;
         }
-        $array = $stmt->selectArrayData();
-
-        $tenpoCode = '';
-        $kigyoTaniFlg = '1';
-        foreach ($array as $key => $row) {
-            if ($temp !== $row['設定対象企業CD']) {
-                //企業設定単位の先頭の店舗コードを取得する
-                $wkTenpoCode[$idx] = $row['店舗CD'];
-                $temp = $row['設定対象企業CD'];
-                $idx += 1;
-            }
-            if ($shimeTani === '0') {
-                //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
-                if ($row['FC店舗設定'] === '1') {
-                    $kigyoTaniFlg = '0';
-                }
-                if ($sqlKigyoCode === $row['設定対象企業CD']) {
-                    if ($this->notEmpty($tenpoCode)) {
-                        $tenpoCode .= ',';
-                    }
-                    $tenpoCode .= $row['店舗CD'];
-                    $fcOwnerKigyoCodeList[$countFcOwnerKigyoCode] = $row['FCｵｰﾅｰ企業CD'];
-                    $countFcOwnerKigyoCode += 1;
-                }
-            } else {
-                if ($key > 0) {
-                    $tenpoCode .= ',';
-                }
-                $tenpoCode .= $row['店舗CD'];
-                $fcOwnerKigyoCodeList[$countFcOwnerKigyoCode] = $row['FCｵｰﾅｰ企業CD'];
-                $countFcOwnerKigyoCode += 1;
-            }
-        }
-        //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
-        if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
-            $tenpoCode = '';
-        }
-        //FCｵｰﾅｰ企業CDの重複を削除する
-        $fcOwnerKigyoCodeList = array_unique($fcOwnerKigyoCodeList);
-
-        return $tenpoCode;
+        return $stmt->selectArrayData();
     }
 
     /**
@@ -1077,7 +1161,7 @@ SQL;
     }
 
     /**
-     * [B_勤怠実績締F2024]更新処理。
+     * [B_勤怠実績締F2024]登録・更新処理。
      *
      * @param string $employeeKbn      社員区分(0:社員、1:PA)
      * @param string $kigyoCode        企業CD
@@ -1085,59 +1169,43 @@ SQL;
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
+    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-UPDATE B_勤怠実績締F2024 SET
- 処理中ﾌﾗｸﾞ = 1
-,ﾕｰｻﾞID = :userId
-,更新日付 = GETDATE()
-WHERE 企業CD = :kigyoCode
-  AND FCｵｰﾅｰ企業CD = :fcOwnerKigyoCode
-  AND 従業員区分 = :employeeKbn
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
-        $stmt->bindIntValue('employeeKbn', $employeeKbn);
-
-        //UPDATE実行
-        return $stmt->executeSql();
-    }
-
-    /**
-     * [B_勤怠実績締F2024]登録処理。
-     *
-     * @param string $employeeKbn      社員区分(0:社員、1:PA)
-     * @param string $kigyoCode        企業CD
-     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
-     * @return int
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertKintaiResultShimeForSingle(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
-    {
-        $aspitSession = $this->getAspitSession();
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO B_勤怠実績締F2024
-     ( 企業CD
-     , FCｵｰﾅｰ企業CD
-     , 従業員区分
-     , 処理中ﾌﾗｸﾞ
-     , ﾕｰｻﾞID
-     , 更新日付)
-VALUES
-     ( :kigyoCode
-     , :fcOwnerKigyoCode
-     , :employeeKbn
-     , 1
-     , :userId
-     , GETDATE())
+ MERGE INTO [B_勤怠実績締F2024]
+ USING (SELECT :kigyoCode AS 企業CD
+             , :fcOwnerKigyoCode AS FCｵｰﾅｰ企業CD
+             , :employeeKbn AS 従業員区分
+             , 1 AS 処理中ﾌﾗｸﾞ
+             , :userId AS ﾕｰｻﾞID
+             , Replace(CONVERT(VARCHAR,GetDate(),120),'-','/') AS 更新日付
+       ) AS WORK
+    ON [B_勤怠実績締F2024].[企業CD] = WORK.企業CD
+   AND [B_勤怠実績締F2024].[FCｵｰﾅｰ企業CD] = WORK.FCｵｰﾅｰ企業CD
+   AND [B_勤怠実績締F2024].[従業員区分] = WORK.従業員区分
+  WHEN MATCHED THEN
+UPDATE SET [処理中ﾌﾗｸﾞ] = WORK.処理中ﾌﾗｸﾞ
+         , [ﾕｰｻﾞID] = WORK.ﾕｰｻﾞID
+         , [更新日付] = WORK.更新日付
+  WHEN NOT MATCHED THEN
+INSERT (
+       [企業CD]
+     , [FCｵｰﾅｰ企業CD]
+     , [従業員区分]
+     , [処理中ﾌﾗｸﾞ]
+     , [ﾕｰｻﾞID]
+     , [更新日付]
+     )
+VALUES (
+       WORK.企業CD
+     , WORK.FCｵｰﾅｰ企業CD
+     , WORK.従業員区分
+     , WORK.処理中ﾌﾗｸﾞ
+     , WORK.ﾕｰｻﾞID
+     , WORK.更新日付
+     );
 SQL;
 
         //プリペアドステートメント
@@ -1147,7 +1215,7 @@ SQL;
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
 
-        //INSERT実行
+        //SQL実行
         return $stmt->executeSql();
     }
 

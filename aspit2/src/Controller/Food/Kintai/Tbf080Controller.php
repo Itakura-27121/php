@@ -2010,8 +2010,6 @@ class Tbf080Controller extends BaseAspitKintaiController
     {
         //・変数初期化処理
         $dao = new Tbf080Dao($this);
-        $wkTenpoCode = [];
-        $fcOwnerKigyoCodeList = [];
         $returnData = ['existIsanPersonalCost' => false, 'existIsanPersonalCostPa' => false];
 
         //対象企業のﾏｽﾀﾃﾞｰﾀ取得
@@ -2025,7 +2023,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->getShimeData：企業設定単位の店舗情報取得');
-        $tenpoList = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria, $wkTenpoCode, $fcOwnerKigyoCodeList);
+        $tenpoList = $dao->getKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria);
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
@@ -2234,8 +2232,6 @@ class Tbf080Controller extends BaseAspitKintaiController
         //・変数初期化処理
         $dao = new Tbf080Dao($this);
         $KintaiMasterDao = new KintaiMasterDao($this);
-        $wkTenpoCode = [];
-        $fcOwnerKigyoCodeList = [];
 
         if ($criteria['fcmode'] === FcMode::FC_SEE) {
             $wkKigyoCode = $kigyoCode;
@@ -2245,22 +2241,13 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
-        $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria, $wkTenpoCode, $fcOwnerKigyoCodeList);
+        $fcOwnerKigyoCodeList = $dao->getFcOwnerKigyoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
+        $wkTenpoCode = $dao->getTenpoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
         foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
-            //B_勤怠実績締F2024の存在チェック
-            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の存在チェック');
-            $result = $dao->selectKintaiResultShimeForExistCheck($wkKigyoCode, $fcOwnerKigyoCode, $employeeKbn);
-
-            if ($result) {
-                //B_勤怠実績締F2024の更新
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の更新');
-                $dao->updateKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-            } else {
-                //B_勤怠実績締F2024の登録
-                $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録');
-                $dao->insertKintaiResultShimeForSingle($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
-            }
+            //B_勤怠実績締F2024の登録・更新処理
+            $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録・更新処理');
+            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
 
             //WB_勤怠締対象に登録するデータの編集
             //締単位
@@ -2282,7 +2269,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $shimeFrom = $criteria['hidShimeDatePaFrom_' . $idx];
                 $shimeTo = $criteria['hidShimeDatePaTo_' . $idx];
             }
-            //FCｵｰﾅｰ企業CD、参照企業CD
+            //参照企業CD
             if ($criteria['fcmode'] === FcMode::NORMAL) {
                 //FC店舗設定を取得する
                 $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $wkTenpoCode[$idx]]);
