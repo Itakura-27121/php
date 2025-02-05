@@ -336,7 +336,7 @@ SQL;
         }
 
         //FCｵｰﾅｰ企業CDを取得する
-        return array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+        return array_unique(array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
             if ($shimeTani === '0') {
                 if ($sqlKigyoCode === $item['設定対象企業CD']) {
                     $carry[] = $item['FCｵｰﾅｰ企業CD'];
@@ -344,8 +344,8 @@ SQL;
             } else {
                 $carry[] = $item['FCｵｰﾅｰ企業CD'];
             }
-            return array_unique($carry);
-        }, []);
+            return $carry;
+        }, []));
     }
 
     /**
