@@ -236,17 +236,15 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @param array  $wkTenpoCode          店舗CD(参照渡し)
-     * @param array  $fcOwnerKigyoCodeList FCｵｰﾅｰ企業CD(参照渡し)
-     * @return string
+     * @return array
      * @throws AspitException DBエラー発生時
      */
-    public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria, array &$wkTenpoCode, array &$fcOwnerKigyoCodeList): string
+    public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
     {
         $aspitSession = $this->getAspitSession();
         $temp = '';
         $idx = 0;
-        $countFcOwnerKigyoCode = 0;
+        $wkTenpoCode = [];
 
         //企業設定単位の店舗情報取得
         if ($kigyoCode === $aspitSession->workComCode()) {
@@ -319,12 +317,6 @@ SQL;
         $tenpoCode = '';
         $kigyoTaniFlg = '1';
         foreach ($array as $key => $row) {
-            if ($temp !== $row['設定対象企業CD']) {
-                //企業設定単位の先頭の店舗コードを取得する
-                $wkTenpoCode[$idx] = $row['店舗CD'];
-                $temp = $row['設定対象企業CD'];
-                $idx += 1;
-            }
             if ($shimeTani === '0') {
                 //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
                 if ($row['FC店舗設定'] === '1') {
@@ -335,26 +327,42 @@ SQL;
                         $tenpoCode .= ',';
                     }
                     $tenpoCode .= $row['店舗CD'];
-                    $fcOwnerKigyoCodeList[$countFcOwnerKigyoCode] = $row['FCｵｰﾅｰ企業CD'];
-                    $countFcOwnerKigyoCode += 1;
                 }
             } else {
                 if ($key > 0) {
                     $tenpoCode .= ',';
                 }
                 $tenpoCode .= $row['店舗CD'];
-                $fcOwnerKigyoCodeList[$countFcOwnerKigyoCode] = $row['FCｵｰﾅｰ企業CD'];
-                $countFcOwnerKigyoCode += 1;
             }
         }
         //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
         if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
             $tenpoCode = '';
         }
-        //FCｵｰﾅｰ企業CDの重複を削除する
-        $fcOwnerKigyoCodeList = array_unique($fcOwnerKigyoCodeList);
 
-        return $tenpoCode;
+        //店舗CDを取得する
+        foreach ($array as $row) {
+            if ($temp !== $row['設定対象企業CD']) {
+                //企業設定単位の先頭の店舗コードを取得する
+                $wkTenpoCode[$idx] = $row['店舗CD'];
+                $temp = $row['設定対象企業CD'];
+                $idx += 1;
+            }
+        }
+
+        //FCｵｰﾅｰ企業CDを取得する
+        $fcOwnerKigyoCodeList = array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+            if ($shimeTani === '0') {
+                if ($sqlKigyoCode === $item['設定対象企業CD']) {
+                    $carry[] = $item['FCｵｰﾅｰ企業CD'];
+                }
+            } else {
+                $carry[] = $item['FCｵｰﾅｰ企業CD'];
+            }
+            return array_unique($carry);
+        }, []);
+
+        return [$tenpoCode, $wkTenpoCode, $fcOwnerKigyoCodeList];
     }
 
     /**
