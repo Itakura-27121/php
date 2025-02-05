@@ -226,7 +226,7 @@ SQL;
     }
 
     /**
-     * 企業設定単位の店舗情報を取得する。
+     * 企業設定単位の店舗CDを取得する。
      *
      * @param string $fcmode               FCMode
      * @param string $baseDate             閉店基点日
@@ -236,10 +236,10 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @return string 店舗CD
+     * @return array 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function getKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): string
+    public function getKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
     {
         $aspitSession = $this->getAspitSession();
 
@@ -252,33 +252,27 @@ SQL;
 
         $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
 
-        $tenpoCode = '';
+        $tenpoCodeList = [];
         $kigyoTaniFlg = '1';
-        foreach ($array as $key => $row) {
+        foreach ($array as $row) {
             if ($shimeTani === '0') {
                 //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
                 if ($row['FC店舗設定'] === '1') {
                     $kigyoTaniFlg = '0';
                 }
                 if ($sqlKigyoCode === $row['設定対象企業CD']) {
-                    if ($this->notEmpty($tenpoCode)) {
-                        $tenpoCode .= ',';
-                    }
-                    $tenpoCode .= $row['店舗CD'];
+                    $tenpoCodeList[] = $row['店舗CD'];
                 }
             } else {
-                if ($key > 0) {
-                    $tenpoCode .= ',';
-                }
-                $tenpoCode .= $row['店舗CD'];
+                $tenpoCodeList[] = $row['店舗CD'];
             }
         }
         //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
         if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
-            $tenpoCode = '';
+            $tenpoCodeList = [];
         }
 
-        return $tenpoCode;
+        return $tenpoCodeList;
     }
 
     /**
