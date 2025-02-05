@@ -2023,7 +2023,7 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->getShimeData：企業設定単位の店舗情報取得');
-        $tenpoList = $dao->getKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria);
+        $tenpoList = implode(',', $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria));
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
@@ -2241,8 +2241,10 @@ class Tbf080Controller extends BaseAspitKintaiController
 
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
-        $fcOwnerKigyoCodeList = $dao->getFcOwnerKigyoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
-        $wkTenpoCode = $dao->getTenpoCodeList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
+
+        //$fcOwnerKigyoCodeList = FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ店舗CDの登録のあるFCｵｰﾅｰのリスト
+        //$tenpoCodeList = FCｵｰﾅｰ企業単位の登録のある店舗の先頭行
+        list($tenpoCodeList, $fcOwnerKigyoCodeList) = $dao->selectKigyoSettingTenpoListForUpdate($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
         foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
             //B_勤怠実績締F2024の登録・更新処理
@@ -2272,8 +2274,8 @@ class Tbf080Controller extends BaseAspitKintaiController
             //参照企業CD
             if ($criteria['fcmode'] === FcMode::NORMAL) {
                 //FC店舗設定を取得する
-                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $wkTenpoCode[$idx]]);
-                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $wkTenpoCode[$idx]);
+                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $tenpoCodeList[$idx]]);
+                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCodeList[$idx]);
                 $fcTenpoConfig = ($kintaiMaster_tenpo->getByColName('FC企業CD') === '0') ? '0' : '1';
                 //FC店舗設定が1の場合はFCｵｰﾅｰ企業CDを設定する
                 if ($fcTenpoConfig === '1') {

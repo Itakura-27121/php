@@ -226,7 +226,7 @@ SQL;
     }
 
     /**
-     * 企業設定単位の店舗情報を取得する。
+     * 企業設定単位の店舗CDを取得する。
      *
      * @param string $fcmode               FCMode
      * @param string $baseDate             閉店基点日
@@ -236,139 +236,10 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @return string 店舗CD
+     * @return array 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function getKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): string
-    {
-        $aspitSession = $this->getAspitSession();
-
-        //企業設定単位の店舗情報取得
-        if ($kigyoCode === $aspitSession->workComCode()) {
-            $sqlKigyoCode = '0';
-        } else {
-            $sqlKigyoCode = $kigyoCode;
-        }
-
-        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
-
-        $tenpoCode = '';
-        $kigyoTaniFlg = '1';
-        foreach ($array as $key => $row) {
-            if ($shimeTani === '0') {
-                //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
-                if ($row['FC店舗設定'] === '1') {
-                    $kigyoTaniFlg = '0';
-                }
-                if ($sqlKigyoCode === $row['設定対象企業CD']) {
-                    if ($this->notEmpty($tenpoCode)) {
-                        $tenpoCode .= ',';
-                    }
-                    $tenpoCode .= $row['店舗CD'];
-                }
-            } else {
-                if ($key > 0) {
-                    $tenpoCode .= ',';
-                }
-                $tenpoCode .= $row['店舗CD'];
-            }
-        }
-        //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
-        if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
-            $tenpoCode = '';
-        }
-
-        return $tenpoCode;
-    }
-
-    /**
-     * 企業設定単位の先頭店舗CDを取得する。
-     *
-     * @param string $fcmode               FCMode
-     * @param string $baseDate             閉店基点日
-     * @param string $shimeTani            締単位
-     * @param string $kigyoCode            企業CD
-     * @param array  $criteria             検索条件
-     *                                     [
-     *                                     'kigyoCode' =>'選択企業CD',
-     *                                     ]
-     * @return array 店舗CDリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function getTenpoCodeList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
-    {
-        $temp = '';
-        $idx = 0;
-        $wkTenpoCode = [];
-
-        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
-
-        //店舗CDを取得する
-        foreach ($array as $row) {
-            if ($temp !== $row['設定対象企業CD']) {
-                //企業設定単位の先頭の店舗コードを取得する
-                $wkTenpoCode[$idx] = $row['店舗CD'];
-                $temp = $row['設定対象企業CD'];
-                $idx += 1;
-            }
-        }
-        return $wkTenpoCode;
-    }
-
-    /**
-     * FCｵｰﾅｰ企業CDを取得する。
-     *
-     * @param string $fcmode               FCMode
-     * @param string $baseDate             閉店基点日
-     * @param string $shimeTani            締単位
-     * @param string $kigyoCode            企業CD
-     * @param array  $criteria             検索条件
-     *                                     [
-     *                                     'kigyoCode' =>'選択企業CD',
-     *                                     ]
-     * @return array FCｵｰﾅｰ企業CDリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function getFcOwnerKigyoCodeList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
-    {
-        $aspitSession = $this->getAspitSession();
-
-        $array = $this->selectKigyoSettingTenpoList($fcmode, $baseDate, $shimeTani, $kigyoCode, $criteria);
-
-        if ($kigyoCode === $aspitSession->workComCode()) {
-            $sqlKigyoCode = '0';
-        } else {
-            $sqlKigyoCode = $kigyoCode;
-        }
-
-        //FCｵｰﾅｰ企業CDを取得する
-        return array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
-            if ($shimeTani === '0') {
-                if ($sqlKigyoCode === $item['設定対象企業CD']) {
-                    $carry[] = $item['FCｵｰﾅｰ企業CD'];
-                }
-            } else {
-                $carry[] = $item['FCｵｰﾅｰ企業CD'];
-            }
-            return array_unique($carry);
-        }, []);
-    }
-
-    /**
-     * 企業設定単位の店舗情報を取得する。
-     *
-     * @param string $fcmode               FCMode
-     * @param string $baseDate             閉店基点日
-     * @param string $shimeTani            締単位
-     * @param string $kigyoCode            企業CD
-     * @param array  $criteria             検索条件
-     *                                     [
-     *                                     'kigyoCode' =>'選択企業CD',
-     *                                     ]
-     * @return array
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
+    public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
     {
         $aspitSession = $this->getAspitSession();
 
@@ -387,9 +258,7 @@ SQL;
 
         //SQL構築
         $sql = ' SELECT';
-        $sql .= '  企業CD';
-        $sql .= ' ,店舗CD';
-        $sql .= ' ,FCｵｰﾅｰ企業CD';
+        $sql .= '  店舗CD';
         $sql .= ' ,設定対象企業CD';
         $sql .= ' ,FC店舗設定';
         $sql .= ' FROM (';
@@ -438,7 +307,140 @@ SQL;
                 }
                 break;
         }
-        return $stmt->selectArrayData();
+        $array = $stmt->selectArrayData();
+
+        $tenpoCodeList = [];
+        $kigyoTaniFlg = '1';
+        foreach ($array as $row) {
+            if ($shimeTani === '0') {
+                //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
+                if ($row['FC店舗設定'] === '1') {
+                    $kigyoTaniFlg = '0';
+                }
+                if ($sqlKigyoCode === $row['設定対象企業CD']) {
+                    $tenpoCodeList[] = $row['店舗CD'];
+                }
+            } else {
+                $tenpoCodeList[] = $row['店舗CD'];
+            }
+        }
+        //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
+        if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
+            $tenpoCodeList = [];
+        }
+
+        return $tenpoCodeList;
+    }
+
+    /**
+     * 企業設定単位の先頭店舗CD, FCｵｰﾅｰ企業CDを取得する。
+     *
+     * @param string $fcmode               FCMode
+     * @param string $baseDate             閉店基点日
+     * @param string $shimeTani            締単位
+     * @param string $kigyoCode            企業CD
+     * @param array  $criteria             検索条件
+     *                                     [
+     *                                     'kigyoCode' =>'選択企業CD',
+     *                                     ]
+     * @return array 店舗CDリスト, FCｵｰﾅｰ企業CDリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKigyoSettingTenpoListForUpdate(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
+    {
+        $aspitSession = $this->getAspitSession();
+        $temp = '';
+        $idx = 0;
+        $wkTenpoCode = [];
+
+        if ($kigyoCode === $aspitSession->workComCode()) {
+            $sqlKigyoCode = '0';
+        } else {
+            $sqlKigyoCode = $kigyoCode;
+        }
+
+        if ($this->notEmpty($criteria['kigyoCode'])) {
+            $crKigyoCode = $criteria['kigyoCode'];
+        } else {
+            $crKigyoCode = $criteria['hidKigyoCode'];
+        }
+
+        //SQL構築
+        $sql = ' SELECT';
+        $sql .= '  店舗CD';
+        $sql .= ' ,FCｵｰﾅｰ企業CD';
+        $sql .= ' ,設定対象企業CD';
+        $sql .= ' FROM (';
+        switch ($shimeTani) {
+            case '0':
+                $sql .= $this->getKintaiCheckKubunSql($fcmode, $baseDate, '0', '0');
+                break;
+            case '1':
+                $sql .= $this->getKintaiCheckKubunSql($fcmode, $baseDate, '0', $crKigyoCode);
+                break;
+            case '2':
+                $sql .= $this->getKintaiCheckKubunSql($fcmode, $baseDate, $crKigyoCode, '0');
+                break;
+        }
+        $sql .= ' ) AS WK_店舗ﾘｽﾄ';
+        switch ($shimeTani) {
+            case '1':
+                //締単位が【直営】の場合、直営店舗のみ取得の条件絞込み
+                if ($crKigyoCode === '0') {
+                    $sql .= ' WHERE FCｵｰﾅｰ企業CD = :kigyoCode_2';
+                }
+                break;
+            case '2':
+                //【FCｼﾞｰ機能】企業選択なしの場合、対象企業の店舗取得
+                if ($crKigyoCode === '0') {
+                    $sql .= ' WHERE 企業CD = :kigyoCode_2';
+                }
+                break;
+        }
+        $sql .= ' ORDER BY 企業CD, 設定対象企業CD, 店舗CD';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedTenpoValue($stmt, $fcmode, TenpoKubun::ALL, $baseDate, '');
+        if ($fcmode === FcMode::NORMAL && $crKigyoCode !== '0' && $shimeTani === '1') {
+            $stmt->bindIntValue('fcOwnerKigyoCode_1', $crKigyoCode);
+        }
+        if ($crKigyoCode !== '0' && $shimeTani === '2') {
+            $stmt->bindIntValue('kigyoCode_1', $crKigyoCode);
+        }
+        switch ($shimeTani) {
+            case '1':
+            case '2':
+                if ($crKigyoCode === '0') {
+                    $stmt->bindIntValue('kigyoCode_2', $sqlKigyoCode);
+                }
+                break;
+        }
+        $array = $stmt->selectArrayData();
+
+        //店舗CDを取得する
+        foreach ($array as $row) {
+            if ($temp !== $row['設定対象企業CD']) {
+                //企業設定単位の先頭の店舗コードを取得する
+                $wkTenpoCode[$idx] = $row['店舗CD'];
+                $temp = $row['設定対象企業CD'];
+                $idx += 1;
+            }
+        }
+
+        //FCｵｰﾅｰ企業CDを取得する
+        $fcOwnerKigyoCodeList = array_unique(array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+            if ($shimeTani === '0') {
+                if ($sqlKigyoCode === $item['設定対象企業CD']) {
+                    $carry[] = $item['FCｵｰﾅｰ企業CD'];
+                }
+            } else {
+                $carry[] = $item['FCｵｰﾅｰ企業CD'];
+            }
+            return $carry;
+        }, []));
+
+        return [$wkTenpoCode, $fcOwnerKigyoCodeList];
     }
 
     /**
