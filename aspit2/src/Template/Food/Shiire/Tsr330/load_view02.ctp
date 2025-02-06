@@ -20,12 +20,15 @@ use App\View\AspitFoodView;
  * @var bool          $reducedTaxRateStartFlag
  *
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
+ * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
  */
 ?>
 
 <?php if (count($searchResult) > 0): ?>
     <?php if ($isShowAttentionMessage): ?>
-        <div class="notice-taxRate">※年月日が<?= h($meisaiFormData['reducedTaxRateStartDate']); ?>を含む月度より前の税抜仕入金額は内税込み、消費税は外税消費税となります</div>
+        <div class="notice-taxRate">※年月日が<?= h($meisaiFormData['reducedTaxRateStartDate']); ?>
+            を含む月度より前の税抜仕入金額は内税込み、消費税は外税消費税となります
+        </div>
     <?php endif; ?>
     <?= $this->Form->create(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div class="flexbox-flex-start">
@@ -41,11 +44,11 @@ use App\View\AspitFoodView;
         <?php endif; ?>
     </div>
     <div id="detailArea">
-        <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3"): ?>
+        <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
         <table id="detailTableTSR330_meisai_tenpo" class="detail-table">
-            <?php elseif ($meisaiOutputContentsMethod === "4"): ?>
+            <?php elseif ($meisaiOutputContentsMethod === "4" || $meisaiOutputContentsMethod === "9"): ?>
             <table id="detailTableTSR330_meisai_voucherSum" class="detail-table">
-                <?php elseif ($meisaiOutputContentsMethod === "5"): ?>
+                <?php elseif ($meisaiOutputContentsMethod === "5" || $meisaiOutputContentsMethod === "10"): ?>
                 <?php
                 if ($reducedTaxRateStartFlag):
                     $className = 'reduced-tax-rate-after';
@@ -56,7 +59,7 @@ use App\View\AspitFoodView;
                 <table id="detailTableTSR330_meisai_voucher" class="detail-table <?= h($className) ?>">
                     <?php endif; ?>
                     <thead id="meisai_Head">
-                    <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3"): ?>
+                    <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
                         <tr>
                             <?php if ($meisaiOutputContentsMethod === "1"): ?>
                                 <td class="meisai-head-tenpo-col1">店舗コード</td>
@@ -67,6 +70,9 @@ use App\View\AspitFoodView;
                             <?php elseif ($meisaiOutputContentsMethod === "3"): ?>
                                 <td class="meisai-head-tenpo-col1">科目コード</td>
                                 <td class="meisai-head-tenpo-col2">科目名</td>
+                            <?php elseif ($meisaiOutputContentsMethod === "8"): ?>
+                                <td class="meisai-head-tenpo-col1">営業所コード</td>
+                                <td class="meisai-head-tenpo-col2">営業所名</td>
                             <?php endif; ?>
                             <td class="meisai-head-tenpo-col3">
                                 <?php if (!$reducedTaxRateStartFlag): ?>
@@ -78,7 +84,7 @@ use App\View\AspitFoodView;
                             <td class="meisai-head-tenpo-col4">消費税</td>
                             <td class="meisai-head-tenpo-col5">税込仕入金額</td>
                         </tr>
-                    <?php elseif ($meisaiOutputContentsMethod === "4"): ?>
+                    <?php elseif ($meisaiOutputContentsMethod === "4" || $meisaiOutputContentsMethod === "9"): ?>
                         <tr>
                             <td class="meisai-head-voucherSum-col1">年月日</td>
                             <td class="meisai-head-voucherSum-col2">伝票番号</td>
@@ -93,7 +99,7 @@ use App\View\AspitFoodView;
                             <td class="meisai-head-voucherSum-col5">消費税</td>
                             <td class="meisai-head-voucherSum-col6">税込仕入金額</td>
                         </tr>
-                    <?php elseif ($meisaiOutputContentsMethod === "5"): ?>
+                    <?php elseif ($meisaiOutputContentsMethod === "5" || $meisaiOutputContentsMethod === "10"): ?>
                         <tr>
                             <td class="meisai-head-voucher-col1">年月日</td>
                             <td class="meisai-head-voucher-col2">伝票番号</td>
@@ -117,9 +123,9 @@ use App\View\AspitFoodView;
                                     仕入金額
                                 <?php else: ?>
                                     <?php if ($meisaiOutputContentsCheckBox === "0"): ?>
-                                            税抜仕入金額
+                                        税抜仕入金額
                                     <?php else: ?>
-                                            <?= h($searchResult[0]['仕入金額ラベル']) ?>
+                                        <?= h($searchResult[0]['仕入金額ラベル']) ?>
                                     <?php endif; ?>
                                 <?php endif; ?>
                             </td>
@@ -133,35 +139,35 @@ use App\View\AspitFoodView;
                     <tbody id="meisai_Body">
                     <?php foreach ($searchResult as $key => $row): ?>
                         <?php /*▼▼▼ 改ページ、小計のヘッダ ▼▼▼*/ ?>
-                        <?php if ($row['明細区分'] === "1" || $row['明細区分'] === "4" || $row['明細区分'] === "5" || $row['明細区分'] === "6" || $row['明細区分'] === "7" || $row['明細区分'] === "8"): ?>
+                        <?php if ($row['明細区分'] === "1" || $row['明細区分'] === "4" || $row['明細区分'] === "5" || $row['明細区分'] === "6" || $row['明細区分'] === "7" || $row['明細区分'] === "8" || $row['明細区分'] === "17"): ?>
                             <tr class="meisai-header-line-<?= h($row['明細区分']) ?>">
-                                <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3"): ?>
-                                    <td class="meisai-header" colspan="5">
-                                <?php elseif ($meisaiOutputContentsMethod === "4"): ?>
-                                    <td class="meisai-header" colspan="6">
-                                <?php elseif ($meisaiOutputContentsMethod === "5"): ?>
+                                <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
+                                <td class="meisai-header" colspan="5">
+                                    <?php elseif ($meisaiOutputContentsMethod === "4" || $meisaiOutputContentsMethod === "9"): ?>
+                                <td class="meisai-header" colspan="6">
+                                    <?php elseif ($meisaiOutputContentsMethod === "5" || $meisaiOutputContentsMethod === "10"): ?>
                                     <?php if ($meisaiOutputContentsCheckBox === "0"): ?>
-                                        <?php if ($reducedTaxRateStartFlag): ?>
-                                            <td class="meisai-header" colspan="12">
-                                        <?php else: ?>
-                                            <td class="meisai-header" colspan="11">
-                                        <?php endif; ?>
+                                    <?php if ($reducedTaxRateStartFlag): ?>
+                                <td class="meisai-header" colspan="12">
                                     <?php else: ?>
-                                        <?php if ($reducedTaxRateStartFlag): ?>
-                                            <td class="meisai-header" colspan="10">
-                                        <?php else: ?>
-                                            <td class="meisai-header" colspan="9">
-                                        <?php endif; ?>
+                                <td class="meisai-header" colspan="11">
                                     <?php endif; ?>
-                                <?php endif; ?>
+                                    <?php else: ?>
+                                    <?php if ($reducedTaxRateStartFlag): ?>
+                                <td class="meisai-header" colspan="10">
+                                    <?php else: ?>
+                                <td class="meisai-header" colspan="9">
+                                    <?php endif; ?>
+                                    <?php endif; ?>
+                                    <?php endif; ?>
                                     <span><?= h($row['明細表示左']) ?></span>
                                 </td>
                             </tr>
                         <?php endif; ?>
                         <?php /*▼▼▼ 明細出力 ▼▼▼*/ ?>
                         <?php if ($row['明細区分'] === "9"): ?>
-                            <?php /*▼▼▼ 明細出力単位：店舗/部門/科目合計 ▼▼▼*/ ?>
-                            <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3"): ?>
+                            <?php /*▼▼▼ 明細出力単位：店舗/部門/営業所/科目合計 ▼▼▼*/ ?>
+                            <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
                                 <tr>
                                     <td class="meisai-data-tenpo-col1">
                                         <span><?= h($row['明細表示CD']) ?></span>
@@ -188,7 +194,7 @@ use App\View\AspitFoodView;
                                     </td>
                                 </tr>
                                 <?php /*▼▼▼ 明細出力単位：伝票合計 ▼▼▼*/ ?>
-                            <?php elseif ($meisaiOutputContentsMethod === "4"): ?>
+                            <?php elseif ($meisaiOutputContentsMethod === "4" || $meisaiOutputContentsMethod === "9"): ?>
                                 <tr>
                                     <td class="meisai-data-voucherSum-col1">
                                         <span><?= h($row['精算仕入日']) ?></span>
@@ -218,7 +224,7 @@ use App\View\AspitFoodView;
                                     </td>
                                 </tr>
                                 <?php /*▼▼▼ 明細出力単位：伝票明細 ▼▼▼*/ ?>
-                            <?php elseif ($meisaiOutputContentsMethod === "5"): ?>
+                            <?php elseif ($meisaiOutputContentsMethod === "5" || $meisaiOutputContentsMethod === "10"): ?>
                                 <tr>
                                     <td class="meisai-data-voucher-col1">
                                         <span><?= h($row['精算仕入日']) ?></span>
@@ -280,19 +286,19 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         <?php endif; ?>
                         <?php /*▼▼▼ 改ページ、小計のフッタ ▼▼▼*/ ?>
-                        <?php if ($row['明細区分'] === "10" || $row['明細区分'] === "11" || $row['明細区分'] === "12" || $row['明細区分'] === "13" || $row['明細区分'] === "14" || $row['明細区分'] === "15" || $row['明細区分'] === "16"): ?>
+                        <?php if ($row['明細区分'] === "10" || $row['明細区分'] === "11" || $row['明細区分'] === "12" || $row['明細区分'] === "13" || $row['明細区分'] === "14" || $row['明細区分'] === "15" || $row['明細区分'] === "16" || $row['明細区分'] === "18"): ?>
                             <tr class="meisai-footer-line-<?= h($row['明細区分']) ?>">
-                                <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3"): ?>
-                                    <td class="meisai-footer-co1" colspan="2">
-                                <?php elseif ($meisaiOutputContentsMethod === "4"): ?>
-                                    <td class="meisai-footer-co1" colspan="3">
-                                <?php elseif ($meisaiOutputContentsMethod === "5"): ?>
-                                    <?php if ($reducedTaxRateStartFlag): ?>
-                                        <td class="meisai-footer-co1" colspan="9">
-                                    <?php else: ?>
-                                        <td class="meisai-footer-co1" colspan="8">
+                                <?php if ($meisaiOutputContentsMethod === "1" || $meisaiOutputContentsMethod === "2" || $meisaiOutputContentsMethod === "3" || $meisaiOutputContentsMethod === "8"): ?>
+                            <td class="meisai-footer-co1" colspan="2">
+                            <?php elseif ($meisaiOutputContentsMethod === "4" || $meisaiOutputContentsMethod === "9"): ?>
+                            <td class="meisai-footer-co1" colspan="3">
+                            <?php elseif ($meisaiOutputContentsMethod === "5" || $meisaiOutputContentsMethod === "10"): ?>
+                            <?php if ($reducedTaxRateStartFlag): ?>
+                            <td class="meisai-footer-co1" colspan="9">
+                            <?php else: ?>
+                                <td class="meisai-footer-co1" colspan="8">
                                     <?php endif; ?>
-                                <?php endif; ?>
+                                    <?php endif; ?>
                                     <span><?= h($row['明細表示右']) ?></span>
                                 </td>
                                 <td class="meisai-footer-co2">

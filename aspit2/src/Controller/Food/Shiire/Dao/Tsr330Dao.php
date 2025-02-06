@@ -898,6 +898,52 @@ SQL;
         }
         $this->insertSearchLogDetail($shoriID, $searchCondName, $searchCondValue);
 
+        // 営業所コード
+        $searchCondName = '営業所コード';
+        $searchCondValue = '';
+        switch ($criteria['eigyoushoCodeMethod_s']) {
+            case CodeMethod::VALUE:
+                //値指定
+                if ($this->notEmpty($criteria['eigyoushoCodeFrom_s'])) {
+                    $searchCondValue = $criteria['eigyoushoCodeFrom_s'];
+                }
+                break;
+            case CodeMethod::MULTIPLE:
+                //複数指定
+                if ($this->notEmpty($criteria['eigyoushoCodeList_s'])) {
+                    $eigyoushoCodeList_s = explode("\n", str_replace("\r\n", "\n", $criteria['eigyoushoCodeList_s']));
+                    $eigyoushoCodeList_s_unique = array_values(array_unique($eigyoushoCodeList_s));
+                    $searchCondValue = implode(",", $eigyoushoCodeList_s_unique);
+                }
+                break;
+            case CodeMethod::RANGE:
+                //範囲指定
+                if ($this->notEmpty($criteria['eigyoushoCodeFrom_s'])) {
+                    $searchCondValue = $criteria['eigyoushoCodeFrom_s'];
+                    if ($this->notEmpty($criteria['eigyoushoCodeTo_s'])) {
+                        $searchCondValue = $searchCondValue . ' ～ ' . $criteria['eigyoushoCodeTo_s'];
+                    } else {
+                        $searchCondValue = $searchCondValue . ' ～ ';
+                    }
+                } else {
+                    if ($this->notEmpty($criteria['eigyoushoCodeTo_s'])) {
+                        $searchCondValue = ' ～ ' . $criteria['eigyoushoCodeTo_s'];
+                    }
+                }
+                break;
+        }
+        $this->insertSearchLogDetail($shoriID, $searchCondName, $searchCondValue);
+
+        // 営業所名
+        $searchCondName = '営業所名';
+        $searchCondValue = '';
+        if ($this->notEmpty($criteria['eigyoushoName_s'])) {
+            $eigyoushoName_s = explode(" ", str_replace("　", " ", $criteria['eigyoushoName_s']));
+            $eigyoushoName_s_unique = array_values(array_filter(array_unique($eigyoushoName_s), 'strlen'));
+            $searchCondValue = implode(",", $eigyoushoName_s_unique);
+        }
+        $this->insertSearchLogDetail($shoriID, $searchCondName, $searchCondValue);
+
         // 科目コード
         $searchCondName = '科目コード';
         $searchCondValue = '';
@@ -1298,6 +1344,34 @@ SQL;
             }
         }
 
+        if ($this->notEmpty($criteria['eigyoushoCodeList_s']) && $criteria['eigyoushoCodeMethod_s'] === CodeMethod::MULTIPLE) {
+            $eigyoushoCodeList_s = explode("\n", str_replace("\r\n", "\n", $criteria['eigyoushoCodeList_s']));
+            $eigyoushoCodeList_s_unique = array_values(array_unique($eigyoushoCodeList_s));
+            foreach ($eigyoushoCodeList_s_unique as $key => $row) {
+                // WS_電子帳簿_検索条件_入力営業所コード 事前削除
+                $this->logger->debug('Tsr330Dao->deleteEigyoushoCodeWorkByKey：ワークテーブル内のデータ事前削除');
+                $this->deleteEigyoushoCodeWorkByKey($createDateTime, $eigyoushoCodeList_s_unique[$key]);
+                // WS_電子帳簿_検索条件_入力営業所コード 登録
+                $this->logger->debug('Tsr330Dao->insertEigyoushoCodeWorkByCriteria：検索条件をワークテーブルに登録');
+                $this->insertEigyoushoCodeWorkByCriteria($createDateTime, $eigyoushoCodeList_s_unique[$key]);
+            }
+        }
+
+        if ($this->notEmpty($criteria['eigyoushoName_s'])) {
+            $eigyoushoName_s = explode(" ", str_replace("　", " ", $criteria['eigyoushoName_s']));
+            $eigyoushoName_s_unique = array_values(array_unique($eigyoushoName_s));
+            foreach ($eigyoushoName_s_unique as $key => $row) {
+                if ($this->notEmpty($eigyoushoName_s_unique[$key])) {
+                    // WS_電子帳簿_検索条件_入力営業所名 事前削除
+                    $this->logger->debug('Tsr330Dao->deleteEigyoushoNameWorkByKey：ワークテーブル内のデータ事前削除');
+                    $this->deleteEigyoushoNameWorkByKey($createDateTime, $eigyoushoName_s_unique[$key]);
+                    // WS_電子帳簿_検索条件_入力営業所名 登録
+                    $this->logger->debug('Tsr330Dao->insertEigyoushoNameWorkByCriteria：検索条件をワークテーブルに登録');
+                    $this->insertEigyoushoNameWorkByCriteria($createDateTime, $eigyoushoName_s_unique[$key]);
+                }
+            }
+        }
+
         if ($this->notEmpty($criteria['kamokuCodeList_s']) && $criteria['kamokuCodeMethod_s'] === CodeMethod::MULTIPLE) {
             $kamokuCodeList_s = explode("\n", str_replace("\r\n", "\n", $criteria['kamokuCodeList_s']));
             $kamokuCodeList_s_unique = array_values(array_unique($kamokuCodeList_s));
@@ -1662,6 +1736,11 @@ INSERT INTO [WS_電子帳簿_検索条件_仕入帳]
 ,[部門CDTo]
 ,[部門CD複数指定]
 ,[部門名指定]
+,[営業所CD指定]
+,[営業所CDFrom]
+,[営業所CDTo]
+,[営業所CD複数指定]
+,[営業所名指定]
 ,[科目CD指定]
 ,[科目CDFrom]
 ,[科目CDTo]
@@ -1726,6 +1805,11 @@ INSERT INTO [WS_電子帳簿_検索条件_仕入帳]
 ,:bumonCodeTo_s
 ,:bumonCodeList_s
 ,:bumonName_s
+,:eigyoushoCodeMethod_s
+,:eigyoushoCodeFrom_s
+,:eigyoushoCodeTo_s
+,:eigyoushoCodeList_s
+,:eigyoushoName_s
 ,:kamokuCodeMethod_s
 ,:kamokuCodeFrom_s
 ,:kamokuCodeTo_s
@@ -1781,6 +1865,9 @@ SQL;
         }
         if ($criteria['meisaiOutputContentsCheckBox_s'] === "1") {
             $stmt->bindIntValue('meisaiOutputContentsMethod_s', "6");
+        }
+        if ($criteria['meisaiOutputContentsCheckBox2_s'] === "1") {
+            $stmt->bindIntValue('meisaiOutputContentsMethod_s', "11");
         } else {
             $stmt->bindIntValue('meisaiOutputContentsMethod_s', $criteria['meisaiOutputContentsMethod_s']);
         }
@@ -1961,6 +2048,52 @@ SQL;
             $stmt->bindIntValue('bumonName_s', "1");
         } else {
             $stmt->bindIntValue('bumonName_s', "0");
+        }
+        $stmt->bindIntValue('eigyoushoCodeMethod_s', $criteria['eigyoushoCodeMethod_s']);
+        switch ($criteria['eigyoushoCodeMethod_s']) {
+            case CodeMethod::VALUE:
+                //値指定
+                if ($this->notEmpty($criteria['eigyoushoCodeFrom_s'])) {
+                    $stmt->bindIntValue('eigyoushoCodeFrom_s', $criteria['eigyoushoCodeFrom_s']);
+                } else {
+                    $stmt->bindIntValue('eigyoushoCodeFrom_s', "0");
+                }
+                $stmt->bindIntValue('eigyoushoCodeTo_s', "999");
+                $stmt->bindIntValue('eigyoushoCodeList_s', "0");
+                break;
+            case CodeMethod::MULTIPLE:
+                //複数指定
+                $stmt->bindIntValue('eigyoushoCodeFrom_s', "0");
+                $stmt->bindIntValue('eigyoushoCodeTo_s', "999");
+                if ($this->notEmpty($criteria['eigyoushoCodeList_s'])) {
+                    $stmt->bindIntValue('eigyoushoCodeList_s', "1");
+                } else {
+                    $stmt->bindIntValue('eigyoushoCodeList_s', "0");
+                }
+                break;
+            case CodeMethod::RANGE:
+                //範囲指定
+                if ($this->notEmpty($criteria['eigyoushoCodeFrom_s'])) {
+                    $stmt->bindIntValue('eigyoushoCodeFrom_s', $criteria['eigyoushoCodeFrom_s']);
+                } else {
+                    $stmt->bindIntValue('eigyoushoCodeFrom_s', "0");
+                }
+                if ($this->notEmpty($criteria['eigyoushoCodeTo_s'])) {
+                    $stmt->bindIntValue('eigyoushoCodeTo_s', $criteria['eigyoushoCodeTo_s']);
+                } else {
+                    $stmt->bindIntValue('eigyoushoCodeTo_s', "999");
+                }
+                $stmt->bindIntValue('eigyoushoCodeList_s', "0");
+                break;
+            default:
+                $stmt->bindIntValue('eigyoushoCodeFrom_s', "0");
+                $stmt->bindIntValue('eigyoushoCodeTo_s', "999");
+                $stmt->bindIntValue('eigyoushoCodeList_s', "0");
+        }
+        if ($this->notEmpty($criteria['eigyoushoName_s'])) {
+            $stmt->bindIntValue('eigyoushoName_s', "1");
+        } else {
+            $stmt->bindIntValue('eigyoushoName_s', "0");
         }
         $stmt->bindIntValue('kamokuCodeMethod_s', $criteria['kamokuCodeMethod_s']);
         switch ($criteria['kamokuCodeMethod_s']) {
@@ -2633,6 +2766,132 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         $stmt->bindStrValue('bumonName', $bumonName);
+
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [WS_電子帳簿_検索条件_入力営業所コード]レコード削除処理。
+     *
+     * @param string $createDateTime [WS_電子帳簿_検索条件_入力営業所コード].[作成日時]
+     * @param string $eigyoushoCode  [WS_電子帳簿_検索条件_入力営業所コード].[入力営業所CD]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    private function deleteEigyoushoCodeWorkByKey(string $createDateTime, string $eigyoushoCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[WS_電子帳簿_検索条件_入力営業所コード]
+ WHERE [dbo].[WS_電子帳簿_検索条件_入力営業所コード].[作成日時] = :createDateTime
+ AND [dbo].[WS_電子帳簿_検索条件_入力営業所コード].[AspitID] = :aspitID
+ AND [dbo].[WS_電子帳簿_検索条件_入力営業所コード].[入力営業所CD] = :eigyoushoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindIntValue('eigyoushoCode', $eigyoushoCode);
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [WS_電子帳簿_検索条件_入力営業所コード]レコード登録処理
+     *
+     * @param string $createDateTime [WS_電子帳簿_検索条件_入力営業所コード].[作成日時]
+     * @param string $eigyoushoCode  [WS_電子帳簿_検索条件_入力営業所コード].[入力営業所CD]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    private function insertEigyoushoCodeWorkByCriteria(string $createDateTime, string $eigyoushoCode): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WS_電子帳簿_検索条件_入力営業所コード]
+([作成日時]
+,[AspitID]
+,[入力営業所CD]
+)
+ VALUES
+(:createDateTime
+,:aspitID
+,:eigyoushoCode
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindIntValue('eigyoushoCode', $eigyoushoCode);
+
+        //INSERT実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [WS_電子帳簿_検索条件_入力営業所名]レコード削除処理。
+     *
+     * @param string $createDateTime [WS_電子帳簿_検索条件_入力営業所名].[作成日時]
+     * @param string $eigyoushoName  [WS_電子帳簿_検索条件_入力営業所名].[入力営業所名]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    private function deleteEigyoushoNameWorkByKey(string $createDateTime, string $eigyoushoName): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[WS_電子帳簿_検索条件_入力営業所名]
+ WHERE [dbo].[WS_電子帳簿_検索条件_入力営業所名].[作成日時] = :createDateTime
+ AND [dbo].[WS_電子帳簿_検索条件_入力営業所名].[AspitID] = :aspitID
+ AND [dbo].[WS_電子帳簿_検索条件_入力営業所名].[入力営業所名] = :eigyoushoName
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindStrValue('eigyoushoName', $eigyoushoName);
+        //DELETE実行
+        $rowCount = $stmt->executeSql();
+        $stmt = NULL;
+        return $rowCount;
+    }
+
+    /**
+     * [WS_電子帳簿_検索条件_入力営業所名]レコード登録処理
+     *
+     * @param string $createDateTime [WS_電子帳簿_検索条件_入力営業所名].[作成日時]
+     * @param string $eigyoushoName  [WS_電子帳簿_検索条件_入力営業所名].[入力営業所名]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    private function insertEigyoushoNameWorkByCriteria(string $createDateTime, string $eigyoushoName): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WS_電子帳簿_検索条件_入力営業所名]
+([作成日時]
+,[AspitID]
+,[入力営業所名]
+)
+ VALUES
+(:createDateTime
+,:aspitID
+,:eigyoushoName
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        $stmt->bindStrValue('eigyoushoName', $eigyoushoName);
 
         //INSERT実行
         $rowCount = $stmt->executeSql();
@@ -3461,7 +3720,7 @@ SQL;
      * [SVS_電子帳簿]レコード取得処理。改ページリスト生成のためのデータ取得。
      * ※対象期間が全て軽減税率開始月度よりも前の場合に使用
      *
-     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位)
+     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位, 4:営業所単位)
      * @param string $createDate    [SVS_電子帳簿].[作成日時]
      * @return array
      * @throws AspitException DBエラー発生時および、他ユーザ更新時
@@ -3507,6 +3766,18 @@ SELECT DISTINCT
 ORDER BY [ページ番号]
 SQL;
                 break;
+            case "4":
+                //営業所単位
+                $sql = <<<SQL
+SELECT DISTINCT
+ [ページ番号]
+,[ヘッダ_仕入先名称] + '（' + [ヘッダ_営業所名称] + '）' AS 改ページ単位
+ FROM [SVS_電子帳簿] WITH(NOLOCK)
+ WHERE [作成日時] = :createDate
+ AND AspitID = :aspitID
+ORDER BY [ページ番号]
+SQL;
+                break;
         }
 
         //プリペアドステートメント
@@ -3519,7 +3790,7 @@ SQL;
     /**
      * [SVS_電子帳簿k]レコード取得処理。改ページリスト生成のためのデータ取得。
      *
-     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位)
+     * @param string $newPageMethod 改ページ単位(1:仕入先単位, 2:店舗単位, 3:部門単位, 4:営業所単位)
      * @param string $createDate    [SVS_電子帳簿k].[作成日時]
      * @return array
      * @throws AspitException DBエラー発生時および、他ユーザ更新時
@@ -3565,6 +3836,18 @@ SELECT DISTINCT
 ORDER BY [ページ番号]
 SQL;
                 break;
+            case "4":
+                //営業所単位
+                $sql = <<<SQL
+SELECT DISTINCT
+ [ページ番号]
+,[ヘッダ_仕入先名称] + '（' + [ヘッダ_営業所名称] + '）' AS 改ページ単位
+ FROM [SVS_電子帳簿k] WITH(NOLOCK)
+ WHERE [作成日時] = :createDate
+ AND AspitID = :aspitID
+ORDER BY [ページ番号]
+SQL;
+                break;
         }
 
         //プリペアドステートメント
@@ -3578,7 +3861,7 @@ SQL;
      * [SVS_電子帳簿]レコード取得処理。検索結果表示のためのデータ取得。
      * ※対象期間が全て軽減税率開始月度よりも前の場合に使用
      *
-     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 3:科目合計, 4:伝票合計, 5:伝票明細)
+     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 8:  営業所合計, 3:科目合計, 4:伝票合計(店舗部門順), 5:伝票明細(店舗部門順), 9:伝票合計(仕入先営業所順), 10:伝票明細(仕入先営業所順))
      * @param string $matchCondition             条件に一致する明細のみ出力
      * @param string $createDate                 [SVS_電子帳簿].[作成日時]
      * @param string $pageNumber                 [SVS_電子帳簿].[ページ番号]
@@ -3593,7 +3876,8 @@ SQL;
             case "1":
             case "2":
             case "3":
-                //店舗、部門、科目合計
+            case "8":
+                //店舗、部門、営業所、科目合計
                 $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3614,7 +3898,8 @@ SELECT [明細区分],
 SQL;
                 break;
             case "4":
-                //伝票合計
+            case "9":
+                //伝票合計(店舗部門順)、伝票合計(仕入先営業所順)
                 $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3637,8 +3922,9 @@ SELECT [明細区分],
 SQL;
                 break;
             case "5":
+            case "10":
                 if ($matchCondition === "0") {
-                    //伝票明細（チェック無）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック無）
                     $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3666,7 +3952,7 @@ SELECT [明細区分],
  ORDER BY [ページ行番号]
 SQL;
                 } else {
-                    //伝票明細（チェック有）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック有）
                     $sql = <<<SQL
 SELECT [明細区分],
        [明細表示左],
@@ -3705,7 +3991,7 @@ SQL;
     /**
      * [SVS_電子帳簿k]レコード取得処理。検索結果表示のためのデータ取得。
      *
-     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 3:科目合計, 4:伝票合計, 5:伝票明細)
+     * @param string $meisaiOutputContentsMethod 明細出力内容(1:店舗合計, 2:部門合計, 8:  営業所合計, 3:科目合計, 4:伝票合計(店舗部門順), 5:伝票明細(店舗部門順), 9:伝票合計(仕入先営業所順), 10:伝票明細(仕入先営業所順))
      * @param string $matchCondition             条件に一致する明細のみ出力
      * @param string $createDate                 [SVS_電子帳簿k].[作成日時]
      * @param string $pageNumber                 [SVS_電子帳簿k].[ページ番号]
@@ -3720,7 +4006,8 @@ SQL;
             case "1":
             case "2":
             case "3":
-                //店舗、部門、科目合計
+            case "8":
+                //店舗、部門、営業所、科目合計
                 $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -3747,7 +4034,8 @@ SELECT [明細区分],
 SQL;
                 break;
             case "4":
-                //伝票合計
+            case "9":
+                //伝票合計(店舗部門順)、伝票合計(仕入先営業所順)
                 $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -3776,8 +4064,9 @@ SELECT [明細区分],
 SQL;
                 break;
             case "5":
+            case "10":
                 if ($matchCondition === "0") {
-                    //伝票明細（チェック無）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック無）
                     $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
@@ -3810,7 +4099,7 @@ SELECT [明細区分],
  ORDER BY [ページ行番号]
 SQL;
                 } else {
-                    //伝票明細（チェック有）
+                    //伝票明細(店舗部門順)、伝票明細(仕入先営業所順)（チェック有）
                     $sql = <<<SQL
 SELECT [明細区分],
        [税率別対象金額表示区分],
