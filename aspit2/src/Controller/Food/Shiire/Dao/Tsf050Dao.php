@@ -39,6 +39,7 @@ use PDO;
  * @version  Rev 23.5.31  V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） 店舗毎単価対応 by 廣瀬
  * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  * @version  Rev 24.3.8   V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
+ * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
  */
 class Tsf050Dao extends BaseAspitFoodDao
 {

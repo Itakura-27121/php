@@ -54,6 +54,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 24.11.28  V2A9-1169 help-12400 売上伝票(tjf060)のデッドロックについて by 吉田
  * @version  Rev 24.11.19 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
+ * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 追加修正 by 山下
  */
 class Tjf060Dao extends JuchuDao
 {
