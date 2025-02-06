@@ -82,6 +82,91 @@ table.pattern-select-table thead tr td:nth-child(4) {
 
 /*endregion*/
 
+/*region loadSelectingItem用 */
+
+.item-selection {
+    width: 860px;
+}
+
+/* 並び替えボタン */
+.sort-button {
+    margin-top: 30px;
+    margin-bottom: 5px;
+}
+
+/* 項目選択テーブル */
+.item-selection-table {
+    margin-bottom: 20px;
+}
+
+/* 全て追加・全て解除 */
+.all-action {
+    margin-bottom: 5px;
+}
+
+/* パターン名 */
+table.pattern-name tr td:nth-child(1) {
+    width: 100px;
+}
+
+table.pattern-name tr td:nth-child(2) {
+    width: 350px;
+}
+
+/* 選択元テーブル */
+#detailTable_loadSelectingItem_moto {
+    width: auto;
+}
+
+/* 選択元・項目名 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(1) {
+    width: 300px;
+    text-align: left;
+}
+
+/* 選択元・追加 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(2) {
+    width: 65px;
+    text-align: center;
+}
+
+/* 選択済テーブル */
+#detailTable_loadSelectingItem_selected {
+    width: auto;
+}
+
+/* 選択済・項目順 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* 選択済・項目名 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(2) {
+    width: 300px;
+    text-align: left;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(2) {
+    width: 300px;
+}
+
+/* 選択済・選択 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(3) {
+    width: 65px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(3) {
+    width: 65px;
+}
+
+/*endregion*/
+
 /*region loadLayerMailSamples用 */
 #layerContainer_loadLayerMailSamples {
     width: 600px;

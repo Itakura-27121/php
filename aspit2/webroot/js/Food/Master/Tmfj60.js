@@ -286,7 +286,7 @@ function as_loadSelectingItem(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadSelectingItem"
         , url: URL_LOAD_SELECTING_ITEM
         , data: vData

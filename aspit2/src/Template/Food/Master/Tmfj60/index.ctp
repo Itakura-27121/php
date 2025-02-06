@@ -146,7 +146,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
+<?php /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
 <div id="dummyButtonArea">
     アクションメソッド呼び出し用領域
@@ -159,7 +159,7 @@ use App\View\AspitFoodView;
     <input type="button" id="dummy_gotoTmfj61" value="gotoTmfj61">
 
 </div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
+<?php /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <div class="layer-description" id="description_outputUnit">
