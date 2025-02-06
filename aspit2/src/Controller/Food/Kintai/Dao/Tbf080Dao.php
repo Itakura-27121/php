@@ -312,9 +312,8 @@ SQL;
 
         //表示企業単位の件数確認
         $kigyoTaniFlg = '1';
-        foreach ($array as $row) {
-            if ($shimeTani === '0') {
-                //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
+        if ($shimeTani === '0') {
+            foreach ($array as $row) {
                 if ($row['FC店舗設定'] === '1') {
                     $kigyoTaniFlg = '0';
                     break;
