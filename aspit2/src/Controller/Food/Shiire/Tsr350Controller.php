@@ -484,6 +484,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $dao = $this->createTsr350Dao();
         $latestDenpyo = [];
         $historyDenpyoList = [];
+        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
 
         try {
             //最新伝票を取得
@@ -501,7 +502,7 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList'));
+        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList','isShiiresaki'));
     }
 
 

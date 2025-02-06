@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $latestDenpyo
  * @var array         $historyDenpyoList
+ * @var bool          $isShiiresaki
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 ?>
@@ -96,8 +97,10 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label hacchu-unit">単位</td>
                             <td class="criteria-cell-label nouhin-amount">納品数量</td>
                             <td class="criteria-cell-label nouhin-unit">単位</td>
-                            <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
-                            <td class="criteria-cell-label kingaku">金額</td>
+                            <?php if (!$isShiiresaki): ?>
+                                <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
+                                <td class="criteria-cell-label kingaku">金額</td>
+                            <?php endif; ?>
                             <td class="criteria-cell-label tax-rate">税率</td>
                             <td class="criteria-cell-label meisai-biko">明細備考</td>
                         </tr>
@@ -113,8 +116,10 @@ use App\View\AspitFoodView;
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
                                 <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 2) ?></td>
                                 <td class="nouhin-unit"><?= $row['単位'] ?></td>
-                                <td class="kingaku-exclude-tax"><?= number_format_trim_zero($row['税抜単価'], 2, true) ?></td>
-                                <td class="kingaku"><?= number_format_trim_zero($row['金額'], 2, true) ?></td>
+                                <?php if (!$isShiiresaki): ?>
+                                    <td class="kingaku-exclude-tax"><?= number_format_trim_zero($row['税抜単価'], 2, true) ?></td>
+                                    <td class="kingaku"><?= number_format_trim_zero($row['金額'], 2, true) ?></td>
+                                <?php endif; ?>
                                 <td class="tax-rate"><?= number_format_trim_zero($row['税率'], 2) . '%' ?></td>
                                 <td class="meisai-biko"><?= $row['明細備考'] ?></td>
                             </tr>
@@ -242,8 +247,10 @@ use App\View\AspitFoodView;
                                 <td class="criteria-cell-label hacchu-unit">単位</td>
                                 <td class="criteria-cell-label nouhin-amount">納品数量</td>
                                 <td class="criteria-cell-label nouhin-unit">単位</td>
-                                <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
-                                <td class="criteria-cell-label kingaku">金額</td>
+                                <?php if (!$isShiiresaki): ?>
+                                    <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
+                                    <td class="criteria-cell-label kingaku">金額</td>
+                                <?php endif; ?>
                                 <td class="criteria-cell-label tax-rate">税率</td>
                                 <td class="criteria-cell-label meisai-biko">明細備考</td>
                             </tr>
@@ -259,8 +266,10 @@ use App\View\AspitFoodView;
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
                                     <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 2) ?></td>
                                     <td class="nouhin-unit"><?= $rowDetails['単位'] ?></td>
-                                    <td class="kingaku-exclude-tax"><?= number_format_trim_zero($rowDetails['税抜単価'], 2, true) ?></td>
-                                    <td class="kingaku"><?= number_format_trim_zero($rowDetails['金額'], 2, true) ?></td>
+                                    <?php if (!$isShiiresaki): ?>
+                                        <td class="kingaku-exclude-tax"><?= number_format_trim_zero($rowDetails['税抜単価'], 2, true) ?></td>
+                                        <td class="kingaku"><?= number_format_trim_zero($rowDetails['金額'], 2, true) ?></td>
+                                    <?php endif; ?>
                                     <td class="tax-rate"><?= number_format_trim_zero($rowDetails['税率'], 2) . '%' ?></td>
                                     <td class="meisai-biko"><?= $rowDetails['明細備考'] ?></td>
                                 </tr>

@@ -539,8 +539,6 @@ SELECT
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[出荷数量]) AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,[MF].[店舗売上単価] AS [税抜単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[店舗売上金額] AS [金額]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
       THEN [HF].[消費税率_軽減]
@@ -681,8 +679,6 @@ SELECT
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[出荷数量] AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,[LOG_MF].[店舗売上単価] AS [税抜単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[店舗売上金額] AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
       THEN [LOG_HF].[消費税率_軽減]
@@ -880,7 +876,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
@@ -1143,7 +1145,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [LOG_MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [LOG_MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([LOG_HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
@@ -1471,7 +1479,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
@@ -1731,7 +1745,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
@@ -2020,7 +2040,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
@@ -2375,7 +2401,13 @@ SELECT
     THEN -[MF].[出荷数量]
     ELSE [MF].[出荷数量]
  END AS [納品数量]
-,[MF].[店舗売上単価] AS [単価]
+,CASE WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+       THEN [MF].[店舗売上単価]
+       ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                 WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+                 ELSE 0
+            END
+ END AS [単価]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
  CASE
      WHEN dbo.fn_GetGetsudo([HF].[売上日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
