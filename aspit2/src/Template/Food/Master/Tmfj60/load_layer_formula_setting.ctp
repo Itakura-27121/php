@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerFormulaSetting">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerFormulaSetting）</div>
+        <div class="title-main">計算項目追加</div>
         <div>
             <div id="actionCloseLayer_loadLayerFormulaSetting" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -31,59 +30,80 @@ use App\View\AspitFoodView;
             <span id="messageText_loadLayerFormulaSetting" class="notice-message"></span>
         </div>
     </div>
-    <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerFormulaSetting', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerFormulaSetting">
-            <table id="criteriaTable_loadLayerFormulaSetting" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerFormulaSetting', 'class' => 'numeric-8']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerFormulaSetting', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerFormulaSetting', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerFormulaSetting', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerFormulaSetting', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerFormulaSetting">
-                    登録
-                </div>
+    <?php /*TODO:▼▼▼ ここから勤怠データダウンロードコピペ ▼▼▼*/ ?>
+    <?php //if ($calculationItemList): ?>
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'addCalculationItemForm', 'type' => 'post']); ?>
+    <div id="detailArea_openAddCalculationItem">
+        <table id="detailTable_formulaSetting_header" class="criteria-table">
+            <tr>
+                <td class="criteria-cell-label">出力項目名</td>
+                <td>
+                        <span id="addCalculationItem_headerItemName">
+                            出力項目名
+                        </span>
+                </td>
+            </tr>
+        </table>
+        <table id="detailTable_formulaSetting_item" class="criteria-table">
+            <?php //for ($i = 1; $i <= Tbf201Dao::MAX_COL_INDEX; $i++): ?>
+            <?php
+            /*
+             * 計算項目1～15を作成
+             * ・計算項目 左かっこ：計算項目1～14  表示
+             *                    ：計算項目15     非表示
+             * ・計算項目 右かっこ：計算項目1      非表示
+             *                    ：計算項目2～15  表示
+             * ・計算項目 計算記号：計算項目1～14  表示
+             *                    ：計算項目15     非表示
+             */
+            ?>
+            <tr>
+                <td class="criteria-cell-label">計算項目1</td>
+                <td>
+                    <?php //if ($i === Tbf201Dao::MAX_COL_INDEX): ?>
+                    セレクト無し
+                    <?php //else: ?>
+                    (のセレクト
+                    <?php //endif; ?>
+                    計算項目のセレクト
+                    <?php //if ($i === 1): ?>
+                    セレクト無し
+                    <?php //else: ?>
+                    (のセレクト
+                    <?php //endif; ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->text('calculationInput_', 10, ['class' => 'numeric-10 calculationInput', 'disabled' => '0', 'val' => '13']); ?>
+                </td>
+            </tr>
+            <?php //if ($i !== Tbf201Dao::MAX_COL_INDEX): ?>
+            <tr>
+                <td class="criteria-cell-label">計算項目1～2の計算記号</td>
+                <td colspan="2">
+                    計算記号のセレクト
+                </td>
+            </tr>
+            <?php //endif; ?>
+            <?php //endfor; ?>
+        </table>
+        <table id="detailTable_formulaSetting_formula" class="criteria-table">
+            <tr>
+                <td class="calculation-contents">
+                    <span id="addCalculationItem_calculationContents"></span>
+                    <br/>
+                    <span id="addCalculationOptionContents"></span>
+                </td>
+            </tr>
+        </table>
+        <div>
+            <div id="saveCalculationConfig" class="request-action-button text-button">
+                設定
             </div>
         </div>
-        <?= $this->AspitFood->formEnd(); ?>
-    <?php endif; ?>
+    </div>
+    <?= $this->AspitFood->formEnd(); ?>
+    <?php //endif; ?>
+    <?php /*TODO:▲▲▲ ここまで勤怠データダウンロードコピペ ▲▲▲*/ ?>
+
 </div>
 <input type="hidden" id="resultCode_loadLayerFormulaSetting" value="<?= h($resultCode) ?>"/>

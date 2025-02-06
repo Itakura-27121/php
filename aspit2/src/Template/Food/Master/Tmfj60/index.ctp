@@ -76,7 +76,7 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
-<?php /* ↓ここから勤怠データダウンロードからコピペ */ ?>
+<?php /*TODO: ↓ここから勤怠データダウンロードからコピペ */ ?>
 <div id="resultContainer" class="criteria-group-content result-container">
     <?php
     $groupKey = '-99999';
@@ -142,7 +142,7 @@ use App\View\AspitFoodView;
     </table>
 
 </div>
-<?php /* ↑ここまで勤怠データダウンロードからコピペ */ ?>
+<?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
