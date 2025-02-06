@@ -44,7 +44,7 @@ use Cake\Http\Response;
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 24.11.13 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
- * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 追加修正 by 山下
+ * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
