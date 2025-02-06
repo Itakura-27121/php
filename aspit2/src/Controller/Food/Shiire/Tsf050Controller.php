@@ -35,6 +35,7 @@ use Cake\Http\Response;
  * @version  Rev 20.12.25 No.219 【保守】携帯の検品画面に本部単価合計が表示されている by 松尾
  * @version  Rev 21.1.27  No.181 在庫締と在庫操作のタイミング重複時の不正データ生成回避対応（s-1078） by 松尾
  * @version  Rev 24.11.8 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
+ * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
  */
 class Tsf050Controller extends BaseAspitShiireController
 {
@@ -535,7 +536,7 @@ class Tsf050Controller extends BaseAspitShiireController
                         $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
                     }
                 }
-            }else{
+            } else {
                 //ワークの削除登録
                 $dao->insertWorkForPdf($createDateTime, $request, $reducedTaxRateStartFlag);
                 if ($reducedTaxRateStartFlag) {
