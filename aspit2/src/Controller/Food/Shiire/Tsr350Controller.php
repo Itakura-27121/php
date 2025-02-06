@@ -176,7 +176,7 @@ class Tsr350Controller extends BaseAspitShiireController
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsStringParameter('REDUCED_TAX_RATE_START_DATE', $reducedTaxRateStartDate);
             $this->addJsBoolParameter('isEdge', $this->isEdge());
-            $this->addJsStringParameter('userEigyosho', $showEigyosho ? $this->getAspitSession()->logonBrcCode() : '');
+            $this->addJsStringParameter('userEigyosho', $showEigyosho ? $this->getAspitSession()->workBrcCode() : '');
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultYear', 'defaultDate', 'isShiiresaki', 'showEigyosho'));
@@ -298,7 +298,7 @@ class Tsr350Controller extends BaseAspitShiireController
                     $this->logger->debug('Tsr350Controller->loadMeisai：明細一覧表示用ワークデータ更新');
                     $dao->updateMeisaiWorkByRequestData($requestData['createDateTimeWT'], $requestData);
                     $this->logger->debug('Tsr350Controller->loadMeisai：SVS_納品明細書k・SVS_納品明細書k4伝票の登録');
-                    $dao->insertSVSTableFromWork($requestData['createDateTime'], $requestData['createDateTimeWT'],$requestData);
+                    $dao->insertSVSTableFromWork($requestData['createDateTime'], $requestData['createDateTimeWT'], $requestData);
                     if ($requestData['outputMethod'] == "1") {
                         //出力形式が「一覧（6行明細×4伝票）」の場合
                         //各種合計データを登録
@@ -502,7 +502,7 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList','isShiiresaki'));
+        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList', 'isShiiresaki'));
     }
 
 
