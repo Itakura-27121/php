@@ -75,7 +75,7 @@ table.pattern-select-table thead tr td:nth-child(4) {
 }
 
 /* テキストボタン(6文字用) */
-.forwardToStep3, .forwardToStep4, .calculationConfig, .forwardToStep5 {
+.forwardToStep3, .forwardToStep4, .calculationConfig, .sampleConfig, .forwardToStep5 {
     width: 90px;
 }
 
@@ -163,6 +163,115 @@ table.pattern-name tr td:nth-child(2) {
 
 #detailTable_loadSelectingItem_selected thead tr td:nth-child(3) {
     width: 65px;
+}
+
+/*endregion*/
+
+/*region loadDetailSetting用 */
+
+table.advanced-setting {
+    width: auto;
+    margin-top: 20px;
+    min-width: 1145px;
+}
+
+table.advanced-setting tr td.criteria-cell-label {
+    width: 150px;
+}
+
+.advanced-setting-item {
+    width: 400px;
+}
+
+.advanced-setting-page-move {
+    width: 1145px;
+}
+
+#detailTable_loadDetailSetting {
+    width: auto;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    min-width: 1600px;
+}
+
+/* 項目順 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* 出力項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(2) {
+    width: 230px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(2) {
+    width: 230px;
+}
+
+/* 項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(3) {
+    width: 170px;
+    text-align: left;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(3) {
+    width: 170px;
+}
+
+/* 変換区分 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(4) {
+    width: 120px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(4) {
+    width: 120px;
+}
+
+/* 接尾語 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(5) {
+    width: 170px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(5) {
+    width: 170px;
+}
+
+/* 項目別詳細設定 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(6) {
+    width: 400px;
+    text-align: left;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(6) {
+    width: 400px;
+}
+
+/* 選択 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(7) {
+    width: 65px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(7) {
+    width: 65px;
+}
+
+/* サンプル表示ボタン */
+.sampleConfig {
+    margin-left: 20px;
+}
+
+/* 計算式ボタン */
+.calculationConfig {
+    margin: auto;
 }
 
 /*endregion*/

@@ -379,7 +379,7 @@ function as_loadDetailSetting(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadDetailSetting"
         , url: URL_LOAD_DETAIL_SETTING
         , data: vData
