@@ -75,10 +75,226 @@ table.pattern-select-table thead tr td:nth-child(4) {
 }
 
 /* テキストボタン(6文字用) */
-.forwardToStep3, .forwardToStep4, .calculationConfig, .forwardToStep5 {
+.forwardToStep3, .forwardToStep4, .calculationConfig, .sampleConfig, .forwardToStep5 {
     width: 90px;
 }
 
+
+/*endregion*/
+
+/*region loadSelectingItem用 */
+
+.item-selection {
+    width: 860px;
+}
+
+/* 並び替えボタン */
+.sort-button {
+    margin-top: 30px;
+    margin-bottom: 5px;
+}
+
+/* 項目選択テーブル */
+.item-selection-table {
+    margin-bottom: 20px;
+}
+
+/* 全て追加・全て解除 */
+.all-action {
+    margin-bottom: 5px;
+}
+
+/* パターン名 */
+table.pattern-name tr td:nth-child(1) {
+    width: 100px;
+}
+
+table.pattern-name tr td:nth-child(2) {
+    width: 350px;
+}
+
+/* 選択元テーブル */
+#detailTable_loadSelectingItem_moto {
+    width: auto;
+}
+
+/* 選択元・項目名 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(1) {
+    width: 300px;
+    text-align: left;
+}
+
+/* 選択元・追加 */
+#detailTable_loadSelectingItem_moto tbody tr td:nth-child(2) {
+    width: 65px;
+    text-align: center;
+}
+
+/* 選択済テーブル */
+#detailTable_loadSelectingItem_selected {
+    width: auto;
+}
+
+/* 選択済・項目順 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* 選択済・項目名 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(2) {
+    width: 300px;
+    text-align: left;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(2) {
+    width: 300px;
+}
+
+/* 選択済・選択 */
+#detailTable_loadSelectingItem_selected tbody tr td:nth-child(3) {
+    width: 65px;
+    text-align: center;
+}
+
+#detailTable_loadSelectingItem_selected thead tr td:nth-child(3) {
+    width: 65px;
+}
+
+/*endregion*/
+
+/*region loadDetailSetting用 */
+
+table.advanced-setting {
+    width: auto;
+    margin-top: 20px;
+    min-width: 1145px;
+}
+
+table.advanced-setting tr td.criteria-cell-label {
+    width: 150px;
+}
+
+.advanced-setting-item {
+    width: 400px;
+}
+
+.advanced-setting-page-move {
+    width: 1145px;
+}
+
+#detailTable_loadDetailSetting {
+    width: auto;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    min-width: 1600px;
+}
+
+/* 項目順 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(1) {
+    width: 50px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(1) {
+    width: 50px;
+}
+
+/* 出力項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(2) {
+    width: 230px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(2) {
+    width: 230px;
+}
+
+/* 項目名 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(3) {
+    width: 170px;
+    text-align: left;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(3) {
+    width: 170px;
+}
+
+/* 変換区分 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(4) {
+    width: 120px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(4) {
+    width: 120px;
+}
+
+/* 接尾語 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(5) {
+    width: 170px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(5) {
+    width: 170px;
+}
+
+/* 項目別詳細設定 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(6) {
+    width: 400px;
+    text-align: left;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(6) {
+    width: 400px;
+}
+
+/* 選択 */
+#detailTable_loadDetailSetting tbody tr td:nth-child(7) {
+    width: 65px;
+    text-align: center;
+}
+
+#detailTable_loadDetailSetting thead tr td:nth-child(7) {
+    width: 65px;
+}
+
+/* サンプル表示ボタン */
+.sampleConfig {
+    margin-left: 20px;
+}
+
+/* 計算式ボタン */
+.calculationConfig {
+    margin: auto;
+}
+
+/*endregion*/
+
+/*region loadCriteriaSetting用 */
+#detailArea_loadCriteriaSetting {
+    width: 1000px;
+}
+
+/* 入力リセット */
+#actionResetCriteria {
+    margin-bottom: 10px;
+}
+
+/* 抽出条件ラベル列 */
+table.criteria-setting-table tr td:nth-child(1) {
+    width: 120px;
+}
+
+/* 抽出条件列 */
+table.criteria-setting-table tr td:nth-child(2) {
+    width: 350px;
+}
 
 /*endregion*/
 

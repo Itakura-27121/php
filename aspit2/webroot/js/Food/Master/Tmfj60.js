@@ -286,7 +286,7 @@ function as_loadSelectingItem(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadSelectingItem"
         , url: URL_LOAD_SELECTING_ITEM
         , data: vData
@@ -379,7 +379,7 @@ function as_loadDetailSetting(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadDetailSetting"
         , url: URL_LOAD_DETAIL_SETTING
         , data: vData
@@ -472,7 +472,7 @@ function as_loadCriteriaSetting(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadCriteriaSetting"
         , url: URL_LOAD_CRITERIA_SETTING
         , data: vData

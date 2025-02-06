@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -15,48 +14,36 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<table id="criteriaTable" class="criteria-table">
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                名称検索可否
-                <input type="hidden" class="id" value="description_enableSearchName">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
+
+<?php /* ↓ここから勤怠データダウンロードからコピペ */ ?>
+<div id="detailArea_loadCriteriaSetting">
+    <div class="flexbox-space-between">
+        <div>
+            <div id="backToStep3" class="reset-criteria-button text-button action-text-button backToStep3">
+                戻る
             </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最小値
-                <input type="hidden" class="id" value="description_minAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </div>
-        </td>
-    </tr>
-    <tr>
-        <td class="criteria-cell-label">
-            <span class="description">
-                数量最大値
-                <input type="hidden" class="id" value="description_maxAmount">
-                <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-            </span>
-        </td>
-        <td>
-            <div class="flexbox-flex-start">
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </div>
-        </td>
-    </tr>
-</table>
+        </div>
+        <div>
+        </div>
+    </div>
+    <div id="actionResetCriteria" class="reset-criteria-button text-button">
+        <?= $this->AspitFood->resetIcon(); ?>入力リセット
+    </div>
+    <div class="criteria-group-header">
+        売上報告メール抽出条件
+    </div>
+    <div class="criteria-group-content">
+        <table id="criteriaTable" class="criteria-table criteria-setting-table">
+            <tr class="hide-for-kubun-4">
+                <td class="criteria-cell-label-search" id="idTenpoSearch">
+                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                </td>
+                <td>
+                    セレクトボックス
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<?php /* ↑ここまで勤怠データダウンロードからコピペ */ ?>
 <input type="hidden" id="resultCode_loadCriteriaSetting" value="<?= h($resultCode) ?>"/>
