@@ -327,11 +327,7 @@ SQL;
         } else {
             //店舗CDリストの取得
             $tenpoCodeList = array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
-                if ($shimeTani === '0') {
-                    if ($sqlKigyoCode === $item['設定対象企業CD']) {
-                        $carry[] = $item['店舗CD'];
-                    }
-                } else {
+                if ($shimeTani !== '0' || $sqlKigyoCode === $item['設定対象企業CD']) {
                     $carry[] = $item['店舗CD'];
                 }
                 return $carry;
@@ -426,13 +422,8 @@ SQL;
 
         //FCｵｰﾅｰ企業CDリスト,FCｵｰﾅｰ企業CDに対応する店舗CDリストを取得する
         return array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
-            $tenpoCode = $item['店舗CD'];
-            if ($shimeTani === '0') {
-                if ($sqlKigyoCode === $item['設定対象企業CD']) {
-                    $carry[$item['FCｵｰﾅｰ企業CD']][] = $tenpoCode;
-                }
-            } else {
-                $carry[$item['FCｵｰﾅｰ企業CD']][] = $tenpoCode;
+            if ($shimeTani !== '0' || $sqlKigyoCode === $item['設定対象企業CD']) {
+                $carry[$item['FCｵｰﾅｰ企業CD']][] = $item['店舗CD'];
             }
             return ($carry);
         }, []);
