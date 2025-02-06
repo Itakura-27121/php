@@ -309,21 +309,30 @@ SQL;
         }
         $array = $stmt->selectArrayData();
 
-        $tenpoCodeList = [];
+        //表示企業単位の件数確認
         $kigyoTaniFlg = '1';
         foreach ($array as $row) {
             if ($shimeTani === '0') {
                 //締単位【企業】の場合、画面表示企業単位が複数企業分になるかの判断
                 if ($row['FC店舗設定'] === '1') {
                     $kigyoTaniFlg = '0';
+                    break;
                 }
-                if ($sqlKigyoCode === $row['設定対象企業CD']) {
-                    $tenpoCodeList[] = $row['店舗CD'];
-                }
-            } else {
-                $tenpoCodeList[] = $row['店舗CD'];
             }
         }
+
+        //店舗CDリストの取得
+        $tenpoCodeList = array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+            if ($shimeTani === '0') {
+                if ($sqlKigyoCode === $item['設定対象企業CD']) {
+                    $carry[] = $item['店舗CD'];
+                }
+            } else {
+                $carry[] = $item['店舗CD'];
+            }
+            return $carry;
+        }, []);
+
         //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
         if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
             $tenpoCodeList = [];
