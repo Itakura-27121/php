@@ -2249,11 +2249,11 @@ class Tbf080Controller extends BaseAspitKintaiController
         //企業設定単位の店舗情報取得
         $this->logger->debug('Tbf080Controller->updateForShime：企業設定単位の店舗情報取得');
 
-        //$fcOwnerKigyoCodeList = FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ店舗CDの登録のあるFCｵｰﾅｰのリスト
-        //$tenpoCodeList = FCｵｰﾅｰ企業単位の登録のある店舗の先頭行
-        list($tenpoCodeList, $fcOwnerKigyoCodeList) = $dao->selectKigyoSettingTenpoListForUpdate($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
+        //キー：FCジー準拠・準拠でないに関わらず、M_店舗.FCｵｰﾅｰ企業CDの登録のあるFCｵｰﾅｰ企業CD
+        //値：キーのFCｵｰﾅｰ企業CDに対応する店舗CDリスト（※仕様上空のことは無い＆先頭の取得は容易）
+        $fcOwnerAndTenpoCodeList = $dao->selectKigyoSettingTenpoListForUpdate($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $kigyoCode, $criteria);
 
-        foreach ($fcOwnerKigyoCodeList as $fcOwnerKigyoCode) {
+        foreach ($fcOwnerAndTenpoCodeList as $fcOwnerKigyoCode => $fcTenpoCodeList) {
             //B_勤怠実績締F2024の登録・更新処理
             $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録・更新処理');
             $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
@@ -2281,8 +2281,9 @@ class Tbf080Controller extends BaseAspitKintaiController
             //参照企業CD
             if ($criteria['fcmode'] === FcMode::NORMAL) {
                 //FC店舗設定を取得する
-                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $tenpoCodeList[$idx]]);
-                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCodeList[$idx]);
+                $fcTenpoCodeFirst = $fcTenpoCodeList[0];
+                $tmpKintaiMaster = $KintaiMasterDao->selectTmpKintaiMaster($this->getWorkComCode(), ['0' => $fcTenpoCodeFirst]);
+                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $fcTenpoCodeFirst);
                 $fcTenpoConfig = ($kintaiMaster_tenpo->getByColName('FC企業CD') === '0') ? '0' : '1';
                 //FC店舗設定が1の場合はFCｵｰﾅｰ企業CDを設定する
                 if ($fcTenpoConfig === '1') {
