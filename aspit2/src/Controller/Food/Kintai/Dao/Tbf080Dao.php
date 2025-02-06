@@ -352,15 +352,12 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @return array 店舗CDリスト, FCｵｰﾅｰ企業CDリスト
+     * @return array キー：FCジー準拠・準拠でないに関わらずM_店舗.FCｵｰﾅｰ企業CDの登録のあるFCｵｰﾅｰ企業CD、値：キーのFCｵｰﾅｰ企業CDに対応する店舗CDリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKigyoSettingTenpoListForUpdate(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
     {
         $aspitSession = $this->getAspitSession();
-        $temp = '';
-        $idx = 0;
-        $wkTenpoCode = [];
 
         if ($kigyoCode === $aspitSession->workComCode()) {
             $sqlKigyoCode = '0';
@@ -427,29 +424,18 @@ SQL;
         }
         $array = $stmt->selectArrayData();
 
-        //店舗CDを取得する
-        foreach ($array as $row) {
-            if ($temp !== $row['設定対象企業CD']) {
-                //企業設定単位の先頭の店舗コードを取得する
-                $wkTenpoCode[$idx] = $row['店舗CD'];
-                $temp = $row['設定対象企業CD'];
-                $idx += 1;
-            }
-        }
-
-        //FCｵｰﾅｰ企業CDを取得する
-        $fcOwnerKigyoCodeList = array_unique(array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+        //FCｵｰﾅｰ企業CDリスト,FCｵｰﾅｰ企業CDに対応する店舗CDリストを取得する
+        return array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+            $tenpoCode = $item['店舗CD'];
             if ($shimeTani === '0') {
                 if ($sqlKigyoCode === $item['設定対象企業CD']) {
-                    $carry[] = $item['FCｵｰﾅｰ企業CD'];
+                    $carry[$item['FCｵｰﾅｰ企業CD']][] = $tenpoCode;
                 }
             } else {
-                $carry[] = $item['FCｵｰﾅｰ企業CD'];
+                $carry[$item['FCｵｰﾅｰ企業CD']][] = $tenpoCode;
             }
-            return $carry;
-        }, []));
-
-        return [$wkTenpoCode, $fcOwnerKigyoCodeList];
+            return ($carry);
+        }, []);
     }
 
     /**
@@ -1176,11 +1162,11 @@ SQL;
      *
      * @param string $employeeKbn      社員区分(0:社員、1:PA)
      * @param string $kigyoCode        企業CD
-     * @param string $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param int    $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, string $fcOwnerKigyoCode): int
+    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, int $fcOwnerKigyoCode): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
