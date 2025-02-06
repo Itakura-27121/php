@@ -250,6 +250,7 @@ SQL;
             $sqlKigyoCode = $kigyoCode;
         }
 
+        //対象店舗リスト取得用企業CDの設定
         if ($this->notEmpty($criteria['kigyoCode'])) {
             $crKigyoCode = $criteria['kigyoCode'];
         } else {
