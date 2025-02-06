@@ -7,38 +7,21 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
-use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfj60Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
  * 「パターン設定」画面の業務画面コントローラー。
  *
  * URL:/ASPIT_BASE/food/master/tmfj60/ と対応。
- *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Tmfj60Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
  *
  * TODO: 以降は、以下の手順での作業を「推奨」します
  * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
@@ -64,7 +47,7 @@ class Tmfj60Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '25.2.5';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
@@ -95,15 +78,11 @@ class Tmfj60Controller extends BaseAspitMasterController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
+        //タブレット不可
+        $this->AspitAuth->disableTablet();
+        //スマホ不可
+        $this->AspitAuth->disableSmartphone();
+        //TODO: tmfj50から起動の場合、ポップアップ
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
@@ -124,9 +103,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'パターン設定';
+            parent::initializeForIndexPage(13090, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -155,7 +132,6 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CRITERIA_SETTING', 'tmfj60', 'loadCriteriaSetting');
             $this->addJsUrlParameter('URL_DELETE_PATTERN', 'tmfj60', 'deletePattern');
             $this->addJsUrlParameter('URL_UPDATE_PATTERN', 'tmfj60', 'updatePattern');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tmfj60', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MAIL_SAMPLES', 'tmfj60', 'loadLayerMailSamples');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FORMULA_SETTING', 'tmfj60', 'loadLayerFormulaSetting');
             $this->addJsUrlParameter('URL_UPDATE_FORMULA_SETTING', 'tmfj60', 'updateFormulaSetting');
@@ -352,37 +328,6 @@ class Tmfj60Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 出力単位説明レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfj60/loadLayerDescription で呼ばれる。
-     */
-    public function loadLayerDescription()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('出力単位説明レイヤHTML読み込み処理');
-        $this->logger->debug('Tmfj60Controller->loadLayerDescription：出力単位説明レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmfj60Dao($this);
-        $settingList = [];
-
-        try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfj60Controller->loadLayerDescription：出力単位説明レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
     }
 
     /**
