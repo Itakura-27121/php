@@ -226,7 +226,7 @@ SQL;
     }
 
     /**
-     * 企業設定単位の店舗CDを取得する。
+     * 企業設定単位の店舗CDリストを取得する。
      *
      * @param string $fcmode               FCMode
      * @param string $baseDate             閉店基点日
@@ -236,7 +236,7 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @return array 店舗CD
+     * @return array 店舗CDリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
