@@ -484,13 +484,15 @@ class Tsr350Controller extends BaseAspitShiireController
         $dao = $this->createTsr350Dao();
         $latestDenpyo = [];
         $historyDenpyoList = [];
-        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
 
         try {
             //最新伝票を取得
             $latestDenpyo = $dao->selectLatestDenpyoList($requestData);
             //履歴伝票取得
             $historyDenpyoList = $dao->selectHistoryDenpyoList($requestData);
+            //店舗仕入単価設定区分の取得
+            $showKingaku = $dao->selectTenpoShiireTankaShowKubun($requestData);
+
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -502,7 +504,7 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList', 'isShiiresaki'));
+        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList', 'showKingaku'));
     }
 
 

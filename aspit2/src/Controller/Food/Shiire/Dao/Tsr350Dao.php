@@ -814,6 +814,18 @@ SQL;
 
     }
 
+    /**
+     * M_企業仕入先.店舗仕入先単価設定区分を取得
+     * 企業ユーザは利用しない
+     *
+     * @param array $requestData 画面からのリクエストデータ
+     * @return string
+     */
+    public function selectTenpoShiireTankaShowKubun(array $requestData): string
+    {
+        return "";
+    }
+
 //endregion
 
 //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
