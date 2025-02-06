@@ -472,7 +472,7 @@ function as_loadCriteriaSetting(vData) {
     $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#dataArea"
+        selector: "#resultContainer"
         , name: "as_loadCriteriaSetting"
         , url: URL_LOAD_CRITERIA_SETTING
         , data: vData
