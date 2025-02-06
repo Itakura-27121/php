@@ -321,21 +321,21 @@ SQL;
             }
         }
 
-        //店舗CDリストの取得
-        $tenpoCodeList = array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
-            if ($shimeTani === '0') {
-                if ($sqlKigyoCode === $item['設定対象企業CD']) {
-                    $carry[] = $item['店舗CD'];
-                }
-            } else {
-                $carry[] = $item['店舗CD'];
-            }
-            return $carry;
-        }, []);
-
         //表示企業単位が１つの場合、引継ぎ店舗CD=""とする
         if ($shimeTani === '0' && $kigyoTaniFlg === '1') {
             $tenpoCodeList = [];
+        } else {
+            //店舗CDリストの取得
+            $tenpoCodeList = array_reduce($array, function ($carry, $item) use ($shimeTani, $sqlKigyoCode) {
+                if ($shimeTani === '0') {
+                    if ($sqlKigyoCode === $item['設定対象企業CD']) {
+                        $carry[] = $item['店舗CD'];
+                    }
+                } else {
+                    $carry[] = $item['店舗CD'];
+                }
+                return $carry;
+            }, []);
         }
 
         return $tenpoCodeList;
