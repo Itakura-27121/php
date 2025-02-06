@@ -103,9 +103,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'パターン設定';
+            parent::initializeForIndexPage(13090, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
@@ -134,7 +132,6 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_CRITERIA_SETTING', 'tmfj60', 'loadCriteriaSetting');
             $this->addJsUrlParameter('URL_DELETE_PATTERN', 'tmfj60', 'deletePattern');
             $this->addJsUrlParameter('URL_UPDATE_PATTERN', 'tmfj60', 'updatePattern');
-            $this->addJsUrlParameter('URL_LOAD_LAYER_DESCRIPTION', 'tmfj60', 'loadLayerDescription');
             $this->addJsUrlParameter('URL_LOAD_LAYER_MAIL_SAMPLES', 'tmfj60', 'loadLayerMailSamples');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FORMULA_SETTING', 'tmfj60', 'loadLayerFormulaSetting');
             $this->addJsUrlParameter('URL_UPDATE_FORMULA_SETTING', 'tmfj60', 'updateFormulaSetting');
@@ -331,37 +328,6 @@ class Tmfj60Controller extends BaseAspitMasterController
 
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
-    }
-
-    /**
-     * 出力単位説明レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfj60/loadLayerDescription で呼ばれる。
-     */
-    public function loadLayerDescription()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('出力単位説明レイヤHTML読み込み処理');
-        $this->logger->debug('Tmfj60Controller->loadLayerDescription：出力単位説明レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $dao = new Tmfj60Dao($this);
-        $settingList = [];
-
-        try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfj60Controller->loadLayerDescription：出力単位説明レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
     }
 
     /**

@@ -9,36 +9,76 @@
 
 
 /*region index用 */
-#criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
-    width: calc(100% - 5px);
+table.pattern-select-table {
+    width: auto;
+    min-width: 1210px;
 }
 
-/*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
-    width: 100px;
+/* パターン名 */
+table.pattern-select-table tbody tr td:nth-child(1) {
+    width: 350px;
+    text-align: left;
 }
 
-/*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
-    width: 750px;
+table.pattern-select-table thead tr td:nth-child(1) {
+    width: 350px;
 }
 
-/*endregion*/
+/* 出力単位 */
+table.pattern-select-table tbody tr td:nth-child(2) {
+    width: 60px;
+    text-align: center;
+}
 
-/*region loadLayerDescription用 */
-#layerContainer_loadLayerDescription {
+table.pattern-select-table thead tr td:nth-child(2) {
+    width: 60px;
+}
+
+/* 操作 */
+table.pattern-select-table tbody tr td:nth-child(3) {
+    width: 200px;
+    text-align: center;
+}
+
+table.pattern-select-table thead tr td:nth-child(3) {
+    width: 200px;
+}
+
+/* 説明 */
+table.pattern-select-table tbody tr td:nth-child(4) {
     width: 600px;
-    height: auto;
-    padding: 10px;
+    text-align: left;
 }
 
-#actionInsert_loadLayerDescription {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+table.pattern-select-table thead tr td:nth-child(4) {
+    width: 600px;
 }
+
+/* その他 */
+.result-container {
+    width: calc(100% - 60px) !important;
+    min-width: 1600px;
+}
+
+.action-text-button {
+    height: 15px;
+    margin: auto 2px;
+}
+
+.action {
+    display: inline-flex;
+}
+
+/* テキストボタン(2文字用) */
+.patternEdit, .patternCopy, .patternDelete, .backToStep1, .addItem, .cancelItem, .backToStep2, .backToStep3, .backToStep4 {
+    width: 50px;
+}
+
+/* テキストボタン(6文字用) */
+.forwardToStep3, .forwardToStep4, .calculationConfig, .forwardToStep5 {
+    width: 90px;
+}
+
 
 /*endregion*/
 

@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -24,14 +23,12 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerDescription" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandGotoTmfj60" class="text-button command-button display-none">画面遷移</li>
-
+<li id="commandGotoTmfj60" class="text-button command-button display-none">パターン<br>設定</li>
+<li id="commandGotoTmfj61" class="text-button command-button display-none">変換表<br>設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -57,9 +54,19 @@ use App\View\AspitFoodView;
         <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
 </div>
+<div id="stepCount" class="title-remaining-step display-none"></div>
+<div>
+    <div id="step1" class="setting-step setting-step-current">ステップ１：パターン選択</div>
+    <div class="setting-step-arrow"></div>
+    <div id="step2" class="setting-step">ステップ２：項目選択</div>
+    <div class="setting-step-arrow"></div>
+    <div id="step3" class="setting-step">ステップ３：詳細設定</div>
+    <div class="setting-step-arrow"></div>
+    <div id="step4" class="setting-step">ステップ４：抽出条件設定</div>
+</div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
+<?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <div id="messageThinContainer" class="display-none">
     <div class="flexbox-center">
@@ -69,53 +76,75 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
-</div>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
+<?php /* ↓ここから勤怠データダウンロードからコピペ */ ?>
+<div id="resultContainer" class="criteria-group-content result-container">
+    <?php
+    $groupKey = '-99999';
+    $kubunCode = '0';
+    ?>
+    <table id="criteriaTable" class="detail-table pattern-select-table">
+        <thead>
         <tr>
+            <td>パターン名</td>
             <td class="criteria-cell-label">
                 <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                    出力単位
+                    <input type="hidden" class="id" value="description_outputUnit">
                 </span>
             </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
+            <td>操作</td>
+            <td>説明</td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
+        </thead>
+        <tbody>
+        <?php //TODO:foreach ($dlPattern as $key => $row): ?>
+        <?php //if ($row['企業CD'] === '0'): ?>
+        <td colspan="4" class="group-header">
+            <?= $this->AspitFood->toggleIconOn(['class' => 'image-icon toggleIconOn display-none']); ?>
+            <?= $this->AspitFood->toggleIconOff(['class' => 'image-icon toggleIconOff']); ?>
+            <span>基本パターン</span>
+        </td>
+        <?php //endif; ?>
+        <?php
+        //$trClasses = ($row['企業CD'] === '0') ? 'display-none' : '';
+        $trClasses = '';
+        //$editClasses = ($row['編集可否フラグ']) ? '' : 'display-none';
+        $editClasses = '';
+        ?>
+        <tr class="patternGroup_<?= $groupKey ?> <?= $trClasses ?>">
+            <td>
+                <span>パターン名称ららら</span>
             </td>
             <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
+                店舗単位
             </td>
             <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
+                <div class="action">
+                    <div id="patternEdit" class="reset-criteria-button text-button action-text-button patternEdit <?= $editClasses ?>">
+                        編集
+                    </div>
+                    <div id="patternCopy" class="reset-criteria-button text-button action-text-button patternCopy">
+                        複写
+                    </div>
+                    <div id="patternDelete" class="reset-criteria-button text-button action-text-button patternDelete <?= $editClasses ?>">
+                        削除
+                    </div>
+                </div>
+                <?= $this->AspitFood->hidden('hidPatternCode_', ['val' => 00]); ?>
             </td>
+            <td>
+                <span>説明ららら</span>
+            </td>
+
         </tr>
+        <?php //TODO:endforeach; ?>
+        </tbody>
     </table>
+
 </div>
+<?php /* ↑ここまで勤怠データダウンロードからコピペ */ ?>
 <?= $this->AspitFood->formEnd(); ?>
-<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
+<?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
 <?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
@@ -124,7 +153,6 @@ use App\View\AspitFoodView;
     <input type="button" id="dummy_loadSelectingItem" value="loadSelectingItem">
     <input type="button" id="dummy_loadDetailSetting" value="loadDetailSetting">
     <input type="button" id="dummy_loadCriteriaSetting" value="loadCriteriaSetting">
-    <input type="button" id="dummy_loadLayerDescription" value="loadLayerDescription">
     <input type="button" id="dummy_loadLayerMailSamples" value="loadLayerMailSamples">
     <input type="button" id="dummy_loadLayerFormulaSetting" value="loadLayerFormulaSetting">
     <input type="button" id="dummy_gotoTmfj60" value="gotoTmfj60">
@@ -134,17 +162,9 @@ use App\View\AspitFoodView;
 <?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
-<div class="layer-description" id="description_enableSearchName">
+<div class="layer-description" id="description_outputUnit">
     <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
+        <div class="title-main">「出力単位」の説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -152,33 +172,9 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
-</div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
+        ■店舗単位<br>売上データを店舗単位で出力します<br>
+        <br>
+        ■企業単位<br>全店舗分の売上データを集計して出力します
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
