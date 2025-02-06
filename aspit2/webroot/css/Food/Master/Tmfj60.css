@@ -276,6 +276,28 @@ table.advanced-setting tr td.criteria-cell-label {
 
 /*endregion*/
 
+/*region loadCriteriaSetting用 */
+#detailArea_loadCriteriaSetting {
+    width: 1000px;
+}
+
+/* 入力リセット */
+#actionResetCriteria {
+    margin-bottom: 10px;
+}
+
+/* 抽出条件ラベル列 */
+table.criteria-setting-table tr td:nth-child(1) {
+    width: 120px;
+}
+
+/* 抽出条件列 */
+table.criteria-setting-table tr td:nth-child(2) {
+    width: 350px;
+}
+
+/*endregion*/
+
 /*region loadLayerMailSamples用 */
 #layerContainer_loadLayerMailSamples {
     width: 600px;
