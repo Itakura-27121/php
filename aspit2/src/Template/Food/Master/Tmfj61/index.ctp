@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandInsertTable" class="text-button command-button command-important display-none">新規追加</li>
+<li id="commandInsertConversionTable" class="text-button command-button command-important display-none">新規追加</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -108,17 +108,6 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 </div>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadLayerConversionSetting" value="loadLayerConversionSetting">
-    <input type="button" id="dummy_gotoTmfj60" value="gotoTmfj60">
-    <input type="button" id="dummy_gotoTmfj61" value="gotoTmfj61">
-
-</div>
-<?php /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
