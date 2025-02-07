@@ -133,7 +133,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerConversionSetting,#commandGotoTmfj60,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerConversionSetting,#commandGotoTmfj60,#commandGotoTmfj61,#commandInsertTable").removeClass("display-none");
     }
     //セレクトボックス初期化処理
     //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
