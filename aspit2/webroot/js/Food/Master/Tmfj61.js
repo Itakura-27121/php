@@ -25,7 +25,7 @@
 
 //DateObj
 //編集フラグ
-let isModified_dataForm;
+let isModified_convertDetailForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -69,6 +69,14 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            case "saveForConvertSub":
+                //更新（売上報告メール変換表設定（明細）レイヤ）
+                asOnClick_updateConversionTable();
+                break;
+            case "addRowForConvertSub":
+                //行追加（売上報告メール変換表設定（明細）レイヤ）
+                asOnClickAddRowForConvertSub();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -79,7 +87,7 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 売上報告メール変換表設定フォームイベント割り当て
      */
-    //勤怠データ変換表設定フォーム：明細設定
+    //売上報告メール変換表設定フォーム：明細設定リンク
     $(document).on("click", ".convertDetailConfig", function () {
         //TODO:更新モード $("#shoriMode").val(SHORI_MODE_UPDATE);
         //TODO:vMergeData持たせる var sendArray = $(this).parent().parent().find(".convert-info").toArray();
@@ -94,13 +102,16 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * 売上報告メール変換表設定(明細)フォームイベント割り当て
+     * 売上報告メール変換表設定(レイヤ)フォームイベント割り当て
      */
-    //売上報告メール変換表設定(明細)フォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    //売上報告メール変換表設定(レイヤ)フォーム：編集フラグの有効可
+    $(document).on("change", "#convertDetailForm input", function () {
+        isModified_convertDetailForm = true;
     });
-
+    //売上報告メール変換表設定（レイヤ）フォーム：削除
+    $(document).on("click", ".delete-convert-kubun-sub", function () {
+        $(this).parent().parent().remove();
+    });
     return true;
 }
 
@@ -126,46 +137,19 @@ function asInitialize(vResetFlg) {
         $("#commandGotoTmfj60,#commandGotoTmfj61,#commandInsertConversionTable").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+    //セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
 /**
  * ページ移動前確認処理。
- *
+ *TODO:削除？
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_convertDetailForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "変換表設定"))) {
             return false;
         }
@@ -182,6 +166,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_convertDetailForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+        isModified_convertDetailForm = false;
+    }
     return true;
 }
 
@@ -274,7 +264,7 @@ function as_deleteConversionTable(vData) {
 //region updateConversionTable用の関数（変換表設定更新処理）
 
 /**
- * updateConversionTableボタン押下時処理。
+ * 更新ボタン押下時処理。
  */
 function asOnClick_updateConversionTable() {
     asHideMainMessage();
@@ -289,7 +279,7 @@ function asOnClick_updateConversionTable() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_convertDetailForm = false;
 
     //更新実行
     as_updateConversionTable(aspit.getFormData(dataForm, null, null));
@@ -354,8 +344,8 @@ function asOnClick_loadLayerConversionSetting() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 編集ﾌﾗｸﾞ
-    //isModified_meisaiForm = false;
+    //編集ﾌﾗｸﾞ
+    isModified_convertDetailForm = false;
 
     //レイヤ表示
     as_loadLayerConversionSetting(aspit.getFormData(null, null, null));
@@ -363,6 +353,7 @@ function asOnClick_loadLayerConversionSetting() {
 
 /**
  * レイヤフォーム入力データを検証する。
+ * TODO:削除？
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
@@ -478,6 +469,66 @@ function asOnClick_gotoTmfj61() {
     if (afConfirmForPageClosing()) {
         gotoTmfj61Form.submit();
     }
+}
+
+//endregion
+
+
+//region 変換表レイヤ画面で使う関数
+
+/**
+ * 行追加ボタン押下時処理(レイヤ)。
+ *
+ */
+function asOnClickAddRowForConvertSub() {
+    var $table = $("#detailTable_loadLayerConvertDetail");
+
+    //追加行用のテンプレートをコピーする
+    var $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
+
+    //ASPITコード、売上報告メール側コードの非活性を解除
+    $tr.find(".convertSubAspitCode").removeAttr("disabled");
+    $tr.find(".convertSubCode").removeAttr("disabled");
+
+    //属性を変更する
+    var $keys = $table.find(".key");
+    var keys = $keys.map(function () {
+        return this.value;
+    }).get();
+    var xIdx = Math.max.apply(null, keys);
+    if ($.isNumeric(xIdx)) {
+        xIdx += 1;
+    } else {
+        xIdx = 0;
+    }
+    asRenameForConvertSub($tr, xIdx);
+
+    //明細テーブルに行を追加する
+    $table.find("tbody").append($tr);
+}
+
+
+/**
+ * 属性変更処理(レイヤ)。
+ *
+ * @param $tr 対象行
+ * @param vIdx インデックス
+ */
+function asRenameForConvertSub($tr, vIdx) {
+    //ASPITコード
+    $tr.find(".convertSubAspitCode").attr({
+        "name": "convertMotoCode_" + vIdx,
+        "id": "convertMotoCode_" + vIdx
+    });
+    //売上報告メール側コード
+    $tr.find(".convertSubCode").attr({
+        "name": "convertSakiCode_" + vIdx,
+        "id": "convertSakiCode_" + vIdx
+    });
+    //明細のインデックス
+    $tr.find(".key").attr({
+        "value": vIdx
+    });
 }
 
 //endregion
