@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerConversionSetting">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerConversionSetting）</div>
+        <div class="title-main">売上報告メール変換表設定(明細)</div>
         <div>
             <div id="actionCloseLayer_loadLayerConversionSetting" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -33,55 +32,81 @@ use App\View\AspitFoodView;
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerConversionSetting', 'type' => 'post']); ?>
-        <div id="detailArea_loadLayerConversionSetting">
-            <table id="criteriaTable_loadLayerConversionSetting" class="criteria-table">
+        <?= $this->AspitFood->formCreate(NULL, ['id' => 'convertDetailForm', 'type' => 'post']); ?>
+        <div id="viewConvertDetail">
+            <div class="flexbox-space-between">
+                <div id="detailArea_loadLayerConvertDetail">
+                    <table class="criteria-table convert-kubun">
+                        <tr>
+                            <td class="criteria-cell-label">変換区分</td>
+                            <td>
+                                <?php //if ($meisaiFormData['convertKubun'] === ''): ?>
+                                <?= $this->AspitFood->text('newConvertKubun', 4, ['class' => 'width-full', 'value' => '']); ?>
+                                <?php //else: ?>
+                                <?php //endif; ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="criteria-cell-label">変換区分名</td>
+                            <td>
+                                <?= $this->AspitFood->text('convertKubunName', 30, ['class' => 'width-full', 'value' => '変換区分名ららら']); ?>
+                            </td>
+                        </tr>
+                    </table>
+                    <table id="detailTable_loadLayerConvertDetail" class="detail-table">
+                        <thead>
+                        <tr>
+                            <td>ASPITコード</td>
+                            <td>売上報告メール側コード・名称</td>
+                            <td>削除</td>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php //foreach ($convertList as $key => $row): ?>
+                        <tr>
+                            <td>
+                                <span>0</span>
+
+                            </td>
+                            <td>
+                                <?= $this->AspitFood->text('convertSakiCode_', 30, ['class' => 'width-full', 'value' => '0']); ?>
+                            </td>
+                            <td>
+                                <div id="deleteFlag_0"
+                                     class="reset-criteria-button text-button delete-button delete-convert-kubun-sub">
+                                    削除
+                                </div>
+                                <input type="hidden" class="key" value="">
+                            </td>
+                        </tr>
+                        <?php //endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="add-row">
+                <div id="addRowForConvertSub" class="reset-criteria-button text-button">
+                    行追加
+                </div>
+            </div>
+            <div id="saveForConvertSub" class="request-action-button text-button">
+                更新
+            </div>
+            <table id="templateTableForConvertSub" class="display-none">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerConversionSetting', 'class' => 'numeric-8']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerConversionSetting', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
+                        <?= $this->AspitFood->text('convertSubAspitCode', 30, ['class' => 'convertSubAspitCode width-full', 'disabled' => true]); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerConversionSetting', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <?= $this->AspitFood->text('convertSubCode', 30, ['class' => 'convertSubCode width-full', 'disabled' => true]); ?>
                     </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerConversionSetting', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerConversionSetting', 'class' => 'width-full']); ?>
+                        <input type="hidden" class="key" value="">
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerConversionSetting">
-                    登録
-                </div>
-            </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

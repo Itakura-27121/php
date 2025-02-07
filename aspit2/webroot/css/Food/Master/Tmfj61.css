@@ -70,10 +70,70 @@
     padding: 10px;
 }
 
-#actionInsert_loadLayerConversionSetting {
-    width: 80px;
+#detailTable_loadLayerConvertDetail {
+    margin-top: 10px;
+    margin-bottom: 20px;
+    width: auto;
+}
+
+table.convert-kubun {
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.4);
+}
+
+table.convert-kubun tr td:nth-child(1) {
+    width: 100px;
+}
+
+table.convert-kubun tr td:nth-child(2) {
+    width: 470px;
+}
+
+/* ASPITコード */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(1) {
+    width: 250px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(1) {
+    width: 250px;
+    text-align: left;
+}
+
+/* 勤怠データ側コード・名称 */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(2) {
+    width: 250px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(2) {
+    width: 250px;
+    text-align: left;
+}
+
+/* 削除 */
+#detailTable_loadLayerConvertDetail thead tr td:nth-child(3) {
+    width: 70px;
+}
+
+#detailTable_loadLayerConvertDetail tbody tr td:nth-child(3) {
+    width: 70px;
+    text-align: center;
+}
+
+/* 行追加 */
+#addRowForConvertSub {
+    width: 60px;
+    height: 15px;
+}
+
+.add-row {
+    width: 605px;
+}
+
+/* 更新 */
+#saveForConvertSub {
+    width: 100px;
     height: 25px;
-    margin: 15px;
+    margin-top: 10px;
+    margin-left: 500px;
 }
 
 /*endregion*/
