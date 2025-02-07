@@ -236,7 +236,7 @@ SQL;
      *                                     [
      *                                     'kigyoCode' =>'選択企業CD',
      *                                     ]
-     * @return array 店舗CDリスト
+     * @return array 店舗CDリスト、FCｵｰﾅｰ企業CDリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectKigyoSettingTenpoList(string $fcmode, string $baseDate, string $shimeTani, string $kigyoCode, array $criteria): array
