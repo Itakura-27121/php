@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\EnableFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -29,14 +28,14 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
-<li id="commandLoadLayerConversionSetting" class="text-button command-button display-none">レイヤ<br>表示</li>
-<li id="commandGotoTmfj60" class="text-button command-button display-none">画面遷移</li>
+<li id="commandGotoTmfj60" class="text-button command-button display-none">パターン<br>設定</li>
+<li id="commandGotoTmfj61" class="text-button command-button display-none">変換表<br>設定</li>
 
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateConversionTable" class="text-button command-button command-important display-none">更新</li>
+<li id="commandInsertConversionTable" class="text-button command-button command-important display-none">新規追加</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
@@ -59,124 +58,56 @@ use App\View\AspitFoodView;
 </div>
 <?php $this->end(); /*▲▲▲ タイトルコンテンツの終了 ▲▲▲*/ ?>
 
-<?php $this->start('criteriaContents'); /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
+<?php /*▼▼▼ メインコンテンツの開始 ▼▼▼*/ ?>
 <!--メインコンテンツ-->
 <div id="messageThinContainer" class="display-none">
     <div class="flexbox-center">
         <span id="messageText" class="notice-message"></span>
     </div>
 </div>
-
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
-
-<div class="criteria-none-tab-area">
-    <div id="actionResetCriteria" class="reset-criteria-button text-button">
-        <?= $this->AspitFood->resetIcon(); ?>入力リセット
-    </div>
-</div>
-<div class="criteria-none-tab">
-    <table id="criteriaTable" class="criteria-table">
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    名称検索可否
-                    <input type="hidden" class="id" value="description_enableSearchName">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->radio('enableSearchName', EnableFilter::getList10(), ['val' => $settingList['名称検索可否']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最小値
-                    <input type="hidden" class="id" value="description_minAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('minAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最小値']]); ?>
-            </td>
-        </tr>
-        <tr>
-            <td class="criteria-cell-label">
-                <span class="description">
-                    数量最大値
-                    <input type="hidden" class="id" value="description_maxAmount">
-                    <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
-                </span>
-            </td>
-            <td>
-                <?= $this->AspitFood->text('maxAmount', 8, ['class' => 'numeric-8', 'val' => $settingList['数量最大値']]); ?>
-            </td>
-        </tr>
-    </table>
-</div>
-<?= $this->AspitFood->formEnd(); ?>
-<?php $this->end(); /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
-
-<?php $this->start('requestAdditionContents'); /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadLayerConversionSetting" value="loadLayerConversionSetting">
-    <input type="button" id="dummy_gotoTmfj60" value="gotoTmfj60">
-    <input type="button" id="dummy_gotoTmfj61" value="gotoTmfj61">
-
-</div>
-<?php $this->end(); /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
-<?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
-<?php
-/* TODO: 項目説明レイヤが必要な場合だけ実装してください。不要ならば削除してください。
- * 項目説明レイヤはエレメントを「$this->element('名称')」で取り込むか、下記のように直接HTMLを書きます。
- * 画面固有の場合は直接HTMLを書いてください。
- * 複数のプログラムで共通の場合はエレメントを使用します。
- * TODO: エレメント使用は共通部品扱いとなります。Slackなどを通じて共通部品チームに確認を取ってください。
- */
-?>
-<div class="layer-description" id="description_enableSearchName">
-    <div class="flexbox-space-between">
-        <div class="title-main">「名称検索可否」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
+<div id="resultContainer">
+    <?= $this->AspitFood->formCreate(NULL, ['id' => 'convertListForm', 'type' => 'post']); ?>
+    <div id="viewConvertList">
+        <div class="criteria-none-tab">
+            <table id="criteriaTable" class="detail-table">
+                <thead>
+                <tr>
+                    <td>変換区分</td>
+                    <td>変換区分名</td>
+                    <td>明細設定</td>
+                    <td>削除</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php //foreach ($convertList as $key => $row): ?>
+                <tr>
+                    <td>
+                        <span>変換区分</span>
+                        <?= $this->AspitFood->hidden('convertKubun', ['class' => 'convert-info', 'val' => '変換区分']); ?>
+                    </td>
+                    <td>
+                        <span>変換区分名</span>
+                        <?= $this->AspitFood->hidden('convertKubunName', ['class' => 'convert-info', 'val' => '変換区分名']); ?>
+                    </td>
+                    <td>
+                                <span class="link-text convertDetailConfig">
+                                    明細設定(4件)
+                                </span>
+                    </td>
+                    <td>
+                        <div class="reset-criteria-button text-button delete-button delete-convert-kubun">
+                            削除
+                        </div>
+                    </td>
+                </tr>
+                <?php //endforeach; ?>
+                </tbody>
+            </table>
         </div>
     </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で名称検索を有効にするかどうかを設定します
-    </div>
+    <?= $this->AspitFood->formEnd(); ?>
 </div>
-<div class="layer-description" id="description_minAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最小値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最小値を設定します
-    </div>
-</div>
-<div class="layer-description" id="description_maxAmount">
-    <div class="flexbox-space-between">
-        <div class="title-main">「数量最大値」の説明</div>
-        <div>
-            <div class="layer-closer-description layer-close-button text-button">
-                閉じる
-            </div>
-        </div>
-    </div>
-    <div class="description-text">
-        サンプル画面(明細あり)で数量に設定可能な値の最大値を設定します
-    </div>
-</div>
-<?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
+<?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 

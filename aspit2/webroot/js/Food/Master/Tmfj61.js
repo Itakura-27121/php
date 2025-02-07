@@ -25,7 +25,7 @@
 
 //DateObj
 //編集フラグ
-let isModified_dataForm;
+let isModified_convertDetailForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -50,24 +50,32 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
-            case "commandLoadLayerConversionSetting":
-                //レイヤ表示（コマンドリスト）
-                asOnClick_loadLayerConversionSetting();
-                break;
             case "commandGotoTmfj60":
-                //画面遷移（コマンドリスト）
+                //パターン設定画面遷移（コマンドリスト）
                 asOnClick_gotoTmfj60();
                 break;
-            case "commandUpdateConversionTable":
-                //更新（コマンドリスト）
-                asOnClick_updateConversionTable();
+            case "commandGotoTmfj61":
+                //変換表設定画面遷移（コマンドリスト）
+                asOnClick_gotoTmfj61();
                 break;
-
+            case "commandInsertConversionTable":
+                //新規追加（コマンドリスト）
+                //TODO:登録モード $shoriMode.val(SHORI_MODE_INSERT);
+                asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
+                break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
+                break;
+            case "saveForConvertSub":
+                //更新（売上報告メール変換表設定（明細）レイヤ）
+                asOnClick_updateConversionTable();
+                break;
+            case "addRowForConvertSub":
+                //行追加（売上報告メール変換表設定（明細）レイヤ）
+                asOnClickAddRowForConvertSub();
                 break;
         }
         window.setTimeout(function () {
@@ -77,40 +85,33 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
+     * 売上報告メール変換表設定フォームイベント割り当て
      */
-    $("#dummy_loadLayerConversionSetting").click(function () {
-        asOnClick_loadLayerConversionSetting();
+    //売上報告メール変換表設定フォーム：明細設定リンク
+    $(document).on("click", ".convertDetailConfig", function () {
+        //TODO:更新モード $("#shoriMode").val(SHORI_MODE_UPDATE);
+        //TODO:vMergeData持たせる var sendArray = $(this).parent().parent().find(".convert-info").toArray();
+        asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
+
     });
-    $(document).on("click", "#actionInsert_loadLayerConversionSetting", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_gotoTmfj60").click(function () {
-        asOnClick_gotoTmfj60();
-    });
-    $("#dummy_gotoTmfj61").click(function () {
-        asOnClick_gotoTmfj61();
+    //売上報告メール変換表設定フォーム：削除
+    $(document).on("click", ".delete-convert-kubun", function () {
+        //TODO:削除モード $("#shoriMode").val(SHORI_MODE_DELETE);
+        //TODO:vMergeData持たせる var sendArray = $(this).parent().parent().find(".convert-info").toArray();
+        asOnClick_deleteConversionTable(aspit.getFormData(null, null, null));
     });
 
-
     /*--------------------
-     * DateObj取得
+     * 売上報告メール変換表設定(レイヤ)フォームイベント割り当て
      */
-    /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
-    /*--------------------
-     * 検索レイヤ表示用
-     */
-
-    /*--------------------
-     * データフォームイベント割り当て
-     */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    //売上報告メール変換表設定(レイヤ)フォーム：編集フラグの有効可
+    $(document).on("change", "#convertDetailForm input", function () {
+        isModified_convertDetailForm = true;
     });
-
+    //売上報告メール変換表設定（レイヤ）フォーム：削除
+    $(document).on("click", ".delete-convert-kubun-sub", function () {
+        $(this).parent().parent().remove();
+    });
     return true;
 }
 
@@ -133,49 +134,22 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerConversionSetting,#commandGotoTmfj60,#commandDummy").removeClass("display-none");
+        $("#commandGotoTmfj60,#commandGotoTmfj61,#commandInsertConversionTable").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+    //セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
     aspit.closeLoadingWait();
 }
 
 /**
  * ページ移動前確認処理。
- *
+ *TODO:削除？
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_convertDetailForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "変換表設定"))) {
             return false;
         }
@@ -192,6 +166,12 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_convertDetailForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+        isModified_convertDetailForm = false;
+    }
     return true;
 }
 
@@ -228,22 +208,16 @@ function asHideMainMessage() {
  */
 function asOnClick_deleteConversionTable() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deleteConversionTable() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deleteConversionTable()) {
-    //    return;
-    //}
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
-    isModified_meisaiForm = false;
 
     //削除実行
     //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteConversionTable(aspit.getFormData(searchForm, null, null));
+    as_deleteConversionTable(aspit.getFormData(null, null, null));
 }
 
 /**
@@ -254,8 +228,6 @@ function asOnClick_deleteConversionTable() {
 function as_deleteConversionTable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
     asHideMainMessage();
@@ -269,15 +241,18 @@ function as_deleteConversionTable(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            if (json.resultMessage !== "") {
+                //メッセージ表示
+                asShowMainMessage(json.resultMessage);
+            } else {
+                asOnClick_gotoTmfj61();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -289,7 +264,7 @@ function as_deleteConversionTable(vData) {
 //region updateConversionTable用の関数（変換表設定更新処理）
 
 /**
- * updateConversionTableボタン押下時処理。
+ * 更新ボタン押下時処理。
  */
 function asOnClick_updateConversionTable() {
     asHideMainMessage();
@@ -304,7 +279,7 @@ function asOnClick_updateConversionTable() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_convertDetailForm = false;
 
     //更新実行
     as_updateConversionTable(aspit.getFormData(dataForm, null, null));
@@ -369,13 +344,8 @@ function asOnClick_loadLayerConversionSetting() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
+    //編集ﾌﾗｸﾞ
+    isModified_convertDetailForm = false;
 
     //レイヤ表示
     as_loadLayerConversionSetting(aspit.getFormData(null, null, null));
@@ -383,6 +353,7 @@ function asOnClick_loadLayerConversionSetting() {
 
 /**
  * レイヤフォーム入力データを検証する。
+ * TODO:削除？
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
@@ -498,6 +469,66 @@ function asOnClick_gotoTmfj61() {
     if (afConfirmForPageClosing()) {
         gotoTmfj61Form.submit();
     }
+}
+
+//endregion
+
+
+//region 変換表レイヤ画面で使う関数
+
+/**
+ * 行追加ボタン押下時処理(レイヤ)。
+ *
+ */
+function asOnClickAddRowForConvertSub() {
+    var $table = $("#detailTable_loadLayerConvertDetail");
+
+    //追加行用のテンプレートをコピーする
+    var $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
+
+    //ASPITコード、売上報告メール側コードの非活性を解除
+    $tr.find(".convertSubAspitCode").removeAttr("disabled");
+    $tr.find(".convertSubCode").removeAttr("disabled");
+
+    //属性を変更する
+    var $keys = $table.find(".key");
+    var keys = $keys.map(function () {
+        return this.value;
+    }).get();
+    var xIdx = Math.max.apply(null, keys);
+    if ($.isNumeric(xIdx)) {
+        xIdx += 1;
+    } else {
+        xIdx = 0;
+    }
+    asRenameForConvertSub($tr, xIdx);
+
+    //明細テーブルに行を追加する
+    $table.find("tbody").append($tr);
+}
+
+
+/**
+ * 属性変更処理(レイヤ)。
+ *
+ * @param $tr 対象行
+ * @param vIdx インデックス
+ */
+function asRenameForConvertSub($tr, vIdx) {
+    //ASPITコード
+    $tr.find(".convertSubAspitCode").attr({
+        "name": "convertMotoCode_" + vIdx,
+        "id": "convertMotoCode_" + vIdx
+    });
+    //売上報告メール側コード
+    $tr.find(".convertSubCode").attr({
+        "name": "convertSakiCode_" + vIdx,
+        "id": "convertSakiCode_" + vIdx
+    });
+    //明細のインデックス
+    $tr.find(".key").attr({
+        "value": vIdx
+    });
 }
 
 //endregion
