@@ -352,17 +352,47 @@ table.criteria-setting-table tr td:nth-child(2) {
 
 
 /*region loadLayerMailSamples用 */
+.mail-samples-notes {
+    margin: 15px;
+    font-size: 15px;
+    display: inline-flex;
+}
+
+.cell_field {
+    margin-right: 5px;
+    background-color: #d3d3d3;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.mail-samples-fix {
+    margin: 15px;
+    padding: 5px;
+    background-color: #d3d3d3;
+}
+
+.fix-area-tenpo {
+    margin: 15px;
+    padding: 5px;
+    background-color: #d3d3d3;
+}
+
+#pattern-setting-area {
+    margin: 15px;
+}
+
+#ranking-area {
+    margin: 15px;
+}
+
 #layerContainer_loadLayerMailSamples {
     width: 600px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerMailSamples {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
-}
 
 /*endregion*/
 
