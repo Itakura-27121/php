@@ -14,7 +14,7 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<?php /* ↓ここから勤怠データダウンロードのコピペ */ ?>
+<?php /*TODO: ↓ここから勤怠データダウンロードのコピペ */ ?>
 <div id="detailArea_loadSelectingItem">
     <div class="item-selection">
         <div class="flexbox-space-between">
@@ -162,5 +162,5 @@ use App\View\AspitFoodView;
         </tbody>
     </table>
 </div>
-<?php /* ↑ここまで勤怠データダウンロードのコピペ */ ?>
+<?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
 <input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>

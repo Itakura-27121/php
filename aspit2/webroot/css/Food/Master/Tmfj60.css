@@ -298,32 +298,101 @@ table.criteria-setting-table tr td:nth-child(2) {
 
 /*endregion*/
 
+/*region loadLayerFormulaSetting用 */
+
+#layerContainer_loadLayerFormulaSetting {
+    width: 700px;
+    height: auto;
+    padding: 10px;
+}
+
+#detailTable_formulaSetting_header, #detailTable_formulaSetting_item, #detailTable_formulaSetting_formula {
+    min-width: 690px;
+}
+
+#detailTable_formulaSetting_item, #detailTable_formulaSetting_formula {
+    margin-top: 20px;
+}
+
+#detailTable_formulaSetting_header tr td:nth-child(1), #detailTable_formulaSetting_item tr td:nth-child(1) {
+    min-width: 170px;
+    width: 170px;
+}
+
+/* 括弧 */
+.bracket {
+    width: 50px;
+}
+
+/* 計算項目名 */
+.calculationItemName {
+    width: 270px;
+}
+
+/* 計算式 */
+.calculation-contents {
+    height: 56px;
+    max-width: 690px;
+}
+
+/* 先頭スペース */
+.head-space {
+    margin-left: 55px;
+}
+
+/* 設定ボタン */
+#saveCalculationConfig {
+    width: 100px;
+    height: 25px;
+    margin-top: 20px;
+    margin-left: 590px;
+}
+
+/*endregion*/
+
+
 /*region loadLayerMailSamples用 */
+.mail-samples-notes {
+    margin: 15px;
+    font-size: 15px;
+    display: inline-flex;
+}
+
+.cell_field {
+    margin-right: 5px;
+    background-color: #d3d3d3;
+}
+
+.cell_field:before {
+    content: "\003000\003000\003000";
+}
+
+.mail-samples-fix {
+    margin: 15px;
+    padding: 5px;
+    background-color: #d3d3d3;
+}
+
+.fix-area-tenpo {
+    margin: 15px;
+    padding: 5px;
+    background-color: #d3d3d3;
+}
+
+#pattern-setting-area {
+    margin: 15px;
+}
+
+#ranking-area {
+    margin: 15px;
+}
+
 #layerContainer_loadLayerMailSamples {
     width: 600px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerMailSamples {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
-}
 
 /*endregion*/
 
-/*region loadLayerFormulaSetting用 */
-#layerContainer_loadLayerFormulaSetting {
-    width: 600px;
-    height: auto;
-    padding: 10px;
-}
-
-#actionInsert_loadLayerFormulaSetting {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
-}
-
-/*endregion*/

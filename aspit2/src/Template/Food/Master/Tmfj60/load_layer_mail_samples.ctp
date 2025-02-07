@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerMailSamples">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerMailSamples）</div>
+        <div class="title-main">メール本文送信サンプル</div>
         <div>
             <div id="actionCloseLayer_loadLayerMailSamples" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -32,58 +31,61 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <?php if ($resultCode === CODE_SUCCESSFUL): ?>
-        <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
-        <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerMailSamples', 'type' => 'post']); ?>
+        <?php /*▼▼▼ 本体ブロック ▼▼▼*/ ?>
         <div id="detailArea_loadLayerMailSamples">
-            <table id="criteriaTable_loadLayerMailSamples" class="criteria-table">
-                <tbody>
-                <tr>
-                    <td class="criteria-cell-label">コード</td>
-                    <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerMailSamples', 'class' => 'numeric-8']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">名称</td>
-                    <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerMailSamples', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
-                    <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerMailSamples', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerMailSamples', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerMailSamples', 'class' => 'width-full']); ?>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerMailSamples">
-                    登録
-                </div>
+            <div class="mail-samples-notes">
+                <div class="cell_field"></div>
+                <div>:固定出力分につき、編集不可</div>
             </div>
+            <div class="mail-samples-fix">
+                9999年99月99日 99:99時点の最新の売上情報です。
+            </div>
+            <div class="mail-samples-fix">
+                <?php /*店舗単位出力の場合の固定部*/ ?>
+                <div>■月度総累計</div>
+                <div> 純売(税抜)：9,999,999</div>
+                <div> 客数：9,999,999</div>
+                <div>~省略~</div>
+                <div>割引金額：2,000</div>
+                <div>値引金額：3,000</div>
+                <div>-------------------------------------------------</div>
+                <div>●【店舗CD】：【店舗名称】</div>
+                <div>月度累計</div>
+                <div> 純売(税抜)：9,999,999</div>
+                <div> 客数：9,999,999</div>
+                <div> 客単価：9,999,999</div>
+                <div> 予算比：9,999,999</div>
+                <div> 月度期間の予算比</div>
+            </div>
+            <div id="pattern-setting-area">
+                <div>パターン設定内容出力部</div>
+                <div>□全店売上---</div>
+                <div>【計算式】（税抜）</div>
+                <div>【総売上】（税込）</div>
+            </div>
+            <div class="mail-samples-fix">
+                <?php /*店舗単位出力の場合の固定部*/ ?>
+                ====================================
+            </div>
+            <div id="ranking-area">
+                <div>ランキング出力部</div>
+                <div>【ランキング出力(単日売上金額順)】</div>
+                <div>【ランキング出力(累計売上金額順)】</div>
+            </div>
+            <div class="mail-samples-fix">
+                ====================================<br>
+                ※99:99時点の内容となります。通信環境やデータ取込有無によりデータが<br>反映されていない場合があります。
+            </div>
+            <div class="mail-samples-fix">
+                ご利用ありがとうございました<br>
+                *************************************<br>
+                ** お問い合わせにつきましては、<br>
+                ** 株式会社アスピット<br>
+                ** aspit.ml@f-aspit.com　までお問い合わせ下さい<br>
+                *************************************
+            </div>
+
         </div>
-        <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerMailSamples" value="<?= h($resultCode) ?>"/>
