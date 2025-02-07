@@ -2021,23 +2021,17 @@ class Tbf080Controller extends BaseAspitKintaiController
             $tenpoGetKigyo = $this->mstKigyoCode;
         }
 
-        //FCｵｰﾅｰ企業CDの設定
-        if ($criteria['fcmode'] === FcMode::FC_SEE) {
-            $fcOwnerKigyoCode = $this->getWorkComCode();
-        } else {
-            $fcOwnerKigyoCode = $this->mstKigyoCode;
-        }
-
-        //企業設定単位の店舗情報取得
+        //企業設定単位の店舗CDリスト・FCｵｰﾅｰ企業CDリスト取得
         $this->logger->debug('Tbf080Controller->getShimeData：企業設定単位の店舗情報取得');
-        $tenpoList = implode(',', $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria));
+        list($tenpoList, $fcOwnerKigyoCodeList) = $dao->selectKigyoSettingTenpoList($this->getFCMode(), $this->getBaseDate(), $this->shimeTani, $tenpoGetKigyo, $criteria);
+        $tenpoList = implode(',', $tenpoList);
 
         //勤怠実績締Fより締ﾃﾞｰﾀ取得
         $this->logger->debug('Tbf080Controller->getShimeData：勤怠実績締Fより締ﾃﾞｰﾀ取得');
-        $shimeData_shain = $dao->getKintaiShimeData($kigyoCode, $fcOwnerKigyoCode, $this->shimeTani, $criteria, '0');
-        $shimeData_pa = $dao->getKintaiShimeData($kigyoCode, $fcOwnerKigyoCode, $this->shimeTani, $criteria, '1');
-        $shimeResultData_shain = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '0');
-        $shimeResultData_pa = $dao->getKintaiShimeResultData($kigyoCode, $this->mstKigyoCode, $this->shimeTani, $criteria, '1');
+        $shimeData_shain = $dao->getKintaiShimeData($kigyoCode, $fcOwnerKigyoCodeList, $this->shimeTani, $criteria, '0');
+        $shimeData_pa = $dao->getKintaiShimeData($kigyoCode, $fcOwnerKigyoCodeList, $this->shimeTani, $criteria, '1');
+        $shimeResultData_shain = $dao->getKintaiShimeResultData($kigyoCode, $fcOwnerKigyoCodeList, $this->shimeTani, $criteria, '0');
+        $shimeResultData_pa = $dao->getKintaiShimeResultData($kigyoCode, $fcOwnerKigyoCodeList, $this->shimeTani, $criteria, '1');
         $this->lastShimeGetsudo = $shimeData_shain['締年月度'];
         $this->lastShimeGetsudoPa = $shimeData_pa['締年月度'];
         $this->shoriFlg = $shimeData_shain['処理中ﾌﾗｸﾞ'];
