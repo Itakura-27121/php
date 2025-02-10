@@ -167,22 +167,6 @@ function asInitialize(vResetFlg) {
 }
 
 /**
- * ページ移動前確認処理。
- *TODO:削除？
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_convertDetailForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "変換表設定"))) {
-            return false;
-        }
-    }
-    return true;
-}
-
-/**
  * レイヤを非表示にする前に呼び出される処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
@@ -501,9 +485,7 @@ function as_loadLayerConversionSetting(vData) {
  * gotoTmfj60ボタン押下時処理。
  */
 function asOnClick_gotoTmfj60() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfj60Form.submit();
-    }
+    gotoTmfj60Form.submit();
 }
 
 //endregion
@@ -514,9 +496,7 @@ function asOnClick_gotoTmfj60() {
  * gotoTmfj61ボタン押下時処理。
  */
 function asOnClick_gotoTmfj61() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfj61Form.submit();
-    }
+    gotoTmfj61Form.submit();
 }
 
 //endregion
