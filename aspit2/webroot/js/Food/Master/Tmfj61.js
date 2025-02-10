@@ -136,7 +136,7 @@ function asInitialize(vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
-        dataForm.reset();
+        convertListForm.reset();
     }
 
     if (!vResetFlg) {
@@ -549,21 +549,21 @@ function asHideMainMessage_loadLayerConversionSetting() {
  *
  */
 function asOnClickAddRowForConvertSub() {
-    var $table = $("#detailTable_loadLayerConvertDetail");
+    let $table = $("#detailTable_loadLayerConvertDetail");
 
     //追加行用のテンプレートをコピーする
-    var $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
+    let $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
 
     //ASPITコード、売上報告メール側コードの非活性を解除
     $tr.find(".convertSubAspitCode").removeAttr("disabled");
     $tr.find(".convertSubCode").removeAttr("disabled");
 
     //属性を変更する
-    var $keys = $table.find(".key");
-    var keys = $keys.map(function () {
+    let $keys = $table.find(".key");
+    let keys = $keys.map(function () {
         return this.value;
     }).get();
-    var xIdx = Math.max.apply(null, keys);
+    let xIdx = Math.max.apply(null, keys);
     if ($.isNumeric(xIdx)) {
         xIdx += 1;
     } else {

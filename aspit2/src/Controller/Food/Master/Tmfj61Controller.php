@@ -112,7 +112,6 @@ class Tmfj61Controller extends BaseAspitMasterController
             $shoriMode = $requestData['shoriMode'];
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_DELETE_CONVERSION_TABLE', 'tmfj61', 'deleteConversionTable');
             $this->addJsUrlParameter('URL_UPDATE_CONVERSION_TABLE', 'tmfj61', 'updateConversionTable');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CONVERSION_SETTING', 'tmfj61', 'loadLayerConversionSetting');
