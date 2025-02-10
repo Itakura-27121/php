@@ -166,7 +166,7 @@ class Tmfj61Controller extends BaseAspitMasterController
     }
 
     /**
-     * 変換表設定更新処理。
+     * 更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfj61/updateConversionTable で呼ばれる。
      */
@@ -177,30 +177,19 @@ class Tmfj61Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj61Controller->updateConversionTable：変換表設定更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $updateData = $this->request->getData();
         $dao = new Tmfj61Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]更新処理
+            $this->logger->debug('Tmfj61Controller->updateConvertKubun：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]更新処理');
+            $this->transaction(function () use ($dao, $updateData) {
+                $dao->updateConvertData($updateData);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfj61Controller->updateConversionTable：変換表設定更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfj61Controller->updateConversionTable：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitException $e) {
             $this->logger->error('Tmfj61Controller->updateConversionTable：変換表設定更新処理エラー', $e);
             $resultCode = $e->getCode();

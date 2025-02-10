@@ -295,12 +295,17 @@ function as_deleteConversionTable(vData) {
  */
 function asOnClick_updateConversionTable() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateConversionTable() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    //明細行のインデックスを取得
+    let $keys = $("#detailTable_loadLayerConvertDetail").find(".key");
+    let keys = $keys.map(function () {
+        return this.value;
+    }).get();
+
     //入力内容を検証する
-    if (!afValidate_updateConversionTable()) {
+    if (!afValidate_updateConversionTable(keys)) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
@@ -308,8 +313,11 @@ function asOnClick_updateConversionTable() {
     }
     isModified_convertDetailForm = false;
 
+    let xMergeData = [
+        {"name": "keys", "value": keys.join(",")}
+    ];
     //更新実行
-    as_updateConversionTable(aspit.getFormData(dataForm, null, null));
+    as_updateConversionTable(aspit.getFormData(convertDetailForm, xMergeData, null));
 }
 
 /**
@@ -330,11 +338,7 @@ function afValidate_updateConversionTable() {
 function as_updateConversionTable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdateConversionTable").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
-    asHideMainMessage();
+    asHideMainMessage_loadLayerConversionSetting();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateConversionTable"
@@ -345,12 +349,18 @@ function as_updateConversionTable(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-
+            if (json.resultMessage !== "") {
+                //メッセージ表示
+                asShowMainMessage_loadLayerConversionSetting(json.resultMessage);
+            } else {
+                let xLayerLevel = 1;
+                aspit.closeLayer(xLayerLevel);
+                asOnClick_gotoTmfj61();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowMainMessage_loadLayerConversionSetting(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             //処理待ち画像非表示化
@@ -449,6 +459,26 @@ function asOnClick_gotoTmfj61() {
 
 
 //region 変換表レイヤ画面で使う関数
+
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowMainMessage_loadLayerConversionSetting(vMessage) {
+    $("#messageText_loadLayerConversionSetting").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerConversionSetting").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ *
+ */
+function asHideMainMessage_loadLayerConversionSetting() {
+    $("#messageText_loadLayerConversionSetting").empty();
+    $("#messageContainer_loadLayerConversionSetting").addClass("display-none");
+}
 
 /**
  * 行追加ボタン押下時処理(レイヤ)。
