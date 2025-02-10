@@ -1432,7 +1432,7 @@ SELECT 企業CD
   FROM B_勤怠実績締F2024 WITH(NOLOCK)
 SQL;
         if ($fcmode === FcMode::FC_SEE) {
-            $sql .= ' WHERE 企業CD IN (SELECT 企業CD FROM B_勤怠実績締F2024 WHERE FCｵｰﾅｰ企業CD = :kigyoCode)';
+            $sql .= ' WHERE 企業CD IN (SELECT 企業CD FROM B_勤怠実績締F2024 WITH(NOLOCK) WHERE FCｵｰﾅｰ企業CD = :kigyoCode)';
         } else {
             $sql .= ' WHERE 企業CD = :kigyoCode';
         }
