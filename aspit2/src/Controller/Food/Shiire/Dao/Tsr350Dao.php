@@ -278,10 +278,13 @@ SELECT
     WHEN 0 THEN [HF].[MST_仕入先名]
     WHEN 1 THEN [HF].[MST_仕入先略称]
  END AS [仕入先名]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] AS [伝票合計金額]
+,[VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] AS [伝票合計金額]
 ,[HF].[改訂番号]
 ,ROW_NUMBER() OVER (ORDER BY [HF].[企業CD], [HF].[企業伝票番号]) AS [行番号]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
+ INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] WITH(NOLOCK)
+    ON [VS_電子帳簿データHF_納品明細書_企業].[企業CD] = [HF].[企業CD]
+   AND [VS_電子帳簿データHF_納品明細書_企業].[企業伝票番号] = [HF].[企業伝票番号]
  INNER JOIN [M_企業修正] WITH(NOLOCK)
     ON [M_企業修正].[企業CD] = [HF].[企業CD]
  WHERE [HF].[企業CD] = :kigyoCode
@@ -354,11 +357,11 @@ SQL;
         // 仕入金額
         //--------------------
         if ($this->notEmpty($criteria['kingakuFrom'])) {
-            $sql .= ' AND CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] >= :kingakuFrom';
+            $sql .= ' AND [VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] >= :kingakuFrom';
             $parameterInfoList->addIntValue('kingakuFrom', $criteria['kingakuFrom']);
         }
         if ($this->notEmpty($criteria['kingakuTo'])) {
-            $sql .= ' AND CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] <= :kingakuTo';
+            $sql .= ' AND [VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
         //--------------------
@@ -985,7 +988,7 @@ SELECT
            ELSE [LOG_MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[LOG_HF].[店舗伝票外税対象金額] AS [外税対象金額]
 ,[LOG_HF].[店舗伝票外税消費税金額] AS [伝票消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
@@ -1257,7 +1260,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
 ,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
@@ -1474,7 +1477,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,[W_納品明細書_企業].[出力] AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
@@ -1703,7 +1706,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
 ,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
@@ -2030,7 +2033,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
@@ -2363,7 +2366,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
 ,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
 ,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
@@ -2586,7 +2589,7 @@ SELECT
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算方法区分] AS [税出力区分]
+,[HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
@@ -3702,7 +3705,7 @@ SQL;
                 $dataList = [];
                 foreach ($tmpDataList as $tmpIdx => $tmpData) {
                     if ($tmpIdx % 2 === 0) {
-                        $dataList[] = [
+                        $dataList[$tmpIdx % 2] = [
                             'displayFlag'   => ($tmpIdx === 0 ? 5 : 6),
                             'labelTaxRate1' => $tmpData['label'],
                             'taxRate1'      => $tmpData['rate'],
@@ -3712,11 +3715,10 @@ SQL;
                             'sumTaxRate2'   => 0,
                         ];
                     } else {
-                        $dataList[intdiv($tmpIdx, 2)] = [
-                            'labelTaxRate2' => $tmpData['label'],
-                            'taxRate2'      => $tmpData['rate'],
-                            'sumTaxRate2'   => $tmpData['sum'],
-                        ];
+                        $index = intdiv($tmpIdx, 2);
+                        $dataList[$index]['labelTaxRate2'] = $tmpData['label'];
+                        $dataList[$index]['taxRate2'] = $tmpData['rate'];
+                        $dataList[$index]['sumTaxRate2'] = $tmpData['sum'];
                     }
                 }
 
@@ -4073,13 +4075,16 @@ SQL;
         foreach ($meisaiData as $row) {
             if ($keyArray) {
                 //前回改ページキーと一致しない値があるか判定
-                $diffKeyArray = array_diff_key($row, $keyArray);
+                $diffKeyArray = array_diff_assoc($row, $keyArray);
                 foreach ($diffKeyArray as $diffKey => $diffValue) {
-                    //改ページキーと一致しない値がある
-                    $page = $page + 2;
-                    $denpyoCnt = 0;
-                    //改ページキーをリセット
-                    $keyArray[$diffKey] = $diffValue;
+                    if ($diffKey !== "伝票番号") {
+                        //改ページキーと一致しない値がある
+                        $page = $page + 2;
+                        $denpyoCnt = 0;
+                        //改ページキーをリセット
+                        $keyArray = $row;
+                        break;
+                    }
                 }
             } else {
                 //初回は、改ページキーを登録
@@ -4229,11 +4234,6 @@ SQL;
                 break;
             case "4":
                 //4:1伝票を表示するボタン押下
-                $optionCriteria += [
-                    'outputMethod' => 0,
-                    'isSelected'   => 0
-                ];
-                break;
             case "2":
                 //2:選択データ出力押下
                 if ($requestData['outputMethod'] == "0") {

@@ -111,7 +111,7 @@ use App\View\AspitFoodView;
                                 <td class="shohin-name"><?= $row['商品名'] ?></td>
                                 <td class="kikaku"><?= $row['規格'] ?></td>
                                 <td class="shohin-code"><?= $row['商品コード'] ?></td>
-                                <td class="irisu"><?= number_format_trim_zero($row['入数'], 2) ?></td>
+                                <td class="irisu"><?= number_format_trim_zero($row['入数'], 2, true) ?></td>
                                 <td class="hacchu-amount"><?= number_format_trim_zero($row['発注数量'], 2) ?></td>
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
                                 <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 2) ?></td>
@@ -261,7 +261,7 @@ use App\View\AspitFoodView;
                                     <td class="shohin-name"><?= $rowDetails['商品名'] ?></td>
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
                                     <td class="shohin-code"><?= $rowDetails['商品コード'] ?></td>
-                                    <td class="irisu"><?= number_format_trim_zero($rowDetails['入数'], 2) ?></td>
+                                    <td class="irisu"><?= number_format_trim_zero($rowDetails['入数'], 2, true) ?></td>
                                     <td class="hacchu-amount"><?= number_format_trim_zero($rowDetails['発注数量'], 2) ?></td>
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
                                     <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 2) ?></td>
