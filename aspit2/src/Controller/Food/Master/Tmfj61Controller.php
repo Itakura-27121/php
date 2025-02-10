@@ -50,18 +50,6 @@ class Tmfj61Controller extends BaseAspitMasterController
     const REVISION = '25.2.5';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
-    //TODO: 使わない定数は削除すること
     //endregion
 
     /** @var string FCMode。 */
@@ -106,24 +94,23 @@ class Tmfj61Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13091, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $dao = new Tmfj61Dao($this);
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //TODO: tmfj60で実施するため不要
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //・[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のデータ取得
+            $this->logger->debug('Tmfj61Controller->index：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]データ取得');
+            $convertList = $dao->selectConvertKubunList();
+
+            //メッセージを表示するための処理モードを取得
+            $requestData = $this->request->getData()
+                + [
+                    'shoriMode' => '',
+                ];
+            $shoriMode = $requestData['shoriMode'];
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -136,7 +123,7 @@ class Tmfj61Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('convertList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfj61Controller->index：変換表設定画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
