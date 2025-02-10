@@ -568,6 +568,7 @@ SELECT [結果CD]
  WHERE [企業CD] = :kigyoCode
    AND [FCｵｰﾅｰ企業CD] = :fcOwnerKigyoCode
    AND [従業員区分] = :employeeKubun
+ GROUP BY [結果CD]
  ORDER BY [結果CD]
 SQL;
 
