@@ -102,6 +102,36 @@ SQL;
     //endregion
 
 
+    //region loadLayerConversionSettingでの利用を想定したサンプルメソッド群
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表]レコード取得処理。
+     *
+     * @param string $convertKubun [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換区分]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectConvertList(string $convertKubun): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 変換元CD
+,変換先CD
+FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+AND 変換区分 = :convertKubun
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('convertKubun', $convertKubun);
+        return $stmt->selectArrayData();
+    }
+
+    //endregion
+
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**

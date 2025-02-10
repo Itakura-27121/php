@@ -106,6 +106,7 @@ use App\View\AspitFoodView;
             </table>
         </div>
     </div>
+    <?= $this->AspitFood->hidden('shoriMode', ['val' => h($shoriMode)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 </div>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
