@@ -212,12 +212,11 @@ SQL;
      *
      * @param string $convertKubun     [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[変換区分]
      * @param string $convertKubunName [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[変換区分名]
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      *
      * TODO:merge文にするべき？（警告回避のため）
      */
-    private function insertConvertKubunList(string $convertKubun, string $convertKubunName): int
+    private function insertConvertKubunList(string $convertKubun, string $convertKubunName)
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -244,7 +243,39 @@ SQL;
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDate', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
         //INSERT実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]レコード更新処理。
+     *
+     * @param string $convertKubun
+     * @param string $convertKubunName
+     * @throws AspitDatabaseException DBエラー発生時
+     *
+     *  TODO:merge文にするべき？（警告回避のため）
+     */
+    private function updateConvertKubun(string $convertKubun, string $convertKubunName)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表 SET
+変換区分名 = :convertKubunName
+, ﾕｰｻﾞID = :userId
+, 更新日付 = :createDateTime
+WHERE
+  M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表.企業CD = :kigyoCode
+  AND M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表.変換区分 = :convertKubun
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('convertKubunName', $convertKubunName);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('createDateTime', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('convertKubun', $convertKubun);
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**
@@ -253,10 +284,9 @@ SQL;
      * @param string $convertKubun    [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換区分]
      * @param string $convertMotoCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換元CD]
      * @param string $convertSakiCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換先CD]
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertConvertList(string $convertKubun, string $convertMotoCode, string $convertSakiCode): int
+    private function insertConvertList(string $convertKubun, string $convertMotoCode, string $convertSakiCode)
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -286,7 +316,7 @@ SQL;
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('updateDate', date_create_immutable('now')->format(DateTimeUtility::DATE_TIME));
         //INSERT実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     //endregion
@@ -297,10 +327,9 @@ SQL;
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表]レコード削除処理。
      *
      * @param string $convertKubun [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換区分]
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteConvertList(string $convertKubun): int
+    private function deleteConvertList(string $convertKubun)
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -315,7 +344,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindStrValue('convertKubun', $convertKubun);
         //DELETE実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
 
