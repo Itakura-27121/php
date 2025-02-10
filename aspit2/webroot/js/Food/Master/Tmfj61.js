@@ -1,12 +1,9 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
+/*global convertListForm: false */
+/*global convertDetailForm: false */
 /*global URL_DELETE_CONVERSION_TABLE: false */
 /*global URL_UPDATE_CONVERSION_TABLE: false */
 /*global URL_LOAD_LAYER_CONVERSION_SETTING: false */
-/*global layerForm_loadLayerConversionSetting: false */
-
-
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 
 /**
  * 「変換表設定」画面用JavaScriptファイル
@@ -323,11 +320,76 @@ function asOnClick_updateConversionTable() {
 /**
  * 更新対象データを検証する。
  *
+ * @param vKeys 明細行のインデックスの配列
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateConversionTable() {
+function afValidate_updateConversionTable(vKeys) {
+    let checkFlag = true;
+    let xAspitCodeArray = [];
+    let $newConvertKubun = $("#newConvertKubun");
+    if ($newConvertKubun.length) {
+        //新規登録の場合
+        //変換区分：必須チェック
+        if (!aspit.validateNotEmpty($newConvertKubun, "変換区分")) {
+            return false;
+        }
+        //変換区分：最大長チェック
+        if (!aspit.validateMaxLength($newConvertKubun, "変換区分", 4)) {
+            return false;
+        }
+    }
+    let $convertKubunName = $(".convert-kubun").find("#convertKubunName");
+    //変換区分名：最大長チェック
+    if (!aspit.validateMaxLength($convertKubunName, "変換区分名", 30)) {
+        return false;
+    }
+    $.each(vKeys, function (index, value) {
+        let $convertMotoCode = $("#convertMotoCode_" + value);
+        let $convertSakiCode = $("#convertSakiCode_" + value);
+        if ($("#deleteFlag_" + value).length) {
+            //既存行
+            //売上報告メール側コード：最大長チェック
+            if (!aspit.validateMaxLength($convertSakiCode, "売上報告メール側コード", 30)) {
+                checkFlag = false;
+                return false;
+            }
+            xAspitCodeArray.push($convertMotoCode.val());
+        } else {
+            //追加行
+            //ASPITコードの必須チェック
+            if ($convertSakiCode.val().length > 0) {
+                if (!aspit.validateNotEmpty($convertMotoCode, "ASPITコード")) {
+                    checkFlag = false;
+                    return false;
+                }
+            }
+            //ASPITコードの重複チェック
+            if ($convertMotoCode.val().length > 0) {
+                for (let i in xAspitCodeArray) {
+                    if ($convertMotoCode.val() === xAspitCodeArray[i]) {
+                        alert("ASPITコードが重複しています。");
+                        $convertMotoCode.focus();
+                        checkFlag = false;
+                        return false;
+                    }
+                }
+                xAspitCodeArray.push($convertMotoCode.val());
+            }
+            //ASPITコード：最大長チェック
+            if (!aspit.validateMaxLength($convertMotoCode, "ASPITコード", 30)) {
+                checkFlag = false;
+                return false;
+            }
+            //売上報告メール側コード：最大長チェック
+            if (!aspit.validateMaxLength($convertSakiCode, "売上報告メール側コード", 30)) {
+                checkFlag = false;
+                return false;
+            }
+        }
+    });
+
     //チェックOK
-    return true;
+    return checkFlag;
 }
 
 /**
