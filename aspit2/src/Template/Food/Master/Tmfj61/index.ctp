@@ -87,7 +87,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->hidden('convertKubun', ['class' => 'convert-info', 'val' => $row['変換区分']]); ?>
                         </td>
                         <td>
-                            <span>変換区分名</span>
+                            <span><?= h($row['変換区分名']) ?></span>
                             <?= $this->AspitFood->hidden('convertKubunName', ['class' => 'convert-info', 'val' => $row['変換区分名']]); ?>
                         </td>
                         <td>
