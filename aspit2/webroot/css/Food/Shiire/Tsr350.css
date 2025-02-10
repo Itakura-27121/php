@@ -276,13 +276,13 @@ table.header-table tbody tr td {
 }
 
 tbody tr td.shohin-name,
-tbody tr td.shohin-code,
 tbody tr td.meisai-biko {
     text-align: left;
     width: 100px;
 }
 
 tbody tr td.kingaku-exclude-tax,
+tbody tr td.shohin-code,
 tbody tr td.kingaku {
     text-align: right;
     width: 100px;
