@@ -116,9 +116,7 @@ class Tmfj61Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE_CONVERSION_TABLE', 'tmfj61', 'deleteConversionTable');
             $this->addJsUrlParameter('URL_UPDATE_CONVERSION_TABLE', 'tmfj61', 'updateConversionTable');
             $this->addJsUrlParameter('URL_LOAD_LAYER_CONVERSION_SETTING', 'tmfj61', 'loadLayerConversionSetting');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
+            $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
             //・画面固有View変数の初期化
             $this->set(compact('convertList'));

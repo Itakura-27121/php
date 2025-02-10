@@ -214,7 +214,6 @@ SQL;
      * @param string $convertKubunName [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[変換区分名]
      * @throws AspitDatabaseException DBエラー発生時
      *
-     * TODO:merge文にするべき？（警告回避のため）
      */
     private function insertConvertKubunList(string $convertKubun, string $convertKubunName)
     {
@@ -253,7 +252,6 @@ SQL;
      * @param string $convertKubunName
      * @throws AspitDatabaseException DBエラー発生時
      *
-     *  TODO:merge文にするべき？（警告回避のため）
      */
     private function updateConvertKubun(string $convertKubun, string $convertKubunName)
     {
