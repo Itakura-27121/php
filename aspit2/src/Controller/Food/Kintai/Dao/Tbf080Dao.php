@@ -1417,6 +1417,34 @@ SQL;
     }
 
     /**
+     * [B_勤怠実績締F2024]による対象企業の締処理中判定処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $fcmode    FCMode
+     * @return bool true:再計算実行不可（締処理中）、false:再計算実行可
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectProcessingKintaiShimeDataForReCalculationCheck(string $kigyoCode, string $fcmode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT 企業CD
+  FROM B_勤怠実績締F2024 WITH(NOLOCK)
+SQL;
+        if ($fcmode === FcMode::FC_SEE) {
+            $sql .= ' WHERE 企業CD IN (SELECT 企業CD FROM B_勤怠実績締F2024 WHERE FCｵｰﾅｰ企業CD = :kigyoCode)';
+        } else {
+            $sql .= ' WHERE 企業CD = :kigyoCode';
+        }
+        $sql .= ' AND 処理中ﾌﾗｸﾞ <> 0';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [M_企業]レコード取得処理。
      * True:ログオン企業あり、False:ログオン企業なし　を返す。
      *
