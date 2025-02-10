@@ -24,7 +24,6 @@ use App\View\AspitFoodView;
  * @var string        $shoriMode
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -114,8 +113,6 @@ use App\View\AspitFoodView;
 <?php /*▼▼▼ 以降は枠外に出力されるＨＴＭＬ・<form>の出力など ▼▼▼*/ ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfj60Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfj60', '_base' => false])]); ?>
-<?= $this->AspitFood->formEnd(); ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfj61Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfj61', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 

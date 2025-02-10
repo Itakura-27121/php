@@ -46,7 +46,6 @@ let SHORI_MODE_DELETE = "3";
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -256,6 +255,8 @@ function as_deleteConversionTable(vData) {
             if (json.resultMessage !== "") {
                 //メッセージ表示
                 asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             } else {
                 asOnClick_gotoTmfj61();
             }
@@ -263,8 +264,6 @@ function as_deleteConversionTable(vData) {
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -402,6 +401,8 @@ function as_updateConversionTable(vData) {
             if (json.resultMessage !== "") {
                 //メッセージ表示
                 asShowMainMessage_loadLayerConversionSetting(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             } else {
                 let xLayerLevel = 1;
                 aspit.closeLayer(xLayerLevel);
@@ -411,8 +412,6 @@ function as_updateConversionTable(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage_loadLayerConversionSetting(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

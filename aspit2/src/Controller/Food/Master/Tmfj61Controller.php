@@ -14,8 +14,6 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfj61Dao;
-use Cake\Event\Event;
-use Cake\Http\Response;
 
 
 /**
@@ -24,21 +22,6 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/food/master/tmfj61/ と対応。
  *
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
@@ -96,10 +79,6 @@ class Tmfj61Controller extends BaseAspitMasterController
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $dao = new Tmfj61Dao($this);
 
-            //・必須マスタ存在チェック
-            //TODO: tmfj60で実施するため不要
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-
             //・[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のデータ取得
             $this->logger->debug('Tmfj61Controller->index：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]データ取得');
             $convertList = $dao->selectConvertKubunList();
@@ -118,7 +97,7 @@ class Tmfj61Controller extends BaseAspitMasterController
             $this->addJsBoolParameter('IS_POPUP', $this->isPopupRequest());
 
             //・画面固有View変数の初期化
-            $this->set(compact('convertList'));
+            $this->set(compact('convertList', 'shoriMode'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfj61Controller->index：変換表設定画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -133,7 +112,6 @@ class Tmfj61Controller extends BaseAspitMasterController
      */
     public function deleteConversionTable()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Tmfj61Controller->deleteConversionTable：削除処理' . var_export($this->request->getData(), TRUE));
 
@@ -168,7 +146,6 @@ class Tmfj61Controller extends BaseAspitMasterController
      */
     public function updateConversionTable()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('変換表設定更新処理');
         $this->logger->debug('Tmfj61Controller->updateConversionTable：変換表設定更新処理' . var_export($this->request->getData(), TRUE));
 
@@ -203,7 +180,6 @@ class Tmfj61Controller extends BaseAspitMasterController
      */
     public function loadLayerConversionSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('変換表設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmfj61Controller->loadLayerConversionSetting：変換表設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -230,40 +206,8 @@ class Tmfj61Controller extends BaseAspitMasterController
     }
 
 
-    /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
-     *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
-     */
-    public function beforeRender(Event $event): ?Response
-    {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
-        return parent::beforeRender($event);
-    }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
-
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
 
     /**
      * FCModeの返却。
@@ -273,14 +217,10 @@ class Tmfj61Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
             $this->fcMode = $this->getFCModeByRequest();
         }
         return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
     }
 
     /**
@@ -291,7 +231,6 @@ class Tmfj61Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -305,14 +244,6 @@ class Tmfj61Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
