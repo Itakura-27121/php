@@ -12,12 +12,15 @@
  */
 
 /**
- * データフォームの要素定義
+ * 変換表フォームの要素定義
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} convertListForm
+ */
+
+/**
+ * 画面遷移フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfj60Form
  */
 
 //DateObj
@@ -238,8 +241,7 @@ function asOnClick_deleteConversionTable(vData) {
 function as_deleteConversionTable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -496,7 +498,7 @@ function asOnClick_gotoTmfj60() {
  * gotoTmfj61ボタン押下時処理。
  */
 function asOnClick_gotoTmfj61() {
-    gotoTmfj61Form.submit();
+    convertListForm.submit();
 }
 
 //endregion
