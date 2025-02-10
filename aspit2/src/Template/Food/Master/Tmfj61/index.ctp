@@ -20,7 +20,8 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $convertList
+ * @var string        $shoriMode
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。
@@ -79,32 +80,33 @@ use App\View\AspitFoodView;
                 </tr>
                 </thead>
                 <tbody>
-                <?php //foreach ($convertList as $key => $row): ?>
-                <tr>
-                    <td>
-                        <span>変換区分</span>
-                        <?= $this->AspitFood->hidden('convertKubun', ['class' => 'convert-info', 'val' => '変換区分']); ?>
-                    </td>
-                    <td>
-                        <span>変換区分名</span>
-                        <?= $this->AspitFood->hidden('convertKubunName', ['class' => 'convert-info', 'val' => '変換区分名']); ?>
-                    </td>
-                    <td>
+                <?php foreach ($convertList as $key => $row): ?>
+                    <tr>
+                        <td>
+                            <span><?= h($row['変換区分']) ?></span>
+                            <?= $this->AspitFood->hidden('convertKubun', ['class' => 'convert-info', 'val' => $row['変換区分']]); ?>
+                        </td>
+                        <td>
+                            <span>変換区分名</span>
+                            <?= $this->AspitFood->hidden('convertKubunName', ['class' => 'convert-info', 'val' => $row['変換区分名']]); ?>
+                        </td>
+                        <td>
                                 <span class="link-text convertDetailConfig">
-                                    明細設定(4件)
+                                    明細設定(<?= h($row['変換設定件数']) ?>件)
                                 </span>
-                    </td>
-                    <td>
-                        <div class="reset-criteria-button text-button delete-button delete-convert-kubun">
-                            削除
-                        </div>
-                    </td>
-                </tr>
-                <?php //endforeach; ?>
+                        </td>
+                        <td>
+                            <div class="reset-criteria-button text-button delete-button delete-convert-kubun">
+                                削除
+                            </div>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
     </div>
+    <?= $this->AspitFood->hidden('shoriMode', ['val' => h($shoriMode)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
 </div>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>

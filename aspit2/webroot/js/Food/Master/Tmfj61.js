@@ -26,6 +26,12 @@
 //DateObj
 //編集フラグ
 let isModified_convertDetailForm;
+//処理モード：新規登録
+let SHORI_MODE_INSERT = "1";
+//処理モード：更新
+let SHORI_MODE_UPDATE = "2";
+//処理モード：削除
+let SHORI_MODE_DELETE = "3";
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -49,18 +55,21 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        let $shoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
                 //パターン設定画面遷移（コマンドリスト）
+                $shoriMode.val("");
                 asOnClick_gotoTmfj60();
                 break;
             case "commandGotoTmfj61":
                 //変換表設定画面遷移（コマンドリスト）
+                $shoriMode.val("");
                 asOnClick_gotoTmfj61();
                 break;
             case "commandInsertConversionTable":
                 //新規追加（コマンドリスト）
-                //TODO:登録モード $shoriMode.val(SHORI_MODE_INSERT);
+                $shoriMode.val(SHORI_MODE_INSERT);
                 asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
                 break;
             case "actionResetCriteria":
@@ -89,9 +98,10 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //売上報告メール変換表設定フォーム：明細設定リンク
     $(document).on("click", ".convertDetailConfig", function () {
-        //TODO:更新モード $("#shoriMode").val(SHORI_MODE_UPDATE);
-        //TODO:vMergeData持たせる var sendArray = $(this).parent().parent().find(".convert-info").toArray();
-        asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
+        //更新モード
+        $("#shoriMode").val(SHORI_MODE_UPDATE);
+        let vMergeData = $(this).parent().parent().find(".convert-info").toArray();
+        asOnClick_loadLayerConversionSetting(aspit.getFormData(null, vMergeData, null));
 
     });
     //売上報告メール変換表設定フォーム：削除
@@ -130,14 +140,31 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         dataForm.reset();
     }
-    //表示制御
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmfj60,#commandGotoTmfj61,#commandInsertConversionTable").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+
+    let $shoriMode = $("#shoriMode");
+    switch ($shoriMode.val()) {
+        case SHORI_MODE_INSERT:
+            //新規登録
+            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+            break;
+        case SHORI_MODE_UPDATE:
+            //更新
+            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            break;
+        case SHORI_MODE_DELETE:
+            //削除
+            asShowMainMessage(getAspitMessage(CODE_DELETE_SUCCESSFUL));
+            break;
+        default:
+            asHideMainMessage();
+            break;
+    }
+    $shoriMode.val("");
     aspit.closeLoadingWait();
 }
 
@@ -338,8 +365,10 @@ function as_updateConversionTable(vData) {
 
 /**
  * loadLayerConversionSettingボタン押下時処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function asOnClick_loadLayerConversionSetting() {
+function asOnClick_loadLayerConversionSetting(vData) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -348,58 +377,7 @@ function asOnClick_loadLayerConversionSetting() {
     isModified_convertDetailForm = false;
 
     //レイヤ表示
-    as_loadLayerConversionSetting(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- * TODO:削除？
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerConversionSetting() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerConversionSetting");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerConversionSetting");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerConversionSetting");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerConversionSetting");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerConversionSetting");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
+    as_loadLayerConversionSetting(vData);
 }
 
 /**
@@ -408,14 +386,9 @@ function afValidate_loadLayerConversionSetting() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerConversionSetting(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -429,6 +402,7 @@ function as_loadLayerConversionSetting(vData) {
             const resultCode = +$("#resultCode_loadLayerConversionSetting").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
+                convertDetailForm.reset();
                 aspit.openLayer(xLayerLevel);
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
