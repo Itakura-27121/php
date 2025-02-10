@@ -322,6 +322,46 @@ SQL;
     //region deleteメソッドでの利用を想定したサンプルメソッド
 
     /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]の削除処理。
+     *
+     * @param array $deleteData
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteConvertData(array $deleteData)
+    {
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]削除
+        $this->logger->debug('Tmfj61Dao->deleteConvertKubunList：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]削除');
+        $this->deleteConvertKubunList($deleteData['convertKubun']);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表]削除
+        $this->logger->debug('Tmfj61Dao->deleteConvertList：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表]削除');
+        $this->deleteConvertList($deleteData['convertKubun']);
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]レコード削除処理。
+     *
+     * @param string $convertKubun [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[変換区分]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteConvertKubunList(string $convertKubun)
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[企業CD] = :kigyoCode
+AND [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表].[変換区分] = :convertKubun
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        $stmt->bindStrValue('convertKubun', $convertKubun);
+        //DELETE実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表]レコード削除処理。
      *
      * @param string $convertKubun [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換表].[変換区分]

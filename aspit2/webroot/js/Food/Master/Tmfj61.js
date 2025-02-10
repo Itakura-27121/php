@@ -103,9 +103,10 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //売上報告メール変換表設定フォーム：削除
     $(document).on("click", ".delete-convert-kubun", function () {
-        //TODO:削除モード $("#shoriMode").val(SHORI_MODE_DELETE);
-        //TODO:vMergeData持たせる var sendArray = $(this).parent().parent().find(".convert-info").toArray();
-        asOnClick_deleteConversionTable(aspit.getFormData(null, null, null));
+        //削除モード
+        $("#shoriMode").val(SHORI_MODE_DELETE);
+        let vMergeData = $(this).parent().parent().find(".convert-info").toArray();
+        asOnClick_deleteConversionTable(aspit.getFormData(null, vMergeData, null));
     });
 
     /*--------------------
@@ -229,8 +230,10 @@ function asHideMainMessage() {
 
 /**
  * deleteConversionTableボタン押下時処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
-function asOnClick_deleteConversionTable() {
+function asOnClick_deleteConversionTable(vData) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
@@ -240,8 +243,7 @@ function asOnClick_deleteConversionTable() {
     }
 
     //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deleteConversionTable(aspit.getFormData(null, null, null));
+    as_deleteConversionTable(aspit.getFormData(null, vData, null));
 }
 
 /**

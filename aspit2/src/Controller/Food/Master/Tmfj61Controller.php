@@ -139,20 +139,19 @@ class Tmfj61Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj61Controller->deleteConversionTable：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
         $dao = new Tmfj61Dao($this);
+        $deleteData = $this->request->getData();
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]削除処理
+            $this->logger->debug('Tmfj61Controller->deleteConvertKubun：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]削除処理');
+            $this->transaction(function () use ($dao, $deleteData) {
+                $dao->deleteConvertData($deleteData);
             }, $dao->getConnectionNo());
-            //削除成功
+
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            $resultMessage = '';
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
