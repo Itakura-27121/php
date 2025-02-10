@@ -27,9 +27,11 @@
 //編集フラグ
 let isModified_convertDetailForm;
 //処理モード：新規登録
-var SHORI_MODE_INSERT = "1";
+let SHORI_MODE_INSERT = "1";
 //処理モード：更新
-var SHORI_MODE_UPDATE = "2";
+let SHORI_MODE_UPDATE = "2";
+//処理モード：削除
+let SHORI_MODE_DELETE = "3";
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -53,18 +55,21 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        let $shoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
                 //パターン設定画面遷移（コマンドリスト）
+                $shoriMode.val("");
                 asOnClick_gotoTmfj60();
                 break;
             case "commandGotoTmfj61":
                 //変換表設定画面遷移（コマンドリスト）
+                $shoriMode.val("");
                 asOnClick_gotoTmfj61();
                 break;
             case "commandInsertConversionTable":
                 //新規追加（コマンドリスト）
-                //TODO:登録モード $shoriMode.val(SHORI_MODE_INSERT);
+                $shoriMode.val(SHORI_MODE_INSERT);
                 asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
                 break;
             case "actionResetCriteria":
@@ -135,14 +140,31 @@ function asInitialize(vResetFlg) {
         //フォームコンポーネントの初期化
         dataForm.reset();
     }
-    //表示制御
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandGotoTmfj60,#commandGotoTmfj61,#commandInsertConversionTable").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
+
+    let $shoriMode = $("#shoriMode");
+    switch ($shoriMode.val()) {
+        case SHORI_MODE_INSERT:
+            //新規登録
+            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+            break;
+        case SHORI_MODE_UPDATE:
+            //更新
+            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            break;
+        case SHORI_MODE_DELETE:
+            //削除
+            asShowMainMessage(getAspitMessage(CODE_DELETE_SUCCESSFUL));
+            break;
+        default:
+            asHideMainMessage();
+            break;
+    }
+    $shoriMode.val("");
     aspit.closeLoadingWait();
 }
 
