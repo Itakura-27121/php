@@ -39,7 +39,8 @@
 
 //DateObj
 //編集フラグ
-let isModified_dataForm;
+var isModified_patternSelectForm;
+var isModified_formulaSettingForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -63,25 +64,66 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        let $shoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
-                //画面遷移（コマンドリスト）
+                //パターン設定（コマンドリスト）
                 asOnClick_gotoTmfj60();
                 break;
             case "commandGotoTmfj61":
-                //画面遷移（コマンドリスト）
+                //変換表設定（コマンドリスト）
                 asOnClick_gotoTmfj61();
                 break;
             case "commandUpdatePattern":
                 //更新（コマンドリスト）
                 asOnClick_updatePattern();
                 break;
-
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
+                break;
+            case "backToStep1_top":
+            case "backToStep1_bottom":
+                //ステップ２：戻る
+                $shoriMode.val("");
+                asOnClick_gotoTmfj60();
+                break;
+            case "forwardToStep3_top":
+            case "forwardToStep3_bottom":
+                //ステップ２：詳細設定
+                asOnClick_loadDetailSetting();
+                break;
+            case "addItemAll":
+                //ステップ２：全て追加
+                asOnClickAddItemAll();
+                break;
+            case "cancelItemAll":
+                //ステップ２：全て解除
+                asOnClickCancelItemAll();
+                break;
+            case "sort":
+                //ステップ２：並び替え
+                asOnClickSort();
+                break;
+            case "backToStep2_top":
+            case "backToStep2_bottom":
+                //ステップ３：戻る
+                asOnClickBackToStep2();
+                break;
+            case "saveCalculationConfig":
+                //計算項目追加レイヤ：設定
+                asOnClickUpdateWorkFormula();
+                break;
+            case "forwardToStep4_top":
+            case "forwardToStep4_bottom":
+                //ステップ3：抽出条件設定
+                asOnClick_loadCriteriaSetting();
+                break;
+            case "backToStep3":
+                //ステップ４：戻る
+                asOnClickBackToStep3();
                 break;
             default:
                 if ($(this).hasClass("patternEdit")) {
@@ -101,9 +143,12 @@ function afOnloadOnce() { // jshint ignore:line
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
                         asOnClickCancelItem(this);
                     }
+                } else if ($(this).hasClass("sampleConfig")) {
+                    //ステップ３：サンプル表示
+                    asOnClick_loadLayerMailSamples(this.id);
                 } else if ($(this).hasClass("calculationConfig")) {
                     //ステップ３：計算式設定
-                    asOnClickCalculationConfig(this.id);
+                    asOnClick_loadLayerFormulaSetting(this.id);
                 }
                 break;
         }
@@ -112,38 +157,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadSelectingItem").click(function () {
-        as_loadSelectingItem(aspit.getFormData(null, null, null));
-    });
-    $("#dummy_loadDetailSetting").click(function () {
-        asOnClick_loadDetailSetting();
-    });
-    $("#dummy_loadCriteriaSetting").click(function () {
-        asOnClick_loadCriteriaSetting();
-    });
-    $("#dummy_loadLayerMailSamples").click(function () {
-        asOnClick_loadLayerMailSamples();
-    });
-    $(document).on("click", "#actionInsert_loadLayerMailSamples", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadLayerFormulaSetting").click(function () {
-        asOnClick_loadLayerFormulaSetting();
-    });
-    $(document).on("click", "#actionInsert_loadLayerFormulaSetting", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_gotoTmfj60").click(function () {
-        asOnClick_gotoTmfj60();
-    });
-    $("#dummy_gotoTmfj61").click(function () {
-        asOnClick_gotoTmfj61();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -156,11 +169,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     /*--------------------
-     * データフォームイベント割り当て
+     * パターン設定フォームイベント割り当て
      */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    //売上報告メールパターン設定：編集フラグの有効可
+    $(document).on("change", "#patternSelectForm input, #patternSelectForm select", function () {
+        isModified_patternSelectForm = true;
     });
 
     /*--------------------
@@ -176,6 +189,14 @@ function afOnloadOnce() { // jshint ignore:line
             $(this).find(".toggleIconOff").removeClass("display-none");
             $(this).find(".toggleIconOn").addClass("display-none");
         }
+    });
+
+    /*--------------------
+     * ステップ３：詳細設定フォームイベント割り当て
+     */
+    //計算項目追加レイヤ：編集フラグの有効可
+    $(document).on("change", "#addCalculationItemForm input, #addCalculationItemForm select", function () {
+        isModified_formulaSettingForm = true;
     });
 
     return true;
@@ -235,14 +256,14 @@ function asInitialize(vResetFlg) {
 }
 
 /**
- * ページ移動前確認処理。
+ * 画面遷移前確認処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_patternSelectForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "パターン設定"))) {
             return false;
         }
@@ -259,6 +280,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_formulaSettingForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -266,7 +292,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（パターン設定画面（初期表示））
+//region index用の関数（パターン選択画面（初期表示））
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -324,7 +350,7 @@ function asOnClickPatternDelete(vId) {
 
 //endregion
 
-//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
+//region loadSelectingItem用の関数（項目選択画面（ステップ２））
 
 /**
  * 検索実行処理。
@@ -348,6 +374,7 @@ function as_loadSelectingItem(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#resultContainer").removeClass("criteria-group-content").empty();
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -364,10 +391,26 @@ function as_loadSelectingItem(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadSelectingItem").val() - 0) {
+    let $resultCodeLoadSelectingItem = $("#resultCode_loadSelectingItem");
+    switch ($resultCodeLoadSelectingItem.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            let $shoriMode = $("#shoriMode");
+            let $titleMainPatternConfig = $("#titleMainPatternConfig");
+            //タイトル文言の編集
+            if ($shoriMode.val() === SHORI_MODE_EDIT) {
+                if ($titleMainPatternConfig.text().indexOf("(編集)") === -1) {
+                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(編集)");
+                }
+            } else if ($shoriMode.val() === SHORI_MODE_COPY) {
+                if ($titleMainPatternConfig.text().indexOf("(複写)") === -1) {
+                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(複写)");
+                }
+            }
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step2").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り２ステップ");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -379,18 +422,20 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+    if ($resultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
+    }
 }
 
 //endregion
 
-//region loadDetailSetting用の関数（パターン設定画面（ステップ３））
+//region loadDetailSetting用の関数（詳細設定画面（ステップ３））
 
 /**
  * loadDetailSettingボタン押下時処理。
  */
 function asOnClick_loadDetailSetting() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadDetailSetting() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -398,14 +443,9 @@ function asOnClick_loadDetailSetting() {
     if (!afValidate_loadDetailSetting()) {
         return;
     }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
 
     //検索実行
+    //TODO: FORM持たせる
     as_loadDetailSetting(aspit.getFormData(null, null, null));
 }
 
@@ -415,12 +455,13 @@ function asOnClick_loadDetailSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadDetailSetting() {
+    //TODO
     //チェックOK
     return true;
 }
 
 /**
- * 検索実行処理。
+ * 詳細設定画面表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -429,8 +470,6 @@ function as_loadDetailSetting(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -441,6 +480,7 @@ function as_loadDetailSetting(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#resultContainer").removeClass("criteria-group-content").empty();
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -457,10 +497,14 @@ function as_loadDetailSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadDetailSetting").val() - 0) {
+    let $resultCodeLoadDetailSetting = $("#resultCode_loadDetailSetting");
+    switch ($resultCodeLoadDetailSetting.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step3").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -472,6 +516,22 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+    if ($resultCodeLoadDetailSetting.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
+    }
+}
+
+/**
+ * ステップ３：戻るボタン押下時処理。
+ *
+ */
+function asOnClickBackToStep2() {
+    //入力内容を検証する
+    if (!afValidate_loadCriteriaSetting(false)) {
+        return;
+    }
+    //TODO Form持たせる
+    as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
 
 //endregion
@@ -483,7 +543,6 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
  */
 function asOnClick_loadCriteriaSetting() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadCriteriaSetting() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -491,14 +550,9 @@ function asOnClick_loadCriteriaSetting() {
     if (!afValidate_loadCriteriaSetting()) {
         return;
     }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
 
     //検索実行
+    //TODO Form持たせる
     as_loadCriteriaSetting(aspit.getFormData(null, null, null));
 }
 
@@ -513,17 +567,13 @@ function afValidate_loadCriteriaSetting() {
 }
 
 /**
- * 検索実行処理。
+ * 抽出条件設定画面表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadCriteriaSetting(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -550,10 +600,18 @@ function as_loadCriteriaSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadCriteriaSetting").val() - 0) {
+    let $resultCodeLoadCriteriaSetting = $("#resultCode_loadCriteriaSetting");
+    switch ($resultCodeLoadCriteriaSetting.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step4").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("更新を押してパターン設定完了です");
+            //更新ボタンを表示
+            $("#commandUpdatePattern").removeClass("display-none");
+            //TODO セレクトボックスDeferredインタフェース作成
+            //TODO asCreateSelectBox();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -565,6 +623,24 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
+    if ($resultCodeLoadCriteriaSetting.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
+        aspit.closeLoadingWait();
+    }
+}
+
+
+/**
+ * ステップ４：戻るボタン押下時処理。
+ *
+ */
+function asOnClickBackToStep3() {
+    //入力内容を検証する
+    if (!afValidate_updatePattern()) {
+        return;
+    }
+    //TODO Form持たせる
+    as_loadDetailSetting(aspit.getFormData(null, null, null));
 }
 
 //endregion
@@ -629,7 +705,7 @@ function asOnClick_updatePattern() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_patternSelectForm = false;
 
     //更新実行
     as_updatePattern(aspit.getFormData(dataForm, null, null));
@@ -694,13 +770,6 @@ function asOnClick_loadLayerMailSamples() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadLayerMailSamples(aspit.getFormData(null, null, null));
@@ -811,14 +880,6 @@ function asOnClick_loadLayerFormulaSetting() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadLayerFormulaSetting(aspit.getFormData(null, null, null));
 }
@@ -899,6 +960,9 @@ function as_loadLayerFormulaSetting(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerFormulaSetting").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                //TODO:計算式再編集処理
+                //asEditFormula();
+                isModified_formulaSettingForm = false;
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -936,7 +1000,7 @@ function asOnClick_updateFormulaSetting() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_formulaSettingForm = false;
 
     //更新実行
     as_updateFormulaSetting(aspit.getFormData(dataForm, null, null));
@@ -976,7 +1040,7 @@ function as_updateFormulaSetting(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            as_loadSelectingItem(aspit.getFormData(null, null, null));
+            //TODO 呼び出す画面違ってそう→　as_loadSelectingItem(aspit.getFormData(null, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
