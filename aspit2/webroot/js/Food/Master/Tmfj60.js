@@ -465,6 +465,7 @@ function as_loadDetailSetting(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#resultContainer").removeClass("criteria-group-content").empty();
         }
         , complete: () => {
             //処理待ち画像非表示化
