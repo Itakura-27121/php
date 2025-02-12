@@ -99,20 +99,20 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "addItemAll":
                 //ステップ２：全て追加
-                asOnClick_AddItemAll();
+                asOnClick_addItemAll();
                 break;
             case "cancelItemAll":
                 //ステップ２：全て解除
-                asOnClick_CancelItemAll();
+                asOnClick_cancelItemAll();
                 break;
             case "sort":
                 //ステップ２：並び替え
-                asOnClick_Sort();
+                asOnClick_sort();
                 break;
             case "backToStep2_top":
             case "backToStep2_bottom":
                 //ステップ３：戻る
-                asOnClick_BackToStep2();
+                asOnClick_backToStep2();
                 break;
             case "saveCalculationConfig":
                 //計算項目追加レイヤ：設定
@@ -125,25 +125,25 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "backToStep3":
                 //ステップ４：戻る
-                asOnClick_BackToStep3();
+                asOnClick_backToStep3();
                 break;
             default:
                 if ($(this).hasClass("patternEdit")) {
                     //ステップ１：編集
-                    asOnClick_PatternEdit(this.id);
+                    asOnClick_patternEdit(this.id);
                 } else if ($(this).hasClass("patternCopy")) {
                     //ステップ１：複写
-                    asOnClick_PatternCopy(this.id);
+                    asOnClick_patternCopy(this.id);
                 } else if ($(this).hasClass("patternDelete")) {
                     //ステップ１：削除
-                    asOnClick_PatternDelete(this.id);
+                    asOnClick_patternDelete(this.id);
                 } else if ($(this).hasClass("addItem")) {
                     //ステップ２：追加
-                    asOnClick_AddItem(this.id);
+                    asOnClick_addItem(this.id);
                 } else if ($(this).hasClass("cancelItem")) {
                     //ステップ２：解除
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
-                        asOnClick_CancelItem(this);
+                        asOnClick_cancelItem(this);
                     }
                 } else if ($(this).hasClass("sampleConfig")) {
                     //ステップ３：サンプル表示
@@ -319,7 +319,7 @@ function asHideMainMessage() {
  *
  * @param vId
  */
-function asOnClick_PatternEdit(vId) {
+function asOnClick_patternEdit(vId) {
     $("#shoriMode").val(SHORI_MODE_EDIT);
     //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
@@ -330,7 +330,7 @@ function asOnClick_PatternEdit(vId) {
  *
  * @param vId
  */
-function asOnClick_PatternCopy(vId) {
+function asOnClick_patternCopy(vId) {
     $("#shoriMode").val(SHORI_MODE_COPY);
     //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
@@ -341,7 +341,7 @@ function asOnClick_PatternCopy(vId) {
  *
  * @param vId
  */
-function asOnClick_PatternDelete(vId) {
+function asOnClick_patternDelete(vId) {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
@@ -355,7 +355,7 @@ function asOnClick_PatternDelete(vId) {
 //region loadSelectingItem用の関数（項目選択画面（ステップ２））
 
 /**
- * 検索実行処理。
+ * loadSelectingItem押下時処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -527,7 +527,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
  * ステップ３：戻るボタン押下時処理。
  *
  */
-function asOnClick_BackToStep2() {
+function asOnClick_backToStep2() {
     //入力内容を検証する
     if (!afValidate_loadCriteriaSetting(false)) {
         return;
@@ -636,7 +636,7 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
  * ステップ４：戻るボタン押下時処理。
  *
  */
-function asOnClick_BackToStep3() {
+function asOnClick_backToStep3() {
     //入力内容を検証する
     if (!afValidate_updatePattern()) {
         return;
@@ -957,7 +957,7 @@ function as_updateFormulaSetting(vData) {
 
 //endregion
 
-//region gotoTmfj60用の関数（Tmfj60、Tmfj61への画面遷移）
+//region 画面遷移用の関数（Tmfj60、Tmfj61への画面遷移）
 
 /**
  * gotoTmfj60ボタン押下時処理。
@@ -967,10 +967,6 @@ function asOnClick_gotoTmfj60() {
         gotoTmfj60Form.submit();
     }
 }
-
-//endregion
-
-//region gotoTmfj61用の関数（Tmfj61への画面遷移）
 
 /**
  * gotoTmfj61ボタン押下時処理。
