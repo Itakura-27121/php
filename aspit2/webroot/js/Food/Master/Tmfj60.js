@@ -115,11 +115,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //計算項目追加レイヤ：設定
                 asOnClickUpdateWorkFormula();
                 break;
-            case "forwardToStep4":
+            case "forwardToStep4_top":
+            case "forwardToStep4_bottom":
                 //ステップ3：抽出条件設定
-                asOnClickCriteriaSetting();
+                asOnClick_loadCriteriaSetting();
                 break;
-            case "backToStep3":
+            case "backToStep3_top":
+            case "backToStep3_bottom":
                 //ステップ４：戻る
                 asOnClickBackToStep3();
                 break;
@@ -558,7 +560,6 @@ function asOnClickBackToStep2() {
  */
 function asOnClick_loadCriteriaSetting() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadCriteriaSetting() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -566,14 +567,9 @@ function asOnClick_loadCriteriaSetting() {
     if (!afValidate_loadCriteriaSetting()) {
         return;
     }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
 
     //検索実行
+    //TODO Form持たせる
     as_loadCriteriaSetting(aspit.getFormData(null, null, null));
 }
 
@@ -588,17 +584,13 @@ function afValidate_loadCriteriaSetting() {
 }
 
 /**
- * 検索実行処理。
+ * 抽出条件設定画面表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadCriteriaSetting(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -625,10 +617,19 @@ function as_loadCriteriaSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadCriteriaSetting").val() - 0) {
+    let $resultCodeLoadCriteriaSetting = $("#resultCode_loadCriteriaSetting");
+    switch ($resultCodeLoadCriteriaSetting.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step4").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("更新を押してパターン設定完了です");
+            $("#commandUseDLUpdate").addClass("display-none");
+            //更新ボタンを表示
+            $("#commandUpdate").removeClass("display-none");
+            //TODO セレクトボックスDeferredインタフェース作成
+            //TODO asCreateSelectBox();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -639,6 +640,10 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
+    }
+    if ($resultCodeLoadCriteriaSetting.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
+        aspit.closeLoadingWait();
     }
 }
 
