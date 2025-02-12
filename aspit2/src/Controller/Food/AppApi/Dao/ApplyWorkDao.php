@@ -23,7 +23,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.10.16 V2A9-953 【保守対応】アスピットタイムで表示されない勤務区分がある不具合（help-10288） by 松尾
- * @version  Rev 24.11.28 V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
+ * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class ApplyWorkDao extends BaseAppKintaiDao
 {
@@ -344,10 +344,6 @@ SQL;
      *
      * ※$fromと$toが降順なことに注意
      *
-     * [B_勤怠実績申請F].[承認ステータス]が、0:未承認、1:承認の場合、申請データをそのまま取得する
-     * [B_勤怠実績申請F].[承認ステータス]が、2:却下の場合、申請データは表示しない。[B_勤怠実績F]があれば取得するが、無ければ却下理由以外は公休扱い
-     * ※『help-12839 勤怠承認がエラーになり承認できない』の対応
-     *
      * @param AspitAppAccessData $accessData      アクセスデータ
      * @param string             $from            開始日付
      * @param string             $to              終了日付
@@ -397,32 +393,27 @@ SELECT
 ,[却下理由] AS rejectReason
  FROM
 (SELECT
- [B_勤怠実績申請F].[企業CD]
-,[B_勤怠実績申請F].[年月日]
-,[B_勤怠実績申請F].[社員CD]
-,[B_勤怠実績申請F].[申請日時]
-,[B_勤怠実績申請F].[申請理由]
-,[B_勤怠実績申請F].[承認ステータス]
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[勤務区分], 2) ELSE [B_勤怠実績申請F].[勤務区分] END AS 勤務区分
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[出勤時間], '') ELSE [B_勤怠実績申請F].[出勤時間] END AS 出勤時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[退勤時間], '') ELSE [B_勤怠実績申請F].[退勤時間] END AS 退勤時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩1開始時間], '') ELSE [B_勤怠実績申請F].[休憩1開始時間] END AS 休憩1開始時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩1終了時間], '') ELSE [B_勤怠実績申請F].[休憩1終了時間] END AS 休憩1終了時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩2開始時間], '') ELSE [B_勤怠実績申請F].[休憩2開始時間] END AS 休憩2開始時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩2終了時間], '') ELSE [B_勤怠実績申請F].[休憩2終了時間] END AS 休憩2終了時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩3開始時間], '') ELSE [B_勤怠実績申請F].[休憩3開始時間] END AS 休憩3開始時間
-,CASE WHEN [B_勤怠実績申請F].[承認ステータス] = 2 THEN ISNULL([B_勤怠実績F].[休憩3終了時間], '') ELSE [B_勤怠実績申請F].[休憩3終了時間] END AS 休憩3終了時間
-,[B_勤怠実績申請F].[却下理由]
-,ROW_NUMBER() OVER (PARTITION BY [B_勤怠実績申請F].[年月日] ORDER BY [B_勤怠実績申請F].[申請日時] DESC) AS ランク
+ [企業CD]
+,[年月日]
+,[社員CD]
+,[申請日時]
+,[申請理由]
+,[承認ステータス]
+,[勤務区分]
+,[出勤時間]
+,[退勤時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[休憩2開始時間]
+,[休憩2終了時間]
+,[休憩3開始時間]
+,[休憩3終了時間]
+,[却下理由]
+,ROW_NUMBER() OVER (PARTITION BY [年月日] ORDER BY [申請日時] DESC) AS ランク
  FROM [B_勤怠実績申請F] WITH(NOLOCK)
- LEFT JOIN [B_勤怠実績F] WITH(NOLOCK)
- ON [B_勤怠実績F].[企業CD] = [B_勤怠実績申請F].[企業CD]
- AND [B_勤怠実績F].[年月日] = [B_勤怠実績申請F].[年月日]
- AND [B_勤怠実績F].[社員CD] = [B_勤怠実績申請F].[社員CD]
- AND [B_勤怠実績申請F].[承認ステータス] = 2
- WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode_1
- AND [B_勤怠実績申請F].[年月日] BETWEEN :to_1 AND :from_1
- AND [B_勤怠実績申請F].[社員CD] = :employeeCode_1
+ WHERE [企業CD] = :kigyoCode_1
+ AND [年月日] BETWEEN :to_1 AND :from_1
+ AND [社員CD] = :employeeCode_1
 ) AS TMP
  WHERE TMP.ランク = 1
  UNION ALL
@@ -508,10 +499,6 @@ SQL;
      * [B_応援実績F].[応援開始時間] = '99:99'は応援開始時間としては未入力と同じように扱う。実績応援開始時間としてはそのまま
      * ※『help-12140 勤怠承認がエラーになり承認できない』の対応
      *
-     * [B_勤怠実績申請F].[承認ステータス]が、0:未承認、1:承認の場合、申請データをそのまま取得する
-     * [B_勤怠実績申請F].[承認ステータス]が、2:却下の場合、申請データは取得しない。[B_応援実績F]があれば取得するが、無ければ取得しない
-     * ※『help-12839 勤怠承認がエラーになり承認できない』の対応
-     *
      * @param AspitAppAccessData $accessData アクセスデータ
      * @param string             $from       開始日付
      * @param string             $to         終了日付
@@ -550,7 +537,6 @@ SELECT
  WHERE [B_勤怠実績申請F].[企業CD] = :kigyoCode_1
  AND [B_勤怠実績申請F].[年月日] BETWEEN :to_1 AND :from_1
  AND [B_勤怠実績申請F].[社員CD] = :employeeCode_1
- AND [B_勤怠実績申請F].[承認ステータス] IN (0, 1)
 ) AS TMP
  WHERE TMP.ランク = 1
  AND [B_応援実績申請F].[企業CD] = TMP.[企業CD]
@@ -577,7 +563,6 @@ SELECT
  WHERE [B_勤怠実績申請F].[企業CD] = [B_応援実績F].[企業CD]
  AND [B_勤怠実績申請F].[年月日] = [B_応援実績F].[年月日]
  AND [B_勤怠実績申請F].[社員CD] = [B_応援実績F].[社員CD]
- AND [B_勤怠実績申請F].[承認ステータス] IN (0, 1)
 )
 ) AS OUEN
  LEFT JOIN [M_店舗] WITH(NOLOCK)
@@ -821,7 +806,6 @@ VALUES;
         foreach ($applyData['ouen'] as $index => $ouenData) {
             //sourceOuenTenpoCodeとsourceOuenTimeTはアプリバージョン1.0.12の追加パラメータのため、アプリ旧バージョン対応でデフォルト値を設定
             $ouenData += ['sourceOuenTenpoCode' => $ouenData['tenpoCode'], 'sourceOuenTimeT' => $ouenData['ouenTimeT']];
-
             $suffix = $suffixList[$index];
             $stmt->bindIntValue("kigyoCode_$suffix", $accessData->kigyoCode());
             $stmt->bindStrValue("targetDate_$suffix", $applyData['targetDate']);

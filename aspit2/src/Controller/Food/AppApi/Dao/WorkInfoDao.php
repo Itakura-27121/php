@@ -20,7 +20,7 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.3.14  V2A9-535【保守対応】ASPITimeの実績確認画面で設定と異なる勤務区分が表示される by 松尾
  * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
- * @version  Rev 24.11.28 V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
+ * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class WorkInfoDao extends BaseAppKintaiDao
 {
