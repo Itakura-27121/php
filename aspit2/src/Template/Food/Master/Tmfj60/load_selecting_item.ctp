@@ -163,4 +163,4 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
-<input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultCode_loadSelectingItem" value="0"/>

@@ -50,7 +50,7 @@ use App\View\AspitFoodView;
 <!--タイトルコンテンツ-->
 <div class="flexbox-space-between">
     <div>
-        <div class="title-main"><?= h($mainTitle); ?></div>
+        <div id="titleMainPatternConfig" class="title-main"><?= h($mainTitle); ?></div>
         <div class="title-sub"><?= lfToBr(h($subTitle)); ?></div>
     </div>
 </div>
@@ -144,7 +144,7 @@ use App\View\AspitFoodView;
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
 
-<?= $this->AspitFood->hidden('shoriMode', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('shoriMode', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

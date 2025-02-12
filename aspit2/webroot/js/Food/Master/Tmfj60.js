@@ -348,6 +348,7 @@ function as_loadSelectingItem(vData) {
         , error: () => {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            $("#resultContainer").removeClass("criteria-group-content").empty();
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -364,10 +365,26 @@ function as_loadSelectingItem(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadSelectingItem").val() - 0) {
+    let $resultCodeLoadSelectingItem = $("#resultCode_loadSelectingItem");
+    switch ($resultCodeLoadSelectingItem.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            let $shoriMode = $("#shoriMode");
+            let $titleMainPatternConfig = $("#titleMainPatternConfig");
+            //タイトル文言の編集
+            if ($shoriMode.val() === SHORI_MODE_EDIT) {
+                if ($titleMainPatternConfig.text().indexOf("(編集)") === -1) {
+                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(編集)");
+                }
+            } else if ($shoriMode.val() === SHORI_MODE_COPY) {
+                if ($titleMainPatternConfig.text().indexOf("(複写)") === -1) {
+                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(複写)");
+                }
+            }
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step2").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り２ステップ");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -378,6 +395,9 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
+    }
+    if ($resultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
     }
 }
 
