@@ -47,10 +47,15 @@ class Tmfj60Dao extends BaseAspitFoodDao
     //処理モード
     /** @var string 処理モード：編集 */
     const SHORI_MODE_EDIT = '1';
+    /** @var string 処理モードテキスト：編集 */
+    const SHORI_MODE_EDIT_TEXT = '(編集)';
     /** @var string 処理モード：複写 */
     const SHORI_MODE_COPY = '2';
+    /** @var string 処理モードテキスト：複写 */
+    const SHORI_MODE_COPY_TEXT = '(複写)';
     /** @var string 処理モード：削除 */
     const SHORI_MODE_DELETE = '3';
+
 
     /**
      * コンストラクタ。

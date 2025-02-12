@@ -11,6 +11,8 @@
 /*global SHORI_MODE_EDIT: false */
 /*global SHORI_MODE_COPY: false */
 /*global SHORI_MODE_DELETE: false */
+/*global SHORI_MODE_EDIT_TEXT: false */
+/*global SHORI_MODE_COPY_TEXT: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -64,7 +66,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        let $shoriMode = $("#shoriMode");
+        let $xShoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
                 //パターン設定（コマンドリスト）
@@ -87,7 +89,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "backToStep1_top":
             case "backToStep1_bottom":
                 //ステップ２：戻る
-                $shoriMode.val("");
+                $xShoriMode.val("");
                 asOnClick_gotoTmfj60();
                 break;
             case "forwardToStep3_top":
@@ -97,24 +99,24 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "addItemAll":
                 //ステップ２：全て追加
-                asOnClickAddItemAll();
+                asOnClick_addItemAll();
                 break;
             case "cancelItemAll":
                 //ステップ２：全て解除
-                asOnClickCancelItemAll();
+                asOnClick_cancelItemAll();
                 break;
             case "sort":
                 //ステップ２：並び替え
-                asOnClickSort();
+                asOnClick_sort();
                 break;
             case "backToStep2_top":
             case "backToStep2_bottom":
                 //ステップ３：戻る
-                asOnClickBackToStep2();
+                asOnClick_backToStep2();
                 break;
             case "saveCalculationConfig":
                 //計算項目追加レイヤ：設定
-                asOnClickUpdateWorkFormula();
+                asOnClick_updateFormulaSetting();
                 break;
             case "forwardToStep4_top":
             case "forwardToStep4_bottom":
@@ -123,25 +125,25 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "backToStep3":
                 //ステップ４：戻る
-                asOnClickBackToStep3();
+                asOnClick_backToStep3();
                 break;
             default:
                 if ($(this).hasClass("patternEdit")) {
                     //ステップ１：編集
-                    asOnClickPatternEdit(this.id);
+                    asOnClick_patternEdit(this.id);
                 } else if ($(this).hasClass("patternCopy")) {
                     //ステップ１：複写
-                    asOnClickPatternCopy(this.id);
+                    asOnClick_patternCopy(this.id);
                 } else if ($(this).hasClass("patternDelete")) {
                     //ステップ１：削除
-                    asOnClickPatternDelete(this.id);
+                    asOnClick_patternDelete(this.id);
                 } else if ($(this).hasClass("addItem")) {
                     //ステップ２：追加
-                    asOnClickAddItem(this.id);
+                    asOnClick_addItem(this.id);
                 } else if ($(this).hasClass("cancelItem")) {
                     //ステップ２：解除
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
-                        asOnClickCancelItem(this);
+                        asOnClick_cancelItem(this);
                     }
                 } else if ($(this).hasClass("sampleConfig")) {
                     //ステップ３：サンプル表示
@@ -317,7 +319,7 @@ function asHideMainMessage() {
  *
  * @param vId
  */
-function asOnClickPatternEdit(vId) {
+function asOnClick_patternEdit(vId) {
     $("#shoriMode").val(SHORI_MODE_EDIT);
     //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
@@ -328,7 +330,7 @@ function asOnClickPatternEdit(vId) {
  *
  * @param vId
  */
-function asOnClickPatternCopy(vId) {
+function asOnClick_patternCopy(vId) {
     $("#shoriMode").val(SHORI_MODE_COPY);
     //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
@@ -339,7 +341,7 @@ function asOnClickPatternCopy(vId) {
  *
  * @param vId
  */
-function asOnClickPatternDelete(vId) {
+function asOnClick_patternDelete(vId) {
     if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
         return;
     }
@@ -353,7 +355,7 @@ function asOnClickPatternDelete(vId) {
 //region loadSelectingItem用の関数（項目選択画面（ステップ２））
 
 /**
- * 検索実行処理。
+ * loadSelectingItem押下時処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -391,19 +393,19 @@ function as_loadSelectingItem(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
-    let $resultCodeLoadSelectingItem = $("#resultCode_loadSelectingItem");
-    switch ($resultCodeLoadSelectingItem.val() - 0) {
+    let $xResultCodeLoadSelectingItem = $("#resultCode_loadSelectingItem");
+    switch ($xResultCodeLoadSelectingItem.val() - 0) {
         case CODE_SUCCESSFUL:
-            let $shoriMode = $("#shoriMode");
-            let $titleMainPatternConfig = $("#titleMainPatternConfig");
+            let $xShoriMode = $("#shoriMode");
+            let $xTitleMainPatternConfig = $("#titleMainPatternConfig");
             //タイトル文言の編集
-            if ($shoriMode.val() === SHORI_MODE_EDIT) {
-                if ($titleMainPatternConfig.text().indexOf("(編集)") === -1) {
-                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(編集)");
+            if ($xShoriMode.val() === SHORI_MODE_EDIT) {
+                if ($xTitleMainPatternConfig.text().indexOf(SHORI_MODE_EDIT_TEXT) === -1) {
+                    $xTitleMainPatternConfig.text($xTitleMainPatternConfig.text() + SHORI_MODE_EDIT_TEXT);
                 }
-            } else if ($shoriMode.val() === SHORI_MODE_COPY) {
-                if ($titleMainPatternConfig.text().indexOf("(複写)") === -1) {
-                    $titleMainPatternConfig.text($titleMainPatternConfig.text() + "(複写)");
+            } else if ($xShoriMode.val() === SHORI_MODE_COPY) {
+                if ($xTitleMainPatternConfig.text().indexOf(SHORI_MODE_COPY_TEXT) === -1) {
+                    $xTitleMainPatternConfig.text($xTitleMainPatternConfig.text() + SHORI_MODE_COPY_TEXT);
                 }
             }
             //ステップの背景色変更
@@ -422,7 +424,7 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-    if ($resultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
+    if ($xResultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
     }
 }
@@ -497,8 +499,8 @@ function as_loadDetailSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
-    let $resultCodeLoadDetailSetting = $("#resultCode_loadDetailSetting");
-    switch ($resultCodeLoadDetailSetting.val() - 0) {
+    let $xResultCodeLoadDetailSetting = $("#resultCode_loadDetailSetting");
+    switch ($xResultCodeLoadDetailSetting.val() - 0) {
         case CODE_SUCCESSFUL:
             //ステップの背景色変更
             $(".setting-step").removeClass("setting-step-current");
@@ -516,7 +518,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-    if ($resultCodeLoadDetailSetting.val() - 0 !== CODE_SUCCESSFUL) {
+    if ($xResultCodeLoadDetailSetting.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
     }
 }
@@ -525,7 +527,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
  * ステップ３：戻るボタン押下時処理。
  *
  */
-function asOnClickBackToStep2() {
+function asOnClick_backToStep2() {
     //入力内容を検証する
     if (!afValidate_loadCriteriaSetting(false)) {
         return;
@@ -600,8 +602,8 @@ function as_loadCriteriaSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
-    let $resultCodeLoadCriteriaSetting = $("#resultCode_loadCriteriaSetting");
-    switch ($resultCodeLoadCriteriaSetting.val() - 0) {
+    let $xResultCodeLoadCriteriaSetting = $("#resultCode_loadCriteriaSetting");
+    switch ($xResultCodeLoadCriteriaSetting.val() - 0) {
         case CODE_SUCCESSFUL:
             //ステップの背景色変更
             $(".setting-step").removeClass("setting-step-current");
@@ -623,7 +625,7 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
     }
-    if ($resultCodeLoadCriteriaSetting.val() - 0 !== CODE_SUCCESSFUL) {
+    if ($xResultCodeLoadCriteriaSetting.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
         aspit.closeLoadingWait();
     }
@@ -634,7 +636,7 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
  * ステップ４：戻るボタン押下時処理。
  *
  */
-function asOnClickBackToStep3() {
+function asOnClick_backToStep3() {
     //入力内容を検証する
     if (!afValidate_updatePattern()) {
         return;
@@ -776,56 +778,6 @@ function asOnClick_loadLayerMailSamples() {
 }
 
 /**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerMailSamples() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerMailSamples");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerMailSamples");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerMailSamples");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerMailSamples");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerMailSamples");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
@@ -882,56 +834,6 @@ function asOnClick_loadLayerFormulaSetting() {
 
     //レイヤ表示
     as_loadLayerFormulaSetting(aspit.getFormData(null, null, null));
-}
-
-/**
- * レイヤフォーム入力データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadLayerFormulaSetting() {
-    let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerFormulaSetting");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
-        return false;
-    }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
-        return false;
-    }
-
-    //名称：最大長チェック(最大30桁)
-    $obj = $("#name_loadLayerFormulaSetting");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
-        return false;
-    }
-
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerFormulaSetting");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerFormulaSetting");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerFormulaSetting");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
-
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1055,7 +957,7 @@ function as_updateFormulaSetting(vData) {
 
 //endregion
 
-//region gotoTmfj60用の関数（Tmfj60、Tmfj61への画面遷移）
+//region 画面遷移用の関数（Tmfj60、Tmfj61への画面遷移）
 
 /**
  * gotoTmfj60ボタン押下時処理。
@@ -1065,10 +967,6 @@ function asOnClick_gotoTmfj60() {
         gotoTmfj60Form.submit();
     }
 }
-
-//endregion
-
-//region gotoTmfj61用の関数（Tmfj61への画面遷移）
 
 /**
  * gotoTmfj61ボタン押下時処理。

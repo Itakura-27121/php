@@ -136,7 +136,9 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_FORMULA_SETTING', 'tmfj60', 'loadLayerFormulaSetting');
             $this->addJsUrlParameter('URL_UPDATE_FORMULA_SETTING', 'tmfj60', 'updateFormulaSetting');
             $this->addJsStringParameter('SHORI_MODE_EDIT', Tmfj60Dao::SHORI_MODE_EDIT);
+            $this->addJsStringParameter('SHORI_MODE_EDIT_TEXT', Tmfj60Dao::SHORI_MODE_EDIT_TEXT);
             $this->addJsStringParameter('SHORI_MODE_COPY', Tmfj60Dao::SHORI_MODE_COPY);
+            $this->addJsStringParameter('SHORI_MODE_COPY_TEXT', Tmfj60Dao::SHORI_MODE_COPY_TEXT);
             $this->addJsStringParameter('SHORI_MODE_DELETE', Tmfj60Dao::SHORI_MODE_DELETE);
 
             //TODO: 注）以下の定数は共通側で準備されます
