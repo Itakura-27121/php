@@ -12,12 +12,15 @@
  */
 
 /**
- * データフォームの要素定義
+ * 変換表フォームの要素定義
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} convertListForm
+ */
+
+/**
+ * 画面遷移フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfj60Form
  */
 
 //DateObj
@@ -43,7 +46,6 @@ let SHORI_MODE_DELETE = "3";
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -136,7 +138,7 @@ function asInitialize(vResetFlg) {
         //処理待ち画像表示
         aspit.openLoadingWait();
         //フォームコンポーネントの初期化
-        dataForm.reset();
+        convertListForm.reset();
     }
 
     if (!vResetFlg) {
@@ -164,22 +166,6 @@ function asInitialize(vResetFlg) {
     }
     $shoriMode.val("");
     aspit.closeLoadingWait();
-}
-
-/**
- * ページ移動前確認処理。
- *TODO:削除？
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_convertDetailForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "変換表設定"))) {
-            return false;
-        }
-    }
-    return true;
 }
 
 /**
@@ -254,8 +240,7 @@ function asOnClick_deleteConversionTable(vData) {
 function as_deleteConversionTable(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -270,6 +255,8 @@ function as_deleteConversionTable(vData) {
             if (json.resultMessage !== "") {
                 //メッセージ表示
                 asShowMainMessage(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             } else {
                 asOnClick_gotoTmfj61();
             }
@@ -277,8 +264,6 @@ function as_deleteConversionTable(vData) {
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -416,6 +401,8 @@ function as_updateConversionTable(vData) {
             if (json.resultMessage !== "") {
                 //メッセージ表示
                 asShowMainMessage_loadLayerConversionSetting(json.resultMessage);
+                //処理待ち画像非表示化
+                aspit.closeLoadingWait();
             } else {
                 let xLayerLevel = 1;
                 aspit.closeLayer(xLayerLevel);
@@ -425,8 +412,6 @@ function as_updateConversionTable(vData) {
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage_loadLayerConversionSetting(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -501,9 +486,7 @@ function as_loadLayerConversionSetting(vData) {
  * gotoTmfj60ボタン押下時処理。
  */
 function asOnClick_gotoTmfj60() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfj60Form.submit();
-    }
+    gotoTmfj60Form.submit();
 }
 
 //endregion
@@ -514,9 +497,7 @@ function asOnClick_gotoTmfj60() {
  * gotoTmfj61ボタン押下時処理。
  */
 function asOnClick_gotoTmfj61() {
-    if (afConfirmForPageClosing()) {
-        gotoTmfj61Form.submit();
-    }
+    convertListForm.submit();
 }
 
 //endregion
@@ -549,21 +530,21 @@ function asHideMainMessage_loadLayerConversionSetting() {
  *
  */
 function asOnClickAddRowForConvertSub() {
-    var $table = $("#detailTable_loadLayerConvertDetail");
+    let $table = $("#detailTable_loadLayerConvertDetail");
 
     //追加行用のテンプレートをコピーする
-    var $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
+    let $tr = $("#templateTableForConvertSub").find("tbody").find("tr").clone();
 
     //ASPITコード、売上報告メール側コードの非活性を解除
     $tr.find(".convertSubAspitCode").removeAttr("disabled");
     $tr.find(".convertSubCode").removeAttr("disabled");
 
     //属性を変更する
-    var $keys = $table.find(".key");
-    var keys = $keys.map(function () {
+    let $keys = $table.find(".key");
+    let keys = $keys.map(function () {
         return this.value;
     }).get();
-    var xIdx = Math.max.apply(null, keys);
+    let xIdx = Math.max.apply(null, keys);
     if ($.isNumeric(xIdx)) {
         xIdx += 1;
     } else {
