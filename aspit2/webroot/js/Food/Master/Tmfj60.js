@@ -19,6 +19,13 @@
  */
 
 /**
+ * 画面遷移フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfj60Form
+ * @typedef {Object} gotoTmfj61Form
+ */
+
+/**
  * データフォームの要素定義
  *
  * @typedef {Object} dataForm
@@ -57,6 +64,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandGotoTmfj60":
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfj60();
+                break;
+            case "commandGotoTmfj61":
+                //画面遷移（コマンドリスト）
+                asOnClick_gotoTmfj61();
                 break;
             case "commandUpdatePattern":
                 //更新（コマンドリスト）
@@ -124,6 +135,21 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
+    });
+
+    /*--------------------
+     * ステップ１：パターン選択フォームイベント割り当て
+     */
+    //ステップ１：基本パターングループ開閉
+    $(document).on("click", ".group-header", function () {
+        $(".patternGroup").toggle();
+        if ($(this).find(".toggleIconOn").hasClass("display-none")) {
+            $(this).find(".toggleIconOn").removeClass("display-none");
+            $(this).find(".toggleIconOff").addClass("display-none");
+        } else {
+            $(this).find(".toggleIconOff").removeClass("display-none");
+            $(this).find(".toggleIconOn").addClass("display-none");
+        }
     });
 
     return true;
@@ -960,7 +986,7 @@ function as_updateFormulaSetting(vData) {
 
 //endregion
 
-//region gotoTmfj60用の関数（Tmfj60への画面遷移）
+//region gotoTmfj60用の関数（Tmfj60、Tmfj61への画面遷移）
 
 /**
  * gotoTmfj60ボタン押下時処理。
