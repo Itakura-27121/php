@@ -1254,7 +1254,7 @@ SQL;
      * [WTJ_未出荷一覧].[ﾏｽﾀ単価差異]更新処理。
      * ※updateMasterTankaDifference()のタイムアウトエラーによるリトライ処理発生時のみ使用
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param array  $criteria  検索条件（画面からのリクエストデータ）
      * @param string $kigyoCode 企業CD
      * @param string $tenpoCode 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
@@ -1270,7 +1270,7 @@ SQL;
      * ※タイムアウトエラーによるリトライ発生時のみ使用
      * 企業CD単位での処理
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param array  $criteria  検索条件（画面からのリクエストデータ）
      * @param string $kigyoCode 企業CD
      * @param string $tenpoCode 店舗CD
      * @throws AspitDatabaseException DBエラー発生時
@@ -1352,7 +1352,7 @@ SQL;
      * ※タイムアウトエラーによるリトライ発生時のみ使用
      * 企業CD単位での処理
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param array  $criteria  検索条件（画面からのリクエストデータ）
      * @param string $kigyoCode 企業CD
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2059,6 +2059,10 @@ SQL;
         $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：S_入出荷予定伝票HFへの更新');
         $this->updateNyushukkaYoteiDenpyoHFForShukkaFixedFlag($createDateTime, $updateDateTime);
 
+        //J_電子帳簿データHF_納品明細書_仕入先の更新
+        $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：J_電子帳簿データHF_納品明細書_仕入先への更新');
+        $this->updateDenshiChoboDenpyoHFForShukkaFixedFlag($createDateTime, $updateDateTime);
+
         //ストアド [PG_在庫引当] の実行
         $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：ストアド [PG_在庫引当] の実行');
         $this->executePGStockReserved($updateDateTimeMS);
@@ -2764,6 +2768,10 @@ SQL;
         //S_入出荷予定伝票HFの更新
         $this->logger->debug('Tjf040Dao->updateDenpyoByMasterTankaReflect：S_入出荷予定伝票HFへの更新');
         $this->updateNyushukkaYoteiDenpyoHFForShukkaFixedFlag($createDateTime, $updateDateTime);
+
+        //J_電子帳簿データHF_納品明細書_仕入先の更新
+        $this->logger->debug('Tjf040Dao->updateDenpyoByShukkaFixed：J_電子帳簿データHF_納品明細書_仕入先への更新');
+        $this->updateDenshiChoboDenpyoHFForShukkaFixedFlag($createDateTime, $updateDateTime);
 
         //ストアド [PG_在庫引当] の実行
         $this->logger->debug('Tjf040Dao->updateDenpyoByMasterTankaReflect：ストアド [PG_在庫引当] の実行');
@@ -3491,6 +3499,70 @@ WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
     OR [最大買掛締].[最大買掛締年月日] IS NULL
   )
   AND [S_入出荷予定伝票HF].[出荷確定ﾌﾗｸﾞ] = 0
+SQL;
+        $aspitSession = $this->getAspitSession();
+        if ($aspitSession->workUserType() === UserType::HONBU) {
+            $search = 'WHERE [仕入先CD] = :shiiresakiCode';
+            $replace = 'WHERE [企業CD] = :kigyoCode';
+            $sql = str_replace($search, $replace, $sql);
+        }
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        if ($aspitSession->workUserType() === UserType::HONBU) {
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        } else {
+            $stmt->bindIntValue('shiiresakiCode', $aspitSession->workComCode());
+        }
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //更新処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [J_電子帳簿データHF_納品明細書_仕入先].[出荷確定ﾌﾗｸﾞ]の更新処理
+     *
+     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日時
+     * @return int 件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateDenshiChoboDenpyoHFForShukkaFixedFlag(string $createDateTime, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [J_電子帳簿データHF_納品明細書_仕入先] SET
+  [出荷確定ﾌﾗｸﾞ] = 1
+, [ﾕｰｻﾞID] = :userId
+, [更新日付] = :updateDateTime
+FROM [WTJ_未出荷一覧] WITH(NOLOCK)
+INNER JOIN [J_電子帳簿データHF_納品明細書_仕入先] WITH(NOLOCK)
+  ON [WTJ_未出荷一覧].[企業CD] = [J_電子帳簿データHF_納品明細書_仕入先].[企業CD]
+  AND [WTJ_未出荷一覧].[伝票番号] = [J_電子帳簿データHF_納品明細書_仕入先].[企業伝票番号]
+LEFT JOIN (
+  SELECT
+    [企業CD]
+  , [仕入先CD]
+  , MAX([買掛締年月日]) AS [最大買掛締年月日]
+  FROM [VJ_買掛締] WITH(NOLOCK)
+  WHERE [仕入先CD] = :shiiresakiCode
+  GROUP BY
+    [企業CD]
+  , [仕入先CD]
+) AS [最大買掛締]
+  ON [J_電子帳簿データHF_納品明細書_仕入先].[企業CD] = [最大買掛締].[企業CD]
+  AND [J_電子帳簿データHF_納品明細書_仕入先].[仕入先CD] = [最大買掛締].[仕入先CD]
+WHERE [WTJ_未出荷一覧].[作成日時] = :createDateTime
+  AND [WTJ_未出荷一覧].[AspitID] = :aspitId
+  AND [WTJ_未出荷一覧].[出荷確定ﾌﾗｸﾞ] = 1
+  AND (
+       [最大買掛締].[最大買掛締年月日] < [J_電子帳簿データHF_納品明細書_仕入先].[売上日]
+    OR [最大買掛締].[最大買掛締年月日] IS NULL
+  )
+  AND [J_電子帳簿データHF_納品明細書_仕入先].[出荷確定ﾌﾗｸﾞ] = 0
 SQL;
         $aspitSession = $this->getAspitSession();
         if ($aspitSession->workUserType() === UserType::HONBU) {
