@@ -39,7 +39,8 @@
 
 //DateObj
 //編集フラグ
-let isModified_dataForm;
+var isModified_patternSelectForm;
+var isModified_formulaSettingForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -168,11 +169,11 @@ function afOnloadOnce() { // jshint ignore:line
      */
 
     /*--------------------
-     * データフォームイベント割り当て
+     * パターン設定フォームイベント割り当て
      */
-    //データフォーム：編集フラグの有効可
-    $(document).on("change", "#dataForm input", function () {
-        isModified_dataForm = true;
+    //売上報告メールパターン設定：編集フラグの有効可
+    $(document).on("change", "#patternSelectForm input, #patternSelectForm select", function () {
+        isModified_patternSelectForm = true;
     });
 
     /*--------------------
@@ -188,6 +189,14 @@ function afOnloadOnce() { // jshint ignore:line
             $(this).find(".toggleIconOff").removeClass("display-none");
             $(this).find(".toggleIconOn").addClass("display-none");
         }
+    });
+
+    /*--------------------
+     * ステップ３：詳細設定フォームイベント割り当て
+     */
+    //計算項目追加レイヤ：編集フラグの有効可
+    $(document).on("change", "#addCalculationItemForm input, #addCalculationItemForm select", function () {
+        isModified_formulaSettingForm = true;
     });
 
     return true;
@@ -247,14 +256,14 @@ function asInitialize(vResetFlg) {
 }
 
 /**
- * ページ移動前確認処理。
+ * 画面遷移前確認処理。
  *
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
  */
 function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_dataForm) {
+    if (isModified_patternSelectForm) {
         if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "パターン設定"))) {
             return false;
         }
@@ -271,6 +280,11 @@ function afConfirmForPageClosing() { // jshint ignore:line
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
+    if (isModified_formulaSettingForm) {
+        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+            return false;
+        }
+    }
     return true;
 }
 
@@ -691,7 +705,7 @@ function asOnClick_updatePattern() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_patternSelectForm = false;
 
     //更新実行
     as_updatePattern(aspit.getFormData(dataForm, null, null));
@@ -756,13 +770,6 @@ function asOnClick_loadLayerMailSamples() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
 
     //レイヤ表示
     as_loadLayerMailSamples(aspit.getFormData(null, null, null));
@@ -873,14 +880,6 @@ function asOnClick_loadLayerFormulaSetting() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadLayerFormulaSetting(aspit.getFormData(null, null, null));
 }
@@ -961,6 +960,9 @@ function as_loadLayerFormulaSetting(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerFormulaSetting").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                //TODO:計算式再編集処理
+                //asEditFormula();
+                isModified_formulaSettingForm = false;
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -998,7 +1000,7 @@ function asOnClick_updateFormulaSetting() {
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
         return;
     }
-    isModified_dataForm = false;
+    isModified_formulaSettingForm = false;
 
     //更新実行
     as_updateFormulaSetting(aspit.getFormData(dataForm, null, null));
