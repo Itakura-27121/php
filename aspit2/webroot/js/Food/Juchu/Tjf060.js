@@ -2515,7 +2515,12 @@ function as_addMeisaiRow_insertData(vDataForAddMeisaiRow, colDef, $targetRow) {
                     $div.toggleClass("display-none", xIsHide);
                 } else {
                     //スマホ：行の表示
-                    $div.closest("tr").toggleClass("display-none", xIsHide);
+                    if ($targetRow.find("div.arrow-button").hasClass("arrow-down")) {
+                        //隠れ項目表示中なら表示切替
+                        $div.closest("tr").toggleClass("display-none", xIsHide);
+                    }
+                    //三角アイコン押下による表示制御の対象／対象外にする
+                    $div.closest("tr").toggleClass("not-show", xIsHide);
                 }
                 $div.find("div").text(vDataForAddMeisaiRow.shukkaAmountJuchuUnitValue);
                 $input = $div.find("input");
@@ -2734,7 +2739,7 @@ function as_resetTargetRow($row) {
         if (aspit.isTablet()) {
             $div.addClass("display-none");
         } else {
-            $div.closest("tr").addClass("display-none");
+            $div.closest("tr").addClass("display-none not-show");
         }
         $div.find("div").text("");
         $input = $div.find("input");

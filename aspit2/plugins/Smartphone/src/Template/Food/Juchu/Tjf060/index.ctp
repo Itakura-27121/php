@@ -769,25 +769,6 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
             </tr>
-            <?php if ($requestMode->isEditHeader()): ?>
-                <tr class="<?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'display-none') ?>">
-                    <td class="criteria-cell-label">出荷数量<br>(受注単位)</td>
-                    <td class="cell-criteria-field shukka-amount-juchu-unit">
-                        <?php /* ソフトウェアキーボード */ ?>
-                        <div class="software-keyboard-area">
-                            <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
-                                 class="number-text shukka-amount-juchu-unit-text"></div>
-                            <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, [
-                                'id'                  => 'shukkaAmountJuchuUnit_' . $xIdx,
-                                'val'                 => '', //Jsの表示初期処理で計算する想定
-                                'data-irisu'          => $meisaiData['発注入数'],
-                                'data-decimal-hacchu' => $meisaiData['小数発注'],
-                                'data-row-index'      => $xIdx,
-                            ]); ?>
-                        </div>
-                    </td>
-                </tr>
-            <?php endif; ?>
             <tr>
                 <td class="criteria-cell-label">出荷単位</td>
                 <td class="cell-criteria-field tanka-unit-name">
@@ -928,6 +909,25 @@ use App\View\AspitFoodView;
                     <?= h($meisaiData['発注数量'] !== '' ? (float)$meisaiData['発注数量'] : ''); ?>
                 </td>
             </tr>
+            <?php if ($requestMode->isEditHeader()): ?>
+                <tr class="display-none <?= ($meisaiData['追加済行ﾌﾗｸﾞ'] && $meisaiData['発注入数'] != 1 ? '' : 'not-show') ?>">
+                    <td class="criteria-cell-label-search">出荷数量<br>(受注単位)</td>
+                    <td class="cell-criteria-field shukka-amount-juchu-unit">
+                        <?php /* ソフトウェアキーボード */ ?>
+                        <div class="software-keyboard-area">
+                            <div id="shukkaAmountJuchuUnitText_<?= h($xIdx); ?>"
+                                 class="number-text shukka-amount-juchu-unit-text"></div>
+                            <?= $this->AspitFood->hidden('shukkaAmountJuchuUnit_' . $xIdx, [
+                                'id'                  => 'shukkaAmountJuchuUnit_' . $xIdx,
+                                'val'                 => '', //Jsの表示初期処理で計算する想定
+                                'data-irisu'          => $meisaiData['発注入数'],
+                                'data-decimal-hacchu' => $meisaiData['小数発注'],
+                                'data-row-index'      => $xIdx,
+                            ]); ?>
+                        </div>
+                    </td>
+                </tr>
+            <?php endif; ?>
             <tr class="display-none">
                 <td class="criteria-cell-label-search">受注単位</td>
                 <td class="cell-criteria-field juchu-unit-name">
