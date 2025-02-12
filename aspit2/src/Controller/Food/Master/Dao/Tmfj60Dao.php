@@ -43,6 +43,15 @@ use DateTimeImmutable;
  */
 class Tmfj60Dao extends BaseAspitFoodDao
 {
+
+    //処理モード
+    /** @var string 処理モード：編集 */
+    const SHORI_MODE_EDIT = '1';
+    /** @var string 処理モード：複写 */
+    const SHORI_MODE_COPY = '2';
+    /** @var string 処理モード：削除 */
+    const SHORI_MODE_DELETE = '3';
+
     /**
      * コンストラクタ。
      *
@@ -903,7 +912,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

@@ -79,7 +79,7 @@ use App\View\AspitFoodView;
 <?php /*TODO: ↓ここから勤怠データダウンロードからコピペ */ ?>
 <div id="resultContainer" class="criteria-group-content result-container">
     <?php
-    $groupKey = '-99999';
+    //TODO:要らなそう　$groupKey = '-99999';
     $kubunCode = '0';
     ?>
     <table id="criteriaTable" class="detail-table pattern-select-table">
@@ -107,11 +107,11 @@ use App\View\AspitFoodView;
         <?php //endif; ?>
         <?php
         //$trClasses = ($row['企業CD'] === '0') ? 'display-none' : '';
-        $trClasses = '';
+        $trClasses = 'patternGroup display-none';
         //$editClasses = ($row['編集可否フラグ']) ? '' : 'display-none';
         $editClasses = '';
         ?>
-        <tr class="patternGroup_<?= $groupKey ?> <?= $trClasses ?>">
+        <tr class="<?= $trClasses ?>">
             <td>
                 <span>パターン名称ららら</span>
             </td>
@@ -143,6 +143,8 @@ use App\View\AspitFoodView;
 
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
+
+<?= $this->AspitFood->hidden('shoriMode', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

@@ -8,6 +8,9 @@
 /*global URL_LOAD_LAYER_MAIL_SAMPLES: false */
 /*global URL_LOAD_LAYER_FORMULA_SETTING: false */
 /*global URL_UPDATE_FORMULA_SETTING: false */
+/*global SHORI_MODE_EDIT: false */
+/*global SHORI_MODE_COPY: false */
+/*global SHORI_MODE_DELETE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -16,6 +19,13 @@
  * 「パターン設定」画面用JavaScriptファイル
  *
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ */
+
+/**
+ * 画面遷移フォームの要素定義
+ *
+ * @typedef {Object} gotoTmfj60Form
+ * @typedef {Object} gotoTmfj61Form
  */
 
 /**
@@ -58,6 +68,10 @@ function afOnloadOnce() { // jshint ignore:line
                 //画面遷移（コマンドリスト）
                 asOnClick_gotoTmfj60();
                 break;
+            case "commandGotoTmfj61":
+                //画面遷移（コマンドリスト）
+                asOnClick_gotoTmfj61();
+                break;
             case "commandUpdatePattern":
                 //更新（コマンドリスト）
                 asOnClick_updatePattern();
@@ -67,6 +81,29 @@ function afOnloadOnce() { // jshint ignore:line
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
+                }
+                break;
+            default:
+                if ($(this).hasClass("patternEdit")) {
+                    //ステップ１：編集
+                    asOnClickPatternEdit(this.id);
+                } else if ($(this).hasClass("patternCopy")) {
+                    //ステップ１：複写
+                    asOnClickPatternCopy(this.id);
+                } else if ($(this).hasClass("patternDelete")) {
+                    //ステップ１：削除
+                    asOnClickPatternDelete(this.id);
+                } else if ($(this).hasClass("addItem")) {
+                    //ステップ２：追加
+                    asOnClickAddItem(this.id);
+                } else if ($(this).hasClass("cancelItem")) {
+                    //ステップ２：解除
+                    if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
+                        asOnClickCancelItem(this);
+                    }
+                } else if ($(this).hasClass("calculationConfig")) {
+                    //ステップ３：計算式設定
+                    asOnClickCalculationConfig(this.id);
                 }
                 break;
         }
@@ -80,7 +117,7 @@ function afOnloadOnce() { // jshint ignore:line
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
     $("#dummy_loadSelectingItem").click(function () {
-        asOnClick_loadSelectingItem();
+        as_loadSelectingItem(aspit.getFormData(null, null, null));
     });
     $("#dummy_loadDetailSetting").click(function () {
         asOnClick_loadDetailSetting();
@@ -124,6 +161,21 @@ function afOnloadOnce() { // jshint ignore:line
     //データフォーム：編集フラグの有効可
     $(document).on("change", "#dataForm input", function () {
         isModified_dataForm = true;
+    });
+
+    /*--------------------
+     * ステップ１：パターン選択フォームイベント割り当て
+     */
+    //ステップ１：基本パターングループ開閉
+    $(document).on("click", ".group-header", function () {
+        $(".patternGroup").toggle();
+        if ($(this).find(".toggleIconOn").hasClass("display-none")) {
+            $(this).find(".toggleIconOn").removeClass("display-none");
+            $(this).find(".toggleIconOff").addClass("display-none");
+        } else {
+            $(this).find(".toggleIconOff").removeClass("display-none");
+            $(this).find(".toggleIconOn").addClass("display-none");
+        }
     });
 
     return true;
@@ -234,43 +286,45 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
-//endregion
-
-//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
-
 /**
- * loadSelectingItemボタン押下時処理。
+ * ステップ１：編集ボタン押下時処理。
+ *
+ * @param vId
  */
-function asOnClick_loadSelectingItem() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadSelectingItem() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadSelectingItem()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
-
-    //検索実行
+function asOnClickPatternEdit(vId) {
+    $("#shoriMode").val(SHORI_MODE_EDIT);
+    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
 
 /**
- * 入力検索条件を検証する。
+ * ステップ１：複写ボタン押下時処理。
  *
- * @returns {boolean} true:チェックOK、false:チェックNG
+ * @param vId
  */
-function afValidate_loadSelectingItem() {
-    //チェックOK
-    return true;
+function asOnClickPatternCopy(vId) {
+    $("#shoriMode").val(SHORI_MODE_COPY);
+    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
+    as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
+
+/**
+ * ステップ１：削除ボタン押下時処理。
+ *
+ * @param vId
+ */
+function asOnClickPatternDelete(vId) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+    $("#shoriMode").val(SHORI_MODE_DELETE);
+    let xMergeData = [{"name": "patternCode", "value": $("#hidPatternCode_" + vId).val()}];
+    as_deletePattern(aspit.getFormData(null, xMergeData, null));
+}
+
+//endregion
+
+//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
 
 /**
  * 検索実行処理。
@@ -516,29 +570,6 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
 //endregion
 
 //region deletePattern用の関数（パターン設定削除処理）
-
-/**
- * deletePatternボタン押下時処理。
- */
-function asOnClick_deletePattern() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deletePattern() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deletePattern()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deletePattern(aspit.getFormData(searchForm, null, null));
-}
 
 /**
  * 削除実行処理。
@@ -960,7 +991,7 @@ function as_updateFormulaSetting(vData) {
 
 //endregion
 
-//region gotoTmfj60用の関数（Tmfj60への画面遷移）
+//region gotoTmfj60用の関数（Tmfj60、Tmfj61への画面遷移）
 
 /**
  * gotoTmfj60ボタン押下時処理。
