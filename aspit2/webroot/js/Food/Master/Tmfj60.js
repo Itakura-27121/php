@@ -89,6 +89,11 @@ function afOnloadOnce() { // jshint ignore:line
                 $shoriMode.val("");
                 asOnClick_gotoTmfj60();
                 break;
+            case "forwardToStep3_top":
+            case "forwardToStep3_bottom":
+                //ステップ２：詳細設定
+                asOnClick_loadDetailSetting();
+                break;
             default:
                 if ($(this).hasClass("patternEdit")) {
                     //ステップ１：編集
@@ -409,14 +414,13 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
 
 //endregion
 
-//region loadDetailSetting用の関数（パターン設定画面（ステップ３））
+//region loadDetailSetting用の関数（詳細設定画面（ステップ３））
 
 /**
  * loadDetailSettingボタン押下時処理。
  */
 function asOnClick_loadDetailSetting() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadDetailSetting() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -424,14 +428,9 @@ function asOnClick_loadDetailSetting() {
     if (!afValidate_loadDetailSetting()) {
         return;
     }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
 
     //検索実行
+    //TODO: FORM持たせる
     as_loadDetailSetting(aspit.getFormData(null, null, null));
 }
 
@@ -441,12 +440,13 @@ function asOnClick_loadDetailSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadDetailSetting() {
+    //TODO
     //チェックOK
     return true;
 }
 
 /**
- * 検索実行処理。
+ * 詳細設定画面表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -455,8 +455,6 @@ function as_loadDetailSetting(vData) {
     aspit.openLoadingWait();
     //コマンドボタンを非表示
     $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -483,10 +481,15 @@ function as_loadDetailSetting(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadDetailSetting").val() - 0) {
+    let $resultCodeLoadDetailSetting = $("#resultCode_loadDetailSetting");
+    switch ($resultCodeLoadDetailSetting.val() - 0) {
         case CODE_SUCCESSFUL:
-            //TODO: 必要ならば、コマンドボタンを表示
-            //$("#commandUpdate").removeClass("display-none");
+            //ステップの背景色変更
+            $(".setting-step").removeClass("setting-step-current");
+            $("#step3").addClass("setting-step-current");
+            //ステップカウント
+            $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
+            $("#commandUseDLUpdate").addClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -497,6 +500,9 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
         default: //CODE_DB_ERROR
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             break;
+    }
+    if ($resultCodeLoadDetailSetting.val() - 0 !== CODE_SUCCESSFUL) {
+        $("#resultContainer").removeClass("criteria-group-content").empty();
     }
 }
 
