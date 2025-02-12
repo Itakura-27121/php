@@ -142,9 +142,12 @@ function afOnloadOnce() { // jshint ignore:line
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
                         asOnClickCancelItem(this);
                     }
+                } else if ($(this).hasClass("sampleConfig")) {
+                    //ステップ３：サンプル表示
+                    asOnClick_loadLayerMailSamples(this.id);
                 } else if ($(this).hasClass("calculationConfig")) {
                     //ステップ３：計算式設定
-                    asOnClickCalculationConfig(this.id);
+                    asOnClick_loadLayerFormulaSetting(this.id);
                 }
                 break;
         }
@@ -153,38 +156,6 @@ function afOnloadOnce() { // jshint ignore:line
             $(".text-button, .image-button, .criteria-tab-item").prop("disabled", false);
         }, 100);
     });
-
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadSelectingItem").click(function () {
-        as_loadSelectingItem(aspit.getFormData(null, null, null));
-    });
-    $("#dummy_loadDetailSetting").click(function () {
-        asOnClick_loadDetailSetting();
-    });
-    $("#dummy_loadCriteriaSetting").click(function () {
-        asOnClick_loadCriteriaSetting();
-    });
-    $("#dummy_loadLayerMailSamples").click(function () {
-        asOnClick_loadLayerMailSamples();
-    });
-    $(document).on("click", "#actionInsert_loadLayerMailSamples", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_loadLayerFormulaSetting").click(function () {
-        asOnClick_loadLayerFormulaSetting();
-    });
-    $(document).on("click", "#actionInsert_loadLayerFormulaSetting", function () {
-        alert("ダミーです");
-    });
-    $("#dummy_gotoTmfj60").click(function () {
-        asOnClick_gotoTmfj60();
-    });
-    $("#dummy_gotoTmfj61").click(function () {
-        asOnClick_gotoTmfj61();
-    });
-
 
     /*--------------------
      * DateObj取得
@@ -1067,7 +1038,7 @@ function as_updateFormulaSetting(vData) {
              * @property {string} resultMessage
              */
             asShowMainMessage(json.resultMessage);
-            as_loadSelectingItem(aspit.getFormData(null, null, null));
+            //TODO 呼び出す画面違ってそう→　as_loadSelectingItem(aspit.getFormData(null, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

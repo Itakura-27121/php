@@ -148,21 +148,6 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
-<?php /*▼▼▼ 動作確認のためのダミーボタン用領域の開始 ▼▼▼*/ ?>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadSelectingItem" value="loadSelectingItem">
-    <input type="button" id="dummy_loadDetailSetting" value="loadDetailSetting">
-    <input type="button" id="dummy_loadCriteriaSetting" value="loadCriteriaSetting">
-    <input type="button" id="dummy_loadLayerMailSamples" value="loadLayerMailSamples">
-    <input type="button" id="dummy_loadLayerFormulaSetting" value="loadLayerFormulaSetting">
-    <input type="button" id="dummy_gotoTmfj60" value="gotoTmfj60">
-    <input type="button" id="dummy_gotoTmfj61" value="gotoTmfj61">
-
-</div>
-<?php /*▲▲▲ 動作確認のためのダミーボタン用領域の終了 ▲▲▲*/ ?>
-
 <?php $this->start('descriptions'); /*▼▼▼ 項目説明レイヤの開始 ▼▼▼*/ ?>
 <div class="layer-description" id="description_outputUnit">
     <div class="flexbox-space-between">
