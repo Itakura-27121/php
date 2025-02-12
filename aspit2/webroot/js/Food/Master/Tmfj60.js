@@ -120,8 +120,7 @@ function afOnloadOnce() { // jshint ignore:line
                 //ステップ3：抽出条件設定
                 asOnClick_loadCriteriaSetting();
                 break;
-            case "backToStep3_top":
-            case "backToStep3_bottom":
+            case "backToStep3":
                 //ステップ４：戻る
                 asOnClickBackToStep3();
                 break;
@@ -521,7 +520,6 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             $("#step3").addClass("setting-step-current");
             //ステップカウント
             $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
-            $("#commandUseDLUpdate").addClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -625,9 +623,8 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
             $("#step4").addClass("setting-step-current");
             //ステップカウント
             $("#stepCount").removeClass("display-none").text("更新を押してパターン設定完了です");
-            $("#commandUseDLUpdate").addClass("display-none");
             //更新ボタンを表示
-            $("#commandUpdate").removeClass("display-none");
+            $("#commandUpdatePattern").removeClass("display-none");
             //TODO セレクトボックスDeferredインタフェース作成
             //TODO asCreateSelectBox();
             break;
@@ -645,6 +642,20 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
         aspit.closeLoadingWait();
     }
+}
+
+
+/**
+ * ステップ４：戻るボタン押下時処理。
+ *
+ */
+function asOnClickBackToStep3() {
+    //入力内容を検証する
+    if (!afValidate_updatePattern()) {
+        return;
+    }
+    //TODO Form持たせる
+    as_loadDetailSetting(aspit.getFormData(null, null, null));
 }
 
 //endregion
