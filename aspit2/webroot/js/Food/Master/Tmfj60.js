@@ -297,6 +297,31 @@ function asOnClickPatternEdit(vId) {
     as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
 
+/**
+ * ステップ１：複写ボタン押下時処理。
+ *
+ * @param vId
+ */
+function asOnClickPatternCopy(vId) {
+    $("#shoriMode").val(SHORI_MODE_COPY);
+    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
+    as_loadSelectingItem(aspit.getFormData(null, null, null));
+}
+
+/**
+ * ステップ１：削除ボタン押下時処理。
+ *
+ * @param vId
+ */
+function asOnClickPatternDelete(vId) {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
+    }
+    $("#shoriMode").val(SHORI_MODE_DELETE);
+    let xMergeData = [{"name": "patternCode", "value": $("#hidPatternCode_" + vId).val()}];
+    as_deletePattern(aspit.getFormData(null, xMergeData, null));
+}
+
 //endregion
 
 //region loadSelectingItem用の関数（パターン設定画面（ステップ２））
@@ -545,29 +570,6 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
 //endregion
 
 //region deletePattern用の関数（パターン設定削除処理）
-
-/**
- * deletePatternボタン押下時処理。
- */
-function asOnClick_deletePattern() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_deletePattern() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //TODO: 入力内容を検証する
-    //if (!afValidate_deletePattern()) {
-    //    return;
-    //}
-    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
-        return;
-    }
-    isModified_meisaiForm = false;
-
-    //削除実行
-    //TODO: ここで指定するフォームは削除対象データを含むフォームの為、本来は「meisaiForm」等
-    as_deletePattern(aspit.getFormData(searchForm, null, null));
-}
 
 /**
  * 削除実行処理。
