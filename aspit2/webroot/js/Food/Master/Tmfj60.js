@@ -8,6 +8,9 @@
 /*global URL_LOAD_LAYER_MAIL_SAMPLES: false */
 /*global URL_LOAD_LAYER_FORMULA_SETTING: false */
 /*global URL_UPDATE_FORMULA_SETTING: false */
+/*global SHORI_MODE_EDIT: false */
+/*global SHORI_MODE_COPY: false */
+/*global SHORI_MODE_DELETE: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -80,6 +83,29 @@ function afOnloadOnce() { // jshint ignore:line
                     asInitialize(true);
                 }
                 break;
+            default:
+                if ($(this).hasClass("patternEdit")) {
+                    //ステップ１：編集
+                    asOnClickPatternEdit(this.id);
+                } else if ($(this).hasClass("patternCopy")) {
+                    //ステップ１：複写
+                    asOnClickPatternCopy(this.id);
+                } else if ($(this).hasClass("patternDelete")) {
+                    //ステップ１：削除
+                    asOnClickPatternDelete(this.id);
+                } else if ($(this).hasClass("addItem")) {
+                    //ステップ２：追加
+                    asOnClickAddItem(this.id);
+                } else if ($(this).hasClass("cancelItem")) {
+                    //ステップ２：解除
+                    if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
+                        asOnClickCancelItem(this);
+                    }
+                } else if ($(this).hasClass("calculationConfig")) {
+                    //ステップ３：計算式設定
+                    asOnClickCalculationConfig(this.id);
+                }
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -91,7 +117,7 @@ function afOnloadOnce() { // jshint ignore:line
      * TODO: 動作確認のためのダミーボタン用・後で消してください
      */
     $("#dummy_loadSelectingItem").click(function () {
-        asOnClick_loadSelectingItem();
+        as_loadSelectingItem(aspit.getFormData(null, null, null));
     });
     $("#dummy_loadDetailSetting").click(function () {
         asOnClick_loadDetailSetting();
@@ -260,43 +286,20 @@ function asHideMainMessage() {
     $("#messageThinContainer").addClass("display-none");
 }
 
-//endregion
-
-//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
-
 /**
- * loadSelectingItemボタン押下時処理。
+ * ステップ１：編集ボタン押下時処理。
+ *
+ * @param vId
  */
-function asOnClick_loadSelectingItem() {
-    asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadSelectingItem() の実行順は設計に合わせて変更してもよい
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadSelectingItem()) {
-        return;
-    }
-    if (isModified_dataForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
-            return;
-        }
-    }
-    isModified_dataForm = false;
-
-    //検索実行
+function asOnClickPatternEdit(vId) {
+    $("#shoriMode").val(SHORI_MODE_EDIT);
+    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
     as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
 
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_loadSelectingItem() {
-    //チェックOK
-    return true;
-}
+//endregion
+
+//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
 
 /**
  * 検索実行処理。

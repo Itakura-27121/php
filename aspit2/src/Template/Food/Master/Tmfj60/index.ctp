@@ -143,6 +143,8 @@ use App\View\AspitFoodView;
 
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
+
+<?= $this->AspitFood->hidden('shoriMode', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
