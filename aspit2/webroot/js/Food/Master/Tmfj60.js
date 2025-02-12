@@ -66,11 +66,11 @@ function afOnloadOnce() { // jshint ignore:line
         let $shoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
-                //画面遷移（コマンドリスト）
+                //パターン設定（コマンドリスト）
                 asOnClick_gotoTmfj60();
                 break;
             case "commandGotoTmfj61":
-                //画面遷移（コマンドリスト）
+                //変換表設定（コマンドリスト）
                 asOnClick_gotoTmfj61();
                 break;
             case "commandUpdatePattern":
@@ -93,6 +93,35 @@ function afOnloadOnce() { // jshint ignore:line
             case "forwardToStep3_bottom":
                 //ステップ２：詳細設定
                 asOnClick_loadDetailSetting();
+                break;
+            case "addItemAll":
+                //ステップ２：全て追加
+                asOnClickAddItemAll();
+                break;
+            case "cancelItemAll":
+                //ステップ２：全て解除
+                asOnClickCancelItemAll();
+                break;
+            case "sort":
+                //ステップ２：並び替え
+                asOnClickSort();
+                break;
+            case "backToStep2_top":
+            case "backToStep2_bottom":
+                //ステップ３：戻る
+                asOnClickBackToStep2();
+                break;
+            case "saveCalculationConfig":
+                //計算項目追加レイヤ：設定
+                asOnClickUpdateWorkFormula();
+                break;
+            case "forwardToStep4":
+                //ステップ3：抽出条件設定
+                asOnClickCriteriaSetting();
+                break;
+            case "backToStep3":
+                //ステップ４：戻る
+                asOnClickBackToStep3();
                 break;
             default:
                 if ($(this).hasClass("patternEdit")) {
@@ -277,7 +306,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
 
 //----- 以下、画面固有関数
 
-//region index用の関数（パターン設定画面（初期表示））
+//region index用の関数（パターン選択画面（初期表示））
 
 /**
  * メッセージ表示ブロックに指定メッセージを表示する。
@@ -335,7 +364,7 @@ function asOnClickPatternDelete(vId) {
 
 //endregion
 
-//region loadSelectingItem用の関数（パターン設定画面（ステップ２））
+//region loadSelectingItem用の関数（項目選択画面（ステップ２））
 
 /**
  * 検索実行処理。
@@ -505,6 +534,19 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
     if ($resultCodeLoadDetailSetting.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
     }
+}
+
+/**
+ * ステップ３：戻るボタン押下時処理。
+ *
+ */
+function asOnClickBackToStep2() {
+    //入力内容を検証する
+    if (!afValidate_loadCriteriaSetting(false)) {
+        return;
+    }
+    //TODO Form持たせる
+    as_loadSelectingItem(aspit.getFormData(null, null, null));
 }
 
 //endregion
