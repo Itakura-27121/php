@@ -63,6 +63,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
+        let $shoriMode = $("#shoriMode");
         switch (this.id) {
             case "commandGotoTmfj60":
                 //画面遷移（コマンドリスト）
@@ -76,12 +77,17 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updatePattern();
                 break;
-
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
                     asInitialize(true);
                 }
+                break;
+            case "backToStep1_top":
+            case "backToStep1_bottom":
+                //ステップ２：戻る
+                $shoriMode.val("");
+                asOnClick_gotoTmfj60();
                 break;
             default:
                 if ($(this).hasClass("patternEdit")) {
