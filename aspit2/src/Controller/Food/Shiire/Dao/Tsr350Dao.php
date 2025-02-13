@@ -268,28 +268,25 @@ SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,0 AS [出力]
-,[HF].[企業CD]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,[HF].[精算仕入日]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業CD]
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,[V_HF].[精算仕入日]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[MST_部門名] AS [部門名]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] AS [伝票合計金額]
-,[HF].[改訂番号]
-,ROW_NUMBER() OVER (ORDER BY [HF].[企業CD], [HF].[企業伝票番号]) AS [行番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] WITH(NOLOCK)
-    ON [VS_電子帳簿データHF_納品明細書_企業].[企業CD] = [HF].[企業CD]
-   AND [VS_電子帳簿データHF_納品明細書_企業].[企業伝票番号] = [HF].[企業伝票番号]
+,[V_HF].[店舗伝票金額_内税込] AS [伝票合計金額]
+,[V_HF].[改訂番号]
+,ROW_NUMBER() OVER (ORDER BY [V_HF].[企業CD], [V_HF].[企業伝票番号]) AS [行番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [HF].[企業CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
-   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
+    ON [M_企業修正].[企業CD] = [V_HF].[企業CD]
+ WHERE [V_HF].[企業CD] = :kigyoCode
+   AND [V_HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [V_HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -335,12 +332,12 @@ SQL;
         //--------------------
         if ($aspitSession->workUserType() == UserType::TENPO) {
             //店舗ログオン
-            $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+            $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
             $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
         } else {
             //本部ログオン
             if ($criteria['tenpo'] != "0") {
-                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
                 $parameterInfoList->addIntValue('tenpoCode', $criteria['tenpo']);
             }
         }
@@ -349,7 +346,7 @@ SQL;
         // 仕入先
         //--------------------
         if ($criteria['shiiresaki'] != "0") {
-            $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
+            $sql .= ' AND [V_HF].[仕入先CD] = :shiiresakiCode ';
             $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
@@ -357,11 +354,11 @@ SQL;
         // 仕入金額
         //--------------------
         if ($this->notEmpty($criteria['kingakuFrom'])) {
-            $sql .= ' AND [VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] >= :kingakuFrom';
+            $sql .= ' AND [V_HF].[店舗伝票金額_内税込] >= :kingakuFrom';
             $parameterInfoList->addIntValue('kingakuFrom', $criteria['kingakuFrom']);
         }
         if ($this->notEmpty($criteria['kingakuTo'])) {
-            $sql .= ' AND [VS_電子帳簿データHF_納品明細書_企業].[店舗伝票金額_内税込] <= :kingakuTo';
+            $sql .= ' AND [V_HF].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
         //--------------------
@@ -371,7 +368,7 @@ SQL;
         switch ($criteria['denpyoNoMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] = :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 break;
@@ -386,16 +383,16 @@ SQL;
                         $parameterList[] = ':' . $parameter;
                         $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
                     }
-                    $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
+                    $sql .= ' AND [V_HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] >= :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 if ($this->notEmpty($criteria['denpyoNoTo'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
+                    $sql .= ' AND [V_HF].[企業伝票番号] <= :denpyoNoTo';
                     $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
                 }
                 break;
@@ -552,20 +549,20 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [HF].[改訂番号]
-,[HF].[ﾕｰｻﾞID] AS [更新ユーザ]
-,[HF].[更新日付]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[MST_部門名] AS [部門名]
-,[HF].[精算仕入日] AS [売上日]
-,[HF].[伝票区分] AS [区分]
+ [V_HF].[改訂番号]
+,[V_HF].[ﾕｰｻﾞID] AS [更新ユーザ]
+,[V_HF].[更新日付]
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[MST_部門名] AS [部門名]
+,[V_HF].[精算仕入日] AS [売上日]
+,[V_HF].[伝票区分] AS [区分]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[仕入日] AS [納品日]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[仕入日] AS [納品日]
 ,[V_HF].[店舗伝票金額_税抜] AS [税別合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [消費税]
 ,[V_HF].[店舗伝票金額_税込] AS [税込合計]
@@ -576,13 +573,10 @@ SELECT
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
-WHERE [HF].[企業CD] = :kigyoCode
-  AND [HF].[企業伝票番号] = :denpyoNo
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
+WHERE [V_HF].[企業CD] = :kigyoCode
+  AND [V_HF].[企業伝票番号] = :denpyoNo
 SQL;
 
         //プリペアドステートメント
@@ -695,42 +689,36 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [LOG_HF].[改訂番号]
-,[LOG_HF].[ﾕｰｻﾞID] AS [更新ユーザ]
-,[LOG_HF].[更新日付]
-,[LOG_HF].[企業CD]
-,[LOG_HF].[企業伝票番号] AS [伝票番号]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[MST_部門名] AS [部門名]
-,[LOG_HF].[精算仕入日] AS [売上日]
-,[HF].[伝票区分] AS [区分]
+ [V_LOG_HF].[改訂番号]
+,[V_LOG_HF].[ﾕｰｻﾞID] AS [更新ユーザ]
+,[V_LOG_HF].[更新日付]
+,[V_LOG_HF].[企業CD]
+,[V_LOG_HF].[企業伝票番号] AS [伝票番号]
+,[V_LOG_HF].[MST_店舗名] AS [店舗名]
+,[V_LOG_HF].[MST_部門名] AS [部門名]
+,[V_LOG_HF].[精算仕入日] AS [売上日]
+,[V_LOG_HF].[伝票区分] AS [区分]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_LOG_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_LOG_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[仕入日] AS [納品日]
-,[V_HF].[店舗伝票金額_税抜] AS [税別合計]
-,[V_HF].[店舗伝票金額_消費税] AS [消費税]
-,[V_HF].[店舗伝票金額_税込] AS [税込合計]
-,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
-,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
-,[V_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
-,[V_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
-,[V_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
-,[V_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
-,[V_HF].[店舗伝票金額_非課税対象] AS [非課税]
-,ISNULL([LOG_HF].[返品元年月],'') AS [返品元年月]
- FROM [S_履歴_電子帳簿データHF_納品明細書_企業] AS LOG_HF WITH(NOLOCK)
- INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [LOG_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [LOG_HF].[企業伝票番号]
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [V_HF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [V_HF].[企業伝票番号]
- WHERE [LOG_HF].[企業CD] = :kigyoCode
-   AND [LOG_HF].[企業伝票番号] = :denpyoNo
- ORDER BY [LOG_HF].[改訂番号] DESC
+,[V_LOG_HF].[MST_営業所名] AS [営業所名]
+,[V_LOG_HF].[仕入日] AS [納品日]
+,[V_LOG_HF].[店舗伝票金額_税抜] AS [税別合計]
+,[V_LOG_HF].[店舗伝票金額_消費税] AS [消費税]
+,[V_LOG_HF].[店舗伝票金額_税込] AS [税込合計]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_税抜] AS [8%対象合計]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_消費税] AS [8%消費税]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_税込] AS [8%税込合計]
+,[V_LOG_HF].[店舗伝票金額_標準税率_税抜] AS [10%対象合計]
+,[V_LOG_HF].[店舗伝票金額_標準税率_消費税] AS [10%消費税]
+,[V_LOG_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
+,[V_LOG_HF].[店舗伝票金額_非課税対象] AS [非課税]
+,ISNULL([V_LOG_HF].[返品元年月],'') AS [返品元年月]
+ FROM [VS_履歴_電子帳簿データHF_納品明細書_企業] AS V_LOG_HF WITH(NOLOCK)
+ WHERE [V_LOG_HF].[企業CD] = :kigyoCode
+   AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
+ ORDER BY [V_LOG_HF].[改訂番号] DESC
 SQL;
 
         //プリペアドステートメント
@@ -763,48 +751,45 @@ SELECT
 ,[MF].[MST_入数] AS [入数]
 ,[MF].[発注数量] AS [発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[仕入数量] AS [納品数量]
+,CASE WHEN [V_LOG_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[仕入数量] AS [納品数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度] THEN [MF].[店舗仕入単価]
-      ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [LOG_MF].[店舗税抜単価]
-                WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]
+,CASE WHEN dbo.fn_GetGetsudo([V_LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度] THEN [MF].[店舗仕入単価]
+      ELSE CASE WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 1 THEN [LOG_MF].[店舗税抜単価]
+                WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 2 THEN [LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]
            ELSE 0 END
       END AS [税抜単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+,CASE WHEN [V_LOG_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
       CASE
-          WHEN dbo.fn_GetGetsudo([LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+          WHEN dbo.fn_GetGetsudo([V_LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [LOG_MF].[店舗仕入金額]
-          WHEN [HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
+          WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
           THEN dbo.fn_金額計算_整数端数処理([LOG_MF].[店舗税抜単価] * [LOG_MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-          WHEN [HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
+          WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
           THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
           ELSE [LOG_MF].[店舗仕入金額]
       END AS [金額]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
-      THEN [LOG_HF].[消費税率_軽減]
-      ELSE [LOG_HF].[消費税率]
+      THEN [V_LOG_HF].[消費税率_軽減]
+      ELSE [V_LOG_HF].[消費税率]
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
 ,'' AS [摘要文言]
- FROM [S_履歴_電子帳簿データHF_納品明細書_企業] AS LOG_HF WITH(NOLOCK)
+ FROM [VS_履歴_電子帳簿データHF_納品明細書_企業] AS V_LOG_HF WITH(NOLOCK)
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
-   AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
- INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [HF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [HF].[企業伝票番号]
+   ON  [V_LOG_HF].[企業CD] = [LOG_MF].[企業CD]
+   AND [V_LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+   AND [V_LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [MF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_LOG_HF].[企業CD] = [MF].[企業CD]
+   AND [V_LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
    AND [LOG_MF].[行番号] = [MF].[行番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [M_企業仕入先].[企業CD]
-   AND [HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
- WHERE [LOG_HF].[企業CD] = :kigyoCode
-   AND [LOG_HF].[企業伝票番号] = :denpyoNo
-   AND [LOG_HF].[改訂番号] = :historyNo
+   ON  [V_LOG_HF].[企業CD] = [M_企業仕入先].[企業CD]
+   AND [V_LOG_HF].[仕入先CD] = [M_企業仕入先].[仕入先CD]
+ WHERE [V_LOG_HF].[企業CD] = :kigyoCode
+   AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
+   AND [V_LOG_HF].[改訂番号] = :historyNo
 SQL;
 
         //プリペアドステートメント
@@ -942,24 +927,24 @@ SELECT
  :aspitId AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,[HF].[仕入先CD]
+,[V_LOG_HF].[企業CD]
+,[V_LOG_HF].[MST_企業名] AS [企業名]
+,[V_LOG_HF].[店舗CD]
+,[V_LOG_HF].[MST_店舗名] AS [店舗名]
+,[V_LOG_HF].[部門CD]
+,[V_LOG_HF].[MST_部門名] AS [部門名]
+,[V_LOG_HF].[企業伝票番号] AS [伝票番号]
+,[V_LOG_HF].[伝票区分]
+,[V_LOG_HF].[仕入先CD]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_LOG_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_LOG_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[LOG_HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_LOG_HF].[営業所CD]
+,[V_LOG_HF].[MST_営業所名] AS [営業所名]
+,[V_LOG_HF].[精算仕入日]
+,[V_LOG_HF].[発注日]
+,[V_LOG_HF].[仕入日]
 ,[LOG_MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -970,101 +955,83 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_LOG_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [LOG_MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [LOG_MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 1 THEN [LOG_MF].[店舗税抜単価]
+                    WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 2 THEN [LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_LOG_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_LOG_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [LOG_MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
+           WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 1 AND [LOG_MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([LOG_MF].[店舗税抜単価] * [LOG_MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
+           WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 2 AND [LOG_MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [LOG_MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[LOG_HF].[店舗伝票外税対象金額] AS [外税対象金額]
-,[LOG_HF].[店舗伝票外税消費税金額] AS [伝票消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [LOG_HF].[伝票合計金額] AS [伝票合計金額]
+,[V_LOG_HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_LOG_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
+,[V_LOG_HF].[店舗伝票金額_外税消費税] AS [伝票消費税]
+,[V_LOG_HF].[店舗伝票金額_内税込] AS [店舗伝票合計金額]
+,[V_LOG_HF].[伝票金額_内税込] AS [伝票合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,CASE
     WHEN [LOG_MF].[消費税率区分] = 0
-      THEN [LOG_HF].[消費税率_軽減]
-    ELSE [LOG_HF].[消費税率]
+      THEN [V_LOG_HF].[消費税率_軽減]
+    ELSE [V_LOG_HF].[消費税率]
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_LOG_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([LOG_HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
-,[仕入伝票HF].[旧税率ﾌﾗｸﾞ]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額]) AS [合計欄_税抜合計]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額] + IsNull([ｻﾌﾞHF].[店舗伝票内税消費税金額], 0)) AS [合計欄_消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] + [LOG_HF].[店舗伝票外税消費税金額]) AS [合計欄_税込合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票非課税対象金額] - [ｻﾌﾞHF].[店舗伝票内税消費税金額])) END AS [合計欄_旧税率_税抜合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税消費税金額] + [ｻﾌﾞHF].[店舗伝票内税消費税金額])) END AS [合計欄_旧税率_消費税]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票合計金額] - [ｻﾌﾞHF].[店舗伝票非課税対象金額] + [LOG_HF].[店舗伝票外税消費税金額])) END AS [合計欄_旧税率_税込合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].店舗伝票内税対象金額)) END
-     +
- CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 0 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([LOG_HF].[店舗伝票外税対象金額])) END
-    AS [合計欄_旧税率_内税込合計]
-,[LOG_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象] - [ｻﾌﾞHF].[店舗伝票内税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_税抜合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税消費税金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_消費税]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_軽減税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象] + [仕入伝票HF].[店舗伝票外税消費税金額_軽減税率対象])) END AS [合計欄_軽減税率_税込合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税対象金額_軽減税率対象])) END
-     +
- CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_軽減税率対象])) END
-    AS [合計欄_軽減税率_内税込合計]
-,[LOG_HF].[消費税率] AS [合計欄_標準税率_税率値]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象] - [ｻﾌﾞHF].[店舗伝票内税消費税金額_標準税率対象])) END AS [合計欄_標準税率_税抜合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税消費税金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税消費税金額_標準税率対象])) END AS [合計欄_標準税率_消費税]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_標準税率対象] + [ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象] + [仕入伝票HF].[店舗伝票外税消費税金額_標準税率対象])) END AS [合計欄_標準税率_税込合計]
-,CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票内税対象金額_標準税率対象])) END
-     +
- CASE WHEN [仕入伝票HF].[旧税率ﾌﾗｸﾞ] = 1 THEN 0 ELSE (CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([仕入伝票HF].[店舗伝票外税対象金額_標準税率対象])) END
-    AS [合計欄_標準税率_内税込合計]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * ([ｻﾌﾞHF].[店舗伝票非課税対象金額]) AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_LOG_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_LOG_HF].[返品元年月],'') AS [返品元年月]
+,[V_LOG_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_LOG_HF].[旧税率ﾌﾗｸﾞ]
+,[V_LOG_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
+,[V_LOG_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
+,[V_LOG_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
+,[V_LOG_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
+,[V_LOG_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
+,[V_LOG_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
+,[V_LOG_HF].[店舗伝票金額_旧税率_内税対象] + [V_LOG_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
+,[V_LOG_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
+,[V_LOG_HF].[店舗伝票金額_軽減税率_内税対象] + [V_LOG_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
+,[V_LOG_HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_LOG_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
+,[V_LOG_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
+,[V_LOG_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
+,[V_LOG_HF].[店舗伝票金額_標準税率_内税対象] + [V_LOG_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
+,[V_LOG_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
+,[V_LOG_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[LOG_HF].[改訂番号]
- FROM [S_履歴_電子帳簿データHF_納品明細書_企業] AS LOG_HF WITH(NOLOCK)
+,[V_LOG_HF].[改訂番号]
+ FROM [VS_履歴_電子帳簿データHF_納品明細書_企業] AS V_LOG_HF WITH(NOLOCK)
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [LOG_MF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
-   AND [LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
- INNER JOIN [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [LOG_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [LOG_HF].[企業伝票番号]
+   ON  [V_LOG_HF].[企業CD] = [LOG_MF].[企業CD]
+   AND [V_LOG_HF].[企業伝票番号] = [LOG_MF].[企業伝票番号]
+   AND [V_LOG_HF].[改訂番号] = [LOG_MF].[改訂番号]
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [MF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_LOG_HF].[企業CD] = [MF].[企業CD]
+   AND [V_LOG_HF].[企業伝票番号] = [MF].[企業伝票番号]
    AND [LOG_MF].[行番号] = [MF].[行番号]
- INNER JOIN [S_仕入伝票HF] AS 仕入伝票HF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [仕入伝票HF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [仕入伝票HF].[企業伝票番号]
- LEFT JOIN S_仕入伝票ｻﾌﾞHF AS ｻﾌﾞHF WITH(NOLOCK)
-   ON  [LOG_HF].[企業CD] = [ｻﾌﾞHF].[企業CD]
-   AND [LOG_HF].[企業伝票番号] = [ｻﾌﾞHF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [LOG_HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
- WHERE [LOG_HF].[企業CD] = :kigyoCode
-   AND [LOG_HF].[企業伝票番号] = :denpyoNo
-   AND [LOG_HF].[改訂番号] = :revisionNo
+   ON  [M_企業仕入先].[企業CD] = [V_LOG_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_LOG_HF].[仕入先CD]
+ WHERE [V_LOG_HF].[企業CD] = :kigyoCode
+   AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
+   AND [V_LOG_HF].[改訂番号] = :revisionNo
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -1217,21 +1184,21 @@ SELECT
  [W_納品明細書_企業].[AspitID] AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,[HF].[仕入先CD]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,[V_HF].[仕入先CD]
 ,[W_納品明細書_企業].[仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -1242,46 +1209,46 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
-,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] AS [伝票合計金額]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
+,[V_HF].[店舗伝票金額_外税消費税] AS [伝票消費税]
+,[V_HF].[店舗伝票金額_内税込] AS [店舗伝票合計金額]
+,[V_HF].[伝票金額_内税込] AS [伝票合計金額]
 ,[W_納品明細書_企業].[出力] AS [選択ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -1290,33 +1257,30 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  LEFT JOIN [W_納品明細書_企業] WITH(NOLOCK)
-   ON  [W_納品明細書_企業].[企業CD] = [HF].[企業CD]
-   AND [W_納品明細書_企業].[伝票番号] = [HF].[企業伝票番号]
+   ON  [W_納品明細書_企業].[企業CD] = [V_HF].[企業CD]
+   AND [W_納品明細書_企業].[伝票番号] = [V_HF].[企業伝票番号]
  WHERE [W_納品明細書_企業].[作成日時] = :createWTDateTime
    AND [W_納品明細書_企業].[AspitID] = :aspitId
 SQL;
@@ -1422,33 +1386,33 @@ SELECT
  [W_納品明細書_企業].[AspitID] AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
 ,1 AS [表示フラグ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ページ数]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,CASE WHEN [HF].[返品元年月] <> ''
-   THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + RIGHT([HF].[返品元年月], 2) + '月）'
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,CASE WHEN [V_HF].[返品元年月] <> ''
+   THEN '（返品元年月　' + LEFT([V_HF].[返品元年月], 4) + '年' + RIGHT([V_HF].[返品元年月], 2) + '月）'
    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
-          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
+          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [V_HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
           ELSE ''
         END
  END AS 伝票補足
-,[HF].[仕入先CD]
+,[V_HF].[仕入先CD]
 ,[W_納品明細書_企業].[仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[科目CD]
-,ISNULL([HF].[MST_科目名],'') AS [科目名称]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[科目CD]
+,ISNULL([V_HF].[MST_科目名],'') AS [科目名称]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -1459,44 +1423,44 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,[W_納品明細書_企業].[出力] AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -1505,33 +1469,30 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  LEFT JOIN [W_納品明細書_企業] WITH(NOLOCK)
-   ON  [W_納品明細書_企業].[企業CD] = [HF].[企業CD]
-   AND [W_納品明細書_企業].[伝票番号] = [HF].[企業伝票番号]
+   ON  [W_納品明細書_企業].[企業CD] = [V_HF].[企業CD]
+   AND [W_納品明細書_企業].[伝票番号] = [V_HF].[企業伝票番号]
  WHERE [作成日時] = :createWTDateTime
    AND [AspitID] = :aspitId
 SQL;
@@ -1660,24 +1621,24 @@ SELECT
  :aspitId AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,[HF].[仕入先CD]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,[V_HF].[仕入先CD]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -1688,46 +1649,46 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
-,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] AS [伝票合計金額]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
+,[V_HF].[店舗伝票金額_外税消費税] AS [伝票消費税]
+,[V_HF].[店舗伝票金額_内税込] AS [店舗伝票合計金額]
+,[V_HF].[伝票金額_内税込] AS [伝票合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -1736,35 +1697,32 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [HF].[企業CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
-   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
+    ON [M_企業修正].[企業CD] = [V_HF].[企業CD]
+ WHERE [V_HF].[企業CD] = :kigyoCode
+   AND [V_HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [V_HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -1811,12 +1769,12 @@ SQL;
         //--------------------
         if ($aspitSession->workUserType() == UserType::TENPO) {
             //店舗ログオン
-            $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+            $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
             $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
         } else {
             //本部ログオン
             if ($criteria['tenpo'] != "0") {
-                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
                 $parameterInfoList->addIntValue('tenpoCode', $criteria['tenpo']);
             }
         }
@@ -1825,7 +1783,7 @@ SQL;
         // 仕入先
         //--------------------
         if ($criteria['shiiresaki'] != "0") {
-            $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
+            $sql .= ' AND [V_HF].[仕入先CD] = :shiiresakiCode ';
             $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
@@ -1833,11 +1791,11 @@ SQL;
         // 仕入金額
         //--------------------
         if ($this->notEmpty($criteria['kingakuFrom'])) {
-            $sql .= ' AND CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] >= :kingakuFrom';
+            $sql .= ' AND [V_HF].[店舗伝票金額_内税込] >= :kingakuFrom';
             $parameterInfoList->addIntValue('kingakuFrom', $criteria['kingakuFrom']);
         }
         if ($this->notEmpty($criteria['kingakuTo'])) {
-            $sql .= ' AND CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] <= :kingakuTo';
+            $sql .= ' AND [V_HF].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
 
@@ -1849,7 +1807,7 @@ SQL;
         switch ($criteria['denpyoNoMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] = :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 break;
@@ -1864,16 +1822,16 @@ SQL;
                         $parameterList[] = ':' . $parameter;
                         $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
                     }
-                    $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
+                    $sql .= ' AND [V_HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] >= :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 if ($this->notEmpty($criteria['denpyoNoTo'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
+                    $sql .= ' AND [V_HF].[企業伝票番号] <= :denpyoNoTo';
                     $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
                 }
                 break;
@@ -1975,36 +1933,36 @@ SELECT
  :aspitId AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
 ,1 AS [表示フラグ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ページ数]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,CASE WHEN [HF].[返品元年月] <> ''
-   THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + RIGHT([HF].[返品元年月], 2) + '月）'
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,CASE WHEN [V_HF].[返品元年月] <> ''
+   THEN '（返品元年月　' + LEFT([V_HF].[返品元年月], 4) + '年' + RIGHT([V_HF].[返品元年月], 2) + '月）'
    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
-          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
+          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [V_HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
           ELSE ''
         END
  END AS 伝票補足
-,[HF].[仕入先CD]
+,[V_HF].[仕入先CD]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[科目CD]
-,ISNULL([HF].[MST_科目名],'') AS [科目名称]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[科目CD]
+,ISNULL([V_HF].[MST_科目名],'') AS [科目名称]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -2015,44 +1973,44 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -2061,35 +2019,32 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [HF].[企業CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
-   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
+    ON [M_企業修正].[企業CD] = [V_HF].[企業CD]
+ WHERE [V_HF].[企業CD] = :kigyoCode
+   AND [V_HF].[精算仕入日] BETWEEN :targetDateFrom AND :targetDateTo
+   AND [V_HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $aspitSession = $this->getAspitSession();
@@ -2136,12 +2091,12 @@ SQL;
         //--------------------
         if ($aspitSession->workUserType() == UserType::TENPO) {
             //店舗ログオン
-            $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+            $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
             $parameterInfoList->addIntValue('tenpoCode', $aspitSession->workBrcCode());
         } else {
             //本部ログオン
             if ($criteria['tenpo'] != "0") {
-                $sql .= ' AND [HF].[店舗CD] = :tenpoCode ';
+                $sql .= ' AND [V_HF].[店舗CD] = :tenpoCode ';
                 $parameterInfoList->addIntValue('tenpoCode', $criteria['tenpo']);
             }
         }
@@ -2150,7 +2105,7 @@ SQL;
         // 仕入先
         //--------------------
         if ($criteria['shiiresaki'] != "0") {
-            $sql .= ' AND [HF].[仕入先CD] = :shiiresakiCode ';
+            $sql .= ' AND [V_HF].[仕入先CD] = :shiiresakiCode ';
             $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
@@ -2174,7 +2129,7 @@ SQL;
         switch ($criteria['denpyoNoMethod']) {
             case CodeMethod::VALUE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] = :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] = :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 break;
@@ -2189,16 +2144,16 @@ SQL;
                         $parameterList[] = ':' . $parameter;
                         $parameterInfoList->addIntValue($parameter, $denpyoNoList[$idx]);
                     }
-                    $sql .= ' AND [HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
+                    $sql .= ' AND [V_HF].[企業伝票番号] IN (' . implode(',', $parameterList) . ')';
                 }
                 break;
             case CodeMethod::RANGE:
                 if ($this->notEmpty($criteria['denpyoNoFrom'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] >= :denpyoNoFrom';
+                    $sql .= ' AND [V_HF].[企業伝票番号] >= :denpyoNoFrom';
                     $parameterInfoList->addIntValue('denpyoNoFrom', $criteria['denpyoNoFrom']);
                 }
                 if ($this->notEmpty($criteria['denpyoNoTo'])) {
-                    $sql .= ' AND [HF].[企業伝票番号] <= :denpyoNoTo';
+                    $sql .= ' AND [V_HF].[企業伝票番号] <= :denpyoNoTo';
                     $parameterInfoList->addIntValue('denpyoNoTo', $criteria['denpyoNoTo']);
                 }
                 break;
@@ -2320,24 +2275,24 @@ SELECT
  :aspitId AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,[HF].[仕入先CD]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,[V_HF].[仕入先CD]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -2348,46 +2303,46 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,1 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
-,[HF].[店舗伝票外税対象金額] AS [外税対象金額]
-,[HF].[店舗伝票外税消費税金額] AS [伝票消費税]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[店舗伝票合計金額] AS [店舗伝票合計金額]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [HF].[伝票合計金額] AS [伝票合計金額]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[店舗伝票金額_外税対象] AS [外税対象金額]
+,[V_HF].[店舗伝票金額_外税消費税] AS [伝票消費税]
+,[V_HF].[店舗伝票金額_内税込] AS [店舗伝票合計金額]
+,[V_HF].[伝票金額_内税込] AS [伝票合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -2396,35 +2351,32 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [HF].[企業CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[企業伝票番号] = :denpyoNo
-   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
+    ON [M_企業修正].[企業CD] = [V_HF].[企業CD]
+ WHERE [V_HF].[企業CD] = :kigyoCode
+   AND [V_HF].[企業伝票番号] = :denpyoNo
+   AND [V_HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2531,36 +2483,36 @@ SELECT
  :aspitId AS [SESSIONID]
 ,:createDateTime AS [作成日時]
 ,:serverName AS [サーバー名]
-,[HF].[企業CD]
-,[HF].[MST_企業名] AS [企業名]
-,[HF].[店舗CD]
-,[HF].[MST_店舗名] AS [店舗名]
-,[HF].[部門CD]
-,[HF].[MST_部門名] AS [部門名]
+,[V_HF].[企業CD]
+,[V_HF].[MST_企業名] AS [企業名]
+,[V_HF].[店舗CD]
+,[V_HF].[MST_店舗名] AS [店舗名]
+,[V_HF].[部門CD]
+,[V_HF].[MST_部門名] AS [部門名]
 ,1 AS [表示フラグ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ページ数]
-,[HF].[企業伝票番号] AS [伝票番号]
-,[HF].[伝票区分]
-,CASE WHEN [HF].[返品元年月] <> ''
-   THEN '（返品元年月　' + LEFT([HF].[返品元年月], 4) + '年' + RIGHT([HF].[返品元年月], 2) + '月）'
+,[V_HF].[企業伝票番号] AS [伝票番号]
+,[V_HF].[伝票区分]
+,CASE WHEN [V_HF].[返品元年月] <> ''
+   THEN '（返品元年月　' + LEFT([V_HF].[返品元年月], 4) + '年' + RIGHT([V_HF].[返品元年月], 2) + '月）'
    ELSE CASE WHEN [V_HF].[旧税率ﾌﾗｸﾞ] = 1
-          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
+          THEN '（旧税率　' + FORMAT(CONVERT(datetime, [V_HF].[仕入日]), 'yyyy年MM月dd日') + '納品）'
           ELSE ''
         END
  END AS 伝票補足
-,[HF].[仕入先CD]
+,[V_HF].[仕入先CD]
 ,CASE :shiiresakiNameKubun
-    WHEN 0 THEN [HF].[MST_仕入先名]
-    WHEN 1 THEN [HF].[MST_仕入先略称]
+    WHEN 0 THEN [V_HF].[MST_仕入先名]
+    WHEN 1 THEN [V_HF].[MST_仕入先略称]
  END AS [仕入先名]
-,[HF].[営業所CD]
-,[HF].[MST_営業所名] AS [営業所名]
-,[HF].[科目CD]
-,ISNULL([HF].[MST_科目名],'') AS [科目名称]
-,[HF].[精算仕入日]
-,[HF].[発注日]
-,[HF].[仕入日]
+,[V_HF].[営業所CD]
+,[V_HF].[MST_営業所名] AS [営業所名]
+,[V_HF].[科目CD]
+,ISNULL([V_HF].[MST_科目名],'') AS [科目名称]
+,[V_HF].[精算仕入日]
+,[V_HF].[発注日]
+,[V_HF].[仕入日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -2571,44 +2523,44 @@ SELECT
 ,[MF].[発注数量]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_発注単位]) AS [発注単位]
 ,(SELECT [M_単位].単位名称 FROM [M_単位] WHERE [M_単位].[単位CD] = [MF].[MST_単価単位]) AS [単位]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
-,CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END * [MF].[仕入数量] AS [出荷数]
+,CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
           THEN [MF].[店舗仕入単価]
-          ELSE CASE WHEN [HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
-                    WHEN [HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
+          ELSE CASE WHEN [V_HF].[MST_消費税計算方法区分] = 1 THEN [MF].[店舗税抜単価]
+                    WHEN [V_HF].[MST_消費税計算方法区分] = 2 THEN [MF].[店舗税抜単価] + [MF].[店舗単価消費税]
                     ELSE 0
                END
  END AS [店舗単価]
-,CASE WHEN [HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
-      CASE WHEN dbo.fn_GetGetsudo([HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
+,CASE WHEN [V_HF].[伝票区分] = 1 THEN -1 ELSE 1 END *
+      CASE WHEN dbo.fn_GetGetsudo([V_HF].[精算仕入日],[M_企業仕入先].[締日],1) < [M_企業仕入先].[消費税計算方法切替月度]
                 THEN [MF].[店舗仕入金額]
-           WHEN [HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
+           WHEN [V_HF].[MST_消費税計算方法区分] = 1 AND [MF].[消費税区分] = 1
                 THEN dbo.fn_金額計算_整数端数処理([MF].[店舗税抜単価] * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
-           WHEN [HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
+           WHEN [V_HF].[MST_消費税計算方法区分] = 2 AND [MF].[消費税区分] = 0
                 THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[仕入数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
            ELSE [MF].[店舗仕入金額]
  END AS [店舗金額]
 ,0 AS [伝票発行区分]
-,[HF].[MST_消費税計算区分] AS [税出力区分]
+,[V_HF].[MST_消費税計算区分] AS [税出力区分]
 ,[V_HF].[店舗伝票金額_内税込] AS [合計金額]
 ,0 AS [選択ﾌﾗｸﾞ]
 ,1 AS [初回登録ﾌﾗｸﾞ]
 ,CASE
     WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-    ELSE [HF].[消費税率]
+      THEN [V_HF].[消費税率_軽減]
+    ELSE [V_HF].[消費税率]
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
-    WHEN [HF].[MST_消費税計算方法区分] = 1
+    WHEN [V_HF].[MST_消費税計算方法区分] = 1
       THEN '税抜単価'
-    WHEN [HF].[MST_消費税計算方法区分] = 2
+    WHEN [V_HF].[MST_消費税計算方法区分] = 2
       THEN '税込単価'
    ELSE ''
  END AS [単価ラベル]
-,[HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
-,ISNULL([HF].[返品元年月],'') AS [返品元年月]
-,[HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
+,[V_HF].[MST_適格請求書発行事業者番号] AS [適格請求書発行事業者番号]
+,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
+,[V_HF].[MST_適格請求書_確認メッセージ] AS [適格請求書_確認メッセージ]
 ,[V_HF].[旧税率ﾌﾗｸﾞ]
 ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
 ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
@@ -2617,35 +2569,32 @@ SELECT
 ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
 ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
 ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
-,[HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
+,[V_HF].[消費税率_軽減] AS [合計欄_軽減税率_税率値]
 ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
 ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
 ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
 ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
-,[HF].[消費税率] AS [合計欄_標準税率_税率値]
+,[V_HF].[消費税率] AS [合計欄_標準税率_税率値]
 ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
 ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
 ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
 ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
 ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
-,[HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
+,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
 ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
-,[HF].[改訂番号]
- FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
- INNER JOIN [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [V_HF].[企業CD]
-   AND [HF].[企業伝票番号] = [V_HF].[企業伝票番号]
+,[V_HF].[改訂番号]
+ FROM [VS_電子帳簿データHF_納品明細書_企業] AS V_HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
-   ON  [HF].[企業CD] = [MF].[企業CD]
-   AND [HF].[企業伝票番号] = [MF].[企業伝票番号]
+   ON  [V_HF].[企業CD] = [MF].[企業CD]
+   AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-   ON  [M_企業仕入先].[企業CD] = [HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [HF].[仕入先CD]
+   ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [HF].[企業CD]
- WHERE [HF].[企業CD] = :kigyoCode
-   AND [HF].[企業伝票番号] = :denpyoNo
-   AND [HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
+    ON [M_企業修正].[企業CD] = [V_HF].[企業CD]
+ WHERE [V_HF].[企業CD] = :kigyoCode
+   AND [V_HF].[企業伝票番号] = :denpyoNo
+   AND [V_HF].[精算仕入日] > [M_企業修正].[電子帳簿利用開始年月_納品明細書]
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
