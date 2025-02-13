@@ -3269,6 +3269,7 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3327,6 +3328,7 @@ SELECT
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
+,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3384,6 +3386,7 @@ GROUP BY
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
+,[改訂番号]
 ORDER BY
  [企業CD]
 ,[店舗CD]
