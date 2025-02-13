@@ -9,7 +9,10 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $Pattern
+ * @var array         $itemList
+ * @var array         $patternDetail
+ * @var array         $searchFormData
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -163,4 +166,4 @@ use App\View\AspitFoodView;
     </table>
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
-<input type="hidden" id="resultCode_loadSelectingItem" value="0"/>
+<input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
