@@ -902,7 +902,7 @@ SELECT
 ,[V_HF].[MST_営業所名] AS [営業所名]
 ,[V_HF].[売上日]
 ,[V_HF].[発注日]
-,[V_HF].[出荷日]
+,[V_HF].[出荷日] AS [納品日]
 ,[MF].[行番号]
 ,[MF].[企業食材CD]
 ,[MF].[MST_企業食材名称] AS [企業食材名]
@@ -2955,7 +2955,7 @@ SQL;
         }
 
         //総計出力がONの場合、総計データ登録
-        if ($requestData['outputCondition_Total']) {
+        if ($requestData['outputCondition_total']) {
             //空行データを登録
             $this->insertEmptyData($createDateTime, $requestData, false);
             //税率別計データを登録
@@ -3330,7 +3330,7 @@ SELECT
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3388,7 +3388,6 @@ GROUP BY
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 ORDER BY
  [企業CD]
 ,[店舗CD]
@@ -3491,7 +3490,7 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3525,7 +3524,6 @@ GROUP BY
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3618,7 +3616,7 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3647,7 +3645,6 @@ GROUP BY
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
@@ -3813,7 +3810,7 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3850,7 +3847,6 @@ GROUP BY
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 ORDER BY
  [企業CD]
 ,[店舗CD]
@@ -4091,7 +4087,7 @@ SELECT
 ,:sumTaxRate2 AS [合計金額_税率2]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -4128,7 +4124,6 @@ GROUP BY
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 SQL;
 
                     if ($requestData['previewType'] != "2") {
@@ -4275,7 +4270,7 @@ SELECT
 ,SUM([合計欄_非課税合計]) AS 合計欄_非課税合計
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
+,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -4304,7 +4299,6 @@ GROUP BY
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 SQL;
 
         if ($requestData['previewType'] != "2") {
