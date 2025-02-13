@@ -321,8 +321,8 @@ function asHideMainMessage() {
  */
 function asOnClick_patternEdit(vId) {
     $("#shoriMode").val(SHORI_MODE_EDIT);
-    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
-    as_loadSelectingItem(aspit.getFormData(null, null, null));
+    let xMergeData = [{"name": "idx", "value": vId}];
+    as_loadSelectingItem(aspit.getFormData(null, xMergeData, null));
 }
 
 /**

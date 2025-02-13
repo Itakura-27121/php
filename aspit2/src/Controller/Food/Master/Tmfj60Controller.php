@@ -110,6 +110,13 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfj60Controller->index：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]データ取得');
             $patternList = $dao->selectPatternList();
 
+            //メッセージを表示するための処理モードを取得
+            $requestData = $this->request->getData()
+                + [
+                    'shoriMode' => '',
+                ];
+            $shoriMode = $requestData['shoriMode'];
+
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_SELECTING_ITEM', 'tmfj60', 'loadSelectingItem');
             $this->addJsUrlParameter('URL_LOAD_DETAIL_SETTING', 'tmfj60', 'loadDetailSetting');
@@ -126,7 +133,8 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsStringParameter('SHORI_MODE_DELETE', Tmfj60Dao::SHORI_MODE_DELETE);
 
             //・画面固有View変数の初期化
-            $this->set(compact('patternList'));
+            $this->set(compact('patternList', 'shoriMode'));
+
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->index：パターン設定画面（初期表示）初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

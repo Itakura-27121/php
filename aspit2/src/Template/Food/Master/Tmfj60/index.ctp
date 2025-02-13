@@ -11,16 +11,10 @@ use App\View\AspitFoodView;
  * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
- * @var string        $module
- * @var string        $fcmode
- * @var string        $tenpoKubun
- * @var string        $baseDate
- * @var bool          $isChoai
  * @var bool          $isPopup
- * @var bool          $isAspit
- * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var array         $patternList
+ * @var string        $shoriMode
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 ?>
@@ -74,7 +68,7 @@ use App\View\AspitFoodView;
     </div>
 </div>
 
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'patternSelectForm', 'type' => 'post']); ?>
 
 <div id="resultContainer" class="criteria-group-content result-container">
     <?php $groupFlag = '0'; ?>
@@ -144,7 +138,7 @@ use App\View\AspitFoodView;
 
 </div>
 
-<?= $this->AspitFood->hidden('shoriMode', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('shoriMode', ['val' => h($shoriMode)]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
