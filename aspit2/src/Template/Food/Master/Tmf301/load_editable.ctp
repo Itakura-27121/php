@@ -361,7 +361,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div id="taxRateKubunNewArea" class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] === "" || is_null($menuData['taxRateKubunNew']) ? 1 : $menuData['taxRateKubunNew'], 'disabled' => true]); ?>
+                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] !== "0" ? 1 : $menuData['taxRateKubunNew'], 'disabled' => true]); ?>
                     </div>
                     <div id="taxRateKubunNewDummyArea" class="flexbox-flex-start display-none">
                         <?= $this->AspitFood->radio('taxRateKubunNewDummy', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'disabled' => true]); ?>
