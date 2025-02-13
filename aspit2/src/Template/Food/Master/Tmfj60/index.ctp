@@ -76,7 +76,6 @@ use App\View\AspitFoodView;
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'dataForm', 'type' => 'post']); ?>
 
-<?php /*TODO: ↓ここから勤怠データダウンロードからコピペ */ ?>
 <div id="resultContainer" class="criteria-group-content result-container">
     <?php $groupFlag = '0'; ?>
     <table id="criteriaTable" class="detail-table pattern-select-table">
@@ -144,7 +143,6 @@ use App\View\AspitFoodView;
     </table>
 
 </div>
-<?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
 
 <?= $this->AspitFood->hidden('shoriMode', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
