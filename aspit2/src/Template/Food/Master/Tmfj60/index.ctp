@@ -115,13 +115,15 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <div class="action">
-                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternEdit <?= $editClasses ?>">
+                        <div id="edit_<?= $key ?>" class="reset-criteria-button text-button action-text-button patternEdit <?= $editClasses ?>"
+                             data-idx="<?= $key ?>">
                             編集
                         </div>
-                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternCopy">
+                        <div id="copy_<?= $key ?>" class="reset-criteria-button text-button action-text-button patternCopy" data-idx="<?= $key ?>">
                             複写
                         </div>
-                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternDelete <?= $editClasses ?>">
+                        <div id="delete_<?= $key ?>" class="reset-criteria-button text-button action-text-button patternDelete <?= $editClasses ?>"
+                             data-idx="<?= $key ?>">
                             削除
                         </div>
                     </div>
@@ -139,6 +141,7 @@ use App\View\AspitFoodView;
 </div>
 
 <?= $this->AspitFood->hidden('shoriMode', ['val' => h($shoriMode)]); ?>
+<?= $this->AspitFood->hidden('moveMotoStep', ['val' => '1']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 
