@@ -28,6 +28,7 @@ use PDO;
  * @version  Rev 24.2.27  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） by 鈴木隆士
  * @version  Rev 24.3.25  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  * @version  Rev 24.3.25a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 25.2.13  V2A9-1199 店舗メニューマスタ  消費税率区分 (help-13184) by 伊藤
  */
 class Tmf301Dao extends BaseAspitFoodDao
 {
@@ -184,8 +185,8 @@ SQL;
                 $menuData['taxKubunNewName'] = "非課税";
                 break;
         }
-        $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "1" ? "標準税率" : "軽減税率";
-        $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "1" ? "標準税率" : "軽減税率";
+        $menuData['taxRateKubunOldName'] = $menuData['taxRateKubunOld'] === "0" ? "軽減税率" : "標準税率";
+        $menuData['taxRateKubunNewName'] = $menuData['taxRateKubunNew'] === "0" ? "軽減税率" : "標準税率";
 
         if (empty($menuData['reserveDateNew']) ||
             $requestData['nextMode'] == 'showCopy') {

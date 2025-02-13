@@ -19,6 +19,7 @@ use App\View\AspitFoodView;
  * @var string        $nextMode
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.3.25a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 25.2.13  V2A9-1199 店舗メニューマスタ  消費税率区分 (help-13184) by 伊藤
  */
 ?>
 <?php
@@ -360,7 +361,7 @@ $maxYear = DateTimeUtility::MAX_YEAR;
                 </td>
                 <td colspan="2">
                     <div id="taxRateKubunNewArea" class="flexbox-flex-start">
-                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] === "" ? 1 : $menuData['taxRateKubunNew'], 'disabled' => true]); ?>
+                        <?= $this->AspitFood->radio('taxRateKubunNew', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'val' => $menuData['taxRateKubunNew'] === "" || is_null($menuData['taxRateKubunNew']) ? 1 : $menuData['taxRateKubunNew'], 'disabled' => true]); ?>
                     </div>
                     <div id="taxRateKubunNewDummyArea" class="flexbox-flex-start display-none">
                         <?= $this->AspitFood->radio('taxRateKubunNewDummy', [1 => '標準税率', 0 => '軽減税率'], ['class' => 'new-items', 'disabled' => true]); ?>
