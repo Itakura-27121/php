@@ -3106,7 +3106,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3166,7 +3165,6 @@ SELECT
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3271,7 +3269,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3330,7 +3327,6 @@ SELECT
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3454,7 +3450,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3490,7 +3485,6 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3582,7 +3576,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3616,7 +3609,6 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -3773,7 +3765,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3810,7 +3801,6 @@ SELECT
 ,[インボイス利用不可文言]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -4050,7 +4040,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[消費税_税率2]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -4087,7 +4076,6 @@ SELECT
 ,:sumTaxRate2 AS [合計金額_税率2]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
@@ -4218,7 +4206,6 @@ INSERT INTO [SVJ_納品明細書k]
 ,[合計欄_非課税合計]
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -4270,7 +4257,6 @@ SELECT
 ,SUM([合計欄_非課税合計]) AS 合計欄_非課税合計
 ,[表示順用配送ﾙｰﾄCD]
 ,[表示順用優先順位]
-,0 AS [改訂番号]
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
