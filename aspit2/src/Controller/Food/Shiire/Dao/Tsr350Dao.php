@@ -3250,6 +3250,7 @@ INSERT INTO [SVS_納品明細書4伝票k]
 ,[合計欄_非課税合計]
 ,[消費税計算方法区分]
 ,[消費税計算方法切替日]
+,[改訂番号]
 )
 SELECT
  [SESSIONID]
@@ -3307,6 +3308,7 @@ SELECT
 ,[合計欄_非課税合計]
 ,[消費税計算方法区分]
 ,[消費税計算方法切替日]
+,[改訂番号]
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
