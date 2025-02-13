@@ -96,7 +96,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('パターン設定画面（初期表示）初期表示');
         $this->logger->debug('Tmfj60Controller->index：パターン設定画面（初期表示）初期表示');
 
@@ -106,24 +105,22 @@ class Tmfj60Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13090, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
+            $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $dao = new Tmfj60Dao($this);
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
+            //店舗セレクトがあるため、店舗リストの存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
+            //-->店舗リストの存在チェック
+            if (!$dao->selectExistTenpoList($criteria)) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
+                return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]データ取得
+            $this->logger->debug('Tmfj60Controller->index：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]データ取得');
+            $patternList = $dao->selectPatternList();
 
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
@@ -146,7 +143,7 @@ class Tmfj60Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList'));
+            $this->set(compact('patternList'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->index：パターン設定画面（初期表示）初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');

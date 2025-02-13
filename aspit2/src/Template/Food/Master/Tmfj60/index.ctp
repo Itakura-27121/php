@@ -20,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $patternList
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 ?>
@@ -78,10 +78,7 @@ use App\View\AspitFoodView;
 
 <?php /*TODO: ↓ここから勤怠データダウンロードからコピペ */ ?>
 <div id="resultContainer" class="criteria-group-content result-container">
-    <?php
-    //TODO:要らなそう　$groupKey = '-99999';
-    $kubunCode = '0';
-    ?>
+    <?php $groupFlag = '0'; ?>
     <table id="criteriaTable" class="detail-table pattern-select-table">
         <thead>
         <tr>
@@ -97,47 +94,52 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php //TODO:foreach ($dlPattern as $key => $row): ?>
-        <?php //if ($row['企業CD'] === '0'): ?>
-        <td colspan="4" class="group-header">
-            <?= $this->AspitFood->toggleIconOn(['class' => 'image-icon toggleIconOn display-none']); ?>
-            <?= $this->AspitFood->toggleIconOff(['class' => 'image-icon toggleIconOff']); ?>
-            <span>基本パターン</span>
-        </td>
-        <?php //endif; ?>
-        <?php
-        //$trClasses = ($row['企業CD'] === '0') ? 'display-none' : '';
-        $trClasses = 'patternGroup display-none';
-        //$editClasses = ($row['編集可否フラグ']) ? '' : 'display-none';
-        $editClasses = '';
-        ?>
-        <tr class="<?= $trClasses ?>">
-            <td>
-                <span>パターン名称ららら</span>
-            </td>
-            <td>
-                店舗単位
-            </td>
-            <td>
-                <div class="action">
-                    <div id="patternEdit" class="reset-criteria-button text-button action-text-button patternEdit <?= $editClasses ?>">
-                        編集
+        <?php foreach ($patternList as $key => $row): ?>
+            <?php if ($row['企業CD'] === '0'): ?>
+                <?php if ($groupFlag === '0'): ?>
+                    <?php $groupFlag = '1'; ?>
+                    <td colspan="4" class="group-header light-color">
+                        <?= $this->AspitFood->toggleIconOn(['class' => 'image-icon toggleIconOn display-none']); ?>
+                        <?= $this->AspitFood->toggleIconOff(['class' => 'image-icon toggleIconOff']); ?>
+                        <span>基本パターン</span>
+                    </td>
+                <?php endif; ?>
+            <?php endif; ?>
+            <?php
+            $trClasses = ($row['企業CD'] === '0') ? 'patternGroup display-none' : '';
+            $editClasses = ($row['編集可否フラグ']) ? '' : 'display-none';
+            ?>
+            <tr class="<?= $trClasses ?>">
+                <td>
+                    <span><?= h($row['パターン名称']) ?></span>
+                </td>
+                <td>
+                    <?php if ($row['出力単位区分'] === '1'): ?>
+                        店舗単位
+                    <?php else: ?>
+                        企業単位
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div class="action">
+                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternEdit <?= $editClasses ?>">
+                            編集
+                        </div>
+                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternCopy">
+                            複写
+                        </div>
+                        <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button patternDelete <?= $editClasses ?>">
+                            削除
+                        </div>
                     </div>
-                    <div id="patternCopy" class="reset-criteria-button text-button action-text-button patternCopy">
-                        複写
-                    </div>
-                    <div id="patternDelete" class="reset-criteria-button text-button action-text-button patternDelete <?= $editClasses ?>">
-                        削除
-                    </div>
-                </div>
-                <?= $this->AspitFood->hidden('hidPatternCode_', ['val' => 00]); ?>
-            </td>
-            <td>
-                <span>説明ららら</span>
-            </td>
+                    <?= $this->AspitFood->hidden('hidPatternCode_' . $key, ['val' => h($row['パターンCD'])]); ?>
+                </td>
+                <td>
+                    <span><?= h($row['説明']) ?></span>
+                </td>
 
-        </tr>
-        <?php //TODO:endforeach; ?>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
 

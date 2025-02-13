@@ -72,7 +72,6 @@ class Tmfj60Dao extends BaseAspitFoodDao
     /**
      * 店舗リストの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -80,68 +79,41 @@ class Tmfj60Dao extends BaseAspitFoodDao
      */
     public function selectExistTenpoList(array $criteria): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
     }
 
     /**
-     * 設定リストの取得処理。
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @return array 設定リスト
+     * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(): array
+    public function selectPatternList(): array
     {
-        //TODO: 以下はログオン毎に1レコードになる値を取得するSQLのサンプルです
-        if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //SQL構築
-            $sql = <<<SQL
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
 SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_仕入先].[FDB使用区分]
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_仕入先] WITH(NOLOCK)
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_仕入先].[仕入先CD] = :kigyoCode
+  CASE WHEN ﾕｰｻﾞID = :userId AND 企業CD <> 0 THEN 1 ELSE 0 END AS 編集可否フラグ
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力単位区分
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.説明
+FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 SQL;
-        } else {
-            //SQL構築
-            $sql = <<<SQL
-SELECT
- [Z_プロトタイプ設定].[名称検索可否]
-,[Z_プロトタイプ設定].[数量最小値]
-,[Z_プロトタイプ設定].[数量最大値]
-,[M_企業].[決算日]
-,[M_企業].[月度ﾌﾗｸﾞ]
-,[M_企業修正].[終了店舗表示期間]
-,CASE WHEN EXISTS (SELECT * FROM [M_中分類] WITH(NOLOCK) WHERE [M_中分類].[企業CD] = [M_企業].[企業CD])
- THEN 1
- ELSE 0
- END AS 中分類有無
-  FROM [Z_プロトタイプ設定] WITH(NOLOCK)
- CROSS JOIN [M_企業] WITH(NOLOCK)
- INNER JOIN [M_企業修正] WITH(NOLOCK)
-    ON [M_企業修正].[企業CD] = [M_企業].[企業CD]
- WHERE [Z_プロトタイプ設定].[ID] = 1
-   AND [M_企業].[企業CD] = :kigyoCode
-SQL;
-        }
+        $sql .= ' WHERE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD IN (0,:kigyoCode)';
+        $sql .= ' ORDER BY';
+        $sql .= '  M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD DESC';
+        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称';
+        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-
-        try {
-            //１行の全項目取得
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        return $stmt->selectArrayData();
     }
     //endregion
 
