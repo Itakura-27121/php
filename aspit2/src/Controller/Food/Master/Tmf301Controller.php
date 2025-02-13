@@ -32,12 +32,13 @@ use Cake\Http\Response;
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.3.25  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
  * @version  Rev 24.3.25c  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 25.2.13  V2A9-1199 店舗メニューマスタ  消費税率区分 (help-13184) by 伊藤
  */
 class Tmf301Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.3.25c';
+    const REVISION = '25.2.13';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** M_メニュー登録済みエラー */
