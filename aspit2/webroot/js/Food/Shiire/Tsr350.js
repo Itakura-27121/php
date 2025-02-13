@@ -287,7 +287,7 @@ function afOnloadOnce() { // jshint ignore:line
                 "checkTrueFcKubun": 0
             };
         };
-        dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "pkey", "name", kamokuCriteriaFactory, "0", false, [{
+        dfd_kamoku = aspit.createSelectboxDeferred("kamoku", "#kamoku", "code", "name", kamokuCriteriaFactory, "0", false, [{
             value: "0",
             text: "全ての科目"
         }]);

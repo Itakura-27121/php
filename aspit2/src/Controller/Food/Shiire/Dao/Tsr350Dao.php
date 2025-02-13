@@ -4181,8 +4181,6 @@ SQL;
                     'isSelected'   => 0
                 ];
                 break;
-            case "4":
-                //4:1伝票を表示するボタン押下
             case "2":
                 //2:選択データ出力押下
                 if ($requestData['outputMethod'] == "0") {
@@ -4199,6 +4197,8 @@ SQL;
                 break;
             case "3":
                 //3:プレビューコマンド押下
+            case "4":
+                //4:1伝票を表示するボタン押下
                 if ($requestData['outputMethod'] == "0") {
                     $optionCriteria += [
                         'outputMethod' => 0,
