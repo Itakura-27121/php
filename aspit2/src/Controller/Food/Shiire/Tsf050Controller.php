@@ -515,6 +515,7 @@ class Tsf050Controller extends BaseAspitShiireController
         $request = $this->request->getData();
         $dao = new Tsf050Dao($this);
         $operationMonitorHistoryDao = new WZOperationMonitorHistoryDao($this);
+
         try {
             //精算仕入日と軽減税率開始日を含む月度開始日を比較
             $fixedSettingList = $dao->selectFixedSettingList($request['kigyoCode']);
@@ -547,7 +548,7 @@ class Tsf050Controller extends BaseAspitShiireController
                     }
                 }
                 if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
-                    //電子帳簿利用仕入先かつ、軽減税率開始日以降
+                    //電子帳簿利用企業かつ、軽減税率開始日以降
                     //電子帳簿保存
                     $dao->executePrcDenshiChobo($createDateTime);
                 }
@@ -559,8 +560,8 @@ class Tsf050Controller extends BaseAspitShiireController
             //データ存在チェックと帳票用SQLの取得
             $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime, $reducedTaxRateStartFlag);
             //伝票発行区分の更新（トランザクション）
-            $this->transaction(function () use ($dao, $createDateTime, $reducedTaxRateStartFlag) {
-                $dao->updateDenpyoPublishKubun($createDateTime, $reducedTaxRateStartFlag);
+            $this->transaction(function () use ($dao, $createDateTime, $reducedTaxRateStartFlag, $isDenshiChoboUser) {
+                $dao->updateDenpyoPublishKubun($createDateTime, $reducedTaxRateStartFlag,$isDenshiChoboUser);
             }, $dao->getConnectionNo());
 
             //帳票出力要求の送信→処理IDの取得
