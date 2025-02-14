@@ -3664,8 +3664,9 @@ SQL;
                 //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
                 $dataList = [];
                 foreach ($tmpDataList as $tmpIdx => $tmpData) {
+                    $index = intdiv($tmpIdx, 2);
                     if ($tmpIdx % 2 === 0) {
-                        $dataList[$tmpIdx % 2] = [
+                        $dataList[$index] = [
                             'displayFlag'   => ($tmpIdx === 0 ? 5 : 6),
                             'labelTaxRate1' => $tmpData['label'],
                             'taxRate1'      => $tmpData['rate'],
@@ -3675,7 +3676,6 @@ SQL;
                             'sumTaxRate2'   => 0,
                         ];
                     } else {
-                        $index = intdiv($tmpIdx, 2);
                         $dataList[$index]['labelTaxRate2'] = $tmpData['label'];
                         $dataList[$index]['taxRate2'] = $tmpData['rate'];
                         $dataList[$index]['sumTaxRate2'] = $tmpData['sum'];
