@@ -130,13 +130,13 @@ function afOnloadOnce() { // jshint ignore:line
             default:
                 if ($(this).hasClass("patternEdit")) {
                     //ステップ１：編集
-                    asOnClick_patternEdit(this.id);
+                    asOnClick_patternEdit($(this).data("idx"));
                 } else if ($(this).hasClass("patternCopy")) {
                     //ステップ１：複写
-                    asOnClick_patternCopy(this.id);
+                    asOnClick_patternCopy($(this).data("idx"));
                 } else if ($(this).hasClass("patternDelete")) {
                     //ステップ１：削除
-                    asOnClick_patternDelete(this.id);
+                    asOnClick_patternDelete($(this).data("idx"));
                 } else if ($(this).hasClass("addItem")) {
                     //ステップ２：追加
                     asOnClick_addItem(this.id);
@@ -322,7 +322,7 @@ function asHideMainMessage() {
 function asOnClick_patternEdit(vId) {
     $("#shoriMode").val(SHORI_MODE_EDIT);
     let xMergeData = [{"name": "idx", "value": vId}];
-    as_loadSelectingItem(aspit.getFormData(null, xMergeData, null));
+    as_loadSelectingItem(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
 /**
@@ -332,8 +332,8 @@ function asOnClick_patternEdit(vId) {
  */
 function asOnClick_patternCopy(vId) {
     $("#shoriMode").val(SHORI_MODE_COPY);
-    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
-    as_loadSelectingItem(aspit.getFormData(null, null, null));
+    let xMergeData = [{"name": "idx", "value": vId}];
+    as_loadSelectingItem(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
 /**
@@ -360,12 +360,12 @@ function asOnClick_patternDelete(vId) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadSelectingItem(vData) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
+    //メッセージを非表示
+    asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
