@@ -538,6 +538,19 @@ function asRename($vTr, vIdx) {
 }
 
 /**
+ * ステップ２：全て解除ボタン押下時処理。
+ *
+ */
+function asOnClick_cancelItemAll() {
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_CONFIGULATION))) {
+        return false;
+    }
+    $("#detailTable_loadSelectingItem_selected").find(".cancelItem").each(function () {
+        asOnClick_cancelItem(this);
+    });
+}
+
+/**
  * 解除ボタン押下時処理。(ステップ２)
  *
  * @param vObj 解除ボタンオブジェクト
