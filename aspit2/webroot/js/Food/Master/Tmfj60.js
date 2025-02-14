@@ -430,6 +430,16 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
 }
 
 /**
+ * ステップ２：全て追加ボタン押下時処理。
+ *
+ */
+function asOnClick_addItemAll() {
+    $(".addItem").each(function () {
+        asOnClick_addItem(this.id);
+    });
+}
+
+/**
  * 追加ボタン押下時処理。(ステップ２)
  *
  * @param vIdx 選択元テーブルのインデックス
