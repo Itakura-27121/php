@@ -405,7 +405,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  [出力]
-,[企業CD]
+,[W_納品明細書_仕入先].[企業CD]
 ,[伝票番号]
 ,[行番号]
 ,[区分]
@@ -416,7 +416,14 @@ SELECT
 ,[部門名]
 ,[出荷金額]
 ,[改訂番号]
+,CASE [M_企業仕入先].[店舗仕入単価設定区分]
+    WHEN 1 THEN 0
+    ELSE 1
+ END AS [店舗仕入単価設定区分]
  FROM [W_納品明細書_仕入先] WITH(NOLOCK)
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+ ON [W_納品明細書_仕入先].[企業CD] = [M_企業仕入先].[企業CD]
+ AND [W_納品明細書_仕入先].[仕入先CD] = [M_企業仕入先].[仕入先CD]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -744,7 +751,10 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [店舗仕入単価設定区分]
+ CASE [M_企業仕入先].[店舗仕入単価設定区分]
+     WHEN 1 THEN 0
+     ELSE 1
+ END AS [店舗仕入単価設定区分]
  FROM [M_企業仕入先] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
   AND [仕入先CD] = :shiiresakiCode
@@ -3991,7 +4001,7 @@ SQL;
                         'sum'   => $row['合計欄_非課税合計'],
                     ];
                 }
-                
+
                 //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
                 $dataList = [];
                 foreach ($tmpDataList as $tmpIdx => $tmpData) {

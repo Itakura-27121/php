@@ -107,7 +107,9 @@ if ($isShiiresaki) {
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= $isShiiresaki ? number_format_trim_zero($row['出荷金額'], 2, true) : number_format_trim_zero($row['仕入金額'], 2, true) ?>
+                        <?php if ($row['店舗仕入単価設定区分']): ?>
+                            <?= $isShiiresaki ? number_format_trim_zero($row['出荷金額'], 2, true) : number_format_trim_zero($row['仕入金額'], 2, true) ?>
+                        <?php endif; ?>
                     </td>
                     <td class="revision-no">
                         <?= h($row['改訂番号']) ?>
