@@ -168,7 +168,7 @@ SQL;
     }
 
     /**
-     * [MNT_DL項目設定_勤怠]レコード取得処理。
+     * [M_DL項目設定]レコード取得処理。
      * 選択元項目リストを取得する。
      *TODO:仮でVB_勤怠データDL_勤怠
      * @param string $viewName VIEW名称
@@ -181,8 +181,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-  4 AS 固定値区分
-  , 'ダミー項目' AS 項目名
+  2 AS 項目区分
+  , '固定文字列' AS 項目名
   , 1 AS 項目型
   , 0 AS column_id
   , 1 AS ﾌｫｰﾏｯﾄ対象
@@ -190,79 +190,48 @@ SELECT
   , 0 AS 端数処理表示フラグ
 UNION
 SELECT
-  5 AS 固定値区分
+  3 AS 項目区分
   , '計算式' AS 項目名
   , 0 AS 項目型
   , 0 AS column_id
-  , 3 AS ﾌｫｰﾏｯﾄ対象
+  , 0 AS ﾌｫｰﾏｯﾄ対象
   , 2 AS ソート用
   , 1 AS 端数処理表示フラグ
 UNION
 SELECT
-  0 AS 固定値区分
+  1 AS 項目区分
   , sys.columns.name AS 項目名
   , (CASE sys.columns.system_type_id WHEN 56 THEN 0 WHEN 60 THEN 0 WHEN 106 THEN 0 WHEN 108 THEN 0 ELSE 1 END) AS 項目型
   , sys.columns.column_id
-  , MNT_DL項目設定_勤怠.項目型 AS ﾌｫｰﾏｯﾄ対象
+  , M_DL項目設定.項目型 AS ﾌｫｰﾏｯﾄ対象
   , 3 AS ソート用
   , (CASE WHEN sys.columns.system_type_id = 60 OR (sys.columns.system_type_id = 108 AND sys.columns.scale > 0) THEN 1 ELSE 0 END) AS  端数処理表示フラグ
 FROM sys.columns
   LEFT JOIN sys.objects
     ON sys.objects.object_id = sys.columns.object_id
-  LEFT JOIN MNT_DL項目設定_勤怠 WITH(NOLOCK)
-    ON MNT_DL項目設定_勤怠.Viewﾃｰﾌﾞﾙ名 = sys.objects.name
-    AND MNT_DL項目設定_勤怠.項目名 = sys.columns.name
+  LEFT JOIN M_DL項目設定 WITH(NOLOCK)
+    ON M_DL項目設定.ﾃｰﾌﾞﾙ名 = sys.objects.name
+    AND M_DL項目設定.項目名 = sys.columns.name
 WHERE
   sys.objects.name = :viewName
   AND sys.columns.name <> '作成日時'
   AND sys.columns.name <> 'AspitID'
   AND sys.columns.name <> 'ﾕｰｻﾞID'
 SQL;
-
+        //TODO：要らない項目を除く条件
         switch ($viewName) {
-            case 'VB_勤怠データDL_従業員情報':
-                $sql .= ' AND sys.columns.name <> \'ID\'';
-                $sql .= ' AND sys.columns.name <> \'変更日付\'';
-                break;
             case 'VB_勤怠データDL_勤怠':
-            case 'VB_勤怠データDL_勤怠集計':
-            case 'VB_勤怠データDL_勤怠集計_年月':
-            case 'VB_勤怠データDL_勤怠_乖離時間':
-            case 'VB_勤怠データDL_勤怠集計_六適用区分まとめ':
-            case 'VB_勤怠データDL_勤怠公休含む':
-            case 'VB_勤怠データDL_勤怠集計_算出残業時間':
                 $sql .= ' AND sys.columns.name <> \'遅刻時間\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間\'';
-                $sql .= ' AND sys.columns.name <> \'交通費ｻﾌﾞ\'';
-                $sql .= ' AND sys.columns.name <> \'月給人件費\'';
-                $sql .= ' AND sys.columns.name <> \'支給額\'';
-                $sql .= ' AND sys.columns.name <> \'修正ﾌﾗｸﾞ\'';
-                $sql .= ' AND sys.columns.name <> \'打刻なしﾌﾗｸﾞ\'';
                 break;
             case 'VB_勤怠データDL_勤怠集計_六適用区分':
                 $sql .= ' AND sys.columns.name <> \'遅刻時間_基本\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_基本\'';
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_土曜\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_土曜\'';
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_日祝\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_日祝\'';
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_SP1\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_SP1\'';
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_SP2\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_SP2\'';
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_SP3\'';
-                $sql .= ' AND sys.columns.name <> \'早退時間_SP3\'';
-                break;
-            case 'VB_勤怠データDL_有休管理表情報':
-            case 'VB_勤怠データDL_有休履歴一覧情報':
-                $sql .= ' AND sys.columns.name <> \'行番号\'';
                 break;
         }
         $sql .= ' ORDER BY ソート用, column_id';
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('viewName', 'VB_勤怠データDL_勤怠');
+        $stmt->bindStrValue('viewName', $viewName);
         return $stmt->selectArrayData();
     }
 

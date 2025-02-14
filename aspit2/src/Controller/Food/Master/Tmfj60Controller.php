@@ -179,9 +179,9 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
             try {
                 $pattern = $dao->selectPatternMasterForItemSelect($searchFormData['patternCode']);
-                //TODO:[MNT_DL項目設定_勤怠]のレコード取得
-                //$this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_DL項目設定_勤怠]のレコード取得');
-                //$itemList = $dao->selectItemList($pattern['対象Viewﾃｰﾌﾞﾙ名']);
+                //[M_DL項目設定]のレコード取得
+                $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_DL項目設定]のレコード取得');
+                $itemList = $dao->selectItemList($pattern['対象Viewﾃｰﾌﾞﾙ名']);
                 if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
                     //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
                     //パターン詳細ワーク更新処理
