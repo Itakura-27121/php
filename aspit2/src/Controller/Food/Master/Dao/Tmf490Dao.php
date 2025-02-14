@@ -1482,6 +1482,8 @@ SQLPARTS;
         OR EXISTS (
         SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
+
+        OR [M_業者企業食材].[食材ID] IN (SELECT 食材ID FROM M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材)
     )
 SQLPARTS;
             } else {
@@ -1496,6 +1498,8 @@ SQLPARTS;
         OR EXISTS (
         SELECT 1 FROM [MNT_ﾄｰﾎｰ食材帳合先判定不要] WITH(NOLOCK)
         WHERE [MNT_ﾄｰﾎｰ食材帳合先判定不要].[企業食材CD下7桁] = RIGHT([M_業者企業食材].[企業食材CD],7))
+
+        OR [M_業者企業食材].[食材ID] IN (SELECT 食材ID FROM M_ﾄｰﾎｰﾘﾍﾞｰﾄ食材)
     )
 SQLPARTS;
             }
