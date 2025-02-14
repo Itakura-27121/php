@@ -537,6 +537,26 @@ function asRename($vTr, vIdx) {
     });
 }
 
+/**
+ * 解除ボタン押下時処理。(ステップ２)
+ *
+ * @param vObj 解除ボタンオブジェクト
+ */
+function asOnClick_cancelItem(vObj) {
+    let $xHidRemoveCount = $("#hidRemoveCount");
+    if ($("#hidAddFlg_" + vObj.id).val() === "0") {
+        //既存行を解除する場合は非表示
+        $("#trPatternMeisai_" + vObj.id).hide();
+        $("#hidMeisaiDeletedFlg_" + vObj.id).val("1");
+    } else {
+        //追加行を解除する場合は削除
+        let xTrObj = vObj.parentNode.parentNode;
+        let xTbodyObj = vObj.parentNode.parentNode.parentNode;
+        xTbodyObj.removeChild(xTrObj);
+    }
+    $xHidRemoveCount.val($xHidRemoveCount.val() - 0 + 1);
+}
+
 //endregion
 
 //region loadDetailSetting用の関数（詳細設定画面（ステップ３））
