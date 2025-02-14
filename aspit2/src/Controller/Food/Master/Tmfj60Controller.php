@@ -177,53 +177,53 @@ class Tmfj60Controller extends BaseAspitMasterController
         try {
             //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-            try {
-                $pattern = $dao->selectPatternMasterForItemSelect($searchFormData['patternCode']);
-                //[M_DL項目設定]のレコード取得
-                $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_DL項目設定]のレコード取得');
-                $itemList = $dao->selectItemList($pattern['対象Viewﾃｰﾌﾞﾙ名']);
-                if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
-                    //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
-                    //パターン詳細ワーク更新処理
-                    $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク更新処理');
-                    $dao->updateWorkTableForPatternDetail($searchFormData);
-                } else {
-                    //STEP1から進んできた場合
-                    //パターン詳細ワーク登録処理
-                    $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク登録処理');
-                    //[M_抽出条件].[オプション条件]のデフォルト値
-                    //TODO 必要な値にする
-                    $searchFormData['optionCriteria'] = [
-                        'kigyo'                   => '0',
-                        'displayTenpoKubun'       => '2',
-                        'employeeKubun_Shain'     => '1',
-                        'employeeKubun_Part'      => '1',
-                        'employeeKubun_Arbeit'    => '1',
-                        'retireeDisplay'          => '1',
-                        'employeeCode_From'       => '',
-                        'employeeCode_To'         => '',
-                        'employeeCode_Method'     => '1',
-                        'employeeName'            => '',
-                        'employeeName_Method'     => '1',
-                        'outputNoWork'            => '0',
-                        'dlTarget'                => '0',
-                        'dlTarget_Error'          => '0',
-                        'dlTarget_Modify'         => '0',
-                        'dlTarget_NotExistDakoku' => '0',
-                        'existRecord_Tenpo'       => '0',
-                        'existRecord_Busho'       => '0',
-                        'existRecord_KanriKubun'  => '0',
-                    ];
-                    $dao->insertPatternDetailToWorkTable($searchFormData);
-                }
 
-                //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
-                $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
-                $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
-                $resultCode = CODE_SUCCESSFUL;
-            } catch (AspitNoRecordException $e) {
-                $resultCode = CODE_NO_RECORD;
+            $pattern = $dao->selectPatternMasterForItemSelect($searchFormData['patternCode']);
+            //[M_DL項目設定]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_DL項目設定]のレコード取得');
+            $itemList = $dao->selectItemList($pattern['対象Viewﾃｰﾌﾞﾙ名']);
+            if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
+                //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
+                //パターン詳細ワーク更新処理
+                $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク更新処理');
+                $dao->updateWorkTableForPatternDetail($searchFormData);
+            } else {
+                //STEP1から進んできた場合
+                //パターン詳細ワーク登録処理
+                $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク登録処理');
+                //[M_抽出条件].[オプション条件]のデフォルト値
+                //TODO 必要な値にする
+                $searchFormData['optionCriteria'] = [
+                    'kigyo'                   => '0',
+                    'displayTenpoKubun'       => '2',
+                    'employeeKubun_Shain'     => '1',
+                    'employeeKubun_Part'      => '1',
+                    'employeeKubun_Arbeit'    => '1',
+                    'retireeDisplay'          => '1',
+                    'employeeCode_From'       => '',
+                    'employeeCode_To'         => '',
+                    'employeeCode_Method'     => '1',
+                    'employeeName'            => '',
+                    'employeeName_Method'     => '1',
+                    'outputNoWork'            => '0',
+                    'dlTarget'                => '0',
+                    'dlTarget_Error'          => '0',
+                    'dlTarget_Modify'         => '0',
+                    'dlTarget_NotExistDakoku' => '0',
+                    'existRecord_Tenpo'       => '0',
+                    'existRecord_Busho'       => '0',
+                    'existRecord_KanriKubun'  => '0',
+                ];
+                $dao->insertPatternDetailToWorkTable($searchFormData);
             }
+
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
+            $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitNoRecordException $e) {
+            $resultCode = CODE_NO_RECORD;
+
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadSelectingItem：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
