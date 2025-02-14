@@ -25,6 +25,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.6.28a  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 25.2.13  V2A9-1199 店舗メニューマスタ  消費税率区分 (help-13184) by 伊藤
  */
 class Tmf570Dao extends BaseAspitFoodDao
 {
@@ -186,10 +187,10 @@ SELECT
       END AS [新消費税区分]
 ,CASE WHEN メニュー.[新予約日] = '9999/99/99'
       THEN ''
-      ELSE IsNull(CASE メニュー.[新消費税率区分]
-                      WHEN 0 THEN '軽減税率'
-                      WHEN 1 THEN '標準税率'
-                      END, '')
+      ELSE CASE メニュー.[新消費税率区分]
+                WHEN 0 THEN '軽減税率'
+                ELSE '標準税率'
+                END
       END AS [新消費税率区分]
 ,[M_企業修正].[ﾒﾆｭｰ原価小数入力ﾌﾗｸﾞ]
 ,[M_業態].[業態CD]
