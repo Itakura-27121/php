@@ -1499,6 +1499,11 @@ SQLPARTS;
     )
 SQLPARTS;
             }
+            $sql .= ' AND EXISTS (SELECT * FROM [M_ﾄｰﾎｰ取引帳合先店舗関連] WITH(NOLOCK)
+                                   WHERE [M_ﾄｰﾎｰ取引帳合先店舗関連].[帳合仕入先CD] = :shiiresakiCode_2
+                                     AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[企業CD] = [M_業者企業食材].[企業CD]
+                                     AND [M_ﾄｰﾎｰ取引帳合先店舗関連].[メーカー仕入先CD] = [M_業者企業食材].[業者CD]
+                                 )';
         } else {
             //通常ﾓｼﾞｭｰﾙ
             $sql .= ' WHERE [M_業者企業食材].[業者CD] = :shiiresakiCode';
@@ -1782,6 +1787,7 @@ SQLPARTS;
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
         if ($isChoai) {
             //帳合先専用ﾓｼﾞｭｰﾙの場合
+            $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('createDateTime_2', $createDateTime);
             if (!$perTenpoDlFlg) {
                 // 明細検索時に設定
