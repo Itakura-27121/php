@@ -41,8 +41,8 @@
 
 //DateObj
 //編集フラグ
-var isModified_patternSelectForm;
-var isModified_formulaSettingForm;
+let isModified_patternSelectForm;
+let isModified_formulaSettingForm;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -427,6 +427,104 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
     if ($xResultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
     }
+}
+
+/**
+ * 追加ボタン押下時処理。(ステップ２)
+ *
+ * @param vIdx 選択元テーブルのインデックス
+ */
+function asOnClick_addItem(vIdx) {
+    let $xTable = $("#detailTable_loadSelectingItem_selected");
+    let $xHidAddCount = $("#hidAddCount");
+
+    //追加行用のテンプレートをコピーする
+    let $xTr = $("#templateTable").find("tbody").find("tr").clone();
+
+    //項目順の非活性を解除、値を設定
+    $xTr.find(".itemOrder").removeAttr("disabled");
+    $xTr.find(".itemOrder").val(asGetNextOrder());
+
+    //項目名を設定
+    let $xHidItemNameAfterConvert = $("#hidItemNameAfterConvert_" + vIdx);
+    $xTr.find(".itemName").text($xHidItemNameAfterConvert.val());
+    $xTr.find(".hidItemNameAdd").val($("#hidItemName_" + vIdx).val());
+
+    //対象View項目名を設定
+    $xTr.find(".hidViewItemNameAdd").val($xHidItemNameAfterConvert.val());
+
+    //項目型を設定
+    $xTr.find(".hidItemTypeAdd").val($("#hidItemType_" + vIdx).val());
+
+    //固定値区分を設定
+    $xTr.find(".hidFixOutputTypeAdd").val($("#hidFixOutputType_" + vIdx).val());
+
+    //ﾌｫｰﾏｯﾄ対象を設定
+    $xTr.find(".hidFormatTargetAdd").val($("#hidFormatTarget_" + vIdx).val());
+
+    //端数処理表示区分を設定
+    $xTr.find(".hidFractionDisplayKubunAdd").val($("#hidFractionDisplayKubun_" + vIdx).val());
+
+    //選択済テーブルの行数を取得する
+    let xRowIdx = $xTable.find("tbody").find("tr").length;
+
+    //属性を変更する
+    asRename($xTr, xRowIdx);
+
+    //選択済テーブルに行を追加する
+    $xTable.find("tbody").append($xTr);
+
+    $xHidAddCount.val($xHidAddCount.val() - 0 + 1);
+}
+
+/**
+ * 次の項目順取得処理。
+ *
+ */
+function asGetNextOrder() {
+    let xValue = 0;
+    $(".itemOrder").each(function () {
+        let xTmp = parseInt($(this).val());
+        if (!isNaN(xTmp)) {
+            if (xValue < xTmp) {
+                xValue = xTmp;
+            }
+        }
+    });
+    xValue++;
+    if (xValue > 9999) {
+        xValue = 9999;
+    }
+    return xValue;
+}
+
+/**
+ * 属性変更処理。
+ *
+ * @param $vTr 対象行
+ * @param vIdx インデックス
+ */
+function asRename($vTr, vIdx) {
+    //項目順
+    $vTr.find(".itemOrder").attr({"name": "itemOrder_" + vIdx, "id": "itemOrder_" + vIdx});
+    //選択解除
+    $vTr.find(".cancelItem").attr({"id": vIdx});
+    //追加フラグ
+    $vTr.find(".hidAddFlg").attr({"name": "hidAddFlg_" + vIdx, "id": "hidAddFlg_" + vIdx});
+    //項目名
+    $vTr.find(".hidItemNameAdd").attr({"name": "hidItemNameAdd_" + vIdx, "id": "hidItemNameAdd_" + vIdx});
+    //対象View項目名
+    $vTr.find(".hidViewItemNameAdd").attr({"name": "hidViewItemNameAdd_" + vIdx, "id": "hidViewItemNameAdd_" + vIdx});
+    //項目型
+    $vTr.find(".hidItemTypeAdd").attr({"name": "hidItemTypeAdd_" + vIdx, "id": "hidItemTypeAdd_" + vIdx});
+    //固定値区分
+    $vTr.find(".hidFixOutputTypeAdd").attr({"name": "hidFixOutputTypeAdd_" + vIdx, "id": "hidFixOutputTypeAdd_" + vIdx});
+    //ﾌｫｰﾏｯﾄ対象
+    $vTr.find(".hidFormatTargetAdd").attr({"name": "hidFormatTargetAdd_" + vIdx, "id": "hidFormatTargetAdd_" + vIdx});
+    //端数処理表示区分
+    $vTr.find(".hidFractionDisplayKubunAdd").attr({
+        "name": "hidFractionDisplayKubunAdd_" + vIdx, "id": "hidFractionDisplayKubunAdd_" + vIdx
+    });
 }
 
 //endregion

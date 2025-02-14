@@ -410,6 +410,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , AspitId
 , パターンCD
 , 項目CD
+, wk項目順
 , 項目区分
 , ヘッダ項目名
 , 対象View項目名
@@ -422,6 +423,7 @@ SELECT
 :createDateTime
 , :aspitId
 , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD
+, 項目CD
 , 項目CD
 , 項目区分
 , ヘッダ項目名
@@ -663,6 +665,7 @@ SQL;
         $sql = <<<SQL
 SELECT
   項目CD
+  , wk項目順
   , 項目区分
   , ヘッダ項目名
   , 対象View項目名
