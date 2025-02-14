@@ -112,9 +112,9 @@ use App\View\AspitFoodView;
                                 <td class="kikaku"><?= $row['規格'] ?></td>
                                 <td class="shohin-code"><?= $row['商品コード'] ?></td>
                                 <td class="irisu"><?= number_format_trim_zero($row['入数'], 2, true) ?></td>
-                                <td class="hacchu-amount"><?= number_format_trim_zero($row['発注数量'], 2) ?></td>
+                                <td class="hacchu-amount"><?= number_format_trim_zero($row['発注数量'], 3) ?></td>
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
-                                <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 2) ?></td>
+                                <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 3) ?></td>
                                 <td class="nouhin-unit"><?= $row['単位'] ?></td>
                                 <?php if (!$showKingaku): ?>
                                     <td class="kingaku-exclude-tax"><?= number_format_trim_zero($row['税抜単価'], 2, true) ?></td>
@@ -262,9 +262,9 @@ use App\View\AspitFoodView;
                                     <td class="kikaku"><?= $rowDetails['規格'] ?></td>
                                     <td class="shohin-code"><?= $rowDetails['商品コード'] ?></td>
                                     <td class="irisu"><?= number_format_trim_zero($rowDetails['入数'], 2, true) ?></td>
-                                    <td class="hacchu-amount"><?= number_format_trim_zero($rowDetails['発注数量'], 2) ?></td>
+                                    <td class="hacchu-amount"><?= number_format_trim_zero($rowDetails['発注数量'], 3) ?></td>
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
-                                    <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 2) ?></td>
+                                    <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 3) ?></td>
                                     <td class="nouhin-unit"><?= $rowDetails['単位'] ?></td>
                                     <?php if (!$showKingaku): ?>
                                         <td class="kingaku-exclude-tax"><?= number_format_trim_zero($rowDetails['税抜単価'], 2, true) ?></td>

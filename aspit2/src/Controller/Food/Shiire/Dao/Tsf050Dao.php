@@ -3698,11 +3698,14 @@ SQL;
      *
      * @param string $createDateTime          作成日時
      * @param bool   $reducedTaxRateStartFlag 軽減税率開始フラグ（精算仕入日 >= 軽減税率開始日のときTrue）
+     * @param string $isDenshiChoboUser       電子帳簿保存利用ユーザ判定フラグ
      * @return int 更新件数
      * @throws AspitException DBエラー発生時
      */
-    public function updateDenpyoPublishKubun(string $createDateTime, bool $reducedTaxRateStartFlag): int
+    public function updateDenpyoPublishKubun(string $createDateTime, bool $reducedTaxRateStartFlag, string $isDenshiChoboUser): int
     {
+        $return = 0;
+
         //SQL構築（仕入伝票）
         if ($reducedTaxRateStartFlag) {
             $sql = <<<SQL
@@ -3729,6 +3732,57 @@ UPDATE [S_仕入伝票HF]
                   AND [SVS_納品明細書].[伝票番号]   = [S_仕入伝票HF].[企業伝票番号])
 SQL;
         }
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('serverName', gethostname());
+        $return += $stmt->executeSql();
+
+        //SQL構築_電子帳簿データHF_納品明細書）
+        if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
+            //電子帳簿利用企業かつ、軽減税率開始日以降
+            $sql = <<<SQL
+UPDATE [S_電子帳簿データHF_納品明細書_企業]
+   SET [伝票発行区分] = 1
+ WHERE EXISTS (SELECT *
+                 FROM [SVS_納品明細書k] WITH(NOLOCK)
+                WHERE [SVS_納品明細書k].[作成日時]   = :createDateTime
+                  AND [SVS_納品明細書k].[SESSIONID]  = :aspitId
+                  AND [SVS_納品明細書k].[サーバー名] = :serverName
+                  AND [SVS_納品明細書k].[企業CD]     = [S_電子帳簿データHF_納品明細書_企業].[企業CD]
+                  AND [SVS_納品明細書k].[伝票番号]   = [S_電子帳簿データHF_納品明細書_企業].[企業伝票番号])
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
+            $return += $stmt->executeSql();
+        }
+        return $return;
+    }
+
+    /**
+     * 伝票発行区分の更新処理。
+     * S_電子帳簿データHF_納品明細書_企業
+     *
+     * @param string $createDateTime 作成日時
+     * @return int 更新件数
+     * @throws AspitException DBエラー発生時
+     */
+    public function updateDenpyoPublishKubunForDenshiChobo(string $createDateTime): int
+    {
+        //SQL構築（仕入伝票）
+        $sql = <<<SQL
+UPDATE [S_電子帳簿データHF_納品明細書_企業]
+   SET [伝票発行区分] = 1
+ WHERE EXISTS (SELECT *
+                 FROM [SVS_納品明細書k] WITH(NOLOCK)
+                WHERE [SVS_納品明細書k].[作成日時]   = :createDateTime
+                  AND [SVS_納品明細書k].[SESSIONID]  = :aspitId
+                  AND [SVS_納品明細書k].[サーバー名] = :serverName
+                  AND [SVS_納品明細書k].[企業CD]     = [S_電子帳簿データHF_納品明細書_企業].[企業CD]
+                  AND [SVS_納品明細書k].[伝票番号]   = [S_電子帳簿データHF_納品明細書_企業].[企業伝票番号])
+SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());

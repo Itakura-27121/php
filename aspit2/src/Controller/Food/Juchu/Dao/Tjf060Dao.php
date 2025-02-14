@@ -6135,10 +6135,11 @@ SQL;
      *
      * @param string $createDateTime          作成日時
      * @param bool   $reducedTaxRateStartFlag 軽減税率開始フラグ（売上日 >= 軽減税率開始日のときTrue）
+     * @param string $isDenshiChoboUser       電子帳簿保存利用ユーザ判定フラグ
      * @return int 更新件数
      * @throws AspitException DBエラー発生時
      */
-    public function updateDenpyoPublishKubun(string $createDateTime, bool $reducedTaxRateStartFlag): int
+    public function updateDenpyoPublishKubun(string $createDateTime, bool $reducedTaxRateStartFlag, string $isDenshiChoboUser): int
     {
         $return = 0;
 
@@ -6205,6 +6206,27 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('serverName', gethostname());
         $return += $stmt->executeSql();
+
+        //SQL構築_電子帳簿データHF_納品明細書）
+        if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
+            //電子帳簿利用仕入先かつ、軽減税率開始日以降
+            $sql = <<<SQL
+UPDATE [J_電子帳簿データHF_納品明細書_仕入先]
+   SET [伝票発行区分] = 1
+ WHERE EXISTS (SELECT *
+                 FROM [SVS_納品明細書k] WITH(NOLOCK)
+                WHERE [SVS_納品明細書k].[作成日時]   = :createDateTime
+                  AND [SVS_納品明細書k].[SESSIONID]  = :aspitId
+                  AND [SVS_納品明細書k].[サーバー名] = :serverName
+                  AND [SVS_納品明細書k].[企業CD]     = [J_電子帳簿データHF_納品明細書_仕入先].[企業CD]
+                  AND [SVS_納品明細書k].[伝票番号]   = [J_電子帳簿データHF_納品明細書_仕入先].[企業伝票番号])
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('serverName', gethostname());
+            $return += $stmt->executeSql();
+        }
 
         return $return;
     }

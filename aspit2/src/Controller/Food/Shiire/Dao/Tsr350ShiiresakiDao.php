@@ -549,10 +549,11 @@ SELECT
        THEN dbo.fn_金額計算_整数端数処理(([MF].[店舗税抜単価] + [MF].[店舗単価消費税]) * [MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
      ELSE [MF].[店舗売上金額]
  END AS [金額]
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [HF].[消費税率_軽減]
-      ELSE [HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([HF].[消費税率], 0)
+                ELSE ISNULL([HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
 ,[MF].[摘要文言]
@@ -693,10 +694,11 @@ SELECT
        THEN dbo.fn_金額計算_整数端数処理(([LOG_MF].[店舗税抜単価] + [LOG_MF].[店舗単価消費税]) * [LOG_MF].[売上数量], [M_企業仕入先].[合計端数桁数], [M_企業仕入先].[合計端数処理区分])
      ELSE [LOG_MF].[店舗売上金額]
  END AS [金額]
-,CASE
-    WHEN [LOG_MF].[消費税率区分] = 0
-      THEN [V_LOG_HF].[消費税率_軽減]
-      ELSE [V_LOG_HF].[消費税率]
+,CASE WHEN [LOG_MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [LOG_MF].[消費税率区分] = 1 OR [V_LOG_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_LOG_HF].[消費税率], 0)
+                ELSE ISNULL([V_LOG_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
 ,[MF].[摘要文言]
@@ -966,10 +968,11 @@ SELECT
     THEN [MF].[摘要文言]
     ELSE ''
  END AS [摘要文言]
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [V_HF].[消費税率_軽減]
-    ELSE [V_HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_HF].[消費税率], 0)
+                ELSE ISNULL([V_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
@@ -1228,10 +1231,11 @@ SELECT
     THEN [LOG_MF].[摘要文言]
     ELSE ''
  END AS [摘要文言]
-,CASE
-    WHEN [LOG_MF].[消費税率区分] = 0
-      THEN [V_LOG_HF].[消費税率_軽減]
-    ELSE [V_LOG_HF].[消費税率]
+,CASE WHEN [LOG_MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [LOG_MF].[消費税率区分] = 1 OR [V_LOG_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_LOG_HF].[消費税率], 0)
+                ELSE ISNULL([V_LOG_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
@@ -1543,10 +1547,11 @@ SELECT
     THEN [MF].[摘要文言]
     ELSE ''
  END AS [摘要文言]
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [V_HF].[消費税率_軽減]
-    ELSE [V_HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_HF].[消費税率], 0)
+                ELSE ISNULL([V_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
@@ -1799,10 +1804,11 @@ SELECT
 ,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
 ,[V_HF].[備考]
 ,1 AS 初回登録ﾌﾗｸﾞ
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [V_HF].[消費税率_軽減]
-    ELSE [V_HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_HF].[消費税率], 0)
+                ELSE ISNULL([V_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
@@ -2090,10 +2096,11 @@ SELECT
     THEN [MF].[摘要文言]
     ELSE ''
     END AS [摘要文言]
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [V_HF].[消費税率_軽減]
-    ELSE [V_HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_HF].[消費税率], 0)
+                ELSE ISNULL([V_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
@@ -2444,10 +2451,11 @@ SELECT
 ,IsNull([M_摘要管理].[備考区分], 0) AS [備考区分]
 ,[V_HF].[備考]
 ,1 AS 初回登録ﾌﾗｸﾞ
-,CASE
-    WHEN [MF].[消費税率区分] = 0
-      THEN [V_HF].[消費税率_軽減]
-    ELSE [V_HF].[消費税率]
+,CASE WHEN [MF].[消費税区分] = 2 THEN 0
+      ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
+                THEN ISNULL([V_HF].[消費税率], 0)
+                ELSE ISNULL([V_HF].[消費税率_軽減], 0)
+           END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [出荷明細備考]
 ,CASE
