@@ -332,8 +332,8 @@ function asOnClick_patternEdit(vId) {
  */
 function asOnClick_patternCopy(vId) {
     $("#shoriMode").val(SHORI_MODE_COPY);
-    //TODO formとマージデータ持たせる let xMergeData = [{"name": "idx", "value": vId}];
-    as_loadSelectingItem(aspit.getFormData(null, null, null));
+    let xMergeData = [{"name": "idx", "value": vId}];
+    as_loadSelectingItem(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
 /**
