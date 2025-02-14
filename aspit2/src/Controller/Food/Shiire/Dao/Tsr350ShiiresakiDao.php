@@ -3991,26 +3991,26 @@ SQL;
                         'sum'   => $row['合計欄_非課税合計'],
                     ];
                 }
-
-                if (count($tmpDataList) % 2 === 0) {
-                    //取得した税率が2の倍数ではない場合、後ろに追加
-                    $tmpDataList[] = [
-                        'label' => '',
-                        'rate'  => 0,
-                        'sum'   => 0,
-                    ];
-                }
+                
+                //税種別合計情報が3件未満の場合は税率別計1のみ登録なので、登録用データを最大２件の横持ちに組み換え
                 $dataList = [];
-                for ($i = 0; count($tmpDataList) - 1; $i = $i + 2) {
-                    $dataList[] = [
-                        'displayFlag'   => $i % 2 === 0 ? 7 : 6,
-                        'labelTaxRate1' => $tmpDataList[$i]['label'],
-                        'taxRate1'      => $tmpDataList[$i]['rate'],
-                        'sumTaxRate1'   => $tmpDataList[$i]['sum'],
-                        'labelTaxRate2' => $tmpDataList[$i + 1]['label'],
-                        'taxRate2'      => $tmpDataList[$i + 1]['rate'],
-                        'sumTaxRate2'   => $tmpDataList[$i + 1]['sum'],
-                    ];
+                foreach ($tmpDataList as $tmpIdx => $tmpData) {
+                    $index = intdiv($tmpIdx, 2);
+                    if ($tmpIdx % 2 === 0) {
+                        $dataList[$index] = [
+                            'displayFlag'   => ($tmpIdx === 0 ? 7 : 6),
+                            'labelTaxRate1' => $tmpData['label'],
+                            'taxRate1'      => $tmpData['rate'],
+                            'sumTaxRate1'   => $tmpData['sum'],
+                            'labelTaxRate2' => '',
+                            'taxRate2'      => 0,
+                            'sumTaxRate2'   => 0,
+                        ];
+                    } else {
+                        $dataList[$index]['labelTaxRate2'] = $tmpData['label'];
+                        $dataList[$index]['taxRate2'] = $tmpData['rate'];
+                        $dataList[$index]['sumTaxRate2'] = $tmpData['sum'];
+                    }
                 }
 
                 foreach ($dataList as $data) {
