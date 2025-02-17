@@ -107,7 +107,13 @@ if ($isShiiresaki) {
                         </td>
                     <?php endif; ?>
                     <td class="kingaku">
-                        <?= $isShiiresaki ? number_format_trim_zero($row['出荷金額'], 2, true) : number_format_trim_zero($row['仕入金額'], 2, true) ?>
+                        <?php if ($isShiiresaki): ?>
+                            <?php if ($row['金額表示ﾌﾗｸﾞ']): ?>
+                                <?= number_format_trim_zero($row['出荷金額'], 2, true) ?>
+                            <?php endif; ?>
+                        <?php else: ?>
+                            <?= number_format_trim_zero($row['仕入金額'], 2, true) ?>
+                        <?php endif; ?>
                     </td>
                     <td class="revision-no">
                         <?= h($row['改訂番号']) ?>

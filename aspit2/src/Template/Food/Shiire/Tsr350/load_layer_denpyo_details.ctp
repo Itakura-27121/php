@@ -97,7 +97,7 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label hacchu-unit">単位</td>
                             <td class="criteria-cell-label nouhin-amount">納品数量</td>
                             <td class="criteria-cell-label nouhin-unit">単位</td>
-                            <?php if (!$showKingaku): ?>
+                            <?php if ($showKingaku): ?>
                                 <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
                                 <td class="criteria-cell-label kingaku">金額</td>
                             <?php endif; ?>
@@ -116,7 +116,7 @@ use App\View\AspitFoodView;
                                 <td class="hacchu-unit"><?= $row['発注単位'] ?></td>
                                 <td class="nouhin-amount"><?= number_format_trim_zero($row['納品数量'], 3) ?></td>
                                 <td class="nouhin-unit"><?= $row['単位'] ?></td>
-                                <?php if (!$showKingaku): ?>
+                                <?php if ($showKingaku): ?>
                                     <td class="kingaku-exclude-tax"><?= number_format_trim_zero($row['税抜単価'], 2, true) ?></td>
                                     <td class="kingaku"><?= number_format_trim_zero($row['金額'], 2, true) ?></td>
                                 <?php endif; ?>
@@ -137,34 +137,64 @@ use App\View\AspitFoodView;
                         </span>
                     </div>
                     <table class="criteria-table flexbox-flex-end bottom-table tax-table">
-                        <tr>
-                            <td class="criteria-cell-label">税別合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['税別合計'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">消費税</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['消費税'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">税込合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['税込合計'], 2, true)) ?></td>
-                        </tr>
-                        <tr>
-                            <td class="criteria-cell-label">8%対象合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['8%対象合計'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">8%消費税</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['8%消費税'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">8%税込合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['8%税込合計'], 2, true)) ?></td>
-                        </tr>
-                        <tr>
-                            <td class="criteria-cell-label">10%対象合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['10%対象合計'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">10%消費税</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['10%消費税'], 2, true)) ?></td>
-                            <td class="criteria-cell-label">10%税込合計</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['10%税込合計'], 2, true)) ?></td>
-                        </tr>
-                        <tr>
-                            <td class="criteria-cell-label">非課税</td>
-                            <td><?= h(number_format_trim_zero($latestDenpyo['非課税'], 2, true)) ?></td>
-                        </tr>
+                        <?php if ($showKingaku): ?>
+                            <tr>
+                                <?php if ($latestDenpyo['合計欄_左_ラベル_1']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_左_ラベル_1']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_左_金額_1'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_中_ラベル_1']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_中_ラベル_1']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_中_金額_1'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_右_ラベル_1']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_右_ラベル_1']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_右_金額_1'], 2, true)) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                            <tr>
+                                <?php if ($latestDenpyo['合計欄_左_ラベル_2']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_左_ラベル_2']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_左_金額_2'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_中_ラベル_2']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_中_ラベル_2']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_中_金額_2'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_右_ラベル_2']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_右_ラベル_2']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_右_金額_2'], 2, true)) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                            <tr>
+                                <?php if ($latestDenpyo['合計欄_左_ラベル_3']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_左_ラベル_3']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_左_金額_3'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_中_ラベル_3']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_中_ラベル_3']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_中_金額_3'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_右_ラベル_3']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_右_ラベル_3']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_右_金額_3'], 2, true)) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                            <tr>
+                                <?php if ($latestDenpyo['合計欄_左_ラベル_4']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_左_ラベル_4']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_左_金額_4'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_中_ラベル_4']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_中_ラベル_4']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_中_金額_4'], 2, true)) ?></td>
+                                <?php endif; ?>
+                                <?php if ($latestDenpyo['合計欄_右_ラベル_4']): ?>
+                                    <td class="criteria-cell-label"><?= h($latestDenpyo['合計欄_右_ラベル_4']) ?></td>
+                                    <td><?= h(number_format_trim_zero($latestDenpyo['合計欄_右_金額_4'], 2, true)) ?></td>
+                                <?php endif; ?>
+                            </tr>
+                        <?php endif; ?>
                     </table>
                 </div>
                 <div class="flexbox-space-between bottom-area">
@@ -247,7 +277,7 @@ use App\View\AspitFoodView;
                                 <td class="criteria-cell-label hacchu-unit">単位</td>
                                 <td class="criteria-cell-label nouhin-amount">納品数量</td>
                                 <td class="criteria-cell-label nouhin-unit">単位</td>
-                                <?php if (!$showKingaku): ?>
+                                <?php if ($showKingaku): ?>
                                     <td class="criteria-cell-label kingaku-exclude-tax">税抜単価</td>
                                     <td class="criteria-cell-label kingaku">金額</td>
                                 <?php endif; ?>
@@ -266,7 +296,7 @@ use App\View\AspitFoodView;
                                     <td class="hacchu-unit"><?= $rowDetails['発注単位'] ?></td>
                                     <td class="nouhin-amount"><?= number_format_trim_zero($rowDetails['納品数量'], 3) ?></td>
                                     <td class="nouhin-unit"><?= $rowDetails['単位'] ?></td>
-                                    <?php if (!$showKingaku): ?>
+                                    <?php if ($showKingaku): ?>
                                         <td class="kingaku-exclude-tax"><?= number_format_trim_zero($rowDetails['税抜単価'], 2, true) ?></td>
                                         <td class="kingaku"><?= number_format_trim_zero($rowDetails['金額'], 2, true) ?></td>
                                     <?php endif; ?>
@@ -287,34 +317,58 @@ use App\View\AspitFoodView;
                             </span>
                         </div>
                         <table class="criteria-table flexbox-flex-end bottom-table tax-table">
-                            <tr>
-                                <td class="criteria-cell-label">税別合計</td>
-                                <td><?= h(number_format_trim_zero($row['税別合計'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">消費税</td>
-                                <td><?= h(number_format_trim_zero($row['消費税'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">税込合計</td>
-                                <td><?= h(number_format_trim_zero($row['税込合計'], 2, true)) ?></td>
-                            </tr>
-                            <tr>
-                                <td class="criteria-cell-label">8%対象合計</td>
-                                <td><?= h(number_format_trim_zero($row['8%対象合計'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">8%消費税</td>
-                                <td><?= h(number_format_trim_zero($row['8%消費税'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">8%税込合計</td>
-                                <td><?= h(number_format_trim_zero($row['8%税込合計'], 2, true)) ?></td>
-                            </tr>
-                            <tr>
-                                <td class="criteria-cell-label">10%対象合計</td>
-                                <td><?= h(number_format_trim_zero($row['10%対象合計'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">10%消費税</td>
-                                <td><?= h(number_format_trim_zero($row['10%消費税'], 2, true)) ?></td>
-                                <td class="criteria-cell-label">10%税込合計</td>
-                                <td><?= h(number_format_trim_zero($row['10%税込合計'], 2, true)) ?></td>
-                            </tr>
-                            <tr>
-                                <td class="criteria-cell-label">非課税</td>
-                                <td><?= h(number_format_trim_zero($row['非課税'], 2, true)) ?></td>
-                            </tr>
+                            <?php if ($showKingaku): ?>
+                                <tr>
+                                    <?php if ($row['合計欄_左_ラベル_1']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_左_ラベル_1']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_左_金額_1'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <?php if ($row['合計欄_中_ラベル_1']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_中_ラベル_1']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_中_金額_1'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <td class="criteria-cell-label"><?= h($row['合計欄_右_ラベル_1']) ?></td>
+                                    <td><?= h(number_format_trim_zero($row['合計欄_右_金額_1'], 2, true)) ?></td>
+                                </tr>
+                                <tr>
+                                    <?php if ($row['合計欄_左_ラベル_2']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_左_ラベル_2']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_左_金額_2'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <?php if ($row['合計欄_中_ラベル_2']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_中_ラベル_2']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_中_金額_2'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <td class="criteria-cell-label"><?= h($row['合計欄_右_ラベル_2']) ?></td>
+                                    <td><?= h(number_format_trim_zero($row['合計欄_右_金額_2'], 2, true)) ?></td>
+                                </tr>
+                                <tr>
+                                    <?php if ($row['合計欄_左_ラベル_3']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_左_ラベル_3']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_左_金額_3'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <?php if ($row['合計欄_中_ラベル_3']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_中_ラベル_3']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_中_金額_3'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <td class="criteria-cell-label"><?= h($row['合計欄_右_ラベル_3']) ?></td>
+                                    <td><?= h(number_format_trim_zero($row['合計欄_右_金額_3'], 2, true)) ?></td>
+                                </tr>
+                                <tr>
+                                    <?php if ($row['合計欄_左_ラベル_4']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_左_ラベル_4']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_左_金額_4'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <?php if ($row['合計欄_中_ラベル_4']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_中_ラベル_4']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_中_金額_4'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                    <?php if ($row['合計欄_右_ラベル_4']): ?>
+                                        <td class="criteria-cell-label"><?= h($row['合計欄_右_ラベル_4']) ?></td>
+                                        <td><?= h(number_format_trim_zero($row['合計欄_右_金額_4'], 2, true)) ?></td>
+                                    <?php endif; ?>
+                                </tr>
+                            <?php endif; ?>
                         </table>
 
                     </div>

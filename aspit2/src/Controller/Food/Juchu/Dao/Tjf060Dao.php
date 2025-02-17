@@ -6214,12 +6214,12 @@ SQL;
 UPDATE [J_電子帳簿データHF_納品明細書_仕入先]
    SET [伝票発行区分] = 1
  WHERE EXISTS (SELECT *
-                 FROM [SVS_納品明細書k] WITH(NOLOCK)
-                WHERE [SVS_納品明細書k].[作成日時]   = :createDateTime
-                  AND [SVS_納品明細書k].[SESSIONID]  = :aspitId
-                  AND [SVS_納品明細書k].[サーバー名] = :serverName
-                  AND [SVS_納品明細書k].[企業CD]     = [J_電子帳簿データHF_納品明細書_仕入先].[企業CD]
-                  AND [SVS_納品明細書k].[伝票番号]   = [J_電子帳簿データHF_納品明細書_仕入先].[企業伝票番号])
+                 FROM [SVJ_納品明細書k_通常伝票] WITH(NOLOCK)
+                WHERE [SVJ_納品明細書k_通常伝票].[作成日時]   = :createDateTime
+                  AND [SVJ_納品明細書k_通常伝票].[SESSIONID]  = :aspitId
+                  AND [SVJ_納品明細書k_通常伝票].[サーバー名] = :serverName
+                  AND [SVJ_納品明細書k_通常伝票].[企業CD]     = [J_電子帳簿データHF_納品明細書_仕入先].[企業CD]
+                  AND [SVJ_納品明細書k_通常伝票].[伝票番号]   = [J_電子帳簿データHF_納品明細書_仕入先].[企業伝票番号])
 SQL;
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
