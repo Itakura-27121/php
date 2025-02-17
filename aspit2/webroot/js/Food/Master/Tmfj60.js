@@ -437,7 +437,7 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
  */
 function afValidate_itemSelectForm() {
     //項目順の数値チェック
-    let xMeisaiCount = $("#detailTable_loadSelectingItem_selected").find("tbody").find("tr").length;
+    let xMeisaiCount = $("#detailTable_loadSelectingItem_selected").find("tbody tr").length;
     for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
         if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
             continue;
