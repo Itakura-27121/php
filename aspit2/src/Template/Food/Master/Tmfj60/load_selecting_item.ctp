@@ -9,7 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $Pattern
+ * @var array         $pattern
  * @var array         $itemList
  * @var array         $patternDetail
  * @var array         $searchFormData
@@ -85,6 +85,8 @@ use App\View\AspitFoodView;
                                     追加
                                 </div>
                                 <?= $this->AspitFood->hidden('hidItemName_' . $key, ['val' => h($row['項目名'])]); ?>
+                                <?php /*TODO: convert? */ ?>
+                                <?= $this->AspitFood->hidden('hidItemNameAfterConvert_' . $key, ['val' => h($row['項目名'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
                                 <?= $this->AspitFood->hidden('hidFixOutputType_' . $key, ['val' => h($row['固定値区分'])]); ?>
                                 <?= $this->AspitFood->hidden('hidFormatTarget_' . $key, ['val' => h($row['ﾌｫｰﾏｯﾄ対象'])]); ?>
@@ -173,3 +175,10 @@ use App\View\AspitFoodView;
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
 <input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['createDateTime'])]); ?>
+<?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['patternCode'])]); ?>
+<?= $this->AspitFood->hidden('hidTargetViewName', ['val' => h($pattern['対象View名'])]); ?>
+<?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => count($patternDetail)]); ?>
+<?= $this->AspitFood->hidden('moveMotoStep', ['val' => '2']); ?>
+<?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('hidRemoveCount', ['val' => '0']); ?>
