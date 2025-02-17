@@ -137,11 +137,11 @@ use App\View\AspitFoodView;
         <?php endforeach; ?>
         </tbody>
     </table>
-
+    <?= $this->AspitFood->hidden('meisaiCount', ['val' => count($patternList)]); ?>
+    <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '1']); ?>
 </div>
-
 <?= $this->AspitFood->hidden('shoriMode', ['val' => h($shoriMode)]); ?>
-<?= $this->AspitFood->hidden('moveMotoStep', ['val' => '1']); ?>
+<?= $this->AspitFood->hidden('resetFlag', ['val' => '0']); ?>
 <?= $this->AspitFood->formEnd(); ?>
 <?php /*▲▲▲ メインコンテンツの終了 ▲▲▲*/ ?>
 

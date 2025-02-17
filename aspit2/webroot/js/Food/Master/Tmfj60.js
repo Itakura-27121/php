@@ -39,10 +39,11 @@
  * @property {Object} maxAmount
  */
 
-//DateObj
 //編集フラグ
 let isModified_patternSelectForm;
 let isModified_formulaSettingForm;
+//項目最大選択数(メール本文出力でない場合)
+let PATTERN_ITEM_MAX_COUNT = 7;
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -430,6 +431,45 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
 }
 
 /**
+ * 項目選択画面の入力を検証する。(ステップ２)
+ *
+ * @returns {boolean} true:チェックOK、false:チェックNG
+ */
+function afValidate_itemSelectForm() {
+    //項目順の数値チェック
+    let xMeisaiCount = $("#detailTable_loadSelectingItem_selected").find("tbody").find("tr").length;
+    for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
+        if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
+            continue;
+        }
+        if (!aspit.validateNumericCode0($("#itemOrder_" + xIdx), "項目順", 4)) {
+            return false;
+        }
+    }
+
+    let xCount = 0;
+    xCount += $("#hidPatternDetailListCnt").val() - 0;
+    xCount += $("#hidAddCount").val() - 0;
+    xCount -= $("#hidRemoveCount").val() - 0;
+
+    //0件チェック
+    if (xCount === 0) {
+        alert("１つ以上選択してください。");
+        return false;
+    }
+
+    //最大件数オーバーチェック
+    //TODO:メール出ない場合に実施
+    if (xCount > PATTERN_ITEM_MAX_COUNT) {
+        alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
+        return false;
+    }
+
+    //チェックOK
+    return true;
+}
+
+/**
  * ステップ２：全て追加ボタン押下時処理。
  *
  */
@@ -494,7 +534,7 @@ function asOnClick_addItem(vIdx) {
 function asGetNextOrder() {
     let xValue = 0;
     $(".itemOrder").each(function () {
-        let xTmp = parseInt($(this).val());
+        let xTmp = $(this).val() - 0;
         if (!isNaN(xTmp)) {
             if (xValue < xTmp) {
                 xValue = xTmp;
@@ -563,11 +603,23 @@ function asOnClick_cancelItem(vObj) {
         $("#hidMeisaiDeletedFlg_" + vObj.id).val("1");
     } else {
         //追加行を解除する場合は削除
-        let xTrObj = vObj.parentNode.parentNode;
-        let xTbodyObj = vObj.parentNode.parentNode.parentNode;
-        xTbodyObj.removeChild(xTrObj);
+        let $xTrObj = $(vObj).closest('tr');
+        $xTrObj.remove();
     }
     $xHidRemoveCount.val($xHidRemoveCount.val() - 0 + 1);
+}
+
+/**
+ * ステップ２：並び替えボタン押下時処理。
+ *
+ */
+function asOnClick_sort() {
+    //入力内容を検証する
+    if (!afValidate_itemSelectForm()) {
+        return;
+    }
+    $("#moveMotoStep".id).val("2");
+    as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));
 }
 
 //endregion
@@ -583,7 +635,7 @@ function asOnClick_loadDetailSetting() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadDetailSetting()) {
+    if (!afValidate_loadDetailSettingForm()) {
         return;
     }
 
@@ -593,11 +645,11 @@ function asOnClick_loadDetailSetting() {
 }
 
 /**
- * 入力検索条件を検証する。
+ * 詳細設定画面の入力を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadDetailSetting() {
+function afValidate_loadDetailSettingForm() {
     //TODO
     //チェックOK
     return true;
@@ -670,7 +722,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
  */
 function asOnClick_backToStep2() {
     //入力内容を検証する
-    if (!afValidate_loadCriteriaSetting(false)) {
+    if (!afValidate_loadCriteriaSettingForm(false)) {
         return;
     }
     //TODO Form持たせる
@@ -690,7 +742,7 @@ function asOnClick_loadCriteriaSetting() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadCriteriaSetting()) {
+    if (!afValidate_loadCriteriaSettingForm()) {
         return;
     }
 
@@ -700,11 +752,11 @@ function asOnClick_loadCriteriaSetting() {
 }
 
 /**
- * 入力検索条件を検証する。
+ * 抽出条件設定画面の入力を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadCriteriaSetting() {
+function afValidate_loadCriteriaSettingForm() {
     //チェックOK
     return true;
 }
@@ -779,7 +831,7 @@ function as_loadCriteriaSetting_success(responseText, textStatus, jqXHR) {
  */
 function asOnClick_backToStep3() {
     //入力内容を検証する
-    if (!afValidate_updatePattern()) {
+    if (!afValidate_loadCriteriaSettingForm()) {
         return;
     }
     //TODO Form持たせる
@@ -837,12 +889,12 @@ function as_deletePattern(vData) {
  */
 function asOnClick_updatePattern() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updatePattern() の実行順は設計に合わせて変更してもよい
+    //TODO：aspit.scrollTop() と afValidate_loadCriteriaSettingForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updatePattern()) {
+    if (!afValidate_loadCriteriaSettingForm()) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
@@ -852,16 +904,6 @@ function asOnClick_updatePattern() {
 
     //更新実行
     as_updatePattern(aspit.getFormData(dataForm, null, null));
-}
-
-/**
- * 更新対象データを検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updatePattern() {
-    //チェックOK
-    return true;
 }
 
 /**
@@ -1037,7 +1079,7 @@ function asOnClick_updateFormulaSetting() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_updateFormulaSetting()) {
+    if (!afValidate_configFormula()) {
         return;
     }
     if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
@@ -1050,11 +1092,11 @@ function asOnClick_updateFormulaSetting() {
 }
 
 /**
- * 更新対象データを検証する。
+ * 計算項目追加レイヤの入力を検証する。
  *
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_updateFormulaSetting() {
+function afValidate_configFormula() {
     //チェックOK
     return true;
 }
