@@ -27,6 +27,7 @@
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 
 /**
@@ -2061,7 +2062,7 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
  */
 
 function asOnChange_order() {
-    let orderNum = 10;
+    let orderNum = 0;
     //tr要素を取得して並び替え
     let $elements = $("#setTable tbody tr").sort(function (before, after) {
         //データ属性の値を参照
@@ -2079,9 +2080,11 @@ function asOnChange_order() {
     $("#setTable tbody").empty();
 
     $elements.each(function () {
-        $(this).find("input[name='order[]']").val(orderNum);
         $("#setTable tbody").append($(this));
-        orderNum += 10;
+        if ($(this).is(":visible")) {
+            orderNum += 10;
+        }
+        $(this).find("input[name='order[]']").val(orderNum);
     });
 
 }
@@ -2129,7 +2132,7 @@ function afValidate_loadMeisaiSetPattern(page) {
     let emptyCount = 0;
     let numericCount = 0;
     let numArray = [];
-    $("#setTable input[name='order[]'").each(function () {
+    $("#setTable input[name='order[]']").each(function () {
         //必須チェック
         if (!aspit.notEmpty($(this).val())) {
             emptyCount++;
@@ -2138,7 +2141,9 @@ function afValidate_loadMeisaiSetPattern(page) {
         if (!aspit.isValidNumericCode($(this).val())) {
             numericCount++;
         }
-        numArray.push($(this).val());
+        if ($(this).is(":visible")) {
+            numArray.push($(this).val());
+        }
     });
     if (numArray.length === 0) {
         alert(page + "項目を一つ以上設定してください");
