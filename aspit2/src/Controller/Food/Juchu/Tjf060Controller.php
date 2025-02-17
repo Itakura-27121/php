@@ -688,20 +688,14 @@ class Tjf060Controller extends BaseAspitJuchuController
                 $dao->insertWorkForPdfFromDenshiChobo($createDateTime, $requestData, $reducedTaxRateStartFlag);
                 if ($reducedTaxRateStartFlag) {
                     //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
-                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
-                    if ($denpyoSumInfo) {
-                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
-                    }
+                    $dao->updateDenpyoSumInfo($createDateTime);
                 }
             } else {
                 //ワークの削除登録
                 $dao->insertWorkForPdf($createDateTime, $requestData, $reducedTaxRateStartFlag);
                 if ($reducedTaxRateStartFlag) {
                     //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
-                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
-                    if ($denpyoSumInfo) {
-                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
-                    }
+                    $dao->updateDenpyoSumInfo($createDateTime);
                 }
                 if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
                     //電子帳簿利用仕入先かつ、軽減税率開始日以降

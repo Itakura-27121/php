@@ -532,20 +532,14 @@ class Tsf050Controller extends BaseAspitShiireController
                 $dao->insertWorkForPdfFromDenshiChobo($createDateTime, $request, $reducedTaxRateStartFlag);
                 if ($reducedTaxRateStartFlag) {
                     //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
-                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
-                    if ($denpyoSumInfo) {
-                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
-                    }
+                    $dao->updateDenpyoSumInfo($createDateTime);
                 }
             } else {
                 //ワークの削除登録
                 $dao->insertWorkForPdf($createDateTime, $request, $reducedTaxRateStartFlag);
                 if ($reducedTaxRateStartFlag) {
                     //軽減税率開始日以降の場合、伝票別税種別合計情報の取得と更新
-                    $denpyoSumInfo = $dao->selectDenpyoSumInfo($createDateTime);
-                    if ($denpyoSumInfo) {
-                        $dao->updateDenpyoSumInfo($createDateTime, $denpyoSumInfo);
-                    }
+                    $dao->updateDenpyoSumInfo($createDateTime);
                 }
                 if ($isDenshiChoboUser && $reducedTaxRateStartFlag) {
                     //電子帳簿利用企業かつ、軽減税率開始日以降
@@ -561,7 +555,7 @@ class Tsf050Controller extends BaseAspitShiireController
             $pdfSql = $dao->selectExistWorkAndGetPdfSql($createDateTime, $reducedTaxRateStartFlag);
             //伝票発行区分の更新（トランザクション）
             $this->transaction(function () use ($dao, $createDateTime, $reducedTaxRateStartFlag, $isDenshiChoboUser) {
-                $dao->updateDenpyoPublishKubun($createDateTime, $reducedTaxRateStartFlag,$isDenshiChoboUser);
+                $dao->updateDenpyoPublishKubun($createDateTime, $reducedTaxRateStartFlag, $isDenshiChoboUser);
             }, $dao->getConnectionNo());
 
             //帳票出力要求の送信→処理IDの取得
