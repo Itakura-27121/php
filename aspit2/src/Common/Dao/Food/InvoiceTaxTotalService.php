@@ -30,7 +30,7 @@ class InvoiceTaxTotalService extends BaseAspitFoodDao
     }
 
     /**
-     * [SVS_納品明細書k]の伝票別税種別合計情報取得処理。
+     * [SVS_納品明細書k]の伝票別税種別合計情報取得更新処理。
      *
      * @param string $createDateTime ワークテーブル作成日時
      * @throws AspitDatabaseException DBエラー発生時
@@ -114,7 +114,7 @@ SQL;
      *
      * @param array $denpyoSumInfo 伝票別税種別合計情報
      * @param bool  $isShiiresaki  true:仕入先、false:企業
-     * @return array 伝票別税種別合計情報
+     * @return array ワークテーブル登録用伝票別税種別合計情報
      */
     public function denpyoSumInfo(array $denpyoSumInfo, bool $isShiiresaki): array
     {
@@ -339,7 +339,7 @@ SQL;
     }
 
     /**
-     * [SVJ_納品明細書k_通常伝票]の伝票別税種別合計情報取得処理。
+     * [SVJ_納品明細書k_通常伝票]の伝票別税種別合計情報取得更新処理。
      *
      * @param string $createDateTime ワークテーブル作成日時
      * @throws AspitDatabaseException DBエラー発生時
