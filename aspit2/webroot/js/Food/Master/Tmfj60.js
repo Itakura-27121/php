@@ -635,13 +635,12 @@ function asOnClick_loadDetailSetting() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadDetailSettingForm()) {
+    if (!afValidate_itemSelectForm()) {
         return;
     }
 
     //検索実行
-    //TODO: FORM持たせる
-    as_loadDetailSetting(aspit.getFormData(null, null, null));
+    as_loadDetailSetting(aspit.getFormData(patternSelectForm, null, null));
 }
 
 /**
