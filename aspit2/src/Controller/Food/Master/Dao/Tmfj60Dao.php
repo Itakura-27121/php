@@ -249,10 +249,10 @@ SQL;
     {
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理（DELETE-INSERT）
         //削除
-        $this->logger->debug('Tmfj60Dao->deleteDownloadPatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除');
+        $this->logger->debug('Tmfj60Dao->deletePatternWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除');
         $this->deletePatternWork($criteria['createDateTime'], $criteria['patternCode']);
         //登録
-        $this->logger->debug('Tmfj60Dao->insertDownloadPatternWorkFromMaster：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]登録');
+        $this->logger->debug('Tmfj60Dao->insertPatternWorkFromMaster：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]登録');
         $this->insertPatternWorkFromMaster($criteria['createDateTime'], $criteria['patternCode']);
 
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]の登録処理（DELETE-INSERT）
@@ -595,61 +595,255 @@ SQL;
     }
 
     /**
-     * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
+     * パターン詳細ワーク更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param array $criteria 検索条件
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkByRequestData(string $createDateTime, array $requestData)
+    public function updateWorkTableForPatternDetail(array $criteria)
+    {
+        $moveMotoStep = $criteria['moveMotoStep'];
+        if ($moveMotoStep === '3') {
+            //ステップ3からの遷移時に実施
+            //TODO
+        }
+        if ($moveMotoStep === '2' || $moveMotoStep === '3') {
+            //ステップ2、ステップ3からの遷移時に実施
+            //解除時
+            for ($i = 0; $i < $criteria['hidPatternDetailListCnt']; $i++) {
+                if ($criteria['hidMeisaiDeletedFlg_' . $i] === '1') {
+                    //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
+                    $this->logger->debug('Tmfj60Dao->deletePatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
+                    $this->deletePatternDetailWork($criteria['hidCreateDateTime'], $criteria['hidPatternCode'], $criteria['hidItemCode_' . $i]);
+                    //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
+                    $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
+                    $this->deletePatternDetailCalculationWork($criteria['hidCreateDateTime'], $criteria['hidPatternCode'], $criteria['hidItemCode_' . $i]);
+                } else {
+                    //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新
+                    $this->logger->debug('Tmfj60Dao->updatePatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新');
+                    $this->updatePatternDetailWork($criteria, $i);
+                }
+            }
+            //追加時
+            for ($i = 0; $i < $criteria['hidAddCount']; $i++) {
+                //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録
+                $this->logger->debug('Tmfj60Dao->insertPatternDetailWorkForAdd：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録');
+                $this->insertPatternDetailWorkForAdd($criteria, $i);
+            }
+        }
+        if ($moveMotoStep === '2') {
+            //ステップ2からの遷移時に実施
+            //ソート
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]更新(ソート)
+            $this->logger->debug('Tmfj60Dao->updatePatternDetailWork_CalculationForSort：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]更新(ソート)');
+            $this->updatePatternDetailWork_CalculationForSort($criteria['hidCreateDateTime'], $criteria['hidPatternCode']);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新(ソート)
+            $this->logger->debug('Tmfj60Dao->updatePatternDetailWorkForSort：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新(ソート)');
+            $this->updatePatternDetailWorkForSort($criteria['hidCreateDateTime'], $criteria['hidPatternCode']);
+        }
+        if ($moveMotoStep === '4') {
+            //TODO
+        }
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード更新処理。
+     *
+     * @param array $criteria 検索条件
+     * @param int   $idx      インデックス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updatePatternDetailWork(array $criteria, int $idx)
+    {
+        //SQL構築
+        $sql = ' UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET';
+        if ($criteria['moveMotoStep'] === '3') {
+            //STEP3の場合は以下を更新
+            //TODO
+        } else {
+            $sql .= ' wk項目順 = :wkItemOrder';
+        }
+        $sql .= ' WHERE AspitId = :aspitId';
+        $sql .= ' AND 作成日時 = :createDateTime';
+        $sql .= ' AND パターンCD = :patternCode';
+        $sql .= ' AND 項目CD = :itemCode';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+
+        //notEmptyとarray_key_existsの使い分けについて
+        //　notEmpty：$criteriaに必ず含まれている項目についてはnotEmptyで値有無を判定
+        //　array_key_exists：$criteriaに必ず含まれているとは限らない(チェックボックスや条件を満たした時のみ入力可能な)項目についてはarray_key_existsで項目有無を判定
+
+        if ($criteria['moveMotoStep'] === '3') {
+            //STEP3の場合は以下を更新
+            //TODO
+        } else {
+            //wk項目順
+            if ($this->notEmpty($criteria['itemOrder_' . $idx])) {
+                $stmt->bindDecValue('wkItemOrder', $criteria['itemOrder_' . $idx]);
+            } else {
+                $stmt->bindDecValue('wkItemOrder', '9999.99');
+            }
+        }
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
+        $stmt->bindIntValue('itemCode', $criteria['hidItemCode_' . $idx]);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード登録処理。
+     *
+     * @param array $criteria 検索条件
+     * @param int   $idx      インデックス
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPatternDetailWorkForAdd(array $criteria, int $idx)
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
+作成日時
+, AspitId
+, パターンCD
+, 項目CD
+, wk項目順
+, 項目区分
+, ヘッダ項目名
+, 対象View項目名
+, 変換区分
+, 接尾語
+, 端数処理桁数
+, 端数処理区分
+) VALUES (
+:createDateTime
+, :aspitId
+, :patternCode
+, :itemCode
+, :wkItemOrder
+, :itemType
+, :viewItemName_1
+, :viewItemName_2
+, ''
+, ''
+, 0
+, 0
+)
 SQL;
-        if (array_key_exists('key', $requestData)) {
-            $maxKey = (int)$requestData['key'];
-            for ($key = 0; $key <= $maxKey; $key++) {
-                //行番号の情報があるレコードを１行ずつ更新する
-                //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
-                $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
-                ];
+        //既存＋追加のインデックスを取得
+        $idxAll = $criteria['hidPatternDetailListCnt'] + $idx;
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
+        //追加の項目名が未設定の場合は処理を抜ける
+        if ($this->notEmpty($criteria['hidItemNameAdd_' . $idxAll])) {
+
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
+            $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
+            $stmt->bindIntValue('itemCode', -1 - $idx);
+            if ($this->notEmpty($criteria['itemOrder_' . $idxAll])) {
+                $stmt->bindDecValue('wkItemOrder', $criteria['itemOrder_' . $idxAll]);
+            } else {
+                $stmt->bindDecValue('wkItemOrder', '999');
             }
+            if ($this->notEmpty($criteria['hidItemTypeAdd_' . $idxAll])) {
+                $stmt->bindIntValue('itemType', $criteria['hidItemTypeAdd_' . $idxAll]);
+            } else {
+                $stmt->bindIntValue('itemType', '0');
+            }
+            $stmt->bindStrValue('viewItemName_1', $criteria['hidViewItemNameAdd_' . $idxAll]);
+            $stmt->bindStrValue('viewItemName_2', $criteria['hidItemNameAdd_' . $idxAll]);
+            //INSERT実行
+            $stmt->executeSql();
         }
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード更新処理。(ソート用)
+     * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[作成日時]
+     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updatePatternDetailWork_CalculationForSort(string $createDateTime, string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 SET
+  項目CD = TMP_詳細.新項目CD
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式
+INNER JOIN (
+  SELECT
+     AspitId
+     , 作成日時
+     , パターンCD
+     , RANK() OVER (ORDER BY wk項目順, 対象View項目名, 項目CD) 新項目CD
+     , 項目CD 旧項目CD
+  FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
+  WHERE
+    AspitId = :aspitId
+    AND 作成日時 = :createDateTime
+    AND パターンCD = :patternCode
+) TMP_詳細
+  ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.AspitId = TMP_詳細.AspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.作成日時 = TMP_詳細.作成日時
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.パターンCD = TMP_詳細.パターンCD
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.項目CD = TMP_詳細.旧項目CD
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード更新処理。(ソート用)
+     *
+     * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時]
+     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updatePatternDetailWorkForSort(string $createDateTime, string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET
+   項目CD = TMP.項目順
+   , wk項目順 = TMP.項目順
+FROM (
+  SELECT
+    RANK() OVER (ORDER BY wk項目順, 対象View項目名, 項目CD) 項目順
+    , AspitId
+    , 作成日時
+    , パターンCD
+    , 項目CD
+    , wk項目順
+  FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
+  WHERE
+    AspitId = :aspitId
+    AND 作成日時 = :createDateTime
+    AND パターンCD = :patternCode
+) AS TMP
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = TMP.AspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = TMP.作成日時
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = TMP.パターンCD
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目CD = TMP.項目CD
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.wk項目順 = TMP.wk項目順
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     /**

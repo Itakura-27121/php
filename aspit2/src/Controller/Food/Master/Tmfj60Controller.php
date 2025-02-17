@@ -51,6 +51,9 @@ class Tmfj60Controller extends BaseAspitMasterController
     const REVISION = '25.2.5';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
+
+    /** @var string 固定出力区分：計算式 */
+    const FIXED_OUTPUT_KUBUN_FORMULA = '5';
     //endregion
 
     /** @var string FCMode。 */
@@ -230,7 +233,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'pattern', 'itemList', 'patternDetail', 'searchFormData'));
     }
 
