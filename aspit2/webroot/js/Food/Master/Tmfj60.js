@@ -603,7 +603,7 @@ function asOnClick_cancelItem(vObj) {
         $("#hidMeisaiDeletedFlg_" + vObj.id).val("1");
     } else {
         //追加行を解除する場合は削除
-        let $xTrObj = $(vObj).closest('tr');
+        let $xTrObj = $(vObj).closest("tr");
         $xTrObj.remove();
     }
     $xHidRemoveCount.val($xHidRemoveCount.val() - 0 + 1);

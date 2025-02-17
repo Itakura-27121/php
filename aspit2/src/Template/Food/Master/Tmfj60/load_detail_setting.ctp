@@ -3,13 +3,18 @@
 use App\View\AspitFoodView;
 
 /**
- * 「パターン設定」のパターン設定画面（ステップ３）のCTPファイル。
+ * 「パターン設定」の詳細設定画面（ステップ３）のCTPファイル。
  *
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $searchFormData
+ * @var array         $pattern
+ * @var array         $patternDetail
+ * @var array         $convertListForSelect
+ * @var array         $fractionDigit
+ * @var array         $fractionKubun
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -32,15 +37,29 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">パターン名</td>
             <td>
-                <?= $this->AspitFood->text('patternName', 50, ['value' => 'パターン名ららら', 'class' => 'width-full']); ?>
+                <?= $this->AspitFood->text('patternName', 50, ['value' => $pattern['パターン名称'], 'class' => 'width-full']); ?>
             </td>
             <td class="criteria-cell-label" rowspan="2">出力形式</td>
             <td rowspan="2">
                 <div class="action">
-                    <div>メール本文</div>
-                    <div class="reset-criteria-button text-button action-text-button sampleConfig" id="key">
-                        サンプル表示
+                    <div>
+                        <?php switch ($pattern['出力形式']) {
+                            case '1': ?>
+                                メール本文
+                                <?php break; ?>
+                            <?php case '2': ?>
+                                PDF添付
+                                <?php break; ?>
+                            <?php case '3': ?>
+                                CSV添付
+                                <?php break; ?>
+                            <?php } ?>
                     </div>
+                    <?php if ($pattern['出力形式'] === "1"): ?>
+                        <div class="reset-criteria-button text-button action-text-button sampleConfig">
+                            サンプル表示
+                        </div>
+                    <?php endif; ?>
                 </div>
             </td>
         </tr>
@@ -48,34 +67,34 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">総合計出力</td>
             <td>
                 <div class="item-radio">
-                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => '0']) ?>
+                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['出力形式'])]) ?>
                 </div>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">並び順</td>
             <td colspan="4">
-                <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => '0']) ?>
+                <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => '1', 'disabled' => '0']) ?>
+                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => '1', 'disabled' => '0']) //TODO            ?>
                 単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => '1', 'disabled' => '0']) ?>
+                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => '1', 'disabled' => '0']) //TODO            ?>
                 累計売上金額
             </td>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => '5']); ?>
+                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => '5']); //TODO            ?>
                 ※空欄時は全店出力
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">説明</td>
             <td colspan="4">
-                <?= $this->AspitFood->text('patternDescription', 100, ['class' => 'width-full', 'val' => '説明ららら']); ?>
+                <?= $this->AspitFood->text('patternDescription', 100, ['class' => 'width-full', 'val' => h($pattern['説明'])]); ?>
             </td>
         </tr>
     </table>
@@ -93,41 +112,48 @@ use App\View\AspitFoodView;
         </thead>
         <tbody>
         <?php //$disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_HST) ? 'disabled' : '' ?>
-        <?php //foreach ($patternDetail as $key => $row): ?>
-        <tr id="trPatternMeisai_key">
-            <td>
-                1
-            </td>
-            <td>
-                <?= $this->AspitFood->text('headerItemName_', 50, ['class' => 'width-full', 'value' => '出力項目名ららら']); ?>
-            </td>
-            <td>
-                <?php //if ($row['固定出力区分'] === TBF201::FIXED_OUTPUT_KUBUN_FORMULA): ?>
-                <div class="reset-criteria-button text-button action-text-button calculationConfig" id="key">
-                    計算式設定
-                </div>
-                <?php //else: ?>
-                <?php //TODO:項目名 ?>
-                <?php //endif; ?>
-            </td>
-            <td>
-                変換区分セレクト
-            </td>
-            <td>
-                <?= $this->AspitFood->text('suffix_', 50, ['class' => 'width-full', 'value' => '接尾語']); ?>
-            </td>
-            <td>
-                <?php //if ($row['端数処理表示フラグ']): ?>
-                端数処理：セレクトなど
-                <?php //endif; ?>
-            </td>
-            <td>
-                <div id="key" class="reset-criteria-button text-button action-text-button cancelItem">
-                    解除
-                </div>
-            </td>
-        </tr>
-        <?php //endforeach; ?>
+        <?php foreach ($patternDetail as $key => $row): ?>
+            <tr id="trPatternMeisai_<?= $key ?>">
+                <td>
+                    <?= h(number_format($row['wk項目順'])) ?>
+                    <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
+                </td>
+                <td>
+                    <?= $this->AspitFood->text('headerItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['ヘッダ項目名']]); ?>
+                </td>
+                <td>
+                    <?php if ($row['項目区分'] === "3"): ?>
+                        <div class="reset-criteria-button text-button action-text-button calculationConfig" id="<?= $key ?>">
+                            計算式設定
+                        </div>
+                    <?php else: ?>
+                        <?= h($row['対象View項目名']) ?>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if ($row['項目区分'] !== "2"): ?>
+                        <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => $row['変換区分']]); ?>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if ($row['項目区分'] !== "2"): ?>
+                        <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => $row['接尾語']]); ?>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <?php if ($row['項目区分'] === "3"): ?>
+                        端数処理：
+                        <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数'])]); ?>
+                        <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分'])]); ?>
+                    <?php endif; ?>
+                </td>
+                <td>
+                    <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button cancelItem">
+                        解除
+                    </div>
+                </td>
+            </tr>
+        <?php endforeach; ?>
         </tbody>
     </table>
     <div class="flexbox-space-between advanced-setting-page-move">
