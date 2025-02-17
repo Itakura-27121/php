@@ -4278,7 +4278,7 @@ SQL;
                 if ($key != $row['改ページキー']) {
                     //ページ数をカウントアップ
                     $page += 2;
-                    $denpyoCnt++;
+                    $denpyoCnt = 1;
                 }
                 //ページ数をUpdate
                 //SQL構築
