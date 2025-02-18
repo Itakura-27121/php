@@ -22,6 +22,7 @@
  * @version Rev 21.7.29  No.243 勤怠シフトアプリの開発 by 吉村
  * @version Rev 22.10.5 V2A9-317 勤怠締めの改修2件 by 大隈、村山
  * @version Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
+ * @version Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 
 /**
@@ -264,7 +265,7 @@ function afOnloadOnce() { // jshint ignore:line
             $(pageMoveToTbf051Form.targetDateTo).val($(this).find("input[name=hidShimeDatePaTo]").val());
         }
         $(pageMoveToTbf051Form.kigyoCode).val($(this).find("input[name=hidKigyoCode]").val());
-        $(pageMoveToTbf050Form.unknown).val($(this).find("input[name=hidUnknown]").val());
+        $(pageMoveToTbf051Form.unknown).val($(this).find("input[name=hidUnknown]").val());
         pageMoveToTbf051Form.submit();
     });
 
