@@ -11,7 +11,9 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
  * @var string        $mode
+ * @var string        $resultMessage
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 
 $this->loadHelper('AspitFood');
@@ -32,7 +34,7 @@ const RECORD_TYPE_KIGYO = '4';
     <table class="search-layer-detail-table search-layer-detail-table-<?= ($requestData['multiple'] ? 'multiple' : 'single') ?>">
         <thead>
         <tr>
-            <td class="width-50px" >設定</td>
+            <td class="width-50px">設定</td>
             <td class="width-100px">店舗コード</td>
             <td>店舗名</td>
         </tr>
@@ -44,7 +46,7 @@ const RECORD_TYPE_KIGYO = '4';
             <?php if ($row['企業業態店舗区分'] === '4'): ?>
                 <tr class="criteria-cell-label">
                     <td class="table-cell-center" style="color:white;background-color:#ea5c52"><span
-                                class="center-text"><?= h($row['設定フラグ'] === '1' ? '有' : '') ?></span></td>
+                            class="center-text"><?= h($row['設定フラグ'] === '1' ? '有' : '') ?></span></td>
                     <td colspan="2" style="color:white;background-color:#ea5c52">
                         <span class="link-text search-layer">企業基本設定</span>
                         <input type="hidden" class="record-value" value="0">
@@ -103,4 +105,10 @@ const RECORD_TYPE_KIGYO = '4';
         <?php endif; ?>
     <?php endforeach; ?>
     <?= $this->Form->end(); ?>
+<?php else: ?>
+    <?php if ($resultMessage): ?>
+        <div class="flexbox-center">
+            <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+        </div>
+    <?php endif; ?>
 <?php endif; ?>

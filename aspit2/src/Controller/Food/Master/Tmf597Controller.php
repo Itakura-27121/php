@@ -35,6 +35,7 @@ use Cake\Http\Response;
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） by 力久
  * @version  Rev 24.6.19  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tmf597Controller extends BaseAspitMasterController
 {
@@ -212,13 +213,11 @@ class Tmf597Controller extends BaseAspitMasterController
             if ($pagingData->total > 0) {
                 $this->set(compact('requestData', 'pagingData', 'currentSelected'));
             } else {
-                $this->viewBuilder()->setTemplate("error");
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
                 $this->set(compact('resultMessage'));
             }
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
-            $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
         }
