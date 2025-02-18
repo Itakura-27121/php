@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Dao\Tmfj60Dao;
 use App\View\AspitFoodView;
 
 /**
@@ -45,46 +46,46 @@ use App\View\AspitFoodView;
             </tr>
         </table>
         <table id="detailTable_formulaSetting_item" class="criteria-table">
-            <?php //for ($i = 1; $i <= Tbf201Dao::MAX_COL_INDEX; $i++): ?>
-            <?php
-            /*
-             * 計算項目1～15を作成
-             * ・計算項目 左かっこ：計算項目1～14  表示
-             *                    ：計算項目15     非表示
-             * ・計算項目 右かっこ：計算項目1      非表示
-             *                    ：計算項目2～15  表示
-             * ・計算項目 計算記号：計算項目1～14  表示
-             *                    ：計算項目15     非表示
-             */
-            ?>
-            <tr>
-                <td class="criteria-cell-label">計算項目1</td>
-                <td>
-                    <?php //if ($i === Tbf201Dao::MAX_COL_INDEX): ?>
-                    セレクト無し
-                    <?php //else: ?>
-                    (のセレクト
-                    <?php //endif; ?>
-                    計算項目のセレクト
-                    <?php //if ($i === 1): ?>
-                    セレクト無し
-                    <?php //else: ?>
-                    (のセレクト
-                    <?php //endif; ?>
-                </td>
-                <td>
-                    <?= $this->AspitFood->text('calculationInput_', 10, ['class' => 'numeric-10 calculationInput', 'disabled' => '0', 'val' => '13']); ?>
-                </td>
-            </tr>
-            <?php //if ($i !== Tbf201Dao::MAX_COL_INDEX): ?>
-            <tr>
-                <td class="criteria-cell-label">計算項目1～2の計算記号</td>
-                <td colspan="2">
-                    計算記号のセレクト
-                </td>
-            </tr>
-            <?php //endif; ?>
-            <?php //endfor; ?>
+            <?php for ($i = 1; $i <= Tmfj60Dao::MAX_COL_INDEX; $i++): ?>
+                <?php
+                /*
+                 * 計算項目1～15を作成
+                 * ・計算項目 左かっこ：計算項目1～14  表示
+                 *                    ：計算項目15     非表示
+                 * ・計算項目 右かっこ：計算項目1      非表示
+                 *                    ：計算項目2～15  表示
+                 * ・計算項目 計算記号：計算項目1～14  表示
+                 *                    ：計算項目15     非表示
+                 */
+                ?>
+                <tr>
+                    <td class="criteria-cell-label">計算項目1</td>
+                    <td>
+                        <?php if ($i === Tmfj60Dao::MAX_COL_INDEX): ?>
+                            セレクト無し
+                        <?php else: ?>
+                            (のセレクト
+                        <?php endif; ?>
+                        計算項目のセレクト
+                        <?php if ($i === 1): ?>
+                            セレクト無し
+                        <?php else: ?>
+                            (のセレクト
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?= $this->AspitFood->text('calculationInput_', 10, ['class' => 'numeric-10 calculationInput', 'disabled' => '0', 'val' => '13']); ?>
+                    </td>
+                </tr>
+                <?php if ($i !== Tmfj60Dao::MAX_COL_INDEX): ?>
+                    <tr>
+                        <td class="criteria-cell-label">計算項目1～2の計算記号</td>
+                        <td colspan="2">
+                            計算記号のセレクト
+                        </td>
+                    </tr>
+                <?php endif; ?>
+            <?php endfor; ?>
         </table>
         <table id="detailTable_formulaSetting_formula" class="criteria-table">
             <tr>

@@ -13,6 +13,7 @@
 /*global SHORI_MODE_DELETE: false */
 /*global SHORI_MODE_EDIT_TEXT: false */
 /*global SHORI_MODE_COPY_TEXT: false */
+/*global MAX_COL_INDEX: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -30,13 +31,17 @@
  * @typedef {Object} gotoTmfj61Form
  */
 
+
 /**
- * データフォームの要素定義
+ * パターン選択フォームの要素定義
  *
- * @typedef {Object} dataForm
- * @property {Object} enableSearchName
- * @property {Object} minAmount
- * @property {Object} maxAmount
+ * @typedef {Object} patternSelectForm
+ */
+
+/**
+ * 計算式設定フォームの要素定義
+ *
+ * @typedef {Object} addCalculationItemForm
  */
 
 //編集フラグ
@@ -44,6 +49,8 @@ let isModified_patternSelectForm;
 let isModified_formulaSettingForm;
 //項目最大選択数(メール本文出力でない場合)
 let PATTERN_ITEM_MAX_COUNT = 7;
+//計算項目追加
+let CALCULATION_ITEM_INPUT = "(入力値)";
 //セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
@@ -1008,30 +1015,32 @@ function as_loadLayerMailSamples(vData) {
 
 /**
  * loadLayerFormulaSettingボタン押下時処理。
+ *
+ * @param vIdx
  */
-function asOnClick_loadLayerFormulaSetting() {
+function asOnClick_loadLayerFormulaSetting(vIdx) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
+    let xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
+        "name": "headerItemName",
+        "value": $("#headerItemName_" + vIdx).val()
+    }];
+
     //レイヤ表示
-    as_loadLayerFormulaSetting(aspit.getFormData(null, null, null));
+    as_loadLayerFormulaSetting(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
 /**
- * レイヤ表示処理。
+ * 計算式設定レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerFormulaSetting(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -1042,15 +1051,31 @@ function as_loadLayerFormulaSetting(vData) {
         , url: URL_LOAD_LAYER_FORMULA_SETTING
         , data: vData
         , success: () => {
-            const resultCode = +$("#resultCode_loadLayerFormulaSetting").val();
-            if (resultCode === CODE_SUCCESSFUL) {
-                //TODO:計算式再編集処理
-                //asEditFormula();
-                isModified_formulaSettingForm = false;
-                //レイヤを初期化して表示
-                aspit.openLayer(xLayerLevel);
+            let $xResultCodeLoadLayerFormulaSetting = $("#resultCode_loadLayerFormulaSetting");
+            switch ($xResultCodeLoadLayerFormulaSetting.val() - 0) {
+                case CODE_SUCCESSFUL:
+                    //計算式再編集処理
+                    asEditFormula();
+                    isModified_formulaSettingForm = false;
+                    aspit.openLayer(xLayerLevel);
+                    break;
+                case CODE_NO_RECORD:
+                    asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    break;
+            }
+            if ($xResultCodeLoadLayerFormulaSetting.val() - 0 !== CODE_SUCCESSFUL) {
+                $("#resultContainer").removeClass("criteria-group-content").empty();
+            }
+            if ($("#calcOptionIfMinus").prop("checked")) {
+                $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                $("#addCalculationOptionContents").text("");
             }
         }
         , error: () => {
@@ -1062,6 +1087,95 @@ function as_loadLayerFormulaSetting(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * 計算式再編集処理。
+ *
+ */
+function asEditFormula() {
+    let $xHeaderItemName = $("#addCalculationItem_headerItemName");
+    let xHeaderItemName = "";
+    let xFormula = "";//表示用計算式の格納変数
+    if ($xHeaderItemName.text() !== "") {
+        xHeaderItemName = $xHeaderItemName.text();
+    }
+    for (let i = 1; i <= MAX_COL_INDEX; i++) {
+        let $xCalculationItemName = $("#calculationItemName_" + i);
+        let $xCalculationInput = $("#calculationInput_" + i);
+        if (asCheckSelectInput($xCalculationItemName, $xCalculationInput)) {
+            if (i === 1) {
+                xHeaderItemName = xHeaderItemName + " = ";
+            } else {
+                xFormula = xFormula + asGetOperator("operator_" + (i - 1));
+            }
+            if (i !== MAX_COL_INDEX) {
+                xFormula = xFormula + jQuery("#leftBracket_" + i).children(":selected").text();
+            }
+            xFormula = xFormula + asGetInput($xCalculationItemName, $xCalculationInput);
+            if (i !== 1) {
+                xFormula = xFormula + jQuery("#rightBracket_" + i).children(":selected").text();
+            }
+        } else {
+            break;
+        }
+    }
+    //表示用
+    $("#addCalculationItem_calculationContents").text(xHeaderItemName + xFormula);
+}
+
+/**
+ * 入力値の必須チェック。
+ *
+ * @param $vCalculationItemName
+ * @param $vCalculationInput
+ */
+function asCheckSelectInput($vCalculationItemName, $vCalculationInput) {
+    if ($vCalculationItemName.val() !== "") {
+        if ($vCalculationItemName.val() !== CALCULATION_ITEM_INPUT) {
+            //計算項目が「(入力値)」以外で選択されている
+            return true;
+        } else {
+            if ($.trim($vCalculationInput.val()) !== "") {
+                //計算項目が「(入力値)」で選択されており、入力値が入力されている
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+/**
+ * 演算子の変換処理。
+ *
+ * @param vName
+ */
+function asGetOperator(vName) {
+    switch ($("#" + vName).val() - 0) {
+        case 1:
+            return " ＋ ";
+        case 2:
+            return " － ";
+        case 3:
+            return " × ";
+        case 4:
+            return " ÷ ";
+    }
+}
+
+/**
+ * 計算項目取得処理。
+ *
+ * @param $vCalculationItemName
+ * @param $vCalculationInput
+ */
+function asGetInput($vCalculationItemName, $vCalculationInput) {
+    //計算項目で"(入力値)"が選択されている場合は入力値を取得
+    if ($vCalculationItemName.val() === CALCULATION_ITEM_INPUT) {
+        return $vCalculationInput.val();
+    } else {
+        return $vCalculationItemName.val();
+    }
 }
 
 //endregion

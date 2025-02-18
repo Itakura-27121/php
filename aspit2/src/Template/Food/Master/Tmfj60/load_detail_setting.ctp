@@ -80,14 +80,14 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => '1', 'disabled' => '0']) //TODO            ?>
+                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => '1', 'disabled' => '0']) //TODO             ?>
                 単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => '1', 'disabled' => '0']) //TODO            ?>
+                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => '1', 'disabled' => '0']) //TODO             ?>
                 累計売上金額
             </td>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => '5']); //TODO            ?>
+                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => '5']); //TODO             ?>
                 ※空欄時は全店出力
             </td>
         </tr>
@@ -171,3 +171,10 @@ use App\View\AspitFoodView;
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
 <input type="hidden" id="resultCode_loadDetailSetting" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['hidCreateDateTime'])]); ?>
+<?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['hidPatternCode'])]); ?>
+<?= $this->AspitFood->hidden('hidTargetViewName', ['val' => h($searchFormData['hidTargetViewName'])]); ?>
+<?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => h(count($patternDetail))]); ?>
+<?= $this->AspitFood->hidden('moveMotoStep', ['val' => '3']); ?>
+<?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('hidRemoveCount', ['val' => '0']); ?>

@@ -35,6 +35,7 @@ use DateTimeImmutable;
  */
 class Tmfj60Dao extends BaseAspitFoodDao
 {
+    //region 定数
 
     //処理モード
     /** @var string 処理モード：編集 */
@@ -48,6 +49,10 @@ class Tmfj60Dao extends BaseAspitFoodDao
     /** @var string 処理モード：削除 */
     const SHORI_MODE_DELETE = '3';
 
+    //計算項目順の最大値
+    const MAX_COL_INDEX = 15;
+
+    //endregion
 
     /**
      * コンストラクタ。
@@ -261,6 +266,90 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         return $stmt->selectKeyValueData();
+    }
+
+    //endregion
+
+    //region loadLayerFormulaSetting関連のメソッド群
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード取得処理。
+     *
+     * @param array $meisaiFormData
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPatternDetailWork_Calculation(array $meisaiFormData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+計算項目順
+, 計算View項目名
+, 計算入力値
+, 計算演算子
+, 左括弧
+, 右括弧
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
+WHERE
+  作成日時 = :createDateTime
+  AND AspitId = :aspitId
+  AND パターンCD = :patternCode
+  AND 項目CD = :itemCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $meisaiFormData['hidCreateDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
+        $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
+        return $stmt->selectArrayData();
+    }
+
+    /**
+     * 計算View項目リスト取得処理。
+     *TODO
+     * @param string $viewName View名
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCalculationViewItemList(string $viewName): array
+    {
+        /** @noinspection SqlResolve 「sys」の警告回避の為 */
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  sys.columns.name AS 項目名
+  , sys.columns.column_id AS ソート順
+FROM sys.columns
+  LEFT JOIN sys.objects
+    ON sys.objects.object_id = sys.columns.object_id
+WHERE
+  sys.objects.name = :viewName
+  AND sys.columns.system_type_id IN (56, 60, 106, 108)
+  AND sys.columns.name IN
+    (SELECT
+       M_DL項目設定.項目名
+     FROM M_DL項目設定 WITH(NOLOCK)
+     WHERE 項目名 NOT IN (
+       '遅刻時間'
+       , '早退時間'
+       , '交通費ｻﾌﾞ'
+       , '支給額'
+       )
+    )
+UNION
+SELECT
+  '(入力値)' AS 項目名
+  , 99999 AS ソート順
+ORDER BY ソート順
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('viewName', $viewName);
+        return $stmt->selectArrayData();
     }
 
     //endregion

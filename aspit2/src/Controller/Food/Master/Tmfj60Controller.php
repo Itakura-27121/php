@@ -135,6 +135,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsStringParameter('SHORI_MODE_COPY', Tmfj60Dao::SHORI_MODE_COPY);
             $this->addJsStringParameter('SHORI_MODE_COPY_TEXT', Tmfj60Dao::SHORI_MODE_COPY_TEXT);
             $this->addJsStringParameter('SHORI_MODE_DELETE', Tmfj60Dao::SHORI_MODE_DELETE);
+            $this->addJsNumberParameter('MAX_COL_INDEX', Tmfj60Dao::MAX_COL_INDEX);
 
             //・画面固有View変数の初期化
             $this->set(compact('patternList', 'shoriMode'));
@@ -453,14 +454,77 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj60Controller->loadLayerFormulaSetting：計算式設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfj60Dao($this);
-        $settingList = [];
+        $meisaiFormData = $this->request->getData();
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]取得
+            $calculationDataList = $dao->selectPatternDetailWork_Calculation($meisaiFormData);
+            $calculationItemList = [];
+            foreach ($calculationDataList as $calculationData) {
 
+                if ($calculationData['計算View項目名'] === '(入力値)') {
+                    $calculationData['計算入力値活性フラグ'] = false;
+                    $calculationData['計算入力値'] = (float)$calculationData['計算入力値'];
+                } else {
+                    $calculationData['計算入力値活性フラグ'] = true;
+                    $calculationData['計算入力値'] = '';
+                }
+                //計算項目順ごとの配列
+                $calculationItemList[$calculationData['計算項目順']] = $calculationData;
+            }
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]にレコードが無い場合、初期値をセット
+            $tempCalculationItemList = [];
+            for ($i = 1; $i <= Tmfj60Dao::MAX_COL_INDEX; $i++) {
+                $tempCalculationItemList[$i] = [
+                    '計算項目順'           => $i,
+                    '計算View項目名'       => '',
+                    '計算入力値'           => '',
+                    '計算演算子'           => '1',
+                    '左括弧'               => '0',
+                    '右括弧'               => '0',
+                    '計算入力値活性フラグ' => true,
+                ];
+            }
+            $calculationItemList += $tempCalculationItemList;
+
+            //計算View項目リスト取得
+            $this->logger->debug('Tmfj60Controller->loadLayerFormulaSetting：計算View項目リスト取得');
+            $viewItemList = $dao->selectCalculationViewItemList($meisaiFormData['hidTargetViewName']);
+            //計算項目セレクト用の配列を作成
+            $viewItemListForSelect = [];
+            foreach ($viewItemList as $key => $row) {
+                $viewItemListForSelect[$row['項目名']] = $row['項目名'];
+            }
+            $viewItemListForSelect = ['' => ''] + $viewItemListForSelect;
+            //括弧セレクト用の配列を作成
+            for ($idx = 1; $idx < Tmfj60Dao::MAX_COL_INDEX; $idx++) {
+                $leftBracket[$idx] = [
+                    '0' => '',
+                ];
+                $rightBracket[$idx] = [
+                    '0' => '',
+                ];
+                $tempLeftBracket = '';
+                $tempRightBracket = '';
+                for ($subIdx = 1; $subIdx <= $idx; $subIdx++) {
+                    $tempLeftBracket .= '(';
+                    $tempRightBracket .= ')';
+                    $leftBracket[$idx] += [
+                        $subIdx => $tempLeftBracket,
+                    ];
+                    $rightBracket[$idx] += [
+                        $subIdx => $tempRightBracket,
+                    ];
+                }
+            }
+            //演算子セレクト用の配列を作成
+            $operator = [
+                '1' => '＋',
+                '2' => '－',
+                '3' => '×',
+                '4' => '÷',
+            ];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadLayerFormulaSetting：計算式設定レイヤHTML読み込み処理エラー', $e);
@@ -468,8 +532,8 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'meisaiFormData', 'leftBracket', 'rightBracket',
+            'viewItemListForSelect', 'operator', 'calculationItemList'));
     }
 
     /**
