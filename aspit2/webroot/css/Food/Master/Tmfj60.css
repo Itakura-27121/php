@@ -105,6 +105,7 @@ table.pattern-select-table thead tr td:nth-child(4) {
 
 /* 全て追加・全て解除 */
 .all-action {
+    height: 25px;
     margin-bottom: 5px;
 }
 

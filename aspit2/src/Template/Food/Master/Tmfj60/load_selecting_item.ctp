@@ -26,14 +26,18 @@ use App\View\AspitFoodView;
                 <table class="criteria-table pattern-name">
                     <tr>
                         <td class="criteria-cell-label">パターン名</td>
-                        <td><?= h($patternDetail[0]['パターン名称']); ?></td>
+                        <td><?= h($pattern['パターン名称']); ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">出力形式</td>
                         <td>
-                            <div class="item-radio">
-                                <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $patternDetail[0]['出力形式']]) ?>
-                            </div>
+                            <?php if ($pattern['出力単位区分'] === "1"): ?>
+                                <div class="item-radio">
+                                    <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $patternDetail[0]['出力形式']]) ?>
+                                </div>
+                            <?php else: ?>
+                                メール本文
+                            <?php endif; ?>
                         </td>
                     </tr>
                 </table>
@@ -61,11 +65,12 @@ use App\View\AspitFoodView;
         <div class="flexbox-space-between item-selection-table">
             <div>
                 <div class="flexbox-space-between all-action">
-                    <div></div>
-                    <div id="addItemAll" class="reset-criteria-button text-button action-text-button">
-                        全て追加
-                        <?php //TODO:表示制御 ?>
-                    </div>
+                    <?php if ($pattern['出力単位区分'] === "2"): ?>
+                        <div></div>
+                        <div id="addItemAll" class="reset-criteria-button text-button action-text-button">
+                            全て追加
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <table id="detailTable_loadSelectingItem_moto" class="detail-table">
                     <thead>
