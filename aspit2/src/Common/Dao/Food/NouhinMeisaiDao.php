@@ -14,6 +14,16 @@ use App\Common\Item\AspitItem;
 /**
  * 納品明細書出力用のDAOクラス。
  *
+ * 納品明細書を出力する機能で利用
+ * 伝票別税種別合計情報の取得更新処理
+ * 使用例）
+ * $dao = new NouhinMeisaiDao($this->info);
+ * $data = $dao->updateDenpyoInvoiceTaxTotalData_kigyo($createDateTime);
+ * 電子帳簿伝票から伝票別税種別合計情報を取得処理
+ * 使用例）
+ * $dao = new NouhinMeisaiDao($this->info);
+ * $data = $dao->selectDenshiChoboInvoiceTaxTotalData_kigyo($denpyoNo,$historyNo);
+ *
  * @category DataAccessObject
  * @version  Rev 25.2.17   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
@@ -120,7 +130,7 @@ SQL;
      * @param bool  $isShiiresaki  true:仕入先、false:企業
      * @return array ワークテーブル登録用伝票別税種別合計情報
      */
-    public function convertToDenpyoSumInfoForWT(array $denpyoSumInfo, bool $isShiiresaki): array
+    private function convertToDenpyoSumInfoForWT(array $denpyoSumInfo, bool $isShiiresaki): array
     {
         //1：合計行、2：旧税率、3：軽減/標準/非課税
         $tempInfo = [
