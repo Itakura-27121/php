@@ -12,12 +12,12 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 
 /**
- * 伝票別税種別合計情報取得更新のDAOクラス。
+ * 納品明細書出力用のDAOクラス。
  *
  * @category DataAccessObject
  * @version  Rev 25.2.17   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
-class InvoiceTaxTotalServiceDao extends BaseAspitFoodDao
+class NouhinMeisaiDao extends BaseAspitFoodDao
 {
     /**
      * コンストラクタ。
@@ -29,6 +29,8 @@ class InvoiceTaxTotalServiceDao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
+    //region [SVS_納品明細書k]の伝票別税種別合計情報取得更新処理(企業)
+
     /**
      * [SVS_納品明細書k]の伝票別税種別合計情報取得更新処理。
      *
@@ -36,9 +38,10 @@ class InvoiceTaxTotalServiceDao extends BaseAspitFoodDao
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function updateDenpyoData_kigyo(string $createDateTime)
+    public function updateDenpyoInvoiceTaxTotalData_kigyo(string $createDateTime)
     {
         //伝票別税種別合計情報の取得
+
         $denpyoSumInfo = $this->selectDenpyoSumInfo_kigyo($createDateTime);
         if ($denpyoSumInfo) {
             //伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を取得
@@ -338,7 +341,9 @@ SQL;
         //SQL実行
         $stmt->executeSql();
     }
+    //endregion()
 
+    //region [SVJ_納品明細書k_通常伝票]の伝票別税種別合計情報取得更新(仕入先)
     /**
      * [SVJ_納品明細書k_通常伝票]の伝票別税種別合計情報取得更新処理。
      *
@@ -346,7 +351,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function updateDenpyoData_shiiresaki(string $createDateTime)
+    public function updateDenpyoInvoiceTaxTotalData_shiiresaki(string $createDateTime)
     {
         //伝票別税種別合計情報の取得
         $denpyoSumInfo = $this->selectDenpyoSumInfo_shiiresaki($createDateTime);
@@ -495,7 +500,9 @@ SQL;
         //SQL実行
         $stmt->executeSql();
     }
+    //endregion
 
+    //region 電子帳簿の伝票別税種別合計情報取得処理(企業)
     /**
      * 電子帳簿の伝票別税種別合計情報取得処理。
      *
@@ -505,7 +512,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function selectDenshiChoboDenpyoData_kigyo(string $denpyoNo, string $historyNo = null): array
+    public function selectDenshiChoboInvoiceTaxTotalData_kigyo(string $denpyoNo, string $historyNo = null): array
     {
         //伝票別税種別合計情報の取得
         $denpyoSumInfo = $this->selectDenshiChoboDenpyoSumInfo_kigyo($denpyoNo, $historyNo);
@@ -582,7 +589,9 @@ SQL;
         //１行の全項目取得用
         return $stmt->selectFirstRow();
     }
+    //endregion
 
+    //region 電子帳簿の伝票別税種別合計情報取得処理(仕入先)
     /**
      * 電子帳簿の伝票別税種別合計情報取得処理。
      *
@@ -593,7 +602,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function selectDenshiChoboDenpyoData_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
+    public function selectDenshiChoboInvoiceTaxTotalData_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
     {
         //伝票別税種別合計情報の取得
         $denpyoSumInfo = $this->selectDenshiChoboDenpyoSumInfo_shiiresaki($kigyoCode, $denpyoNo, $historyNo);
@@ -673,4 +682,5 @@ SQL;
         //１行の全項目取得用
         return $stmt->selectFirstRow();
     }
+    //endregion
 }

@@ -14,7 +14,7 @@ namespace App\Controller\Food\Juchu\Dao;
 use App\Common\Dao\Food\Juchu\JuchuDao;
 use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\MControlDao;
-use App\Common\Dao\Food\InvoiceTaxTotalServiceDao;
+use App\Common\Dao\Food\NouhinMeisaiDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\Food\Juchu\DenpyoShubetsu;
@@ -5784,8 +5784,8 @@ SQL;
      */
     public function updateDenpyoSumInfo(string $createDateTime)
     {
-        $dao = new InvoiceTaxTotalServiceDao($this->info);
-        $dao->updateDenpyoData_shiiresaki($createDateTime);
+        $dao = new NouhinMeisaiDao($this->info);
+        $dao->updateDenpyoInvoiceTaxTotalData_shiiresaki($createDateTime);
     }
 
     /**
