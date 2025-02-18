@@ -437,7 +437,7 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
  */
 function afValidate_itemSelectForm() {
     //項目順の数値チェック
-    let xMeisaiCount = $("#detailTable_loadSelectingItem_selected").find("tbody").find("tr").length;
+    let xMeisaiCount = $("#detailTable_loadSelectingItem_selected").find("tbody tr").length;
     for (let xIdx = 0; xIdx < xMeisaiCount; xIdx++) {
         if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
             continue;
@@ -603,7 +603,7 @@ function asOnClick_cancelItem(vObj) {
         $("#hidMeisaiDeletedFlg_" + vObj.id).val("1");
     } else {
         //追加行を解除する場合は削除
-        let $xTrObj = $(vObj).closest('tr');
+        let $xTrObj = $(vObj).closest("tr");
         $xTrObj.remove();
     }
     $xHidRemoveCount.val($xHidRemoveCount.val() - 0 + 1);
@@ -635,13 +635,12 @@ function asOnClick_loadDetailSetting() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadDetailSettingForm()) {
+    if (!afValidate_itemSelectForm()) {
         return;
     }
 
     //検索実行
-    //TODO: FORM持たせる
-    as_loadDetailSetting(aspit.getFormData(null, null, null));
+    as_loadDetailSetting(aspit.getFormData(patternSelectForm, null, null));
 }
 
 /**

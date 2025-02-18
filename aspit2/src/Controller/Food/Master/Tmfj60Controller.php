@@ -237,36 +237,62 @@ class Tmfj60Controller extends BaseAspitMasterController
     }
 
     /**
-     * パターン設定画面（ステップ３）HTML読み込み処理。
+     * 詳細設定画面（ステップ３）HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfj60/loadDetailSetting で呼ばれる。
      */
     public function loadDetailSetting()
     {
         //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('パターン設定画面（ステップ３）HTML読み込み処理');
-        $this->logger->debug('Tmfj60Controller->loadDetailSetting：パターン設定画面（ステップ３）HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('詳細設定画面（ステップ３）HTML読み込み処理');
+        $this->logger->debug('Tmfj60Controller->loadDetailSetting：詳細設定画面（ステップ３）HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfj60Dao($this);
+        $searchFormData = $this->request->getData();
 
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
+            //パターン詳細ワーク更新処理
+            $this->logger->debug('Tmfj60Controller->loadDetailSetting：パターン詳細ワーク更新処理');
+            $dao->updateWorkTableForPatternDetail($searchFormData);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadDetailSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
+            $pattern = $dao->selectPatternWork($searchFormData['hidCreateDateTime'], $searchFormData['hidPatternCode']);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadDetailSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
+            $patternDetail = $dao->selectPatternDetailWork($searchFormData['hidCreateDateTime'], $searchFormData['hidPatternCode']);
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadDetailSetting：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のレコード取得');
+            $convertListForSelect = $dao->selectDataConvertKubun();
+            $convertListForSelect = ['' => ''] + $convertListForSelect;
+
+            //小数点以下端数処理桁数セレクト用の配列を作成
+            $fractionDigit = [
+                '0' => '',
+                '1' => '第一位',
+                '2' => '第二位',
+                '3' => '第三位',
+                '4' => '第四位',
+                '5' => '第五位',
+            ];
+
+            //小数点以下端数処理区分セレクト用の配列を作成
+            $fractionKubun = [
+                '0' => '',
+                '1' => '切り上げ',
+                '2' => '四捨五入',
+                '3' => '切り捨て',
+            ];
+
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadDetailSetting：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'searchFormData', 'pattern', 'patternDetail', 'convertListForSelect', 'fractionDigit',
+            'fractionKubun'));
     }
 
     /**

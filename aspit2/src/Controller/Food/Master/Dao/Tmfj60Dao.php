@@ -237,7 +237,35 @@ SQL;
 
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region loadDetailSetting関連のメソッド群
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]レコード取得処理。
+     *
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDataConvertKubun(): array
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ 変換区分
+,変換区分名
+FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        return $stmt->selectKeyValueData();
+    }
+
+    //endregion
+
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * パターン詳細ワーク登録処理。
      *
@@ -844,6 +872,45 @@ SQL;
         $stmt->bindIntValue('patternCode', $patternCode);
         //UPDATE実行
         $stmt->executeSql();
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード取得処理。
+     * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[作成日時]
+     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectPatternWork(string $createDateTime, string $patternCode): array
+    {
+        try {
+            //SQL構築
+            $sql = <<<SQL
+SELECT
+パターン名称
+, 出力単位区分
+, 説明
+, 企業CD
+, 対象Viewﾃｰﾌﾞﾙ名
+, 出力形式
+, 明細順区分
+, 小数出力ﾌﾗｸﾞ
+, 総合計出力ﾌﾗｸﾞ
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE
+  AspitId = :aspitId
+  AND 作成日時 = :createDateTime
+  AND パターンCD = :patternCode
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindIntValue('patternCode', $patternCode);
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
