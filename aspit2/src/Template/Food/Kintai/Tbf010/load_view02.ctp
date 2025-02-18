@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var int           $resultCode
  * @var mixed[]       $meisaiFormData
+ * @version Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 ?>
 
@@ -21,47 +22,47 @@ use App\View\AspitFoodView;
     <div id="detailArea">
         <table id="detailTable" class="detail-table">
             <thead>
-                <tr>
-                    <td>日付</td>
-                    <td>曜日</td>
-                    <td>従業員コード</td>
-                    <td>従業員名</td>
-                    <td>所属店舗名</td>
-                    <td>応援先店舗名</td>
-                    <td>応援先部署名</td>
-                    <td>開始時刻</td>
-                    <td>終了時刻</td>
-                    <td>応援時間</td>
-                </tr>
+            <tr>
+                <td>日付</td>
+                <td>曜日</td>
+                <td>従業員コード</td>
+                <td>従業員名</td>
+                <td>所属店舗名</td>
+                <td>応援先店舗名</td>
+                <td>応援先部署名</td>
+                <td>開始時刻</td>
+                <td>終了時刻</td>
+                <td>応援時間</td>
+            </tr>
             </thead>
             <tbody>
-                <?php foreach ($pagingData->data as $key => $row): ?>
-                    <tr>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>">
-                            <div class="ouenSettingLayerOpen link-text"><?= h($row['日付']) ?>
-                                <?php /* 応援設定レイヤ用 */ ?>
-                                <input type="hidden" name="key" class="ouenSettingsInfo" value="<?= h($key) ?>"/>
-                                <input type="hidden" name="kigyoCode" class="ouenSettingsInfo" value="<?= h($meisaiFormData['kigyoCode']) ?>"/>
-                                <input type="hidden" name="nengappi" class="ouenSettingsInfo" value="<?= h($row['年月日']) ?>"/>
-                                <input type="hidden" name="shainCode" class="ouenSettingsInfo" value="<?= h($row['社員CD']) ?>"/>
-                                <input type="hidden" name="inputTenpo" class="ouenSettingsInfo" value="<?= h($meisaiFormData['inputTenpo']) ?>"/>
-                                <input type="hidden" name="fcMode" class="ouenSettingsInfo" value="<?= h($meisaiFormData['fcMode']) ?>"/>
-                                <input type="hidden" name="update" class="ouenSettingsInfo" value=""/>
-                                <input type="hidden" id="shainKubun" name="shainKubun" class="ouenSettingsInfo" value="<?= h($row['社員区分']) ?>"/>
-                                <input type="hidden" name="ouenMotoTenpo" class="ouenSettingsInfo" value="<?= h($row['応援元店舗コード']) ?>"/>
-                            </div>
-                        </td>
-                        <td class="<?= h($row['表示用明細行クラス名']).' '.h($row['表示用曜日クラス名']) ?>"><?= h($row['曜日']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['表示用社員CD']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['氏名']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援元店舗名']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援先店舗名']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援先部署名']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援開始時間']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援終了時間']) ?></td>
-                        <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援時間']) ?></td>
-                    </tr>
-                <?php endforeach; ?>
+            <?php foreach ($pagingData->data as $key => $row): ?>
+                <tr>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>">
+                        <div class="ouenSettingLayerOpen link-text"><?= h($row['日付']) ?>
+                            <?php /* 応援設定レイヤ用 */ ?>
+                            <input type="hidden" name="key" class="ouenSettingsInfo" value="<?= h($key) ?>"/>
+                            <input type="hidden" name="kigyoCode" class="ouenSettingsInfo" value="<?= h($meisaiFormData['kigyoCode']) ?>"/>
+                            <input type="hidden" name="nengappi" class="ouenSettingsInfo" value="<?= h($row['年月日']) ?>"/>
+                            <input type="hidden" name="shainCode" class="ouenSettingsInfo" value="<?= h($row['社員CD']) ?>"/>
+                            <input type="hidden" name="inputTenpo" class="ouenSettingsInfo" value="<?= h($meisaiFormData['inputTenpo']) ?>"/>
+                            <input type="hidden" name="fcMode" class="ouenSettingsInfo" value="<?= h($meisaiFormData['fcMode']) ?>"/>
+                            <input type="hidden" name="update" class="ouenSettingsInfo" value=""/>
+                            <input type="hidden" name="shainKubun" class="ouenSettingsInfo" value="<?= h($row['社員区分']) ?>"/>
+                            <input type="hidden" name="ouenMotoTenpo" class="ouenSettingsInfo" value="<?= h($row['応援元店舗コード']) ?>"/>
+                        </div>
+                    </td>
+                    <td class="<?= h($row['表示用明細行クラス名']) . ' ' . h($row['表示用曜日クラス名']) ?>"><?= h($row['曜日']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['表示用社員CD']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['氏名']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援元店舗名']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援先店舗名']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援先部署名']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援開始時間']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援終了時間']) ?></td>
+                    <td class="<?= h($row['表示用明細行クラス名']) ?>"><?= h($row['応援時間']) ?></td>
+                </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>
