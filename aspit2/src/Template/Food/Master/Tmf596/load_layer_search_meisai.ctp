@@ -80,7 +80,7 @@ const RECORD_TYPE_TENPO = '3';
                 </td>
                 <td class="table-cell-left">
                     <span class="link-text search-layer"><?= h($row['店舗名称']) ?></span>
-                </td
+                </td>
             </tr>
         <?php endforeach; ?>
         </tbody>
