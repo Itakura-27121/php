@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label">出力形式</td>
                         <td>
                             <div class="item-radio">
-                                <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => 1]) ?>
+                                <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $patternDetail[0]['出力形式']]) ?>
                             </div>
                         </td>
                     </tr>
@@ -119,7 +119,7 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->text('itemOrder_' . $key, 4, ['class' => 'numeric-4 itemOrder', 'val' => bcmul($row['wk項目順'], '10')]); ?>
                             </td>
                             <td>
-                                <span class="itemName"><?= h($row['対象View項目名']) ?></span>
+                                <span class="itemName"><?= h($row['項目名']) ?></span>
                             </td>
                             <td>
                                 <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button cancelItem">
@@ -173,11 +173,9 @@ use App\View\AspitFoodView;
         </tbody>
     </table>
 </div>
-<?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
 <input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['createDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['patternCode'])]); ?>
-<?= $this->AspitFood->hidden('hidTargetViewName', ['val' => h($pattern['対象View名'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => count($patternDetail)]); ?>
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '2']); ?>
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>

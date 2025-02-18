@@ -161,7 +161,6 @@ SELECT
   パターン名称
   , 出力単位区分
   , 出力形式
-  , 対象Viewﾃｰﾌﾞﾙ名
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   パターンCD = :patternCode
@@ -173,70 +172,34 @@ SQL;
     }
 
     /**
-     * [M_DL項目設定]レコード取得処理。
+     * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
      * 選択元項目リストを取得する。
-     *TODO:仮でVB_勤怠データDL_勤怠
-     * @param string $viewName VIEW名称
+     *
+     * @param string $outputUnitKubun 出力単位区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectItemList(string $viewName): array
+    public function selectItemList(string $outputUnitKubun): array
     {
-        /** @noinspection SqlResolve 「sys」の警告回避の為 */
         //SQL構築
         $sql = <<<SQL
 SELECT
-  2 AS 項目区分
-  , '固定文字列' AS 項目名
-  , 1 AS 項目型
-  , 0 AS column_id
-  , 1 AS ﾌｫｰﾏｯﾄ対象
-  , 1 AS ソート用
-  , 0 AS 端数処理表示フラグ
-UNION
-SELECT
-  3 AS 項目区分
-  , '計算式' AS 項目名
-  , 0 AS 項目型
-  , 0 AS column_id
-  , 0 AS ﾌｫｰﾏｯﾄ対象
-  , 2 AS ソート用
-  , 1 AS 端数処理表示フラグ
-UNION
-SELECT
-  1 AS 項目区分
-  , sys.columns.name AS 項目名
-  , (CASE sys.columns.system_type_id WHEN 56 THEN 0 WHEN 60 THEN 0 WHEN 106 THEN 0 WHEN 108 THEN 0 ELSE 1 END) AS 項目型
-  , sys.columns.column_id
-  , M_DL項目設定.項目型 AS ﾌｫｰﾏｯﾄ対象
-  , 3 AS ソート用
-  , (CASE WHEN sys.columns.system_type_id = 60 OR (sys.columns.system_type_id = 108 AND sys.columns.scale > 0) THEN 1 ELSE 0 END) AS  端数処理表示フラグ
-FROM sys.columns
-  LEFT JOIN sys.objects
-    ON sys.objects.object_id = sys.columns.object_id
-  LEFT JOIN M_DL項目設定 WITH(NOLOCK)
-    ON M_DL項目設定.ﾃｰﾌﾞﾙ名 = sys.objects.name
-    AND M_DL項目設定.項目名 = sys.columns.name
-WHERE
-  sys.objects.name = :viewName
-  AND sys.columns.name <> '作成日時'
-  AND sys.columns.name <> 'AspitID'
-  AND sys.columns.name <> 'ﾕｰｻﾞID'
+  項目名
+  , PDF出力可否
+  , CSV出力可否
+FROM MNT_売上ﾃﾞｰﾀDL項目 WITH(NOLOCK)
 SQL;
-        //TODO：要らない項目を除く条件
-        switch ($viewName) {
-            case 'VB_勤怠データDL_勤怠':
-                $sql .= ' AND sys.columns.name <> \'遅刻時間\'';
-                break;
-            case 'VB_勤怠データDL_勤怠集計_六適用区分':
-                $sql .= ' AND sys.columns.name <> \'遅刻時間_基本\'';
-                break;
+        if ($outputUnitKubun === '1') {
+            //店舗単位の場合
+            $sql .= 'WHERE 店舗単位設定可否 = :outputUnitKubun';
         }
-        $sql .= ' ORDER BY ソート用, column_id';
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('viewName', $viewName);
+        if ($outputUnitKubun === '1') {
+            //店舗単位の場合
+            $stmt->bindIntValue('outputUnitKubun', 1);
+        }
+
         return $stmt->selectArrayData();
     }
 
@@ -533,11 +496,11 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 出力単位区分
 , 説明
 , 企業CD
-, 対象Viewﾃｰﾌﾞﾙ名
 , 出力形式
 , 明細順区分
-, 小数出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
+, ランキング出力区分
+, ランキング数
 )
 SELECT
 :createDateTime
@@ -547,11 +510,11 @@ SELECT
 , 出力単位区分
 , 説明
 , 企業CD
-, 対象Viewﾃｰﾌﾞﾙ名
 , 出力形式
 , 明細順区分
-, 小数出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
+, ランキング出力区分
+, ランキング数
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
@@ -619,8 +582,8 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , 項目CD
 , wk項目順
 , 項目区分
-, ヘッダ項目名
-, 対象View項目名
+, 出力項目名
+, 項目名
 , 変換区分
 , 接尾語
 , 端数処理桁数
@@ -633,20 +596,13 @@ SELECT
 , 項目CD
 , 項目CD
 , 項目区分
-, ヘッダ項目名
-, 対象View項目名
+, 出力項目名
+, 項目名
 , 変換区分
 , 接尾語
 , 端数処理桁数
 , 端数処理区分
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
-  LEFT JOIN M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
-    ON M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD
-  LEFT JOIN sys.objects
-    ON sys.objects.name = M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.対象Viewﾃｰﾌﾞﾙ名
-  LEFT JOIN sys.columns
-    ON sys.columns.object_id = sys.objects.object_id
-    AND sys.columns.name = M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.対象View項目名
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode
 SQL;
@@ -1107,13 +1063,14 @@ SELECT
   項目CD
   , wk項目順
   , 項目区分
-  , ヘッダ項目名
-  , 対象View項目名
+  , 出力項目名
+  , 項目名
   , 変換区分
   , 接尾語
   , 端数処理桁数
   , 端数処理区分
   , WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称
+  , WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力形式
 FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   LEFT JOIN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
     ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId
