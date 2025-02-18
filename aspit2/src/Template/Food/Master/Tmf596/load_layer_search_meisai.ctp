@@ -10,7 +10,9 @@ use App\View\AspitFoodView;
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
+ * @var string        $resultMessage
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 
 $this->loadHelper('AspitFood');
@@ -30,7 +32,7 @@ const RECORD_TYPE_TENPO = '3';
     <table class="search-layer-detail-table search-layer-detail-table-<?= ($requestData['multiple'] ? 'multiple' : 'single') ?>">
         <thead>
         <tr>
-            <td class="width-50px" >設定</td>
+            <td class="width-50px">設定</td>
             <td class="width-100px">店舗コード</td>
             <td>店舗名</td>
         </tr>
@@ -89,4 +91,10 @@ const RECORD_TYPE_TENPO = '3';
         <?php endif; ?>
     <?php endforeach; ?>
     <?= $this->Form->end(); ?>
+<?php else: ?>
+    <?php if ($resultMessage): ?>
+        <div class="flexbox-center">
+            <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
+        </div>
+    <?php endif; ?>
 <?php endif; ?>

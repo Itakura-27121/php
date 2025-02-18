@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Enum\UserType;
 use App\Common\Exception\AspitException;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\PagingItem;
@@ -30,6 +29,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 18.8.3   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  * @version  Rev 22.5.30   V2A9-196 (株)トリプルアイズ顔認証システム連携機能追加(s-1083) by 川上
+ * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tmf594Controller extends BaseAspitMasterController
 {
@@ -221,7 +221,7 @@ class Tmf594Controller extends BaseAspitMasterController
             $resultList = $dao->selectTimeRecorderInputControl($requestData['tenpoCode']);
 
             $resultList['MNT_AIZE_API管理'] = $dao->selectExistMntAizeApiKanri();
-            if($this->isAspit() and $resultList['設定対象'] === '企業基本設定' and $resultList['MNT_AIZE_API管理']){
+            if ($this->isAspit() and $resultList['設定対象'] === '企業基本設定' and $resultList['MNT_AIZE_API管理']) {
                 $resultList['パターン登録数'] = $dao->selectPatternCount();
             }
 
@@ -323,13 +323,11 @@ class Tmf594Controller extends BaseAspitMasterController
             if ($pagingData->total > 0) {
                 $this->set(compact('requestData', 'pagingData', 'currentSelected'));
             } else {
-                $this->viewBuilder()->setTemplate("error");
                 $resultMessage = $this->getMessage(CODE_NO_RECORD);
                 $this->set(compact('resultMessage'));
             }
         } catch (AspitException $e) {
             $this->logger->error(sprintf("SearchlayerController->loadLayerMeisai失敗：呼び出し元：%s\nエラー情報：\n%s\nリクエスト情報：\n%s", $this->referer(), strval($e), var_export($requestData, TRUE)));
-            $this->viewBuilder()->setTemplate("error");
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR);
             $this->set(compact('resultMessage'));
         }
@@ -357,7 +355,7 @@ class Tmf594Controller extends BaseAspitMasterController
                 if ($this->isAspit() and $updateDataList['tenpoCode'] === '0' and $updateDataList['mntAizeApiKanri'] === '1') {
                     //[MNT_AIZE_API管理]更新処理
                     $dao->updateMntAizeApiKanri($updateDataList);
-                    if ($updateDataList['beforeMaxPatternCount'] === '2' and $updateDataList['maxPatternCount'] === '1'){
+                    if ($updateDataList['beforeMaxPatternCount'] === '2' and $updateDataList['maxPatternCount'] === '1') {
                         //[M_マスタ顔画像]更新処理
                         $dao->updateKaoGazouMaster($updateDataList);
                     }
