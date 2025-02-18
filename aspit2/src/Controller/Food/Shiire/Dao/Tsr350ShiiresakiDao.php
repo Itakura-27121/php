@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire\Dao;
 
 //インポート
+use App\Common\Dao\Food\NouhinMeisaiDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
@@ -219,6 +220,9 @@ SELECT
     ON [M_仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  LEFT JOIN [M_企業] WITH(NOLOCK)
    ON [V_HF].[企業CD] = [M_企業].[企業CD]
+ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
+    ON [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
+   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  WHERE [V_HF].[仕入先CD] = :shiiresakiCode
    AND [V_HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [V_HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]
@@ -319,6 +323,11 @@ SQL;
             $sql .= ' AND [V_HF].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
+        //出荷金額に値が入っている場合、金額非表示企業を取得しない
+        if ($this->notEmpty($criteria['kingakuFrom']) || $this->notEmpty($criteria['kingakuTo'])) {
+            $sql .= ' AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1';
+        }
+
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -456,10 +465,11 @@ SQL;
      */
     public function selectLatestDenpyoList(array $requestData): array
     {
-        //伝票別税種別合計情報を取得
-        $denpyoSumData = $this->selectDenpyoTaxRateSum($this->selectLastDenpyoSumInfo($requestData));
+        $dao = new NouhinMeisaiDao($this->info);
         //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
-        $denpyoData = $this->selectLastDenpyo($requestData, $denpyoSumData);
+        $denpyoData = $this->selectLastDenpyo($requestData);
+        //伝票別税種別合計情報を取得
+        $denpyoData += $dao->selectDenshiChoboInvoiceTaxTotalData_shiiresaki($requestData['kigyoCode'], $requestData['denpyoNo']);
         $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
         $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
 
@@ -467,226 +477,15 @@ SQL;
     }
 
     /**
-     * 伝票詳細履歴レイヤー用、伝票別税種別合計情報を取得
-     *
-     * @param array $requestData 画面からのリクエストデータ
-     * @return  array 伝票別税種別合計情報
-     * @throws AspitDatabaseException|AspitNoRecordException DBエラー発生時
-     */
-    private function selectLastDenpyoSumInfo(array $requestData): array
-    {
-        //伝票別税種別合計情報を取得
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [V_HF].企業CD
- ,[V_HF].企業伝票番号
- ,[V_HF].[MST_消費税計算区分] AS [税出力区分]
- ,[V_HF].[店舗伝票金額_内税込] AS 合計金額
- ,[V_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
- ,[V_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
- ,[V_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
- ,[V_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
- ,[V_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
- ,[V_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
- ,[V_HF].[店舗伝票金額_旧税率_内税対象] + [V_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
- ,CASE WHEN  [V_HF].[店舗伝票金額_旧税率_税込]  = 0 THEN [V_HF].[消費税率_軽減] ELSE 0 END AS 合計欄_軽減税率_税率値
- ,[V_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
- ,[V_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
- ,[V_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
- ,[V_HF].[店舗伝票金額_軽減税率_内税対象] + [V_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
- ,CASE WHEN [V_HF].[店舗伝票金額_旧税率_税込] = 0 THEN [V_HF].[消費税率] ELSE 0 END AS 合計欄_標準税率_税率値
- ,[V_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
- ,[V_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
- ,[V_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
- ,[V_HF].[店舗伝票金額_標準税率_内税対象] + [V_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
- ,[V_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
- ,[V_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
- ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
- ,[V_HF].旧税率ﾌﾗｸﾞ
- ,[V_HF].売上日
- FROM [VJ_電子帳簿データHF_納品明細書_仕入先] AS V_HF WITH(NOLOCK)
- INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-    ON [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
- WHERE [V_HF].[企業CD] = :kigyoCode
-   AND [V_HF].[企業伝票番号] = :denpyoNo
-   AND [V_HF].[仕入先CD] = :shiiresakiCode
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
-        $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        //１行の全項目取得用
-        return $stmt->selectFirstRow();
-    }
-
-    /**
-     * 取得した伝票別税種別合計情報を条件に従って配列に登録。
-     *
-     * @param array $denpyoSumInfo 伝票別税種別合計情報
-     * @return array
-     */
-    private function selectDenpyoTaxRateSum(array $denpyoSumInfo): array
-    {
-        //1：合計行、2：旧税率、3：軽減/標準/非課税
-        $tempInfo = [
-            '合計欄_左_ラベル_1'  => '',
-            '合計欄_左_ラベル_2'  => '',
-            '合計欄_左_ラベル_3'  => '',
-            '合計欄_左_ラベル_4'  => '',
-            '合計欄_左_金額_1' => '0',
-            '合計欄_左_金額_2' => '0',
-            '合計欄_左_金額_3' => '0',
-            '合計欄_左_金額_4' => '0',
-            '合計欄_中_ラベル_1'  => '',
-            '合計欄_中_ラベル_2'  => '',
-            '合計欄_中_ラベル_3'  => '',
-            '合計欄_中_ラベル_4'  => '',
-            '合計欄_中_金額_1' => '0',
-            '合計欄_中_金額_2' => '0',
-            '合計欄_中_金額_3' => '0',
-            '合計欄_中_金額_4' => '0',
-            '合計欄_右_ラベル_1'  => '',
-            '合計欄_右_ラベル_2'  => '',
-            '合計欄_右_ラベル_3'  => '',
-            '合計欄_右_ラベル_4'  => '',
-            '合計欄_右_金額_1' => '0',
-            '合計欄_右_金額_2' => '0',
-            '合計欄_右_金額_3' => '0',
-            '合計欄_右_金額_4' => '0',
-        ];
-
-        $index = 1;
-        if ($denpyoSumInfo['税出力区分'] === '1') {
-            //[M_企業仕入先].[消費得字計算区分]が伝票単位
-            $tempInfo["合計欄_左_ラベル_$index"] = '税抜合計';
-            $tempInfo["合計欄_左_金額_$index"] = $denpyoSumInfo['合計欄_税抜合計'];
-            $tempInfo["合計欄_中_ラベル_$index"] = '消費税';
-            $tempInfo["合計欄_中_金額_$index"] = $denpyoSumInfo['合計欄_消費税'];
-            $tempInfo["合計欄_右_ラベル_$index"] = '税込合計';
-            $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_税込合計'];
-            $index++;
-            if ($denpyoSumInfo['合計欄_旧税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_左_ラベル_$index"] = '旧税率対象合計';
-                $tempInfo["合計欄_左_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_税抜合計'];
-                $tempInfo["合計欄_中_ラベル_$index"] = '旧税率消費税';
-                $tempInfo["合計欄_中_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_消費税'];
-                $tempInfo["合計欄_右_ラベル_$index"] = '旧税率税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_軽減税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_左_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%対象合計';
-                $tempInfo["合計欄_左_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_税抜合計'];
-                $tempInfo["合計欄_中_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%対象消費税';
-                $tempInfo["合計欄_中_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_消費税'];
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_標準税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_左_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%対象合計';
-                $tempInfo["合計欄_左_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_税抜合計'];
-                $tempInfo["合計欄_中_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%対象消費税';
-                $tempInfo["合計欄_中_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_消費税'];
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_非課税合計'] !== '0') {
-                $tempInfo["合計欄_左_ラベル_$index"] = '非課税';
-                $tempInfo["合計欄_左_金額_$index"] = $denpyoSumInfo['合計欄_非課税合計'];
-            }
-        } elseif ($denpyoSumInfo['消費税計算方法切替日'] > $denpyoSumInfo['売上日']) {
-            //インボイス非対応
-            $tempInfo["合計欄_右_ラベル_$index"] = '合計金額';
-            $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計金額'];
-            $index++;
-            if ($denpyoSumInfo['合計欄_旧税率_内税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '旧税率合計金額';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_内税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_軽減税率_内税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%合計金額';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_内税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_標準税率_内税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%合計金額';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_内税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_非課税合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '非課税';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_非課税合計'];
-            }
-        } elseif ($denpyoSumInfo['消費税計算方法区分'] === '1') {
-            //インボイス対応後、税抜計算
-            $tempInfo["合計欄_右_ラベル_$index"] = '税抜合計';
-            $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_税抜合計'];
-            $index++;
-            if ($denpyoSumInfo['合計欄_旧税率_税抜合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '旧税率税抜合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_税抜合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_軽減税率_税抜合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%税抜合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_税抜合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_標準税率_税抜合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%税抜合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_税抜合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_非課税合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '非課税';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_非課税合計'];
-            }
-        } else {
-            //インボイス対応後、税込計算
-            $tempInfo["合計欄_右_ラベル_$index"] = '税込合計';
-            $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_税込合計'];
-            $index++;
-            if ($denpyoSumInfo['合計欄_旧税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '旧税率税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_旧税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_軽減税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_軽減税率_税率値'] . '%税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_軽減税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_標準税率_税込合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = (int)$denpyoSumInfo['合計欄_標準税率_税率値'] . '%税込合計';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_標準税率_税込合計'];
-                $index++;
-            }
-            if ($denpyoSumInfo['合計欄_非課税合計'] !== '0') {
-                $tempInfo["合計欄_右_ラベル_$index"] = '非課税';
-                $tempInfo["合計欄_右_金額_$index"] = $denpyoSumInfo['合計欄_非課税合計'];
-            }
-        }
-        return $tempInfo;
-    }
-
-    /**
      * 伝票履歴取得処理。
      *
      *
      * @param array $requestData 画面からのリクエストデータ
-     * @param array $tempInfo    伝票別税種別合計情報
      * @return array
      * @throws AspitNoRecordException レコードなし時。
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectLastDenpyo(array $requestData, array $tempInfo): array
+    private function selectLastDenpyo(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -702,30 +501,6 @@ SELECT
 ,[V_HF].[MST_仕入先名] AS [仕入先名]
 ,[V_HF].[MST_営業所名] AS [営業所名]
 ,[V_HF].[出荷日] AS [納品日]
-,:leftLabel_1 AS [合計欄_左_ラベル_1]
-,:leftLabel_2 AS [合計欄_左_ラベル_2]
-,:leftLabel_3 AS [合計欄_左_ラベル_3]
-,:leftLabel_4 AS [合計欄_左_ラベル_4]
-,:leftMoney_1 AS [合計欄_左_金額_1]
-,:leftMoney_2 AS [合計欄_左_金額_2]
-,:leftMoney_3 AS [合計欄_左_金額_3]
-,:leftMoney_4 AS [合計欄_左_金額_4]
-,:centerLabel_1 AS [合計欄_中_ラベル_1]
-,:centerLabel_2 AS [合計欄_中_ラベル_2]
-,:centerLabel_3 AS [合計欄_中_ラベル_3]
-,:centerLabel_4 AS [合計欄_中_ラベル_4]
-,:centerMoney_1 AS [合計欄_中_金額_1]
-,:centerMoney_2 AS [合計欄_中_金額_2]
-,:centerMoney_3 AS [合計欄_中_金額_3]
-,:centerMoney_4 AS [合計欄_中_金額_4]
-,:rightLabel_1 AS [合計欄_右_ラベル_1]
-,:rightLabel_2 AS [合計欄_右_ラベル_2]
-,:rightLabel_3 AS [合計欄_右_ラベル_3]
-,:rightLabel_4 AS [合計欄_右_ラベル_4]
-,:rightMoney_1 AS [合計欄_右_金額_1]
-,:rightMoney_2 AS [合計欄_右_金額_2]
-,:rightMoney_3 AS [合計欄_右_金額_3]
-,:rightMoney_4 AS [合計欄_右_金額_4]
 ,[V_HF].[企業CD]
 ,[V_HF].[営業所CD]
 ,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
@@ -736,30 +511,6 @@ SELECT
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('leftLabel_1', $tempInfo['合計欄_左_ラベル_1']);
-        $stmt->bindStrValue('leftLabel_2', $tempInfo['合計欄_左_ラベル_2']);
-        $stmt->bindStrValue('leftLabel_3', $tempInfo['合計欄_左_ラベル_3']);
-        $stmt->bindStrValue('leftLabel_4', $tempInfo['合計欄_左_ラベル_4']);
-        $stmt->bindDecValue('leftMoney_1', $tempInfo['合計欄_左_金額_1']);
-        $stmt->bindDecValue('leftMoney_2', $tempInfo['合計欄_左_金額_2']);
-        $stmt->bindDecValue('leftMoney_3', $tempInfo['合計欄_左_金額_3']);
-        $stmt->bindDecValue('leftMoney_4', $tempInfo['合計欄_左_金額_4']);
-        $stmt->bindStrValue('centerLabel_1', $tempInfo['合計欄_中_ラベル_1']);
-        $stmt->bindStrValue('centerLabel_2', $tempInfo['合計欄_中_ラベル_2']);
-        $stmt->bindStrValue('centerLabel_3', $tempInfo['合計欄_中_ラベル_3']);
-        $stmt->bindStrValue('centerLabel_4', $tempInfo['合計欄_中_ラベル_4']);
-        $stmt->bindDecValue('centerMoney_1', $tempInfo['合計欄_中_金額_1']);
-        $stmt->bindDecValue('centerMoney_2', $tempInfo['合計欄_中_金額_2']);
-        $stmt->bindDecValue('centerMoney_3', $tempInfo['合計欄_中_金額_3']);
-        $stmt->bindDecValue('centerMoney_4', $tempInfo['合計欄_中_金額_4']);
-        $stmt->bindStrValue('rightLabel_1', $tempInfo['合計欄_右_ラベル_1']);
-        $stmt->bindStrValue('rightLabel_2', $tempInfo['合計欄_右_ラベル_2']);
-        $stmt->bindStrValue('rightLabel_3', $tempInfo['合計欄_右_ラベル_3']);
-        $stmt->bindStrValue('rightLabel_4', $tempInfo['合計欄_右_ラベル_4']);
-        $stmt->bindDecValue('rightMoney_1', $tempInfo['合計欄_右_金額_1']);
-        $stmt->bindDecValue('rightMoney_2', $tempInfo['合計欄_右_金額_2']);
-        $stmt->bindDecValue('rightMoney_3', $tempInfo['合計欄_右_金額_3']);
-        $stmt->bindDecValue('rightMoney_4', $tempInfo['合計欄_右_金額_4']);
         $stmt->bindIntValue('kigyoCode', $requestData['kigyoCode']);
         $stmt->bindIntValue('denpyoNo', $requestData['denpyoNo']);
         $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
@@ -849,13 +600,13 @@ SQL;
     public function selectHistoryDenpyoList(array $requestData): array
     {
         $denpyoData = [];
-
+        $dao = new NouhinMeisaiDao($this->info);
         //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
         //ヘッダーを取得
         $headerData = $this->selectHistoryDenpyo($requestData);
         foreach ($headerData as $row) {
             //伝票別税種別合計情報を取得
-            $row += $this->selectDenpyoTaxRateSum($this->selectHistoryDenpyoSumInfo($row));
+            $row += $dao->selectDenshiChoboInvoiceTaxTotalData_shiiresaki($row['企業CD'], $row['伝票番号'], $row['改訂番号']);
             //伝票毎に明細を取得
             $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
             $row += ['MeisaiList' => $denpyoMeisaiData];
@@ -914,65 +665,6 @@ SQL;
         //１行の全項目取得用
         return $stmt->selectArrayData();
 
-    }
-
-    /**
-     * 伝票詳細履歴レイヤー用、伝票別税種別合計情報を取得
-     *
-     * @param array $row selectHistoryDenpyo()で取得した履歴伝票
-     * @return  array 伝票別税種別合計情報
-     * @throws AspitDatabaseException|AspitNoRecordException DBエラー発生時
-     */
-    private function selectHistoryDenpyoSumInfo(array $row): array
-    {
-        //伝票別税種別合計情報を取得
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [V_LOG_HF].企業CD
- ,[V_LOG_HF].企業伝票番号
- ,[V_LOG_HF].[MST_消費税計算区分] AS [税出力区分]
- ,[V_LOG_HF].[店舗伝票金額_内税込] AS 合計金額
- ,[V_LOG_HF].[店舗伝票金額_税抜] AS [合計欄_税抜合計]
- ,[V_LOG_HF].[店舗伝票金額_消費税] AS [合計欄_消費税]
- ,[V_LOG_HF].[店舗伝票金額_税込] AS [合計欄_税込合計]
- ,[V_LOG_HF].[店舗伝票金額_旧税率_税抜] AS [合計欄_旧税率_税抜合計]
- ,[V_LOG_HF].[店舗伝票金額_旧税率_消費税] AS [合計欄_旧税率_消費税]
- ,[V_LOG_HF].[店舗伝票金額_旧税率_税込] AS [合計欄_旧税率_税込合計]
- ,[V_LOG_HF].[店舗伝票金額_旧税率_内税対象] + [V_LOG_HF].[店舗伝票金額_旧税率_外税対象] AS [合計欄_旧税率_内税込合計]
- ,CASE WHEN  [V_LOG_HF].[店舗伝票金額_旧税率_税込]  = 0 THEN [V_LOG_HF].[消費税率_軽減] ELSE 0 END AS 合計欄_軽減税率_税率値
- ,[V_LOG_HF].[店舗伝票金額_軽減税率_税抜] AS [合計欄_軽減税率_税抜合計]
- ,[V_LOG_HF].[店舗伝票金額_軽減税率_消費税] AS [合計欄_軽減税率_消費税]
- ,[V_LOG_HF].[店舗伝票金額_軽減税率_税込] AS [合計欄_軽減税率_税込合計]
- ,[V_LOG_HF].[店舗伝票金額_軽減税率_内税対象] + [V_LOG_HF].[店舗伝票金額_軽減税率_外税対象] AS [合計欄_軽減税率_内税込合計]
- ,CASE WHEN [V_LOG_HF].[店舗伝票金額_旧税率_税込] = 0 THEN [V_LOG_HF].[消費税率] ELSE 0 END AS 合計欄_標準税率_税率値
- ,[V_LOG_HF].[店舗伝票金額_標準税率_税抜] AS [合計欄_標準税率_税抜合計]
- ,[V_LOG_HF].[店舗伝票金額_標準税率_消費税] AS [合計欄_標準税率_消費税]
- ,[V_LOG_HF].[店舗伝票金額_標準税率_税込] AS [合計欄_標準税率_税込合計]
- ,[V_LOG_HF].[店舗伝票金額_標準税率_内税対象] + [V_LOG_HF].[店舗伝票金額_標準税率_外税対象] AS [合計欄_標準税率_内税込合計]
- ,[V_LOG_HF].[店舗伝票金額_非課税対象] AS [合計欄_非課税合計]
- ,[V_LOG_HF].[MST_消費税計算方法区分] AS [消費税計算方法区分]
- ,LEFT(dbo.fn_GetGetsudoHanni2([M_企業仕入先].[消費税計算方法切替月度],[M_企業仕入先].[締日],1), 10) AS [消費税計算方法切替日]
- ,[V_LOG_HF].旧税率ﾌﾗｸﾞ
- ,[V_LOG_HF].売上日
- FROM [VJ_履歴_電子帳簿データHF_納品明細書_仕入先] AS V_LOG_HF WITH(NOLOCK)
- INNER JOIN [M_企業仕入先] WITH(NOLOCK)
-    ON [M_企業仕入先].[企業CD] = [V_LOG_HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [V_LOG_HF].[仕入先CD]
- WHERE [V_LOG_HF].[企業CD] = :kigyoCode
-   AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
-   AND [V_LOG_HF].[仕入先CD] = :shiiresakiCode
-   AND [V_LOG_HF].[改訂番号] = :historyNo
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $row['企業CD']);
-        $stmt->bindIntValue('denpyoNo', $row['伝票番号']);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('historyNo', $row['改訂番号']);
-        //複数項目取得
-        return $stmt->selectFirstRow();
     }
 
     /**
@@ -1933,8 +1625,9 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [V_HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [V_HF].[企業伝票番号]
- WHERE [作成日時] = :createWTDateTime
-   AND [AspitID] = :aspitId
+ WHERE [W_納品明細書_仕入先].[作成日時] = :createWTDateTime
+   AND [W_納品明細書_仕入先].[AspitID] = :aspitId
+   AND [W_納品明細書_仕入先].[出力] = 1
 SQL;
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
@@ -2197,8 +1890,9 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [V_HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [V_HF].[企業伝票番号]
- WHERE [作成日時] = :createWTDateTime
-   AND [AspitID] = :aspitId
+ WHERE [W_納品明細書_仕入先].[作成日時] = :createWTDateTime
+   AND [W_納品明細書_仕入先].[AspitID] = :aspitId
+   AND [W_納品明細書_仕入先].[出力] = 1
 SQL;
 
         $parameterInfoList = new ParameterInfoList();
@@ -2584,6 +2278,10 @@ SQL;
             $sql .= ' AND [V_HF].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
+        //出荷金額に値が入っている場合、金額非表示企業を取得しない
+        if ($this->notEmpty($criteria['kingakuFrom']) || $this->notEmpty($criteria['kingakuTo'])) {
+            $sql .= ' AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2936,6 +2634,10 @@ SQL;
             $sql .= ' AND [V_HF].[店舗伝票金額_内税込] <= :kingakuTo';
             $parameterInfoList->addIntValue('kingakuTo', $criteria['kingakuTo']);
         }
+        //出荷金額に値が入っている場合、金額非表示企業を取得しない
+        if ($this->notEmpty($criteria['kingakuFrom']) || $this->notEmpty($criteria['kingakuTo'])) {
+            $sql .= ' AND [M_企業仕入先].[店舗仕入単価設定区分] <> 1';
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2946,175 +2648,20 @@ SQL;
     //endregion
 
 
-//region 各種合計データの登録処理
+    //region 各種合計データの登録処理
     /**
      * 伝票別税種別合計情報登録処理。
      *
      * @param string $createDateTime 抽ワークテーブルの[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitNoRecordException レコード無し
      */
-    public function insertSingleWorkTableSumInfo(string $createDateTime, array $requestData)
+    public function insertSingleWorkTableSumInfo(string $createDateTime)
     {
-        $denpyoSumInfoList = $this->selectDenpyoSumInfo($createDateTime, $requestData);
-        if ($denpyoSumInfoList) {
-            foreach ($denpyoSumInfoList as $denpyoSumInfo) {
-                $denpyoSumData = $this->selectDenpyoTaxRateSum($denpyoSumInfo)
-                    + [
-                        '企業CD'   => $denpyoSumInfo['企業CD'],
-                        '伝票番号' => $denpyoSumInfo['伝票番号']
-                    ];
-                $this->updateDenpyoSumInfo($createDateTime, $denpyoSumData, $requestData);
-            }
-        }
+        $dao = new NouhinMeisaiDao($this->info);
+        $dao->updateDenpyoInvoiceTaxTotalData_shiiresaki($createDateTime);
     }
-
-    /**
-     * 伝票別税種別合計情報登録処理。
-     *
-     * @param string $createDateTime 抽ワークテーブルの[作成日時]
-     * @param array  $requestData    画面からのリクエストデータ
-     * @return  array 伝票別税種別合計情報
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectDenpyoSumInfo(string $createDateTime, array $requestData): array
-    {
-        $sql = <<<SQL
-SELECT [企業CD]
-      ,SUM([合計金額]) AS 合計金額
-      ,SUM([合計欄_税抜合計]) AS 合計欄_税抜合計
-      ,SUM([合計欄_消費税]) AS 合計欄_消費税
-      ,SUM([合計欄_税込合計]) AS 合計欄_税込合計
-      ,SUM([合計欄_旧税率_税抜合計]) AS 合計欄_旧税率_税抜合計
-      ,SUM([合計欄_旧税率_消費税]) AS 合計欄_旧税率_消費税
-      ,SUM([合計欄_旧税率_税込合計]) AS 合計欄_旧税率_税込合計
-      ,SUM([合計欄_旧税率_内税込合計]) AS 合計欄_旧税率_内税込合計
-      ,MAX(CASE WHEN [合計欄_旧税率_税込合計] = 0 THEN 合計欄_軽減税率_税率値 ELSE 0 END) AS 合計欄_軽減税率_税率値
-      ,SUM([合計欄_軽減税率_税抜合計]) AS 合計欄_軽減税率_税抜合計
-      ,SUM([合計欄_軽減税率_消費税]) AS 合計欄_軽減税率_消費税
-      ,SUM([合計欄_軽減税率_税込合計]) AS 合計欄_軽減税率_税込合計
-      ,SUM([合計欄_軽減税率_内税込合計]) AS 合計欄_軽減税率_内税込合計
-      ,MAX(CASE WHEN [合計欄_旧税率_税込合計] = 0 THEN 合計欄_標準税率_税率値 ELSE 0 END) AS 合計欄_標準税率_税率値
-      ,SUM([合計欄_標準税率_税抜合計]) AS 合計欄_標準税率_税抜合計
-      ,SUM([合計欄_標準税率_消費税]) AS 合計欄_標準税率_消費税
-      ,SUM([合計欄_標準税率_税込合計]) AS 合計欄_標準税率_税込合計
-      ,SUM([合計欄_標準税率_内税込合計]) AS 合計欄_標準税率_内税込合計
-      ,SUM([合計欄_非課税合計]) AS 合計欄_非課税合計
-      ,[消費税計算方法区分]
-      ,[消費税計算方法切替日]
-      ,[売上日]
-      ,[伝票番号]
-      ,[税出力区分]
-  FROM [SVJ_納品明細書k_通常伝票] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
-   AND [SESSIONID] = :aspitId
-   AND [行番号] = 1
-   AND [選択ﾌﾗｸﾞ] = 1
- GROUP BY
-       [企業CD]
-      ,[伝票番号]
-      ,[税出力区分]
-      ,[消費税計算方法区分]
-      ,[消費税計算方法切替日]
-      ,[売上日]
-      ,[合計欄_軽減税率_税率値]
-      ,[合計欄_標準税率_税率値]
-SQL;
-
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
-
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 伝票別税種別合計情報の取得処理。
-     *
-     * @param string $createDateTime 作成日時
-     * @param array  $tempInfo       伝票別税種別合計情報
-     * @param array  $requestData    画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    private function updateDenpyoSumInfo(string $createDateTime, array $tempInfo, array $requestData)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [SVJ_納品明細書k_通常伝票]
-   SET [合計欄_左_ラベル_1] = :leftLabel_1
-      ,[合計欄_左_ラベル_2] = :leftLabel_2
-      ,[合計欄_左_ラベル_3] = :leftLabel_3
-      ,[合計欄_左_ラベル_4] = :leftLabel_4
-      ,[合計欄_左_金額_1] = :leftMoney_1
-      ,[合計欄_左_金額_2] = :leftMoney_2
-      ,[合計欄_左_金額_3] = :leftMoney_3
-      ,[合計欄_左_金額_4] = :leftMoney_4
-      ,[合計欄_中_ラベル_1] = :centerLabel_1
-      ,[合計欄_中_ラベル_2] = :centerLabel_2
-      ,[合計欄_中_ラベル_3] = :centerLabel_3
-      ,[合計欄_中_ラベル_4] = :centerLabel_4
-      ,[合計欄_中_金額_1] = :centerMoney_1
-      ,[合計欄_中_金額_2] = :centerMoney_2
-      ,[合計欄_中_金額_3] = :centerMoney_3
-      ,[合計欄_中_金額_4] = :centerMoney_4
-      ,[合計欄_右_ラベル_1] = :rightLabel_1
-      ,[合計欄_右_ラベル_2] = :rightLabel_2
-      ,[合計欄_右_ラベル_3] = :rightLabel_3
-      ,[合計欄_右_ラベル_4] = :rightLabel_4
-      ,[合計欄_右_金額_1] = :rightMoney_1
-      ,[合計欄_右_金額_2] = :rightMoney_2
-      ,[合計欄_右_金額_3] = :rightMoney_3
-      ,[合計欄_右_金額_4] = :rightMoney_4
- WHERE [作成日時]   = :createDateTime
-   AND [SESSIONID]  = :aspitId
-   AND [企業CD]     = :kigyoCode
-   AND [伝票番号]   = :denpyoNumber
-   AND [選択ﾌﾗｸﾞ] = 1
-SQL;
-
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
-
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('leftLabel_1', $tempInfo['合計欄_左_ラベル_1']);
-        $stmt->bindStrValue('leftLabel_2', $tempInfo['合計欄_左_ラベル_2']);
-        $stmt->bindStrValue('leftLabel_3', $tempInfo['合計欄_左_ラベル_3']);
-        $stmt->bindStrValue('leftLabel_4', $tempInfo['合計欄_左_ラベル_4']);
-        $stmt->bindDecValue('leftMoney_1', $tempInfo['合計欄_左_金額_1']);
-        $stmt->bindDecValue('leftMoney_2', $tempInfo['合計欄_左_金額_2']);
-        $stmt->bindDecValue('leftMoney_3', $tempInfo['合計欄_左_金額_3']);
-        $stmt->bindDecValue('leftMoney_4', $tempInfo['合計欄_左_金額_4']);
-        $stmt->bindStrValue('centerLabel_1', $tempInfo['合計欄_中_ラベル_1']);
-        $stmt->bindStrValue('centerLabel_2', $tempInfo['合計欄_中_ラベル_2']);
-        $stmt->bindStrValue('centerLabel_3', $tempInfo['合計欄_中_ラベル_3']);
-        $stmt->bindStrValue('centerLabel_4', $tempInfo['合計欄_中_ラベル_4']);
-        $stmt->bindDecValue('centerMoney_1', $tempInfo['合計欄_中_金額_1']);
-        $stmt->bindDecValue('centerMoney_2', $tempInfo['合計欄_中_金額_2']);
-        $stmt->bindDecValue('centerMoney_3', $tempInfo['合計欄_中_金額_3']);
-        $stmt->bindDecValue('centerMoney_4', $tempInfo['合計欄_中_金額_4']);
-        $stmt->bindStrValue('rightLabel_1', $tempInfo['合計欄_右_ラベル_1']);
-        $stmt->bindStrValue('rightLabel_2', $tempInfo['合計欄_右_ラベル_2']);
-        $stmt->bindStrValue('rightLabel_3', $tempInfo['合計欄_右_ラベル_3']);
-        $stmt->bindStrValue('rightLabel_4', $tempInfo['合計欄_右_ラベル_4']);
-        $stmt->bindDecValue('rightMoney_1', $tempInfo['合計欄_右_金額_1']);
-        $stmt->bindDecValue('rightMoney_2', $tempInfo['合計欄_右_金額_2']);
-        $stmt->bindDecValue('rightMoney_3', $tempInfo['合計欄_右_金額_3']);
-        $stmt->bindDecValue('rightMoney_4', $tempInfo['合計欄_右_金額_4']);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('kigyoCode', $tempInfo['企業CD']);
-        $stmt->bindIntValue('denpyoNumber', $tempInfo['伝票番号']);
-        //SQL実行
-        $stmt->executeSql();
-    }
-//endregion
+    //endregion
 
     //region 各種合計データの登録処理
     /**
@@ -4565,7 +4112,7 @@ SQL;
                 if ($key != $row['改ページキー']) {
                     //ページ数をカウントアップ
                     $page += 2;
-                    $denpyoCnt++;
+                    $denpyoCnt = 1;
                 }
                 //ページ数をUpdate
                 //SQL構築
