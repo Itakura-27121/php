@@ -96,8 +96,6 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="calculation-contents">
                         <span id="addCalculationItem_calculationContents"></span>
-                        <br/>
-                        <span id="addCalculationOptionContents"></span>
                     </td>
                 </tr>
             </table>

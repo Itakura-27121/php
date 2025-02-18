@@ -1085,11 +1085,6 @@ function as_loadLayerFormulaSetting(vData) {
             if ($xResultCodeLoadLayerFormulaSetting.val() - 0 !== CODE_SUCCESSFUL) {
                 $("#resultContainer").removeClass("criteria-group-content").empty();
             }
-            if ($("#calcOptionIfMinus").prop("checked")) {
-                $("#addCalculationOptionContents").text("※計算結果＜0ならば、計算結果を0に置き換える");
-            } else {
-                $("#addCalculationOptionContents").text("");
-            }
         }
         , error: () => {
             //Ajaxエラー
