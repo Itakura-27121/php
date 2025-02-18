@@ -352,6 +352,96 @@ SQL;
         return $stmt->selectArrayData();
     }
 
+    /**
+     * 計算式設定情報の更新処理。
+     *
+     * @param array $meisaiFormData
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateWorkFormula(array $meisaiFormData)
+    {
+        //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
+        //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
+        $this->deletePatternDetailCalculationWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode'], $meisaiFormData['hidItemCode']);
+
+        for ($colIndex = 1; $colIndex <= self::MAX_COL_INDEX; $colIndex++) {
+            //計算入力値が非活性の場合、規定値をセット
+            $meisaiFormData += ['calculationInput_' . $colIndex => '0'];
+            $formulaData = [];
+            $formulaData['計算項目順'] = $colIndex;
+            $formulaData['計算View項目名'] = $meisaiFormData['calculationItemName_' . $colIndex];
+            $formulaData['計算入力値'] = $meisaiFormData['calculationInput_' . $colIndex];
+            $formulaData['計算演算子'] = $meisaiFormData['operator_' . $colIndex];
+            $formulaData['左括弧'] = $meisaiFormData['leftBracket_' . $colIndex];
+            $formulaData['右括弧'] = $meisaiFormData['rightBracket_' . $colIndex];
+            if (!$meisaiFormData['calculationItemName_' . ($colIndex + 1)]) {
+                //次の計算View項目名が空白の場合、計算演算子は「なし」とする
+                $formulaData['計算演算子'] = '0';
+            }
+            if ($formulaData['計算View項目名']) {
+                //計算View項目名が空白でない場合、[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録
+                $this->logger->debug('Tmfj60Dao->insertPatternDetailCalculationWorkFromFormData：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録');
+                $this->insertPatternDetailCalculationWorkFromFormData($meisaiFormData, $formulaData);
+            } else {
+                break;
+            }
+        }
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード登録処理。
+     *
+     * @param array $meisaiFormData
+     * @param array $formulaData
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPatternDetailCalculationWorkFromFormData(array $meisaiFormData, array $formulaData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 (
+作成日時
+, AspitId
+, パターンCD
+, 項目CD
+, 計算項目順
+, 計算View項目名
+, 計算入力値
+, 計算演算子
+, 左括弧
+, 右括弧
+) VALUES (
+:createDateTime
+, :aspitId
+, :patternCode
+, :itemCode
+, :calculationOrder
+, :calculationItemName
+, :calculationInput
+, :operator
+, :leftBracket
+, :rightBracket
+)
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $meisaiFormData['hidCreateDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
+        $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
+        $stmt->bindIntValue('calculationOrder', $formulaData['計算項目順']);
+        $stmt->bindStrValue('calculationItemName', $formulaData['計算View項目名']);
+        $stmt->bindDecValue('calculationInput', $formulaData['計算入力値']);
+        $stmt->bindIntValue('operator', $formulaData['計算演算子']);
+        $stmt->bindIntValue('leftBracket', $formulaData['左括弧']);
+        $stmt->bindIntValue('rightBracket', $formulaData['右括弧']);
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //region ワークテーブルの操作関連のメソッド群
