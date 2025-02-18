@@ -208,6 +208,19 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#addCalculationItemForm input, #addCalculationItemForm select", function () {
         isModified_formulaSettingForm = true;
     });
+    //計算項目追加レイヤ：演算子、括弧
+    $(document).on("change", ".operatorOrBracket", function () {
+        asEditFormula();
+    });
+    //計算項目追加レイヤ：入力値
+    $(document).on("blur", ".calculationInput", function () {
+        asEditFormula();
+    });
+    //計算項目追加レイヤ：計算項目
+    $(document).on("change", ".calculationItemName", function () {
+        asTxtDisabled(this);
+        asEditFormula();
+    });
 
     return true;
 }
@@ -1175,6 +1188,23 @@ function asGetInput($vCalculationItemName, $vCalculationInput) {
         return $vCalculationInput.val();
     } else {
         return $vCalculationItemName.val();
+    }
+}
+
+/**
+ * 入力値項目の活性・非活性処理。
+ *
+ * @param $vObj
+ */
+function asTxtDisabled($vObj) {
+    let xIdx = $vObj.id.split("_")[1];
+
+    if ($("#calculationItemName_" + xIdx).val() === CALCULATION_ITEM_INPUT) {
+        //「(入力値)」が選択された場合、入力項目を活性化
+        $("#calculationInput_" + xIdx).prop("disabled", false);
+    } else {
+        //「(入力値)」以外が選択された場合、入力項目を非活性化
+        $("#calculationInput_" + xIdx).prop("disabled", true);
     }
 }
 
