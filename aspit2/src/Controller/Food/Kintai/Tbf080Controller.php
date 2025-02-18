@@ -35,11 +35,12 @@ use Cake\Http\Response;
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  * @version  Rev 24.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
  * @version  Rev 24.1.23  V2A9-870 勤怠締プログラム強化（s-1270） by 森口
+ * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.1.16';
+    const REVISION = '25.2.18';
 
     //region 定数
     /** 処理区分 */
@@ -540,7 +541,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                 $html .= '<input type="hidden" name="hidShimeTani"  id="hidShimeTani"  value="' . $meisaiFormData['shimeTani'] . '">';
             }
             $html .= '<input type="hidden" name="hidKigyoCode"  id="hidKigyoCode"  value="' . $meisaiFormData['kigyoCode'] . '">';
-            $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="'. $meisaiFormData['shoriKubun'] . '"/>';
+            $html .= '<input type="hidden" name="hidShoriKbn" id="hidShoriKbn" value="' . $meisaiFormData['shoriKubun'] . '"/>';
             $html .= '<input type="hidden" name="hidJugyoinMaster"  id="hidJugyoinMaster"  value="' . $meisaiFormData['jugyoinMaster'] . '">';
             $html .= '</div>';
             $meisaiHtml .= $html;
@@ -1248,7 +1249,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     //社員マスタ復元実行時
                                     if ($isRestorationSuccess) {
                                         $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                                        $shainText .= $restorationDate. '</div>';
+                                        $shainText .= $restorationDate . '</div>';
                                     }
                                     //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                                     if ($isRestorationError) {
@@ -1270,7 +1271,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         //社員マスタ復元実行時
                         if ($isRestorationSuccess) {
                             $shainText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                            $shainText .= $restorationDate .'</div>';
+                            $shainText .= $restorationDate . '</div>';
                         }
                         //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                         if ($isRestorationError) {
@@ -1538,7 +1539,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                                     $paChecked = '';
                                     if ($isRestorationSuccessPa) {
                                         $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                                        $paText .= $restorationDatePa .'</div>';
+                                        $paText .= $restorationDatePa . '</div>';
                                     }
                                     //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                                     if ($isRestorationErrorPa) {
@@ -1561,7 +1562,7 @@ class Tbf080Controller extends BaseAspitKintaiController
                         //社員マスタ復元実行時
                         if ($isRestorationSuccessPa) {
                             $paText .= '<div class="font_red">従業員マスタは勤怠締解除時に戻りました。<br>締解除時時間： ';
-                            $paText .= $restorationDatePa .'</div>';
+                            $paText .= $restorationDatePa . '</div>';
                         }
                         //「締解除時に戻す」選択時にM_勤怠締復元月度別社員履歴に復元データが無い場合
                         if ($isRestorationErrorPa) {
