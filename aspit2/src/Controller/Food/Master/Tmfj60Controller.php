@@ -548,29 +548,17 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $meisaiFormData = $this->request->getData();
         $dao = new Tmfj60Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
-            }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfj60Controller->updateFormulaSetting：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
+            $dao->updateWorkFormula($meisaiFormData);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '計算式を一時保存しました。';
+            if ($meisaiFormData['hidHeaderItemName'] !== '') {
+                $resultMessage = 'ヘッダ項目名：' . $meisaiFormData['hidHeaderItemName'] . '　' . $resultMessage;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理エラー', $e);

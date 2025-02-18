@@ -1212,7 +1212,6 @@ function asTxtDisabled($vObj) {
  */
 function asOnClick_updateFormulaSetting() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_updateFormulaSetting() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
@@ -1226,7 +1225,7 @@ function asOnClick_updateFormulaSetting() {
     isModified_formulaSettingForm = false;
 
     //更新実行
-    as_updateFormulaSetting(aspit.getFormData(dataForm, null, null));
+    as_updateFormulaSetting(aspit.getFormData(addCalculationItemForm, null, null));
 }
 
 /**
@@ -1235,22 +1234,97 @@ function asOnClick_updateFormulaSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_configFormula() {
+    let xLeftCnt = 0;
+    let xRightCnt = 0;
+    for (let xIdx = 1; xIdx <= MAX_COL_INDEX; xIdx++) {
+        let $xCalculationItemName = $("#calculationItemName_" + xIdx);
+        let $xCalculationInput = $("#calculationInput_" + xIdx);
+        //計算項目設定不正チェック
+        if ($xCalculationItemName.val() === "") {
+            if (asCheckSelectCalculationItemName(xIdx + 1)) {
+                alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "計算項目" + xIdx));
+                aspit.setFocus($xCalculationItemName);
+                return false;
+            } else {
+                //これ以降の計算項目は選択なしのため、処理を抜ける
+                break;
+            }
+        }
+        //計算入力値の未入力チェック
+        if ($xCalculationItemName.val() === CALCULATION_ITEM_INPUT && $.trim($xCalculationInput.val()) === "") {
+            alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "値"));
+            aspit.setFocus($xCalculationInput);
+            return false;
+        }
+        //入力値のチェック
+        if ($xCalculationItemName.val() === CALCULATION_ITEM_INPUT) {
+            if (!aspit.validateNumeric($xCalculationInput, "入力値", 7, 2)) {
+                return false;
+            }
+            if ($xCalculationInput.val() - 0 < 0.01) {
+                alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "0より大きい数値"));
+                aspit.setFocus($xCalculationInput);
+                return false;
+            }
+        }
+        //左右の括弧の整合性をチェック
+        xLeftCnt += $("#leftBracket_" + xIdx).val() - 0;
+        xRightCnt += $("#rightBracket_" + xIdx).val() - 0;
+        if (xRightCnt > xLeftCnt) {
+            alert("括弧の指定が正しくありません。");
+            aspit.setFocus($("#leftBracket_1"));
+            return false;
+        }
+    }
+    //左右の括弧の数をチェック
+    xLeftCnt = 0;
+    xRightCnt = 0;
+    $(".leftBracket").each(function () {
+        let xCalculationItemName = $(this).parent().find(".xCalculationItemName").val();
+        if (xCalculationItemName !== "") {
+            xLeftCnt += $(this).val() - 0;
+        }
+    });
+    $(".rightBracket").each(function () {
+        let xCalculationItemName = $(this).parent().find(".xCalculationItemName").val();
+        if (xCalculationItemName !== "") {
+            xRightCnt += $(this).val() - 0;
+        }
+    });
+    if (xLeftCnt !== xRightCnt) {
+        alert("左右の括弧の数が正しくありません。");
+        aspit.setFocus($("#leftBracket_1"));
+        return false;
+    }
     //チェックOK
     return true;
 }
 
 /**
- * 更新実行処理。
+ * 計算項目の選択チェック。
+ *
+ * @param vIdx
+ */
+function asCheckSelectCalculationItemName(vIdx) {
+    for (let xIdx = vIdx; xIdx <= MAX_COL_INDEX; xIdx++) {
+        if ($("#calculationItemName_" + xIdx).val() !== "") {
+            //選択あり
+            return true;
+        }
+    }
+    //選択なし
+    return false;
+}
+
+/**
+ * 計算式設定情報更新実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_updateFormulaSetting(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
+    //メッセージを非表示
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1262,8 +1336,8 @@ function as_updateFormulaSetting(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
+            aspit.closeLayer(1);
             asShowMainMessage(json.resultMessage);
-            //TODO 呼び出す画面違ってそう→　as_loadSelectingItem(aspit.getFormData(null, null, null));
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
