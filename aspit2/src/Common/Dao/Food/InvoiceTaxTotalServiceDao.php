@@ -17,7 +17,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 25.2.17   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
-class InvoiceTaxTotalService extends BaseAspitFoodDao
+class InvoiceTaxTotalServiceDao extends BaseAspitFoodDao
 {
     /**
      * コンストラクタ。
@@ -41,8 +41,9 @@ class InvoiceTaxTotalService extends BaseAspitFoodDao
         //伝票別税種別合計情報の取得
         $denpyoSumInfo = $this->selectDenpyoSumInfo_kigyo($createDateTime);
         if ($denpyoSumInfo) {
-            //伝票別税種別合計情報の更新
-            $denpyoSumInfo = $this->denpyoSumInfo($denpyoSumInfo, false);
+            //伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を取得
+            $denpyoSumInfo = $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, false);
+            //伝票別税種別合計情報を更新
             $this->updateDenpyo_kigyo($createDateTime, $denpyoSumInfo);
         }
 
@@ -110,13 +111,13 @@ SQL;
     }
 
     /**
-     * 伝票別税種別合計情の内容を配列にいれる
+     * 伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を作成して返却する
      *
      * @param array $denpyoSumInfo 伝票別税種別合計情報
      * @param bool  $isShiiresaki  true:仕入先、false:企業
      * @return array ワークテーブル登録用伝票別税種別合計情報
      */
-    public function denpyoSumInfo(array $denpyoSumInfo, bool $isShiiresaki): array
+    public function convertToDenpyoSumInfoForWT(array $denpyoSumInfo, bool $isShiiresaki): array
     {
         //1：合計行、2：旧税率、3：軽減/標準/非課税
         $tempInfo = [
@@ -350,8 +351,9 @@ SQL;
         //伝票別税種別合計情報の取得
         $denpyoSumInfo = $this->selectDenpyoSumInfo_shiiresaki($createDateTime);
         if ($denpyoSumInfo) {
-            //伝票別税種別合計情報の更新
-            $denpyoSumInfo = $this->denpyoSumInfo($denpyoSumInfo, true);
+            //伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を取得
+            $denpyoSumInfo = $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, true);
+            //伝票別税種別合計情報を更新
             $this->updateDenpyo_shiiresaki($createDateTime, $denpyoSumInfo);
         }
 
@@ -503,15 +505,16 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function denshiChoboDenpyoData_kigyo(string $denpyoNo, string $historyNo = null): array
+    public function selectDenshiChoboDenpyoData_kigyo(string $denpyoNo, string $historyNo = null): array
     {
         //伝票別税種別合計情報の取得
-        $denpyoSumInfo = $this->selectDenshiChoboDenpyoData_kigyo($denpyoNo, $historyNo);
+        $denpyoSumInfo = $this->selectDenshiChoboDenpyoSumInfo_kigyo($denpyoNo, $historyNo);
         if ($denpyoSumInfo) {
-            //伝票別税種別合計情報の更新
-            return $this->denpyoSumInfo($denpyoSumInfo, false);
+            //伝票別税種別合計情報を元に、画面表示用伝票別税種別合計情報を取得
+            return $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, false);
+        } else {
+            return [];
         }
-        return [];
     }
 
     /**
@@ -524,7 +527,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    private function selectDenshiChoboDenpyoData_kigyo(string $denpyoNo, string $historyNo = null): array
+    private function selectDenshiChoboDenpyoSumInfo_kigyo(string $denpyoNo, string $historyNo = null): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -590,15 +593,16 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    public function denshiChoboDenpyoData_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
+    public function selectDenshiChoboDenpyoData_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
     {
         //伝票別税種別合計情報の取得
-        $denpyoSumInfo = $this->selectDenshiChoboDenpyoData_shiiresaki($kigyoCode, $denpyoNo, $historyNo);
+        $denpyoSumInfo = $this->selectDenshiChoboDenpyoSumInfo_shiiresaki($kigyoCode, $denpyoNo, $historyNo);
         if ($denpyoSumInfo) {
-            //伝票別税種別合計情報の更新
-            return $this->denpyoSumInfo($denpyoSumInfo, true);
+            //伝票別税種別合計情報を元に、画面表示用伝票別税種別合計情報を取得
+            return $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, true);
+        } else {
+            return [];
         }
-        return [];
     }
 
     /**
@@ -612,7 +616,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitNoRecordException レコード無し
      */
-    private function selectDenshiChoboDenpyoData_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
+    private function selectDenshiChoboDenpyoSumInfo_shiiresaki(string $kigyoCode, string $denpyoNo, string $historyNo = null): array
     {
         //SQL構築
         $sql = <<<SQL

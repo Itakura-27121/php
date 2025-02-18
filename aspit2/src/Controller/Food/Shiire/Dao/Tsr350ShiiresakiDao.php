@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Shiire\Dao;
 
 //インポート
-use App\Common\Dao\Food\InvoiceTaxTotalService;
+use App\Common\Dao\Food\InvoiceTaxTotalServiceDao;
 use App\Common\Dao\Food\WBatchCriteriaDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\LStatusCode;
@@ -465,11 +465,11 @@ SQL;
      */
     public function selectLatestDenpyoList(array $requestData): array
     {
-        $invoiceTaxTotalService = new InvoiceTaxTotalService($this->info);
+        $dao = new InvoiceTaxTotalServiceDao($this->info);
         //最新伝票を取得(S_電子帳簿データ_納品明細書_企業から)
         $denpyoData = $this->selectLastDenpyo($requestData);
         //伝票別税種別合計情報を取得
-        $denpyoData += $invoiceTaxTotalService->denshiChoboDenpyoData_shiiresaki($requestData['kigyoCode'], $requestData['denpyoNo']);
+        $denpyoData += $dao->selectDenshiChoboDenpyoData_shiiresaki($requestData['kigyoCode'], $requestData['denpyoNo']);
         $denpyoMeisaiData = $this->selectLastDenpyoMeisai($requestData);
         $denpyoData += ['MeisaiList' => $denpyoMeisaiData];
 
@@ -600,13 +600,13 @@ SQL;
     public function selectHistoryDenpyoList(array $requestData): array
     {
         $denpyoData = [];
-        $invoiceTaxTotalService = new InvoiceTaxTotalService($this->info);
+        $dao = new InvoiceTaxTotalServiceDao($this->info);
         //履歴伝票を取得(S_履歴_電子帳簿データ_納品明細書_企業から)
         //ヘッダーを取得
         $headerData = $this->selectHistoryDenpyo($requestData);
         foreach ($headerData as $row) {
             //伝票別税種別合計情報を取得
-            $row += $invoiceTaxTotalService->denshiChoboDenpyoData_shiiresaki($row['企業CD'], $row['伝票番号'], $row['改訂番号']);
+            $row += $dao->selectDenshiChoboDenpyoData_shiiresaki($row['企業CD'], $row['伝票番号'], $row['改訂番号']);
             //伝票毎に明細を取得
             $denpyoMeisaiData = $this->selectHistoryDenpyoMeisai($row);
             $row += ['MeisaiList' => $denpyoMeisaiData];
@@ -2658,7 +2658,7 @@ SQL;
      */
     public function insertSingleWorkTableSumInfo(string $createDateTime)
     {
-        $dao = new InvoiceTaxTotalService($this->info);
+        $dao = new InvoiceTaxTotalServiceDao($this->info);
         $dao->updateDenpyoData_shiiresaki($createDateTime);
     }
     //endregion

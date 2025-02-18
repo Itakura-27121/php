@@ -12,7 +12,7 @@ use App\Common\Dao\Food\LPreviewLogDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Dao\Food\MTenpoDao;
-use App\Common\Dao\Food\SSingleDenpyoDao;
+use App\Common\Dao\Food\InvoiceTaxTotalServiceDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\DenpyoTypeKubun;
 use App\Common\Enum\UserType;
@@ -3380,7 +3380,7 @@ SQL;
      */
     public function updateDenpyoSumInfo(string $createDateTime)
     {
-        $dao = new SSingleDenpyoDao($this->info);
+        $dao = new InvoiceTaxTotalServiceDao($this->info);
         $dao->updateDenpyoData_kigyo($createDateTime);
     }
 
