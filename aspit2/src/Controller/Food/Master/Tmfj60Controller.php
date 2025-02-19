@@ -402,13 +402,13 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $meisaiFormData = $this->request->getData();
         $dao = new Tmfj60Dao($this);
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
-            $settingList = $dao->selectSettingList();
+            //TODO: 画面表示に必要な情報の取得(メモ：不要かも)
+            //$settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -417,8 +417,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'meisaiFormData'));
     }
 
     /**
