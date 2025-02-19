@@ -1702,19 +1702,19 @@ PARTS;
             $sql .= <<<PARTS
   LEFT JOIN (
       SELECT
-      {$tableNameHF}.企業CD
-      ,{$tableName}.企業伝票番号
-      ,{$tableNameHF}.店舗CD
-      ,{$tableName}.企業食材CD
-      ,{$tableNameHF}.仕入日
-      ,{$tableNameHF}.仕入先CD
-      ,{$tableName}.行番号
-      ,{$tableName}.店舗仕入単価
-      ,{$tableName}.仕入単価
-      FROM {$tableNameHF} WITH(NOLOCK)
-      LEFT JOIN {$tableName} WITH(NOLOCK)
-      ON {$tableNameHF}.企業CD = {$tableName}.企業CD
-      AND {$tableNameHF}.企業伝票番号 = {$tableName}.企業伝票番号
+      [伝票HF].企業CD
+      ,[伝票MF].企業伝票番号
+      ,[伝票HF].店舗CD
+      ,[伝票MF].企業食材CD
+      ,[伝票HF].仕入日
+      ,[伝票HF].仕入先CD
+      ,[伝票MF].行番号
+      ,[伝票MF].店舗仕入単価
+      ,[伝票MF].仕入単価
+      FROM {$tableNameHF} AS [伝票HF] WITH(NOLOCK)
+      LEFT JOIN {$tableName} AS [伝票MF] WITH(NOLOCK)
+      ON [伝票HF].企業CD = [伝票MF].企業CD
+      AND [伝票HF].企業伝票番号 = [伝票MF].企業伝票番号
   ) AS [伝票]
       ON [伝票].[企業CD] = 店舗使用食材.[企業CD]
      AND [伝票].[店舗CD] = 店舗使用食材.[店舗CD]
