@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Dao\Tmfj60Dao;
 use App\View\AspitFoodView;
 
 /**
@@ -33,10 +34,10 @@ use App\View\AspitFoodView;
                         <td>
                             <?php if ($pattern['出力単位区分'] === "1"): ?>
                                 <div class="item-radio">
-                                    <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $patternDetail[0]['出力形式']]) ?>
+                                    <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $pattern['出力形式'], 'class' => 'outputTypeRadio']) ?>
                                 </div>
                             <?php else: ?>
-                                メール本文
+                                メール本文<input type="hidden" name="outputType" value="<?= h($pattern['出力形式']) ?>"/>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -104,7 +105,14 @@ use App\View\AspitFoodView;
             </div>
             <div>
                 <div class="flexbox-space-between all-action">
-                    <div>TODO</div>
+                    <?php if ($pattern['出力単位区分'] === "1"): ?>
+                        <?php $detailCount = count($patternDetail);
+                        if ($detailCount < Tmfj60Dao::PATTERN_ITEM_MAX_COUNT): ?>
+                            <div>残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
+                        <?php else: ?>
+                            <div>既に7項目選択しているため追加できません</div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <div id="cancelItemAll" class="reset-criteria-button text-button action-text-button">
                         全て解除
                     </div>

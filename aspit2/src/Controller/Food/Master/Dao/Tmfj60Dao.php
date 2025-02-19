@@ -49,6 +49,9 @@ class Tmfj60Dao extends BaseAspitFoodDao
     /** @var string 処理モード：削除 */
     const SHORI_MODE_DELETE = '3';
 
+    //項目最大選択数(店舗単位出力の場合)
+    const PATTERN_ITEM_MAX_COUNT = 7;
+
     //計算項目順の最大値
     const MAX_COL_INDEX = 15;
 

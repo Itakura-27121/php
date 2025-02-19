@@ -135,6 +135,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->addJsStringParameter('SHORI_MODE_COPY', Tmfj60Dao::SHORI_MODE_COPY);
             $this->addJsStringParameter('SHORI_MODE_COPY_TEXT', Tmfj60Dao::SHORI_MODE_COPY_TEXT);
             $this->addJsStringParameter('SHORI_MODE_DELETE', Tmfj60Dao::SHORI_MODE_DELETE);
+            $this->addJsNumberParameter('PATTERN_ITEM_MAX_COUNT', Tmfj60Dao::PATTERN_ITEM_MAX_COUNT);
             $this->addJsNumberParameter('MAX_COL_INDEX', Tmfj60Dao::MAX_COL_INDEX);
 
             //・画面固有View変数の初期化
