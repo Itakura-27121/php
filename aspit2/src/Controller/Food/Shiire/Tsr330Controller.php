@@ -367,11 +367,11 @@ class Tsr330Controller extends BaseAspitShiireController
             $createDateTime = $meisaiFormData['createDateTime'];
             $newPageMethod = $meisaiFormData['newPageMethod_s'];
             $meisaiOutputContentsMethod = $meisaiFormData['meisaiOutputContentsMethod_s'];
-            if ($meisaiFormData['meisaiOutputContentsMethod_s'] = '5')
+            if ($meisaiFormData['meisaiOutputContentsMethod_s'] === '5') {
                 $meisaiOutputContentsCheckBox = $meisaiFormData['meisaiOutputContentsCheckBox_s'];
-            else
+            } elseif ($meisaiFormData['meisaiOutputContentsMethod_s'] === '10') {
                 $meisaiOutputContentsCheckBox = $meisaiFormData['meisaiOutputContentsCheckBox2_s'];
-
+            }
             //[WS_電子帳簿_検索条件_仕入帳]ワークデータを作成
             $this->logger->debug('Tsr330Controller->insertView02：[WS_電子帳簿_検索条件_仕入帳]ワークデータを作成');
             $dao->insertShiireWorkBySearchCriteria($meisaiFormData['createDateTime'], $meisaiFormData);
