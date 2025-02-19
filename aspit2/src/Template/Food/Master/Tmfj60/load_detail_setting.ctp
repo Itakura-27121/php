@@ -66,7 +66,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">総合計出力</td>
             <td>
                 <div class="item-radio">
-                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['出力形式'])]) ?>
+                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
                 </div>
             </td>
         </tr>
@@ -79,9 +79,9 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                <?= $this->AspitFood->checkbox('salesRanking_1day', ['id' => 'salesRanking_1day', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 累計売上金額
             </td>
             <td class="criteria-cell-label">ランキング数</td>
@@ -131,12 +131,16 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php if ($row['項目区分'] !== "2"): ?>
-                        <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => $row['変換区分']]); ?>
+                        <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => h($row['変換区分'])]); ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->hidden('convertKubun_' . $key, ['val' => h($row['変換区分'])]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
                     <?php if ($row['項目区分'] !== "2"): ?>
-                        <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => $row['接尾語']]); ?>
+                        <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => h($row['接尾語'])]); ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->hidden('suffix_' . $key, ['val' => h($row['接尾語'])]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
@@ -144,6 +148,9 @@ use App\View\AspitFoodView;
                         端数処理：
                         <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数']) === '0' ? '2' : h($row['端数処理桁数'])]); ?>
                         <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分']) === '0' ? '2' : h($row['端数処理区分'])]); ?>
+                    <?php else: ?>
+                        <?= $this->AspitFood->hidden('fractionDigit_' . $key, ['val' => '0']); ?>
+                        <?= $this->AspitFood->hidden('fractionKubun_' . $key, ['val' => '0']); ?>
                     <?php endif; ?>
                 </td>
                 <td>

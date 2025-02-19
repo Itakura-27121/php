@@ -287,25 +287,28 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：パターン設定画面（ステップ４）HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfj60Dao($this);
+        $meisaiFormData = $this->request->getData()
+            + [
+                'salesRanking_1day'  => '0',
+                'salesRanking_total' => '0',
+            ];
 
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-            if ($settingList) {
-                $resultCode = CODE_SUCCESSFUL;
-            } else {
-                $resultCode = CODE_NO_RECORD;
-            }
+            //パターン詳細ワーク更新処理
+            $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：パターン詳細ワーク更新処理');
+            $dao->updateWorkTableForPatternDetail($meisaiFormData);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
+            $pattern = $dao->selectPatternWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode']);
+            $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadCriteriaSetting：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'meisaiFormData', 'pattern'));
     }
 
     /**

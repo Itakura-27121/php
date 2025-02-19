@@ -236,6 +236,50 @@ SQL;
 
     //endregion
 
+    //region loadCriteriaSetting関連のメソッド群
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード更新処理。（ステップ３：詳細設定画面の内容を更新）
+     *
+     * @param array $criteria
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updatePatternWorkFromDetailSetting(array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
+パターン名称 = :patternName
+, 総合計出力ﾌﾗｸﾞ = :totalOutput
+, 明細順区分 = :sort
+, 単日売上ランキング出力ﾌﾗｸﾞ = :salesRanking1dayFlag
+, 累計売上ランキング出力ﾌﾗｸﾞ = :salesRankingTotalFlag
+, ランキング数 = :rankingCount
+, 説明 = :description
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
+
+        $stmt->bindStrValue('patternName', $criteria['patternName']);
+        $stmt->bindIntValue('totalOutput', $criteria['totalOutput']);
+        $stmt->bindIntValue('sort', $criteria['sort']);
+        $stmt->bindIntValue('salesRanking1dayFlag', $criteria['salesRanking_1day']);
+        $stmt->bindIntValue('salesRankingTotalFlag', $criteria['salesRanking_total']);
+        $stmt->bindIntValue('rankingCount', $criteria['rankingCount']);
+        $stmt->bindStrValue('description', $criteria['patternDescription']);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    //endregion
+
     //region loadLayerFormulaSetting関連のメソッド群
 
     /**
@@ -774,7 +818,9 @@ SQL;
         $moveMotoStep = $criteria['moveMotoStep'];
         if ($moveMotoStep === '3') {
             //ステップ3からの遷移時に実施
-            //TODO
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]更新
+            $this->logger->debug('Tmfj60Dao->updatePatternWorkFromDetailSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]更新');
+            $this->updatePatternWorkFromDetailSetting($criteria);
         }
         if ($moveMotoStep === '2' || $moveMotoStep === '3') {
             //ステップ2、ステップ3からの遷移時に実施
@@ -828,7 +874,11 @@ SQL;
         $sql = ' UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET';
         if ($criteria['moveMotoStep'] === '3') {
             //STEP3からの場合は以下を更新
-            //TODO
+            $sql .= '  出力項目名 = :outputItemName';
+            $sql .= ' ,変換区分 = :convertKubun';
+            $sql .= ' ,接尾語 = :suffix';
+            $sql .= ' ,端数処理桁数 = :fractionDigit';
+            $sql .= ' ,端数処理区分 = :fractionKubun';
         } else {
             $sql .= ' wk項目順 = :wkItemOrder';
         }
@@ -845,7 +895,12 @@ SQL;
 
         if ($criteria['moveMotoStep'] === '3') {
             //STEP3の場合は以下を更新
-            //TODO
+            //TODO:セレクトボックスの値を取得できない
+            $stmt->bindStrValue('outputItemName', $criteria['outputItemName_' . $idx]);
+            $stmt->bindIntValue('convertKubun', 0);
+            $stmt->bindStrValue('suffix', $criteria['suffix_' . $idx]);
+            $stmt->bindIntValue('fractionDigit', 0);
+            $stmt->bindIntValue('fractionKubun', 0);
         } else {
             //wk項目順
             if ($this->notEmpty($criteria['itemOrder_' . $idx])) {
