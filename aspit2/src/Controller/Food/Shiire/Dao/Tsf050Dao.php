@@ -41,6 +41,7 @@ use PDO;
  * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  * @version  Rev 24.3.8   V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
  * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
+ * @version  Rev 25.2.18   V2A9-1162 仕入先食材コード変更時の検品処理について（s-1370） by 伊藤
  */
 class Tsf050Dao extends BaseAspitFoodDao
 {
@@ -1631,10 +1632,12 @@ SQL;
         //参照するテーブル名の決定
         if ($requestData->isSelectShiireDenpyo()) {
             $tableName = '[S_仕入伝票MF]';
+            $tableNameHF = '[S_仕入伝票HF]';
             $tenpoTankaColName = '[店舗仕入単価]';
             $tankaColName = '[仕入単価]';
         } else {
             $tableName = '[S_入出荷予定伝票MF]';
+            $tableNameHF = '[S_入出荷予定伝票HF]';
             $tenpoTankaColName = '[店舗仕入単価]';
             $tankaColName = '[仕入単価]';
         }
@@ -1675,8 +1678,8 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-      ,[伝票MF].{$tenpoTankaColName} AS 店舗仕入単価
-      ,[伝票MF].{$tankaColName} AS 仕入単価
+      ,[伝票].{$tenpoTankaColName} AS 店舗仕入単価
+      ,[伝票].{$tankaColName} AS 仕入単価
 PARTS;
         } else {
             $sql .= <<<PARTS
@@ -1697,9 +1700,28 @@ PARTS;
 PARTS;
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-  LEFT JOIN {$tableName} AS [伝票MF] WITH(NOLOCK)
-    ON [伝票MF].[企業CD]     = 店舗使用食材.[企業CD]
-   AND [伝票MF].[業者食材CD] = 店舗使用食材.[業者食材CD]
+  LEFT JOIN (
+      SELECT
+      {$tableNameHF}.企業CD
+      ,{$tableName}.企業伝票番号
+      ,{$tableNameHF}.店舗CD
+      ,{$tableName}.企業食材CD
+      ,{$tableNameHF}.仕入日
+      ,{$tableNameHF}.仕入先CD
+      ,{$tableName}.行番号
+      ,{$tableName}.店舗仕入単価
+      ,{$tableName}.仕入単価
+      FROM {$tableNameHF} WITH(NOLOCK)
+      LEFT JOIN {$tableName} WITH(NOLOCK)
+      ON {$tableNameHF}.企業CD = {$tableName}.企業CD
+      AND {$tableNameHF}.企業伝票番号 = {$tableName}.企業伝票番号
+  ) AS [伝票]
+      ON [伝票].[企業CD] = 店舗使用食材.[企業CD]
+     AND [伝票].[店舗CD] = 店舗使用食材.[店舗CD]
+     AND [伝票].[企業食材CD] = 店舗使用食材.[企業食材CD]
+     AND [伝票].[仕入日] >= 店舗使用食材.[開始日]
+     AND [伝票].[仕入日] < 店舗使用食材.[終了日]
+     AND [伝票].[仕入先CD] = 店舗使用食材.[仕入先CD]
 PARTS;
         }
 
@@ -1724,7 +1746,7 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-   AND [伝票MF].[企業伝票番号] = :denpyoNo
+   AND [伝票].[企業伝票番号] = :denpyoNo
 PARTS;
             if ($requestData->isHenpinOrDiffer()) {
                 //差分伝票作成、または返品伝票作成の場合、返品元伝票番号
@@ -1751,7 +1773,7 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
- ORDER BY [伝票MF].[行番号]
+ ORDER BY [伝票].[行番号]
 PARTS;
         }
 
