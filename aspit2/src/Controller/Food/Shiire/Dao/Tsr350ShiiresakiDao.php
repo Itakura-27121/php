@@ -2759,7 +2759,6 @@ FROM
  [SVJ_納品明細書k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 GROUP BY
  [企業CD]
@@ -2910,7 +2909,6 @@ WHERE [SESSIONID] = :aspitId
   AND [売上日] = :uriageDate
   AND [納品日] = :nouhinDate
   AND [行番号] = 1
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 SQL;
 
@@ -3064,7 +3062,6 @@ FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
   AND [行番号] = 1
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 GROUP BY
  [SESSIONID]
@@ -3212,7 +3209,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [備考区分] = 1
 GROUP BY
  [SESSIONID]
@@ -3327,7 +3323,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3385,7 +3380,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [企業CD]
@@ -3512,7 +3506,6 @@ WHERE [SESSIONID] = :aspitId
   AND [科目CD] = :kamokuCode
   AND [売上日] = :uriageDate
   AND [納品日] = :nouhinDate
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3604,7 +3597,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [店舗仕入単価設定区分] <> 1
   AND [行番号] = 1
 GROUP BY
@@ -3765,7 +3757,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
   AND [企業CD] = :kigyoCode
@@ -3937,7 +3928,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3994,7 +3984,6 @@ SELECT
 FROM [SVJ_納品明細書k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] IN (0)
 ORDER BY
  [企業CD]
@@ -4050,7 +4039,6 @@ WHERE [作成日時] = :createDateTime
   AND [売上日] = :uriageDate
   AND [納品日] = :nouhinDate
   AND [伝票番号] = :denpyoNo
-  AND [選択ﾌﾗｸﾞ] = 1
 SQL;
 
                 //プリペアドステートメント
@@ -4111,7 +4099,6 @@ UPDATE [SVJ_納品明細書k]
    AND [TMP_納品明細書].[仕入先CD] = [M_取引設定].[仕入先CD]
  WHERE [TMP_納品明細書].[SESSIONID] = :aspitId
    AND [TMP_納品明細書].[作成日時] = :createDateTime
-   AND [TMP_納品明細書].[選択ﾌﾗｸﾞ] = 1
    AND [M_取引設定].[FCｵｰﾅｰ企業名称表示区分] = 1
 SQL;
 
