@@ -702,9 +702,20 @@ function afValidateSearchForm_s(vOutputType) {
             break;
     }
 
-    //仕入帳の小計表示・伝票小計：必須チェック
+    //仕入帳の小計表示・伝票小計：必須チェック：伝票明細(店舗部門順)場合
     if ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "5") {
         if (!$(searchForm.meisaiOutputContentsCheckBox_s).filter(":checked").val()) {
+            if (!$(searchForm.subtotalVoucherCheckBox_s).filter(":checked").val()) {
+                alert("伝票明細単位で出力する場合、伝票小計はチェックを入れてください。");
+                aspit.setFocus($(searchForm.subtotalVoucherCheckBox_s));
+                return false;
+            }
+        }
+    }
+
+    //仕入帳の小計表示・伝票小計：必須チェック：伝票明細(仕入先営業所順)場合
+    if ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "10") {
+        if (!$(searchForm.meisaiOutputContentsCheckBox2_s).filter(":checked").val()) {
             if (!$(searchForm.subtotalVoucherCheckBox_s).filter(":checked").val()) {
                 alert("伝票明細単位で出力する場合、伝票小計はチェックを入れてください。");
                 aspit.setFocus($(searchForm.subtotalVoucherCheckBox_s));
