@@ -778,7 +778,6 @@ SQL;
         }
         if ($moveMotoStep === '2' || $moveMotoStep === '3') {
             //ステップ2、ステップ3からの遷移時に実施
-            //TODO[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]更新も必要
             //解除時
             for ($i = 0; $i < $criteria['hidPatternDetailListCnt']; $i++) {
                 if ($criteria['hidMeisaiDeletedFlg_' . $i] === '1') {
@@ -924,7 +923,6 @@ SQL;
             } else {
                 $stmt->bindIntValue('itemType', '0');
             }
-            //TODO
             $stmt->bindStrValue('outputItemName', $criteria['hidItemNameAdd_' . $idxAll]);
             $stmt->bindStrValue('ItemName', $criteria['hidItemNameAdd_' . $idxAll]);
             //INSERT実行

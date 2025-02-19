@@ -231,7 +231,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         $searchFormData = $this->request->getData();
 
         try {
-            //TODO　パターンワーク更新処理も必要↓の中でやるかどうか・・・
+            //TODO　パターンワーク更新処理も必要
             //パターン詳細ワーク更新処理
             $this->logger->debug('Tmfj60Controller->loadDetailSetting：パターン詳細ワーク更新処理');
             $dao->updateWorkTableForPatternDetail($searchFormData);
