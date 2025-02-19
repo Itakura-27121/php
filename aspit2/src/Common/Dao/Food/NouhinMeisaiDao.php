@@ -46,14 +46,13 @@ class NouhinMeisaiDao extends BaseAspitFoodDao
      *
      * @param string $createDateTime ワークテーブル作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し
      */
     public function updateDenpyoInvoiceTaxTotalData_kigyo(string $createDateTime)
     {
         //伝票別税種別合計情報の取得
 
-        $denpyoSumInfo = $this->selectDenpyoSumInfo_kigyo($createDateTime);
-        if ($denpyoSumInfo) {
+        $denpyoSumInfoList = $this->selectDenpyoSumInfo_kigyo($createDateTime);
+        foreach ($denpyoSumInfoList as $denpyoSumInfo) {
             //伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を取得
             $denpyoSumInfo = $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, false)
                 + [
@@ -72,7 +71,6 @@ class NouhinMeisaiDao extends BaseAspitFoodDao
      * @param string $createDateTime ワークテーブル作成日時
      * @return array 伝票別税種別合計情報
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し
      */
     private function selectDenpyoSumInfo_kigyo(string $createDateTime): array
     {
@@ -121,7 +119,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('serverName', gethostname());
-        return $stmt->selectFirstRow();
+        return $stmt->selectArrayData();
 
     }
 
@@ -361,13 +359,12 @@ SQL;
      *
      * @param string $createDateTime ワークテーブル作成日時
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し
      */
     public function updateDenpyoInvoiceTaxTotalData_shiiresaki(string $createDateTime)
     {
         //伝票別税種別合計情報の取得
-        $denpyoSumInfo = $this->selectDenpyoSumInfo_shiiresaki($createDateTime);
-        if ($denpyoSumInfo) {
+        $denpyoSumInfoList = $this->selectDenpyoSumInfo_shiiresaki($createDateTime);
+        foreach ($denpyoSumInfoList as $denpyoSumInfo) {
             //伝票別税種別合計情報を元に、ワークテーブル登録用伝票別税種別合計情報を取得
             $denpyoSumInfo = $this->convertToDenpyoSumInfoForWT($denpyoSumInfo, true)
                 + [
@@ -386,7 +383,6 @@ SQL;
      * @param string $createDateTime ワークテーブル作成日時
      * @return array 伝票別税種別合計情報
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し
      */
     private function selectDenpyoSumInfo_shiiresaki(string $createDateTime): array
     {
@@ -437,7 +433,7 @@ SQL;
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('serverName', gethostname());
-        return $stmt->selectFirstRow();
+        return $stmt->selectArrayData();
 
     }
 
