@@ -1632,12 +1632,10 @@ SQL;
         //参照するテーブル名の決定
         if ($requestData->isSelectShiireDenpyo()) {
             $tableName = '[S_仕入伝票MF]';
-            $tableNameHF = '[S_仕入伝票HF]';
             $tenpoTankaColName = '[店舗仕入単価]';
             $tankaColName = '[仕入単価]';
         } else {
             $tableName = '[S_入出荷予定伝票MF]';
-            $tableNameHF = '[S_入出荷予定伝票HF]';
             $tenpoTankaColName = '[店舗仕入単価]';
             $tankaColName = '[仕入単価]';
         }
@@ -1678,8 +1676,8 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-      ,[伝票].{$tenpoTankaColName} AS 店舗仕入単価
-      ,[伝票].{$tankaColName} AS 仕入単価
+      ,[伝票MF].{$tenpoTankaColName} AS 店舗仕入単価
+      ,[伝票MF].{$tankaColName} AS 仕入単価
 PARTS;
         } else {
             $sql .= <<<PARTS
@@ -1700,29 +1698,18 @@ PARTS;
 PARTS;
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-  LEFT JOIN (
-      SELECT
-      [伝票HF].企業CD
-      ,[伝票MF].企業伝票番号
-      ,[伝票HF].店舗CD
-      ,[伝票MF].企業食材CD
-      ,[伝票HF].仕入日
-      ,[伝票HF].仕入先CD
-      ,[伝票MF].行番号
-      ,[伝票MF].店舗仕入単価
-      ,[伝票MF].仕入単価
-      FROM {$tableNameHF} AS [伝票HF] WITH(NOLOCK)
-      LEFT JOIN {$tableName} AS [伝票MF] WITH(NOLOCK)
-      ON [伝票HF].企業CD = [伝票MF].企業CD
-      AND [伝票HF].企業伝票番号 = [伝票MF].企業伝票番号
-  ) AS [伝票]
-      ON [伝票].[企業CD] = 店舗使用食材.[企業CD]
-     AND [伝票].[店舗CD] = 店舗使用食材.[店舗CD]
-     AND [伝票].[企業食材CD] = 店舗使用食材.[企業食材CD]
-     AND [伝票].[仕入日] >= 店舗使用食材.[開始日]
-     AND [伝票].[仕入日] < 店舗使用食材.[終了日]
-     AND [伝票].[仕入先CD] = 店舗使用食材.[仕入先CD]
+  LEFT JOIN {$tableName} AS [伝票MF] WITH(NOLOCK)
+    ON [伝票MF].[企業CD] = 店舗使用食材.[企業CD]
+   AND :tenpoCode_01 = 店舗使用食材.[店舗CD]
+   AND [伝票MF].[企業食材CD] = 店舗使用食材.[企業食材CD]
+   AND :shiireDate_07 >= 店舗使用食材.[開始日]
+   AND :shiireDate_08 < 店舗使用食材.[終了日]
+   AND :shiiresakiCode_01 = 店舗使用食材.[仕入先CD]
 PARTS;
+            $parameterInfoList->addIntValue('tenpoCode_01', $requestData->tenpoCode());
+            $parameterInfoList->addStrValue('shiireDate_07', $requestData->shiireDate());
+            $parameterInfoList->addStrValue('shiireDate_08', $requestData->shiireDate());
+            $parameterInfoList->addIntValue('shiiresakiCode_01', $requestData->shiiresakiCode());
         }
 
         // 店舗売価取得用の基準日項目
@@ -1746,7 +1733,7 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
-   AND [伝票].[企業伝票番号] = :denpyoNo
+   AND [伝票MF].[企業伝票番号] = :denpyoNo
 PARTS;
             if ($requestData->isHenpinOrDiffer()) {
                 //差分伝票作成、または返品伝票作成の場合、返品元伝票番号
@@ -1773,7 +1760,7 @@ PARTS;
 
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
- ORDER BY [伝票].[行番号]
+ ORDER BY [伝票MF].[行番号]
 PARTS;
         }
 
