@@ -3821,23 +3821,10 @@ SQL;
                 //1:伝票詳細履歴レイヤのプレビュー押下
                 $optionCriteria += [
                     'outputMethod' => 0,
-                    'isSelected'   => 0
                 ];
                 break;
             case "2":
                 //2:選択データ出力押下
-                if ($requestData['outputMethod'] == "0") {
-                    $optionCriteria += [
-                        'outputMethod' => 0,
-                        'isSelected'   => 1
-                    ];
-                } else {
-                    $optionCriteria += [
-                        'outputMethod' => 1,
-                        'isSelected'   => 1
-                    ];
-                }
-                break;
             case "3":
                 //3:プレビューコマンド押下
             case "4":
@@ -3845,12 +3832,10 @@ SQL;
                 if ($requestData['outputMethod'] == "0") {
                     $optionCriteria += [
                         'outputMethod' => 0,
-                        'isSelected'   => 0
                     ];
                 } else {
                     $optionCriteria += [
                         'outputMethod' => 1,
-                        'isSelected'   => 0
                     ];
                 }
                 break;
