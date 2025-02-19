@@ -118,7 +118,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('headerItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
+                    <?= $this->AspitFood->text('outputItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
                 </td>
                 <td>
                     <?php if ($row['項目区分'] === "3"): ?>
@@ -142,14 +142,15 @@ use App\View\AspitFoodView;
                 <td>
                     <?php if ($row['項目区分'] === "3"): ?>
                         端数処理：
-                        <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数'])]); ?>
-                        <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分'])]); ?>
+                        <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数']) === '0' ? '2' : h($row['端数処理桁数'])]); ?>
+                        <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分']) === '0' ? '2' : h($row['端数処理区分'])]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
                     <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button cancelItem">
                         解除
                     </div>
+                    <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -171,7 +172,6 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadDetailSetting" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['hidCreateDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['hidPatternCode'])]); ?>
-<?= $this->AspitFood->hidden('hidTargetViewName', ['val' => h($searchFormData['hidTargetViewName'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => h(count($patternDetail))]); ?>
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '3']); ?>
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
