@@ -2114,7 +2114,7 @@ SQL;
         //--------------------
         if ($criteria['shiiresaki'] != "0") {
             $sql .= ' AND [V_HF].[仕入先CD] = :shiiresakiCode ';
-            $parameterInfoList->addStrValue('shiiresakiCode', $criteria['shiiresaki']);
+            $parameterInfoList->addIntValue('shiiresakiCode', $criteria['shiiresaki']);
         }
 
         //--------------------
@@ -2728,7 +2728,6 @@ FROM
  [SVS_納品明細書4伝票k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 GROUP BY
  [企業CD]
@@ -2867,7 +2866,6 @@ WHERE [SESSIONID] = :aspitId
   AND [企業CD] = :kigyoCode
   AND [伝票番号] = :denpyoNo
   AND [行番号] = 1
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 SQL;
 
@@ -3015,7 +3013,6 @@ FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
   AND [行番号] = 1
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
 SQL;
 
@@ -3099,7 +3096,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3202,7 +3198,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3267,7 +3262,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
 GROUP BY
@@ -3422,7 +3416,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 1
   AND [行番号] = 1
   AND [企業CD] = :kigyoCode
@@ -3588,7 +3581,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH(NOLOCK)
 WHERE [SESSIONID] = :aspitId
   AND [作成日時] = :createDateTime
-  AND [選択ﾌﾗｸﾞ] = 1
   AND [表示ﾌﾗｸﾞ] = 0
 GROUP BY
  [SESSIONID]
@@ -3640,7 +3632,6 @@ SELECT
 FROM [SVS_納品明細書4伝票k] WITH (NOLOCK)
 WHERE [作成日時] = :createDateTime
   AND [SESSIONID] = :aspitId
-  AND [選択ﾌﾗｸﾞ] = 1
 GROUP BY
  [企業CD]
 ,[店舗CD]
@@ -3830,23 +3821,10 @@ SQL;
                 //1:伝票詳細履歴レイヤのプレビュー押下
                 $optionCriteria += [
                     'outputMethod' => 0,
-                    'isSelected'   => 0
                 ];
                 break;
             case "2":
                 //2:選択データ出力押下
-                if ($requestData['outputMethod'] == "0") {
-                    $optionCriteria += [
-                        'outputMethod' => 0,
-                        'isSelected'   => 1
-                    ];
-                } else {
-                    $optionCriteria += [
-                        'outputMethod' => 1,
-                        'isSelected'   => 1
-                    ];
-                }
-                break;
             case "3":
                 //3:プレビューコマンド押下
             case "4":
@@ -3854,12 +3832,10 @@ SQL;
                 if ($requestData['outputMethod'] == "0") {
                     $optionCriteria += [
                         'outputMethod' => 0,
-                        'isSelected'   => 0
                     ];
                 } else {
                     $optionCriteria += [
                         'outputMethod' => 1,
-                        'isSelected'   => 0
                     ];
                 }
                 break;
