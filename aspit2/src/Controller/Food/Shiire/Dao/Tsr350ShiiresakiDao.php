@@ -208,7 +208,7 @@ SELECT
 ,[V_HF].[伝票区分]
 ,[V_HF].[売上日]
 ,[V_HF].[MST_企業名] AS [企業名]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[MST_部門名] AS [部門名]
 ,[V_HF].[店舗伝票金額_内税込]
@@ -906,7 +906,7 @@ SELECT
 ,[V_HF].[MST_企業名] AS [企業名]
 ,[V_HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
 ,[V_HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[店舗CD]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[部門CD]
@@ -1485,7 +1485,7 @@ SELECT
 ,[V_HF].[MST_企業名] AS [企業名]
 ,[V_HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
 ,[V_HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[店舗CD]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[部門CD]
@@ -1746,7 +1746,7 @@ SELECT
 ,[V_HF].[MST_企業名] AS [企業名]
 ,[V_HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
 ,[V_HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[店舗CD]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[部門CD]
@@ -2036,7 +2036,7 @@ SELECT
 ,[V_HF].[MST_企業名] AS [企業名]
 ,[V_HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
 ,[V_HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[店舗CD]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[部門CD]
@@ -2395,7 +2395,7 @@ SELECT
 ,[V_HF].[MST_企業名] AS [企業名]
 ,[V_HF].[MST_FCｵｰﾅｰ企業優先ﾌﾗｸﾞ] AS [FCｵｰﾅｰ企業優先ﾌﾗｸﾞ]
 ,[V_HF].[MST_FCｵｰﾅｰ企業CD] AS [FCｵｰﾅｰ企業CD]
-,[V_HF].[MST_FCｵｰﾅｰ企業名] AS [FCｵｰﾅｰ企業名]
+,ISNULL([V_HF].[MST_FCｵｰﾅｰ企業名],'') AS [FCｵｰﾅｰ企業名]
 ,[V_HF].[店舗CD]
 ,[V_HF].[MST_店舗名] AS [店舗名]
 ,[V_HF].[部門CD]
@@ -2538,7 +2538,8 @@ SELECT
   AND RTRIM(LTRIM([S_ﾄｰﾎｰ発注伝票付加情報MF].[発注単位])) <> ''
  LEFT JOIN [M_摘要管理] WITH (NOLOCK)
    ON [V_HF].[企業CD] = [M_摘要管理].[企業CD]
- LEFT JOIN [M_企業] WITH (NOLOCK)
+  AND [V_HF].[仕入先CD] = [M_摘要管理].[仕入先CD]
+ INNER JOIN [M_企業] WITH (NOLOCK)
    ON [V_HF].[企業CD] = [M_企業].[企業CD]
  INNER JOIN [M_仕入先] WITH(NOLOCK)
     ON [M_仕入先].[仕入先CD] = [V_HF].[仕入先CD]
@@ -2769,11 +2770,6 @@ GROUP BY
 ,[納品日]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -2918,10 +2914,6 @@ WHERE [SESSIONID] = :aspitId
   AND [表示ﾌﾗｸﾞ] = 1
 SQL;
 
-                    if ($requestData['previewType'] != "2") {
-                        //選択データ出力押下以外の場合
-                        $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-                    }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
                     $stmt->bindIntValue('lineNum', $xLineNum);
@@ -3015,11 +3007,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,0 AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
@@ -3030,11 +3022,11 @@ SELECT
 ,[伝票番号]
 ,[伝票区分]
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[科目CD]
-,[科目名称]
+,MAX([科目名称])
 ,[売上日]
 ,[納品日]
 ,0 AS [行番号]
@@ -3079,21 +3071,15 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[会社名表示ﾌﾗｸﾞ]
 ,[消費税計算区分]
 ,[伝票番号]
 ,[伝票区分]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[科目CD]
-,[科目名称]
 ,[売上日]
 ,[納品日]
 ,[合計金額]
@@ -3135,10 +3121,6 @@ ORDER BY
 ,[伝票番号]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -3198,11 +3180,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,2 AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
@@ -3210,9 +3192,9 @@ SELECT
 ,1 AS [選択ﾌﾗｸﾞ]
 ,[伝票番号]
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[科目CD]
 ,[売上日]
 ,[発注日]
@@ -3237,16 +3219,11 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[伝票番号]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[科目CD]
 ,[売上日]
 ,[発注日]
@@ -3262,10 +3239,6 @@ GROUP BY
 ,[表示順用優先順位]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -3324,11 +3297,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,:displayFlag  AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
@@ -3337,9 +3310,9 @@ SELECT
 ,[消費税計算区分]
 ,99999999 AS [伝票番号]
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[売上日]
 ,[納品日]
 ,0 AS [行番号]
@@ -3361,17 +3334,12 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[会社名表示ﾌﾗｸﾞ]
 ,[消費税計算区分]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[売上日]
 ,[納品日]
 ,[店舗仕入単価設定区分]
@@ -3381,10 +3349,6 @@ GROUP BY
 ,[表示順用優先順位]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('displayFlag', $isKamokuFlg ? 3 : 5);
@@ -3439,10 +3403,6 @@ ORDER BY
 ,[科目CD]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -3513,11 +3473,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,4 AS 表示ﾌﾗｸﾞ
 ,0 AS 控ﾌﾗｸﾞ
 ,0 AS ﾍﾟｰｼﾞ数
@@ -3527,11 +3487,11 @@ SELECT
 ,[消費税計算区分]
 ,99999999 AS 伝票番号
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[科目CD]
-,[科目名称]
+,MAX([科目名称])
 ,[売上日]
 ,[納品日]
 ,:lineNum AS 行番号
@@ -3559,19 +3519,13 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[会社名表示ﾌﾗｸﾞ]
 ,[消費税計算区分]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[科目CD]
-,[科目名称]
 ,[売上日]
 ,[納品日]
 ,[店舗仕入単価設定区分]
@@ -3586,11 +3540,6 @@ ORDER BY
 ,[売上日]
 ,[納品日]
 SQL;
-
-            if ($requestData['previewType'] != "2") {
-                //選択データ出力押下以外の場合
-                $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-            }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -3674,11 +3623,6 @@ GROUP BY
 ,[消費税計算方法区分]
 ,[消費税計算方法切替日]
 SQL;
-
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -3788,11 +3732,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,:displayFlag AS [表示ﾌﾗｸﾞ]
 ,0 AS [控ﾌﾗｸﾞ]
 ,0 AS [ﾍﾟｰｼﾞ数]
@@ -3801,9 +3745,9 @@ SELECT
 ,[消費税計算区分]
 ,99999999 AS [伝票番号]
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[売上日]
 ,[納品日]
 ,0 AS 行番号
@@ -3836,17 +3780,12 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[会社名表示ﾌﾗｸﾞ]
 ,[消費税計算区分]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[売上日]
 ,[納品日]
 ,[店舗仕入単価設定区分]
@@ -3856,10 +3795,6 @@ GROUP BY
 ,[表示順用優先順位]
 SQL;
 
-                    if ($requestData['previewType'] != "2") {
-                        //選択データ出力押下以外の場合
-                        $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-                    }
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
                     $stmt->bindIntValue('displayFlag', $data['displayFlag']);
@@ -3954,11 +3889,11 @@ SELECT
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
+,MAX([企業名])
 ,[店舗CD]
-,[店舗名]
+,MAX([店舗名])
 ,[部門CD]
-,[部門名称]
+,MAX([部門名称])
 ,8 AS 表示ﾌﾗｸﾞ
 ,0 AS 控ﾌﾗｸﾞ
 ,0 AS ﾍﾟｰｼﾞ数
@@ -3967,9 +3902,9 @@ SELECT
 ,[消費税計算区分]
 ,99999999 AS 伝票番号
 ,[仕入先CD]
-,[仕入先名]
+,MAX([仕入先名])
 ,[営業所CD]
-,[営業所名]
+,MAX([営業所名])
 ,[売上日]
 ,[納品日]
 ,0 AS 行番号
@@ -4009,17 +3944,12 @@ GROUP BY
 ,[作成日時]
 ,[サーバー名]
 ,[企業CD]
-,[企業名]
 ,[店舗CD]
-,[店舗名]
 ,[部門CD]
-,[部門名称]
 ,[会社名表示ﾌﾗｸﾞ]
 ,[消費税計算区分]
 ,[仕入先CD]
-,[仕入先名]
 ,[営業所CD]
-,[営業所名]
 ,[売上日]
 ,[納品日]
 ,[店舗仕入単価設定区分]
@@ -4029,10 +3959,6 @@ GROUP BY
 ,[表示順用優先順位]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -4081,10 +4007,6 @@ ORDER BY
 ,[表示ﾌﾗｸﾞ]
 SQL;
 
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         if ($requestData['outputCondition_subject']) {
             //科目計選択時
             $sql = str_replace('AND [表示ﾌﾗｸﾞ] IN (0)', 'AND [表示ﾌﾗｸﾞ] IN (0,4)', $sql);
@@ -4130,11 +4052,6 @@ WHERE [作成日時] = :createDateTime
   AND [伝票番号] = :denpyoNo
   AND [選択ﾌﾗｸﾞ] = 1
 SQL;
-
-                if ($requestData['previewType'] != "2") {
-                    //選択データ出力押下以外の場合
-                    $sql = str_replace('AND [選択ﾌﾗｸﾞ] = 1', '', $sql);
-                }
 
                 //プリペアドステートメント
                 $stmt = $this->prepare($sql);
@@ -4198,11 +4115,6 @@ UPDATE [SVJ_納品明細書k]
    AND [M_取引設定].[FCｵｰﾅｰ企業名称表示区分] = 1
 SQL;
 
-
-        if ($requestData['previewType'] != "2") {
-            //選択データ出力押下以外の場合
-            $sql = str_replace('AND [TMP_納品明細書].[選択ﾌﾗｸﾞ] = 1', '', $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
