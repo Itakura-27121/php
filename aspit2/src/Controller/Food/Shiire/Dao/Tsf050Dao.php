@@ -41,6 +41,7 @@ use PDO;
  * @version  Rev 24.1.11  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 中間
  * @version  Rev 24.3.8   V2A9-935 適格請求書発行事業者情報 登録仕様の変更（s-1285）by 伊藤
  * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
+ * @version  Rev 25.2.18   V2A9-1162 仕入先食材コード変更時の検品処理について（s-1370） by 伊藤
  */
 class Tsf050Dao extends BaseAspitFoodDao
 {
@@ -1698,9 +1699,17 @@ PARTS;
         if ($requestData->isModify()) {
             $sql .= <<<PARTS
   LEFT JOIN {$tableName} AS [伝票MF] WITH(NOLOCK)
-    ON [伝票MF].[企業CD]     = 店舗使用食材.[企業CD]
-   AND [伝票MF].[業者食材CD] = 店舗使用食材.[業者食材CD]
+    ON [伝票MF].[企業CD] = 店舗使用食材.[企業CD]
+   AND :tenpoCode_01 = 店舗使用食材.[店舗CD]
+   AND [伝票MF].[企業食材CD] = 店舗使用食材.[企業食材CD]
+   AND :shiireDate_07 >= 店舗使用食材.[開始日]
+   AND :shiireDate_08 < 店舗使用食材.[終了日]
+   AND :shiiresakiCode_01 = 店舗使用食材.[仕入先CD]
 PARTS;
+            $parameterInfoList->addIntValue('tenpoCode_01', $requestData->tenpoCode());
+            $parameterInfoList->addStrValue('shiireDate_07', $requestData->shiireDate());
+            $parameterInfoList->addStrValue('shiireDate_08', $requestData->shiireDate());
+            $parameterInfoList->addIntValue('shiiresakiCode_01', $requestData->shiiresakiCode());
         }
 
         // 店舗売価取得用の基準日項目
