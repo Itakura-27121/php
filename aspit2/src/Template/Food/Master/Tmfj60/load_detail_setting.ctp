@@ -19,7 +19,6 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<?php /*TODO: ↓ここから勤怠データダウンロードのコピペ */ ?>
 <div id="detailArea_loadDetailSetting">
     <div class="flexbox-space-between advanced-setting-page-move">
         <div>
@@ -80,14 +79,14 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => '1', 'disabled' => '0']) //TODO             ?>
+                <?= $this->AspitFood->checkbox('salesRanking_1day_', ['id' => 'salesRanking_1day_', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => '1', 'disabled' => '0']) //TODO             ?>
+                <?= $this->AspitFood->checkbox('salesRanking_total_', ['id' => 'salesRanking_total_', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 累計売上金額
             </td>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => '5']); //TODO             ?>
+                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => h($pattern['ランキング数'])]); ?>
                 ※空欄時は全店出力
             </td>
         </tr>
@@ -119,7 +118,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('headerItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['ヘッダ項目名']]); ?>
+                    <?= $this->AspitFood->text('headerItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
                 </td>
                 <td>
                     <?php if ($row['項目区分'] === "3"): ?>
@@ -127,7 +126,7 @@ use App\View\AspitFoodView;
                             計算式設定
                         </div>
                     <?php else: ?>
-                        <?= h($row['対象View項目名']) ?>
+                        <?= h($row['項目名']) ?>
                     <?php endif; ?>
                 </td>
                 <td>
@@ -169,7 +168,6 @@ use App\View\AspitFoodView;
         </div>
     </div>
 </div>
-<?php /*TODO: ↑ここまで勤怠データダウンロードのコピペ */ ?>
 <input type="hidden" id="resultCode_loadDetailSetting" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['hidCreateDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['hidPatternCode'])]); ?>

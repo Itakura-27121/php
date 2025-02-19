@@ -502,7 +502,8 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 出力形式
 , 明細順区分
 , 総合計出力ﾌﾗｸﾞ
-, ランキング出力区分
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
 , ランキング数
 )
 SELECT
@@ -516,7 +517,8 @@ SELECT
 , 出力形式
 , 明細順区分
 , 総合計出力ﾌﾗｸﾞ
-, ランキング出力区分
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
 , ランキング数
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
@@ -776,6 +778,7 @@ SQL;
         }
         if ($moveMotoStep === '2' || $moveMotoStep === '3') {
             //ステップ2、ステップ3からの遷移時に実施
+            //TODO[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]更新も必要
             //解除時
             for ($i = 0; $i < $criteria['hidPatternDetailListCnt']; $i++) {
                 if ($criteria['hidMeisaiDeletedFlg_' . $i] === '1') {
@@ -825,7 +828,7 @@ SQL;
         //SQL構築
         $sql = ' UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET';
         if ($criteria['moveMotoStep'] === '3') {
-            //STEP3の場合は以下を更新
+            //STEP3からの場合は以下を更新
             //TODO
         } else {
             $sql .= ' wk項目順 = :wkItemOrder';
@@ -1033,7 +1036,8 @@ SELECT
 , 出力形式
 , 明細順区分
 , 総合計出力ﾌﾗｸﾞ
-, ランキング出力区分
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
 , ランキング数
 FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
