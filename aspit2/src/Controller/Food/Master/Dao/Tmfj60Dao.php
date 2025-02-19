@@ -49,6 +49,9 @@ class Tmfj60Dao extends BaseAspitFoodDao
     /** @var string 処理モード：削除 */
     const SHORI_MODE_DELETE = '3';
 
+    //項目最大選択数(店舗単位出力の場合)
+    const PATTERN_ITEM_MAX_COUNT = 7;
+
     //計算項目順の最大値
     const MAX_COL_INDEX = 15;
 
@@ -499,7 +502,8 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 出力形式
 , 明細順区分
 , 総合計出力ﾌﾗｸﾞ
-, ランキング出力区分
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
 , ランキング数
 )
 SELECT
@@ -513,7 +517,8 @@ SELECT
 , 出力形式
 , 明細順区分
 , 総合計出力ﾌﾗｸﾞ
-, ランキング出力区分
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
 , ランキング数
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
@@ -822,7 +827,7 @@ SQL;
         //SQL構築
         $sql = ' UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET';
         if ($criteria['moveMotoStep'] === '3') {
-            //STEP3の場合は以下を更新
+            //STEP3からの場合は以下を更新
             //TODO
         } else {
             $sql .= ' wk項目順 = :wkItemOrder';
@@ -875,8 +880,8 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , 項目CD
 , wk項目順
 , 項目区分
-, ヘッダ項目名
-, 対象View項目名
+, 出力項目名
+, 項目名
 , 変換区分
 , 接尾語
 , 端数処理桁数
@@ -888,8 +893,8 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , :itemCode
 , :wkItemOrder
 , :itemType
-, :viewItemName_1
-, :viewItemName_2
+, :outputItemName
+, :ItemName
 , ''
 , ''
 , 0
@@ -918,8 +923,8 @@ SQL;
             } else {
                 $stmt->bindIntValue('itemType', '0');
             }
-            $stmt->bindStrValue('viewItemName_1', $criteria['hidViewItemNameAdd_' . $idxAll]);
-            $stmt->bindStrValue('viewItemName_2', $criteria['hidItemNameAdd_' . $idxAll]);
+            $stmt->bindStrValue('outputItemName', $criteria['hidItemNameAdd_' . $idxAll]);
+            $stmt->bindStrValue('ItemName', $criteria['hidItemNameAdd_' . $idxAll]);
             //INSERT実行
             $stmt->executeSql();
         }
@@ -943,7 +948,7 @@ INNER JOIN (
      AspitId
      , 作成日時
      , パターンCD
-     , RANK() OVER (ORDER BY wk項目順, 対象View項目名, 項目CD) 新項目CD
+     , RANK() OVER (ORDER BY wk項目順, 項目名, 項目CD) 新項目CD
      , 項目CD 旧項目CD
   FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   WHERE
@@ -981,7 +986,7 @@ UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 SET
    , wk項目順 = TMP.項目順
 FROM (
   SELECT
-    RANK() OVER (ORDER BY wk項目順, 対象View項目名, 項目CD) 項目順
+    RANK() OVER (ORDER BY wk項目順, 項目名, 項目CD) 項目順
     , AspitId
     , 作成日時
     , パターンCD
@@ -1026,11 +1031,12 @@ SELECT
 , 出力単位区分
 , 説明
 , 企業CD
-, 対象Viewﾃｰﾌﾞﾙ名
 , 出力形式
 , 明細順区分
-, 小数出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
+, ランキング数
 FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   AspitId = :aspitId

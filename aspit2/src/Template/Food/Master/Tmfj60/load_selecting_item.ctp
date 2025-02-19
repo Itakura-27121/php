@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Controller\Food\Master\Dao\Tmfj60Dao;
 use App\View\AspitFoodView;
 
 /**
@@ -26,14 +27,18 @@ use App\View\AspitFoodView;
                 <table class="criteria-table pattern-name">
                     <tr>
                         <td class="criteria-cell-label">パターン名</td>
-                        <td><?= h($patternDetail[0]['パターン名称']); ?></td>
+                        <td><?= h($pattern['パターン名称']); ?></td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">出力形式</td>
                         <td>
-                            <div class="item-radio">
-                                <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $patternDetail[0]['出力形式']]) ?>
-                            </div>
+                            <?php if ($pattern['出力単位区分'] === "1"): ?>
+                                <div class="item-radio">
+                                    <?= $this->AspitFood->radio('outputType', ['1' => 'メール本文', '2' => 'PDF添付', '3' => 'CSV添付'], ['val' => $pattern['出力形式'], 'class' => 'outputTypeRadio']) ?>
+                                </div>
+                            <?php else: ?>
+                                メール本文<input type="hidden" name="outputType" value="<?= h($pattern['出力形式']) ?>"/>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 </table>
@@ -61,11 +66,12 @@ use App\View\AspitFoodView;
         <div class="flexbox-space-between item-selection-table">
             <div>
                 <div class="flexbox-space-between all-action">
-                    <div></div>
-                    <div id="addItemAll" class="reset-criteria-button text-button action-text-button">
-                        全て追加
-                        <?php //TODO:表示制御 ?>
-                    </div>
+                    <?php if ($pattern['出力単位区分'] === "2"): ?>
+                        <div></div>
+                        <div id="addItemAll" class="reset-criteria-button text-button action-text-button">
+                            全て追加
+                        </div>
+                    <?php endif; ?>
                 </div>
                 <table id="detailTable_loadSelectingItem_moto" class="detail-table">
                     <thead>
@@ -99,7 +105,14 @@ use App\View\AspitFoodView;
             </div>
             <div>
                 <div class="flexbox-space-between all-action">
-                    <div>TODO</div>
+                    <?php if ($pattern['出力単位区分'] === "1"): ?>
+                        <?php $detailCount = count($patternDetail);
+                        if ($detailCount < Tmfj60Dao::PATTERN_ITEM_MAX_COUNT): ?>
+                            <div>残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
+                        <?php else: ?>
+                            <div>既に7項目選択しているため追加できません</div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <div id="cancelItemAll" class="reset-criteria-button text-button action-text-button">
                         全て解除
                     </div>

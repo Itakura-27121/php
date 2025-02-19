@@ -13,6 +13,7 @@
 /*global SHORI_MODE_DELETE: false */
 /*global SHORI_MODE_EDIT_TEXT: false */
 /*global SHORI_MODE_COPY_TEXT: false */
+/*global PATTERN_ITEM_MAX_COUNT: false */
 /*global MAX_COL_INDEX: false */
 
 
@@ -47,8 +48,6 @@
 //編集フラグ
 let isModified_patternSelectForm;
 let isModified_formulaSettingForm;
-//項目最大選択数(メール本文出力でない場合)
-let PATTERN_ITEM_MAX_COUNT = 7;
 //計算項目追加
 let CALCULATION_ITEM_INPUT = "(入力値)";
 //セレクトボックス用のDeferredインタフェース
@@ -198,6 +197,16 @@ function afOnloadOnce() { // jshint ignore:line
         } else {
             $(this).find(".toggleIconOff").removeClass("display-none");
             $(this).find(".toggleIconOn").addClass("display-none");
+        }
+    });
+
+    /*--------------------
+     * ステップ２：項目選択フォームイベント割り当て
+     */
+    //ステップ２：出力形式により選択可能項目を制御
+    $(document).on("change", ".outputTypeRadio", function () {
+        if (confirm("PDF、CSVに出力不可の項目が選択できなくなります。変更してよろしいですか？")) {
+            //TODO MNT_売上ﾃﾞｰﾀDL項目.PDF出力可否,CSV出力可否 によって表示制御
         }
     });
 
