@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $meisaiFormData
  * @var array         $leftBracket
  * @var array         $rightBracket
- * @var array         $viewItemListForSelect
+ * @var array         $itemListForSelect
  * @var array         $operator
  * @var array         $calculationItemList
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
@@ -71,7 +71,7 @@ use App\View\AspitFoodView;
                             <?php else: ?>
                                 <?= $this->AspitFood->select('leftBracket_' . $i, $leftBracket[Tmfj60Dao::MAX_COL_INDEX - $i], ['class' => 'bracket operatorOrBracket leftBracket', 'val' => h($calculationItemList[$i]['左括弧'])]); ?>
                             <?php endif; ?>
-                            <?= $this->AspitFood->select('calculationItemName_' . $i, $viewItemListForSelect, ['class' => ($i === Tmfj60Dao::MAX_COL_INDEX) ? 'calculationItemName head-space' : 'calculationItemName', 'val' => h($calculationItemList[$i]['計算View項目名'])]); ?>
+                            <?= $this->AspitFood->select('calculationItemName_' . $i, $itemListForSelect, ['class' => ($i === Tmfj60Dao::MAX_COL_INDEX) ? 'calculationItemName head-space' : 'calculationItemName', 'val' => h($calculationItemList[$i]['計算項目名'])]); ?>
                             <?php if ($i === 1): ?>
                                 <?= $this->AspitFood->hidden('rightBracket_' . $i, ['val' => '0']); ?>
                             <?php else: ?>

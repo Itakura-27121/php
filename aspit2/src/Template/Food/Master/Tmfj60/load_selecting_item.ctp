@@ -175,7 +175,7 @@ use App\View\AspitFoodView;
                 </div>
                 <?= $this->AspitFood->hidden('hidAddFlg', ['class' => 'hidAddFlg', 'val' => '1']); ?>
                 <?= $this->AspitFood->hidden('hidItemNameAdd', ['class' => 'hidItemNameAdd', 'val' => '']); ?>
-                <?= $this->AspitFood->hidden('hidViewItemNameAdd', ['class' => 'hidViewItemNameAdd', 'val' => '']); ?>
+                <?= $this->AspitFood->hidden('hidOutputUnitKubun', ['class' => 'hidOutputUnitKubun', 'val' => h($pattern['出力単位区分'])]); ?>
                 <?= $this->AspitFood->hidden('hidItemTypeAdd', ['class' => 'hidItemTypeAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidFixOutputTypeAdd', ['class' => 'hidFixOutputTypeAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidFormatTargetAdd', ['class' => 'hidFormatTargetAdd', 'val' => '']); ?>

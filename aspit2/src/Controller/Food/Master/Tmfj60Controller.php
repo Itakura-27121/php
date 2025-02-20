@@ -447,7 +447,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             $calculationItemList = [];
             foreach ($calculationDataList as $calculationData) {
 
-                if ($calculationData['計算View項目名'] === '(入力値)') {
+                if ($calculationData['計算項目名'] === '(入力値)') {
                     $calculationData['計算入力値活性フラグ'] = false;
                     $calculationData['計算入力値'] = (float)$calculationData['計算入力値'];
                 } else {
@@ -462,7 +462,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             for ($i = 1; $i <= Tmfj60Dao::MAX_COL_INDEX; $i++) {
                 $tempCalculationItemList[$i] = [
                     '計算項目順'           => $i,
-                    '計算View項目名'       => '',
+                    '計算項目名'           => '',
                     '計算入力値'           => '',
                     '計算演算子'           => '1',
                     '左括弧'               => '0',
@@ -472,15 +472,15 @@ class Tmfj60Controller extends BaseAspitMasterController
             }
             $calculationItemList += $tempCalculationItemList;
 
-            //計算View項目リスト取得
-            $this->logger->debug('Tmfj60Controller->loadLayerFormulaSetting：計算View項目リスト取得');
-            $viewItemList = $dao->selectCalculationViewItemList($meisaiFormData['hidTargetViewName']);
+            //計算項目リスト取得
+            $this->logger->debug('Tmfj60Controller->loadLayerFormulaSetting：計算項目リスト取得');
+            $itemList = $dao->selectCalculationItemList($meisaiFormData['hidOutputUnitKubun']);
             //計算項目セレクト用の配列を作成
-            $viewItemListForSelect = [];
-            foreach ($viewItemList as $key => $row) {
-                $viewItemListForSelect[$row['項目名']] = $row['項目名'];
+            $itemListForSelect = [];
+            foreach ($itemList as $key => $row) {
+                $itemListForSelect[$row['項目名']] = $row['項目名'];
             }
-            $viewItemListForSelect = ['' => ''] + $viewItemListForSelect;
+            $itemListForSelect = ['' => ''] + $itemListForSelect;
             //括弧セレクト用の配列を作成
             for ($idx = 1; $idx < Tmfj60Dao::MAX_COL_INDEX; $idx++) {
                 $leftBracket[$idx] = [
@@ -517,7 +517,7 @@ class Tmfj60Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'meisaiFormData', 'leftBracket', 'rightBracket',
-            'viewItemListForSelect', 'operator', 'calculationItemList'));
+            'itemListForSelect', 'operator', 'calculationItemList'));
     }
 
     /**
