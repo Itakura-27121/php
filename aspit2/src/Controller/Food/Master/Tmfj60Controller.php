@@ -162,9 +162,11 @@ class Tmfj60Controller extends BaseAspitMasterController
         $searchFormData = $this->request->getData()
             + [
                 //TODO:$dao->selectDatabaseTime()使うだったりする？
-                'createDateTime' => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS),
-                'kigyoCode'      => '0',
-                'patternCode'    => '0',
+                'createDateTime'     => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS),
+                'kigyoCode'          => '0',
+                'patternCode'        => '0',
+                'salesRanking_1day'  => '0',
+                'salesRanking_total' => '0',
             ];
         $dao = new Tmfj60Dao($this);
 

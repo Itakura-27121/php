@@ -814,8 +814,7 @@ function asOnClick_backToStep2() {
     if (!afValidate_loadCriteriaSettingForm(false)) {
         return;
     }
-    //TODO Form持たせる
-    as_loadSelectingItem(aspit.getFormData(null, null, null));
+    as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));
 }
 
 //endregion
