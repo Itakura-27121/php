@@ -369,7 +369,7 @@ class Tsr330Controller extends BaseAspitShiireController
             $meisaiOutputContentsMethod = $meisaiFormData['meisaiOutputContentsMethod_s'];
             if ($meisaiFormData['meisaiOutputContentsMethod_s'] === '5') {
                 $meisaiOutputContentsCheckBox = $meisaiFormData['meisaiOutputContentsCheckBox_s'];
-            } elseif ($meisaiFormData['meisaiOutputContentsMethod_s'] === '10') {
+            } else {
                 $meisaiOutputContentsCheckBox = $meisaiFormData['meisaiOutputContentsCheckBox2_s'];
             }
             //[WS_電子帳簿_検索条件_仕入帳]ワークデータを作成
