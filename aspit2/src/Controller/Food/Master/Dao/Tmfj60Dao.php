@@ -177,7 +177,6 @@ SQL;
     /**
      * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
      * 選択元項目リストを取得する。
-     *
      * @param string $outputUnitKubun 出力単位区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
@@ -188,9 +187,10 @@ SQL;
         $sql = <<<SQL
 SELECT
   項目名
+  ,項目型
   , PDF出力可否
   , CSV出力可否
-FROM MNT_売上ﾃﾞｰﾀDL項目 WITH(NOLOCK)
+FROM MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
 SQL;
         if ($outputUnitKubun === '1') {
             //店舗単位の場合
@@ -232,6 +232,33 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         return $stmt->selectKeyValueData();
+    }
+
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード更新処理。（ステップ２：項目選択画面の内容を更新）
+     *
+     * @param array $criteria
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updatePatternWorkFromSelectingItem(array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
+出力形式 = :outputType
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
+        $stmt->bindStrValue('outputType', $criteria['outputType']);
+        //UPDATE実行
+        $stmt->executeSql();
     }
 
     //endregion
@@ -295,7 +322,7 @@ SQL;
         $sql = <<<SQL
 SELECT
 計算項目順
-, 計算View項目名
+, 計算項目名
 , 計算入力値
 , 計算演算子
 , 左括弧
@@ -318,47 +345,33 @@ SQL;
     }
 
     /**
-     * 計算View項目リスト取得処理。
-     *TODO
-     * @param string $viewName View名
+     * 計算項目リスト取得処理。
+     * @param string $outputUnitKubun 出力単位
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectCalculationViewItemList(string $viewName): array
+    public function selectCalculationItemList(string $outputUnitKubun): array
     {
-        /** @noinspection SqlResolve 「sys」の警告回避の為 */
         //SQL構築
         $sql = <<<SQL
 SELECT
-  sys.columns.name AS 項目名
-  , sys.columns.column_id AS ソート順
-FROM sys.columns
-  LEFT JOIN sys.objects
-    ON sys.objects.object_id = sys.columns.object_id
-WHERE
-  sys.objects.name = :viewName
-  AND sys.columns.system_type_id IN (56, 60, 106, 108)
-  AND sys.columns.name IN
-    (SELECT
-       M_DL項目設定.項目名
-     FROM M_DL項目設定 WITH(NOLOCK)
-     WHERE 項目名 NOT IN (
-       '遅刻時間'
-       , '早退時間'
-       , '交通費ｻﾌﾞ'
-       , '支給額'
-       )
-    )
+  '(入力値)' AS 項目名
 UNION
 SELECT
-  '(入力値)' AS 項目名
-  , 99999 AS ソート順
-ORDER BY ソート順
+  項目名
+FROM MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
+WHERE 項目型 = 0
 SQL;
-
+        if ($outputUnitKubun === '1') {
+            //店舗単位の場合
+            $sql .= 'AND 店舗単位設定可否 = :outputUnitKubun';
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('viewName', $viewName);
+        if ($outputUnitKubun === '1') {
+            //店舗単位の場合
+            $stmt->bindIntValue('outputUnitKubun', 1);
+        }
         return $stmt->selectArrayData();
     }
 
@@ -381,17 +394,17 @@ SQL;
             $meisaiFormData += ['calculationInput_' . $colIndex => '0'];
             $formulaData = [];
             $formulaData['計算項目順'] = $colIndex;
-            $formulaData['計算View項目名'] = $meisaiFormData['calculationItemName_' . $colIndex];
+            $formulaData['計算項目名'] = $meisaiFormData['calculationItemName_' . $colIndex];
             $formulaData['計算入力値'] = $meisaiFormData['calculationInput_' . $colIndex];
             $formulaData['計算演算子'] = $meisaiFormData['operator_' . $colIndex];
             $formulaData['左括弧'] = $meisaiFormData['leftBracket_' . $colIndex];
             $formulaData['右括弧'] = $meisaiFormData['rightBracket_' . $colIndex];
             if (!$meisaiFormData['calculationItemName_' . ($colIndex + 1)]) {
-                //次の計算View項目名が空白の場合、計算演算子は「なし」とする
+                //次の計算項目名が空白の場合、計算演算子は「なし」とする
                 $formulaData['計算演算子'] = '0';
             }
-            if ($formulaData['計算View項目名']) {
-                //計算View項目名が空白でない場合、[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録
+            if ($formulaData['計算項目名']) {
+                //計算項目名が空白でない場合、[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録
                 $this->logger->debug('Tmfj60Dao->insertPatternDetailCalculationWorkFromFormData：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録');
                 $this->insertPatternDetailCalculationWorkFromFormData($meisaiFormData, $formulaData);
             } else {
@@ -417,7 +430,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 (
 , パターンCD
 , 項目CD
 , 計算項目順
-, 計算View項目名
+, 計算項目名
 , 計算入力値
 , 計算演算子
 , 左括弧
@@ -443,7 +456,7 @@ SQL;
         $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
         $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
         $stmt->bindIntValue('calculationOrder', $formulaData['計算項目順']);
-        $stmt->bindStrValue('calculationItemName', $formulaData['計算View項目名']);
+        $stmt->bindStrValue('calculationItemName', $formulaData['計算項目名']);
         $stmt->bindDecValue('calculationInput', $formulaData['計算入力値']);
         $stmt->bindIntValue('operator', $formulaData['計算演算子']);
         $stmt->bindIntValue('leftBracket', $formulaData['左括弧']);
@@ -614,7 +627,7 @@ SQL;
 
     /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録処理。
-     *TODO:ビュー関連、項目
+     *
      * @param string $createDateTime 作成日時
      * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
      * @throws AspitDatabaseException DBエラー発生時
@@ -630,7 +643,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , パターンCD
 , 項目CD
 , wk項目順
-, 項目区分
+, 項目型
 , 出力項目名
 , 項目名
 , 変換区分
@@ -641,17 +654,19 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 SELECT
 :createDateTime
 , :aspitId
-, M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD
+, パターンCD
 , 項目CD
 , 項目CD
-, 項目区分
+, ISNULL(MNT_売上報告ﾒｰﾙ項目.項目型, 0)
 , 出力項目名
-, 項目名
+, M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目名
 , 変換区分
 , 接尾語
 , 端数処理桁数
 , 端数処理区分
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
+LEFT JOIN MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
+ON M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目名 = MNT_売上報告ﾒｰﾙ項目.項目名
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode
 SQL;
@@ -716,7 +731,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 (
 , パターンCD
 , 項目CD
 , 計算項目順
-, 計算View項目名
+, 計算項目名
 , 計算入力値
 , 計算演算子
 , 左括弧
@@ -728,7 +743,7 @@ SELECT
 , パターンCD
 , 項目CD
 , 計算項目順
-, 計算View項目名
+, 計算項目名
 , 計算入力値
 , 計算演算子
 , 左括弧
@@ -934,7 +949,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , パターンCD
 , 項目CD
 , wk項目順
-, 項目区分
+, 項目型
 , 出力項目名
 , 項目名
 , 変換区分
@@ -1123,7 +1138,7 @@ SQL;
 SELECT
   項目CD
   , wk項目順
-  , 項目区分
+  , 項目型
   , 出力項目名
   , 項目名
   , 変換区分
