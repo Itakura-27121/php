@@ -271,23 +271,18 @@ use App\View\AspitFoodView;
                         （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox_s', ['checked' => '0']) ?>
                         条件に一致する明細のみ出力）
                     </label>
-                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
-                    <label>
-                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox2_s', ['checked' => '0']) ?>
-                        条件に一致する明細のみ出力）
-                    </label>
                 <?php else: ?>
                     <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['1' => '店舗合計', '2' => '部門合計', '8' => '営業所合計', '3' => '科目合計', '4' => '伝票合計(店舗部門順)', '9' => '伝票合計(仕入先営業所順)', '5' => '伝票明細(店舗部門順)']) ?>
                     <label>
                         （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox_s', ['checked' => '0']) ?>
                         条件に一致する明細のみ出力）
                     </label>
-                    <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
-                    <label>
-                        （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox2_s', ['checked' => '0']) ?>
-                        条件に一致する明細のみ出力）
-                    </label>
                 <?php endif; ?>
+                <?= $this->AspitFood->radio('meisaiOutputContentsMethod_s', ['10' => '伝票明細(仕入先営業所順)'], ['val' => '5']) ?>
+                <label>
+                    （<?= $this->AspitFood->checkbox('meisaiOutputContentsCheckBox2_s', ['checked' => '0']) ?>
+                    条件に一致する明細のみ出力）
+                </label>
             </td>
         </tr>
         <tr>
