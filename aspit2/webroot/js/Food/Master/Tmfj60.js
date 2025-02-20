@@ -675,10 +675,71 @@ function asOnClick_loadDetailSetting() {
 /**
  * 詳細設定画面の入力を検証する。
  *
+ * @param vMoveFlag ステップ４に進む:true, ステップ２に戻る:false
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadDetailSettingForm() {
-    //TODO
+function afValidate_loadDetailSettingForm(vMoveFlag) {
+    let xIdx;
+    let $xPatternName = $("#patternName");
+    let $xHidPatternDetailListCnt = $("#hidPatternDetailListCnt");
+
+    //パターン名：必須チェック
+    if (!aspit.validateNotEmpty($xPatternName, "パターン名")) {
+        return false;
+    }
+    //パターン名：最大長チェック
+    if (!aspit.validateMaxLength($xPatternName, "パターン名", 50)) {
+        return false;
+    }
+
+    //説明：最大長チェック
+    if (!aspit.validateMaxLength($("#patternDescription"), "説明", 100)) {
+        return false;
+    }
+    for (xIdx = 0; xIdx < $xHidPatternDetailListCnt.val(); xIdx++) {
+        if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
+            continue;
+        }
+
+        //出力項目名：最大長チェック
+        if (!aspit.validateMaxLength($("#outputItemName_" + xIdx), "出力項目名", 50, {"removeComma": true})) {
+            return false;
+        }
+
+        //小数点以下端数処理桁数・処理区分の相互必須チェック
+        if ($("#hidItemType_" + xIdx).val() === "4") {
+            //項目型が「計算式」の場合
+            let $fractionDigit = $("#fractionDigit_" + xIdx);
+            let $fractionKubun = $("#fractionKubun_" + xIdx);
+            if ($fractionDigit.val() !== "0") {
+                if ($fractionKubun.val() === "0") {
+                    alert("小数点以下端数処理区分を選択してください。");
+                    $fractionKubun.focus();
+                    return false;
+                }
+            }
+            if ($fractionKubun.val() !== "0") {
+                if ($fractionDigit.val() === "0") {
+                    alert("小数点以下端数処理桁数を選択してください。");
+                    $fractionDigit.focus();
+                    return false;
+                }
+            }
+        }
+    }
+
+    if (vMoveFlag) {
+        //ステップ４に進む場合
+        let xCount = 0;
+        xCount += $xHidPatternDetailListCnt.val() - 0;
+        xCount += $("#hidAddCount").val() - 0;
+        xCount -= $("#hidRemoveCount").val() - 0;
+        if (xCount === 0) {
+            alert("1つ以上選択してください。");
+            return false;
+        }
+    }
+
     //チェックOK
     return true;
 }
@@ -770,13 +831,12 @@ function asOnClick_loadCriteriaSetting() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadCriteriaSettingForm()) {
+    if (!afValidate_loadDetailSettingForm(true)) {
         return;
     }
 
     //検索実行
-    //TODO Form持たせる
-    as_loadCriteriaSetting(aspit.getFormData(null, null, null));
+    as_loadCriteriaSetting(aspit.getFormData(patternSelectForm, null, null));
 }
 
 /**
@@ -795,8 +855,12 @@ function afValidate_loadCriteriaSettingForm() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadCriteriaSetting(vData) {
+    //一番上にスクロールさせる
+    aspit.scrollTop();
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //メッセージを非表示
+    asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
         selector: "#resultContainer"
@@ -994,14 +1058,9 @@ function asOnClick_loadLayerMailSamples() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerMailSamples(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();

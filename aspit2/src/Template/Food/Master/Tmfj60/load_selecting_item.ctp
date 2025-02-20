@@ -94,9 +94,6 @@ use App\View\AspitFoodView;
                                 <?php /*TODO: convert? */ ?>
                                 <?= $this->AspitFood->hidden('hidItemNameAfterConvert_' . $key, ['val' => h($row['項目名'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
-                                <?= $this->AspitFood->hidden('hidFixOutputType_' . $key, ['val' => h($row['固定値区分'])]); ?>
-                                <?= $this->AspitFood->hidden('hidFormatTarget_' . $key, ['val' => h($row['ﾌｫｰﾏｯﾄ対象'])]); ?>
-                                <?= $this->AspitFood->hidden('hidFractionDisplayKubun_' . $key, ['val' => h($row['端数処理表示フラグ'])]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -141,6 +138,7 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->hidden('hidAddFlg_' . $key, ['val' => '0']); ?>
                                 <?= $this->AspitFood->hidden('hidMeisaiDeletedFlg_' . $key, ['val' => '0']); ?>
                                 <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
+                                <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
