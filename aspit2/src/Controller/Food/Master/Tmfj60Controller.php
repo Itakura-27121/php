@@ -182,7 +182,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         try {
             //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-
             $pattern = $dao->selectPatternMasterForItemSelect($searchFormData['patternCode']);
             //[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得');
@@ -231,7 +230,9 @@ class Tmfj60Controller extends BaseAspitMasterController
         $searchFormData = $this->request->getData();
 
         try {
-            //TODO　パターンワーク更新処理も必要
+            //パターンワーク更新処理
+            $this->logger->debug('Tmfj60Controller->loadDetailSetting：パターンワーク更新処理');
+            $dao->updatePatternWorkFromSelectingItem($searchFormData);
             //パターン詳細ワーク更新処理
             $this->logger->debug('Tmfj60Controller->loadDetailSetting：パターン詳細ワーク更新処理');
             $dao->updateWorkTableForPatternDetail($searchFormData);

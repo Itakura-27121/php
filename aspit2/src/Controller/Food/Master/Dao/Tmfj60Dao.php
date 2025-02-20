@@ -234,6 +234,34 @@ SQL;
         return $stmt->selectKeyValueData();
     }
 
+    /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード更新処理。（ステップ２：項目選択画面の内容を更新）
+     *
+     * @param array $criteria
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updatePatternWorkFromSelectingItem(array $criteria)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
+出力形式 = :outputType
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
+
+        $stmt->bindStrValue('outputType', $criteria['outputType']);
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //region loadCriteriaSetting関連のメソッド群
@@ -614,7 +642,7 @@ SQL;
 
     /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録処理。
-     *TODO:ビュー関連、項目
+     *TODO:MNT_売上報告ﾒｰﾙ項目.項目型も登録
      * @param string $createDateTime 作成日時
      * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
      * @throws AspitDatabaseException DBエラー発生時
