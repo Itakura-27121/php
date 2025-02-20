@@ -811,7 +811,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
  */
 function asOnClick_backToStep2() {
     //入力内容を検証する
-    if (!afValidate_loadCriteriaSettingForm(false)) {
+    if (!afValidate_loadDetailSettingForm(false)) {
         return;
     }
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));

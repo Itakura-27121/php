@@ -91,9 +91,9 @@ use App\View\AspitFoodView;
                                     追加
                                 </div>
                                 <?= $this->AspitFood->hidden('hidItemName_' . $key, ['val' => h($row['項目名'])]); ?>
-                                <?php /*TODO: convert? */ ?>
                                 <?= $this->AspitFood->hidden('hidItemNameAfterConvert_' . $key, ['val' => h($row['項目名'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
+                                <?php //TODO:PDF出力可否,CSV出力可否も ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -139,6 +139,7 @@ use App\View\AspitFoodView;
                                 <?= $this->AspitFood->hidden('hidMeisaiDeletedFlg_' . $key, ['val' => '0']); ?>
                                 <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
+                                <?php //TODO:PDF出力可否,CSV出力可否も ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
