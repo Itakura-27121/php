@@ -261,10 +261,9 @@ class Tmfj60Controller extends BaseAspitMasterController
 
             //小数点以下端数処理区分セレクト用の配列を作成
             $fractionKubun = [
-                '0' => '',
-                '1' => '切り上げ',
-                '2' => '四捨五入',
-                '3' => '切り捨て',
+                '0' => '切り捨て',
+                '1' => '四捨五入',
+                '2' => '切り上げ',
             ];
 
             $resultCode = CODE_SUCCESSFUL;

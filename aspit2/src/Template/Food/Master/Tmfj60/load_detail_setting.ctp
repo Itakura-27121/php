@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                     <?php if ($row['項目型'] === "3"): ?>
                         端数処理：
                         <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数']) === '0' ? '2' : h($row['端数処理桁数'])]); ?>
-                        <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分']) === '0' ? '2' : h($row['端数処理区分'])]); ?>
+                        <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分']) === '0' ? '1' : h($row['端数処理区分'])]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->hidden('fractionDigit_' . $key, ['val' => '0']); ?>
                         <?= $this->AspitFood->hidden('fractionKubun_' . $key, ['val' => '0']); ?>
