@@ -1586,6 +1586,49 @@ SQL;
     //region DELETEメソッドでの利用を想定したサンプルメソッド
 
     /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連マスタテーブル削除処理。
+     *
+     * @param string $patternCode パターンCD
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deletePatternData(string $patternCode)
+    {
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除');
+        $this->deletePatternMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
+        $this->deletePatternDetailMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
+        $this->deletePatternDetailCalculationMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
+        $this->logger->debug('Tmfj60Dao->deleteCriteriaTenpoMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除');
+        $this->deleteCriteriaTenpoMaster($patternCode);
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード削除処理。
+     *
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deletePatternMaster(string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD] = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //DELETE実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード削除処理。
      *
      * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]

@@ -960,11 +960,6 @@ function asOnClick_backToStep3() {
 function as_deletePattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deletePattern"
@@ -975,15 +970,17 @@ function as_deletePattern(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            if (json.resultMessage !== "") {
+                asShowMainMessage(json.resultMessage);
+                $("#resultContainer").removeClass("criteria-group-content").empty();
+                aspit.closeLoadingWait();
+            } else {
+                asOnClick_gotoTmfj60();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
