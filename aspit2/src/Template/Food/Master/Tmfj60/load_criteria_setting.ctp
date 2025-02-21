@@ -9,7 +9,8 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $meisaiFormData
+ * @var string        $criteriaTenpo
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -39,7 +40,8 @@ use App\View\AspitFoodView;
                     店舗名<?= $this->AspitFood->loupeIcon(); ?>
                 </td>
                 <td>
-                    セレクトボックス
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'size' => '4', 'multiple' => 'true']); ?>
+                    <?= $this->AspitFood->hidden('hidTenpo', ['val' => $criteriaTenpo]); ?>
                 </td>
             </tr>
         </table>
