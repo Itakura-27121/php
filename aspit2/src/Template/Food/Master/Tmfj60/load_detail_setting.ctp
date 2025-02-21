@@ -118,10 +118,14 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('outputItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
+                    <?php if ($row['項目型'] !== "2"): ?>
+                        <?= $this->AspitFood->text('outputItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
+                    <?php else: ?>
+                        <?= h($row['出力項目名']) ?>
+                    <?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($row['項目型'] === "3"): ?>
+                    <?php if ($row['項目型'] === "4"): ?>
                         <div class="reset-criteria-button text-button action-text-button calculationConfig" id="<?= $key ?>">
                             計算式設定
                         </div>
@@ -130,21 +134,21 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($row['項目型'] !== "2"): ?>
+                    <?php if ($row['項目型'] !== "2" && $row['項目型'] !== "3"): ?>
                         <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => h($row['変換区分'])]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->hidden('convertKubun_' . $key, ['val' => h($row['変換区分'])]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($row['項目型'] !== "2"): ?>
+                    <?php if ($row['項目型'] !== "2" && $row['項目型'] !== "3"): ?>
                         <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => h($row['接尾語'])]); ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->hidden('suffix_' . $key, ['val' => h($row['接尾語'])]); ?>
+                        <?= $this->AspitFood->hidden('suffix_' . $key, ['val' => '']); ?>
                     <?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($row['項目型'] === "3"): ?>
+                    <?php if ($row['項目型'] === "4"): ?>
                         端数処理：
                         <?= $this->AspitFood->select('fractionDigit_' . $key, $fractionDigit, ['val' => h($row['端数処理桁数']) === '0' ? '2' : h($row['端数処理桁数'])]); ?>
                         <?= $this->AspitFood->select('fractionKubun_' . $key, $fractionKubun, ['val' => h($row['端数処理区分']) === '0' ? '1' : h($row['端数処理区分'])]); ?>
