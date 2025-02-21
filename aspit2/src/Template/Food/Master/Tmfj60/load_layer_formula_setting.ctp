@@ -42,8 +42,8 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">出力項目名</td>
                     <td>
-                        <span id="addCalculationItem_headerItemName">
-                            <?= h($meisaiFormData['headerItemName']); ?>
+                        <span id="addCalculationItem_itemName">
+                            <?= h($meisaiFormData['hidItemName']); ?>
                         </span>
                     </td>
                 </tr>
@@ -103,8 +103,12 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+
+        <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($meisaiFormData['hidCreateDateTime'])]); ?>
+        <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>
+        <?= $this->AspitFood->hidden('hidItemCode', ['val' => h($meisaiFormData['hidItemCode'])]); ?>
+        <?= $this->AspitFood->hidden('hidItemName', ['val' => h($meisaiFormData['hidItemName'])]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
-
 </div>
 <input type="hidden" id="resultCode_loadLayerFormulaSetting" value="<?= h($resultCode) ?>"/>

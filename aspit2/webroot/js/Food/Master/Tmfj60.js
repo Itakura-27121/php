@@ -1128,8 +1128,8 @@ function asOnClick_loadLayerFormulaSetting(vIdx) {
     aspit.scrollTop();
 
     let xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
-        "name": "headerItemName",
-        "value": $("#headerItemName_" + vIdx).val()
+        "name": "hidItemName",
+        "value": $("#outputItemName_" + vIdx).val()
     }];
 
     //レイヤ表示
@@ -1193,18 +1193,18 @@ function as_loadLayerFormulaSetting(vData) {
  *
  */
 function asEditFormula() {
-    let $xHeaderItemName = $("#addCalculationItem_headerItemName");
-    let xHeaderItemName = "";
+    let $xItemName = $("#addCalculationItem_itemName");
+    let xItemName = "";
     let xFormula = "";//表示用計算式の格納変数
-    if ($xHeaderItemName.text() !== "") {
-        xHeaderItemName = $xHeaderItemName.text();
+    if ($xItemName.text() !== "") {
+        xItemName = $xItemName.text();
     }
     for (let i = 1; i <= MAX_COL_INDEX; i++) {
         let $xCalculationItemName = $("#calculationItemName_" + i);
         let $xCalculationInput = $("#calculationInput_" + i);
         if (asCheckSelectInput($xCalculationItemName, $xCalculationInput)) {
             if (i === 1) {
-                xHeaderItemName = xHeaderItemName + " = ";
+                xItemName = xItemName + " = ";
             } else {
                 xFormula = xFormula + asGetOperator("operator_" + (i - 1));
             }
@@ -1220,7 +1220,7 @@ function asEditFormula() {
         }
     }
     //表示用
-    $("#addCalculationItem_calculationContents").text(xHeaderItemName + xFormula);
+    $("#addCalculationItem_calculationContents").text(xItemName + xFormula);
 }
 
 /**
