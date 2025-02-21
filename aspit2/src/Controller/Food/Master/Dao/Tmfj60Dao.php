@@ -8,12 +8,12 @@ namespace App\Controller\Food\Master\Dao;
 
 //インポート
 use App\Common\Dao\Food\BaseAspitFoodDao;
-use App\Common\Enum\Food\EnableFilter;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
@@ -36,6 +36,9 @@ use DateTimeImmutable;
 class Tmfj60Dao extends BaseAspitFoodDao
 {
     //region 定数
+
+    //ユーザー追加分の最小ﾊﾟﾀｰﾝCD
+    const MIN_PATTERN_CODE = '1001';
 
     //処理モード
     /** @var string 処理モード：編集 */
@@ -872,7 +875,19 @@ SQL;
             $this->updatePatternDetailWorkForSort($criteria['hidCreateDateTime'], $criteria['hidPatternCode']);
         }
         if ($moveMotoStep === '4') {
-            //TODO
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
+            $this->logger->debug('Tmfj60Dao->deleteCriteriaTenpoWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除');
+            $this->deleteCriteriaTenpoWork($criteria['hidCreateDateTime']);
+            if (!in_array('0', $criteria['tenpo'], true)) {
+                foreach ($criteria['tenpo'] as $tenpo) {
+                    $kigyoCode = substr($tenpo, 0, 8);
+                    $tenpoCode = substr($tenpo, -4);
+                    //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]登録
+                    $this->logger->debug('Tmfj60Dao->insertCriteriaTenpoWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]登録');
+                    $this->insertCriteriaTenpoWork($kigyoCode, $tenpoCode, $criteria['hidCreateDateTime']);
+                }
+            }
+
         }
     }
 
@@ -1193,163 +1208,443 @@ SQL;
     //region updateメソッドでの利用を想定したサンプルメソッド
 
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * パターン設定の登録または更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
+     * @param array $criteria 検索条件
+     * @return void
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function updatePattern(array $criteria)
     {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
-        return $stmt->executeSql();
+        //パターン詳細ワーク更新処理
+        $this->logger->debug('Tmfj60Dao->updateWorkTableForPatternDetail：パターン詳細ワーク更新処理');
+        $this->updateWorkTableForPatternDetail($criteria);
+        if ($criteria['shoriMode'] === self::SHORI_MODE_EDIT) {
+            //編集
+            //パターンCD取得
+            $this->logger->debug('Tmfj60Controller->updatePattern：パターン設定更新処理(編集モード)');
+            $patternCode = $criteria['hidPatternCode'];
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の更新処理
+            $this->logger->debug('Tmfj60Dao->updatePatternMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の更新処理');
+            $this->updatePatternMaster($criteria, $patternCode);
+        } else {
+            //複写
+            //パターンCD取得
+            $this->logger->debug('Tmfj60Controller->updatePattern：パターン設定更新処理(複写モード)');
+            $this->logger->debug('Tmfj60Dao->getPatternCode：パターンCD取得');
+            $patternCode = $this->getPatternCode();
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理
+            $this->logger->debug('Tmfj60Dao->insertPatternMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理');
+            $this->insertPatternMaster($criteria, $patternCode);
+        }
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]の登録処理（DELETE-INSERT）
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
+        $this->deletePatternDetailMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録
+        $this->logger->debug('Tmfj60Dao->insertPatternDetailMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録');
+        $this->insertPatternDetailMaster($criteria, $patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の登録処理（DELETE-INSERT）
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
+        $this->deletePatternDetailCalculationMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録
+        $this->logger->debug('Tmfj60Dao->insertPatternDetailCalculationMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録');
+        $this->insertPatternDetailCalculationMaster($criteria, $patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]の登録処理（DELETE-INSERT）
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
+        $this->logger->debug('Tmfj60Dao->deleteCriteriaTenpoMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除');
+        $this->deleteCriteriaTenpoMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]登録
+        $this->logger->debug('Tmfj60Dao->insertCriteriaTenpoMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]登録');
+        $this->insertCriteriaTenpoMaster($criteria, $patternCode);
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]の登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param string $kigyoCode      企業CD
+     * @param string $tenpoCode      店舗CD
+     * @param string $createDateTime 作成日時
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function insertCriteriaTenpoWork(string $kigyoCode, string $tenpoCode, string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
+作成日時
+, AspitID
+, 選択企業CD
+, 選択店舗CD
+) VALUES (
+:createDateTime
+, :aspitId
+, :kigyoCode
+, :tenpoCode
 )
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //更新処理
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        //INSERT実行
         return $stmt->executeSql();
     }
-    //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param array  $criteria
+     * @param string $patternCode
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    private function updatePatternMaster(array $criteria, string $patternCode)
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+UPDATE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
+パターン名称 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称
+, 説明 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.説明
+, 企業CD = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
+, 出力形式 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力形式
+, 明細順区分 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.明細順区分
+, 総合計出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.総合計出力ﾌﾗｸﾞ
+, 単日売上ランキング出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.累計売上ランキング出力ﾌﾗｸﾞ
+, ランキング数 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.ランキング数
+, ﾕｰｻﾞID = :userId
+, 更新日付 = :createDateTime_1
+FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
+  INNER JOIN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
+    ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime_2
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]から[パターンCD]を取得。（空き番を取得）
+     *
+     * @return string パターンCD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function getPatternCode(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ パターンCD
+FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE パターンCD >= :patternCode
+ORDER BY パターンCD
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', self::MIN_PATTERN_CODE);
+        $array = $stmt->selectFirstCol();
+        if ($array) {
+            $temp = self::MIN_PATTERN_CODE;
+            foreach ($array as $patternCode) {
+                if ($temp < $patternCode) {
+                    break;
+                } else {
+                    $temp = $patternCode + 1;
+                }
+            }
+            return strval($temp);
+        } else {
+            return self::MIN_PATTERN_CODE;
+        }
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード登録処理。
+     *
+     * @param array  $criteria    検索条件
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]（登録用）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPatternMaster(array $criteria, string $patternCode)
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
+パターンCD
+, パターン名称
+, 出力単位区分
+, 説明
+, 企業CD
+, 出力形式
+, 明細順区分
+, 総合計出力ﾌﾗｸﾞ
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
+, ランキング数
+, ﾕｰｻﾞID
+, 更新日付
 )
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
-,:logonUserId
-,:updateDateTime
-);
+SELECT
+:patternCode_1
+, パターン名称
+, 出力単位区分
+, 説明
+, :kigyoCode
+, 出力形式
+, 明細順区分
+, 総合計出力ﾌﾗｸﾞ
+, 単日売上ランキング出力ﾌﾗｸﾞ
+, 累計売上ランキング出力ﾌﾗｸﾞ
+, ランキング数
+, :userId
+, :createDateTime_1
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime_2
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode_2
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
-        return $stmt->executeSql();
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode_1', $patternCode);
+        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+        //INSERT実行
+        $stmt->executeSql();
     }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード登録処理。
+     *
+     * @param array  $criteria    検索条件
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPatternDetailMaster(array $criteria, string $patternCode)
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
+パターンCD
+, 項目CD
+, 出力項目名
+, 項目名
+, 変換区分
+, 接尾語
+, 端数処理桁数
+, 端数処理区分
+, ﾕｰｻﾞID
+, 更新日付
+)
+SELECT
+:patternCode_1
+, 項目CD
+, 出力項目名
+, 項目名
+, 変換区分
+, 接尾語
+, 端数処理桁数
+, 端数処理区分
+, :userId_1
+, :createDateTime_1
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = :createDateTime_2
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode_2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode_1', $patternCode);
+        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード登録処理。
+     *
+     * @param array  $criteria    検索条件
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertPatternDetailCalculationMaster(array $criteria, string $patternCode)
+    {
+        $aspitSession = $this->getAspitSession();
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 (
+パターンCD
+, 項目CD
+, 計算項目順
+, 計算項目名
+, 計算入力値
+, 計算演算子
+, 左括弧
+, 右括弧
+, ﾕｰｻﾞID
+, 更新日付
+)
+SELECT
+:patternCode_1
+, 項目CD
+, 計算項目順
+, 計算項目名
+, 計算入力値
+, 計算演算子
+, 左括弧
+, 右括弧
+, :userId
+, :createDateTime_1
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.作成日時 = :createDateTime_2
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.パターンCD = :patternCode_2
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternCode_1', $patternCode);
+        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]レコード登録処理。
+     *
+     * @param array  $criteria    検索条件
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertCriteriaTenpoMaster(array $criteria, string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
+パターンCD
+, 選択企業CD
+, 選択店舗CD
+, ﾕｰｻﾞID
+, 更新日付
+)
+SELECT
+:patternCode
+, 選択企業CD
+, 選択店舗CD
+, :userId
+, :createDateTime_1
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 WITH(NOLOCK)
+WHERE
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗.AspitId = :aspitId
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗.作成日時 = :createDateTime_2
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    //endregion
+
+    //region DELETEメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード削除処理。
+     *
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deletePatternDetailMaster(string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD] = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //DELETE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード削除処理。
+     *
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deletePatternDetailCalculationMaster(string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD] = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //DELETE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]レコード削除処理。
+     *
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deleteCriteriaTenpoMaster(string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗].[パターンCD] = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //DELETE実行
+        $stmt->executeSql();
+    }
+
     //endregion
 
 }
