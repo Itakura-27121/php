@@ -1,5 +1,4 @@
 /*以下、グローバル変数定義 */
-/*global dataForm: false */
 /*global URL_LOAD_SELECTING_ITEM: false */
 /*global URL_LOAD_DETAIL_SETTING: false */
 /*global URL_LOAD_CRITERIA_SETTING: false */
@@ -78,10 +77,12 @@ function afOnloadOnce() { // jshint ignore:line
         switch (this.id) {
             case "commandGotoTmfj60":
                 //パターン設定（コマンドリスト）
+                $xShoriMode.val("");
                 asOnClick_gotoTmfj60();
                 break;
             case "commandGotoTmfj61":
                 //変換表設定（コマンドリスト）
+                $xShoriMode.val("");
                 asOnClick_gotoTmfj61();
                 break;
             case "commandUpdatePattern":
@@ -241,21 +242,33 @@ function afOnloadOnce() { // jshint ignore:line
  * 処理の最後に「aspit.closeLoadingWait()」を呼び出す必要がある。
  * ★共通定義の画面上書き★
  *
- * @param vResetFlg リセット時のみtrue
  */
-function asInitialize(vResetFlg) {
-    if (vResetFlg) {
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        //フォームコンポーネントの初期化
-        dataForm.reset();
+function asInitialize() {
+    let $xShoriMode = $("#shoriMode");
+    switch ($xShoriMode.val()) {
+        case SHORI_MODE_EDIT:
+            //編集
+            asShowMainMessage(getAspitMessage(CODE_UPDATE_SUCCESSFUL));
+            break;
+        case SHORI_MODE_COPY:
+            //複写
+            asShowMainMessage(getAspitMessage(CODE_INSERT_SUCCESSFUL));
+            break;
+        case SHORI_MODE_DELETE:
+            //削除
+            asShowMainMessage(getAspitMessage(CODE_DELETE_SUCCESSFUL));
+            break;
+        default:
+            asHideMainMessage();
+            break;
     }
+    $xShoriMode.val("");
+
     //表示制御
 
-    if (!vResetFlg) {
-        //コマンドボタンの表示制御
-        $("#commandGotoTmfj60,#commandGotoTmfj61").removeClass("display-none");
-    }
+    //コマンドボタンの表示制御
+    $("#commandGotoTmfj60,#commandGotoTmfj61").removeClass("display-none");
+
     aspit.closeLoadingWait();
 }
 
@@ -985,22 +998,34 @@ function as_deletePattern(vData) {
  * updatePatternボタン押下時処理。
  */
 function asOnClick_updatePattern() {
+    let $xCommandUpdate = $("#commandUpdate");
+    //コマンドボタン・メッセージを非表示
+    $xCommandUpdate.addClass("display-none");
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_loadCriteriaSettingForm() の実行順は設計に合わせて変更してもよい
     //一番上にスクロールさせる
     aspit.scrollTop();
 
     //入力内容を検証する
     if (!afValidate_loadCriteriaSettingForm()) {
+        //コマンドボタンを表示
+        $xCommandUpdate.removeClass("display-none");
         return;
     }
-    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+    let xMessage;
+    if ($("#shoriMode").val() === SHORI_MODE_EDIT) {
+        xMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
+    } else {
+        xMessage = getAspitMessage(CODE_CONFIRM_INSERT);
+    }
+    if (!confirm(xMessage)) {
+        //コマンドボタンを表示
+        $xCommandUpdate.removeClass("display-none");
         return;
     }
     isModified_patternSelectForm = false;
 
     //更新実行
-    as_updatePattern(aspit.getFormData(dataForm, null, null));
+    as_updatePattern(aspit.getFormData(patternSelectForm, null, null));
 }
 
 /**
@@ -1011,10 +1036,6 @@ function asOnClick_updatePattern() {
 function as_updatePattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //コマンドボタンを非表示
-    $("#commandUpdatePattern").addClass("display-none");
-    //データエリアをクリア
-    $("#dataArea").empty();
     asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
@@ -1026,14 +1047,18 @@ function as_updatePattern(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            as_loadSelectingItem(aspit.getFormData(null, null, null));
+            if (json.resultMessage !== "") {
+                //メッセージ表示
+                asShowMainMessage(json.resultMessage);
+                $("#resultContainer").removeClass("criteria-group-content").empty();
+                aspit.closeLoadingWait();
+            } else {
+                asOnClick_gotoTmfj60();
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1432,7 +1457,7 @@ function as_updateFormulaSetting(vData) {
  */
 function asOnClick_gotoTmfj60() {
     if (afConfirmForPageClosing()) {
-        gotoTmfj60Form.submit();
+        patternSelectForm.submit();
     }
 }
 

@@ -357,35 +357,21 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function updatePattern()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('パターン設定更新処理');
         $this->logger->debug('Tmfj60Controller->updatePattern：パターン設定更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        $requestData = $this->request->getData();
+        $meisaiFormData = $this->request->getData();
         $dao = new Tmfj60Dao($this);
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $requestData) {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecord($requestData, $updateDateTime);
+            //パターン設定の登録または更新処理
+            $this->transaction(function () use ($dao, $meisaiFormData) {
+                $dao->updatePattern($meisaiFormData);
             }, $dao->getConnectionNo());
-
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfj60Controller->updatePattern：パターン設定更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfj60Controller->updatePattern：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->updatePattern：パターン設定更新処理エラー', $e);
             $resultCode = $e->getCode();

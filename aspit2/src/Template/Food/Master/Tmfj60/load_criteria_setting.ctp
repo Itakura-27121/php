@@ -49,3 +49,6 @@ use App\View\AspitFoodView;
 </div>
 <?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
 <input type="hidden" id="resultCode_loadCriteriaSetting" value="<?= h($resultCode) ?>"/>
+<?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($meisaiFormData['hidCreateDateTime'])]); ?>
+<?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>
+<?= $this->AspitFood->hidden('moveMotoStep', ['val' => '4']); ?>
