@@ -295,14 +295,15 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_1day'  => '0',
                 'salesRanking_total' => '0',
             ];
-
+        $criteriaTenpo = '0';
         try {
             //パターン詳細ワーク更新処理
             $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：パターン詳細ワーク更新処理');
             $dao->updateWorkTableForPatternDetail($meisaiFormData);
-            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
-            $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-            $pattern = $dao->selectPatternWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode']);
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]のレコード取得');
+            $wkCriteriaTenpo = $dao->selectCriteriaTenpoWork($meisaiFormData['hidCreateDateTime']);
+            $criteriaTenpo = implode(',', $wkCriteriaTenpo);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadCriteriaSetting：HTML読み込みデータ取得処理エラー', $e);
@@ -310,7 +311,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'meisaiFormData', 'pattern'));
+        $this->set(compact('resultCode', 'meisaiFormData', 'criteriaTenpo'));
     }
 
     /**

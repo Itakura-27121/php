@@ -170,4 +170,6 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'gotoTmfj61Form', 'type' => 'post', 'url' => $this->Url->build(['controller' => 'Tmfj61', '_base' => false])]); ?>
 <?= $this->AspitFood->formEnd(); ?>
 
+<?php /*ステップ4：抽出条件設定で使用する検索レイヤのjs*/ ?>
+<?php $this->addSearchLayerList('tenpo'); ?>
 

@@ -1125,6 +1125,30 @@ SQL;
     }
 
     /**
+     * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]レコード取得処理。
+     * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗].[作成日時]
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectCriteriaTenpoWork(string $createDateTime): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+  RIGHT('00000000' + CONVERT(VARCHAR,選択企業CD),8) + RIGHT('0000' + CONVERT(VARCHAR,選択店舗CD),4)
+FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 WITH(NOLOCK)
+WHERE
+  AspitId = :aspitId
+  AND 作成日時 = :createDateTime
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        return $stmt->selectFirstCol();
+    }
+
+    /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード取得処理。
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時]
      * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
