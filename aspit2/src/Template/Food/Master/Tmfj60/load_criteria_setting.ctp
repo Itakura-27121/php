@@ -13,10 +13,8 @@ use App\View\AspitFoodView;
  * @var string        $criteriaTenpo
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
-<?php /*TODO: ↓ここから勤怠データダウンロードからコピペ */ ?>
 <div id="detailArea_loadCriteriaSetting">
     <div class="flexbox-space-between">
         <div>
@@ -47,7 +45,6 @@ use App\View\AspitFoodView;
         </table>
     </div>
 </div>
-<?php /*TODO: ↑ここまで勤怠データダウンロードからコピペ */ ?>
 <input type="hidden" id="resultCode_loadCriteriaSetting" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($meisaiFormData['hidCreateDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>

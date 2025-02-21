@@ -5,8 +5,6 @@
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 table.pattern-select-table {
@@ -251,12 +249,12 @@ table.advanced-setting tr td.criteria-cell-label {
 
 /* 項目別詳細設定 */
 #detailTable_loadDetailSetting tbody tr td:nth-child(6) {
-    width: 400px;
+    width: 200px;
     text-align: left;
 }
 
 #detailTable_loadDetailSetting thead tr td:nth-child(6) {
-    width: 400px;
+    width: 200px;
 }
 
 /* 選択 */

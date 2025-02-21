@@ -16,8 +16,6 @@
 /*global MAX_COL_INDEX: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「パターン設定」画面用JavaScriptファイル
  *
@@ -64,7 +62,6 @@ let dfd_tenpo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -473,7 +470,7 @@ function afValidate_itemSelectForm() {
     }
 
     //最大件数オーバーチェック
-    //TODO:メール出ない場合に実施
+    //TODO:メールでない場合に実施
     if (xCount > PATTERN_ITEM_MAX_COUNT) {
         alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
         return false;
@@ -944,8 +941,7 @@ function asOnClick_backToStep3() {
     if (!afValidate_loadCriteriaSettingForm()) {
         return;
     }
-    //TODO Form持たせる
-    as_loadDetailSetting(aspit.getFormData(null, null, null));
+    as_loadDetailSetting(aspit.getFormData(patternSelectForm, null, null));
 }
 
 //endregion

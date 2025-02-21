@@ -17,7 +17,6 @@ use App\View\AspitFoodView;
  * @var array         $fractionKubun
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 <div id="detailArea_loadDetailSetting">
     <div class="flexbox-space-between advanced-setting-page-move">
@@ -84,6 +83,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 累計売上金額
             </td>
+            <?php //TODO ※ランキング出力がチェックOFFの場合は非活性 ?>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
                 <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => h($pattern['ランキング数'])]); ?>
