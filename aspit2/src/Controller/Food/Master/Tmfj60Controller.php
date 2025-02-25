@@ -157,19 +157,19 @@ class Tmfj60Controller extends BaseAspitMasterController
         if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
             //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
             $searchFormData['patternCode'] = $this->request->getData('hidPatternCode');
-            $searchFormData['outputUnit'] = $this->request->getData('hidOutputUnit');
+            $searchFormData['outputUnitKubun'] = $this->request->getData('hidOutputUnitKubun');
             $searchFormData['createDateTime'] = $this->request->getData('hidCreateDateTime');
         } else {
             //STEP1から進んできた場合
             $idx = $this->request->getData('idx');
             $searchFormData['patternCode'] = $this->request->getData('hidPatternCode_' . $idx);
-            $searchFormData['outputUnit'] = $this->request->getData('hidOutputUnit_' . $idx);
+            $searchFormData['outputUnitKubun'] = $this->request->getData('hidOutputUnitKubun_' . $idx);
         }
 
         try {
             //[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得');
-            $itemList = $dao->selectItemList($searchFormData['outputUnit']);
+            $itemList = $dao->selectItemList($searchFormData['outputUnitKubun']);
             if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
                 //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
                 if ($searchFormData['moveMotoStep'] === '2') {
