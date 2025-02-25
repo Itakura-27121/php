@@ -107,6 +107,8 @@ use App\View\AspitFoodView;
                         <?php else: ?>
                             <div>既に7項目選択しているため追加できません</div>
                         <?php endif; ?>
+                    <?php else: ?>
+                        <div></div>
                     <?php endif; ?>
                     <div id="cancelItemAll" class="reset-criteria-button text-button action-text-button">
                         全て解除

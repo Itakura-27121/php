@@ -146,7 +146,6 @@ SQL;
     /**
      * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
      * 選択元項目リストを取得する。
-     * //TODO 並び順どうするか
      * @param string $outputUnitKubun 出力単位区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
@@ -166,6 +165,8 @@ SQL;
             //店舗単位の場合
             $sql .= 'WHERE 店舗単位設定可否 = :outputUnitKubun';
         }
+        $sql .= ' ORDER BY 表示順';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($outputUnitKubun === '1') {
@@ -947,10 +948,10 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , :itemType
 , :outputItemName
 , :ItemName
-, ''
-, ''
 , 0
-, 0
+, ''
+, 1
+, 1
 )
 SQL;
         //既存＋追加のインデックスを取得
