@@ -494,8 +494,8 @@ SELECT [従業員区分]
  GROUP BY [従業員区分]
         , [処理中ﾌﾗｸﾞ]
         , [結果CD]
- ORDER BY [処理中ﾌﾗｸﾞ] DESC
-        , [締年月度]
+ ORDER BY [締年月度]
+        , [処理中ﾌﾗｸﾞ] DESC
 SQL;
 
         //INに置き換え
