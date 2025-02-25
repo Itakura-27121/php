@@ -327,9 +327,11 @@ SQL;
         $sql = <<<SQL
 SELECT
   '(入力値)' AS 項目名
+,999999 AS 表示順
 UNION
 SELECT
   項目名
+, 表示順
 FROM MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
 WHERE 項目型 = 0
 SQL;
@@ -337,6 +339,8 @@ SQL;
             //店舗単位の場合
             $sql .= 'AND 店舗単位設定可否 = :outputUnitKubun';
         }
+        $sql .= ' ORDER BY 表示順';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($outputUnitKubun === '1') {
@@ -893,12 +897,11 @@ SQL;
 
         if ($criteria['moveMotoStep'] === '3') {
             //STEP3の場合は以下を更新
-            //TODO:セレクトボックスの値を取得できない
             $stmt->bindStrValue('outputItemName', $criteria['outputItemName_' . $idx]);
-            $stmt->bindIntValue('convertKubun', 0);
+            $stmt->bindStrValue('convertKubun', $criteria['convertKubun_' . $idx]);
             $stmt->bindStrValue('suffix', $criteria['suffix_' . $idx]);
-            $stmt->bindIntValue('fractionDigit', 0);
-            $stmt->bindIntValue('fractionKubun', 0);
+            $stmt->bindIntValue('fractionDigit', $criteria['fractionDigit_' . $idx]);
+            $stmt->bindIntValue('fractionKubun', $criteria['fractionKubun_' . $idx]);
         } else {
             //wk項目順
             if ($this->notEmpty($criteria['itemOrder_' . $idx])) {
@@ -1517,6 +1520,7 @@ SQL;
      */
     private function insertCriteriaTenpoMaster(array $criteria, string $patternCode)
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
 INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
@@ -1528,7 +1532,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
 )
 SELECT
 :patternCode
-, 選択企業CD
+, :kigyoCode
 , 選択店舗CD
 , :userId
 , :createDateTime_1
@@ -1543,8 +1547,9 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('patternCode', $patternCode);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         //INSERT実行
         $stmt->executeSql();
     }

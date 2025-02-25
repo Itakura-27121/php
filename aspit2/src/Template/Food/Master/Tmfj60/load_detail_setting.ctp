@@ -190,3 +190,4 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('hidRemoveCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('hidOutputUnitKubun', ['val' => h($searchFormData['hidOutputUnitKubun'])]); ?>
+<?= $this->AspitFood->hidden('outputType', ['val' => h($searchFormData['outputType'])]); ?>

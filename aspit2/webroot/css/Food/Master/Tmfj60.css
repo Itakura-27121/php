@@ -194,7 +194,7 @@ table.advanced-setting tr td.criteria-cell-label {
     width: auto;
     margin-top: 20px;
     margin-bottom: 20px;
-    min-width: 1600px;
+    min-width: 1520px;
 }
 
 /* 項目順 */
@@ -219,12 +219,12 @@ table.advanced-setting tr td.criteria-cell-label {
 
 /* 項目名 */
 #detailTable_loadDetailSetting tbody tr td:nth-child(3) {
-    width: 170px;
+    width: 130px;
     text-align: left;
 }
 
 #detailTable_loadDetailSetting thead tr td:nth-child(3) {
-    width: 170px;
+    width: 130px;
 }
 
 /* 変換区分 */
@@ -249,12 +249,12 @@ table.advanced-setting tr td.criteria-cell-label {
 
 /* 項目別詳細設定 */
 #detailTable_loadDetailSetting tbody tr td:nth-child(6) {
-    width: 200px;
+    width: 160px;
     text-align: left;
 }
 
 #detailTable_loadDetailSetting thead tr td:nth-child(6) {
-    width: 200px;
+    width: 160px;
 }
 
 /* 選択 */
