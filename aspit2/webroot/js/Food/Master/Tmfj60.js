@@ -88,8 +88,8 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
-                if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
+                if (confirm("抽出条件をリセットしてよろしいですか？")) {
+                    asOnClick_loadCriteriaSetting();
                 }
                 break;
             case "backToStep1_top":
@@ -240,7 +240,7 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  */
-function asInitialize() {
+function asInitialize() { // jshint ignore:line
     let $xShoriMode = $("#shoriMode");
     switch ($xShoriMode.val()) {
         case SHORI_MODE_EDIT:

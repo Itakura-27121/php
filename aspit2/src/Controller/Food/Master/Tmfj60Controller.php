@@ -381,9 +381,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得(メモ：不要かも)
-            //$settingList = $dao->selectSettingList();
-
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理エラー', $e);
