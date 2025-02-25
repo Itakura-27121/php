@@ -813,7 +813,6 @@ SELECT *
         AND [M_社員].[社員CD] = [B_勤怠実績再計算対象].[社員CD]
  WHERE [B_勤怠実績再計算対象].[企業CD] = :kigyoCode
    AND [B_勤怠実績再計算対象].[対象月度] = :targetYm
-   AND [B_勤怠実績再計算対象].[再計算対象区分] = 1
 SQL;
 
         $parameterInfoList->addIntValue('kigyoCode', $kigyoCode);
