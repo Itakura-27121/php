@@ -24,23 +24,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/master/tmfj60/ と対応。
  *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
@@ -223,7 +206,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function loadDetailSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('詳細設定画面（ステップ３）HTML読み込み処理');
         $this->logger->debug('Tmfj60Controller->loadDetailSetting：詳細設定画面（ステップ３）HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -284,7 +266,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function loadCriteriaSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('パターン設定画面（ステップ４）HTML読み込み処理');
         $this->logger->debug('Tmfj60Controller->loadCriteriaSetting：パターン設定画面（ステップ４）HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -315,31 +296,29 @@ class Tmfj60Controller extends BaseAspitMasterController
     }
 
     /**
-     * 削除処理。
+     * パターン削除処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfj60/deletePattern で呼ばれる。
      */
     public function deletePattern()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Tmfj60Controller->deletePattern：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
         $dao = new Tmfj60Dao($this);
+        $patternCode = $this->request->getData('patternCode');
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理
+            $this->logger->debug('Tmfj60Controller->deletePattern：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理');
+            $this->transaction(function () use ($dao, $patternCode) {
+                $dao->deletePatternData($patternCode);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+            $resultMessage = '';
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
@@ -389,7 +368,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function loadLayerMailSamples()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('メール本文サンプルレイヤHTML読み込み処理');
         $this->logger->debug('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -419,7 +397,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function loadLayerFormulaSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('計算式設定レイヤHTML読み込み処理');
         $this->logger->debug('Tmfj60Controller->loadLayerFormulaSetting：計算式設定レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -513,7 +490,6 @@ class Tmfj60Controller extends BaseAspitMasterController
      */
     public function updateFormulaSetting()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('計算式設定更新処理');
         $this->logger->debug('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理' . var_export($this->request->getData(), TRUE));
 
@@ -527,8 +503,8 @@ class Tmfj60Controller extends BaseAspitMasterController
             $dao->updateWorkFormula($meisaiFormData);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '計算式を一時保存しました。';
-            if ($meisaiFormData['hidHeaderItemName'] !== '') {
-                $resultMessage = 'ヘッダ項目名：' . $meisaiFormData['hidHeaderItemName'] . '　' . $resultMessage;
+            if ($meisaiFormData['hidItemName'] !== '') {
+                $resultMessage = 'ヘッダ項目名：' . $meisaiFormData['hidItemName'] . '　' . $resultMessage;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理エラー', $e);

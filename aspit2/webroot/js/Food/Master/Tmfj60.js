@@ -16,8 +16,6 @@
 /*global MAX_COL_INDEX: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-
 /**
  * 「パターン設定」画面用JavaScriptファイル
  *
@@ -64,7 +62,6 @@ let dfd_tenpo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -473,7 +470,7 @@ function afValidate_itemSelectForm() {
     }
 
     //最大件数オーバーチェック
-    //TODO:メール出ない場合に実施
+    //TODO:メールでない場合に実施
     if (xCount > PATTERN_ITEM_MAX_COUNT) {
         alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
         return false;
@@ -944,8 +941,7 @@ function asOnClick_backToStep3() {
     if (!afValidate_loadCriteriaSettingForm()) {
         return;
     }
-    //TODO Form持たせる
-    as_loadDetailSetting(aspit.getFormData(null, null, null));
+    as_loadDetailSetting(aspit.getFormData(patternSelectForm, null, null));
 }
 
 //endregion
@@ -960,11 +956,6 @@ function asOnClick_backToStep3() {
 function as_deletePattern(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_deletePattern"
@@ -975,15 +966,17 @@ function as_deletePattern(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
+            if (json.resultMessage !== "") {
+                asShowMainMessage(json.resultMessage);
+                $("#resultContainer").removeClass("criteria-group-content").empty();
+                aspit.closeLoadingWait();
+            } else {
+                asOnClick_gotoTmfj60();
+            }
         }
         , error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }
-        , complete: function () { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1135,8 +1128,8 @@ function asOnClick_loadLayerFormulaSetting(vIdx) {
     aspit.scrollTop();
 
     let xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
-        "name": "headerItemName",
-        "value": $("#headerItemName_" + vIdx).val()
+        "name": "hidItemName",
+        "value": $("#outputItemName_" + vIdx).val()
     }];
 
     //レイヤ表示
@@ -1200,18 +1193,18 @@ function as_loadLayerFormulaSetting(vData) {
  *
  */
 function asEditFormula() {
-    let $xHeaderItemName = $("#addCalculationItem_headerItemName");
-    let xHeaderItemName = "";
+    let $xItemName = $("#addCalculationItem_itemName");
+    let xItemName = "";
     let xFormula = "";//表示用計算式の格納変数
-    if ($xHeaderItemName.text() !== "") {
-        xHeaderItemName = $xHeaderItemName.text();
+    if ($xItemName.text() !== "") {
+        xItemName = $xItemName.text();
     }
     for (let i = 1; i <= MAX_COL_INDEX; i++) {
         let $xCalculationItemName = $("#calculationItemName_" + i);
         let $xCalculationInput = $("#calculationInput_" + i);
         if (asCheckSelectInput($xCalculationItemName, $xCalculationInput)) {
             if (i === 1) {
-                xHeaderItemName = xHeaderItemName + " = ";
+                xItemName = xItemName + " = ";
             } else {
                 xFormula = xFormula + asGetOperator("operator_" + (i - 1));
             }
@@ -1227,7 +1220,7 @@ function asEditFormula() {
         }
     }
     //表示用
-    $("#addCalculationItem_calculationContents").text(xHeaderItemName + xFormula);
+    $("#addCalculationItem_calculationContents").text(xItemName + xFormula);
 }
 
 /**

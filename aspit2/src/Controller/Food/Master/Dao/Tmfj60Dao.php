@@ -21,14 +21,6 @@ use DateTimeImmutable;
 /**
  * 「パターン設定」画面のDAOクラス。
  *
- * TODO: DAOのテンプレートについては、全てSQL記述のサンプルなので、製造完了前に使用しないメソッドを「全て」削除すること
- * TODO: サンプルメソッドをそのままないしは改変して利用する場合、「region」によるグループ分けは再構成すること
- * TODO: 「プロトタイプ」「proto」と言ったサンプルの残骸が残らないようにしてください
- *
- * TODO: ソースコードのルールについて
- * TODO: ・以下のURLを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
@@ -1584,6 +1576,49 @@ SQL;
     //endregion
 
     //region DELETEメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連マスタテーブル削除処理。
+     *
+     * @param string $patternCode パターンCD
+     * @return void
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deletePatternData(string $patternCode)
+    {
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除');
+        $this->deletePatternMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
+        $this->deletePatternDetailMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
+        $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
+        $this->deletePatternDetailCalculationMaster($patternCode);
+        //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
+        $this->logger->debug('Tmfj60Dao->deleteCriteriaTenpoMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除');
+        $this->deleteCriteriaTenpoMaster($patternCode);
+    }
+
+    /**
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード削除処理。
+     *
+     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function deletePatternMaster(string $patternCode)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]
+WHERE [dbo].[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD] = :patternCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternCode', $patternCode);
+        //DELETE実行
+        $stmt->executeSql();
+    }
 
     /**
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード削除処理。
