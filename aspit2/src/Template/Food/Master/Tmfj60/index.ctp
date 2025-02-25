@@ -128,6 +128,7 @@ use App\View\AspitFoodView;
                         </div>
                     </div>
                     <?= $this->AspitFood->hidden('hidPatternCode_' . $key, ['val' => h($row['パターンCD'])]); ?>
+                    <?= $this->AspitFood->hidden('hidOutputUnit_' . $key, ['val' => h($row['出力単位区分'])]); ?>
                 </td>
                 <td>
                     <span><?= h($row['説明']) ?></span>

@@ -92,18 +92,18 @@ class Tmfj60Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT
   CASE WHEN ﾕｰｻﾞID = :userId AND 企業CD <> 0 THEN 1 ELSE 0 END AS 編集可否フラグ
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力単位区分
-  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
-  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.説明
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 SQL;
         $sql .= ' WHERE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD IN (0,:kigyoCode)';
         $sql .= ' ORDER BY';
         $sql .= '  M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD DESC';
-        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称';
         $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD';
+        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
@@ -144,34 +144,9 @@ SQL;
     //region loadSelectingItem関連のサンプルメソッド群
 
     /**
-     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード取得処理。
-     *
-     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
-     * @return array
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException 他ユーザから削除されていたなどでレコードが取得できなかった場合
-     */
-    public function selectPatternMasterForItemSelect(string $patternCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-  パターン名称
-  , 出力単位区分
-  , 出力形式
-FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
-WHERE
-  パターンCD = :patternCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('patternCode', $patternCode);
-        return $stmt->selectFirstRow();
-    }
-
-    /**
      * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
      * 選択元項目リストを取得する。
+     * //TODO 並び順どうするか
      * @param string $outputUnitKubun 出力単位区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時

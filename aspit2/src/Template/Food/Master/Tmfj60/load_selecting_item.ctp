@@ -186,6 +186,7 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['createDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['patternCode'])]); ?>
+<?= $this->AspitFood->hidden('hidOutputUnit', ['val' => h($searchFormData['outputUnit'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => count($patternDetail)]); ?>
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '2']); ?>
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
