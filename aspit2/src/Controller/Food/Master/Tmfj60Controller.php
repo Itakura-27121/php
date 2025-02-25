@@ -144,7 +144,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
-                //TODO:$dao->selectDatabaseTime()使うだったりする？
                 'createDateTime'     => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS),
                 'kigyoCode'          => '0',
                 'patternCode'        => '0',

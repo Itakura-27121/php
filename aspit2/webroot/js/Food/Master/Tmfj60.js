@@ -470,12 +470,13 @@ function afValidate_itemSelectForm() {
     }
 
     //最大件数オーバーチェック
-    //TODO:メールでない場合に実施
-    if (xCount > PATTERN_ITEM_MAX_COUNT) {
-        alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
-        return false;
+    if ($("#hidOutputUnitKubun").val() === "1") {
+        //店舗単位出力の場合のみ実施
+        if (xCount > PATTERN_ITEM_MAX_COUNT) {
+            alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
+            return false;
+        }
     }
-
     //チェックOK
     return true;
 }
@@ -492,7 +493,7 @@ function asOnClick_addItemAll() {
 
 /**
  * 追加ボタン押下時処理。(ステップ２)
- *
+ *TODO 店舗単位出力の場合に残り項目数のカウントを変える
  * @param vIdx 選択元テーブルのインデックス
  */
 function asOnClick_addItem(vIdx) {
@@ -603,7 +604,7 @@ function asOnClick_cancelItemAll() {
 
 /**
  * 解除ボタン押下時処理。(ステップ２)
- *
+ * TODO 店舗単位出力の場合に残り項目数のカウントを変える
  * @param vObj 解除ボタンオブジェクト
  */
 function asOnClick_cancelItem(vObj) {
@@ -910,7 +911,7 @@ function asCreateSelectBox() {
         return {};
     };
     let hidTenpo = $("#hidTenpo").val().split(",");
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, hidTenpo, false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, hidTenpo, false, [{
         value: "0", text: "全ての店舗"
     }]);
 
@@ -918,7 +919,7 @@ function asCreateSelectBox() {
      * 検索レイヤ表示用
      */
     // 店舗検索レイヤ表示
-    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "code", "name", tenpoCriteriaFactory);    //従業員検索レイヤ表示
+    aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);    //従業員検索レイヤ表示
 
     //セレクトボックスクリア
     $("#tenpo").empty();

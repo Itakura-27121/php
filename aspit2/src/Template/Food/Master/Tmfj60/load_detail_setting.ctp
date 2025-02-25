@@ -76,6 +76,8 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
                 </td>
             </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('sort', ['val' => $pattern['明細順区分']]); ?>
         <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
@@ -124,6 +126,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('outputItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
                     <?php else: ?>
                         <?= h($row['出力項目名']) ?>
+                        <?= $this->AspitFood->hidden('outputItemName_' . $key, ['val' => $row['出力項目名']]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
