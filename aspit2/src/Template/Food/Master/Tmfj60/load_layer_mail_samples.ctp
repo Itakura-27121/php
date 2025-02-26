@@ -9,7 +9,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $meisaiFormData
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
  */
 ?>
@@ -39,8 +39,8 @@ use App\View\AspitFoodView;
             <div class="mail-samples-fix">
                 9999年99月99日 99:99時点の最新の売上情報です。
             </div>
+            <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
             <div class="mail-samples-fix">
-                <?php /*店舗単位出力の場合の固定部*/ ?>
                 <div>■月度総累計</div>
                 <div> 純売(税抜)：9,999,999</div>
                 <div> 客数：9,999,999</div>
@@ -56,21 +56,27 @@ use App\View\AspitFoodView;
                 <div> 予算比：9,999,999</div>
                 <div> 月度期間の予算比</div>
             </div>
+            <?php /*▲▲▲店舗単位出力の場合の固定部▲▲▲*/ ?>
+            <?php /*▼▼▼パターン設定内容出力部▼▼▼*/ ?>
             <div id="pattern-setting-area">
-                <div>パターン設定内容出力部</div>
-                <div>□全店売上---</div>
-                <div>【計算式】（税抜）</div>
-                <div>【総売上】（税込）</div>
+                <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
+                    <div><?= $meisaiFormData['outputItemName_' . $i] ?>：【<?= $meisaiFormData['itemName_' . $i] ?>
+                        】<?= $meisaiFormData['suffix_' . $i] ?></div>
+                <?php endfor; ?>
             </div>
             <div class="mail-samples-fix">
-                <?php /*店舗単位出力の場合の固定部*/ ?>
                 ====================================
             </div>
             <div id="ranking-area">
-                <div>ランキング出力部</div>
-                <div>【ランキング出力(単日売上金額順)】</div>
-                <div>【ランキング出力(累計売上金額順)】</div>
+                <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
+                    <div>【ランキング出力(単日売上金額順)】</div>
+                <?php endif; ?>
+                <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
+                    <div>【ランキング出力(累計売上金額順)】</div>
+                <?php endif; ?>
             </div>
+            <?php /*▲▲▲パターン設定内容出力部▲▲▲*/ ?>
+            <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
             <div class="mail-samples-fix">
                 ====================================<br>
                 ※99:99時点の内容となります。通信環境やデータ取込有無によりデータが<br>反映されていない場合があります。
@@ -83,7 +89,7 @@ use App\View\AspitFoodView;
                 ** aspit.ml@f-aspit.com　までお問い合わせ下さい<br>
                 *************************************
             </div>
-
+            <?php /*▲▲▲店舗単位出力の場合の固定部▲▲▲*/ ?>
         </div>
     <?php endif; ?>
 </div>

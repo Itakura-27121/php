@@ -87,7 +87,6 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 累計売上金額
             </td>
-            <?php //TODO ※ランキング出力がチェックOFFの場合は非活性 ?>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
                 <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => h($pattern['ランキング数'])]); ?>
@@ -114,7 +113,6 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php //$disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_HST) ? 'disabled' : '' ?>
         <?php foreach ($patternDetail as $key => $row): ?>
             <tr id="trPatternMeisai_<?= $key ?>">
                 <td>
@@ -137,6 +135,7 @@ use App\View\AspitFoodView;
                     <?php else: ?>
                         <?= h($row['項目名']) ?>
                     <?php endif; ?>
+                    <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $row['項目名']]); ?>
                 </td>
                 <td>
                     <?php if ($row['項目型'] < "2"): ?>
