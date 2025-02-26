@@ -113,7 +113,6 @@ use App\View\AspitFoodView;
         </tr>
         </thead>
         <tbody>
-        <?php //$disabledFlg = ($pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_MNG || $pattern['区分'] === TBF200::DL_PATTERN_PAID_HOLIDAY_HST) ? 'disabled' : '' ?>
         <?php foreach ($patternDetail as $key => $row): ?>
             <tr id="trPatternMeisai_<?= $key ?>">
                 <td>
@@ -136,6 +135,7 @@ use App\View\AspitFoodView;
                     <?php else: ?>
                         <?= h($row['項目名']) ?>
                     <?php endif; ?>
+                    <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $row['項目名']]); ?>
                 </td>
                 <td>
                     <?php if ($row['項目型'] < "2"): ?>

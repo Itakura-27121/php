@@ -153,7 +153,7 @@ function afOnloadOnce() { // jshint ignore:line
                     }
                 } else if ($(this).hasClass("sampleConfig")) {
                     //ステップ３：サンプル表示
-                    asOnClick_loadLayerMailSamples(this.id);
+                    asOnClick_loadLayerMailSamples();
                 } else if ($(this).hasClass("calculationConfig")) {
                     //ステップ３：計算式設定
                     asOnClick_loadLayerFormulaSetting(this.id);
@@ -1141,9 +1141,13 @@ function asOnClick_loadLayerMailSamples() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-
+    let xHidPatternDetailListCnt = $("#hidPatternDetailListCnt").val() - 0;
+    let xHidAddCount = $("#hidAddCount").val() - 0;
+    let xHidRemoveCount = $("#hidRemoveCount").val() - 0;
+    let xMeisaiCount = xHidPatternDetailListCnt + xHidAddCount - xHidRemoveCount;
+    let xMergeData = [{"name": "meisaiCount", "value": xMeisaiCount}];
     //レイヤ表示
-    as_loadLayerMailSamples(aspit.getFormData(null, null, null));
+    as_loadLayerMailSamples(aspit.getFormData(patternSelectForm, xMergeData, null));
 }
 
 /**
