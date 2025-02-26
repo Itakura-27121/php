@@ -530,7 +530,7 @@ function asOnClick_addItemAll() {
 
 /**
  * 追加ボタン押下時処理。(ステップ２)
- *TODO 店舗単位出力の場合に残り項目数のカウントを変える
+ *
  * @param vObj 追加ボタンのオブジェクト
  */
 function asOnClick_addItem(vObj) {
@@ -573,6 +573,11 @@ function asOnClick_addItem(vObj) {
     $xTable.find("tbody").append($xTr);
 
     $xHidAddCount.val($xHidAddCount.val() - 0 + 1);
+
+    if ($("#hidOutputUnitKubun").val() === "1") {
+        //店舗単位出力の場合、選択可能項目数コメント更新
+        asUpdateSelectableCountComment();
+    }
 }
 
 /**
@@ -630,7 +635,7 @@ function asOnClick_cancelItemAll() {
 
 /**
  * 解除ボタン押下時処理。(ステップ２)
- * TODO 店舗単位出力の場合に残り項目数のカウントを変える
+ *
  * @param vObj 解除ボタンオブジェクト
  */
 function asOnClick_cancelItem(vObj) {
@@ -645,6 +650,27 @@ function asOnClick_cancelItem(vObj) {
         $xTrObj.remove();
     }
     $xHidRemoveCount.val($xHidRemoveCount.val() - 0 + 1);
+
+    if ($("#hidOutputUnitKubun").val() === "1") {
+        //店舗単位出力の場合、選択可能項目数コメント更新
+        asUpdateSelectableCountComment();
+    }
+}
+
+/**
+ * 残り選択可能項目数コメントの更新処理。
+ *
+ */
+function asUpdateSelectableCountComment() {
+    let xHidPatternDetailListCnt = $("#hidPatternDetailListCnt").val() - 0;
+    let xHidAddCount = $("#hidAddCount").val() - 0;
+    let xHidRemoveCount = $("#hidRemoveCount").val() - 0;
+    let xSelectableCount = PATTERN_ITEM_MAX_COUNT - (xHidPatternDetailListCnt + xHidAddCount - xHidRemoveCount);
+    if (xSelectableCount > 0) {
+        $("#selectableCount").text("残り" + xSelectableCount + "項目選択可能です");
+    } else {
+        $("#selectableCount").text("既に" + PATTERN_ITEM_MAX_COUNT + "項目選択しているため追加できません");
+    }
 }
 
 /**

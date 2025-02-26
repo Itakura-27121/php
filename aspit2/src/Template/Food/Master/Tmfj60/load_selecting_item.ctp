@@ -104,9 +104,9 @@ use App\View\AspitFoodView;
                     <?php if ($pattern['出力単位区分'] === "1"): ?>
                         <?php $detailCount = count($patternDetail);
                         if ($detailCount < Tmfj60Dao::PATTERN_ITEM_MAX_COUNT): ?>
-                            <div>残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
+                            <div id="selectableCount">残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
                         <?php else: ?>
-                            <div>既に7項目選択しているため追加できません</div>
+                            <div id="selectableCount">既に<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT ?>項目選択しているため追加できません</div>
                         <?php endif; ?>
                     <?php else: ?>
                         <div></div>
