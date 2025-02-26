@@ -144,7 +144,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         //・変数初期化処理
         $searchFormData = $this->request->getData()
             + [
-                //TODO:$dao->selectDatabaseTime()使うだったりする？
                 'createDateTime'     => date_create_immutable('now')->format(DateTimeUtility::DATE_TIME_MS),
                 'kigyoCode'          => '0',
                 'patternCode'        => '0',
@@ -157,22 +156,26 @@ class Tmfj60Controller extends BaseAspitMasterController
         if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
             //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
             $searchFormData['patternCode'] = $this->request->getData('hidPatternCode');
+            $searchFormData['outputUnitKubun'] = $this->request->getData('hidOutputUnitKubun');
             $searchFormData['createDateTime'] = $this->request->getData('hidCreateDateTime');
         } else {
             //STEP1から進んできた場合
             $idx = $this->request->getData('idx');
             $searchFormData['patternCode'] = $this->request->getData('hidPatternCode_' . $idx);
+            $searchFormData['outputUnitKubun'] = $this->request->getData('hidOutputUnitKubun_' . $idx);
         }
 
         try {
-            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
-            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-            $pattern = $dao->selectPatternMasterForItemSelect($searchFormData['patternCode']);
             //[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得');
-            $itemList = $dao->selectItemList($pattern['出力単位区分']);
+            $itemList = $dao->selectItemList($searchFormData['outputUnitKubun']);
             if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
                 //STEP3から戻ってきた場合またはSTEP2で並び替えの場合
+                if ($searchFormData['moveMotoStep'] === '2') {
+                    //STEP2で並び替えの場合
+                    //パターンワーク更新処理
+                    $dao->updatePatternWorkFromSelectingItem($searchFormData);
+                }
                 //パターン詳細ワーク更新処理
                 $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク更新処理');
                 $dao->updateWorkTableForPatternDetail($searchFormData);
@@ -182,7 +185,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 $this->logger->debug('Tmfj60Controller->loadSelectingItem：パターン詳細ワーク登録処理');
                 $dao->insertPatternDetailToWorkTable($searchFormData);
             }
-
+            //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
+            $pattern = $dao->selectPatternWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
             $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
@@ -233,18 +238,17 @@ class Tmfj60Controller extends BaseAspitMasterController
 
             //小数点以下端数処理桁数セレクト用の配列を作成
             $fractionDigit = [
-                '0' => '',
-                '1' => '第一位',
-                '2' => '第二位',
-                '3' => '第三位',
-                '4' => '第四位',
-                '5' => '第五位',
+                '0' => '小数第1位',
+                '1' => '小数第2位', //初期値
+                '2' => '小数第3位',
+                '3' => '小数第4位',
+                '4' => '小数第5位',
             ];
 
             //小数点以下端数処理区分セレクト用の配列を作成
             $fractionKubun = [
                 '0' => '切り捨て',
-                '1' => '四捨五入',
+                '1' => '四捨五入', //初期値
                 '2' => '切り上げ',
             ];
 
@@ -377,9 +381,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得(メモ：不要かも)
-            //$settingList = $dao->selectSettingList();
-
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理エラー', $e);

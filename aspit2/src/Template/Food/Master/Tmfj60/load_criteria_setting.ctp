@@ -48,4 +48,6 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadCriteriaSetting" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($meisaiFormData['hidCreateDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>
+<?= $this->AspitFood->hidden('outputType', ['val' => h($meisaiFormData['outputType'])]); ?>
+<?= $this->AspitFood->hidden('hidOutputUnitKubun', ['val' => h($meisaiFormData['outputUnitKubun'])]); ?>
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '4']); ?>

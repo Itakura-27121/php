@@ -69,12 +69,16 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">並び順</td>
-            <td colspan="4">
-                <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
-            </td>
-        </tr>
+        <?php if ($searchFormData['hidOutputUnitKubun'] === "1"): ?>
+            <tr>
+                <td class="criteria-cell-label">並び順</td>
+                <td colspan="4">
+                    <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
+                </td>
+            </tr>
+        <?php else: ?>
+            <?= $this->AspitFood->hidden('sort', ['val' => $pattern['明細順区分']]); ?>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
@@ -122,6 +126,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->text('outputItemName_' . $key, 50, ['class' => 'width-full', 'value' => $row['出力項目名']]); ?>
                     <?php else: ?>
                         <?= h($row['出力項目名']) ?>
+                        <?= $this->AspitFood->hidden('outputItemName_' . $key, ['val' => $row['出力項目名']]); ?>
                     <?php endif; ?>
                 </td>
                 <td>
@@ -134,7 +139,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                 </td>
                 <td>
-                    <?php if ($row['項目型'] !== "2" && $row['項目型'] !== "3"): ?>
+                    <?php if ($row['項目型'] < "2"): ?>
                         <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => h($row['変換区分'])]); ?>
                     <?php else: ?>
                         <?= $this->AspitFood->hidden('convertKubun_' . $key, ['val' => h($row['変換区分'])]); ?>
@@ -188,3 +193,4 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('hidRemoveCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('hidOutputUnitKubun', ['val' => h($searchFormData['hidOutputUnitKubun'])]); ?>
+<?= $this->AspitFood->hidden('outputType', ['val' => h($searchFormData['outputType'])]); ?>

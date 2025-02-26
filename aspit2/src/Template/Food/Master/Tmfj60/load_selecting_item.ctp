@@ -107,6 +107,8 @@ use App\View\AspitFoodView;
                         <?php else: ?>
                             <div>既に7項目選択しているため追加できません</div>
                         <?php endif; ?>
+                    <?php else: ?>
+                        <div></div>
                     <?php endif; ?>
                     <div id="cancelItemAll" class="reset-criteria-button text-button action-text-button">
                         全て解除
@@ -173,7 +175,6 @@ use App\View\AspitFoodView;
                 </div>
                 <?= $this->AspitFood->hidden('hidAddFlg', ['class' => 'hidAddFlg', 'val' => '1']); ?>
                 <?= $this->AspitFood->hidden('hidItemNameAdd', ['class' => 'hidItemNameAdd', 'val' => '']); ?>
-                <?= $this->AspitFood->hidden('hidOutputUnitKubun', ['class' => 'hidOutputUnitKubun', 'val' => h($pattern['出力単位区分'])]); ?>
                 <?= $this->AspitFood->hidden('hidItemTypeAdd', ['class' => 'hidItemTypeAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidFixOutputTypeAdd', ['class' => 'hidFixOutputTypeAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidFormatTargetAdd', ['class' => 'hidFormatTargetAdd', 'val' => '']); ?>
@@ -186,6 +187,7 @@ use App\View\AspitFoodView;
 <input type="hidden" id="resultCode_loadSelectingItem" value="<?= h($resultCode) ?>"/>
 <?= $this->AspitFood->hidden('hidCreateDateTime', ['val' => h($searchFormData['createDateTime'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($searchFormData['patternCode'])]); ?>
+<?= $this->AspitFood->hidden('hidOutputUnitKubun', ['val' => h($searchFormData['outputUnitKubun'])]); ?>
 <?= $this->AspitFood->hidden('hidPatternDetailListCnt', ['val' => count($patternDetail)]); ?>
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '2']); ?>
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>

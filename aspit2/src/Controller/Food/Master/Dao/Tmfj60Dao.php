@@ -15,7 +15,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -92,18 +91,18 @@ class Tmfj60Dao extends BaseAspitFoodDao
         $sql = <<<SQL
 SELECT
   CASE WHEN ﾕｰｻﾞID = :userId AND 企業CD <> 0 THEN 1 ELSE 0 END AS 編集可否フラグ
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力単位区分
-  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
-  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD
   , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.説明
+  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
 FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 SQL;
         $sql .= ' WHERE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD IN (0,:kigyoCode)';
         $sql .= ' ORDER BY';
         $sql .= '  M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD DESC';
-        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称';
         $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD';
+        $sql .= '  , M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターン名称';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
@@ -112,62 +111,8 @@ SQL;
     }
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
 
     //region loadSelectingItem関連のサンプルメソッド群
-
-    /**
-     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード取得処理。
-     *
-     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
-     * @return array
-     * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException 他ユーザから削除されていたなどでレコードが取得できなかった場合
-     */
-    public function selectPatternMasterForItemSelect(string $patternCode): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-  パターン名称
-  , 出力単位区分
-  , 出力形式
-FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
-WHERE
-  パターンCD = :patternCode
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('patternCode', $patternCode);
-        return $stmt->selectFirstRow();
-    }
 
     /**
      * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
@@ -191,6 +136,8 @@ SQL;
             //店舗単位の場合
             $sql .= 'WHERE 店舗単位設定可否 = :outputUnitKubun';
         }
+        $sql .= ' ORDER BY 表示順';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($outputUnitKubun === '1') {
@@ -351,9 +298,11 @@ SQL;
         $sql = <<<SQL
 SELECT
   '(入力値)' AS 項目名
+,999999 AS 表示順
 UNION
 SELECT
   項目名
+, 表示順
 FROM MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
 WHERE 項目型 = 0
 SQL;
@@ -361,6 +310,8 @@ SQL;
             //店舗単位の場合
             $sql .= 'AND 店舗単位設定可否 = :outputUnitKubun';
         }
+        $sql .= ' ORDER BY 表示順';
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         if ($outputUnitKubun === '1') {
@@ -917,12 +868,11 @@ SQL;
 
         if ($criteria['moveMotoStep'] === '3') {
             //STEP3の場合は以下を更新
-            //TODO:セレクトボックスの値を取得できない
             $stmt->bindStrValue('outputItemName', $criteria['outputItemName_' . $idx]);
-            $stmt->bindIntValue('convertKubun', 0);
+            $stmt->bindStrValue('convertKubun', $criteria['convertKubun_' . $idx]);
             $stmt->bindStrValue('suffix', $criteria['suffix_' . $idx]);
-            $stmt->bindIntValue('fractionDigit', 0);
-            $stmt->bindIntValue('fractionKubun', 0);
+            $stmt->bindIntValue('fractionDigit', $criteria['fractionDigit_' . $idx]);
+            $stmt->bindIntValue('fractionKubun', $criteria['fractionKubun_' . $idx]);
         } else {
             //wk項目順
             if ($this->notEmpty($criteria['itemOrder_' . $idx])) {
@@ -972,10 +922,10 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , :itemType
 , :outputItemName
 , :ItemName
-, ''
-, ''
 , 0
-, 0
+, ''
+, 1
+, 1
 )
 SQL;
         //既存＋追加のインデックスを取得
@@ -1541,6 +1491,7 @@ SQL;
      */
     private function insertCriteriaTenpoMaster(array $criteria, string $patternCode)
     {
+        $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
 INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
@@ -1552,7 +1503,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗 (
 )
 SELECT
 :patternCode
-, 選択企業CD
+, :kigyoCode
 , 選択店舗CD
 , :userId
 , :createDateTime_1
@@ -1567,8 +1518,9 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
+        $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         $stmt->bindIntValue('patternCode', $patternCode);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         //INSERT実行
         $stmt->executeSql();
     }
