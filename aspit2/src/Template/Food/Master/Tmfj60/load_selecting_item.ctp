@@ -80,18 +80,19 @@ use App\View\AspitFoodView;
                     </thead>
                     <tbody>
                     <?php foreach ($itemList as $key => $row): ?>
-                        <tr>
+                        <?PHP $pdfDisplayClass = $row['PDF出力可否'] === "0" ? 'pdfDisplayNone' : '';
+                        $csvDisplayFlagClass = $row['CSV出力可否'] === "0" ? 'csvDisplayNone' : '' ?>
+                        <tr id="trListMeisai_<?= $key ?>">
                             <td>
                                 <span><?= h($row['項目名']) ?></span>
                             </td>
                             <td>
-                                <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button addItem">
+                                <div id="<?= $key ?>"
+                                     class="reset-criteria-button text-button action-text-button addItem <?= $pdfDisplayClass ?> <?= $csvDisplayFlagClass ?>">
                                     追加
                                 </div>
                                 <?= $this->AspitFood->hidden('hidItemName_' . $key, ['val' => h($row['項目名'])]); ?>
-                                <?= $this->AspitFood->hidden('hidItemNameAfterConvert_' . $key, ['val' => h($row['項目名'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
-                                <?php //TODO:PDF出力可否,CSV出力可否も ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -103,9 +104,9 @@ use App\View\AspitFoodView;
                     <?php if ($pattern['出力単位区分'] === "1"): ?>
                         <?php $detailCount = count($patternDetail);
                         if ($detailCount < Tmfj60Dao::PATTERN_ITEM_MAX_COUNT): ?>
-                            <div>残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
+                            <div id="selectableCount">残り<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT - $detailCount ?>項目選択可能です</div>
                         <?php else: ?>
-                            <div>既に7項目選択しているため追加できません</div>
+                            <div id="selectableCount">既に<?= Tmfj60Dao::PATTERN_ITEM_MAX_COUNT ?>項目選択しているため追加できません</div>
                         <?php endif; ?>
                     <?php else: ?>
                         <div></div>
@@ -124,6 +125,8 @@ use App\View\AspitFoodView;
                     </thead>
                     <tbody>
                     <?php foreach ($patternDetail as $key => $row): ?>
+                        <?PHP $pdfDisplayClass = $row['PDF出力可否'] === "0" ? 'pdfDisplayNone' : '';
+                        $csvDisplayFlagClass = $row['CSV出力可否'] === "0" ? 'csvDisplayNone' : '' ?>
                         <tr id="trPatternMeisai_<?= $key ?>">
                             <td>
                                 <?= $this->AspitFood->text('itemOrder_' . $key, 4, ['class' => 'numeric-4 itemOrder', 'val' => bcmul($row['wk項目順'], '10')]); ?>
@@ -132,14 +135,14 @@ use App\View\AspitFoodView;
                                 <span class="itemName"><?= h($row['項目名']) ?></span>
                             </td>
                             <td>
-                                <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button cancelItem">
+                                <div id="<?= $key ?>"
+                                     class="reset-criteria-button text-button action-text-button cancelItem <?= $pdfDisplayClass ?> <?= $csvDisplayFlagClass ?>">
                                     解除
                                 </div>
                                 <?= $this->AspitFood->hidden('hidAddFlg_' . $key, ['val' => '0']); ?>
                                 <?= $this->AspitFood->hidden('hidMeisaiDeletedFlg_' . $key, ['val' => '0']); ?>
                                 <?= $this->AspitFood->hidden('hidItemCode_' . $key, ['val' => h($row['項目CD'])]); ?>
                                 <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
-                                <?php //TODO:PDF出力可否,CSV出力可否も ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -176,9 +179,7 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->hidden('hidAddFlg', ['class' => 'hidAddFlg', 'val' => '1']); ?>
                 <?= $this->AspitFood->hidden('hidItemNameAdd', ['class' => 'hidItemNameAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidItemTypeAdd', ['class' => 'hidItemTypeAdd', 'val' => '']); ?>
-                <?= $this->AspitFood->hidden('hidFixOutputTypeAdd', ['class' => 'hidFixOutputTypeAdd', 'val' => '']); ?>
                 <?= $this->AspitFood->hidden('hidFormatTargetAdd', ['class' => 'hidFormatTargetAdd', 'val' => '']); ?>
-                <?= $this->AspitFood->hidden('hidFractionDisplayKubunAdd', ['class' => 'hidFractionDisplayKubunAdd', 'val' => '']); ?>
             </td>
         </tr>
         </tbody>
