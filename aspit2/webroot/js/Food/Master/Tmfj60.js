@@ -249,6 +249,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ステップ３：詳細設定フォームイベント割り当て
      */
+    //ランキング出力チェックボックスの変更によりランキング数の活性・非活性
+    $(document).on("change", "#salesRanking_1day, #salesRanking_total", function () {
+        asChangeRankingCountDisable();
+    });
+
     //計算項目追加レイヤ：編集フラグの有効可
     $(document).on("change", "#addCalculationItemForm input, #addCalculationItemForm select", function () {
         isModified_formulaSettingForm = true;
@@ -824,6 +829,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             $("#step3").addClass("setting-step-current");
             //ステップカウント
             $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
+            asChangeRankingCountDisable();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -850,6 +856,18 @@ function asOnClick_backToStep2() {
         return;
     }
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));
+}
+
+/**
+ * ステップ３：ランキング数テキストボックスの活性化・非活性化。
+ *
+ */
+function asChangeRankingCountDisable() {
+    if ($("#salesRanking_1day").prop("checked") || $("#salesRanking_total").prop("checked")) {
+        $("#rankingCount").prop("disabled", false);
+    } else {
+        $("#rankingCount").prop("disabled", true);
+    }
 }
 
 //endregion

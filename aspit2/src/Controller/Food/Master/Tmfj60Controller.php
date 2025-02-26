@@ -149,6 +149,7 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'patternCode'        => '0',
                 'salesRanking_1day'  => '0',
                 'salesRanking_total' => '0',
+                'rankingCount'       => '5',
             ];
         $dao = new Tmfj60Dao($this);
 
@@ -279,6 +280,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             + [
                 'salesRanking_1day'  => '0',
                 'salesRanking_total' => '0',
+                'rankingCount'       => '5',
             ];
         $criteriaTenpo = '0';
         try {

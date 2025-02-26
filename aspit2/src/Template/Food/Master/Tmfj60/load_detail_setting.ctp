@@ -87,7 +87,6 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
                 累計売上金額
             </td>
-            <?php //TODO ※ランキング出力がチェックOFFの場合は非活性 ?>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
                 <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => h($pattern['ランキング数'])]); ?>
