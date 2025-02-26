@@ -57,7 +57,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->AspitAuth->disableTablet();
         //スマホ不可
         $this->AspitAuth->disableSmartphone();
-        //TODO: tmfj50から起動の場合、ポップアップ
+        //tmfj50から起動の場合、ポップアップ
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
