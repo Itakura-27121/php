@@ -145,7 +145,7 @@ function afOnloadOnce() { // jshint ignore:line
                     asOnClick_patternDelete($(this).data("idx"));
                 } else if ($(this).hasClass("addItem")) {
                     //ステップ２：追加
-                    asOnClick_addItem(this.id);
+                    asOnClick_addItem(this);
                 } else if ($(this).hasClass("cancelItem")) {
                     //ステップ２：解除
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
@@ -204,8 +204,45 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ステップ２：出力形式により選択可能項目を制御
     $(document).on("change", ".outputTypeRadio", function () {
-        if (confirm("PDF、CSVに出力不可の項目が選択できなくなります。変更してよろしいですか？")) {
-            //TODO MNT_売上ﾃﾞｰﾀDL項目.PDF出力可否,CSV出力可否 によって表示制御
+        let $xOutputType = $("input:radio[name='outputType']:checked");
+        let $xLoadSelectingItemMoto = $("#detailTable_loadSelectingItem_moto");
+        let $xLoadSelectingItemSelected = $("#detailTable_loadSelectingItem_selected");
+
+        if ($xOutputType.val() !== "1") {
+            if (confirm("PDF、CSVに出力不可の項目が選択できなくなります。変更してよろしいですか？")) {
+                if ($xOutputType.val() === "2") {
+                    //PDF添付を選択の場合
+                    //選択可能項目部
+                    $xLoadSelectingItemMoto.find(".csvDisplayNone").each(function () {
+                        $("#trListMeisai_" + this.id).removeClass("display-none");
+                    });
+                    $xLoadSelectingItemMoto.find(".pdfDisplayNone").each(function () {
+                        $("#trListMeisai_" + this.id).addClass("display-none");
+                    });
+                    //ユーザ選択項目部
+                    $xLoadSelectingItemSelected.find(".pdfDisplayNone").each(function () {
+                        asOnClick_cancelItem(this);
+                    });
+                } else {
+                    //CSV添付を選択の場合
+                    //選択可能項目部
+                    $xLoadSelectingItemMoto.find(".pdfDisplayNone").each(function () {
+                        $("#trListMeisai_" + this.id).removeClass("display-none");
+                    });
+                    $xLoadSelectingItemMoto.find(".csvDisplayNone").each(function () {
+                        $("#trListMeisai_" + this.id).addClass("display-none");
+                    });
+                    //ユーザ選択項目部
+                    $xLoadSelectingItemSelected.find(".csvDisplayNone").each(function () {
+                        asOnClick_cancelItem(this);
+                    });
+                }
+            }
+        } else {
+            //メール本文を選択の場合
+            $xLoadSelectingItemMoto.find(".pdfDisplayNone, csvDisplayNone").each(function () {
+                $("#trListMeisai_" + this.id).removeClass("display-none");
+            });
         }
     });
 
@@ -487,16 +524,17 @@ function afValidate_itemSelectForm() {
  */
 function asOnClick_addItemAll() {
     $(".addItem").each(function () {
-        asOnClick_addItem(this.id);
+        asOnClick_addItem(this);
     });
 }
 
 /**
  * 追加ボタン押下時処理。(ステップ２)
  *TODO 店舗単位出力の場合に残り項目数のカウントを変える
- * @param vIdx 選択元テーブルのインデックス
+ * @param vObj 追加ボタンのオブジェクト
  */
-function asOnClick_addItem(vIdx) {
+function asOnClick_addItem(vObj) {
+    let xIdx = vObj.id;
     let $xTable = $("#detailTable_loadSelectingItem_selected");
     let $xHidAddCount = $("#hidAddCount");
 
@@ -508,24 +546,22 @@ function asOnClick_addItem(vIdx) {
     $xTr.find(".itemOrder").val(asGetNextOrder());
 
     //項目名を設定
-    let $xHidItemNameAfterConvert = $("#hidItemNameAfterConvert_" + vIdx);
-    $xTr.find(".itemName").text($xHidItemNameAfterConvert.val());
-    $xTr.find(".hidItemNameAdd").val($("#hidItemName_" + vIdx).val());
-
-    //対象View項目名を設定
-    $xTr.find(".hidViewItemNameAdd").val($xHidItemNameAfterConvert.val());
+    let $xHidItemName = $("#hidItemName_" + xIdx);
+    $xTr.find(".itemName").text($xHidItemName.val());
+    $xTr.find(".hidItemNameAdd").val($xHidItemName.val());
 
     //項目型を設定
-    $xTr.find(".hidItemTypeAdd").val($("#hidItemType_" + vIdx).val());
+    $xTr.find(".hidItemTypeAdd").val($("#hidItemType_" + xIdx).val());
 
-    //固定値区分を設定
-    $xTr.find(".hidFixOutputTypeAdd").val($("#hidFixOutputType_" + vIdx).val());
+    //PDF出力可否を設定
+    if ($(vObj).hasClass("pdfDisplayNone")) {
+        $xTr.find(".cancelItem").addClass("pdfDisplayNone");
+    }
 
-    //ﾌｫｰﾏｯﾄ対象を設定
-    $xTr.find(".hidFormatTargetAdd").val($("#hidFormatTarget_" + vIdx).val());
-
-    //端数処理表示区分を設定
-    $xTr.find(".hidFractionDisplayKubunAdd").val($("#hidFractionDisplayKubun_" + vIdx).val());
+    //CSV出力可否を設定
+    if ($(vObj).hasClass("csvDisplayNone")) {
+        $xTr.find(".cancelItem").addClass("csvDisplayNone");
+    }
 
     //選択済テーブルの行数を取得する
     let xRowIdx = $xTable.find("tbody").find("tr").length;
@@ -575,18 +611,8 @@ function asRename($vTr, vIdx) {
     $vTr.find(".hidAddFlg").attr({"name": "hidAddFlg_" + vIdx, "id": "hidAddFlg_" + vIdx});
     //項目名
     $vTr.find(".hidItemNameAdd").attr({"name": "hidItemNameAdd_" + vIdx, "id": "hidItemNameAdd_" + vIdx});
-    //対象View項目名
-    $vTr.find(".hidViewItemNameAdd").attr({"name": "hidViewItemNameAdd_" + vIdx, "id": "hidViewItemNameAdd_" + vIdx});
     //項目型
     $vTr.find(".hidItemTypeAdd").attr({"name": "hidItemTypeAdd_" + vIdx, "id": "hidItemTypeAdd_" + vIdx});
-    //固定値区分
-    $vTr.find(".hidFixOutputTypeAdd").attr({"name": "hidFixOutputTypeAdd_" + vIdx, "id": "hidFixOutputTypeAdd_" + vIdx});
-    //ﾌｫｰﾏｯﾄ対象
-    $vTr.find(".hidFormatTargetAdd").attr({"name": "hidFormatTargetAdd_" + vIdx, "id": "hidFormatTargetAdd_" + vIdx});
-    //端数処理表示区分
-    $vTr.find(".hidFractionDisplayKubunAdd").attr({
-        "name": "hidFractionDisplayKubunAdd_" + vIdx, "id": "hidFractionDisplayKubunAdd_" + vIdx
-    });
 }
 
 /**
