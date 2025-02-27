@@ -682,7 +682,7 @@ table.detail-table tbody tr.meisai-header-line-7 td {
 
 /*営業所小計のヘッダ行*/
 table.detail-table tbody tr.meisai-header-line-17 td {
-    background-color: #E0ECF8;
+    background-color: #A9D0F5;
 }
 
 /*科目小計のヘッダ行*/
@@ -717,7 +717,7 @@ table.detail-table tbody tr.meisai-footer-line-12 td {
 
 /*営業所小計のフッタ行*/
 table.detail-table tbody tr.meisai-footer-line-18 td {
-    background-color: #E0ECF8;
+    background-color: #A9D0F5;
 }
 
 /*科目小計のフッタ行*/
