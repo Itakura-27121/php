@@ -306,6 +306,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=subtotalChikuCheckBox_s]", asChangeSubtotalChikuCheckBox_s);
     //検索フォーム：仕入帳の小計表示：店舗小計・チェック
     $(document).on("change", "#searchForm input[name=subtotalTenpoCheckBox_s]", asChangeSubtotalTenpoCheckBox_s);
+    //検索フォーム：仕入帳の小計表示：営業所小計・チェック
+    $(document).on("change", "#searchForm input[name=subtotalEigyoushoCheckBox_s]", asChangeMeisaiOutputContentsEigyoushoCheckBox_s);
     //検索フォーム：仕入帳の改ページ単位：部門単位・選択
     $(document).on("change", "#searchForm input[name=newPageMethod_s]", asChangeNewPageMethod_s);
     //検索フォーム：仕入帳の明細出力内容：変更
@@ -436,6 +438,7 @@ function asInitialize(vResetFlg) {
     asChangeHouseShiiresakiCodeMethod_k();
     asChangeMeisaiOutputContentsCheckBox_s();
     asChangeMeisaiOutputContentsCheckBox2_s();
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_s();
     asChangeSubtotalGyotaiCheckBox_s();
     asChangeSubtotalChikuCheckBox_s();
     asChangeSubtotalTenpoCheckBox_s();
@@ -2433,6 +2436,9 @@ function asChangeMeisaiOutputContentsMethod_k() {
             $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_k).prop("checked", false);
+            $(searchForm.subtotalBumonCheckBox_k).prop("checked", false);
             $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", true);
@@ -2453,6 +2459,9 @@ function asChangeMeisaiOutputContentsMethod_k() {
             $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
             $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalTenpoCheckBox_k).prop("checked", false);
+            $(searchForm.subtotalBumonCheckBox_k).prop("checked", false);
+            $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
             asChangeSubtotalTenpoCheckBox_k();
             break;
@@ -2480,11 +2489,10 @@ function asChangeNewPageUnit(vObj) {
 function asChangeSubtotalGyotaiCheckBox_k() {
     if ($(searchForm.subtotalGyotaiCheckBox_k).filter(":checked").val()) {
         $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
-        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
-        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
     }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
 }
 
 /**
@@ -2494,11 +2502,10 @@ function asChangeSubtotalGyotaiCheckBox_k() {
 function asChangeSubtotalChikuCheckBox_k() {
     if ($(searchForm.subtotalChikuCheckBox_k).filter(":checked").val()) {
         $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
-        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", true);
     } else {
         $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
-        $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
     }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
 }
 
 /**
@@ -2621,11 +2628,10 @@ function asChangeMeisaiOutputContentsCheckBox2_s() {
 function asChangeSubtotalGyotaiCheckBox_s() {
     if ($(searchForm.subtotalGyotaiCheckBox_s).filter(":checked").val()) {
         $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
-        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
     } else {
         $(searchForm.subtotalChikuCheckBox_s).prop("disabled", false);
-        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
     }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_s();
 }
 
 /**
@@ -2635,9 +2641,26 @@ function asChangeSubtotalGyotaiCheckBox_s() {
 function asChangeSubtotalChikuCheckBox_s() {
     if ($(searchForm.subtotalChikuCheckBox_s).filter(":checked").val()) {
         $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", true);
-        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
     } else {
         $(searchForm.subtotalGyotaiCheckBox_s).prop("disabled", false);
+    }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_s();
+}
+
+/**
+ * 仕入帳の小計表示：仕入帳の小計表示/明細出力内容による営業所小計・変更時処理。
+ *
+ */
+function asChangeMeisaiOutputContentsEigyoushoCheckBox_s() {
+    if ($(searchForm.subtotalChikuCheckBox_s).filter(":checked").val() ||
+        $(searchForm.subtotalGyotaiCheckBox_s).filter(":checked").val() ||
+        $(searchForm.subtotalTenpoCheckBox_s).filter(":checked").val() ||
+        $(searchForm.subtotalBumonCheckBox_s).filter(":checked").val() ||
+        $(searchForm.subtotalKamokuCheckBox_s).filter(":checked").val() ||
+        $(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "4" ||
+        $(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "5") {
+        $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
+    } else {
         $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
     }
 }
@@ -2771,6 +2794,8 @@ function asChangeMeisaiOutputContentsMethod_s() {
                 $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+                $(searchForm.subtotalTenpoCheckBox_s).prop("checked", false);
+                $(searchForm.subtotalBumonCheckBox_s).prop("checked", false);
                 $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
                 $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
@@ -2810,6 +2835,8 @@ function asChangeMeisaiOutputContentsMethod_s() {
                 $(searchForm.subtotalChikuCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalTenpoCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
+                $(searchForm.subtotalTenpoCheckBox_s).prop("checked", false);
+                $(searchForm.subtotalBumonCheckBox_s).prop("checked", false);
                 $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
                 $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
                 $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
@@ -2847,12 +2874,8 @@ function asChangeSubtotalTenpoCheckBox_s() {
         } else {
             $(searchForm.subtotalBumonCheckBox_s).prop("disabled", true);
         }
-        if ($(searchForm.subtotalTenpoCheckBox_s).filter(":checked").val() || $(searchForm.subtotalBumonCheckBox_s).filter(":checked").val()) {
-            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", true);
-        } else {
-            $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
-        }
     }
+    asChangeMeisaiOutputContentsEigyoushoCheckBox_s();
 }
 
 /**
