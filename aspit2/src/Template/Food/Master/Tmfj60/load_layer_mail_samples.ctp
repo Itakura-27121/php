@@ -40,42 +40,71 @@ use App\View\AspitFoodView;
                 9999年99月99日 99:99時点の最新の売上情報です。
             </div>
             <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
-            <div class="mail-samples-fix">
-                <div>■月度総累計</div>
-                <div> 純売(税抜)：9,999,999</div>
-                <div> 客数：9,999,999</div>
-                <div>~省略~</div>
-                <div>割引金額：2,000</div>
-                <div>値引金額：3,000</div>
-                <div>-------------------------------------------------</div>
-                <div>●【店舗CD】：【店舗名称】</div>
-                <div>月度累計</div>
-                <div> 純売(税抜)：9,999,999</div>
-                <div> 客数：9,999,999</div>
-                <div> 客単価：9,999,999</div>
-                <div> 予算比：9,999,999</div>
-                <div> 月度期間の予算比</div>
-            </div>
-            <?php /*▲▲▲店舗単位出力の場合の固定部▲▲▲*/ ?>
+            <?php if ($meisaiFormData['hidOutputUnitKubun'] === "1"): ?>
+                <div class="mail-samples-fix">
+                    <div>■月度総累計</div>
+                    <div> 純売(税抜)：9,999,999</div>
+                    <div> 客数：9,999,999</div>
+                    <div> 客単価：9,999</div>
+                    <div> 予算比：999.99</div>
+                    <div> 月度期間の予算比</div>
+                </div>
+                <div class="mail-samples-fix">
+                    ====================================
+                </div>
+            <?php endif; ?>
+            <?php /*▲▲▲ここまで店舗単位出力の場合の固定部▲▲▲*/ ?>
+            <?php /*▼▼▼総合計出力部▼▼▼*/ ?>
+            <?php if ($meisaiFormData['totalOutput'] === "1"): ?>
+                <div id="pattern-setting-area">
+                    <div>■総合計</div>
+                    <div>総売上：99,999</div>
+                    <div>純売上：99,999</div>
+                    <div>予算：999,999</div>
+                    <div>組数：999</div>
+                    <div>客数：99</div>
+                    <div>割引金額：9,999</div>
+                    <div>値引金額：9,999</div>
+                    <div>-------------------------------------------------</div>
+                </div>
+            <?php endif; ?>
+            <?php /*▲▲▲ここまで総合計出力部▲▲▲*/ ?>
+            <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
+            <?php if ($meisaiFormData['hidOutputUnitKubun'] === "1"): ?>
+                <div class="mail-samples-fix">
+                    <div>●【店舗CD】：【店舗名称】</div>
+                    <div>月度累計</div>
+                    <div> 純売上(税抜)：9,999,999</div>
+                    <div> 客数：9,999,999</div>
+                    <div> 客単価：9,999,999</div>
+                    <div> 予算比：9,999,999</div>
+                    <div> 月度期間の予算比</div>
+                </div>
+            <?php endif; ?>
+            <?php /*▲▲▲ここまで店舗単位出力の場合の固定部▲▲▲*/ ?>
             <?php /*▼▼▼パターン設定内容出力部▼▼▼*/ ?>
             <div id="pattern-setting-area">
+                <?php if ($meisaiFormData['hidOutputUnitKubun'] === "2"): ?>
+                    <div>□全店売上---</div>
+                <?php endif; ?>
                 <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
                     <div><?= $meisaiFormData['outputItemName_' . $i] ?>：【<?= $meisaiFormData['itemName_' . $i] ?>
                         】<?= $meisaiFormData['suffix_' . $i] ?></div>
                 <?php endfor; ?>
             </div>
-            <div class="mail-samples-fix">
-                ====================================
-            </div>
             <div id="ranking-area">
                 <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
-                    <div>【ランキング出力(単日売上金額順)】</div>
+                    <div>====================================<br>
+                        【ランキング出力(単日売上金額順)】
+                    </div>
                 <?php endif; ?>
                 <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
-                    <div>【ランキング出力(累計売上金額順)】</div>
+                    <div>====================================<br>
+                        【ランキング出力(累計売上金額順)】
+                    </div>
                 <?php endif; ?>
             </div>
-            <?php /*▲▲▲パターン設定内容出力部▲▲▲*/ ?>
+            <?php /*▲▲▲ここまでパターン設定内容出力部▲▲▲*/ ?>
             <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
             <div class="mail-samples-fix">
                 ====================================<br>
@@ -89,7 +118,7 @@ use App\View\AspitFoodView;
                 ** aspit.ml@f-aspit.com　までお問い合わせ下さい<br>
                 *************************************
             </div>
-            <?php /*▲▲▲店舗単位出力の場合の固定部▲▲▲*/ ?>
+            <?php /*▲▲▲ここまで店舗単位出力の場合の固定部▲▲▲*/ ?>
         </div>
     <?php endif; ?>
 </div>

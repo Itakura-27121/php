@@ -57,7 +57,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->AspitAuth->disableTablet();
         //スマホ不可
         $this->AspitAuth->disableSmartphone();
-        //TODO: tmfj50から起動の場合、ポップアップ
+        //tmfj50から起動の場合、ポップアップ
         if ($this->isPopupRequest()) {
             $this->setIsPopup();
         }
@@ -385,13 +385,6 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
             ];
         $resultCode = CODE_SUCCESSFUL;
-//TODO 不要かも
-//        try {
-//            $resultCode = CODE_SUCCESSFUL;
-//        } catch (AspitDatabaseException $e) {
-//            $this->logger->error('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理エラー', $e);
-//            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-//        }
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'meisaiFormData'));
