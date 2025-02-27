@@ -528,8 +528,17 @@ function afValidateSearchForm_k() {
     var xTempValue;
     var xIdx;
 
-    //買掛元帳の小計表示・伝票小計：必須チェック
+    //買掛元帳の小計表示・伝票小計：必須チェック：伝票明細(店舗部門順)場合
     if ($(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val() === "5") {
+        if (!$(searchForm.subtotalVoucherCheckBox_k).filter(":checked").val()) {
+            alert("伝票明細単位で出力する場合、伝票小計はチェックを入れてください。");
+            aspit.setFocus($(searchForm.subtotalVoucherCheckBox_k));
+            return false;
+        }
+    }
+
+    //買掛元帳の小計表示・伝票小計：必須チェック：伝票明細(仕入先営業所順)場合
+    if ($(searchForm.meisaiOutputContentsMethod_k).filter(":checked").val() === "10") {
         if (!$(searchForm.subtotalVoucherCheckBox_k).filter(":checked").val()) {
             alert("伝票明細単位で出力する場合、伝票小計はチェックを入れてください。");
             aspit.setFocus($(searchForm.subtotalVoucherCheckBox_k));
@@ -2604,8 +2613,10 @@ function asChangeMeisaiOutputContentsMethod_s_all() {
 function asChangeMeisaiOutputContentsCheckBox_s() {
     if ($(searchForm.meisaiOutputContentsCheckBox_s).filter(":checked").val()) {
         $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
+        $(searchForm.subtotalVoucherCheckBox_s).prop("checked", false);
     } else {
         $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
+        $(searchForm.subtotalVoucherCheckBox_s).prop("checked", true);
     }
 }
 
@@ -2616,8 +2627,10 @@ function asChangeMeisaiOutputContentsCheckBox_s() {
 function asChangeMeisaiOutputContentsCheckBox2_s() {
     if ($(searchForm.meisaiOutputContentsCheckBox2_s).filter(":checked").val()) {
         $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
+        $(searchForm.subtotalVoucherCheckBox_s).prop("checked", false);
     } else {
         $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", false);
+        $(searchForm.subtotalVoucherCheckBox_s).prop("checked", true);
     }
 }
 
