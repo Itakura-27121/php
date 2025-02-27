@@ -670,6 +670,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area flexbox-flex-start">
+                                    <?= $getRequiredIconHeader($item); ?>
                                     <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
