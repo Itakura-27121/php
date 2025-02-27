@@ -25,6 +25,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
+ * @version  Rev 25.2.27 V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 
 /**
@@ -36,6 +37,19 @@ use App\View\AspitFoodView;
 $getRequiredIcon = function (array $column): string {
     if ($column['必須項目'] === '1') {
         return $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']);
+    }
+    return '';
+};
+
+/**
+ * [M_FDBﾏｽﾀ項目名管理].[必須項目]を元に必須アイコンを返却する（グループヘッダー用）
+ *
+ * @param array $column [M_FDBﾏｽﾀ項目名管理]
+ * @return string input要素(HTML)
+ */
+$getRequiredIconHeader = function (array $column): string {
+    if ($column['必須項目'] === '1') {
+        return $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon-header']);
     }
     return '';
 };
@@ -996,6 +1010,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbImage->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area flexbox-flex-start">
+                                    <?= $getRequiredIconHeader($item); ?>
                                     <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
