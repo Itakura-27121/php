@@ -2565,25 +2565,36 @@ function asChangeSubtotalTenpoCheckBox_k() {
  *
  */
 function asChangeNewPageMethod_s() {
-    $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
-    if ($(searchForm.newPageMethod_s).filter(":checked").val() === "3" && !$(searchForm.isTenpo).val()) {
-        if ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "1") {
-            $(searchForm.meisaiOutputContentsMethod_s[6]).prop("checked", true);
-            $(searchForm.meisaiOutputContentsCheckBox_s).prop("disabled", false);
-            asChangeMeisaiOutputContentsMethod_s();
+    if (!$(searchForm.isTenpo).val()) {
+        $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
+        if ($(searchForm.newPageMethod_s).filter(":checked").val() === "3" && !$(searchForm.isTenpo).val()) {
+            if ($(searchForm.meisaiOutputContentsMethod_s).filter(":checked").val() === "1") {
+                $(searchForm.meisaiOutputContentsMethod_s[6]).prop("checked", true);
+                $(searchForm.meisaiOutputContentsCheckBox_s).prop("disabled", false);
+                asChangeMeisaiOutputContentsMethod_s();
+            }
+            $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
+            $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", true);
+        } else {
+            $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", false);
         }
-        $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
-        $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", true);
+        if ($(searchForm.newPageMethod_s).filter(":checked").val() === "4") {
+            $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
+            $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", true);
+            $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", false);
+            asChangeMeisaiOutputContentsMethod_s();
+        } else {
+            $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", true);
+        }
     } else {
-        $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", false);
-    }
-    if ($(searchForm.newPageMethod_s).filter(":checked").val() === "4") {
-        $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
-        $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", true);
-        $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", false);
+        if ($(searchForm.newPageMethod_s).filter(":checked").val() === "4") {
+            $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
+            $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
+        } else {
+            $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", false);
+            $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", true);
+        }
         asChangeMeisaiOutputContentsMethod_s();
-    } else {
-        $(searchForm.meisaiOutputContentsMethod_s[2]).prop("disabled", true);
     }
 }
 
