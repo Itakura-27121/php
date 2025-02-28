@@ -2718,7 +2718,7 @@ function asChangeMeisaiOutputContentsMethod_s() {
             $(searchForm.subtotalEigyoushoCheckBox_s).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_s).prop("disabled", true);
             $(searchForm.subtotalVoucherCheckBox_s).prop("disabled", true);
-
+            asChangeSubtotalTenpoCheckBox_s();
             //部門コード、部門名を活性
             asDepartmentValid();
 
