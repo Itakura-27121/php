@@ -2590,12 +2590,11 @@ function asChangeNewPageMethod_s() {
         if ($(searchForm.newPageMethod_s).filter(":checked").val() === "4") {
             $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", true);
             $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", false);
-            asChangeMeisaiOutputContentsMethod_s();
         } else {
             $(searchForm.meisaiOutputContentsMethod_s[0]).prop("disabled", false);
             $(searchForm.meisaiOutputContentsMethod_s[1]).prop("disabled", true);
-            asChangeMeisaiOutputContentsMethod_s();
         }
+        asChangeMeisaiOutputContentsMethod_s();
     }
 }
 
