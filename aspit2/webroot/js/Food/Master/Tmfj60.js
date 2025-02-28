@@ -897,6 +897,13 @@ function asOnClick_loadCriteriaSetting() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadCriteriaSettingForm() {
+    //店舗セレクトチェック
+    let $xTenpo = $("#tenpo");
+    if ($xTenpo.length && !$xTenpo.val()) {
+        alert("店舗を選択してください。");
+        $xTenpo.focus();
+        return false;
+    }
     //チェックOK
     return true;
 }
