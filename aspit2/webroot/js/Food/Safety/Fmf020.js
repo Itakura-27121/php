@@ -61,6 +61,7 @@
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
+ * @version  Rev 25.2.27 V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 
 /**
@@ -2599,6 +2600,11 @@ function asInitialize_loadData_success() {
     asInitialize_descriptionLayers();
     //・自動変換処理
     asInitialize_autoFormat();
+    //・G01 外観情報の登録/削除ボタンの非表示
+    $("#actionEnableImage_fdbPits_3_G01").addClass("display-none");
+    $("#actionDisableImage_fdbPits_3_G01").addClass("display-none");
+    $("#actionEnableImage_3_G01").addClass("display-none");
+    $("#actionDisableImage_3_G01").addClass("display-none");
 }
 
 /**
@@ -2738,7 +2744,11 @@ function asInitialize_categoryGroup() {
     //・カテゴリ開閉による表示制御
     af_categoryUniqueKeys($("#criteriaTabTable_pits")).forEach((xKey) => {
         if (!xKey.indexOf("fdbPits_" + MASTER_KEY_CODE_IMAGE)) {
-            asToggle_categoryGroup(xKey, false);
+            if (xKey === "fdbPits_" + MASTER_KEY_CODE_IMAGE + "_G01") {
+                asToggle_categoryGroup(xKey, true);
+            } else {
+                asToggle_categoryGroup(xKey, false);
+            }
         } else {
             asToggle_categoryGroup(xKey, true);
         }
@@ -2753,7 +2763,11 @@ function asInitialize_categoryGroup() {
         asToggle_categoryGroup(xKey, true);
     });
     af_categoryUniqueKeys($("#criteriaTabTable_image")).forEach((xKey) => {
-        asToggle_categoryGroup(xKey, false);
+        if (xKey === MASTER_KEY_CODE_IMAGE + "_G01") {
+            asToggle_categoryGroup(xKey, true);
+        } else {
+            asToggle_categoryGroup(xKey, false);
+        }
     });
 }
 

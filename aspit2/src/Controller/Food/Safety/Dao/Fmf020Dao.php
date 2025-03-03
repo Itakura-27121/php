@@ -34,6 +34,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  * @version  Rev 24.10.30 V2A9-1136 食の安心　商品情報登録の承認依頼メールについて by 川村
  * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
+ * @version  Rev 25.2.27 V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -3343,6 +3344,44 @@ SQL;
         $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
+        $stmt->bindStrValue('userId', $insertValues['userId']);
+        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+        //INSERT実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [WM_FDB画像情報] (
+ [作成日時]
+,[AspitID]
+,[業者CD]
+,[メーカーコード区分]
+,[メーカーコード]
+,[メーカープライベートコード]
+,[共通商品コード]
+,[画像区分]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ :createDateTime
+,:aspitId
+,:gyoshaCode
+,:makerCodeKubun
+,:makerCode
+,''
+,''
+,'G01'
+,:userId
+,:updateDateTime
+)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+        $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
         $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
         $stmt->bindStrValue('userId', $insertValues['userId']);
         $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
