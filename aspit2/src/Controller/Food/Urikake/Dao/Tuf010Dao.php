@@ -983,10 +983,10 @@ SELECT [WU_売掛照合].[売上日]
   FROM [WU_売掛照合] WITH(NOLOCK)
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
          ON [WU_売掛照合].[企業CD] = [M_企業仕入先].[企業CD]
-        AND [M_企業仕入先].[仕入先CD] = :shiiresakiCode_1
+        AND [WU_売掛照合].[受注仕入先CD] = [M_企業仕入先].[仕入先CD]
   LEFT JOIN [S_買掛締F] WITH(NOLOCK)
          ON [M_企業仕入先].[企業CD] = [S_買掛締F].[企業CD]
-        AND [S_買掛締F].[仕入先CD] = :shiiresakiCode_2
+        AND [M_企業仕入先].[仕入先CD] = [S_買掛締F].[仕入先CD]
  WHERE [WU_売掛照合].[作成日時] = :createDateTime
    AND [WU_売掛照合].[AspitID] = :aspitId
    AND [WU_売掛照合].[行番号] = :rowNumber
@@ -1014,8 +1014,6 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindIntValue('rowNumber', $rowNumber);
-        $stmt->bindIntValue('shiiresakiCode_1', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('shiiresakiCode_2', $this->getAspitSession()->workComCode());
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
