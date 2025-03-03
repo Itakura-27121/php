@@ -10,6 +10,7 @@ use App\Common\Utility\DateTimeUtility;
  *
  * @category Item
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 伊藤
  */
 class Fmf020FdbData
 {
@@ -189,6 +190,9 @@ class Fmf020FdbData
                             'ｶﾃｺﾞﾘｰCD'     => $category,
                             '表示用項目名' => '画像ファイル',
                         ];
+                        if ($category === 'G01') {
+                            $this->fdbTabList[$numberKey]['必須項目'] = '1';
+                        }
                         if ($category !== 'G09' && $category !== 'G10') {
                             foreach ($tempList as $item) {
                                 $numberKey = "{$this->masterKeyCode}_{$category}_{$item['項目連番']}";
