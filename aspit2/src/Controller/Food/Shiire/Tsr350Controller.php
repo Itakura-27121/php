@@ -117,7 +117,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //-->電子帳簿利用区分_納品明細書を利用する仕入先かチェック
                 if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '電子帳簿機能を利用可能な仕入先ではありません。');
+                    $this->set('resultMessage', '当画面はご利用できません。利用されたい場合はアスピット管理者にご連絡ください。');
                     return;
                 }
             } else {
@@ -148,7 +148,7 @@ class Tsr350Controller extends BaseAspitShiireController
                 //-->電子帳簿利用区分_納品明細書を利用する企業かチェック
                 if (!$dao->selectExistFlgDenshiChobo()) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', '電子帳簿機能を利用可能な企業ではありません。');
+                    $this->set('resultMessage', '当画面はご利用できません。利用されたい場合はアスピット管理者にご連絡ください。');
                     return;
                 }
             }
@@ -505,7 +505,7 @@ class Tsr350Controller extends BaseAspitShiireController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList', 'showKingaku','isShiiresaki'));
+        $this->set(compact('resultCode', 'latestDenpyo', 'historyDenpyoList', 'showKingaku', 'isShiiresaki'));
     }
 
 
