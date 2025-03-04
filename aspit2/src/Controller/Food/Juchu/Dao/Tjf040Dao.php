@@ -47,6 +47,7 @@ use App\Controller\Food\Juchu\Tjf040Controller;
  * @version  Rev 24.7.29  V2A9-1098 未出荷一覧デッドロック対応 by 松本
  * @version  Rev 24.10.7  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺、村山
  * @version  Rev 24.11.18 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
+ * @version  Rev 25.3.4 V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353）by メーダーヴィ
  */
 class Tjf040Dao extends JuchuDao
 {
@@ -424,7 +425,7 @@ SELECT TOP (1000)
 , [S_入出荷予定伝票HF].[精算仕入日] AS [売上日]
 , ISNULL([最大買掛締].[買掛締日], '') AS [買掛締日]
 , CASE WHEN [S_入出荷予定伝票HF].[摘要設定] = 1 THEN '有' ELSE '' END AS [摘要]
-, [S_仕入伝票HF].[備考]
+, ISNULL([S_仕入伝票HF].[備考],[S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考]) AS [備考]
 , 0 AS [ﾏｽﾀ単価差異]
 , 0 AS [在庫管理制御ﾌﾗｸﾞ]
 , [S_入出荷予定伝票ｻﾌﾞHF].[ﾋﾟｯｷﾝｸﾞ日]
@@ -830,29 +831,29 @@ PARTS;
                     //備考区分が「有」のときで備考テキストに入力があった場合、その内容で絞り込む
                     switch ($criteria['remarksMethod']) {
                         case NameMethod::FUZZY_SEARCH:
-                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') LIKE :remarksText) ";
+                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) LIKE :remarksText) ";
                             $remarksText = $this->formatToFuzzySearch($criteria['remarksText']);
                             break;
                         case NameMethod::EXACT_MATCH:
-                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') = :remarksText) ";
+                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) = :remarksText) ";
                             $remarksText = $criteria['remarksText'];
                             break;
                         case NameMethod::FORWARD_MATCH:
-                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') LIKE :remarksText) ";
+                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) LIKE :remarksText) ";
                             $remarksText = $this->formatToForwardMatch($criteria['remarksText']);
                             break;
                         case NameMethod::BACKWARD_MATCH:
-                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') LIKE :remarksText) ";
+                            $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) LIKE :remarksText) ";
                             $remarksText = $this->formatToBackwardMatch($criteria['remarksText']);
                             break;
                     }
                     $parameterInfoList->addStrValue('remarksText', $remarksText);
                 } else {
-                    $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') <> '') ";
+                    $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) <> '') ";
                 }
                 break;
             case ExistsFilter::NOT_EXISTS:
-                $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], '') = '') ";
+                $sql .= " AND (ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) = '') ";
                 break;
         }
 

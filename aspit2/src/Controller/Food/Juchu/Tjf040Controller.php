@@ -43,12 +43,13 @@ use Cake\Http\Response;
  * @version  Rev 24.4.5  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11339) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 24.10.7  V2A9-1071 未出荷一覧のタイムアウトエラー改善（s-1341） by 堺、村山
+ * @version  Rev 25.3.4 V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353）by メーダーヴィ
  */
 class Tjf040Controller extends BaseAspitJuchuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.7';
+    const REVISION = '25.3.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 15;
     /** 検索結果表示件数上限値 */
