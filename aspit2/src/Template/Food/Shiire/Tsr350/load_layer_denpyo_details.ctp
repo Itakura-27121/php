@@ -130,10 +130,11 @@ use App\View\AspitFoodView;
                 <div class="flexbox-space-between bottom-area">
                     <div class="biko-area">
                         <span>
+                            <?php $bikoData = $latestDenpyo['備考'] ?>
                             <?php foreach ($latestDenpyo['MeisaiList'] as $row): ?>
-                                <?= h($row['摘要文言']) ?>
-                                <br>
+                                <?php $bikoData = $bikoData . $row['摘要文言'] ?>
                             <?php endforeach; ?>
+                            <?= $bikoData ?>
                         </span>
                     </div>
                     <table class="criteria-table flexbox-flex-end bottom-table tax-table">
