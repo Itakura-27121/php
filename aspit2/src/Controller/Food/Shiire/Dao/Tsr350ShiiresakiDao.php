@@ -503,6 +503,7 @@ SELECT
 ,[V_HF].[出荷日] AS [納品日]
 ,[V_HF].[企業CD]
 ,[V_HF].[営業所CD]
+,CASE WHEN IsNull([V_HF].[備考],'') = '' THEN '' ELSE '備考:' + [V_HF].[備考] + ' ' END AS [備考]
 ,ISNULL([V_HF].[返品元年月],'') AS [返品元年月]
  FROM [VJ_電子帳簿データHF_納品明細書_仕入先] AS V_HF WITH(NOLOCK)
  WHERE [V_HF].[企業CD] = :kigyoCode
@@ -565,7 +566,7 @@ SELECT
            END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
-,[MF].[摘要文言]
+,(CASE WHEN IsNull([MF].[摘要文言],'') = '' THEN '' ELSE CAST([MF].[行番号] AS VARCHAR) + ':' +  [MF].[摘要文言] + '　' END) AS [摘要文言]
  FROM [J_電子帳簿データHF_納品明細書_仕入先] AS HF WITH(NOLOCK)
  LEFT JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
@@ -651,6 +652,7 @@ SELECT
 ,[V_LOG_HF].[店舗伝票金額_標準税率_税込] AS [10%税込合計]
 ,[V_LOG_HF].[店舗伝票金額_非課税対象] AS [非課税]
 ,ISNULL([V_LOG_HF].[返品元年月], '') AS [返品元年月]
+,CASE WHEN IsNull([V_LOG_HF].[備考],'') = '' THEN '' ELSE '備考:' + [V_LOG_HF].[備考] + ' ' END AS [備考]
  FROM [VJ_履歴_電子帳簿データHF_納品明細書_仕入先] AS V_LOG_HF WITH(NOLOCK)
  WHERE [V_LOG_HF].[企業CD] = :kigyoCode
    AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
@@ -713,7 +715,7 @@ SELECT
            END
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
-,[MF].[摘要文言]
+,(CASE WHEN IsNull([LOG_MF].[摘要文言],'') = '' THEN '' ELSE CAST([LOG_MF].[行番号] AS VARCHAR) + ':' +  [LOG_MF].[摘要文言] + '　' END) AS [摘要文言]
  FROM [VJ_履歴_電子帳簿データHF_納品明細書_仕入先] AS V_LOG_HF WITH(NOLOCK)
  LEFT JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS LOG_MF WITH(NOLOCK)
    ON  [V_LOG_HF].[企業CD] = [LOG_MF].[企業CD]
@@ -979,10 +981,33 @@ SELECT
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先名], 2, LEN([V_HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先住所], 2, LEN([V_HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
-,CASE WHEN [V_HF].[企業CD] IS NULL
-    THEN [MF].[摘要文言]
-    ELSE ''
- END AS [摘要文言]
+,CASE WHEN ISNULL([V_HF].[備考], '') = ''
+      THEN ''
+      ELSE '備考:' + [V_HF].[備考] + ' '
+ END + CASE WHEN ISNULL(摘要文言1.[摘要文言], '') = ''
+            THEN ''
+            ELSE '１:' + 摘要文言1.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言2.[摘要文言], '') = ''
+            THEN ''
+            ELSE '２:' + 摘要文言2.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言3.[摘要文言], '') = ''
+            THEN ''
+            ELSE '３:' + 摘要文言3.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言4.[摘要文言], '') = ''
+            THEN ''
+            ELSE '４:' + 摘要文言4.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言5.[摘要文言], '') = ''
+            THEN ''
+            ELSE '５:' + 摘要文言5.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言6.[摘要文言], '') = ''
+            THEN ''
+            ELSE '６:' + 摘要文言6.[摘要文言]
+       END AS 摘要文言
 ,CASE WHEN [MF].[消費税区分] = 2 THEN 0
       ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
                 THEN ISNULL([V_HF].[消費税率], 0)
@@ -1029,7 +1054,7 @@ SELECT
    AND [V_HF].[企業伝票番号] = [MF].[企業伝票番号]
  INNER JOIN [M_企業仕入先] WITH(NOLOCK)
    ON  [M_企業仕入先].[企業CD] = [V_HF].[企業CD]
-   AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
+  AND [M_企業仕入先].[仕入先CD] = [V_HF].[仕入先CD]
  LEFT JOIN [M_仕入先配送ﾊﾟﾀｰﾝ] WITH (NOLOCK)
    ON [V_HF].[企業CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]
   AND [V_HF].[仕入先CD] = [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]
@@ -1044,7 +1069,31 @@ SELECT
    ON [M_納品先部門関連付け].[企業CD] = [M_納品先].[企業CD]
   AND [M_納品先部門関連付け].[納品先CD] = [M_納品先].[納品先CD]
  INNER JOIN [M_仕入先] WITH(NOLOCK)
-    ON [M_仕入先].[仕入先CD] = [V_HF].[仕入先CD]
+   ON [M_仕入先].[仕入先CD] = [V_HF].[仕入先CD]
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言1 WITH(NOLOCK)
+   ON 摘要文言1.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言1.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言1.[行番号]       = 1
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言2 WITH(NOLOCK)
+   ON 摘要文言2.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言2.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言2.[行番号]       = 2
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言3 WITH(NOLOCK)
+   ON 摘要文言3.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言3.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言3.[行番号]       = 3
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言4 WITH(NOLOCK)
+   ON 摘要文言4.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言4.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言4.[行番号]       = 4
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言5 WITH(NOLOCK)
+   ON 摘要文言5.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言5.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言5.[行番号]       = 5
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言6 WITH(NOLOCK)
+   ON 摘要文言6.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言6.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言6.[行番号]       = 6
  WHERE [V_HF].[企業CD] = :kigyoCode
    AND [V_HF].[企業伝票番号] = :denpyoNo
    AND [V_HF].[仕入先CD] = :shiiresakiCode
@@ -1242,10 +1291,33 @@ SELECT
 ,CASE WHEN LEFT([V_LOG_HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN LEFT([V_LOG_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_LOG_HF].[MST_納品先名], 2, LEN([V_LOG_HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
 ,CASE WHEN LEFT([V_LOG_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_LOG_HF].[MST_納品先住所], 2, LEN([V_LOG_HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
-,CASE WHEN [V_LOG_HF].[企業CD] IS NULL
-    THEN [LOG_MF].[摘要文言]
-    ELSE ''
- END AS [摘要文言]
+,CASE WHEN ISNULL([V_LOG_HF].[備考], '') = ''
+      THEN ''
+      ELSE '備考:' + [V_LOG_HF].[備考] + ' '
+ END + CASE WHEN ISNULL(摘要文言1.[摘要文言], '') = ''
+            THEN ''
+            ELSE '１:' + 摘要文言1.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言2.[摘要文言], '') = ''
+            THEN ''
+            ELSE '２:' + 摘要文言2.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言3.[摘要文言], '') = ''
+            THEN ''
+            ELSE '３:' + 摘要文言3.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言4.[摘要文言], '') = ''
+            THEN ''
+            ELSE '４:' + 摘要文言4.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言5.[摘要文言], '') = ''
+            THEN ''
+            ELSE '５:' + 摘要文言5.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言6.[摘要文言], '') = ''
+            THEN ''
+            ELSE '６:' + 摘要文言6.[摘要文言]
+       END AS 摘要文言
 ,CASE WHEN [LOG_MF].[消費税区分] = 2 THEN 0
       ELSE CASE WHEN [LOG_MF].[消費税率区分] = 1 OR [V_LOG_HF].[旧税率ﾌﾗｸﾞ] = 1
                 THEN ISNULL([V_LOG_HF].[消費税率], 0)
@@ -1311,6 +1383,30 @@ SELECT
  LEFT JOIN [M_納品先] WITH (NOLOCK)
    ON [M_納品先部門関連付け].[企業CD] = [M_納品先].[企業CD]
   AND [M_納品先部門関連付け].[納品先CD] = [M_納品先].[納品先CD]
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言1 WITH(NOLOCK)
+   ON 摘要文言1.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言1.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言1.[行番号]       = 1
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言2 WITH(NOLOCK)
+   ON 摘要文言2.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言2.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言2.[行番号]       = 2
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言3 WITH(NOLOCK)
+   ON 摘要文言3.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言3.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言3.[行番号]       = 3
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言4 WITH(NOLOCK)
+   ON 摘要文言4.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言4.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言4.[行番号]       = 4
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言5 WITH(NOLOCK)
+   ON 摘要文言5.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言5.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言5.[行番号]       = 5
+ LEFT LOOP JOIN [J_履歴_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言6 WITH(NOLOCK)
+   ON 摘要文言6.[企業CD]       = [V_LOG_HF].[企業CD]
+  AND 摘要文言6.[企業伝票番号] = [V_LOG_HF].[企業伝票番号]
+  AND 摘要文言6.[行番号]       = 6
  WHERE [V_LOG_HF].[企業CD] = :kigyoCode
    AND [V_LOG_HF].[企業伝票番号] = :denpyoNo
    AND [V_LOG_HF].[仕入先CD] = :shiiresakiCode
@@ -1558,10 +1654,33 @@ SELECT
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先名], 2, LEN([V_HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先住所], 2, LEN([V_HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
-,CASE WHEN [V_HF].[企業CD] IS NULL
-    THEN [MF].[摘要文言]
-    ELSE ''
- END AS [摘要文言]
+,CASE WHEN ISNULL([V_HF].[備考], '') = ''
+      THEN ''
+      ELSE '備考:' + [V_HF].[備考] + ' '
+ END + CASE WHEN ISNULL(摘要文言1.[摘要文言], '') = ''
+            THEN ''
+            ELSE '１:' + 摘要文言1.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言2.[摘要文言], '') = ''
+            THEN ''
+            ELSE '２:' + 摘要文言2.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言3.[摘要文言], '') = ''
+            THEN ''
+            ELSE '３:' + 摘要文言3.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言4.[摘要文言], '') = ''
+            THEN ''
+            ELSE '４:' + 摘要文言4.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言5.[摘要文言], '') = ''
+            THEN ''
+            ELSE '５:' + 摘要文言5.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言6.[摘要文言], '') = ''
+            THEN ''
+            ELSE '６:' + 摘要文言6.[摘要文言]
+       END AS 摘要文言
 ,CASE WHEN [MF].[消費税区分] = 2 THEN 0
       ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
                 THEN ISNULL([V_HF].[消費税率], 0)
@@ -1625,6 +1744,30 @@ SELECT
  INNER JOIN [W_納品明細書_仕入先] WITH(NOLOCK)
    ON  [W_納品明細書_仕入先].[企業CD] = [V_HF].[企業CD]
    AND [W_納品明細書_仕入先].[伝票番号] = [V_HF].[企業伝票番号]
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言1 WITH(NOLOCK)
+   ON 摘要文言1.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言1.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言1.[行番号]       = 1
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言2 WITH(NOLOCK)
+   ON 摘要文言2.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言2.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言2.[行番号]       = 2
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言3 WITH(NOLOCK)
+   ON 摘要文言3.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言3.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言3.[行番号]       = 3
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言4 WITH(NOLOCK)
+   ON 摘要文言4.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言4.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言4.[行番号]       = 4
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言5 WITH(NOLOCK)
+   ON 摘要文言5.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言5.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言5.[行番号]       = 5
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言6 WITH(NOLOCK)
+   ON 摘要文言6.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言6.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言6.[行番号]       = 6
  WHERE [W_納品明細書_仕入先].[作成日時] = :createWTDateTime
    AND [W_納品明細書_仕入先].[AspitID] = :aspitId
    AND [W_納品明細書_仕入先].[出力] = 1
@@ -2109,10 +2252,33 @@ SELECT
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN [M_納品先].[納品先CD] ELSE '' END AS [納品先CD]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先名], 2, LEN([V_HF].[MST_納品先名]) - 1) ELSE '' END AS [納品先名称]
 ,CASE WHEN LEFT([V_HF].[MST_納品先名], 1) = 1 THEN SUBSTRING([V_HF].[MST_納品先住所], 2, LEN([V_HF].[MST_納品先住所]) - 1) ELSE '' END AS [納品先住所]
-,CASE WHEN [V_HF].[企業CD] IS NULL
-    THEN [MF].[摘要文言]
-    ELSE ''
-    END AS [摘要文言]
+,CASE WHEN ISNULL([V_HF].[備考], '') = ''
+      THEN ''
+      ELSE '備考:' + [V_HF].[備考] + ' '
+ END + CASE WHEN ISNULL(摘要文言1.[摘要文言], '') = ''
+            THEN ''
+            ELSE '１:' + 摘要文言1.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言2.[摘要文言], '') = ''
+            THEN ''
+            ELSE '２:' + 摘要文言2.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言3.[摘要文言], '') = ''
+            THEN ''
+            ELSE '３:' + 摘要文言3.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言4.[摘要文言], '') = ''
+            THEN ''
+            ELSE '４:' + 摘要文言4.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言5.[摘要文言], '') = ''
+            THEN ''
+            ELSE '５:' + 摘要文言5.[摘要文言] + ' '
+       END
+     + CASE WHEN ISNULL(摘要文言6.[摘要文言], '') = ''
+            THEN ''
+            ELSE '６:' + 摘要文言6.[摘要文言]
+       END AS 摘要文言
 ,CASE WHEN [MF].[消費税区分] = 2 THEN 0
       ELSE CASE WHEN [MF].[消費税率区分] = 1 OR [V_HF].[旧税率ﾌﾗｸﾞ] = 1
                 THEN ISNULL([V_HF].[消費税率], 0)
@@ -2177,6 +2343,30 @@ SELECT
    ON [V_HF].[企業CD] = [M_企業].[企業CD]
  INNER JOIN [M_仕入先] WITH(NOLOCK)
     ON [M_仕入先].[仕入先CD] = [V_HF].[仕入先CD]
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言1 WITH(NOLOCK)
+   ON 摘要文言1.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言1.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言1.[行番号]       = 1
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言2 WITH(NOLOCK)
+   ON 摘要文言2.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言2.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言2.[行番号]       = 2
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言3 WITH(NOLOCK)
+   ON 摘要文言3.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言3.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言3.[行番号]       = 3
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言4 WITH(NOLOCK)
+   ON 摘要文言4.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言4.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言4.[行番号]       = 4
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言5 WITH(NOLOCK)
+   ON 摘要文言5.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言5.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言5.[行番号]       = 5
+ LEFT LOOP JOIN [J_電子帳簿データMF_納品明細書_仕入先] AS 摘要文言6 WITH(NOLOCK)
+   ON 摘要文言6.[企業CD]       = [V_HF].[企業CD]
+  AND 摘要文言6.[企業伝票番号] = [V_HF].[企業伝票番号]
+  AND 摘要文言6.[行番号]       = 6
  WHERE [V_HF].[仕入先CD] = :shiiresakiCode
    AND [V_HF].[売上日] BETWEEN :targetDateFrom AND :targetDateTo
    AND [V_HF].[売上日] > [M_仕入先].[電子帳簿利用開始年月_納品明細書]

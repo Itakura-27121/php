@@ -629,7 +629,6 @@ SELECT
            END
  END AS [税率]
 ,ISNULL([MF].[出荷明細備考],'') AS [明細備考]
-,'' AS [摘要文言]
  FROM [S_電子帳簿データHF_納品明細書_企業] AS HF WITH(NOLOCK)
  LEFT JOIN [S_電子帳簿データMF_納品明細書_企業] AS MF WITH(NOLOCK)
    ON  [HF].[企業CD] = [MF].[企業CD]
@@ -775,7 +774,6 @@ SELECT
            END
  END AS [税率]
 ,ISNULL([LOG_MF].[出荷明細備考],'') AS [明細備考]
-,'' AS [摘要文言]
  FROM [VS_履歴_電子帳簿データHF_納品明細書_企業] AS V_LOG_HF WITH(NOLOCK)
  LEFT JOIN [S_履歴_電子帳簿データMF_納品明細書_企業] AS LOG_MF WITH(NOLOCK)
    ON  [V_LOG_HF].[企業CD] = [LOG_MF].[企業CD]

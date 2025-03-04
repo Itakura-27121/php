@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var array         $latestDenpyo
  * @var array         $historyDenpyoList
  * @var string        $showKingaku
+ * @var bool          $isShiiresaki
  * @version  Rev 24.11.22 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） 新規作成 by 山下
  */
 ?>
@@ -128,14 +129,17 @@ use App\View\AspitFoodView;
                     </table>
                 </div>
                 <div class="flexbox-space-between bottom-area">
-                    <div class="biko-area">
-                        <span>
+                    <?php if ($isShiiresaki): ?>
+                        <?php $bikoData = $latestDenpyo['備考'] ?>
+                        <?php if ($bikoData): ?>
                             <?php foreach ($latestDenpyo['MeisaiList'] as $row): ?>
-                                <?= h($row['摘要文言']) ?>
-                                <br>
+                                <?php $bikoData = $bikoData . $row['摘要文言'] ?>
                             <?php endforeach; ?>
-                        </span>
-                    </div>
+                            <div class="biko-area">
+                                <span><?= $bikoData ?></span>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
                     <table class="criteria-table flexbox-flex-end bottom-table tax-table">
                         <?php if ($showKingaku): ?>
                             <tr>
@@ -308,14 +312,17 @@ use App\View\AspitFoodView;
                         </table>
                     </div>
                     <div class="flexbox-space-between bottom-area">
-                        <div class="biko-area">
-                            <span>
-                            <?php foreach ($row['MeisaiList'] as $rowDetails): ?>
-                                <?= h($rowDetails['摘要文言']) ?>
-                                <br>
-                            <?php endforeach; ?>
-                            </span>
-                        </div>
+                        <?php if ($isShiiresaki): ?>
+                            <?php $bikoDataDetails = $row['備考'] ?>
+                            <?php if ($bikoDataDetails): ?>
+                                <?php foreach ($row['MeisaiList'] as $rowDetails): ?>
+                                    <?php $bikoDataDetails = $bikoDataDetails . $rowDetails['摘要文言'] ?>
+                                <?php endforeach; ?>
+                                <div class="biko-area">
+                                    <span><?= $bikoDataDetails ?></span>
+                                </div>
+                            <?php endif; ?>
+                        <?php endif; ?>
                         <table class="criteria-table flexbox-flex-end bottom-table tax-table">
                             <?php if ($showKingaku): ?>
                                 <tr>
