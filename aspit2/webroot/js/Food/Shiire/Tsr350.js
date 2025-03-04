@@ -1175,7 +1175,7 @@ function as_waitPreview(jsonOfWaiting) {
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({
         name: "as_waitPreview", url: URL_WAIT_PREVIEW, data: xData, success: json => { // 正常系処理
-            if ($("#layerLevel1Container").css("display") === "block") {
+            if ($("#layerLevel2Container").css("display") === "block") {
                 if (json.status < 100) {
                     if (json.status > 0) {
                         $("#shoriStatusPreview_" + jsonOfWaiting.shoriId).text("処理中(" + json.status + "/5)");
@@ -1225,10 +1225,10 @@ function as_loadHistoryLayer(vData, isProcessing) {
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
-    $("#layerLevel1Container").empty();
+    $("#layerLevel2Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container", name: "as_loadHistoryLayer", url: URL_LOAD_HISTORY_LAYER, data: vData, success: () => {
+        selector: "#layerLevel2Container", name: "as_loadHistoryLayer", url: URL_LOAD_HISTORY_LAYER, data: vData, success: () => {
             const resultCode = $("#resultCode_loadHistoryLayer").val() - 0;
             initialize_loadHistoryLayer(resultCode, isProcessing);
         }, error: () => {
@@ -1249,7 +1249,7 @@ function as_loadHistoryLayer(vData, isProcessing) {
  * @param {boolean} isProcessing 処理中フラグ
  */
 function initialize_loadHistoryLayer(resultCode, isProcessing) {
-    const xLayerLevel = 1;
+    const xLayerLevel = 2;
     switch (resultCode) {
         case CODE_SUCCESSFUL:
         case CODE_PROCESSING:
@@ -1270,7 +1270,7 @@ function initialize_loadHistoryLayer(resultCode, isProcessing) {
                 const openTimestamp = $("#openTimestamp_loadHistoryLayer").val();
                 setTimeout((vTimeStamp => () => {
                     // 出力履歴レイヤを表示し続けているとき（TimeStampが履歴レイヤ初期化時から更新されていない時）
-                    if ($("#layerLevel1Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
+                    if ($("#layerLevel2Container").css("display") === "block" && vTimeStamp === $("#openTimestamp_loadHistoryLayer").val()) {
                         const progress = !$("#progressMessage_loadHistoryLayer").hasClass("display-none");
                         as_loadHistoryLayer(aspit.getFormData(null, null, null), progress);
                     }

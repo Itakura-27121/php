@@ -41,7 +41,7 @@ $getStatusColorClass = function (?string $shoriStatus) {
     <div class="flexbox-space-between">
         <div class="title-main">出力履歴</div>
         <div>
-            <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-1 layer-close-button text-button">
+            <div id="actionCloseLayer_loadHistoryLayer" class="layer-closer-2 layer-close-button text-button">
                 閉じる
             </div>
         </div>
