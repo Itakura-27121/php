@@ -1266,23 +1266,7 @@ function asOnClick_insertRecord(obj) {
     const baseDate = new Date($obj.data("baseDate"));
     const reserveDate = new Date(aspit.getDateByPrefix("reserveDate_now"));
 
-    let updateMode;
-
-    // 1. フォーム内のデフォルト値取得
-    const defaultUpdateMode = $("#defaultUpdateMode").val();
-
-    // 2. ラジオボタンの選択値を確認
-    const radioSelected = $(".update-mode-radio:checked").val();
-
-    // 3. 条件分岐に基づく判定
-    if (baseDate < reserveDate) {
-        updateMode = "1"; // データ修正モード
-    } else if (radioSelected !== undefined) {
-        updateMode = radioSelected; // ラジオボタンで選択した値
-    } else if (defaultUpdateMode !== undefined) {
-        updateMode = defaultUpdateMode; // フォーム内のデフォルト値
-    }
-
+    const updateMode = baseDate < reserveDate ? "1" : $(".update-mode-radio:checked").val();
     const hasOldSetting = $obj.data("hasOldSetting");
     const hasNewSetting = $obj.data("hasNewSetting");
     const taniCode = $obj.data("taniCode");
