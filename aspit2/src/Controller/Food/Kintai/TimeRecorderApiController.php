@@ -21,7 +21,6 @@ use App\Common\Exception\Food\AspitNoDakokuException;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
 use App\Common\Utility\StringUtility;
-use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use App\Controller\Food\Kintai\Dao\TimeRecorderApiDao;
 use Cake\Core\Configure;
@@ -29,6 +28,8 @@ use Cake\Event\Event;
 
 /**
  * ローカルﾀｲﾑﾚｺｰﾀﾞｰ用API（打刻処理）コントローラー。
+ *
+ * Rev 25.3.5で、親クラスをBaseDakokuControllerに変更。
  *
  * URL:/ASPIT_BASE/food/Kintai/timeRecorderApi/ と対応
  *
@@ -49,8 +50,9 @@ use Cake\Event\Event;
  * @version  Rev 24.7.29  V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） 打刻中断時にログ出力するよう修正 by 横尾
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
-class TimeRecorderApiController extends BaseAspitKintaiController
+class TimeRecorderApiController extends BaseDakokuController
 {
     /** 画面Revision。 */
     const REVISION = '24.8.26';

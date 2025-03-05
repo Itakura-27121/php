@@ -23,7 +23,6 @@ use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\BaseAspitFoodController;
-use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\JomonApiDao;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use Cake\Core\Configure;
@@ -33,6 +32,8 @@ use Cake\Http\Response;
 
 /**
  * 「タイムレコーダー」画面の業務画面コントローラー。
+ *
+ * Rev 25.3.5で、親クラスをBaseDakokuControllerに変更。
  *
  * URL:/ASPIT_BASE/food/kintai/tbf230/ と対応。
  *
@@ -58,8 +59,9 @@ use Cake\Http\Response;
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
-class Tbf230Controller extends BaseAspitKintaiController
+class Tbf230Controller extends BaseDakokuController
 {
     //region 定数
     /** 画面Revision。 */
