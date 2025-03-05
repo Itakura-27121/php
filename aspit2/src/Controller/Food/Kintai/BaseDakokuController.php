@@ -13,6 +13,7 @@ use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
+use App\Common\Logger\AspitActionLogForTimeRecorder;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 
@@ -31,6 +32,9 @@ use App\Controller\Food\Kintai\Dao\Tbf230Dao;
  */
 abstract class BaseDakokuController extends BaseAspitKintaiController
 {
+    /** @var AspitActionLogForTimeRecorder */
+    private $actionLogger;
+
     //region TODO: 後で削除するメモ
 
     private $_restrictedLogonKey = 'timeRecorderId';
@@ -127,8 +131,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     protected function executeDakokuLogic(array $requestData, BaseDakokuDao $dao): array
     {
-        //・ロガー設定
-        $this->logger->getActionLogObjectForTimeRecorder($requestData["hidKigyoCode"], $requestData["hidTenpoCode"], $requestData["isLocal"]);
+        //・ロガー取得
+        $this->actionLogger = $this->logger->getActionLogObjectForTimeRecorder($requestData["hidKigyoCode"], $requestData["hidTenpoCode"], $requestData["isLocal"]);
 
         //・不正な要求かどうか判定
         list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
@@ -271,10 +275,19 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function executeTransInsertDakoku(array $requestData, BaseDakokuDao $dao): array
     {
         try {
-            //TODO: 実装する
+            return $this->transaction(function () use ($requestData, $dao) {
+                $this->actionLog("社員CD[" . $requestData["hidEmployeeCode"] . "] 打刻処理開始");
 
-            //OK
-            return [true, []];
+                // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時]が同時刻のレコード削除
+                $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の削除開始");
+                $dao->deleteBTimeRecorder_For_executeTransInsertDakoku($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["targetDate"], $requestData["hidDakokuTime"]);
+
+                // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]登録
+                $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の登録開始");
+                $dao->insertBTimeRecorder_For_executeTransInsertDakoku($requestData);
+                //OK
+                return [true, []];
+            });
         } catch (AspitException $e) {
             $this->logger->error("打刻登録トランザクションに失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
@@ -475,6 +488,18 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'batchId'       => '',
             ];
         }
+    }
+
+    /**
+     * タイムレコーダー用アクションログへの出力処理。
+     *
+     * 既存互換動作となるように呼び出しておく。
+     *
+     * @param string $message ログ本文
+     */
+    private function actionLog(string $message)
+    {
+        $this->actionLogger->writeLog($message);
     }
     //endregion
 }
