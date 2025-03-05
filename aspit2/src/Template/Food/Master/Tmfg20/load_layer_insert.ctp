@@ -50,6 +50,8 @@ use App\View\AspitFoodView;
                         <?php if ($settingList['hasOldSetting']): ?>
                             <?php if ($requestData['baseDate'] < $settingList['新_開始日']): ?>
                                 データ修正
+                                <!-- ラジオボタンを非表示にして値を設定 -->
+                                <input type="radio" name="updateMode" value="1" class="update-mode-radio display-none" checked="checked">
                             <?php else: ?>
                                 <?= $this->AspitFood->radio('updateMode',
                                     [0 => '新価格登録', 1 => 'データ修正'],
