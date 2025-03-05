@@ -64,14 +64,6 @@ use App\View\AspitFoodView;
             </tr>
         </table>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert']); ?>
-        <?php
-        $defaultUpdateMode = "0";
-        if ($requestData['baseDate'] < $settingList['新_開始日'] && $settingList['hasOldSetting']) {
-            $defaultUpdateMode = "1";
-        }
-        ?>
-        <input type="hidden" id="defaultUpdateMode" name="defaultUpdateMode" value="<?= $defaultUpdateMode ?>">
-
         <div id="detailArea_loadLayerInsert">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody class="header">
@@ -216,6 +208,7 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 </tbody>
+
             </table>
             <div class="flexbox-flex-end">
                 <?php if ($settingList['hasOldSetting']): ?>
@@ -229,10 +222,9 @@ use App\View\AspitFoodView;
                         削除
                     </div>
                 <?php endif; ?>
-
                 <div class="text-button command-important command-button" id="actionInsert_loadLayerInsert"
                      data-base-date="<?= $requestData['baseDate'] ?>"
-                     data-update-mode="<?= $defaultUpdateMode ?>"
+                     data-update-mode="0"
                      data-has-old-setting="<?= h($settingList['hasOldSetting']) ?>"
                      data-has-new-setting="<?= h($settingList['hasNewSetting']) ?>"
                      data-shiiresaki-code="<?= h($requestData['shiiresakiCode']) ?>"
