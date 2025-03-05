@@ -26,6 +26,8 @@ use Exception;
 /**
  * 勤怠機能共通用のDAOクラス。
  *
+ * Rev 25.3.5で、親クラスをBaseDakokuDaoに変更。
+ *
  * 主にASPのfood\tb\common\vbs_kintai_data_update_time.aspなどからI/Fを変更して移植。
  * // TODO
  * ・申請データ処理
@@ -47,8 +49,9 @@ use Exception;
  * @version  Rev 24.01.15 【保守対応】V2A9-997 部署移動の打刻実績の不正データ検知対応(help10715) by 廣瀬
  * @version  Rev 24.5.8   V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
  * @version  Rev 24.7.11  【保守対応】V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321）_デッドロック対応
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
-class TimeRecorderDao extends KintaiDao
+class TimeRecorderDao extends BaseDakokuDao
 {
     /* 従業員一覧絞込用「全て」ボタンキー */
     const KANA_KEY_ALL = 99;
