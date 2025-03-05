@@ -10,7 +10,6 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
@@ -193,9 +192,6 @@ class Tmfj60Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
             $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitNoRecordException $e) {
-            $resultCode = CODE_NO_RECORD;
-
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadSelectingItem：HTML読み込みデータ取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -317,14 +313,19 @@ class Tmfj60Controller extends BaseAspitMasterController
 
         //・削除処理
         try {
-            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理
-            $this->logger->debug('Tmfj60Controller->deletePattern：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理');
-            $this->transaction(function () use ($dao, $patternCode) {
-                $dao->deletePatternData($patternCode);
-            }, $dao->getConnectionNo());
-            //削除成功
+            //売上報告メール送信設定　存在チェック
+            if ($dao->selectExistUsedPattern($patternCode)) {
+                //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理
+                $this->logger->debug('Tmfj60Controller->deletePattern：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理');
+                $this->transaction(function () use ($dao, $patternCode) {
+                    $dao->deletePatternData($patternCode);
+                }, $dao->getConnectionNo());
+                //削除成功
+                $resultMessage = '';
+            } else {
+                $resultMessage = '売上報告メール送信設定で設定中のため、削除できません。';
+            }
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();

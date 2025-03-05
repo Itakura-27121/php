@@ -1495,6 +1495,29 @@ SQL;
     //region DELETEメソッドでの利用を想定したサンプルメソッド
 
     /**
+     * 売上報告メール送信設定の存在チェック処理。
+     *
+     * @param string $patternCode パターンCD
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistUsedPattern(string $patternCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ *
+FROM M_売上報告ﾒｰﾙ設定 WITH(NOLOCK)
+WHERE 企業CD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('patternCode', $patternCode);
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連マスタテーブル削除処理。
      *
      * @param string $patternCode パターンCD
