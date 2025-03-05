@@ -511,14 +511,6 @@ function afValidate_itemSelectForm() {
         return false;
     }
 
-    //最大件数オーバーチェック
-    if ($("#hidOutputUnitKubun").val() === "1") {
-        //店舗単位出力の場合のみ実施
-        if (xCount > PATTERN_ITEM_MAX_COUNT) {
-            alert("項目は最大" + PATTERN_ITEM_MAX_COUNT + "件まで選択できます。");
-            return false;
-        }
-    }
     //チェックOK
     return true;
 }
@@ -539,6 +531,14 @@ function asOnClick_addItemAll() {
  * @param vObj 追加ボタンのオブジェクト
  */
 function asOnClick_addItem(vObj) {
+    let $xHidOutputUnitKubun = $("#hidOutputUnitKubun");
+    if ($xHidOutputUnitKubun.val() === "1") {
+        if (asGetSelectableCount() <= 0) {
+            alert("既に" + PATTERN_ITEM_MAX_COUNT + "項目選択しているため追加できません");
+            return false;
+        }
+    }
+
     let xIdx = vObj.id;
     let $xTable = $("#detailTable_loadSelectingItem_selected");
     let $xHidAddCount = $("#hidAddCount");
@@ -579,9 +579,9 @@ function asOnClick_addItem(vObj) {
 
     $xHidAddCount.val($xHidAddCount.val() - 0 + 1);
 
-    if ($("#hidOutputUnitKubun").val() === "1") {
+    if ($xHidOutputUnitKubun.val() === "1") {
         //店舗単位出力の場合、選択可能項目数コメント更新
-        asUpdateSelectableCountComment();
+        asUpdateSelectableCountComment(asGetSelectableCount());
     }
 }
 
@@ -658,21 +658,29 @@ function asOnClick_cancelItem(vObj) {
 
     if ($("#hidOutputUnitKubun").val() === "1") {
         //店舗単位出力の場合、選択可能項目数コメント更新
-        asUpdateSelectableCountComment();
+        asUpdateSelectableCountComment(asGetSelectableCount());
     }
+}
+
+/**
+ * 残り選択可能項目数 取得処理。
+ *@return {number} 選択可能項目数
+ */
+function asGetSelectableCount() {
+    let xHidPatternDetailListCnt = $("#hidPatternDetailListCnt").val() - 0;
+    let xHidAddCount = $("#hidAddCount").val() - 0;
+    let xHidRemoveCount = $("#hidRemoveCount").val() - 0;
+    return PATTERN_ITEM_MAX_COUNT - (xHidPatternDetailListCnt + xHidAddCount - xHidRemoveCount);
 }
 
 /**
  * 残り選択可能項目数コメントの更新処理。
  *
+ * @param vSelectableCount 残り選択可能項目数
  */
-function asUpdateSelectableCountComment() {
-    let xHidPatternDetailListCnt = $("#hidPatternDetailListCnt").val() - 0;
-    let xHidAddCount = $("#hidAddCount").val() - 0;
-    let xHidRemoveCount = $("#hidRemoveCount").val() - 0;
-    let xSelectableCount = PATTERN_ITEM_MAX_COUNT - (xHidPatternDetailListCnt + xHidAddCount - xHidRemoveCount);
-    if (xSelectableCount > 0) {
-        $("#selectableCount").text("残り" + xSelectableCount + "項目選択可能です");
+function asUpdateSelectableCountComment(vSelectableCount) {
+    if (vSelectableCount > 0) {
+        $("#selectableCount").text("残り" + vSelectableCount + "項目選択可能です");
     } else {
         $("#selectableCount").text("既に" + PATTERN_ITEM_MAX_COUNT + "項目選択しているため追加できません");
     }
