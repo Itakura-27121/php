@@ -45,11 +45,12 @@ use Cake\Http\Response;
  * @version  Rev 24.11.13 V2A9-1065 取扱開始日前の食材が伝票登録されることを防ぐ改修（s-1199） by 伊藤
  * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  * @version  Rev 25.2.4   V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257） by 山下
+ * @version  Rev 25.3.4   V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353）by メーダーヴィ
  */
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '25.1.6a';
+    const REVISION = '25.3.4a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
