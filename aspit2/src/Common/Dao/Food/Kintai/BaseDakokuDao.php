@@ -698,6 +698,341 @@ SQL;
     }
     //endregion
 
+    //region BaseDakokuController->executeTransInsertKintai()関連メソッド
+
+
+    /**
+     * 退勤済みか否か判断する処理。
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @return bool true:ＯＫ、false:ＮＧ(勤怠締済)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsAlreadyFinishWork(string $kigyoCode, string $employeeCode, string $targetDate): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [B_勤怠実績F] WITH(UPDLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ AND [退勤時間] > ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        return $stmt->selectExistData();
+    }
+    //endregion
+
+    //region BaseDakokuController->preCallKickExeKintai2Batch()関連メソッド
+    /**
+     * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理。
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @param string $tenpoCode      所属店舗CD
+     * @param string $bushoCode      所属部署CD
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertKintaiWork(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $tenpoCode, string $bushoCode)
+    {
+        $aspitId = $this->getAspitID();
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [WB_勤怠実績ﾃﾞｰﾀ更新F]
+ WHERE [AspitID] = :aspitId
+ AND [作成日時] = :createDate
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId', $aspitId);
+        $stmt->bindStrValue('createDate', $dakokuDateTime);
+        //DELETE実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+ INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F
+      ( 作成日時
+      , AspitID
+      , 対象ﾌﾗｸﾞ
+      , 応援ﾌﾗｸﾞ
+      , 企業CD
+      , FCｵｰﾅｰ企業CD
+      , 社員CD
+      , 年月日
+      , 祝祭日ﾌﾗｸﾞ
+      , 店舗CD
+      , 部署CD
+      , 業態CD
+      , 勤務区分
+      , 打刻出勤時間
+      , 打刻退勤時間
+      , 打刻休憩1開始時間
+      , 打刻休憩1終了時間
+      , 打刻休憩2開始時間
+      , 打刻休憩2終了時間
+      , 打刻休憩3開始時間
+      , 打刻休憩3終了時間
+      , 出勤時間
+      , 退勤時間
+      , 休憩1開始時間
+      , 休憩1終了時間
+      , 休憩2開始時間
+      , 休憩2終了時間
+      , 休憩3開始時間
+      , 休憩3終了時間
+      , ｶｳﾝﾄ1
+      , ｶｳﾝﾄ2
+      , ｶｳﾝﾄ3
+      , ｶｳﾝﾄ4
+      , ｶｳﾝﾄ5
+      , 応援先店舗CD
+      , 応援先部署CD
+      , 応援先業態CD
+      , 応援先FCｵｰﾅｰ企業CD
+      , 応援交通費
+      , 交通費支払元
+      , ﾕｰｻﾞID
+      , 社員区分
+      , 修正ﾌﾗｸﾞ
+      , 打刻なしﾌﾗｸﾞ
+      , 再計算対象ﾌﾗｸﾞ
+      , 適用区分
+      , 交通費加算区分
+      , 交通費変更フラグ
+      , 自店交通費
+      , 遅刻早退時間
+ )
+ SELECT
+        :createDate_01
+      , :aspitId_01
+      , 1
+      , 0
+      , B_勤怠実績F.企業CD
+      , M_店舗.FCｵｰﾅｰ企業CD
+      , B_勤怠実績F.社員CD
+      , B_勤怠実績F.年月日
+      , CASE WHEN EXISTS (SELECT * FROM [M_祝祭日] WITH(NOLOCK) WHERE [M_祝祭日].[年月日] = B_勤怠実績F.年月日) THEN 0 ELSE 1 END
+      , B_勤怠実績F.店舗CD
+      , B_勤怠実績F.部署CD
+      , M_店舗.業態CD
+      , B_勤怠実績F.勤務区分
+      , B_勤怠実績F.打刻出勤時間
+      , B_勤怠実績F.打刻退勤時間
+      , B_勤怠実績F.打刻休憩1開始時間
+      , B_勤怠実績F.打刻休憩1終了時間
+      , B_勤怠実績F.打刻休憩2開始時間
+      , B_勤怠実績F.打刻休憩2終了時間
+      , B_勤怠実績F.打刻休憩3開始時間
+      , B_勤怠実績F.打刻休憩3終了時間
+      , IsNull(B_勤怠実績F.出勤時間, '')
+      , IsNull(B_勤怠実績F.退勤時間, '')
+      , B_勤怠実績F.休憩1開始時間
+      , B_勤怠実績F.休憩1終了時間
+      , B_勤怠実績F.休憩2開始時間
+      , B_勤怠実績F.休憩2終了時間
+      , B_勤怠実績F.休憩3開始時間
+      , B_勤怠実績F.休憩3終了時間
+      , B_勤怠実績F.ｶｳﾝﾄ1
+      , B_勤怠実績F.ｶｳﾝﾄ2
+      , B_勤怠実績F.ｶｳﾝﾄ3
+      , B_勤怠実績F.ｶｳﾝﾄ4
+      , B_勤怠実績F.ｶｳﾝﾄ5
+      , 0
+      , 0
+      , 0
+      , 0
+      , ISNULL(従業員別応援先店舗.応援交通費, 0)
+      , 0 AS 交通費支払元
+      , B_勤怠実績F.ﾕｰｻﾞID
+      , M_社員.社員区分
+      , B_勤怠実績F.修正ﾌﾗｸﾞ
+      , 0
+      , 1
+      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分
+      , TMP_店舗別勤怠基本.交通費加算区分 AS 交通費加算区分
+      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0 THEN 1 ELSE 0 END AS 交通費変更ﾌﾗｸﾞ
+      , CASE WHEN ISNULL(応援存在確認.他店応援数, 0) > 0 AND TMP_店舗別勤怠基本.交通費加算区分 = 0
+             THEN 0
+             ELSE CASE WHEN ISNULL(B_勤怠実績F.交通費変更ﾌﾗｸﾞ, 0) > 0
+                       THEN ISNULL(B_勤怠実績F.交通費, 0)
+                       ELSE CASE WHEN M_社員.交通費適用区分 = 1
+                                 THEN CASE WHEN M_社員.新交通費開始日 < B_勤怠実績F.年月日 THEN M_社員.新交通費 ELSE M_社員.交通費 END
+                                 ELSE CEILING(
+                                      (
+                                      CASE WHEN TMP_店舗別勤怠基本.ﾏｲｶｰ交通費単価切替日 < B_勤怠実績F.年月日
+                                                 THEN TMP_店舗別勤怠基本.ﾘｯﾀｰ新単価
+                                                 ELSE TMP_店舗別勤怠基本.ﾘｯﾀｰ旧単価
+                                            END
+                                      ) * M_社員.通勤距離 / (
+                                                          CASE WHEN ISNULL(TMP_店舗別勤怠基本.走行距離, 0) = 0
+                                                                    THEN 1
+                                                                    ELSE TMP_店舗別勤怠基本.走行距離
+                                                          END
+                                                          )
+                                 )
+                            END
+                  END
+        END AS 自店交通費
+      , B_勤怠実績F.遅刻早退時間
+   FROM B_勤怠実績F
+  INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+  INNER JOIN [M_社員] WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = M_社員.企業CD
+    AND B_勤怠実績F.社員CD = M_社員.社員CD
+   LEFT JOIN [M_店舗] WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = M_店舗.企業CD
+    AND B_勤怠実績F.店舗CD = M_店舗.店舗CD
+   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_1) AS 従業員別応援先店舗
+     ON 従業員別応援先店舗.企業CD = B_勤怠実績F.企業CD
+    AND 従業員別応援先店舗.社員CD = B_勤怠実績F.社員CD
+    AND 従業員別応援先店舗.応援先店舗CD = B_勤怠実績F.店舗CD
+   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)
+     ON TMP_日別店舗別単価時間設定.企業CD = B_勤怠実績F.企業CD
+    AND TMP_日別店舗別単価時間設定.店舗CD = B_勤怠実績F.店舗CD
+    AND TMP_日別店舗別単価時間設定.年月日 = B_勤怠実績F.年月日
+   LEFT JOIN (
+       SELECT
+            企業CD
+           ,社員CD
+           ,年月日
+           ,count(1) AS 他店応援数
+       FROM
+           B_応援実績F WITH(NOLOCK)
+       WHERE
+           B_応援実績F.企業CD = :kigyoCode_03
+       AND B_応援実績F.社員CD = :employeeCode_03
+       AND B_応援実績F.年月日 = :nengappi_03
+       AND B_応援実績F.店舗CD <> :belongTenpoCode_02
+       GROUP BY
+            企業CD
+           ,社員CD
+           ,年月日
+   ) 応援存在確認
+     ON 応援存在確認.企業CD = B_勤怠実績F.企業CD
+    AND 応援存在確認.社員CD = B_勤怠実績F.社員CD
+    AND 応援存在確認.年月日 = B_勤怠実績F.年月日
+  WHERE B_勤怠実績F.企業CD = :kigyoCode_01
+    AND B_勤怠実績F.社員CD = :employeeCode_01
+    AND B_勤怠実績F.年月日 = :nengappi_01
+  UNION ALL
+ SELECT
+        :createDate_02
+      , :aspitId_02
+      , 1
+      , 1
+      , B_応援実績F.企業CD
+      , 0
+      , B_応援実績F.社員CD
+      , B_応援実績F.年月日
+      , 0
+      , :belongTenpoCode
+      , :belongBushoCode
+      , 0
+      , 0
+      , B_応援実績F.打刻応援開始時間
+      , B_応援実績F.打刻応援終了時間
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , B_応援実績F.応援開始時間
+      , B_応援実績F.応援終了時間
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , ''
+      , B_応援実績F.ｶｳﾝﾄ1
+      , B_応援実績F.ｶｳﾝﾄ2
+      , B_応援実績F.ｶｳﾝﾄ3
+      , B_応援実績F.ｶｳﾝﾄ4
+      , B_応援実績F.ｶｳﾝﾄ5
+      , B_応援実績F.店舗CD
+      , B_応援実績F.部署CD
+      , M_店舗.業態CD
+      , M_店舗.FCｵｰﾅｰ企業CD
+      , B_応援実績F.応援交通費
+      , B_応援実績F.交通費支払元
+      , B_応援実績F.ﾕｰｻﾞID
+      , M_社員.社員区分
+      , 0
+      , 0
+      , 1
+      , ISNULL(TMP_日別店舗別単価時間設定.適用区分, 0) AS 適用区分
+      , 0 AS 交通費加算区分
+      , 0 AS 交通費変更ﾌﾗｸﾞ
+      , 0 AS 自店交通費
+      , 0 AS 遅刻早退時間
+   FROM B_応援実績F
+  INNER JOIN B_勤怠実績F
+     ON B_応援実績F.企業CD = B_勤怠実績F.企業CD
+    AND B_応援実績F.社員CD = B_勤怠実績F.社員CD
+    AND B_応援実績F.年月日 = B_勤怠実績F.年月日
+  INNER JOIN [TMP_店舗別勤怠基本] WITH(NOLOCK)
+     ON B_勤怠実績F.企業CD = TMP_店舗別勤怠基本.企業CD
+    AND B_勤怠実績F.店舗CD = TMP_店舗別勤怠基本.店舗CD
+  INNER JOIN [M_社員] WITH(NOLOCK)
+     ON B_応援実績F.企業CD = M_社員.企業CD
+    AND B_応援実績F.社員CD = M_社員.社員CD
+   LEFT JOIN [M_店舗] WITH(NOLOCK)
+     ON B_応援実績F.企業CD = M_店舗.企業CD
+    AND B_応援実績F.店舗CD = M_店舗.店舗CD
+   LEFT JOIN (M_従業員別応援先店舗 AS 従業員別応援先店舗_2) AS 従業員別応援先店舗
+     ON 従業員別応援先店舗.企業CD = B_応援実績F.企業CD
+    AND 従業員別応援先店舗.社員CD = B_応援実績F.社員CD
+    AND 従業員別応援先店舗.応援先店舗CD = B_応援実績F.店舗CD
+   LEFT JOIN TMP_日別店舗別単価時間設定 WITH(NOLOCK)
+     ON TMP_日別店舗別単価時間設定.企業CD = B_応援実績F.企業CD
+    AND TMP_日別店舗別単価時間設定.店舗CD = B_応援実績F.店舗CD
+    AND TMP_日別店舗別単価時間設定.年月日 = B_応援実績F.年月日
+  WHERE B_応援実績F.企業CD = :kigyoCode_02
+    AND B_応援実績F.社員CD = :employeeCode_02
+    AND B_応援実績F.年月日 = :nengappi_02
+SQL;
+        $sql = str_replace("M_従業員別応援先店舗 AS 従業員別応援先店舗_1", $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1"), $sql);
+        $sql = str_replace("M_従業員別応援先店舗 AS 従業員別応援先店舗_2", $this->getSelectedOuenTenpoSubQuery("prefix_tm_2", "1"), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_1", $kigyoCode, $targetDate, $employeeCode, "1");
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_2", $kigyoCode, $targetDate, $employeeCode, "1");
+        $stmt->bindStrValue('aspitId_01', $aspitId);
+        $stmt->bindStrValue('aspitId_02', $aspitId);
+        $stmt->bindStrValue('createDate_01', $dakokuDateTime);
+        $stmt->bindStrValue('createDate_02', $dakokuDateTime);
+        $stmt->bindStrValue('kigyoCode_01', $kigyoCode);
+        $stmt->bindStrValue('kigyoCode_02', $kigyoCode);
+        $stmt->bindStrValue('kigyoCode_03', $kigyoCode);
+        $stmt->bindStrValue('employeeCode_01', $employeeCode);
+        $stmt->bindStrValue('employeeCode_02', $employeeCode);
+        $stmt->bindStrValue('employeeCode_03', $employeeCode);
+        $stmt->bindStrValue('nengappi_01', $targetDate);
+        $stmt->bindStrValue('nengappi_02', $targetDate);
+        $stmt->bindStrValue('nengappi_03', $targetDate);
+        $stmt->bindStrValue('belongTenpoCode', $tenpoCode);
+        $stmt->bindStrValue('belongTenpoCode_02', $tenpoCode);
+        $stmt->bindStrValue('belongBushoCode', $bushoCode);
+        //INSERT実行
+        $stmt->executeSql();
+    }
+    //endregion
+
+
     //region [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]の更新メソッド
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を1:エラーに更新する処理

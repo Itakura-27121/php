@@ -8,6 +8,7 @@ namespace App\Controller\Food\Kintai;
 
 //インポート
 use App\Common\Dao\Food\Kintai\BaseDakokuDao;
+use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Exception\AspitDatabaseException;
@@ -161,20 +162,20 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //・不正なデータかどうか判定
-        list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $resultData, $kintaiMaster);
+        list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
         if (!$result) {
             return $resultData;
         }
 
         //・実績登録トランザクション
-        list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao);
+        list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
         if (!$result) {
             return $resultData;
         }
 
         if ($callExe) {
             //・人件費計算呼び出し前処理
-            list($result, $resultData) = $this->preCallKickExeKintai2Batch($requestData, $dao);
+            list($result, $resultData) = $this->preCallKickExeKintai2Batch($requestData, $dao, $employeeInfo);
             if (!$result) {
                 return $resultData;
             }
@@ -404,8 +405,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      *
      * ※既存では、TimeRecorderDao->executeTimeRecorderCommon()内に不正データチェックが存在したが、分離実装
      *
-     * @param array         $requestData リクエストデータ
-     * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
+     * @param array         $requestData  リクエストデータ
+     * @param BaseDakokuDao $dao          タイムレコーダー機能の打刻処理のDao
+     * @param ShainSetting  $employeeInfo 社員情報
+     * @param KintaiMaster  $kintaiMaster [TMP_店舗別勤怠基本]のデータ
      * @return array [bool $result（処理成否）, array $resultData（処理失敗時、呼び出し元への返却情報）]
      */
     private function validateDakokuData(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): array
@@ -464,39 +467,63 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [false, $errorResultData];
             }
 
-            //・不正な出勤打刻？
+            switch ($dakokuKubun) {
+                case DakokuKubun::IN:
+                    //・不正な出勤打刻？
 
-            //・不正な退勤打刻？
+                    break;
+                case DakokuKubun::OUT:
+                    //・不正な退勤打刻？
 
-            //・まるめによる不正な退勤打刻データ？
+                    //・まるめによる不正な退勤打刻データ？
 
-            //・事前打刻のない入店打刻？
+                    break;
+                case DakokuKubun::STORE_IN:
+                    //・事前打刻のない入店打刻？
 
-            //・出店打刻のない入店打刻？
+                    //・出店打刻のない入店打刻？
 
-            //・不正な入店打刻データ(1)？
+                    //・不正な入店打刻データ(1)？
 
-            //・不正な入店打刻データ(2)？
+                    //・不正な入店打刻データ(2)？
 
-            //・休憩回数上限による入店打刻不可？
+                    //・休憩回数上限による入店打刻不可？
 
-            //・前回打刻と異なる店舗での休憩？
+                    break;
+                case DakokuKubun::STORE_OUT:
+                    //出店打刻固有の不正データ検証処理無し
+                    break;
+                case DakokuKubun::REST_START:
+                case DakokuKubun::REST_END:
+                case DakokuKubun::REST_MINUTE:
+                    //・前回打刻と異なる店舗での休憩？
 
-            //・休憩時間の重複？
+                    //・休憩時間の重複？
 
-            //・休憩回数上限による休憩打刻不可？
+                    //・休憩回数上限による休憩打刻不可？
 
-            //・対になる休憩開始打刻無し？
+                    if ($dakokuKubun == DakokuKubun::REST_MINUTE) {
+                        //・対になる休憩開始打刻無し？
 
-            //・カウント打刻の連打？
+                    }
+                    break;
+                case DakokuKubun::COUNT1:
+                case DakokuKubun::COUNT2:
+                case DakokuKubun::COUNT3:
+                    //・カウント打刻の連打？
 
-            //・前回打刻と異なる店舗での部署移動？
+                    break;
+                case DakokuKubun::BUSHO:
+                    //・前回打刻と異なる店舗での部署移動？
 
-            //・出店打刻と同一店舗での部署移動？
+                    //・出店打刻と同一店舗での部署移動？
 
-            //・事前打刻のない部署移動打刻？
+                    //・事前打刻のない部署移動打刻？
 
-            //・不正な部署移動打刻データ？
+                    //・不正な部署移動打刻データ？
+
+                    break;
+            }
 
             //OK
             return [true, []];
@@ -518,15 +545,53 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・[B_応援実績F]への登録または更新処理
      * ・[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]を「処理ステータス＝9:処理済」にする
      *
-     * @param array         $requestData リクエストデータ
-     * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
+     * @param array         $requestData  リクエストデータ
+     * @param BaseDakokuDao $dao          タイムレコーダー機能の打刻処理のDao
+     * @param ShainSetting  $employeeInfo 社員情報
      * @return array [bool $result（処理成否）, bool $callExe（人件費計算呼び出し要否）, array $resultData（処理失敗または$callExe=false時、呼び出し元への返却情報）]
      */
-    private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao): array
+    private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];//TODO: 既存は「nengappi」
+        $dakokuKubun = $requestData["hidDakokuKubun"];
+        $dakokuDateTime = $requestData["hidDakokuTime"];//TODO: 既存は「dakokuTime」
+        $roundTime = $requestData["hidRoundTime"];//まるめ時間
+        $count1 = $requestData["hidCount1"];
+        $count2 = $requestData["hidCount2"];
+        $count3 = $requestData["hidCount3"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
+        $beforeBushoCode = $requestData["hidBushoCode"];//変更前の部署CD
+        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更前の部署CD
+        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"];//休憩支援時間
+        $switchTime = $requestData["hidSwitchTime"];//日付切り替え時間
+        $switchKubun = $requestData["hidSwitchKubun"];//日付切り替え区分
+        $userId = $requestData["hidUserId"];
+        $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
+        $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
+        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
+        $dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
         try {
             //TODO: 実装する
-            $callExe = 1 > 0;
+
+            //人件費計算呼び出し要否の判定
+            $callExe = false;
+            switch ($dakokuKubun) {
+                case DakokuKubun::OUT:
+                    //退勤打刻の場合、人件費計算呼び出し要
+                    $callExe = true;
+                    break;
+                case DakokuKubun::COUNT1:
+                case DakokuKubun::COUNT2:
+                case DakokuKubun::COUNT3:
+                    if ($dao->selectIsAlreadyFinishWork($kigyoCode, $employeeCode, $targetDate)) {
+                        //退勤後に行われたカウント打刻の場合、人件費計算呼び出し要
+                        $callExe = true;
+                    }
+                    break;
+            }
 
             //OK
             return [true, $callExe, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'callExe' => $callExe, 'shoriId' => '', 'batchId' => '']];
@@ -546,16 +611,27 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * 以下の登録/更新処理を行う
      * ・[TMP_日別店舗別単価時間設定]への登録
      * ・[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
-     * ・[L_勤怠共通管理F]への登録
      *
      * @param array         $requestData リクエストデータ
      * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
      * @return array [bool $result（処理成否）, array $resultData（処理失敗時、呼び出し元への返却情報）]
      */
-    private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao): array
+    private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];//TODO: 既存は「nengappi」
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
+        $dakokuDateTime = $requestData["hidDakokuTime"];//TODO: 既存は「dakokuTime」
+        $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
+        $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
         try {
-            //TODO: 実装する
+            //[TMP_日別店舗別単価時間設定]への登録
+            $this->recreateTmpTankaTimeConfig($kigyoCode, [$dakokuTenpoCode], date_create($targetDate), date_create($targetDate), $this->_restrictedLogonKey);
+
+            //[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
+            $dao->insertKintaiWork($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
 
             //OK
             return [true, []];
@@ -579,7 +655,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     /**
      * 人件費計算呼び出し処理。
      *
-     * 勤怠共通バッチ「Kintai2Batch.exe」を呼び出す
+     * ・[L_勤怠共通管理F]への登録を行う
+     * ・勤怠共通バッチ「Kintai2Batch.exe」を呼び出す
      *
      * @param array         $requestData リクエストデータ
      * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
