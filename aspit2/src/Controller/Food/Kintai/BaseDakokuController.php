@@ -456,7 +456,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //・非最新打刻エラー？
-            if (!$dao->selectValidateLatest($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $employeeInfo, $kintaiMaster)) {
+            if (!$dao->selectValidateLatest($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $dakokuKubun, $roundTime, $switchTime)) {
                 $this->logger->error("validateDakokuData：非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                 $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                 $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
