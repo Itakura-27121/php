@@ -1175,13 +1175,10 @@ SQL;
             $this->updatePatternMaster($criteria, $patternCode);
         } else {
             //複写
-            //パターンCD取得
             $this->logger->debug('Tmfj60Controller->updatePattern：パターン設定更新処理(複写モード)');
-            $this->logger->debug('Tmfj60Dao->getPatternCode：パターンCD取得');
-            $patternCode = $this->getPatternCode();
-            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理
+            //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理とパターンCD取得
             $this->logger->debug('Tmfj60Dao->insertPatternMaster：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理');
-            $this->insertPatternMaster($criteria, $patternCode);
+            $patternCode = $this->insertPatternMaster($criteria);
         }
         //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]の登録処理（DELETE-INSERT）
         //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
@@ -1285,55 +1282,19 @@ SQL;
     }
 
     /**
-     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]から[パターンCD]を取得。（空き番を取得）
+     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード登録処理。
      *
+     * @param array $criteria 検索条件
      * @return string パターンCD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getPatternCode(): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- パターンCD
-FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
-WHERE パターンCD >= :patternCode
-ORDER BY パターンCD
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('patternCode', self::MIN_PATTERN_CODE);
-        $array = $stmt->selectFirstCol();
-        if ($array) {
-            $temp = self::MIN_PATTERN_CODE;
-            foreach ($array as $patternCode) {
-                if ($temp < $patternCode) {
-                    break;
-                } else {
-                    $temp = $patternCode + 1;
-                }
-            }
-            return strval($temp);
-        } else {
-            return self::MIN_PATTERN_CODE;
-        }
-    }
-
-    /**
-     * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード登録処理。
-     *
-     * @param array  $criteria    検索条件
-     * @param string $patternCode [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]（登録用）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertPatternMaster(array $criteria, string $patternCode)
+    private function insertPatternMaster(array $criteria): string
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
 INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
-パターンCD
-, パターン名称
+ パターン名称
 , 出力単位区分
 , 説明
 , 企業CD
@@ -1347,8 +1308,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 更新日付
 )
 SELECT
-:patternCode_1
-, パターン名称
+パターン名称
 , 出力単位区分
 , 説明
 , :kigyoCode
@@ -1364,20 +1324,21 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime_2
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode_2
+  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('patternCode_1', $patternCode);
-        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
         $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
         //INSERT実行
         $stmt->executeSql();
+
+        return $this->conn->lastInsertId();
     }
 
     /**
@@ -1532,6 +1493,29 @@ SQL;
     //endregion
 
     //region DELETEメソッドでの利用を想定したサンプルメソッド
+
+    /**
+     * 売上報告メール送信設定の存在チェック処理。
+     *
+     * @param string $patternCode パターンCD
+     * @return bool
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectExistUsedPattern(string $patternCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ *
+FROM M_売上報告ﾒｰﾙ設定 WITH(NOLOCK)
+WHERE 企業CD = :patternCode
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('patternCode', $patternCode);
+        return $stmt->selectExistData();
+    }
 
     /**
      * [M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連マスタテーブル削除処理。
