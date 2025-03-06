@@ -55,6 +55,7 @@ use App\Controller\Food\Juchu\Item\Tjf060RequestData;
  * @version  Rev 24.11.28  V2A9-1169 help-12400 売上伝票(tjf060)のデッドロックについて by 吉田
  * @version  Rev 24.11.19 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by 横尾
  * @version  Rev 25.1.6   V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
+ * @version  Rev 25.3.4   V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353）by メーダーヴィ
  */
 class Tjf060Dao extends JuchuDao
 {
@@ -540,7 +541,7 @@ SELECT
   END AS [違算ﾌﾗｸﾞ]
  ,0 AS [在庫管理制御ﾌﾗｸﾞ]
  ,[M_企業仕入先].[伝票制御区分]
- ,ISNULL([S_仕入伝票HF].[備考], '') AS [企業備考]
+ ,ISNULL([S_仕入伝票HF].[備考], ISNULL( [S_ﾄｰﾎｰ発注伝票付加情報HF].[伝票備考], '')) AS [企業備考]
  ,ISNULL([S_仕入伝票HF].[科目CD], 0) AS [仕入_科目CD]
  ,ISNULL([S_仕入伝票HF].[旧税率ﾌﾗｸﾞ], 0) AS [仕入_旧税率ﾌﾗｸﾞ]
  ,ISNULL([S_仕入伝票HF].[返品元年月], 0) AS [仕入_返品元年月]
