@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $settingList
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
+ * @version  Rev 25.3.5  help-13400 伝票訂正ができない by 中間
  */
 ?>
 
