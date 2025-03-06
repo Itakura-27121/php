@@ -8,9 +8,12 @@ namespace App\Common\Dao\Food\Kintai;
 
 //インポート
 use App\Common\Enum\Food\Kintai\DakokuKubun;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Item\Food\Kintai\KintaiMaster;
+use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Utility\DateTimeUtility;
 
 /**
@@ -219,14 +222,14 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('dakokuDateTime', $requestData['hidDakokuTime']);
-            $stmt->bindStrValue('kigyoCode', $kigyoCode);
-            $stmt->bindStrValue('employeeCode', $employeeCode);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('employeeCode', $employeeCode);
             $stmt->bindStrValue('targetDate', $requestData['targetDate']);
-            $stmt->bindStrValue('dakokuKubun', $item['dakokuKubun']);
-            $stmt->bindStrValue('tenpoCode', $requestData['hidTenpoCode']);
-            $stmt->bindStrValue('bushoCode', $bushoCode);
+            $stmt->bindIntValue('dakokuKubun', $item['dakokuKubun']);
+            $stmt->bindIntValue('tenpoCode', $requestData['hidTenpoCode']);
+            $stmt->bindIntValue('bushoCode', $bushoCode);
             $stmt->bindStrValue('roundTime', $requestData['hidRoundTime']);
-            $stmt->bindStrValue('countNum', $item['countNum']);
+            $stmt->bindIntValue('countNum', $item['countNum']);
             $stmt->bindStrValue('userId', $requestData['hidUserId']);
             $stmt->bindStrValue('updateDateTime', $requestData['hidDakokuTime']);
 
@@ -237,7 +240,50 @@ SQL;
 
     //endregion
 
+    //region BaseDakokuController->selectMasterInfoList()関連メソッド
+    /**
+     * 社員情報取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @param string $shainCode 社員CD
+     * @return ShainSetting 社員情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectEmployeeInfo(string $kigyoCode, string $shainCode): ShainSetting
+    {
+        return parent::selectShainInfo($kigyoCode, $shainCode);
+    }
+
+    /**
+     * [TMP_店舗別勤怠基本]のリスト取得。
+     *
+     * @param string $kigyoCode     企業CD
+     * @param array  $tenpoCodeList 店舗CDのリスト
+     * @return KintaiMaster[] [店舗CD => KintaiMaster]形式の[TMP_店舗別勤怠基本]のリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectTenpoKintaiMasterList(string $kigyoCode, array $tenpoCodeList): array
+    {
+        $dao = new KintaiMasterDao($this->info);
+        return $dao->selectTmpKintaiMaster($kigyoCode, $tenpoCodeList);
+    }
+
+    /**
+     * 祝祭日レコード存在チェック処理（祝祭日か否かの判定用）。
+     *
+     * @param string $targetDate 指定年月日（yyyy/MM/dd）
+     * @return bool [M_祝祭日]にレコードが存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectHolidayFlag(string $targetDate): bool
+    {
+        return parent::selectExistPublicHoliday($targetDate);
+    }
+    //endregion
+
+
     //region BaseDakokuController->executeTransInsertDakokuAppend()関連メソッド
+
     /**
      * [B_自動打刻管理F2018]の登録処理（打刻付加情報登録トランザクション処理）
      *
@@ -254,7 +300,6 @@ SQL;
     public function insertBAutoDakokuManagement(array $requestData)
     {
         $sql = <<<sql
-
 INSERT INTO [B_自動打刻管理F2018]
 ([企業CD]
 ,[社員CD]
@@ -288,8 +333,8 @@ SELECT
 )
 sql;
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindStrValue('employeeCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
         $stmt->bindStrValue('targetDate_1', $requestData["targetDate"]);
         $stmt->bindStrValue('targetDate_2', $requestData["targetDate"]);
         $stmt->bindStrValue('targetDate_3', $requestData["targetDate"]);
@@ -320,8 +365,8 @@ SELECT TOP 1 [認証日時] FROM [L_認証時顔画像] WITH(NOLOCK)
  ORDER BY [認証日時] DESC
 SQL;
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindIntValue('shainCode', $requestData["hidEmployeeCode"]);
         $stmt->bindStrValue('dateTimeFrom', date_create_immutable('-1 day')->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('dateTimeTo', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
@@ -354,14 +399,364 @@ UPDATE [L_認証時顔画像] SET
 SQL;
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('dakokuDateTime', $requestData["hidDakokuTime"]);
-            $stmt->bindStrValue('dakokuKubun', $dakokuKubun);
-            $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
-            $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindIntValue('dakokuKubun', $dakokuKubun);
+            $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+            $stmt->bindIntValue('shainCode', $requestData["hidEmployeeCode"]);
             $stmt->bindStrValue('authenticateDateTime', $authenticateDateTime);
 
             //UPDATE実行
             $stmt->executeSql();
         }
     }
+
+    //endregion
+
+    //region BaseDakokuController->validateDakokuData()関連メソッド
+    /**
+     * 勤怠締済か否かの検証処理
+     *
+     * ・[B_勤怠実績締集計F]にデータが存在していると、勤怠締済でＮＧ
+     * ・[B_勤怠実績締F2024]にデータが存在していると、勤怠締済でＮＧ
+     *
+     * @param string       $kigyoCode      [企業CD]
+     * @param string       $employeeCode   [社員CD]
+     * @param string       $targetDate     [年月日]
+     * @param string       $dakokuDateTime [打刻日時]
+     * @param ShainSetting $employeeInfo   社員情報
+     * @param KintaiMaster $kintaiMaster   [TMP_店舗別勤怠基本]のデータ
+     * @return bool true:ＯＫ、false:ＮＧ(勤怠締済)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidateShimeFinished(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): bool
+    {
+        // [B_勤怠実績締集計F]にデータが存在していると、締済みでＮＧ
+        $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績締集計F] WITH(UPDLOCK)
+ WHERE EXISTS
+(SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(UPDLOCK)
+ WHERE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時] = :dakokuDateTime
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = :kigyoCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = :employeeCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = :targetDate
+ AND [B_勤怠実績締集計F].[企業CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
+ AND [B_勤怠実績締集計F].[年月] >= :getsudo
+ AND [B_勤怠実績締集計F].[社員CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD]
+)
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        if ($employeeInfo->getShainKubun() === '0') {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')));
+        } else {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA')));
+        }
+        //存在チェック
+        if ($stmt->selectExistData()) {
+            return false;
+        }
+
+        // [B_勤怠実績締F2024]にデータが存在していると、締済みでＮＧ
+        $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績締F2024] WITH(UPDLOCK)
+ WHERE EXISTS
+(SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(UPDLOCK)
+ LEFT JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
+ AND [M_店舗].[店舗CD] = :tenpoCode
+ WHERE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時] = :dakokuDateTime
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = :kigyoCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = :employeeCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = :targetDate
+ AND [B_勤怠実績締F2024].[企業CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
+ AND [B_勤怠実績締F2024].[FCｵｰﾅｰ企業CD] = ISNULL([M_店舗].[FCｵｰﾅｰ企業CD], 0)
+ AND [B_勤怠実績締F2024].[従業員区分] = :employeeKubun
+ AND [B_勤怠実績締F2024].[締年月度] >= :getsudo
+)
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
+        $stmt->bindIntValue('employeeKubun', $employeeInfo->getShainKubun() == '0' ? 0 : 1);
+        if ($employeeInfo->getShainKubun() === '0') {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')));
+        } else {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA')));
+        }
+        //存在チェック
+        if ($stmt->selectExistData()) {
+            return false;
+        }
+
+        //未締→OK
+        return true;
+    }
+
+    /**
+     * 勤怠確認済か否かの検証処理
+     *
+     * ・[B_勤怠実績確認F].[確認日時]または[確認日時PA]にデータが存在していると、勤怠確認済でＮＧ
+     *
+     * @param string       $kigyoCode      [企業CD]
+     * @param string       $employeeCode   [社員CD]
+     * @param string       $targetDate     [年月日]
+     * @param string       $dakokuDateTime [打刻日時]
+     * @param ShainSetting $employeeInfo   社員情報
+     * @param KintaiMaster $kintaiMaster   [TMP_店舗別勤怠基本]のデータ
+     * @return bool true:ＯＫ、false:ＮＧ(勤怠確認済)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidateConfirmed(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): bool
+    {
+        //SQL構築
+        $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績締集計F] WITH(UPDLOCK)
+ WHERE EXISTS
+(SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(UPDLOCK)
+ WHERE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時] = :dakokuDateTime
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = :kigyoCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = :employeeCode
+ AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = :targetDate
+ AND [B_勤怠実績締集計F].[企業CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
+ AND [B_勤怠実績締集計F].[年月] >= :getsudo
+ AND [B_勤怠実績締集計F].[社員CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD]
+)
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        if ($employeeInfo->getShainKubun() === '0') {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')));
+        } else {
+            $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日PA'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞPA')));
+        }
+        //存在チェック
+        if ($stmt->selectExistData()) {
+            return false;
+        }
+
+        //未確認→OK
+        return true;
+    }
+
+    /**
+     * 最新打刻か否かの検証処理
+     *
+     * ・最新でない場合ＮＧ
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime 打刻日時
+     * @param string $dakokuKubun    打刻区分
+     * @param string $roundTime      まるめ時間
+     * @param string $switchTime     日付切り替え時間
+     * @return bool true:ＯＫ、false:ＮＧ(最新ではない)
+     * @throws AspitDatabaseArgumentException
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidateLatest(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $dakokuKubun, string $roundTime, string $switchTime): bool
+    {
+        //SQL構築
+        $sql = <<<'SQL'
+SELECT
+ IsNull(MAX([打刻日時]), '0000/00/00 00:00:00') AS 打刻日時
+ FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(UPDLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ AND [処理ステータス] = 9
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        //単一項目取得
+        try {
+            $tmpDateTime = $stmt->selectFirstData();
+            if ($dakokuDateTime < $tmpDateTime) {
+                return false;
+            }
+        } catch (AspitNoRecordException $e) {
+            //検証処理継続
+        }
+
+        // まるめ時間が指定無しの場合 ⇒ この時点でチェックＯＫ
+        if ($roundTime === "") {
+            return true;
+        }
+
+        // 打刻区分がカウント・部署移動の場合 ⇒ この時点でチェックＯＫ
+        switch ($dakokuKubun) {
+            case DakokuKubun::COUNT1:
+            case DakokuKubun::COUNT2:
+            case DakokuKubun::COUNT3:
+            case DakokuKubun::BUSHO:
+                return true;
+        }
+
+        //SQL構築
+        $sql = <<<'SQL'
+SELECT B_勤怠実績F.企業CD
+     , B_勤怠実績F.社員CD
+     , B_勤怠実績F.年月日
+     , IsNull(B_勤怠実績F.出勤時間, '') AS 出勤時間
+     , IsNull(B_勤怠実績F.退勤時間, '') AS 退勤時間
+     , IsNull(B_勤怠実績F.休憩1開始時間, '') AS 休憩1開始時間
+     , IsNull(B_勤怠実績F.休憩1終了時間, '') AS 休憩1終了時間
+     , IsNull(B_勤怠実績F.休憩2開始時間, '') AS 休憩2開始時間
+     , IsNull(B_勤怠実績F.休憩2終了時間, '') AS 休憩2終了時間
+     , IsNull(B_勤怠実績F.休憩3開始時間, '') AS 休憩3開始時間
+     , IsNull(B_勤怠実績F.休憩3終了時間, '') AS 休憩3終了時間
+     , IsNull((SELECT TOP 1 B_応援実績F.応援開始時間
+                 FROM B_応援実績F
+                WHERE B_応援実績F.企業CD = :kigyoCode_1
+                  AND B_応援実績F.社員CD = :employeeCode_1
+                  AND B_応援実績F.年月日 = :targetDate_1
+                  AND B_応援実績F.応援開始時間 <> ''
+                ORDER BY
+                     CASE WHEN B_応援実績F.応援開始時間 < :dateChangeTime_1 THEN 'a' ELSE '' END + B_応援実績F.応援開始時間 DESC
+              ), '') AS 応援開始時間
+     , IsNull((SELECT TOP 1 B_応援実績F.応援終了時間
+                 FROM B_応援実績F
+                WHERE B_応援実績F.企業CD = :kigyoCode_2
+                  AND B_応援実績F.社員CD = :employeeCode_2
+                  AND B_応援実績F.年月日 = :targetDate_2
+                  AND B_応援実績F.応援終了時間 <> ''
+                ORDER BY
+                     CASE WHEN B_応援実績F.応援終了時間 < :dateChangeTime_2 THEN 'a' ELSE '' END + B_応援実績F.応援終了時間 DESC
+              ), '') AS 応援終了時間
+  FROM B_勤怠実績F
+ WHERE B_勤怠実績F.企業CD = :kigyoCode_3
+   AND B_勤怠実績F.社員CD = :employeeCode_3
+   AND B_勤怠実績F.年月日 = :targetDate_3
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode_3', $kigyoCode);
+        $stmt->bindIntValue('employeeCode_1', $employeeCode);
+        $stmt->bindIntValue('employeeCode_2', $employeeCode);
+        $stmt->bindIntValue('employeeCode_3', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindStrValue('targetDate_3', $targetDate);
+        $stmt->bindStrValue('dateChangeTime_1', $switchTime);
+        $stmt->bindStrValue('dateChangeTime_2', $switchTime);
+
+        try {
+            //１行の全項目取得
+            $ret = $stmt->selectFirstRow();
+            if ($ret["出勤時間"] !== "") {
+                // 出勤時間との大小比較 (まるめ<出勤時間も日跨ぎ打刻と判断)
+                if ($ret["年月日"] < substr($dakokuDateTime, 0, 10)
+                    || $roundTime < $ret["出勤時間"]) {
+                    // 日跨ぎ打刻の場合
+                    if ($switchTime < $ret["出勤時間"]) {
+                        // 出勤時間が日付切替時間以降の場合
+                        if ($ret["出勤時間"] < $roundTime) {
+                            // 出勤時間 < 打刻まるめ時間 の場合 ⇒ 最新打刻ではない
+                            return false;
+                        }
+                    }
+                } else {
+                    // 日跨ぎ打刻ではない場合
+                    //※既存移植したが、この下の条件がtrueになることが無いためコメントアウト
+                    //if ($roundTime < $ret["出勤時間"]) {
+                    //    // 打刻まるめ時間 < 出勤時間 の場合 ⇒ 最新打刻ではない
+                    //    return false;
+                    //}
+                }
+                foreach ($ret as $key => $value) {
+                    if ($key === "企業CD" || $key === "社員CD" || $key === "年月日" || $key === "出勤時間") {
+                        continue;
+                    }
+                    // 出勤時間を日付切替時間として他の日付との大小比較
+                    // 出勤・入店なしカウント打刻時に入店時間に'99:99'が入る場合はスキップ
+                    if ($value !== "" && $value !== "0" && $value !== "99:99") {
+                        if (DateTimeUtility::compareTime($value, $roundTime, $ret["出勤時間"]) > 0) {
+                            return false;
+                        }
+                    }
+
+                }
+            }
+            //OK
+            return true;
+        } catch (AspitNoRecordException $e) {
+            //レコード無しはOK
+            return true;
+        }
+    }
+    //endregion
+
+    //region [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]の更新メソッド
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を1:エラーに更新する処理
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBTimeRecorderStatusError(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime)
+    {
+        $this->updateBTimeRecorderStatus($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, 1);
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を9:処理済に更新する処理
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBTimeRecorderStatusFinished(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime)
+    {
+        $this->updateBTimeRecorderStatus($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, 9);
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]の更新処理
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @param int    $status         [処理ステータス]（1:エラー、9:処理済）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateBTimeRecorderStatus(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, int $status)
+    {
+        $sql = <<<sql
+UPDATE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] SET
+ [処理ステータス] = :status
+ WHERE [打刻日時] = :dakokuDateTime
+ AND [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('status', $status);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
     //endregion
 }
