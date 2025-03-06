@@ -312,10 +312,20 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function executeTransInsertDakokuAppend(array $requestData, BaseDakokuDao $dao): array
     {
         try {
-            //TODO: 実装する
+            return $this->transaction(function () use ($requestData, $dao) {
+                // [B_自動打刻管理F2018]登録
+                $this->actionLog("B_自動打刻管理F2018の登録開始");
+                $dao->insertBAutoDakokuManagement($requestData);
 
-            //OK
-            return [true, []];
+                if ($requestData['identificationId'] > '') {
+                    //[L_認証時顔画像]を更新
+                    $this->actionLog("L_認証時顔画像の更新開始");
+                    $dao->updateLAuthenticatedFacialImage($requestData);
+
+                }
+                //OK
+                return [true, []];
+            });
         } catch (AspitException $e) {
             $this->logger->error("打刻付加情報登録トランザクションに失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。

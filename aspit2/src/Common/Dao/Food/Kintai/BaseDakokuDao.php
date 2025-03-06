@@ -9,7 +9,9 @@ namespace App\Common\Dao\Food\Kintai;
 //インポート
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
+use App\Common\Utility\DateTimeUtility;
 
 /**
  * タイムレコーダー機能の打刻処理の共通基底Dao。
@@ -229,6 +231,135 @@ SQL;
             $stmt->bindStrValue('updateDateTime', $requestData['hidDakokuTime']);
 
             //INSERT実行
+            $stmt->executeSql();
+        }
+    }
+
+    //endregion
+
+    //region BaseDakokuController->executeTransInsertDakokuAppend()関連メソッド
+    /**
+     * [B_自動打刻管理F2018]の登録処理（打刻付加情報登録トランザクション処理）
+     *
+     * 以下の３つを満たす場合に登録する
+     * ・[M_社員].[出退勤管理区分] = 1(出勤管理)
+     * ・勤怠基本マスタ.[退勤時間設定区分] ≠ 0(設定無し) （※：1(社員ﾏｽﾀ), 2(ｼﾌﾄ)）
+     * ・登録済みではない
+     *
+     * ※TBP260_自動休憩自動退勤ﾊﾞｯﾁの処理対象にするための登録のはず
+     *
+     * @param array $requestData 打刻処理リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBAutoDakokuManagement(array $requestData)
+    {
+        $sql = <<<sql
+
+INSERT INTO [B_自動打刻管理F2018]
+([企業CD]
+,[社員CD]
+,[年月日]
+,[状態]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ [企業CD]
+,[社員CD]
+,:targetDate_1 AS [年月日]
+,0 AS [状態]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+ FROM [M_社員] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [出退勤管理区分] = 1
+ AND NOT EXISTS
+(SELECT * FROM [B_自動打刻管理F2018]
+ WHERE [B_自動打刻管理F2018].[企業CD] = [M_社員].[企業CD]
+ AND [B_自動打刻管理F2018].[社員CD] = [M_社員].[社員CD]
+ AND [B_自動打刻管理F2018].[年月日] = :targetDate_2
+)
+ AND EXISTS
+(SELECT * FROM [TMP_店舗別勤怠基本] WITH(NOLOCK)
+ WHERE [TMP_店舗別勤怠基本].[企業CD] = [M_社員].[企業CD]
+ AND [TMP_店舗別勤怠基本].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_3 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ AND [TMP_店舗別勤怠基本].[退勤時間設定区分] <> 0
+)
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindStrValue('employeeCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindStrValue('targetDate_1', $requestData["targetDate"]);
+        $stmt->bindStrValue('targetDate_2', $requestData["targetDate"]);
+        $stmt->bindStrValue('targetDate_3', $requestData["targetDate"]);
+        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
+        $stmt->bindStrValue('updateDateTime', $requestData["hidDakokuTime"]);
+
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [L_認証時顔画像]の更新処理（打刻付加情報登録トランザクション処理）
+     *
+     * 該当社員で指定の[identification_id]の１日以内直近のレコードが存在した場合に更新を実施
+     *
+     * @param array $requestData 打刻処理リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateLAuthenticatedFacialImage(array $requestData)
+    {
+        //・認証日時の取得
+        $sql = <<<'SQL'
+SELECT TOP 1 [認証日時] FROM [L_認証時顔画像] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [認証日時] BETWEEN :dateTimeFrom AND :dateTimeTo
+ AND [identification_id] = :identificationId
+ ORDER BY [認証日時] DESC
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindStrValue('dateTimeFrom', date_create_immutable('-1 day')->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('dateTimeTo', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
+        $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
+        try {
+            //単一項目取得
+            $authenticateDateTime = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            $authenticateDateTime = NULL;
+        }
+        if ($authenticateDateTime) {
+            //・打刻区分の取得：カウント1～3、部署移動の中ではMINを取得する
+            $dakokuKubun = $requestData["hidDakokuKubun"];
+            if ($dakokuKubun > DakokuKubun::COUNT3 && $requestData["hidCount3"] > 0) {
+                $dakokuKubun = DakokuKubun::COUNT3;
+            }
+            if ($dakokuKubun > DakokuKubun::COUNT2 && $requestData["hidCount2"] > 0) {
+                $dakokuKubun = DakokuKubun::COUNT2;
+            }
+            if ($dakokuKubun > DakokuKubun::COUNT1 && $requestData["hidCount1"] > 0) {
+                $dakokuKubun = DakokuKubun::COUNT1;
+            }
+            //・更新処理
+            $sql = <<<'SQL'
+UPDATE [L_認証時顔画像] SET
+ [打刻日時] = :dakokuDateTime
+,[打刻区分] = :dakokuKubun
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :shainCode
+ AND [認証日時] = :authenticateDateTime
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('dakokuDateTime', $requestData["hidDakokuTime"]);
+            $stmt->bindStrValue('dakokuKubun', $dakokuKubun);
+            $stmt->bindStrValue('kigyoCode', $requestData["hidKigyoCode"]);
+            $stmt->bindStrValue('shainCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindStrValue('authenticateDateTime', $authenticateDateTime);
+
+            //UPDATE実行
             $stmt->executeSql();
         }
     }
