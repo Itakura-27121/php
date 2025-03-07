@@ -870,7 +870,7 @@ SQL;
             //STEP3の場合は以下を更新
             $stmt->bindStrValue('outputItemName', $criteria['outputItemName_' . $idx]);
             $stmt->bindStrValue('convertKubun', $criteria['convertKubun_' . $idx]);
-            $stmt->bindStrValue('suffix', $criteria['suffix_' . $idx]);
+            $stmt->bindStrValue('suffix', ($criteria['suffix_' . $idx] ?: ''));
             $stmt->bindIntValue('fractionDigit', $criteria['fractionDigit_' . $idx]);
             $stmt->bindIntValue('fractionKubun', $criteria['fractionKubun_' . $idx]);
         } else {
