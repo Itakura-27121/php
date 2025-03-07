@@ -35,12 +35,15 @@ use App\Controller\Food\Kintai\Dao\Tbf230Dao;
  */
 abstract class BaseDakokuController extends BaseAspitKintaiController
 {
-    /** @var AspitActionLogForTimeRecorder */
+    //region クラス定数・クラス変数
+    /** @const string 制限ログオンキー */
+    private const RESTRICTED_LOGON_KEY = 'timeRecorderId';
+
+    /** @var AspitActionLogForTimeRecorder タイムレコーダー用のアクションログLogger */
     private $actionLogger;
+    //endregion
 
     //region TODO: 後で削除するメモ
-
-    private $_restrictedLogonKey = 'timeRecorderId';
 
     /**
      * 多分、「Tbf230Controller->updateDakokuData()」ではこんな感じでexecuteDakokuLogic()を呼ぶ。
@@ -53,7 +56,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         //Dao
         $dao = new Tbf230Dao($this);
-        $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
+        $dao->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
         $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
         $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
 
@@ -345,25 +348,38 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・[B_自動打刻管理F2018]
      * ・[L_認証時顔画像]
      *
-     * @param array         $requestData リクエストデータ
-     * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
+     * @param array         $requestData  リクエストデータ
+     * @param BaseDakokuDao $dao          タイムレコーダー機能の打刻処理のDao
+     * @param KintaiMaster  $kintaiMaster [TMP_店舗別勤怠基本]のデータ
      * @return array [bool $result（処理成否）, array $resultData（処理失敗時、呼び出し元への返却情報）]
      */
     private function executeTransInsertDakokuAppend(array $requestData, BaseDakokuDao $dao, KintaiMaster $kintaiMaster): array
     {
         try {
             return $this->transaction(function () use ($requestData, $dao, $kintaiMaster) {
+                //使う変数の取り出し
+                $kigyoCode = $requestData["hidKigyoCode"];
+                $employeeCode = $requestData["hidEmployeeCode"];
+                $targetDate = $requestData["targetDate"];
+                $dakokuKubun = $requestData["hidDakokuKubun"];
+                $dakokuDateTime = $requestData["hidDakokuTime"];
+                $count1 = $requestData["hidCount1"];
+                $count2 = $requestData["hidCount2"];
+                $count3 = $requestData["hidCount3"];
+                $userId = $requestData["hidUserId"];
+                $identificationId = $requestData["identificationId"];
+
                 // [B_自動打刻管理F2018]登録
                 $this->actionLog("B_自動打刻管理F2018の登録開始");
                 if ($kintaiMaster->getByColName('退勤時間設定区分') <> '0') {
                     //『[TMP_店舗別勤怠基本].[退勤時間設定区分] <> 0』の場合に登録
-                    $dao->insertBAutoDakokuManagement($requestData);
+                    $dao->insertBAutoDakokuManagement($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $userId);
                 }
 
                 if ($requestData['identificationId'] > '') {
                     //[L_認証時顔画像]を更新
                     $this->actionLog("L_認証時顔画像の更新開始");
-                    $dao->updateLAuthenticatedFacialImage($requestData);
+                    $dao->updateLAuthenticatedFacialImage($kigyoCode, $employeeCode, $dakokuKubun, $dakokuDateTime, $identificationId, $count1, $count2, $count3);
                 }
                 //OK
                 return [true, []];
@@ -413,6 +429,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function validateDakokuData(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): array
     {
+        //使う変数の取り出し
         //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
@@ -552,6 +569,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        //使う変数の取り出し
         //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
@@ -604,7 +622,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
     }
 
-
     /**
      * 人件費計算呼び出し前処理。
      *
@@ -618,20 +635,20 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
-        //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
+        //使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
-        $targetDate = $requestData["targetDate"];//TODO: 既存は「nengappi」
+        $targetDate = $requestData["targetDate"];
         $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $dakokuDateTime = $requestData["hidDakokuTime"];//TODO: 既存は「dakokuTime」
+        $dakokuDateTime = $requestData["hidDakokuTime"];
         $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
         $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
         try {
             //[TMP_日別店舗別単価時間設定]への登録
-            $this->recreateTmpTankaTimeConfig($kigyoCode, [$dakokuTenpoCode], date_create($targetDate), date_create($targetDate), $this->_restrictedLogonKey);
+            $dao->insertTankaTimeConfig($kigyoCode, $dakokuTenpoCode, $targetDate, self::RESTRICTED_LOGON_KEY);
 
             //[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
-            $dao->insertKintaiWork($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
+            $dao->insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
 
             //OK
             return [true, []];

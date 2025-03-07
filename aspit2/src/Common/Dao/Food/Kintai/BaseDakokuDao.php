@@ -283,7 +283,6 @@ SQL;
 
 
     //region BaseDakokuController->executeTransInsertDakokuAppend()関連メソッド
-
     /**
      * [B_自動打刻管理F2018]の登録処理（打刻付加情報登録トランザクション処理）
      *
@@ -294,10 +293,14 @@ SQL;
      *
      * ※TBP260_自動休憩自動退勤ﾊﾞｯﾁの処理対象にするための登録のはず
      *
-     * @param array $requestData 打刻処理リクエストデータ
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @param string $userId         [ﾕｰｻﾞID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBAutoDakokuManagement(array $requestData)
+    public function insertBAutoDakokuManagement(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $userId): void
     {
         $sql = <<<sql
 INSERT INTO [B_自動打刻管理F2018]
@@ -333,13 +336,13 @@ SELECT
 )
 sql;
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
-        $stmt->bindStrValue('targetDate_1', $requestData["targetDate"]);
-        $stmt->bindStrValue('targetDate_2', $requestData["targetDate"]);
-        $stmt->bindStrValue('targetDate_3', $requestData["targetDate"]);
-        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
-        $stmt->bindStrValue('updateDateTime', $requestData["hidDakokuTime"]);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate_1', $targetDate);
+        $stmt->bindStrValue('targetDate_2', $targetDate);
+        $stmt->bindStrValue('targetDate_3', $targetDate);
+        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('updateDateTime', $dakokuDateTime);
 
         //INSERT実行
         $stmt->executeSql();
@@ -350,26 +353,33 @@ sql;
      *
      * 該当社員で指定の[identification_id]の１日以内直近のレコードが存在した場合に更新を実施
      *
-     * @param array $requestData 打刻処理リクエストデータ
+     * @param string $kigyoCode        [企業CD]
+     * @param string $employeeCode     [社員CD]
+     * @param string $dakokuKubun      打刻区分
+     * @param string $dakokuDateTime   [打刻日時]
+     * @param string $identificationId [identification_id]
+     * @param string $count1           カウント1
+     * @param string $count2           カウント2
+     * @param string $count3           カウント3
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLAuthenticatedFacialImage(array $requestData)
+    public function updateLAuthenticatedFacialImage(string $kigyoCode, string $employeeCode, string $dakokuKubun, string $dakokuDateTime, string $identificationId, string $count1, string $count2, string $count3): void
     {
-        //・認証日時の取得
+//・認証日時の取得
         $sql = <<<'SQL'
 SELECT TOP 1 [認証日時] FROM [L_認証時顔画像] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :shainCode
+ AND [社員CD] = :employeeCode
  AND [認証日時] BETWEEN :dateTimeFrom AND :dateTimeTo
  AND [identification_id] = :identificationId
  ORDER BY [認証日時] DESC
 SQL;
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindIntValue('shainCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('dateTimeFrom', date_create_immutable('-1 day')->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('dateTimeTo', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
-        $stmt->bindStrValue('identificationId', $requestData["identificationId"]);
+        $stmt->bindStrValue('identificationId', $identificationId);
         try {
             //単一項目取得
             $authenticateDateTime = $stmt->selectFirstData();
@@ -378,14 +388,13 @@ SQL;
         }
         if ($authenticateDateTime) {
             //・打刻区分の取得：カウント1～3、部署移動の中ではMINを取得する
-            $dakokuKubun = $requestData["hidDakokuKubun"];
-            if ($dakokuKubun > DakokuKubun::COUNT3 && $requestData["hidCount3"] > 0) {
+            if ($dakokuKubun > DakokuKubun::COUNT3 && $count3 > 0) {
                 $dakokuKubun = DakokuKubun::COUNT3;
             }
-            if ($dakokuKubun > DakokuKubun::COUNT2 && $requestData["hidCount2"] > 0) {
+            if ($dakokuKubun > DakokuKubun::COUNT2 && $count2 > 0) {
                 $dakokuKubun = DakokuKubun::COUNT2;
             }
-            if ($dakokuKubun > DakokuKubun::COUNT1 && $requestData["hidCount1"] > 0) {
+            if ($dakokuKubun > DakokuKubun::COUNT1 && $count1 > 0) {
                 $dakokuKubun = DakokuKubun::COUNT1;
             }
             //・更新処理
@@ -398,17 +407,16 @@ UPDATE [L_認証時顔画像] SET
  AND [認証日時] = :authenticateDateTime
 SQL;
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('dakokuDateTime', $requestData["hidDakokuTime"]);
+            $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
             $stmt->bindIntValue('dakokuKubun', $dakokuKubun);
-            $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-            $stmt->bindIntValue('shainCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('shainCode', $employeeCode);
             $stmt->bindStrValue('authenticateDateTime', $authenticateDateTime);
 
             //UPDATE実行
             $stmt->executeSql();
         }
     }
-
     //endregion
 
     //region BaseDakokuController->validateDakokuData()関連メソッド
@@ -732,7 +740,46 @@ SQL;
 
     //region BaseDakokuController->preCallKickExeKintai2Batch()関連メソッド
     /**
+     * [TMP_日別店舗別単価時間設定]の登録処理。
+     *
+     * 登録済みならば登録しない。
+     * この処理は、BaseAspitKintaiController->recreateTmpTankaTimeConfig()の部分的な移植。
+     * リトライ方式を変更するため、「Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し」で実装したリトライを移植しない
+     *
+     * @param string $kigyoCode          [企業CD]
+     * @param string $tenpoCode          [店舗CD]
+     * @param string $targetDate         [年月日]
+     * @param string $restrictedLogonKey 制限ログオンキー
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertTankaTimeConfig(string $kigyoCode, string $tenpoCode, string $targetDate, string $restrictedLogonKey)
+    {
+        $dao = new TankaTimeConfigDao($this->info);
+        if ($restrictedLogonKey) {
+            $dao->setRestrictedLogonKey($restrictedLogonKey);
+        }
+        $tenpoCodeList = [$tenpoCode];
+        $dateFrom = date_create_immutable($targetDate);
+        $dateTo = $dateFrom;
+        if (!$dao->selectExistsAllTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo)) {
+            $dao->createTmpTankaTimeConfig($kigyoCode, $tenpoCodeList, $dateFrom, $dateTo);
+        }
+    }
+
+    /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理。
+     *
+     * ※TimeRecorderDao->calcPersonalCostFromTimeRecorder()の実装をほぼそのままコピー
+     *
+     * 以下は、TimeRecorderDao->calcPersonalCostFromTimeRecorder()のコメントそのまま
+     * > ※交通費の計算について
+     * > マスタ値を参照した計算については以下にも同様の実装あり。修正時は対応漏れに注意。
+     * > ・(勤怠入力)         Tbf050Dao.php insertWorkForKintaiResultUpdateFor○○()
+     * > ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
+     * > 1.応援実績あり（他店応援あり）かつ交通費加算区分＝0(自店交通費を加算しない)  ->  自店交通費は0となる
+     * > 2.1以外、かつ、交通費変更あり（実績入力・変更済み）  ->  自店交通費は勤怠実績Fの登録値となる
+     * > 3.1,2以外の場合、マスタ値を参照する（通常の交通費かマイカー交通費かを判断して登録する）
+     * > ※勤怠共通処理にあった考慮をﾀｲﾑﾚｺｰﾀﾞｰ側で対応している
      *
      * @param string $kigyoCode      [企業CD]
      * @param string $employeeCode   [社員CD]
@@ -742,7 +789,7 @@ SQL;
      * @param string $bushoCode      所属部署CD
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertKintaiWork(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $tenpoCode, string $bushoCode)
+    public function insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $tenpoCode, string $bushoCode)
     {
         $aspitId = $this->getAspitID();
         //SQL構築
@@ -758,7 +805,7 @@ SQL;
         //DELETE実行
         $stmt->executeSql();
 
-        //SQL構築
+        //SQL構築（※TimeRecorderDao->calcPersonalCostFromTimeRecorder()をほぼそのままコピー）
         $sql = <<<SQL
  INSERT INTO WB_勤怠実績ﾃﾞｰﾀ更新F
       ( 作成日時
@@ -1094,4 +1141,5 @@ sql;
     }
 
     //endregion
+
 }
