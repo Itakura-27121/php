@@ -191,9 +191,11 @@ class Tmfj61Controller extends BaseAspitMasterController
             ];
 
         try {
-            //変換コードリスト取得
-            $this->logger->debug('Tmfj61Controller->loadLayerConversionSetting：変換コードリスト取得');
-            $convertList = $dao->selectConvertList($meisaiFormData['convertKubun']);
+            if ($meisaiFormData['shoriMode'] !== "1") {
+                //変換コードリスト取得
+                $this->logger->debug('Tmfj61Controller->loadLayerConversionSetting：変換コードリスト取得');
+                $convertList = $dao->selectConvertList($meisaiFormData['convertKubun']);
+            }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {

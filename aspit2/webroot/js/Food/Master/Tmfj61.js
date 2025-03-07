@@ -69,7 +69,8 @@ function afOnloadOnce() { // jshint ignore:line
             case "commandInsertConversionTable":
                 //新規追加（コマンドリスト）
                 $shoriMode.val(SHORI_MODE_INSERT);
-                asOnClick_loadLayerConversionSetting(aspit.getFormData(null, null, null));
+                let xMergeData = [{"name": "shoriMode", "value": SHORI_MODE_INSERT}];
+                asOnClick_loadLayerConversionSetting(aspit.getFormData(null, xMergeData, null));
                 break;
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
@@ -320,8 +321,8 @@ function afValidate_updateConversionTable(vKeys) {
         if (!aspit.validateNotEmpty($newConvertKubun, "変換区分")) {
             return false;
         }
-        //変換区分：最大長チェック
-        if (!aspit.validateMaxLength($newConvertKubun, "変換区分", 4)) {
+        //変換区分：数値・最大長チェック
+        if (!aspit.validateNumericCode0($newConvertKubun, "変換区分", 4)) {
             return false;
         }
     }
