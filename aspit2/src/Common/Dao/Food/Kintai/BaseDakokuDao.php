@@ -1140,6 +1140,59 @@ sql;
         $stmt->executeSql();
     }
 
-    //endregion
+    /**
+     * 未処理レコードの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を1:エラーに更新する処理
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBTimeRecorderStatusAllError(string $kigyoCode, string $employeeCode, string $targetDate)
+    {
+        $this->updateBTimeRecorderStatusAll($kigyoCode, $employeeCode, $targetDate, 1);
+    }
 
+    /**
+     * 未処理レコードの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を9:処理済に更新する処理
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBTimeRecorderStatusAllFinished(string $kigyoCode, string $employeeCode, string $targetDate)
+    {
+        $this->updateBTimeRecorderStatusAll($kigyoCode, $employeeCode, $targetDate, 9);
+    }
+
+    /**
+     * 未処理レコードの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]の更新処理
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @param int    $status       [処理ステータス]（1:エラー、9:処理済）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateBTimeRecorderStatusAll(string $kigyoCode, string $employeeCode, string $targetDate, int $status)
+    {
+        $sql = <<<sql
+UPDATE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] SET
+ [処理ステータス] = :status
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ AND [処理ステータス] = 0
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('status', $status);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+    //endregion
 }

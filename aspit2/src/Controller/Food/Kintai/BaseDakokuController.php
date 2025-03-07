@@ -13,6 +13,7 @@ use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitUnimplementedException;
 use App\Common\Item\Food\Kintai\KintaiMaster;
 use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\Food\Kintai\ShainSetting;
@@ -67,7 +68,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $errorType = "0"; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
         $message = $resultData['resultMessage'];
         $errorInfo = compact('errorType', 'message');
-        $isUpdateKintai = $resultData['callExe'] ? '1' : '0';
+        $isUpdateKintai = $resultData['exeKicked'] ? '1' : '0';
         $shoriId = $resultData['shoriId'];
         $batchId = $resultData['batchId'];
         $commandErrorExists = false; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
@@ -126,7 +127,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * [
      * 'resultCode'    => 打刻結果コード
      * 'resultMessage' => 打刻結果メッセージ
-     * 'callExe'       => 人件費計算処理呼び出し有無
+     * 'exeKicked'       => 人件費計算処理呼び出し有無
      * 'shoriId'       => [L_勤怠共通管理F].[処理ID]
      * 'batchId'       => [Z_バッチ起動サービス管理].[処理ID]
      * ]
@@ -209,9 +210,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function validateDakokuRequest(array $requestData, BaseDakokuDao $dao): array
     {
         $errorResultData = [
-            'callExe' => false,
-            'shoriId' => '',
-            'batchId' => '',
+            'exeKicked' => false,
+            'shoriId'   => '',
+            'batchId'   => '',
         ];
         try {
             //・二重打刻判定 TODO: 既存では、以下の条件判断だが・・・？要検討
@@ -264,7 +265,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //OK
-            return [true, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'callExe' => false, 'shoriId' => '', 'batchId' => '']];
+            return [true, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '']];
         } catch (AspitDatabaseException $e) {
             $this->logger->error("不正な要求かどうか判定に失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
@@ -303,8 +304,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error("打刻登録トランザクションに失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_1;
-            $errorResultData['resultMessage'] = '打刻登録に失敗しました。操作をやり直してください。';
+            $errorResultData = [
+                'resultCode'    => DakokuResultCode::DB_ERROR_STEP_1,
+                'resultMessage' => '打刻登録に失敗しました。操作をやり直してください。',
+                'exeKicked'     => false,
+                'shoriId'       => '',
+                'batchId'       => '',
+            ];
             return [false, $errorResultData];
         }
     }
@@ -335,8 +341,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error("マスタ情報取得処理に失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_2;
-            $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
+            $errorResultData = [
+                'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
+                'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
+                'exeKicked'     => false,
+                'shoriId'       => '',
+                'batchId'       => '',
+            ];
             return [false, $errorResultData, null, null];
         }
     }
@@ -387,8 +398,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         } catch (AspitException $e) {
             $this->logger->error("打刻付加情報登録トランザクションに失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_2;
-            $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
+            $errorResultData = [
+                'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
+                'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
+                'exeKicked'     => false,
+                'shoriId'       => '',
+                'batchId'       => '',
+            ];
             return [false, $errorResultData];
         }
     }
@@ -452,9 +468,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
         $dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
         $errorResultData = [
-            'callExe' => false,
-            'shoriId' => '',
-            'batchId' => '',
+            'exeKicked' => false,
+            'shoriId'   => '',
+            'batchId'   => '',
         ];
         try {
             //・勤怠締済？
@@ -592,7 +608,97 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
         $dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
         try {
-            //TODO: 実装する
+            //打刻区分に応じた実績登録トランザクション処理
+            switch ($dakokuKubun) {
+                case DakokuKubun::IN:
+                    //・出勤打刻
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::OUT:
+                    //・退勤打刻
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::STORE_IN:
+                    //・入店打刻
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::STORE_OUT:
+                    //・出店打刻
+                    if ($count1 > 0 || $count2 > 0 || $count3 > 0) {
+                        //退店時かつカウント打刻と同時の場合、カウント処理のみ行う
+                        //TODO: 実績登録トランザクション処理の実装
+                        $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    } else {
+                        //何もしない（入店打刻とペアで処理を行う）
+                        $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    }
+                    break;
+                case DakokuKubun::REST_START:
+                    //・休憩開始
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::REST_END:
+                    //・休憩終了
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::REST_MINUTE:
+                    //・休憩（５分休憩などの分数指定）
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::COUNT1:
+                case DakokuKubun::COUNT2:
+                case DakokuKubun::COUNT3:
+                    //・カウント1～3
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                case DakokuKubun::BUSHO:
+                    //・部署移動
+                    //TODO: 実績登録トランザクション処理の実装
+                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                    break;
+                default:
+                    //不正な打刻区分
+                    throw new AspitUnimplementedException();
+            }
+
+            //TODO: 打刻データの処理ステータスを更新
+            switch ($dakokuKubun) {
+                case DakokuKubun::STORE_IN:
+                    // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
+                    if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
+                        $dao->updateBTimeRecorderStatusAllFinished($kigyoCode, $employeeCode, $targetDate);
+                    } else {
+                        $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
+                    }
+                    break;
+                case DakokuKubun::STORE_OUT:
+                    // 出店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                    break;
+                default:
+                    //上記以外の打刻の場合、処理結果に応じて更新
+                    if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
+                        $dao->updateBTimeRecorderStatusFinished($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                    } else {
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                    }
+                    if ($dakokuKubun == DakokuKubun::OUT) {
+                        //退勤打刻の場合 ⇒ 未処理の打刻データを残さないようにする(※エラーとする)
+                        $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                    }
+                    break;
+            }
+
+            if ($resultData['resultCode'] != DakokuResultCode::SUCCESS) {
+                //処理中断
+                return [false, false, $resultData];
+            }
 
             //人件費計算呼び出し要否の判定
             $callExe = false;
@@ -612,13 +718,18 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //OK
-            return [true, $callExe, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'callExe' => $callExe, 'shoriId' => '', 'batchId' => '']];
+            return [true, $callExe, $resultData];
         } catch (AspitException $e) {
             $this->logger->error("実績登録トランザクションに失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_4;
-            $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
-            return [false, $errorResultData];
+            $errorResultData = [
+                'resultCode'    => DakokuResultCode::DB_ERROR_STEP_4,
+                'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
+                'exeKicked'     => false,
+                'shoriId'       => '',
+                'batchId'       => '',
+            ];
+            return [false, false, $errorResultData];
         }
     }
 
@@ -660,7 +771,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_5,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
-                'callExe'       => false,
+                'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
             ];
@@ -705,7 +816,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             return [
                 'resultCode'    => DakokuResultCode::SUCCESS,
                 'resultMessage' => '',
-                'callExe'       => true,
+                'exeKicked'     => true,
                 'shoriId'       => $result['shoriId'],
                 'batchId'       => $result['batchId'],
             ];
@@ -715,7 +826,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             return [
                 'resultCode'    => DakokuResultCode::KICK_EXE_ERROR,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
-                'callExe'       => true,
+                'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
             ];
