@@ -54,6 +54,7 @@ use App\View\AspitFoodView;
                             <?php } ?>
                     </div>
                     <?php if ($pattern['出力形式'] === "1"): ?>
+                        <?php //出力形式：メール本文の場合のみ　?>
                         <div class="reset-criteria-button text-button action-text-button sampleConfig">
                             サンプル表示
                         </div>
@@ -107,7 +108,10 @@ use App\View\AspitFoodView;
             <td>出力項目名</td>
             <td>項目名</td>
             <td>変換区分</td>
-            <td>接尾語</td>
+            <?php if ($pattern['出力形式'] === "1"): ?>
+                <?php //出力形式：メール本文の場合のみ ?>
+                <td>接尾語</td>
+            <?php endif; ?>
             <td>項目別詳細設定</td>
             <td>選択</td>
         </tr>
@@ -144,13 +148,16 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('convertKubun_' . $key, ['val' => h($row['変換区分'])]); ?>
                     <?php endif; ?>
                 </td>
-                <td>
-                    <?php if ($row['項目型'] !== "2" && $row['項目型'] !== "3"): ?>
-                        <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => h($row['接尾語'])]); ?>
-                    <?php else: ?>
-                        <?= $this->AspitFood->hidden('suffix_' . $key, ['val' => '']); ?>
-                    <?php endif; ?>
-                </td>
+                <?php if ($pattern['出力形式'] === "1"): ?>
+                    <?php //出力形式：メール本文の場合のみ　?>
+                    <td>
+                        <?php if ($row['項目型'] !== "2" && $row['項目型'] !== "3"): ?>
+                            <?= $this->AspitFood->text('suffix_' . $key, 50, ['class' => 'width-full', 'value' => h($row['接尾語'])]); ?>
+                        <?php else: ?>
+                            <?= $this->AspitFood->hidden('suffix_' . $key, ['val' => '']); ?>
+                        <?php endif; ?>
+                    </td>
+                <?php endif; ?>
                 <td>
                     <?php if ($row['項目型'] === "4"): ?>
                         端数処理：
