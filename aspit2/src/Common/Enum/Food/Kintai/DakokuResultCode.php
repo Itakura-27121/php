@@ -62,46 +62,49 @@ final class DakokuResultCode
     /** 不正な入店打刻データ(2) ※出店打刻が未処理以外 */
     const INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT = '16';
 
+    /** 休憩時間の重複による入店打刻不可 */
+    const INVALID_STORE_IN_DAKOKU_TIME_OVERLAP = '17';
+
     /** 休憩回数上限による入店打刻不可 */
-    const INVALID_STORE_IN_DAKOKU_REST_COUNT_LIMIT_OVER = '17';
+    const INVALID_STORE_IN_DAKOKU_REST_COUNT_LIMIT_OVER = '18';
 
     /** 前回打刻と異なる店舗での休憩 */
-    const INVALID_REST_DAKOKU_DIFFERENT_STORE = '18';
+    const INVALID_REST_DAKOKU_DIFFERENT_STORE = '19';
 
     /** 休憩時間の重複 */
-    const INVALID_REST_DAKOKU_TIME_OVERLAP = '19';
+    const INVALID_REST_DAKOKU_TIME_OVERLAP = '20';
 
     /** 休憩回数上限による休憩打刻不可 */
-    const INVALID_REST_DAKOKU_REST_COUNT_LIMIT_OVER = '20';
+    const INVALID_REST_DAKOKU_REST_COUNT_LIMIT_OVER = '21';
 
     /** 対になる休憩開始打刻無し */
-    const INVALID_REST_DAKOKU_WITHOUT_REST_START = '21';
+    const INVALID_REST_DAKOKU_WITHOUT_REST_START = '22';
 
     /** カウント打刻の連打 */
-    const INVALID_COUNT_DAKOKU_REPEATED = '22';
+    const INVALID_COUNT_DAKOKU_REPEATED = '23';
 
     /** 前回打刻と異なる店舗での部署移動 */
-    const INVALID_BUSHO_DAKOKU_DIFFERENT_STORE = '23';
+    const INVALID_BUSHO_DAKOKU_DIFFERENT_STORE = '24';
 
     /** 出店打刻と同一店舗での部署移動 */
-    const INVALID_BUSHO_DAKOKU_SAME_STORE = '24';
+    const INVALID_BUSHO_DAKOKU_SAME_STORE = '25';
 
     /** 事前打刻のない部署移動打刻 */
-    const INVALID_BUSHO_DAKOKU_WITHOUT_BEFOREHAND = '25';
+    const INVALID_BUSHO_DAKOKU_WITHOUT_BEFOREHAND = '26';
 
     /** 不正な部署移動打刻データ */
-    const INVALID_BUSHO_DAKOKU_SAME_BUSHO = '26';
+    const INVALID_BUSHO_DAKOKU_SAME_BUSHO = '27';
 
     /** DBエラー(3) */
-    const DB_ERROR_STEP_3 = '27';
+    const DB_ERROR_STEP_3 = '28';
 
     /** DBエラー(4) */
-    const DB_ERROR_STEP_4 = '28';
+    const DB_ERROR_STEP_4 = '29';
 
     /** DBエラー(5) */
-    const DB_ERROR_STEP_5 = '29';
+    const DB_ERROR_STEP_5 = '30';
 
     /** 人件費計算処理起動失敗 */
-    const KICK_EXE_ERROR = '30';
+    const KICK_EXE_ERROR = '31';
 
 }
