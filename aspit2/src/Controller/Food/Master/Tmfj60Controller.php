@@ -314,7 +314,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         //・削除処理
         try {
             //売上報告メール送信設定　存在チェック
-            if ($dao->selectExistUsedPattern($patternCode)) {
+            if (!$dao->selectExistUsedPattern($patternCode)) {
                 //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理
                 $this->logger->debug('Tmfj60Controller->deletePattern：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]および関連テーブル削除処理');
                 $this->transaction(function () use ($dao, $patternCode) {
