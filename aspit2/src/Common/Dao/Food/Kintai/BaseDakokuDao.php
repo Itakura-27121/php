@@ -704,6 +704,254 @@ SQL;
             return true;
         }
     }
+
+    /**
+     * 勤怠データ取得処理。
+     *
+     * TimeRecorderDao->selectKintaiData()の移植実装
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @return array 勤怠データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBKintai(string $kigyoCode, string $employeeCode, string $targetDate): array
+    {
+        $sql = <<<sql
+SELECT B_勤怠実績F.企業CD
+     , B_勤怠実績F.社員CD
+     , B_勤怠実績F.年月日
+     , B_勤怠実績F.店舗CD
+     , B_勤怠実績F.部署CD
+     , B_勤怠実績F.勤務区分
+     , IsNull(VM_勤怠基本勤務区分設定2018.種別, 1) AS 勤務種別
+     , IsNull(打刻出勤時間, '') AS 打刻出勤時間
+     , IsNull(打刻退勤時間, '') AS 打刻退勤時間
+     , IsNull(出勤時間, '') AS 出勤時間
+     , IsNull(退勤時間, '') AS 退勤時間
+     , IsNull(打刻休憩1開始時間, '') AS 打刻休憩1開始時間
+     , IsNull(打刻休憩1終了時間, '') AS 打刻休憩1終了時間
+     , IsNull(休憩1開始時間    , '') AS 休憩1開始時間
+     , IsNull(休憩1終了時間    , '') AS 休憩1終了時間
+     , IsNull(打刻休憩2開始時間, '')  AS 打刻休憩2開始時間
+     , IsNull(打刻休憩2終了時間, '')  AS 打刻休憩2終了時間
+     , IsNull(休憩2開始時間    , '') AS 休憩2開始時間
+     , IsNull(休憩2終了時間    , '') AS 休憩2終了時間
+     , IsNull(打刻休憩3開始時間, '') AS 打刻休憩3開始時間
+     , IsNull(打刻休憩3終了時間, '') AS 打刻休憩3終了時間
+     , IsNull(休憩3開始時間    , '') AS 休憩3開始時間
+     , IsNull(休憩3終了時間    , '') AS 休憩3終了時間
+  FROM B_勤怠実績F WITH (ROWLOCK, UPDLOCK)
+  LEFT JOIN
+       VM_勤怠基本勤務区分設定2018
+    ON B_勤怠実績F.企業CD   = VM_勤怠基本勤務区分設定2018.企業CD
+   AND B_勤怠実績F.店舗CD   = VM_勤怠基本勤務区分設定2018.店舗CD
+   AND B_勤怠実績F.勤務区分 = VM_勤怠基本勤務区分設定2018.区分
+ WHERE B_勤怠実績F.企業CD = :kigyoCode
+   AND B_勤怠実績F.社員CD = :employeeCode
+   AND B_勤怠実績F.年月日 = :targetDate
+sql;
+
+        try {
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('employeeCode', $employeeCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+
+            //SQL実行
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
+     *
+     * TimeRecorderDao->registerDakokuStoreIn()の移植実装
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @return array 事前打刻データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBTimeRecorderLast(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
+    {
+        //カウント打刻と部署移動打刻を除く
+        $sql = <<<sql
+SELECT TOP 1
+       打刻日時
+     , 打刻区分
+     , 入力店舗CD
+     , 入力部署CD
+     , まるめ時刻
+     , 処理ステータス
+  FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+ WHERE 企業CD   = :kigyoCode
+   AND 社員CD   = :employeeCode
+   AND 年月日   = :targetDate
+   AND 打刻日時 < :dakokuDateTime
+   AND 打刻区分 NOT IN (8, 9, 10, 11)
+ ORDER BY
+       打刻日時 DESC
+sql;
+
+        try {
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('employeeCode', $employeeCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+            $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+
+            //SQL実行
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済み打刻データ取得処理。
+     *
+     * TimeRecorderDao->selectExistsCheckDakokuSameTenpo()の改変移植実装
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @return array 事前打刻データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBTimeRecorderLastFinished(string $kigyoCode, string $employeeCode, string $targetDate): array
+    {
+        //カウント打刻を除く
+        $sql = <<<sql
+SELECT TOP 1
+       打刻日時
+     , 打刻区分
+     , 入力店舗CD
+     , 入力部署CD
+     , まるめ時刻
+     , 処理ステータス
+  FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+ WHERE 企業CD   = :kigyoCode
+   AND 社員CD   = :employeeCode
+   AND 年月日   = :targetDate
+   AND 処理ステータス = 9
+   AND 打刻区分 NOT IN (8, 9, 10)
+ ORDER BY
+       打刻日時 DESC
+sql;
+
+        try {
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('employeeCode', $employeeCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直近２件の非エラー打刻データの検証処理。
+     *
+     * TimeRecorderDao->selectExistsCheckDakokuDifferTenpo()の移植実装
+     *
+     * 最新のデータ２件を検証(恐らく、現在打刻中のデータと、入店前の出店打刻)
+     * その二件に現在打刻中の店舗かつ出店が含まれたらエラー
+     * ※部署移動でエラー打刻だった場合でも、選択部署は変更されたまま(実績などはできない)
+     *
+     * @param string $kigyoCode       [企業CD]
+     * @param string $employeeCode    [社員CD]
+     * @param string $targetDate      [年月日]
+     * @param string $dakokuTenpoCode 打刻店舗CD
+     * @return bool true:ＯＫ、false:ＮＧ(出店店舗と部署移動店舗が同一)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectValidateExistsSameTenpo(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuTenpoCode): bool
+    {
+        //カウント打刻を除く
+        $sql = <<<sql
+SELECT * FROM (
+    SELECT TOP 2 *
+    FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK)
+    WHERE 企業CD = :kigyoCode
+      AND 社員CD = :employeeCode
+      AND 年月日 = :targetDate
+      AND 処理ステータス <> 1
+      AND 打刻区分 NOT IN (8, 9, 10)
+    ORDER BY 打刻日時 DESC
+) AS TMP_ﾀｲﾑﾚｺｰﾀﾞｰ
+WHERE TMP_ﾀｲﾑﾚｺｰﾀﾞｰ.入力店舗CD = :tenpoCode
+   AND TMP_ﾀｲﾑﾚｺｰﾀﾞｰ.打刻区分 = 4
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('tenpoCode', $dakokuTenpoCode);
+
+        if ($stmt->selectExistData()) {
+            return false;
+        } else {
+            //検証対象２件に『出店かつ店舗が部署移動店舗と同一』のレコードが無ければＯＫ
+            return true;
+        }
+    }
+
+    /**
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
+     *
+     * TimeRecorderDao->registerDakokuBusho()の移植実装
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @return array 事前打刻データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectBTimeRecorderLastNotError(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
+    {
+        //カウント打刻を除く
+        $sql = <<<sql
+SELECT TOP 1
+       打刻日時
+     , 打刻区分
+     , 入力店舗CD
+     , 入力部署CD
+     , まるめ時刻
+     , 処理ステータス
+  FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
+ WHERE 企業CD   = :kigyoCode
+   AND 社員CD   = :employeeCode
+   AND 年月日   = :targetDate
+   AND 打刻日時 < :dakokuDateTime
+   AND 打刻区分 NOT IN (8, 9, 10)
+ ORDER BY
+       打刻日時 DESC
+sql;
+
+        try {
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+            $stmt->bindIntValue('employeeCode', $employeeCode);
+            $stmt->bindStrValue('targetDate', $targetDate);
+            $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+
+            //SQL実行
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
     //endregion
 
     //region BaseDakokuController->executeTransInsertKintai()関連メソッド
@@ -1194,5 +1442,6 @@ sql;
         //UPDATE実行
         $stmt->executeSql();
     }
+
     //endregion
 }

@@ -446,27 +446,17 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function validateDakokuData(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): array
     {
         //使う変数の取り出し
-        //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
-        $targetDate = $requestData["targetDate"];//TODO: 既存は「nengappi」
+        $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];//TODO: 既存は「dakokuTime」
-        $roundTime = $requestData["hidRoundTime"];//まるめ時間
-        $count1 = $requestData["hidCount1"];
-        $count2 = $requestData["hidCount2"];
-        $count3 = $requestData["hidCount3"];
-        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $beforeBushoCode = $requestData["hidBushoCode"];//変更前の部署CD
-        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更前の部署CD
-        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"];//休憩支援時間
-        $switchTime = $requestData["hidSwitchTime"];//日付切り替え時間
-        $switchKubun = $requestData["hidSwitchKubun"];//日付切り替え区分
-        $userId = $requestData["hidUserId"];
-        $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
-        $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
-        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
-        $dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"]; //まるめ時間
+        $dakokuTenpoCode = $requestData["hidTenpoCode"]; //打刻店舗CD
+        $changeBushoCode = $requestData["hidChangeBushoCode"]; //変更前の部署CD
+        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"]; //休憩支援時間
+        $switchTime = $requestData["hidSwitchTime"]; //日付切り替え時間
+        $restRoundKubun = $employeeInfo->getRestRoundKubun(); //休憩時間まるめ区分
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
@@ -503,25 +493,132 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             switch ($dakokuKubun) {
                 case DakokuKubun::IN:
                     //・不正な出勤打刻？
-
+                    $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
+                    if ($bKintaiData) {
+                        if ($bKintaiData['打刻出勤時間'] > '' ||
+                            $bKintaiData['打刻退勤時間'] > '' ||
+                            $bKintaiData['出勤時間'] > '' ||
+                            $bKintaiData['退勤時間'] > '' ||
+                            $bKintaiData['打刻休憩1開始時間'] > '' ||
+                            $bKintaiData['打刻休憩1終了時間'] > '' ||
+                            $bKintaiData['打刻休憩2開始時間'] > '' ||
+                            $bKintaiData['打刻休憩2終了時間'] > '' ||
+                            $bKintaiData['打刻休憩3開始時間'] > '' ||
+                            $bKintaiData['打刻休憩3終了時間'] > '' ||
+                            $bKintaiData['休憩1開始時間'] > '' ||
+                            $bKintaiData['休憩1終了時間'] > '' ||
+                            $bKintaiData['休憩2開始時間'] > '' ||
+                            $bKintaiData['休憩2終了時間'] > '' ||
+                            $bKintaiData['休憩3開始時間'] > '' ||
+                            $bKintaiData['休憩3終了時間'] > '') {
+                            $this->logger->error("validateDakokuData：不正な出勤打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_START_WORK_DAKOKU;
+                            $errorResultData['resultMessage'] = 'データ不正のため出勤打刻できません。';
+                            return [false, $errorResultData];
+                        }
+                    }
                     break;
                 case DakokuKubun::OUT:
                     //・不正な退勤打刻？
-
-                    //・まるめによる不正な退勤打刻データ？
+                    $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
+                    if ($bKintaiData) {
+                        if ($bKintaiData['打刻退勤時間'] > '' ||
+                            $bKintaiData['退勤時間'] > '') {
+                            $this->logger->error("validateDakokuData：退勤入力済みのため退勤打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU;
+                            $errorResultData['resultMessage'] = '退勤入力済みのため退勤打刻できません。';
+                            return [false, $errorResultData];
+                        }
+                        //・まるめによる不正な退勤打刻データ？
+                        if ($bKintaiData['打刻出勤時間'] > '') {
+                            if (substr($bKintaiData['打刻出勤時間'], 0, 10) === substr($dakokuDateTime, 0, 10)) {
+                                if ($bKintaiData['出勤時間'] >= $roundTime) {
+                                    // まるめにより『出勤時間 >=退勤時間』 となる場合：エラー
+                                    $this->logger->error("validateDakokuData：まるめによる出勤、退勤時間不正エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU_ROUNDING;
+                                    $errorResultData['resultMessage'] = '退勤時刻が出勤より前になるため退勤打刻できません。';
+                                    return [false, $errorResultData];
+                                }
+                            }
+                        }
+                    }
 
                     break;
                 case DakokuKubun::STORE_IN:
+                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
+                    $bTimeRecorderLastData = $dao->selectBTimeRecorderLast($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                     //・事前打刻のない入店打刻？
+                    if (!$bTimeRecorderLastData) {
+                        //事前打刻なしの場合：エラー
+                        $this->logger->error("validateDakokuData：事前の打刻がないため、入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_BEFOREHAND;
+                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
                     //・出店打刻のない入店打刻？
+                    if ($bTimeRecorderLastData['打刻区分'] !== DakokuKubun::STORE_OUT) {
+                        $this->logger->error("validateDakokuData：ペア出店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_STORE_OUT;
+                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
-                    //・不正な入店打刻データ(1)？
+                    //・不正な入店打刻データ(1) ※出店店舗と同一店舗？
+                    if ($bTimeRecorderLastData['入力店舗CD'] !== $dakokuTenpoCode) {
+                        $this->logger->error("validateDakokuData：ペア出店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;
+                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
-                    //・不正な入店打刻データ(2)？
+                    //・不正な入店打刻データ(2) ※出店打刻が未処理以外？
+                    if ($bTimeRecorderLastData['処理ステータス'] != '0') {
+                        $this->logger->error("validateDakokuData：ペア出店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT;
+                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
-                    //・休憩回数上限による入店打刻不可？
+                    switch ($employeeInfo->getKintaiOuenKubun()) {
+                        case '2':
+                        case '3':
+                            //対象外
+                            break;
+                        default:
+                            //その他(最新応援ﾃﾞｰﾀ優先、勤怠休憩含)の場合、休憩登録するので、その検証
+                            $restTimeF = $bTimeRecorderLastData['まるめ時刻'];
+                            $restTimeT = $roundTime;
+                            //勤怠データ取得
+                            $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
+                            if ($bKintaiData) {
+                                //・休憩時間の重複による入店打刻不可？
+                                if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                                    $this->logger->error("validateDakokuData：休憩時間の重複による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_TIME_OVERLAP;
+                                    $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                                    return [false, $errorResultData];
+                                }
 
+                                //・休憩回数上限による入店打刻不可？
+                                if ($this->getRestFromEnableIndex($bKintaiData) === 0) {
+                                    $this->logger->error("validateDakokuData：休憩回数上限による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_REST_COUNT_LIMIT_OVER;
+                                    $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                                    return [false, $errorResultData];
+                                }
+                            }
+                            break;
+                    }
                     break;
                 case DakokuKubun::STORE_OUT:
                     //出店打刻固有の不正データ検証処理無し
@@ -529,32 +626,124 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 case DakokuKubun::REST_START:
                 case DakokuKubun::REST_END:
                 case DakokuKubun::REST_MINUTE:
+                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
+                    $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                     //・前回打刻と異なる店舗での休憩？
+                    if ($bTimeRecorderLastDataFinished && $bTimeRecorderLastDataFinished['入力店舗CD'] <> $dakokuTenpoCode) {
+                        $this->logger->error("validateDakokuData：入力店舗が異なっているため休憩打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_DIFFERENT_STORE;
+                        $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
-                    //・休憩時間の重複？
+                    //勤怠データ取得
+                    $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
 
-                    //・休憩回数上限による休憩打刻不可？
+                    if ($bKintaiData) {
+                        //・休憩時間の重複？
+                        switch ($dakokuKubun) {
+                            case DakokuKubun::REST_START:
+                                $restTimeF = $roundTime;
+                                $restTimeT = '';
+                                break;
+                            case DakokuKubun::REST_END:
+                                $restTimeF = '';
+                                $restTimeT = $roundTime;
+                                break;
+                            case DakokuKubun::REST_MINUTE:
+                                $restTimeF = $roundTime;
+                                $restTimeT = date_create("$targetDate $roundTime:00")->modify("$restMinuteSumMinutes min")->format('H:i');
+                                break;
+                            default:
+                                throw new AspitUnimplementedException();
+                        }
 
-                    if ($dakokuKubun == DakokuKubun::REST_MINUTE) {
-                        //・対になる休憩開始打刻無し？
+                        if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                            $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
+                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                            return [false, $errorResultData];
+                        }
 
+                        //・休憩回数上限による休憩打刻不可？
+                        if ($restTimeF === "" && $restTimeT !== "") {
+                            // 休憩終了時間のみの登録の場合
+                            $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                        } else {
+                            // 休憩開始時間の登録が必要な場合
+                            $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
+                        }
+                        if ($targetIdx === 0) {
+                            $this->logger->error("validateDakokuData：休憩回数上限による休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_REST_COUNT_LIMIT_OVER;
+                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                            return [false, $errorResultData];
+                        }
+
+                        if ($restTimeF === "" && $restTimeT !== '') {
+                            //・対になる休憩開始打刻無し？
+                            if ($restRoundKubun === '1' || $restRoundKubun === '2') {
+                                if ($bKintaiData["打刻休憩{$targetIdx}開始時間"] === "") {
+                                    $this->logger->error("validateDakokuData：対になる休憩開始打刻が存在しないため休憩終了データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_WITHOUT_REST_START;
+                                    $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                                    return [false, $errorResultData];
+                                }
+                            }
+                        }
                     }
                     break;
                 case DakokuKubun::COUNT1:
                 case DakokuKubun::COUNT2:
                 case DakokuKubun::COUNT3:
                     //・カウント打刻の連打？
-
+                    //TODO: どうにか実装予定
+                    //TODO: 直前の打刻の時刻との差が100ミリ秒以内の場合、カウント打刻不可
                     break;
                 case DakokuKubun::BUSHO:
+                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
+                    $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                     //・前回打刻と異なる店舗での部署移動？
+                    if ($bTimeRecorderLastDataFinished && $bTimeRecorderLastDataFinished['入力店舗CD'] <> $dakokuTenpoCode) {
+                        $this->logger->error("validateDakokuData：入力店舗が異なっているため部署移動不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_DIFFERENT_STORE;
+                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
                     //・出店打刻と同一店舗での部署移動？
+                    if (!$dao->selectValidateExistsSameTenpo($kigyoCode, $employeeCode, $targetDate, $dakokuTenpoCode)) {
+                        $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
+                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                        return [false, $errorResultData];
+                    }                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
+                    $bTimeRecorderLastNotError = $dao->selectBTimeRecorderLastNotError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
 
                     //・事前打刻のない部署移動打刻？
+                    if (!$bTimeRecorderLastNotError) {
+                        //事前打刻なしの場合：エラー
+                        $this->logger->error("validateDakokuData：事前の打刻がないため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_WITHOUT_BEFOREHAND;
+                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                        return [false, $errorResultData];
+                    }
 
                     //・不正な部署移動打刻データ？
-
+                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $changeBushoCode) {
+                        $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
+                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                        return [false, $errorResultData];
+                    }
                     break;
             }
 
@@ -568,6 +757,94 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             return [false, $errorResultData];
         }
     }
+
+    //region 判定用サブルーチン
+
+    /**
+     * 休憩時間の重複有無判定処理
+     *
+     * @param string $restTimeF   休憩開始時間
+     * @param string $restTimeT   休憩終了時間
+     * @param array  $bKintaiData 勤怠データ
+     * @return bool true:ＯＫ、false：ＮＧ（休憩時間の重複あり）
+     */
+    private function validateRestTimeOverlap(string $restTimeF, string $restTimeT, array $bKintaiData): bool
+    {
+        $list = [];
+        if ($restTimeF > '') $list[] = $restTimeF;
+        if ($restTimeT > '') $list[] = $restTimeT;
+        foreach ($list as $restTime) {
+            foreach (range(1, 3) as $i) {
+                if ($bKintaiData["休憩{$i}開始時間"] > '' && $bKintaiData["休憩{$i}終了時間"] > '') {
+                    // 休憩開始時間、終了時間が共に入力ある場合のみチェック
+                    if ($bKintaiData["休憩{$i}開始時間"] <= $bKintaiData["休憩{$i}終了時間"]) {
+                        // 休憩開始≦休憩終了の場合：休憩開始≦検証時刻≦休憩終了ならばＮＧ
+                        if ($bKintaiData["休憩{$i}開始時間"] <= $restTime && $restTime <= $bKintaiData["休憩{$i}終了時間"]) {
+                            return false;
+                        }
+                    } else {
+                        // 休憩終了＜休憩開始（日またぎ）の場合：休憩開始≦検証時刻、または、検証時刻≦休憩終了ならばＮＧ
+                        if ($bKintaiData["休憩{$i}開始時間"] <= $restTime || $restTime <= $bKintaiData["休憩{$i}終了時間"]) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 休憩開始登録対象の休憩Indexを取得
+     *
+     * ※TimeRecorderDao->getRestStartEnableIndex()をそのまま移植
+     *
+     * @param array $kintaiData 勤怠データ
+     * @return int 0:登録不可、1～3:登録可能休憩Index
+     */
+    private function getRestFromEnableIndex(array $kintaiData): int
+    {
+        for ($i = 1; $i <= 3; $i++) {
+            // 休憩時間の項目がすべて未入力の場合 ⇒ 登録可能な休憩Indexとみなす
+            if (($kintaiData["打刻休憩{$i}開始時間"] === "" || $kintaiData["打刻休憩{$i}開始時間"] === "0") &&
+                ($kintaiData["打刻休憩{$i}終了時間"] === "" || $kintaiData["打刻休憩{$i}終了時間"] === "0") &&
+                ($kintaiData["休憩{$i}開始時間"] === "" || $kintaiData["休憩{$i}開始時間"] === "0") &&
+                ($kintaiData["休憩{$i}終了時間"] === "" || $kintaiData["休憩{$i}終了時間"] === "0")) {
+                return $i;
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * 休憩終了登録対象の休憩Indexを取得
+     *
+     * ※TimeRecorderDao->getRestEndEnableIndex()をそのまま移植
+     *
+     * @param array $kintaiData 勤怠データ
+     * @return int 0:登録不可、1～3:登録可能休憩Index
+     */
+    private function getRestToEnableIndex(array $kintaiData): int
+    {
+        // 対になる休憩開始Indexを後方から探す
+        for ($i = 3; $i >= 1; $i--) {
+            // 休憩開始が入力済み AND 休憩終了が未入力)の場合 ⇒ 対になる休憩開始とみなす
+            if ($kintaiData["打刻休憩{$i}終了時間"] === "" &&
+                $kintaiData["休憩{$i}開始時間"] !== "" && $kintaiData["休憩{$i}終了時間"] === "") {
+                return $i;
+            }
+        }
+        // 対になる休憩開始Indexが存在しない場合 ⇒ 休憩終了のみを登録可能な休憩Indexを前方から探す
+        for ($i = 1; $i <= 3; $i++) {
+            // 休憩時間の項目がすべて未入力の場合 ⇒ 登録可能な休憩Indexとみなす
+            if ($kintaiData["打刻休憩{$i}開始時間"] === "" && $kintaiData["打刻休憩{$i}終了時間"] === "" &&
+                $kintaiData["休憩{$i}開始時間"] === "" && $kintaiData["休憩{$i}終了時間"] === "") {
+                return $i;
+            }
+        }
+        return 0;
+    }
+    //endregion
 
 
     /**
