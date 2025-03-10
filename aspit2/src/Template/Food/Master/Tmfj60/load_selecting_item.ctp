@@ -193,3 +193,4 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('moveMotoStep', ['val' => '2']); ?>
 <?= $this->AspitFood->hidden('hidAddCount', ['val' => '0']); ?>
 <?= $this->AspitFood->hidden('hidRemoveCount', ['val' => '0']); ?>
+<?= $this->AspitFood->hidden('hidOutputType', ['val' => h($pattern['出力形式'])]); ?>
