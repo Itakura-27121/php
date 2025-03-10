@@ -26,6 +26,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 22.10.5  V2A9-317 勤怠締めの改修2件 by 大隈 ,村山
  * @version  Rev 25.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
  * @version  Rev 25.1.23  V2A9-870 勤怠締プログラム強化（s-1270） by 森口
+ * @version  Rev 25.3.10  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tbf080Dao extends BaseKintaiDao
 {
@@ -588,11 +589,11 @@ SQL;
      * [B_勤怠締月度別社員復元日付F]データ取得。
      * 締解除時に登録された復元日付を取得する。
      *
-     * @return string
-     * @param string $kigyoCode 企業CD
+     * @param string $kigyoCode       企業CD
      * @param string $shimeNenGetsudo 締年月度
-     * @param int $employeeKubun 0:社員 1:PA
-     * @param array $tenpoCodeList 対象店舗CDリスト
+     * @param int    $employeeKubun   0:社員 1:PA
+     * @param array  $tenpoCodeList   対象店舗CDリスト
+     * @return string
      * @throws AspitNoRecordException レコードなし時。null時。
      */
     public function selectRestorationDate(string $kigyoCode, string $shimeNenGetsudo, int $employeeKubun, array $tenpoCodeList): string
@@ -616,7 +617,7 @@ SQL;
         $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
         $stmt->bindIntValue('employeeKubun', $employeeKubun);
         for ($i = 0; $i < count($tenpoCodeList); $i++) {
-            $stmt->bindStrValue('tenpoCode_' .$i, $tenpoCodeList[$i]);
+            $stmt->bindStrValue('tenpoCode_' . $i, $tenpoCodeList[$i]);
         }
         try {
             return $stmt->selectFirstData();
@@ -1159,10 +1160,11 @@ SQL;
      * @param string $employeeKbn      社員区分(0:社員、1:PA)
      * @param string $kigyoCode        企業CD
      * @param int    $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
+     * @param string $shimeNenGetsudo  締年月度
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, int $fcOwnerKigyoCode): int
+    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, int $fcOwnerKigyoCode, string $shimeNenGetsudo): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1187,6 +1189,7 @@ INSERT (
        [企業CD]
      , [FCｵｰﾅｰ企業CD]
      , [従業員区分]
+     , [締年月度]
      , [処理中ﾌﾗｸﾞ]
      , [ﾕｰｻﾞID]
      , [更新日付]
@@ -1195,6 +1198,7 @@ VALUES (
        WORK.企業CD
      , WORK.FCｵｰﾅｰ企業CD
      , WORK.従業員区分
+     , :shimeNenGetsudo
      , WORK.処理中ﾌﾗｸﾞ
      , WORK.ﾕｰｻﾞID
      , WORK.更新日付
@@ -1207,6 +1211,7 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
+        $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
 
         //SQL実行
         return $stmt->executeSql();

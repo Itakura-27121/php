@@ -36,6 +36,7 @@ use Cake\Http\Response;
  * @version  Rev 25.1.16  V2A9-1109 勤怠締画面に「違算人件費再計算」対象のデータがある旨を表示する改修（s-1364） by 森口
  * @version  Rev 25.1.23  V2A9-870 勤怠締プログラム強化（s-1270） by 森口
  * @version  Rev 25.2.18  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
+ * @version  Rev 25.3.10  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
  */
 class Tbf080Controller extends BaseAspitKintaiController
 {
@@ -2251,7 +2252,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         foreach ($fcOwnerAndTenpoCodeList as $fcOwnerKigyoCode => $fcTenpoCodeList) {
             //B_勤怠実績締F2024の登録・更新処理
             $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録・更新処理');
-            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode);
+            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode, $criteria['targetYm']);
 
             //WB_勤怠締対象に登録するデータの編集
             //締単位
