@@ -12,6 +12,7 @@
  * 「ASPIT使用状況測定データダウンロード」画面用JavaScriptファイル
  *
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
+ * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
  */
 
 /**
@@ -649,6 +650,8 @@ function as_waitDownload(jsonOfWaiting) {
         {"name": "shoriId", "value": jsonOfWaiting.shoriId}
         ,
         {"name": "batchId", "value": jsonOfWaiting.batchId}
+        ,
+        {"name": "userId", "value": jsonOfWaiting.userId}
     ];
     const xData = aspit.getFormData(null, xMergeData, null);
     aspit.ajaxJSON({

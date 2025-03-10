@@ -32,6 +32,7 @@ use Exception;
  *
  * @category Controller
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
+ * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
  */
 class Tzf050Controller extends BaseAspitOtherController
 {
@@ -190,6 +191,7 @@ class Tzf050Controller extends BaseAspitOtherController
         $dao = new Tzf050Dao($this);
         $shoriId = '';
         $batchId = '';
+        $userId = $this->getLogonUserId();
 
         try {
             //・ワークデータ更新
@@ -228,7 +230,7 @@ class Tzf050Controller extends BaseAspitOtherController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId', 'requestData'));
+        $this->set(compact('resultCode', 'batchId', 'shoriId', 'userId', 'requestData'));
     }
 
     /**
