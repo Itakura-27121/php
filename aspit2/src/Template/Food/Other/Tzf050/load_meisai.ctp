@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var PagingItem    $pagingData
  * @var array         $meisaiHeaderList
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
+ * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
  */
 ?>
 <?php if ($pagingData->total > 0): ?>
@@ -48,7 +49,6 @@ use App\View\AspitFoodView;
                 <div id="all_toggleOff" class="toggle-checkbox-button text-button">全選択解除</div>
             </div>
             <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-            <div id="commandKickExeDownload" class="pagination-button text-button">ダウンロード</div>
         </div>
     </div>
     <div id="detailArea_loadMeisai">
