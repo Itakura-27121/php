@@ -13,6 +13,7 @@
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 
 /**
@@ -133,7 +134,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ユーザ検索用
     let userCriteriaFactory = function () {
-        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE};
+        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE, "requireSafetyModule": "1"};
     };
     /*--------------------
      * 検索レイヤ表示用(承認担当ユーザ情報)

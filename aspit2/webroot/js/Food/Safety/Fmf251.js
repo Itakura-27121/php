@@ -9,6 +9,7 @@
  * 「商品情報承認ルート登録」画面用JavaScriptファイル
  *
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 
 /**
@@ -97,7 +98,7 @@ function afOnloadOnce() { // jshint ignore:line
 
     //ユーザ検索用
     let userCriteriaFactory = function () {
-        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE};
+        return {"searchUserType": USER_TYPE === "3" ? "3,4" : USER_TYPE, "requireSafetyModule": "1"};
     };
     /*--------------------
      * 検索レイヤ表示用(承認担当ユーザ情報)
