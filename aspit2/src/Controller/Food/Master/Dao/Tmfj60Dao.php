@@ -1508,7 +1508,7 @@ SQL;
 SELECT
  *
 FROM M_売上報告ﾒｰﾙ設定 WITH(NOLOCK)
-WHERE 企業CD = :patternCode
+WHERE パターンCD = :patternCode
 SQL;
 
         //プリペアドステートメント
