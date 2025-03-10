@@ -172,7 +172,9 @@ use App\View\AspitFoodView;
                     <div id="<?= $key ?>" class="reset-criteria-button text-button action-text-button cancelItem">
                         解除
                     </div>
+                    <?= $this->AspitFood->hidden('hidAddFlg_' . $key, ['val' => '0']); ?>
                     <?= $this->AspitFood->hidden('hidItemType_' . $key, ['val' => h($row['項目型'])]); ?>
+                    <?= $this->AspitFood->hidden('hidMeisaiDeletedFlg_' . $key, ['val' => '0']); ?>
                 </td>
             </tr>
         <?php endforeach; ?>

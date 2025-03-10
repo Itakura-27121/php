@@ -147,7 +147,7 @@ function afOnloadOnce() { // jshint ignore:line
                     //ステップ２：追加
                     asOnClick_addItem(this);
                 } else if ($(this).hasClass("cancelItem")) {
-                    //ステップ２：解除
+                    //ステップ２、ステップ３：解除
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
                         asOnClick_cancelItem(this);
                     }

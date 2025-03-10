@@ -505,7 +505,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '計算式を一時保存しました。';
             if ($meisaiFormData['hidItemName'] !== '') {
-                $resultMessage = 'ヘッダ項目名：' . $meisaiFormData['hidItemName'] . '　' . $resultMessage;
+                $resultMessage = '出力項目名：' . $meisaiFormData['hidItemName'] . '　' . $resultMessage;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理エラー', $e);
