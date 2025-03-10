@@ -28,7 +28,6 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
- * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
@@ -112,7 +111,6 @@ class SelectboxUserDao extends BaseSelectboxDao
      *                        'searchUser_userId'     => 'ユーザID',
      *                        'searchUser_userName'   => 'ユーザ名',
      *                        'searchUser_belongName' => '本部・店舗・営業所名',
-     *                        'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -127,7 +125,6 @@ class SelectboxUserDao extends BaseSelectboxDao
             'searchUser_userId'     => '',
             'searchUser_userName'   => '',
             'searchUser_belongName' => '',
-            'requireSafetyModule' => '0',
         ];
 
         $searchUserTypeList = explode(',', $criteria['searchUserType']);
@@ -138,38 +135,8 @@ class SelectboxUserDao extends BaseSelectboxDao
                 //管理者はサポート無し
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
-                //（Rev 25.3.10に実装）
-                if ($criteria["requireSafetyModule"] === "1") {
-                    $sql = <<<SQL
-SELECT DISTINCT
-[M_ユーザ].[ﾕｰｻﾞID]
-,[M_仕入先営業所].[営業所名称] AS 所属名称
-,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
-FROM [M_ユーザ] WITH(NOLOCK)
-LEFT JOIN [M_仕入先] WITH(NOLOCK)
-  ON [M_仕入先].[仕入先CD] = [M_ユーザ].[企業CD]
-LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
-  ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
-  AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
-LEFT JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]
-  AND [M_ユーザ].[企業CD] = [M_ﾒﾆｭｰ管理].[企業CD]
-LEFT JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
-  ON [M_ユーザ].[利用者区分] = [M_ﾒﾆｭｰ定義].[GPID]
-  AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID]
-WHERE [M_仕入先].[仕入先CD] = :kigyoCode
-  AND [M_ユーザ].[利用者区分] = 2
-  AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-  AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
-  AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
-  AND [M_ﾒﾆｭｰ定義].[ｸﾞﾙｰﾌﾟ名称] = '食の安心情報'
-  AND ([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] <> '' AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] IS NOT NULL)
-ORDER BY
-  [M_ユーザ].[ﾕｰｻﾞID]
-SQL;
-                } else {
-                    //（Rev 23.7.11に実装）
-                    $sql = <<<SQL
+                //（Rev 23.7.11に実装）
+                $sql = <<<SQL
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_仕入先営業所].[営業所名称] AS 所属名称
@@ -188,40 +155,10 @@ WHERE [M_仕入先].[仕入先CD] = :kigyoCode
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
-                }
                 break;
 
             case UserType::HONBU:
             case UserType::TENPO:
-            if ($criteria["requireSafetyModule"] === "1") {
-                //（Rev 25.3.10に実装）
-                $sql = <<<SQL
-SELECT DISTINCT
- [M_ユーザ].[ﾕｰｻﾞID]
-,[M_店舗].[店舗名称] AS 所属名称
-,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
-FROM [M_ユーザ] WITH(NOLOCK)
-INNER JOIN [M_店舗] WITH(NOLOCK)
-   ON [M_店舗].[企業CD] = [M_ユーザ].[企業CD]
-  AND [M_店舗].[店舗CD] = [M_ユーザ].[店舗CD]
-LEFT JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]
-  AND [M_ユーザ].[企業CD] = [M_ﾒﾆｭｰ管理].[企業CD]
-LEFT JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
-  ON [M_ユーザ].[利用者区分] = [M_ﾒﾆｭｰ定義].[GPID]
-  AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID]
-WHERE [M_店舗].[企業CD] = :kigyoCode
-  AND [M_店舗].[店舗CD] = :tenpoCode
-  AND [M_ユーザ].[利用者区分] IN (3, 4)
-  AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-  AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
-  AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
-  AND [M_ﾒﾆｭｰ定義].[ｸﾞﾙｰﾌﾟ名称] = '食の安心情報'
-  AND ([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] <> '' AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] IS NOT NULL)
-ORDER BY
- [M_ユーザ].[ﾕｰｻﾞID]
-SQL;
-            } else {
                 //OK（Rev 18.12.25に実装）
                 $sql = <<<SQL
 SELECT
@@ -241,7 +178,6 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
 ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
-            }
             if ($aspitSession->workUserType() === UserType::HONBU) {
                     $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode', '', $sql);
                 }
@@ -268,33 +204,8 @@ SQL;
                 //SVRはサポート無し
                 throw new AspitUnexpectedException();
             case UserType::MAKER:
-                if ($criteria["requireSafetyModule"] === "1") {
-                    //（Rev 25.3.10に実装）
-                    $sql = <<<SQL
-SELECT DISTINCT
- [M_ユーザ].[ﾕｰｻﾞID]
-,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
-FROM [M_ユーザ] WITH(NOLOCK)
-INNER JOIN [M_ﾒｰｶｰ] WITH(NOLOCK)
-  ON [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = [M_ユーザ].[企業CD]
-LEFT JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]
-  AND [M_ユーザ].[企業CD] = [M_ﾒﾆｭｰ管理].[企業CD]
-LEFT JOIN [M_ﾒﾆｭｰ定義] WITH(NOLOCK)
-  ON [M_ユーザ].[利用者区分] = [M_ﾒﾆｭｰ定義].[GPID]
-  AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ定義].[ﾒﾆｭｰID]
-WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
-  AND [M_ユーザ].[利用者区分] = 6
-  AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
-  AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
-  AND [M_ﾒﾆｭｰ定義].[ｸﾞﾙｰﾌﾟ名称] = '食の安心情報'
-  AND ([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] <> '' AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] IS NOT NULL)
-ORDER BY
-  [M_ユーザ].[ﾕｰｻﾞID]
-SQL;
-                } else {
-                    //（Rev 23.7.11に実装）
-                    $sql = <<<SQL
+                //（Rev 23.7.11に実装）
+                $sql = <<<SQL
 SELECT
  [M_ユーザ].[ﾕｰｻﾞID]
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
@@ -308,7 +219,6 @@ WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
-                }
                 break;
             default:
                 throw new AspitUnexpectedException();
