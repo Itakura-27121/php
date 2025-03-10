@@ -178,7 +178,7 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
 ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
-            if ($aspitSession->workUserType() === UserType::HONBU) {
+                if ($aspitSession->workUserType() === UserType::HONBU) {
                     $sql = str_replace('AND [M_店舗].[店舗CD] = :tenpoCode', '', $sql);
                 }
                 $list = [];
