@@ -191,13 +191,11 @@ UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
-        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
         $stmt->bindStrValue('outputType', $criteria['outputType']);
         //UPDATE実行
         $stmt->executeSql();
@@ -228,13 +226,11 @@ UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
-        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
 
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('totalOutput', $criteria['totalOutput']);
@@ -273,7 +269,6 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
 WHERE
   作成日時 = :createDateTime
   AND AspitId = :aspitId
-  AND パターンCD = :patternCode
   AND 項目CD = :itemCode
 SQL;
 
@@ -281,7 +276,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $meisaiFormData['hidCreateDateTime']);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('patternCode', $meisaiFormData['hidPatternCode']);
         $stmt->bindIntValue('itemCode', $meisaiFormData['hidItemCode']);
         return $stmt->selectArrayData();
     }
@@ -333,7 +327,7 @@ SQL;
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
         $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
-        $this->deletePatternDetailCalculationWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidPatternCode'], $meisaiFormData['hidItemCode']);
+        $this->deletePatternDetailCalculationWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidItemCode']);
 
         for ($colIndex = 1; $colIndex <= self::MAX_COL_INDEX; $colIndex++) {
             //計算入力値が非活性の場合、規定値をセット
@@ -426,26 +420,26 @@ SQL;
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]の登録処理（DELETE-INSERT）
         //削除
         $this->logger->debug('Tmfj60Dao->deletePatternWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]削除');
-        $this->deletePatternWork($criteria['createDateTime'], $criteria['patternCode']);
+        $this->deletePatternWork($criteria['createDateTime']);
         //登録
         $this->logger->debug('Tmfj60Dao->insertPatternWorkFromMaster：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]登録');
-        $this->insertPatternWorkFromMaster($criteria['createDateTime'], $criteria['patternCode']);
+        $this->insertPatternWorkFromMaster($criteria['createDateTime'], $criteria['patternCode'], $criteria['shoriMode']);
 
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]の登録処理（DELETE-INSERT）
         //削除
         $this->logger->debug('Tmfj60Dao->deletePatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
-        $this->deletePatternDetailWork($criteria['createDateTime'], $criteria['patternCode'], '');
+        $this->deletePatternDetailWork($criteria['createDateTime'], '');
         //登録
         $this->logger->debug('Tmfj60Dao->insertPatternDetailWorkFromMaster：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録');
-        $this->insertPatternDetailWorkFromMaster($criteria['createDateTime'], $criteria['patternCode']);
+        $this->insertPatternDetailWorkFromMaster($criteria['createDateTime'], $criteria['patternCode'], $criteria['shoriMode']);
 
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の登録処理（DELETE-INSERT）
         //削除
         $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
-        $this->deletePatternDetailCalculationWork($criteria['createDateTime'], $criteria['patternCode'], '');
+        $this->deletePatternDetailCalculationWork($criteria['createDateTime'], '');
         //登録
         $this->logger->debug('Tmfj60Dao->insertPatternDetailCalculationWorkFromMaster：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録');
-        $this->insertPatternDetailCalculationWorkFromMaster($criteria['createDateTime'], $criteria['patternCode']);
+        $this->insertPatternDetailCalculationWorkFromMaster($criteria['createDateTime'], $criteria['patternCode'], $criteria['shoriMode']);
 
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]の登録処理（DELETE-INSERT）
         //削除
@@ -461,24 +455,21 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード削除処理。
      *
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deletePatternWork(string $createDateTime, string $patternCode)
+    private function deletePatternWork(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]
 WHERE [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[AspitId] = :aspitId
 AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[作成日時] = :createDateTime
-AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD] = :patternCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         //DELETE実行
         $stmt->executeSql();
     }
@@ -487,10 +478,11 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]登録処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
+     * @param string $patternCode    [パターンCD]
+     * @param string $shoriMode
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertPatternWorkFromMaster(string $createDateTime, string $patternCode)
+    private function insertPatternWorkFromMaster(string $createDateTime, string $patternCode, string $shoriMode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -527,6 +519,10 @@ FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
 SQL;
+        if ($shoriMode === self::SHORI_MODE_COPY) {
+            //パターンCDはNULL
+            $sql = str_replace(', パターンCD', '', $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -541,18 +537,16 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード削除処理。
      *
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
      * @param string $itemCode       [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[項目CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deletePatternDetailWork(string $createDateTime, string $patternCode, string $itemCode)
+    private function deletePatternDetailWork(string $createDateTime, string $itemCode)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]
 WHERE [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[AspitId] = :aspitId
 AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時] = :createDateTime
-AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD] = :patternCode
 SQL;
 
         if ($itemCode !== '') {
@@ -563,7 +557,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         if ($itemCode !== '') {
             $stmt->bindIntValue('itemCode', $itemCode);
         }
@@ -575,10 +568,11 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]登録処理。
      *
      * @param string $createDateTime 作成日時
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
+     * @param string $patternCode    [パターンCD]
+     * @param string $shoriMode
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertPatternDetailWorkFromMaster(string $createDateTime, string $patternCode)
+    private function insertPatternDetailWorkFromMaster(string $createDateTime, string $patternCode, string $shoriMode)
     {
         /** @noinspection SqlResolve 「sys」の警告回避の為 */
         //SQL構築
@@ -616,7 +610,10 @@ ON M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目名 = MNT_売上報告ﾒ�
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode
 SQL;
-
+        if ($shoriMode === self::SHORI_MODE_COPY) {
+            //パターンCDはNULL
+            $sql = str_replace(', パターンCD', '', $sql);
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
@@ -630,18 +627,16 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード削除処理。
      *
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
      * @param string $itemCode       [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[項目CD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deletePatternDetailCalculationWork(string $createDateTime, string $patternCode, string $itemCode)
+    private function deletePatternDetailCalculationWork(string $createDateTime, string $itemCode)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]
 WHERE [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[AspitId] = :aspitId
 AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[作成日時] = :createDateTime
-AND [dbo].[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD] = :patternCode
 SQL;
 
         if ($itemCode !== '') {
@@ -652,7 +647,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         if ($itemCode !== '') {
             $stmt->bindIntValue('itemCode', $itemCode);
         }
@@ -665,9 +659,10 @@ SQL;
      *
      * @param string $createDateTime 作成日時
      * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
+     * @param string $shoriMode
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertPatternDetailCalculationWorkFromMaster(string $createDateTime, string $patternCode)
+    private function insertPatternDetailCalculationWorkFromMaster(string $createDateTime, string $patternCode, string $shoriMode)
     {
         //SQL構築
         $sql = <<<SQL
@@ -698,6 +693,10 @@ FROM M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
 WHERE
   M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.パターンCD = :patternCode
 SQL;
+        if ($shoriMode === self::SHORI_MODE_COPY) {
+            //パターンCDはNULL
+            $sql = str_replace(', パターンCD', '', $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -790,10 +789,10 @@ SQL;
                 if ($criteria['hidMeisaiDeletedFlg_' . $i] === '1') {
                     //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除
                     $this->logger->debug('Tmfj60Dao->deletePatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]削除');
-                    $this->deletePatternDetailWork($criteria['hidCreateDateTime'], $criteria['hidPatternCode'], $criteria['hidItemCode_' . $i]);
+                    $this->deletePatternDetailWork($criteria['hidCreateDateTime'], $criteria['hidItemCode_' . $i]);
                     //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
                     $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
-                    $this->deletePatternDetailCalculationWork($criteria['hidCreateDateTime'], $criteria['hidPatternCode'], $criteria['hidItemCode_' . $i]);
+                    $this->deletePatternDetailCalculationWork($criteria['hidCreateDateTime'], $criteria['hidItemCode_' . $i]);
                 } else {
                     //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新
                     $this->logger->debug('Tmfj60Dao->updatePatternDetailWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新');
@@ -812,10 +811,10 @@ SQL;
             //ソート
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]更新(ソート)
             $this->logger->debug('Tmfj60Dao->updatePatternDetailWork_CalculationForSort：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]更新(ソート)');
-            $this->updatePatternDetailWork_CalculationForSort($criteria['hidCreateDateTime'], $criteria['hidPatternCode']);
+            $this->updatePatternDetailWork_CalculationForSort($criteria['hidCreateDateTime']);
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新(ソート)
             $this->logger->debug('Tmfj60Dao->updatePatternDetailWorkForSort：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新(ソート)');
-            $this->updatePatternDetailWorkForSort($criteria['hidCreateDateTime'], $criteria['hidPatternCode']);
+            $this->updatePatternDetailWorkForSort($criteria['hidCreateDateTime']);
         }
         if ($moveMotoStep === '4') {
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
@@ -857,7 +856,6 @@ SQL;
         }
         $sql .= ' WHERE AspitId = :aspitId';
         $sql .= ' AND 作成日時 = :createDateTime';
-        $sql .= ' AND パターンCD = :patternCode';
         $sql .= ' AND 項目CD = :itemCode';
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -883,7 +881,6 @@ SQL;
         }
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
-        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
         $stmt->bindIntValue('itemCode', $criteria['hidItemCode_' . $idx]);
         //UPDATE実行
         $stmt->executeSql();
@@ -960,10 +957,9 @@ SQL;
     /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]レコード更新処理。(ソート用)
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式].[パターンCD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updatePatternDetailWork_CalculationForSort(string $createDateTime, string $patternCode)
+    private function updatePatternDetailWork_CalculationForSort(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -974,25 +970,21 @@ INNER JOIN (
   SELECT
      AspitId
      , 作成日時
-     , パターンCD
      , RANK() OVER (ORDER BY wk項目順, 項目名, 項目CD) 新項目CD
      , 項目CD 旧項目CD
   FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   WHERE
     AspitId = :aspitId
     AND 作成日時 = :createDateTime
-    AND パターンCD = :patternCode
 ) TMP_詳細
   ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.AspitId = TMP_詳細.AspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.作成日時 = TMP_詳細.作成日時
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.パターンCD = TMP_詳細.パターンCD
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.項目CD = TMP_詳細.旧項目CD
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         //UPDATE実行
         $stmt->executeSql();
     }
@@ -1001,10 +993,9 @@ SQL;
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード更新処理。(ソート用)
      *
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[ﾊﾟﾀｰﾝCD]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updatePatternDetailWorkForSort(string $createDateTime, string $patternCode)
+    private function updatePatternDetailWorkForSort(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -1016,19 +1007,16 @@ FROM (
     RANK() OVER (ORDER BY wk項目順, 項目名, 項目CD) 項目順
     , AspitId
     , 作成日時
-    , パターンCD
     , 項目CD
     , wk項目順
   FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   WHERE
     AspitId = :aspitId
     AND 作成日時 = :createDateTime
-    AND パターンCD = :patternCode
 ) AS TMP
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = TMP.AspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = TMP.作成日時
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = TMP.パターンCD
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目CD = TMP.項目CD
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.wk項目順 = TMP.wk項目順
 SQL;
@@ -1036,7 +1024,6 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         //UPDATE実行
         $stmt->executeSql();
     }
@@ -1044,11 +1031,10 @@ SQL;
     /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]レコード取得処理。
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ].[パターンCD]
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectPatternWork(string $createDateTime, string $patternCode): array
+    public function selectPatternWork(string $createDateTime): array
     {
         try {
             //SQL構築
@@ -1068,13 +1054,11 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   AspitId = :aspitId
   AND 作成日時 = :createDateTime
-  AND パターンCD = :patternCode
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindStrValue('createDateTime', $createDateTime);
-            $stmt->bindIntValue('patternCode', $patternCode);
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
@@ -1108,11 +1092,10 @@ SQL;
     /**
      * [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]レコード取得処理。
      * @param string $createDateTime [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[作成日時]
-     * @param string $patternCode    [WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細].[パターンCD]
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectPatternDetailWork(string $createDateTime, string $patternCode): array
+    public function selectPatternDetailWork(string $createDateTime): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1134,19 +1117,16 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   LEFT JOIN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
     ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId
     AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時
-    AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD
   LEFT JOIN MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
     ON MNT_売上報告ﾒｰﾙ項目.項目名 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目名
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = :createDateTime
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternCode', $patternCode);
         return $stmt->selectArrayData();
     }
     //endregion
@@ -1324,13 +1304,11 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = :createDateTime_2
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.パターンCD = :patternCode
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('patternCode', $criteria['hidPatternCode']);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
@@ -1366,7 +1344,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 (
 , 更新日付
 )
 SELECT
-:patternCode_1
+:patternCode
 , 項目CD
 , 出力項目名
 , 項目名
@@ -1380,13 +1358,11 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = :createDateTime_2
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.パターンCD = :patternCode_2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('patternCode_1', $patternCode);
-        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindIntValue('patternCode', $patternCode);
         $stmt->bindStrValue('userId_1', $aspitSession->logonUserId());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);
@@ -1419,7 +1395,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 (
 , 更新日付
 )
 SELECT
-:patternCode_1
+:patternCode
 , 項目CD
 , 計算項目順
 , 計算項目名
@@ -1433,13 +1409,11 @@ FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.作成日時 = :createDateTime_2
-  AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.パターンCD = :patternCode_2
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('patternCode_1', $patternCode);
-        $stmt->bindIntValue('patternCode_2', $criteria['hidPatternCode']);
+        $stmt->bindIntValue('patternCode', $patternCode);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
         $stmt->bindStrValue('createDateTime_1', date_create_immutable()->format(DateTimeUtility::DATE_TIME));
         $stmt->bindStrValue('createDateTime_2', $criteria['hidCreateDateTime']);

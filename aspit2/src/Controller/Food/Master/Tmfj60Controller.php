@@ -187,10 +187,10 @@ class Tmfj60Controller extends BaseAspitMasterController
             }
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-            $pattern = $dao->selectPatternWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
+            $pattern = $dao->selectPatternWork($searchFormData['createDateTime']);
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadSelectingItem：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
-            $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime'], $searchFormData['patternCode']);
+            $patternDetail = $dao->selectPatternDetailWork($searchFormData['createDateTime']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfj60Controller->loadSelectingItem：HTML読み込みデータ取得処理エラー', $e);
@@ -224,10 +224,10 @@ class Tmfj60Controller extends BaseAspitMasterController
             $dao->updateWorkTableForPatternDetail($searchFormData);
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadDetailSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ]のレコード取得');
-            $pattern = $dao->selectPatternWork($searchFormData['hidCreateDateTime'], $searchFormData['hidPatternCode']);
+            $pattern = $dao->selectPatternWork($searchFormData['hidCreateDateTime']);
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadDetailSetting：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]のレコード取得');
-            $patternDetail = $dao->selectPatternDetailWork($searchFormData['hidCreateDateTime'], $searchFormData['hidPatternCode']);
+            $patternDetail = $dao->selectPatternDetailWork($searchFormData['hidCreateDateTime']);
             //[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のレコード取得
             $this->logger->debug('Tmfj60Controller->loadDetailSetting：[M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_変換区分表]のレコード取得');
             $convertListForSelect = $dao->selectDataConvertKubun();
@@ -379,7 +379,6 @@ class Tmfj60Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfj60Controller->loadLayerMailSamples：メール本文サンプルレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $dao = new Tmfj60Dao($this);
         $meisaiFormData = $this->request->getData()
             + [
                 'salesRanking_1day'  => '0',
@@ -505,7 +504,7 @@ class Tmfj60Controller extends BaseAspitMasterController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '計算式を一時保存しました。';
             if ($meisaiFormData['hidItemName'] !== '') {
-                $resultMessage = 'ヘッダ項目名：' . $meisaiFormData['hidItemName'] . '　' . $resultMessage;
+                $resultMessage = '出力項目名：' . $meisaiFormData['hidItemName'] . '　' . $resultMessage;
             }
         } catch (AspitException $e) {
             $this->logger->error('Tmfj60Controller->updateFormulaSetting：計算式設定更新処理エラー', $e);

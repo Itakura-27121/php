@@ -147,7 +147,7 @@ function afOnloadOnce() { // jshint ignore:line
                     //ステップ２：追加
                     asOnClick_addItem(this);
                 } else if ($(this).hasClass("cancelItem")) {
-                    //ステップ２：解除
+                    //ステップ２、ステップ３：解除
                     if (confirm(getAspitMessage(CODE_CONFIRM_DESELECT))) {
                         asOnClick_cancelItem(this);
                     }
@@ -204,13 +204,14 @@ function afOnloadOnce() { // jshint ignore:line
      */
     //ステップ２：出力形式により選択可能項目を制御
     $(document).on("change", ".outputTypeRadio", function () {
-        let $xOutputType = $("input:radio[name='outputType']:checked");
+        let $xOutputTypeChecked = $("input:radio[name='outputType']:checked");
+        let $xHidOutputType = $("#hidOutputType");
         let $xLoadSelectingItemMoto = $("#detailTable_loadSelectingItem_moto");
         let $xLoadSelectingItemSelected = $("#detailTable_loadSelectingItem_selected");
 
-        if ($xOutputType.val() !== "1") {
+        if ($xOutputTypeChecked.val() !== "1") {
             if (confirm("PDF、CSVに出力不可の項目が選択できなくなります。変更してよろしいですか？")) {
-                if ($xOutputType.val() === "2") {
+                if ($xOutputTypeChecked.val() === "2") {
                     //PDF添付を選択の場合
                     //選択可能項目部
                     $xLoadSelectingItemMoto.find(".csvDisplayNone").each(function () {
@@ -237,12 +238,17 @@ function afOnloadOnce() { // jshint ignore:line
                         asOnClick_cancelItem(this);
                     });
                 }
+                $xHidOutputType.val($xOutputTypeChecked.val());
+            } else {
+                document.getElementById("outputtype-" + $xOutputTypeChecked.val()).checked = false;
+                document.getElementById("outputtype-" + $xHidOutputType.val()).checked = true;
             }
         } else {
             //メール本文を選択の場合
             $xLoadSelectingItemMoto.find(".pdfDisplayNone, csvDisplayNone").each(function () {
                 $("#trListMeisai_" + this.id).removeClass("display-none");
             });
+            $xHidOutputType.val($xOutputTypeChecked.val());
         }
     });
 
