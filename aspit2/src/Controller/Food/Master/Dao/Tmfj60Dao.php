@@ -115,7 +115,7 @@ SQL;
     //region loadSelectingItem関連のサンプルメソッド群
 
     /**
-     * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
+     * [MNT_売上報告ﾒｰﾙ項目]レコード取得処理。
      * 選択元項目リストを取得する。
      * @param string $outputUnitKubun 出力単位区分
      * @return array

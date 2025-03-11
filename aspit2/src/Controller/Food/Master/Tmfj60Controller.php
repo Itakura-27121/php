@@ -166,8 +166,8 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         try {
-            //[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得
-            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_売上ﾃﾞｰﾀDL項目]のレコード取得');
+            //[MNT_売上報告ﾒｰﾙ項目]のレコード取得
+            $this->logger->debug('Tmfj60Controller->loadSelectingItem：[MNT_売上報告ﾒｰﾙ項目]のレコード取得');
             $itemList = $dao->selectItemList($searchFormData['outputUnitKubun']);
             if ($searchFormData['moveMotoStep'] === '3' || $searchFormData['moveMotoStep'] === '2') {
                 //STEP3から戻ってきた場合またはSTEP2で並び替えの場合

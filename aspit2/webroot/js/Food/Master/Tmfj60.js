@@ -487,6 +487,20 @@ function as_loadSelectingItem_success(responseText, textStatus, jqXHR) {
     if ($xResultCodeLoadSelectingItem.val() - 0 !== CODE_SUCCESSFUL) {
         $("#resultContainer").removeClass("criteria-group-content").empty();
     }
+    //出力形式による表示項目制御
+    let $xLoadSelectingItemMoto = $("#detailTable_loadSelectingItem_moto");
+    switch ($("input:radio[name='outputType']:checked").val()) {
+        case "2":
+            $xLoadSelectingItemMoto.find(".pdfDisplayNone").each(function () {
+                $("#trListMeisai_" + this.id).addClass("display-none");
+            });
+            break;
+        case "3":
+            $xLoadSelectingItemMoto.find(".csvDisplayNone").each(function () {
+                $("#trListMeisai_" + this.id).addClass("display-none");
+            });
+            break;
+    }
 }
 
 /**
