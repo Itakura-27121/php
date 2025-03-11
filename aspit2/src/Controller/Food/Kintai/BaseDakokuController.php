@@ -972,7 +972,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             }
                         }
                         // 前回[B_応援実績F]の応援終了時間を更新
-                        $dao->updateBOuenF_OuenTimeT($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
+                        //TODO: $dao->updateBOuenF_OuenTimeT($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
 
                         // 勤怠実績応援区分に依存で休憩登録
                         switch ($employeeInfo->getKintaiOuenKubun()) {
@@ -988,11 +988,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         // 入店打刻店舗が所属店舗と異なる場合 ⇒ 応援開始の登録を行う
                         $storeInTime = '';
                         $storeInDakokuDateTime = '';
-                        if ($dao->selectExistsBOuen9999($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime)) {
-                            //カウント打刻が先行して存在する場合、必ず応援開始登録
-                            $storeInTime = $roundTime;
-                            $storeInDakokuDateTime = $dakokuTimeWithoutSec;
-                        }
+                        //TODO: $dao->selectExistsBOuen9999()の実装
+//                        if ($dao->selectExistsBOuen9999($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime)) {
+//                            //カウント打刻が先行して存在する場合、必ず応援開始登録
+//                            $storeInTime = $roundTime;
+//                            $storeInDakokuDateTime = $dakokuTimeWithoutSec;
+//                        }
                         if ($tenpoCode !== $dakokuTenpoCode ||
                             $bushoCode !== $changeBushoCode) {
                             switch ($employeeInfo->getKintaiOuenKubun()) {
@@ -1011,7 +1012,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
                         if ($storeInTime) {
                             // 応援開始データ登録
-                            $dao->insertBOuenF_OuenTimeF($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
+                            //TODO: $dao->insertBOuenF_OuenTimeF($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
                         }
 
                         // 入店打刻終了
