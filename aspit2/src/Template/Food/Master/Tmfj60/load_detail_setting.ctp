@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="criteria-cell-label">ランキング数</td>
             <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => h($pattern['ランキング数'])]); ?>
+                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => (h($pattern['ランキング数'] === '0' ? '' : $pattern['ランキング数']))]); ?>
                 ※空欄時は全店出力
             </td>
         </tr>

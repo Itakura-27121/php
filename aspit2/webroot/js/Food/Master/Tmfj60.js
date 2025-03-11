@@ -749,6 +749,7 @@ function asOnClick_loadDetailSetting() {
 function afValidate_loadDetailSettingForm(vMoveFlag) {
     let xIdx;
     let $xPatternName = $("#patternName");
+    let $xRankingCount = $("#rankingCount");
     let $xHidPatternDetailListCnt = $("#hidPatternDetailListCnt");
 
     //パターン名：必須チェック
@@ -759,7 +760,10 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
     if (!aspit.validateMaxLength($xPatternName, "パターン名", 50)) {
         return false;
     }
-
+    //ランキング数チェック
+    if (!aspit.validateNumeric($xRankingCount, "ランキング数", 2, 0, 1)) {
+        return false;
+    }
     //説明：最大長チェック
     if (!aspit.validateMaxLength($("#patternDescription"), "説明", 100)) {
         return false;
@@ -768,12 +772,14 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
         if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
             continue;
         }
-
         //出力項目名：最大長チェック
         if (!aspit.validateMaxLength($("#outputItemName_" + xIdx), "出力項目名", 50, {"removeComma": true})) {
             return false;
         }
-
+        //接尾語：最大長チェック
+        if (!aspit.validateMaxLength($("#suffix_" + xIdx), "接尾語", 50, {"removeComma": true})) {
+            return false;
+        }
         //小数点以下端数処理桁数・処理区分の相互必須チェック
         if ($("#hidItemType_" + xIdx).val() === "4") {
             //項目型が「計算式」の場合
@@ -1175,6 +1181,11 @@ function asOnClick_loadLayerMailSamples() {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
+
+    //入力内容を検証する
+    if (!afValidate_loadDetailSettingForm(true)) {
+        return;
+    }
 
     let xHidPatternDetailListCnt = $("#hidPatternDetailListCnt").val() - 0;
     let xHidAddCount = $("#hidAddCount").val() - 0;

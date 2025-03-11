@@ -231,13 +231,12 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
-
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('totalOutput', $criteria['totalOutput']);
         $stmt->bindIntValue('sort', $criteria['sort']);
         $stmt->bindIntValue('salesRanking1dayFlag', $criteria['salesRanking_1day']);
         $stmt->bindIntValue('salesRankingTotalFlag', $criteria['salesRanking_total']);
-        $stmt->bindIntValue('rankingCount', $criteria['rankingCount']);
+        $stmt->bindIntValue('rankingCount', ($criteria['rankingCount'] !== '' ? $criteria['rankingCount'] : 0));
         $stmt->bindStrValue('description', $criteria['patternDescription']);
         //UPDATE実行
         $stmt->executeSql();
