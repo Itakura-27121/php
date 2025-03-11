@@ -115,7 +115,7 @@ SQL;
     //region loadSelectingItem関連のサンプルメソッド群
 
     /**
-     * [MNT_売上ﾃﾞｰﾀDL項目]レコード取得処理。
+     * [MNT_売上報告ﾒｰﾙ項目]レコード取得処理。
      * 選択元項目リストを取得する。
      * @param string $outputUnitKubun 出力単位区分
      * @return array
@@ -231,13 +231,12 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $criteria['hidCreateDateTime']);
-
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('totalOutput', $criteria['totalOutput']);
         $stmt->bindIntValue('sort', $criteria['sort']);
         $stmt->bindIntValue('salesRanking1dayFlag', $criteria['salesRanking_1day']);
         $stmt->bindIntValue('salesRankingTotalFlag', $criteria['salesRanking_total']);
-        $stmt->bindIntValue('rankingCount', $criteria['rankingCount']);
+        $stmt->bindIntValue('rankingCount', ($criteria['rankingCount'] !== '' ? $criteria['rankingCount'] : 0));
         $stmt->bindStrValue('description', $criteria['patternDescription']);
         //UPDATE実行
         $stmt->executeSql();
