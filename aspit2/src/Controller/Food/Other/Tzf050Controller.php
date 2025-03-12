@@ -211,7 +211,7 @@ class Tzf050Controller extends BaseAspitOtherController
             }, $dao->getConnectionNo());
 
             //・ASPIT使用状況測定データ集計バッチを起動： TZP050/TZP050.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TZP050' . DS . 'TZP050.exe ' . $shoriId . ' ' . $batchSqlId;
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TZP050' . DS . 'TZP050.exe ' . $shoriId . ' ' . $batchSqlId . ' ' . $userId;
             $this->logger->debug('Tzf050Controller->kickExeDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
