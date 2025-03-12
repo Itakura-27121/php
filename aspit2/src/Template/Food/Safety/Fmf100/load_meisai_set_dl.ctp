@@ -73,29 +73,32 @@ use App\View\AspitFoodView;
         <td class="criteria-cell-label">商品情報ﾌｧｲﾙ名
             <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('shohin', 50, ['value' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('shohin', 50, ['value' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">ITF情報ﾌｧｲﾙ名
             <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('itf', 50, ['value' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('itf', 50, ['value' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">内訳情報ﾌｧｲﾙ名
             <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('breakdown', 50, ['value' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('breakdown', 50, ['value' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
         <td class="criteria-cell-label">画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
             <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('attached', 50, ['value' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?> <span
-                    class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('attached', 50, ['value' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
@@ -107,7 +110,8 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">食材情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('shokuzai', 50, ['value' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('shokuzai', 50, ['value' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>

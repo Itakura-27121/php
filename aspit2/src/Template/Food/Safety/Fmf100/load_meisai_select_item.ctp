@@ -181,7 +181,9 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
                     <td class="criteria-cell-label center select">選択</td>
-                    <td class="criteria-cell-label center">UL</td>
+                    <?php if ($requestData["pageType"] === "DL"): ?>
+                        <td class="criteria-cell-label center">UL</td>
+                    <?php endif; ?>
                 </tr>
                 </thead>
                 <tbody>
@@ -211,9 +213,11 @@ use App\View\AspitFoodView;
                                 <span style="display:none;">済</span>
                             <?php endif; ?>
                         </td>
-                        <td class="table-cell-center">
-                            <?= h($row['UL項目区分名称']) ?>
-                        </td>
+                        <?php if ($requestData["pageType"] === "DL"): ?>
+                            <td class="table-cell-center">
+                                <?= h($row['UL項目区分名称']) ?>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
@@ -240,9 +244,11 @@ use App\View\AspitFoodView;
                             </div>
                             <span style="display:none;">済</span>
                         </td>
-                        <td class="table-cell-center">
-                            <?= h($row['UL項目区分名称']) ?>
-                        </td>
+                        <?php if ($requestData["pageType"] === "DL"): ?>
+                            <td class="table-cell-center">
+                                <?= h($row['UL項目区分名称']) ?>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
                 <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
@@ -270,9 +276,11 @@ use App\View\AspitFoodView;
                                 </div>
                                 <span style="display:none;">済</span>
                             </td>
-                            <td class="table-cell-center">
-                                <?= h($row['UL項目区分名称']) ?>
-                            </td>
+                            <?php if ($requestData["pageType"] === "DL"): ?>
+                                <td class="table-cell-center">
+                                    <?= h($row['UL項目区分名称']) ?>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>

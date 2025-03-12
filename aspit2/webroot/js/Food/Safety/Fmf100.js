@@ -614,7 +614,9 @@ function asClickAddAllButton() {
     $("#selectTable .select-button:visible").each(function (index, elem) {
         str = $(elem).data("add");
         $clone = $(elem).parents(".addRow").clone();
-        $clone.find("td:eq(3)").remove(); //カラム列「UL」を除く
+        if (pageType === "DL") {
+            $clone.find("td:last").remove(); //カラム列「UL」を除く
+        }
         $clone.removeClass("addRow");
         //ボタンの変更
         $clone.find(".select-button").removeData("add").html("解除").next().hide();
@@ -652,7 +654,9 @@ function asClickAddButton($target) {
     let str = $target.data("add");
     let pageType = $("#pageType").val();
     let $clone = $target.parents(".addRow").clone();
-    $clone.find("td:eq(3)").remove(); //カラム列「UL」を除く
+    if (pageType === "DL") {
+        $clone.find("td:last").remove(); //カラム列「UL」を除く
+    }
 
     //必須項目選択テーブルの行を表示
     $clone.removeClass("addRow");

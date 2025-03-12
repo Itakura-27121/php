@@ -49,8 +49,7 @@ use App\View\AspitFoodView;
                                     編集
                                 </div>
                             <?php endif; ?>
-                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>"
-                                 data-action="duplicate">
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
                                 複写
                             </div>
                             <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
