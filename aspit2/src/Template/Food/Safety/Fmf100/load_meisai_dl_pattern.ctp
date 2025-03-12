@@ -12,6 +12,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $meisaiData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
 
@@ -32,6 +33,7 @@ use App\View\AspitFoodView;
                 <td class="attached">画像添付ファイル情報</td>
                 <td class="imageOutputPattern">画像ファイル名<br>出力パターン</td>
                 <td class="shokuzai">食材情報</td>
+                <td class="enabledUpload">UL可能</td>
             </tr>
             </thead>
             <tbody>
@@ -41,13 +43,22 @@ use App\View\AspitFoodView;
                         <span><?= h($row['パターン名']) ?></span>
                     </td>
                     <td class="control center">
-                        <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
-                            <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">編集</div>
-                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写</div>
-                            <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">削除</div>
-                        <?php else: ?>
-                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">複写</div>
-                        <?php endif; ?>
+                        <div class="button-container">
+                            <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
+                                <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">
+                                    編集
+                                </div>
+                            <?php endif; ?>
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>"
+                                 data-action="duplicate">
+                                複写
+                            </div>
+                            <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
+                                <div class="text-button normal-button deletePattern" data-id="<?= h($row['パターンID']) ?>">
+                                    削除
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </td>
                     <td class="fileType center">
                         <span><?= h($row['ファイル形式']) ?></span>
@@ -75,6 +86,9 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="shokuzai">
                         <span><?= h($row['食材情報ファイル名']) ?></span>
+                    </td>
+                    <td class="enabledUpload table-cell-center">
+                        <span><?= h($row['UL可能真偽'] ? '〇' : '') ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>
