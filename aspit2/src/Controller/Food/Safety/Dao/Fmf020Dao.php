@@ -2170,6 +2170,7 @@ SQL;
     /**
      * 最終確認日付のチェック処理。
      *
+     * @param array $requestData 画面からの引継ぎパラメータ
      * @return string メッセージ
      * @throws AspitDatabaseException DBエラー発生時
      */
