@@ -89,7 +89,10 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionResetCriteria":
                 //入力リセット（抽出条件コンテンツ）
                 if (confirm("抽出条件をリセットしてよろしいですか？")) {
-                    asOnClick_loadCriteriaSetting();
+                    let $xResetFlag = $("#resetFlag");
+                    $xResetFlag.val("1");
+                    as_loadCriteriaSetting(aspit.getFormData(patternSelectForm, null, null));
+                    $xResetFlag.val("0");
                 }
                 break;
             case "backToStep1_top":

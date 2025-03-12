@@ -815,7 +815,7 @@ SQL;
             $this->logger->debug('Tmfj60Dao->updatePatternDetailWorkForSort：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細]更新(ソート)');
             $this->updatePatternDetailWorkForSort($criteria['hidCreateDateTime']);
         }
-        if ($moveMotoStep === '4') {
+        if ($moveMotoStep === '4' && $criteria['resetFlag'] !== '1') {
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除
             $this->logger->debug('Tmfj60Dao->deleteCriteriaTenpoWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ_抽出条件_選択店舗]削除');
             $this->deleteCriteriaTenpoWork($criteria['hidCreateDateTime']);
