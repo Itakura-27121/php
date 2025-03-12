@@ -347,7 +347,7 @@ SQL;
                 throw new AspitUnexpectedException();
             case UserType::SHIIRE:
                 $sql = <<<SQL
-SELECT DISTINCT
+SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
 ,[M_企業].[企業名称] AS 企業名称
@@ -357,18 +357,21 @@ INNER JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[企業CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_企業] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_企業].[企業CD]
-LEFT JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]
-  AND [M_ユーザ].[企業CD] = [M_ﾒﾆｭｰ管理].[企業CD]
-LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
-  ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
 WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] IN (3,4)
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_企業].[企業名称] LIKE :comNameLike
-  AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ名] = '食の安心情報'
-  AND ([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] <> '' AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] IS NOT NULL)
+  AND ISNULL([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ], '') <> ''
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -382,7 +385,7 @@ SQL;
                 throw new AspitUnexpectedException();
             case UserType::MAKER:
                 $sql = <<<SQL
-SELECT DISTINCT
+SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
 ,[M_仕入先].[仕入先名称] AS 企業名称
@@ -392,18 +395,21 @@ INNER JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
   ON [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
-LEFT JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-  ON [M_ユーザ].[ﾕｰｻﾞID] = [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID]
-  AND [M_ユーザ].[企業CD] = [M_ﾒﾆｭｰ管理].[企業CD]
-LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
-  ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
 WHERE [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 2
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_仕入先].[仕入先名称] LIKE :comNameLike
-  AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ名] = '食の安心情報'
-  AND ([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] <> '' AND [M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ] IS NOT NULL)
+  AND ISNULL([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ], '') <> ''
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
