@@ -29,6 +29,11 @@ use App\Common\Item\PagingItem;
  */
 class SearchOtherUserDao extends BaseAspitFoodDao
 {
+    //region 定数
+    /** システムID：食の安心情報 */
+    const SAFETY_SYSTEM_ID = 15;
+    //endregion
+
     /**
      * コンストラクタ。
      *
@@ -368,7 +373,7 @@ WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
       FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
       LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
         ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
-      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = :systemId
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
@@ -406,7 +411,7 @@ WHERE [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD] = :kigyoCode
       FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
       LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
         ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
-      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = :systemId
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
@@ -437,6 +442,7 @@ SQL;
             case UserType::SHIIRE:
             case UserType::MAKER:
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                $stmt->bindIntValue('systemId', self::SAFETY_SYSTEM_ID);
                 break;
             case UserType::HONBU:
             case UserType::TENPO:
