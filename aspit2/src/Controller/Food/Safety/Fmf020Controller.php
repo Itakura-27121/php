@@ -686,7 +686,15 @@ HTML;
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_INPUT:
+                //・変数初期化処理
+                $dao = new Fmf020Dao($this);
+                try {
+                    $message = $dao->getValidationLastConfirmDate($requestData);
+                } catch (AspitDatabaseException $e) {
+                    $message = "";
+                }
                 return <<<HTML
+$message
 各タブの入力が完了したら「次へ」ボタンを押してください。
 HTML;
             case Fmf020Define::VIEW_TYPE_CONFIRM:

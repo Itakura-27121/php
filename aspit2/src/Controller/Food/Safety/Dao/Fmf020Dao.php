@@ -2165,6 +2165,81 @@ SQL;
 
     //endregion
 
+    //region 結果メッセージ取得関連
+
+    /**
+     * 最終確認日付のチェック処理。
+     *
+     * @return string メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getValidationLastConfirmDate(array $requestData): string
+    {
+        $aspitSession = $this->getAspitSession();
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    CASE WHEN ISNULL(MASTER.[最新確認日付], '') <> ''
+         THEN MASTER.[最新確認日付]
+         ELSE CASE WHEN ISNULL(MASTER.[更新日付], '') <> ''
+                   THEN MASTER.[更新日付]
+                   ELSE '9999/99/99'
+              END
+    END AS 最終確認日付
+FROM [M_FDB商品情報_商品基本他] AS MASTER
+WHERE
+    MASTER.[業者CD] = :gyoshaCode
+AND MASTER.[メーカーコード] = :makerCode
+AND MASTER.[メーカープライベートコード] = :makerPrivateCode
+AND MASTER.[共通商品コード] = :commonShohinCode
+AND EXISTS(
+SELECT
+    *
+FROM [M_FDBﾒｰｶｰ登録商品_IN]
+WHERE
+    [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = MASTER.[メーカーコード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = MASTER.[メーカープライベートコード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[共通商品コード] = MASTER.[共通商品コード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD] = :aspitMakerCode
+)
+SQL;
+        if ($requestData['kigyoCode'] > '0') {
+            //FDB商品情報_企業をチェック
+            $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+            $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
+            $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        $stmt->bindStrValue('aspitMakerCode', $isMakerLogin ? $aspitSession->workComCode() : '0');
+        //単一項目取得
+        try {
+            $lastConfirmDate = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return "";
+        }
+
+        $message = "";
+        $dateTime = date_create_immutable()->format(DateTimeUtility::DATE);
+        $confirmDateOneYears = date_create_immutable($lastConfirmDate)->modify('+12 month')->format(DateTimeUtility::DATE);
+        $confirmDateTwoYears = date_create_immutable($lastConfirmDate)->modify('+24 month')->format(DateTimeUtility::DATE);
+        if ($dateTime >= $confirmDateTwoYears) {
+            //最終確認日付が24か月以上経過している場合
+            $message = "こちらの商品は現在非公開となっております。";
+        } else if ($dateTime >= $confirmDateOneYears) {
+            //最終確認日付が12か月以上経過している場合
+            $twoYearsLater = date_create_immutable($confirmDateTwoYears)->format(DateTimeUtility::DATE_JP);
+            $message = "こちらの商品は{$twoYearsLater}に非公開となります。";
+        }
+        return $message;
+    }
+    //endregion
+
     //endregion
 
     //region load_data_temp等での利用を想定したメソッド
