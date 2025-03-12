@@ -183,7 +183,7 @@ function asInitialize(vResetFlg) {
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
-        $("#commandLoadLayerDownload,#commandKickExeDownload,#commandDummy").removeClass("display-none");
+        $("#commandLoadLayerDownload,#commandDummy").removeClass("display-none");
     }
 
     aspit.closeLoadingWait();
@@ -402,6 +402,8 @@ function as_loadMeisai(vData) {
     aspit.openLoadingWait();
     //明細Div・メッセージを非表示
     $("#resultContainer").empty().hide();
+    //コマンドボタンの表示制御
+    $("#commandKickExeDownload").addClass("display-none");
     asHideMainMessage();
     //Ajax呼び出し
     aspit.load({
@@ -429,6 +431,8 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             //表示中明細以外の出力選択数
             hideOutputCount = Number($(meisaiForm.hideOutputCount).val());
+            //コマンドボタンの表示制御
+            $("#commandKickExeDownload").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
