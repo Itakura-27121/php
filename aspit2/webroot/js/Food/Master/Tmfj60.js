@@ -780,26 +780,7 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
         if (!aspit.validateMaxLength($("#suffix_" + xIdx), "接尾語", 50, {"removeComma": true})) {
             return false;
         }
-        //小数点以下端数処理桁数・処理区分の相互必須チェック
-        if ($("#hidItemType_" + xIdx).val() === "4") {
-            //項目型が「計算式」の場合
-            let $fractionDigit = $("#fractionDigit_" + xIdx);
-            let $fractionKubun = $("#fractionKubun_" + xIdx);
-            if ($fractionDigit.val() !== "0") {
-                if ($fractionKubun.val() === "0") {
-                    alert("小数点以下端数処理区分を選択してください。");
-                    $fractionKubun.focus();
-                    return false;
-                }
-            }
-            if ($fractionKubun.val() !== "0") {
-                if ($fractionDigit.val() === "0") {
-                    alert("小数点以下端数処理桁数を選択してください。");
-                    $fractionDigit.focus();
-                    return false;
-                }
-            }
-        }
+
     }
 
     if (vMoveFlag) {
