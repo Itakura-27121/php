@@ -96,13 +96,10 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <div class="flexbox-flex-start">
-                    <?php //TODO 入口は後で修正する ?>
-                    <?php //TODO 「'2' => DLパターン設定」 ⇒ 「'2' => DL／ULパターン設定」 ?>
-                    <?php //TODO 「'3' => 'ULパターン設定'」 ⇒ 削除 ?>
                     <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DL／ULパターン設定'], ['value' => 0]) ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DL／ULパターン設定'], ['value' => 0]) ?>
                     <?php endif ?>
                 </div>
             </td>

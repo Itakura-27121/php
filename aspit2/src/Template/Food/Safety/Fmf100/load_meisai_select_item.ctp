@@ -261,13 +261,13 @@ use App\View\AspitFoodView;
                             </td>
                             <td>
                                 <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                    <span class="description" data-title="<?= h($row['項目名']) ?>"
+                                    <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
                                           data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                        <?= h($row['項目名']) ?>
+                                        <?= h($row['表示用項目名']) ?>
                                         <input type="hidden" class="id" value="">
                                     </span>
                                 <?php else: ?>
-                                    <span><?= h($row['項目名']) ?></span>
+                                    <span><?= h($row['表示用項目名']) ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="center">
