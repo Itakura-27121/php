@@ -65,28 +65,26 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
         $resultData = $this->executeDakokuLogic($request, $dao);
 
-        //戻り値の変換
-        $errorType = "0"; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
-        $message = $resultData['resultMessage'];
-        $errorInfo = compact('errorType', 'message');
-        $isUpdateKintai = $resultData['exeKicked'] ? '1' : '0';
+        //応答用パラメータの取得
         $shoriId = $resultData['shoriId'];
         $batchId = $resultData['batchId'];
-        $commandErrorExists = false; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
-
-        //Tbf230.jsのfunction setServerTime(jsonData)用のデータ取得
-        $now = date_create()->format('Y/m/d H:i:s');
-        try {
-            $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
-            $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
+        $currentDate = date_create_immutable();
+        $now = $currentDate->format('Y/m/d H:i:s');
+        $kintaiMasterData = [];
+        if ($resultData['resultCode'] === DakokuResultCode::SUCCESS) {
+            $kintaiMasterData['本日日付'] = $currentDate->format('Y/m/d');
+            try {
+                $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+                $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
+            } catch (AspitException $e) {
+            }
             $kintaiMasterData['前日日付'] = date_create($kintaiMasterData['本日日付'])->modify('-1 days')->format('Y/m/d');
             $kintaiMasterData['翌日日付'] = date_create($kintaiMasterData['本日日付'])->modify('+1 days')->format('Y/m/d');
-        } catch (AspitException $e) {
-            $kintaiMasterData = [];
         }
 
-        //結果返却 ※TODO: リトライの見直しが必要なため、一部変更を予定
-        $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData', 'commandErrorExists'));
+        //結果返却
+        $this->set(compact('resultData', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
+        //※補足：Rev 25.3.5にてリトライ実装修正と無駄排除に伴い、request、errorInfo、isUpdateKintai、commandErrorExistsを削除
     }
 
     //endregion
@@ -97,7 +95,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      *
      * 「Tbf230Controller->updateDakokuData()」と「TimeRecorderApiController->_updateDakokuData()」から呼び出される想定。
      *
-     * ○リクエストデータについて ※TODO: 説明の不足を後で補う ＆リトライの見直しが必要なため、一部変更を予定
+     * ○リクエストデータについて
      * [
      * 'hidKigyoCode'                => 企業CD
      * 'hidTenpoCode'                => 店舗CD
@@ -106,31 +104,34 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * 'hidYesterday'                => 前日
      * 'targetDate  '                => 対象日付
      * 'hidDakokuKubun'              => 打刻区分
-     * 'hidDakokuTime'               => 打刻時刻
-     * 'hidRoundTime'                => ？？？
+     * 'hidDakokuTime'               => 打刻日時（yyyy/MM/dd HH:mm）
+     * 'hidRoundTime'                => まるめ時間（HH:mm）
      * 'hidBushoCode'                => 部署CD
      * 'hidChangeBushoCode'          => 変更部署CD
      * 'hidYesterdayFlg'             => 前日フラグ（1:前日、0:当日）
-     * 'hidSwitchTime'               => ？？？
-     * 'hidSwitchKubun'              => ？？？
+     * 'hidSwitchTime'               => 日付切り替え時間
+     * 'hidSwitchKubun'              => 休憩時間まるめ区分
      * 'hidUserId'                   => ユーザID
      * 'isLocal'                     => ローカルタイムレコーダーの場合true
-     * 'hidRestMinuteSumMinutes'     => ？？？
+     * 'hidRestMinuteSumMinutes'     => 休憩支援時間（n分）
      * 'hidCount1'                   => カウント1
      * 'hidCount2'                   => カウント2
      * 'hidCount3'                   => カウント3
-     * 'identificationId'            => ？？？
+     * 'identificationId'            => [L_認証時顔画像].[identification_id]
      * 'hidSelectedEmployeeDateTime' => 従業員選択時のシステム日時
-     * 'retryCount'                  => リトライ回数
+     * 'step'                        => ステップ（初回は0、リトライ時は返却情報から引き継ぎ）
+     * 'retryCount'                  => リトライ回数（初回は0。ログ出力用）
+     * 'remainingRetry'              => リトライ残有無（※ステップ進捗無し、リトライ残無しでエラーになると、リトライオーバー）
      * ]
      *
-     * ○呼び出し元への返却情報について ※TODO: リトライの見直しが必要なため、検討の最中
+     * ○呼び出し元への返却情報について
      * [
      * 'resultCode'    => 打刻結果コード
      * 'resultMessage' => 打刻結果メッセージ
-     * 'exeKicked'       => 人件費計算処理呼び出し有無
+     * 'exeKicked'     => 人件費計算処理呼び出し有無
      * 'shoriId'       => [L_勤怠共通管理F].[処理ID]
      * 'batchId'       => [Z_バッチ起動サービス管理].[処理ID]
+     * 'step'          => 返却ステップ（step＜999の場合リトライ可、step＝999の場合リトライ不可）
      * ]
      *
      * @param array         $requestData リクエストデータ
@@ -142,62 +143,78 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         //・ロガー取得
         $this->actionLogger = $this->logger->getActionLogObjectForTimeRecorder($requestData["hidKigyoCode"], $requestData["hidTenpoCode"], $requestData["isLocal"]);
 
-        //・不正な要求かどうか判定
-        list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
-        if (!$result) {
-            return $resultData;
+        if ($requestData['retryCount'] > 0) {
+            //実際のリトライの制御は呼び出し側（JS/ローカルタイムレコーダー）側で行う
+            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
         }
 
-        //・打刻登録トランザクション
-        list($result, $resultData) = $this->executeTransInsertDakoku($requestData, $dao);
-        if (!$result) {
-            return $resultData;
+        //Step1・不正な要求かどうか判定（※Step2の前提）
+        if ($requestData["step"] <= 2) {
+            list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・後続処理のために社員情報と勤怠基本マスタ情報取得
+        //Step2・打刻登録トランザクション
+        if ($requestData["step"] <= 2) {
+            list($result, $resultData) = $this->executeTransInsertDakoku($requestData, $dao);
+            if (!$result) {
+                return $resultData;
+            }
+        }
+
+        //Step3・後続処理のために社員情報と勤怠基本マスタ情報取得（※リトライ時も呼ぶ）
         list($result, $resultData, $employeeInfo, $kintaiMaster) = $this->selectMasterInfoList($requestData, $dao);
         if (!$result) {
             return $resultData;
         }
 
-        //・打刻付加情報登録トランザクション
-        list($result, $resultData) = $this->executeTransInsertDakokuAppend($requestData, $dao, $kintaiMaster);
-        if (!$result) {
-            return $resultData;
+        //Step4・打刻付加情報登録トランザクション
+        if ($requestData["step"] <= 4) {
+            list($result, $resultData) = $this->executeTransInsertDakokuAppend($requestData, $dao, $kintaiMaster);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・不正なデータかどうか判定
-        list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
-        if (!$result) {
-            return $resultData;
+        //Step5・不正なデータかどうか判定（※Step6の前提）
+        if ($requestData["step"] <= 6) {
+            list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・実績登録トランザクション
-        list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
-        if (!$result) {
-            return $resultData;
+        //Step6・実績登録トランザクション
+        if ($requestData["step"] <= 6) {
+            list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
+            if (!$result) {
+                return $resultData;
+            }
+            if (!$callExe) {
+                //正常終了
+                return $resultData;
+            }
         }
 
-        if ($callExe) {
-            //・人件費計算呼び出し前処理
+        //Step7・人件費計算呼び出し前処理
+        if ($requestData["step"] <= 7) {
             list($result, $resultData) = $this->preCallKickExeKintai2Batch($requestData, $dao, $employeeInfo);
             if (!$result) {
                 return $resultData;
             }
-
-            //・人件費計算呼び出し処理
-            $resultData = $this->executeKickExeKintai2Batch($requestData, $dao);
         }
 
-        //結果応答
-        return $resultData;
+        //Step8・人件費計算呼び出し処理 =＞ 結果応答
+        return $this->executeKickExeKintai2Batch($requestData, $dao);
     }
     //endregion
 
     //region 内部用のprivateメソッド
 
     /**
-     * 不正な要求かどうか判定する処理。
+     * Step1・不正な要求かどうか判定する処理。
      *
      * 以下の不正要求を検出する。
      * ・二重打刻
@@ -214,6 +231,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             'exeKicked' => false,
             'shoriId'   => '',
             'batchId'   => '',
+            'step'      => 999,
         ];
         try {
             //・二重打刻判定 TODO: 既存では、以下の条件判断だが・・・？要検討
@@ -266,18 +284,19 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //OK
-            return [true, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '']];
+            return [true, []];
         } catch (AspitDatabaseException $e) {
             $this->logger->error("不正な要求かどうか判定に失敗しました。", $e);
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_1;
             $errorResultData['resultMessage'] = '打刻登録に失敗しました。操作をやり直してください。';
+            $errorResultData['step'] = 1;
             return [false, $errorResultData];
         }
     }
 
     /**
-     * 打刻登録トランザクション処理。
+     * Step2・打刻登録トランザクション処理。
      *
      * 以下のテーブルへの登録を行う
      * ・[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
@@ -311,13 +330,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 2,
             ];
             return [false, $errorResultData];
         }
     }
 
     /**
-     * 後続処理のために社員情報と勤怠基本マスタ情報を取得する処理。
+     * Step3・後続処理のために社員情報と勤怠基本マスタ情報を取得する処理。
      *
      * DBエラー時は、後続のexecuteTransInsertDakokuAppend()と同様に扱う。
      *
@@ -348,13 +368,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 3,
             ];
             return [false, $errorResultData, null, null];
         }
     }
 
     /**
-     * 打刻付加情報登録トランザクション処理。
+     * Step4・打刻付加情報登録トランザクション処理。
      *
      * 以下のテーブルへの登録を行う
      * ・[B_自動打刻管理F2018]
@@ -405,6 +426,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 4,
             ];
             return [false, $errorResultData];
         }
@@ -412,7 +434,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
 
     /**
-     * 不正なデータかどうか判定する処理。
+     * Step5・不正なデータかどうか判定する処理。
      *
      * 以下の不正データを検出する。
      * ・勤怠締済
@@ -463,6 +485,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             'exeKicked' => false,
             'shoriId'   => '',
             'batchId'   => '',
+            'step'      => 999,
         ];
         try {
             //・勤怠締済？
@@ -743,6 +766,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_3;
             $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
+            $errorResultData['step'] = 5;
             return [false, $errorResultData];
         }
     }
@@ -836,7 +860,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     //endregion
 
     /**
-     * 実績登録トランザクション処理。
+     * Step6・実績登録トランザクション処理。
      *
      * 以下の登録/更新処理を行う
      * ・[B_勤怠実績F]への登録または更新処理
@@ -854,7 +878,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $dakokuKubun = $requestData["hidDakokuKubun"];
         if ($dakokuKubun === DakokuKubun::STORE_OUT && $requestData["hidCount1"] == 0 && $requestData["hidCount2"] == 0 && $requestData["hidCount3"] == 0) {
             //出店打刻でカウントがないケースは何もしない。正常終了で中断（入店打刻とペアで処理を行う）
-            return [true, false, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '']];
+            return [true, false, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999]];
         }
 
         try {
@@ -1052,7 +1076,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 }
 
                 //■ひとまず正常終了の結果作成
-                $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999];
 
                 if ($dakokuKubun === DakokuKubun::OUT) {
                     //・まるめによる不正な退勤打刻データ？（※警告のみ行い、実績登録は行う。人件費計算しない）
@@ -1147,13 +1171,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 6,
             ];
             return [false, false, $errorResultData];
         }
     }
 
     /**
-     * 人件費計算呼び出し前処理。
+     * Step7・人件費計算呼び出し前処理。
      *
      * 以下の登録/更新処理を行う
      * ・[TMP_日別店舗別単価時間設定]への登録
@@ -1193,6 +1218,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 7,
             ];
             return [false, $errorResultData];
         }
@@ -1200,7 +1226,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
 
     /**
-     * 人件費計算呼び出し処理。
+     * Step8・人件費計算呼び出し処理。
      *
      * ・[L_勤怠共通管理F]への登録を行う
      * ・勤怠共通バッチ「Kintai2Batch.exe」を呼び出す
@@ -1223,10 +1249,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             'roundTime'      => $requestData["hidRoundTime"],
             'exeStartKubun'  => "2",
         ]);
-        if ($requestData['retryCount'] > 0) {
-            //実際のリトライの制御はJS側で行う
-            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目");
-        }
         $result = $this->kickExeKintai2Batch($dao, $criteria);
 
         //処理成否判定
@@ -1238,6 +1260,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => true,
                 'shoriId'       => $result['shoriId'],
                 'batchId'       => $result['batchId'],
+                'step'          => 999,
             ];
         } else {
             $this->logger->error('人件費計算呼び出し処理に失敗しました。' . $result['resultMessage']);
@@ -1248,6 +1271,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => 8,
             ];
         }
     }
