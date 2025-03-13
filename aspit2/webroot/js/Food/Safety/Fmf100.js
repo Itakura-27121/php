@@ -27,7 +27,8 @@
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
- * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） ※アレルゲン対応 by 川村
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 
 /**
@@ -613,6 +614,9 @@ function asClickAddAllButton() {
     $("#selectTable .select-button:visible").each(function (index, elem) {
         str = $(elem).data("add");
         $clone = $(elem).parents(".addRow").clone();
+        if (pageType === "DL") {
+            $clone.find("td:last").remove(); //カラム列「UL」を除く
+        }
         $clone.removeClass("addRow");
         //ボタンの変更
         $clone.find(".select-button").removeData("add").html("解除").next().hide();
@@ -650,6 +654,9 @@ function asClickAddButton($target) {
     let str = $target.data("add");
     let pageType = $("#pageType").val();
     let $clone = $target.parents(".addRow").clone();
+    if (pageType === "DL") {
+        $clone.find("td:last").remove(); //カラム列「UL」を除く
+    }
 
     //必須項目選択テーブルの行を表示
     $clone.removeClass("addRow");

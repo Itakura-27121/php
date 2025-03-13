@@ -3,10 +3,11 @@
  * 「商品情報条件設定」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 
 /*region index用 */
-#criteriaTable,
+#patternSettingTable,
 #selectTable,
 #selectGyoshaTable {
     background: #fff;
@@ -250,18 +251,42 @@ table td.order input {
 }
 
 #detailTable_loadMeisaiDlPattern td.control {
-    text-align: center;
-    width: 180px;
+    width: 164px;
 }
 
-#detailTable_loadMeisaiDlPattern td.control > div {
-    display: inline;
-    padding: 5px 10px;
+#detailTable_loadMeisaiDlPattern td.control .button-container {
+    display: flex;
+}
+
+#detailTable_loadMeisaiDlPattern td.control .text-button {
+    padding: 3px 10px;
 }
 
 /*endregion*/
 
-/*region loadSelectPattern用 */
+/*region loadSelectSetDl用 */
+#patternSettingTable tr td:nth-child(1) {
+    width: 180px;
+}
+
+#patternSettingTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+/* 必須アイコン、必須アイコンがある項目名要素 */
+#patternSettingTable td:has(img.required-icon) div {
+    width: 184px;
+}
+
+#patternSettingTable td:has(img.required-icon) {
+    position: relative;
+}
+
+#patternSettingTable td img.required-icon {
+    position: absolute;
+    right: 4px;
+    top: 4px;
+}
 
 /*endregion*/
 
