@@ -934,6 +934,7 @@ SELECT TOP 1
    AND 年月日   = :targetDate
    AND 打刻日時 < :dakokuDateTime
    AND 打刻区分 NOT IN (8, 9, 10)
+   AND 処理ステータス <> 1
  ORDER BY
        打刻日時 DESC
 sql;
@@ -955,7 +956,361 @@ sql;
     //endregion
 
     //region BaseDakokuController->executeTransInsertKintai()関連メソッド
+    /**
+     * [B_勤怠実績F]の登録処理（通常用）。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBKintaiDataF_Normal(array $requestData, ShainSetting $employeeInfo)
+    {
+        //使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
 
+        //TODO: insertBKintaiData()を呼ぶときについてメモ
+        //出勤打刻の場合は、遅刻早退時間の計算をやってた
+        //退勤打刻ではさっくり
+        //退店→入店でもさっくり
+        //休憩の場合は、 insertBKintaiRestData()となり別
+        //カウントでもさっくり
+        //部署移動でもさっくり
+
+        //
+        $sql = <<<sql
+ INSERT INTO B_勤怠実績F (
+       企業CD
+     , 社員CD
+     , 年月日
+     , 店舗CD
+     , 部署CD
+     , 勤務区分
+     , 入力店舗CD
+     , ﾕｰｻﾞID
+     , 更新日付
+     , 打刻出勤時間
+     , 出勤時間
+     , 打刻退勤時間
+     , 退勤時間
+     , ｶｳﾝﾄ1
+     , ｶｳﾝﾄ2
+     , ｶｳﾝﾄ3
+     , 遅刻早退時間
+     , 表示用社員CD
+     , 社員区分
+     , 氏名
+     , 備考
+) VALUES (
+       :kigyoCode
+     , :employeeCode
+     , :nengappi
+     , :tenpoCode
+     , :bushoCode
+     , :workKubun
+     , :inputTenpoCode
+     , :userId
+     , :createDate
+     , :dakokuStartTime
+     , :startTime
+     , :dakokuEndTime
+     , :EndTime
+     , :count1
+     , :count2
+     , :count3
+     , :earlyDelayTime
+     , :displayEmployeeCode
+     , :employeeKubun
+     , :employeeName
+     , ''
+)
+sql;
+
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [B_勤怠実績F]の登録処理（休憩用）。
+     *
+     * 通常、先に出勤打刻によって[B_勤怠実績F]が作成されるため、この処理が呼ばれることは無さそう
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @param array        $restTimeList 休憩時間の情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBKintaiDataF_Rest(array $requestData, ShainSetting $employeeInfo, array $restTimeList)
+    {
+        //SQL
+        $sql = <<<sql
+INSERT INTO [B_勤怠実績F]
+([企業CD]
+,[年月日]
+,[社員CD]
+,[店舗CD]
+,[部署CD]
+,[勤務区分]
+,[打刻休憩1開始時間]
+,[打刻休憩1終了時間]
+,[休憩1開始時間]
+,[休憩1終了時間]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+,[入力店舗CD]
+,[表示用社員CD]
+,[社員区分]
+,[氏名]
+,[備考]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES
+(:kigyoCode
+,:targetDate
+,:employeeCode
+,:tenpoCode
+,:bushoCode
+,0
+,:rest1DateTimeFrom
+,:rest1DateTimeTo
+,:rest1TimeFrom
+,:rest1TimeTo
+,:count1
+,:count2
+,:count3
+,:inputTenpoCode
+,:displayEmployeeCode
+,:employeeKubun
+,:employeeName
+,''
+,:userId
+,:createDateTime
+)
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData['hidKigyoCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+        $stmt->bindIntValue('employeeCode', $requestData['hidEmployeeCode']);
+        $stmt->bindIntValue('tenpoCode', $requestData['hidKigyoCode']);
+        $stmt->bindIntValue('bushoCode', $requestData['hidKigyoCode']);
+
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [B_勤怠実績F]の更新処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @param array        $bKintaiData  [B_勤怠実績F]データ
+     * @param array        $restTimeList 休憩時間の情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBKintaiDataF(array $requestData, ShainSetting $employeeInfo, array $bKintaiData, array $restTimeList)
+    {
+        //使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        //
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 応援終了するように[B_応援実績F]を更新する処理（入出店打刻データ用）。
+     *
+     * 出店打刻店舗が所属店舗と異なる場合に呼び出され、応援終了の登録を行う
+     *
+     * @param array        $requestData           リクエストデータ
+     * @param ShainSetting $employeeInfo          社員情報
+     * @param array        $bTimeRecorderLastData 直前出店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBOuenDataF_ForStoreOutFinish(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
+    {
+        //使う変数の取り出し
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"]; //まるめ時間
+        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
+
+        //勤怠実績応援区分を元に応援終了時間を判断
+        $storeOutTime = '';
+        $storeOutDakokuDateTime = '';
+        switch ($employeeInfo->getKintaiOuenKubun()) {
+            case '2': //勤怠実績応援区分(PA)＝2(前店応援:前応援込)
+                // 応援終了の登録について：入店打刻時間で登録
+                $storeOutTime = $roundTime;
+                $storeOutDakokuDateTime = $dakokuTimeWithoutSec;
+                break;
+            case '3': //勤怠実績応援区分(PA)＝3(後店応援:後応援込)
+            default: //勤怠実績応援区分(PA)＝1(全休憩:勤怠休憩含) or 0(最新応援ﾃﾞｰﾀ優先)
+                // 応援終了の登録について：出店打刻時間で登録
+                $storeOutTime = $bTimeRecorderLastData["まるめ時刻"];
+                $storeOutDakokuDateTime = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
+                break;
+        }
+
+        // 前回[B_応援実績F]の応援終了時間を更新
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 応援開始するように[B_応援実績F]を登録する処理（入出店打刻データ用）。
+     *
+     * 入店打刻店舗が所属店舗と異なる場合に呼び出され、応援開始の登録を行う
+     * カウント打刻が先行して[B_応援実績F]が作成済みのケースがあるため、INSERT固定ではない
+     *
+     * @param array        $requestData           リクエストデータ
+     * @param ShainSetting $employeeInfo          社員情報
+     * @param array        $bTimeRecorderLastData 直前出店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_ForStoreInStart(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
+    {
+        //使う変数の取り出し
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"]; //まるめ時間
+        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
+
+        //勤怠実績応援区分を元に応援開始時間を判断
+        $storeInTime = '';
+        $storeInDakokuDateTime = '';
+        switch ($employeeInfo->getKintaiOuenKubun()) {
+            case '3': //勤怠実績応援区分(PA)＝3(後店応援:後応援込)
+                // 応援開始の登録について：出店打刻時間で登録
+                $storeInTime = $bTimeRecorderLastData["まるめ時刻"];
+                $storeInDakokuDateTime = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
+                break;
+            case '2': //勤怠実績応援区分(PA)＝2(前店応援:前応援込)
+            default: //勤怠実績応援区分(PA)＝1(全休憩:勤怠休憩含) or 0(最新応援ﾃﾞｰﾀ優先)
+                // 応援開始の登録について：入店打刻時間で登録
+                $storeInTime = $roundTime;
+                $storeInDakokuDateTime = $dakokuTimeWithoutSec;
+                break;
+        }
+        if ($storeInTime) {
+            // 応援開始データ登録
+            //TODO: $dao->insertBOuenF_OuenTimeF($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
+        }
+
+        // 前回[B_応援実績F]の応援終了時間を更新
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 開始済みの他への応援が存在し、終了していない場合、応援終了するように[B_応援実績F]を更新する処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBOuenDataF_Finish(array $requestData)
+    {
+        //使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"];//まるめ時間
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
+        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
+
+        //TODO: ↓で考えていたが、開始済みで終了していなくて所属が違う[B_応援実績F]の取得処理を行い、存在していた場合に更新とやればよい。
+//        // [B_応援実績F]リスト取得
+//        $bOuenList = []; // $dao->selectBOuenList($kigyoCode, $employeeCode, $targetDate, true);
+//
+//        // 開始済みの他への応援が存在し、終了していない場合、終了するように[B_応援実績F]を更新
+//        foreach ($bOuenList as $bOuenData) {
+//            if ($bOuenData['応援開始時間'] < $dakokuDateTime && $bOuenData['応援終了時間'] > '' &&
+//                ($bOuenData['店舗CD'] != $dakokuTenpoCode || $bOuenData['部署CD'] != $changeBushoCode)) {
+//                // $dao->updateBOuenData_Finish($bOuenData, $dakokuDateTime, $roundTime);
+//                break;
+//            }
+//        }
+
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新する処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_ForCount(array $requestData)
+    {
+        //使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"];//まるめ時間
+        $count1 = $requestData["hidCount1"];
+        $count2 = $requestData["hidCount2"];
+        $count3 = $requestData["hidCount3"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
+        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
+        $userId = $requestData["hidUserId"];
+
+        //TODO: 打刻日時直前の[B_応援実績F]があればUPDATE
+        //TODO: [B_応援実績F]が存在しないのでカウントの新規登録・応援開始時刻を'99:99'で登録する（次に出勤・入店打刻時の時間でUPDATEする）
+
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [B_応援実績F]に部署移動データを登録する処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_ForBusho(array $requestData)
+    {
+        //使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
+        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $roundTime = $requestData["hidRoundTime"];//まるめ時間
+        $count1 = $requestData["hidCount1"];
+        $count2 = $requestData["hidCount2"];
+        $count3 = $requestData["hidCount3"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
+        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
+        $userId = $requestData["hidUserId"];
+
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
 
     /**
      * 退勤済みか否か判断する処理。
