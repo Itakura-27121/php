@@ -2231,11 +2231,11 @@ SQL;
         $confirmDateTwoYears = date_create_immutable($lastConfirmDate)->modify('+24 month')->format(DateTimeUtility::DATE);
         if ($dateTime >= $confirmDateTwoYears) {
             //最終確認日付が24か月以上経過している場合
-            $message = "こちらの商品は現在非公開となっております。";
+            $message = "こちらの商品は現在非公開となっております。\n";
         } else if ($dateTime >= $confirmDateOneYears) {
             //最終確認日付が12か月以上経過している場合
             $twoYearsLater = date_create_immutable($confirmDateTwoYears)->format(DateTimeUtility::DATE_JP);
-            $message = "こちらの商品は{$twoYearsLater}に非公開となります。";
+            $message = "こちらの商品は{$twoYearsLater}に非公開となります。\n";
         }
         return $message;
     }
