@@ -21,6 +21,7 @@ use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Logger\AspitActionLogForTimeRecorder;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
+use Exception;
 
 /**
  * タイムレコーダー機能の共通基底コントローラー。
@@ -140,6 +141,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     protected function executeDakokuLogic(array $requestData, BaseDakokuDao $dao): array
     {
+        $requestData = $requestData + ['hidKigyoCode' => '', 'hidTenpoCode' => '', 'hidEmployeeCode' => '', 'targetDate' => '', 'hidDakokuKubun' => '', 'hidDakokuTime' => '', 'hidRoundTime' => '', 'hidBushoCode' => '', 'hidChangeBushoCode' => '', 'hidSwitchTime' => '', 'hidSwitchKubun' => '', 'hidUserId' => '', 'hidRestMinuteSumMinutes' => '', 'hidCount1' => '', 'hidCount2' => '', 'hidCount3' => '', 'identificationId' => '', 'hidSelectedEmployeeDateTime' => '', 'step' => 0, 'retryCount' => 0, 'remainingRetry' => 0];
+
         //・ロガー取得
         $this->actionLogger = $this->logger->getActionLogObjectForTimeRecorder($requestData["hidKigyoCode"], $requestData["hidTenpoCode"], $requestData["isLocal"]);
 
@@ -149,12 +152,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //Step1・不正な要求かどうか判定（※Step2の前提）
-        if ($requestData["step"] <= 2) {
+        if ($requestData['step'] <= 2) {
             list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
             if (!$result) {
                 return $resultData;
             }
         }
+        $requestData['targetDate'] = date_create_immutable($requestData['targetDate'])->format('Y/m/d');
+        $requestData['dakokuDateTime'] = date_create_immutable($requestData['hidDakokuTime']);
 
         //Step2・打刻登録トランザクション
         if ($requestData["step"] <= 2) {
@@ -171,7 +176,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //Step4・打刻付加情報登録トランザクション
-        if ($requestData["step"] <= 4) {
+        if ($requestData['step'] <= 4) {
             list($result, $resultData) = $this->executeTransInsertDakokuAppend($requestData, $dao, $kintaiMaster);
             if (!$result) {
                 return $resultData;
@@ -179,7 +184,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //Step5・不正なデータかどうか判定（※Step6の前提）
-        if ($requestData["step"] <= 6) {
+        if ($requestData['step'] <= 6) {
             list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
             if (!$result) {
                 return $resultData;
@@ -187,7 +192,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //Step6・実績登録トランザクション
-        if ($requestData["step"] <= 6) {
+        if ($requestData['step'] <= 6) {
             list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
             if (!$result) {
                 return $resultData;
@@ -199,7 +204,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
 
         //Step7・人件費計算呼び出し前処理
-        if ($requestData["step"] <= 7) {
+        if ($requestData['step'] <= 7) {
             list($result, $resultData) = $this->preCallKickExeKintai2Batch($requestData, $dao, $employeeInfo);
             if (!$result) {
                 return $resultData;
@@ -258,27 +263,37 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //・不正パラメータ判定
             $errorResultData['resultCode'] = DakokuResultCode::INVALID_PARAMETER;
             $errorResultData['resultMessage'] = 'データ不正のため打刻情報の登録に失敗しました。';
-            if ($requestData["hidKigyoCode"] === "") {
+            if ($requestData["hidKigyoCode"] === '') {
                 $this->logger->error("validateDakokuRequest:企業CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidTenpoCode"] === "") {
+            if ($requestData["hidTenpoCode"] === '') {
                 $this->logger->error("validateDakokuRequest:店舗CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidEmployeeCode"] === "") {
+            if ($requestData["hidEmployeeCode"] === '') {
                 $this->logger->error("validateDakokuRequest:社員CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidToday"] === "") {
+            if ($requestData["targetDate"] === '') {
                 $this->logger->error("validateDakokuRequest:打刻日付が設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidDakokuTime"] === "") {
+            //例）「2025/03/14」のような年月日フォーマットかどうか確認
+            if (!$this->validateDateTimeFormat($requestData["targetDate"], 'Y/m/d')) {
+                $this->logger->error("validateDakokuRequest:打刻日付の設定が不正です。");
+                return [false, $errorResultData];
+            }
+            if ($requestData["hidDakokuTime"] === '') {
                 $this->logger->error("validateDakokuRequest:打刻時刻が設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidDakokuKubun"] === "") {
+            //例）「2025/03/14 13:08:08」のような年月日時分秒フォーマットかどうか確認
+            if (!$this->validateDateTimeFormat($requestData["hidDakokuTime"], 'Y/m/d H:i:s')) {
+                $this->logger->error("validateDakokuRequest:打刻時刻が設定が不正です。");
+                return [false, $errorResultData];
+            }
+            if ($requestData["hidDakokuKubun"] === '') {
                 $this->logger->error("validateDakokuRequest:打刻区分が設定されていません。");
                 return [false, $errorResultData];
             }
@@ -419,7 +434,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $employeeCode = $requestData["hidEmployeeCode"];
                 $targetDate = $requestData["targetDate"];
                 $dakokuKubun = $requestData["hidDakokuKubun"];
-                $dakokuDateTime = $requestData["hidDakokuTime"];
+                $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
                 $count1 = $requestData["hidCount1"];
                 $count2 = $requestData["hidCount2"];
                 $count3 = $requestData["hidCount3"];
@@ -506,7 +521,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $roundTime = $requestData["hidRoundTime"]; //まるめ時間
         $dakokuTenpoCode = $requestData["hidTenpoCode"]; //打刻店舗CD
         $changeBushoCode = $requestData["hidChangeBushoCode"]; //変更前の部署CD
@@ -814,6 +829,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     //region 判定用サブルーチン
 
     /**
+     * 文字列が指定フォーマットの日時であるかを検索
+     *
+     * @param string $str    日付想定文字列
+     * @param string $format 日時フォーマット
+     * @return bool 文字列が指定されたフォーマットで有効な日時の場合はtrue、それ以外はfalse
+     */
+    function validateDateTimeFormat(string $str, string $format)
+    {
+        try {
+            $d = DateTime::createFromFormat($format, $str);
+            return $d && $d->format($format) == $str;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
+    /**
      * 休憩時間の重複有無判定処理
      *
      * @param string $restTimeF   休憩開始時間
@@ -919,7 +951,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         if ($dakokuKubun === DakokuKubun::STORE_OUT && $requestData["hidCount1"] == 0 && $requestData["hidCount2"] == 0 && $requestData["hidCount3"] == 0) {
             //出店打刻でカウントがないケースは何もしない。正常終了で中断（入店打刻とペアで処理を行う）
             return [true, false, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999]];
@@ -933,7 +965,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $employeeCode = $requestData["hidEmployeeCode"];
                 $targetDate = $requestData["targetDate"];
                 $dakokuKubun = $requestData["hidDakokuKubun"];
-                $dakokuDateTime = $requestData["hidDakokuTime"];
+                $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
                 $roundTime = $requestData["hidRoundTime"];//まるめ時間
                 //$count1 = $requestData["hidCount1"];
                 //$count2 = $requestData["hidCount2"];
@@ -947,8 +979,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 //$userId = $requestData["hidUserId"];
                 $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
                 $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
-                $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
-                //$dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
+                $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
+                //$dakokuTimeOnlyTime = $requestData['dakokuDateTime']->format('H:i');
 
                 //休憩の場合、開始～終了の時間を取得
                 switch ($dakokuKubun) {
@@ -1250,7 +1282,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
         $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
         $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
         try {
@@ -1318,12 +1350,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     {
         //人件費計算処理呼び出し
         $criteria = new PersonalCostCriteria([
-            'createDateTime' => $requestData["hidDakokuTime"],
+            'createDateTime' => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
             'kigyoCode'      => $requestData["hidKigyoCode"],
             'shainCode'      => $requestData["hidEmployeeCode"],
             'nengappi'       => $requestData["targetDate"],
             'dakokuKubun'    => $requestData["hidDakokuKubun"],
-            'dakokuTime'     => $requestData["hidDakokuTime"],
+            'dakokuTime'     => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
             'roundTime'      => $requestData["hidRoundTime"],
             'exeStartKubun'  => "2",
         ]);
@@ -1365,7 +1397,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     "作業店舗名：{$aspitSession->workBrcName()}",
                     '',
                     "対象社員CD：{$requestData['hidEmployeeCode']}",
-                    "打刻日時：{$requestData['hidDakokuTime']}",
+                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i:s')}",
                     '打刻種類：' . DakokuKubun::getText($requestData['hidDakokuKubun']),
                 ]);
             }

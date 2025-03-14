@@ -223,7 +223,7 @@ SQL;
         foreach ($list as $item) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('dakokuDateTime', $requestData['hidDakokuTime']);
+            $stmt->bindStrValue('dakokuDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
             $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindIntValue('employeeCode', $employeeCode);
             $stmt->bindStrValue('targetDate', $requestData['targetDate']);
@@ -233,7 +233,7 @@ SQL;
             $stmt->bindStrValue('roundTime', $requestData['hidRoundTime']);
             $stmt->bindIntValue('countNum', $item['countNum']);
             $stmt->bindStrValue('userId', $requestData['hidUserId']);
-            $stmt->bindStrValue('updateDateTime', $requestData['hidDakokuTime']);
+            $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
 
             //INSERT実行
             $stmt->executeSql();
@@ -1137,9 +1137,8 @@ sql;
     public function updateBOuenDataF_ForStoreOutFinish(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
     {
         //使う変数の取り出し
-        $dakokuDateTime = $requestData["hidDakokuTime"];
         $roundTime = $requestData["hidRoundTime"]; //まるめ時間
-        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
+        $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
 
         //勤怠実績応援区分を元に応援終了時間を判断
         $storeOutTime = '';
@@ -1181,9 +1180,8 @@ sql;
     public function insertBOuenDataF_ForStoreInStart(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
     {
         //使う変数の取り出し
-        $dakokuDateTime = $requestData["hidDakokuTime"];
         $roundTime = $requestData["hidRoundTime"]; //まるめ時間
-        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
+        $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
 
         //勤怠実績応援区分を元に応援開始時間を判断
         $storeInTime = '';
@@ -1227,7 +1225,7 @@ sql;
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $roundTime = $requestData["hidRoundTime"];//まるめ時間
         $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
         $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
@@ -1265,7 +1263,7 @@ sql;
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $roundTime = $requestData["hidRoundTime"];//まるめ時間
         $count1 = $requestData["hidCount1"];
         $count2 = $requestData["hidCount2"];
@@ -1297,7 +1295,7 @@ sql;
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $roundTime = $requestData["hidRoundTime"];//まるめ時間
         $count1 = $requestData["hidCount1"];
         $count2 = $requestData["hidCount2"];
