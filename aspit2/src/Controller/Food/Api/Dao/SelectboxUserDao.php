@@ -8,7 +8,6 @@ namespace App\Controller\Food\Api\Dao;
 
 //インポート
 use App\Common\Dao\AspitStatement;
-use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
@@ -33,11 +32,6 @@ use App\Common\Item\PagingItem;
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
-    //region 定数
-    /** システムID：食の安心情報 */
-    const SAFETY_SYSTEM_ID = 15;
-    //endregion
-
     /**
      * コンストラクタ。
      *
@@ -239,7 +233,6 @@ SQL;
             default:
                 throw new AspitUnexpectedException();
         }
-        $parameterInfoList = new ParameterInfoList();
         if ($criteria['searchUser_userId'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike', '', $sql);
         }
@@ -251,18 +244,18 @@ SQL;
         }
         $search = "  AND '__safetyFilter__'";
         if ($criteria["requireSafetyModule"] === "1") {
+            //食の安心情報の[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID]＝15
             $replace = <<<PARTS
   AND EXISTS (
       SELECT *
       FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
       LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
         ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
-      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = :systemId
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
 PARTS;
-            $parameterInfoList->addIntValue('systemId', self::SAFETY_SYSTEM_ID);
         } else {
             $replace = "";
         }
@@ -314,7 +307,6 @@ PARTS;
             $belongNameLike = $this->formatToFuzzySearch($criteria['searchUser_belongName']);
             $stmt->bindStrValue('belongNameLike', $belongNameLike);
         }
-        $stmt->bindParameterInfoList($parameterInfoList);
         return $stmt;
     }
 }
