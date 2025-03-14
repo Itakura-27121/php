@@ -37,8 +37,8 @@ use App\View\AspitFoodView;
             <td>
                 <?= $this->AspitFood->text('patternName', 50, ['value' => $pattern['パターン名称'], 'class' => 'width-full']); ?>
             </td>
-            <td class="criteria-cell-label" rowspan="2">出力形式</td>
-            <td rowspan="2">
+            <td class="criteria-cell-label">出力形式</td>
+            <td>
                 <div class="action">
                     <div>
                         <?php switch ($pattern['出力形式']) {
@@ -62,14 +62,6 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">総合計出力</td>
-            <td>
-                <div class="item-radio">
-                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
-                </div>
-            </td>
-        </tr>
         <?php if ($searchFormData['hidOutputUnitKubun'] === "1"): ?>
             <tr>
                 <td class="criteria-cell-label">並び順</td>
@@ -77,9 +69,27 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
                 </td>
             </tr>
+            <tr>
+                <td class="criteria-cell-label">小計出力</td>
+                <td colspan="4">
+                    <div class="item-radio">
+                        <?= $this->AspitFood->radio('subtotalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['小計出力ﾌﾗｸﾞ'])]) ?>
+                        (業態小計出力する)(地区小計出力する)
+                    </div>
+                </td>
+            </tr>
         <?php else: ?>
             <?= $this->AspitFood->hidden('sort', ['val' => $pattern['明細順区分']]); ?>
+            <?= $this->AspitFood->hidden('subtotalOutput', ['val' => $pattern['小計出力ﾌﾗｸﾞ']]); ?>
         <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label">総合計出力</td>
+            <td colspan="4">
+                <div class="item-radio">
+                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
+                </div>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">ランキング出力</td>
             <td class="advanced-setting-item">
