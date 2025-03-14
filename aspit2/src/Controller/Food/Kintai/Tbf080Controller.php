@@ -2252,7 +2252,7 @@ class Tbf080Controller extends BaseAspitKintaiController
         foreach ($fcOwnerAndTenpoCodeList as $fcOwnerKigyoCode => $fcTenpoCodeList) {
             //B_勤怠実績締F2024の登録・更新処理
             $this->logger->debug('Tbf080Controller->updateForShime：B_勤怠実績締F2024の登録・更新処理');
-            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode, $criteria['targetYm']);
+            $dao->mergeKintaiResultShime($employeeKbn, $wkKigyoCode, $fcOwnerKigyoCode, $criteria['targetYm'], $criteria['hidShoriKbn']);
 
             //WB_勤怠締対象に登録するデータの編集
             //締単位
