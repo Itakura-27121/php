@@ -244,6 +244,7 @@ SQL;
         }
         $search = "  AND '__safetyFilter__'";
         if ($criteria["requireSafetyModule"] === "1") {
+            //食の安心情報の[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID]＝15
             $replace = <<<PARTS
   AND EXISTS (
       SELECT *
