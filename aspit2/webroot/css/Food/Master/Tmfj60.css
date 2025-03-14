@@ -72,8 +72,14 @@ table.pattern-select-table thead tr td:nth-child(4) {
 }
 
 /* テキストボタン(2文字用) */
-.patternEdit, .patternCopy, .patternDelete, .backToStep1, .addItem, .cancelItem, .backToStep2, .backToStep3, .backToStep4 {
+.patternEdit, .patternCopy, .patternDelete, .backToStep1, .addItem, .backToStep2, .backToStep3, .backToStep4 {
     width: 50px;
+}
+
+.cancelItem {
+    width: 50px;
+    margin-left: auto;
+    margin-right: auto
 }
 
 /* テキストボタン(6文字用) */
@@ -210,7 +216,6 @@ table.advanced-setting tr td.criteria-cell-label {
 /* 出力項目名 */
 #detailTable_loadDetailSetting tbody tr td:nth-child(2) {
     width: 230px;
-    text-align: center;
 }
 
 #detailTable_loadDetailSetting thead tr td:nth-child(2) {
