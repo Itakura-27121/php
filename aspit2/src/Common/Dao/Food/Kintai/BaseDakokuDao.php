@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Common\Dao\Food\Kintai;
 
 //インポート
+use App\Common\Dao\Food\LMailFDao;
+use App\Common\Dao\Food\MControlDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
@@ -1798,5 +1800,26 @@ sql;
         $stmt->executeSql();
     }
 
+    //endregion
+
+
+    //region 通知用メソッド
+    /**
+     * [L_ﾒｰﾙF] への登録処理。
+     *
+     * この処理でのエラー時は何もしない。
+     *
+     * @param array $messageList メッセージのリスト（※リストの先頭はタイトル）
+     */
+    public function insertLMailF(array $messageList)
+    {
+        try {
+            $dao = new MControlDao($this->info);
+            $mControl = $dao->selectData();
+            $dao = new LMailFDao($this->info);
+            $dao->insert($messageList, $mControl['ASP担当ﾒｰﾙｱﾄﾞﾚｽ'], 'timeRecorder', $this->getAspitSession()->workComName());
+        } catch (AspitDatabaseException $ignore) {
+        }
+    }
     //endregion
 }

@@ -259,38 +259,46 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             $errorResultData['resultCode'] = DakokuResultCode::INVALID_PARAMETER;
             $errorResultData['resultMessage'] = 'データ不正のため打刻情報の登録に失敗しました。';
             if ($requestData["hidKigyoCode"] === "") {
-                $this->logger->error("企業CDが設定されていません。");
+                $this->logger->error("validateDakokuRequest:企業CDが設定されていません。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidTenpoCode"] === "") {
-                $this->logger->error("店舗CDが設定されていません。");
+                $this->logger->error("validateDakokuRequest:店舗CDが設定されていません。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidEmployeeCode"] === "") {
-                $this->logger->error("社員CDが設定されていません。");
+                $this->logger->error("validateDakokuRequest:社員CDが設定されていません。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidToday"] === "") {
-                $this->logger->error("打刻日付が設定されていません。");
+                $this->logger->error("validateDakokuRequest:打刻日付が設定されていません。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidDakokuTime"] === "") {
-                $this->logger->error("打刻時刻が設定されていません。");
+                $this->logger->error("validateDakokuRequest:打刻時刻が設定されていません。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidDakokuKubun"] === "") {
-                $this->logger->error("打刻区分が設定されていません。");
+                $this->logger->error("validateDakokuRequest:打刻区分が設定されていません。");
                 return [false, $errorResultData];
             }
 
             //OK
             return [true, []];
         } catch (AspitDatabaseException $e) {
-            $this->logger->error("不正な要求かどうか判定に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'validateDakokuRequest:不正な要求かどうか判定に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 1) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 1;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_1;
             $errorResultData['resultMessage'] = '打刻登録に失敗しました。操作をやり直してください。';
-            $errorResultData['step'] = 1;
+            $errorResultData['step'] = $responseStep;
             return [false, $errorResultData];
         }
     }
@@ -322,15 +330,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [true, []];
             });
         } catch (AspitException $e) {
-            $this->logger->error("打刻登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'executeTransInsertDakoku:打刻登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 2) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 2;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_1,
                 'resultMessage' => '打刻登録に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 2,
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
@@ -360,15 +376,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, [], $employeeInfo, $kintaiMaster];
         } catch (AspitException $e) {
-            $this->logger->error("マスタ情報取得処理に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'selectMasterInfoList:マスタ情報取得処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 3) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 3;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
                 'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 3,
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData, null, null];
         }
@@ -418,15 +442,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [true, []];
             });
         } catch (AspitException $e) {
-            $this->logger->error("打刻付加情報登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'executeTransInsertDakokuAppend:打刻付加情報登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 4) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 4;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
                 'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 4,
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
@@ -762,11 +794,19 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, []];
         } catch (AspitException $e) {
-            $this->logger->error("不正なデータかどうか判定に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'validateDakokuData:不正なデータかどうか判定に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 5) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 5;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_3;
             $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
-            $errorResultData['step'] = 5;
+            $errorResultData['step'] = $responseStep;
             return [false, $errorResultData];
         }
     }
@@ -875,7 +915,11 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
         //■使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
+        $dakokuDateTime = $requestData["hidDakokuTime"];
         if ($dakokuKubun === DakokuKubun::STORE_OUT && $requestData["hidCount1"] == 0 && $requestData["hidCount2"] == 0 && $requestData["hidCount3"] == 0) {
             //出店打刻でカウントがないケースは何もしない。正常終了で中断（入店打刻とペアで処理を行う）
             return [true, false, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999]];
@@ -1084,7 +1128,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         if (substr($bKintaiData['打刻出勤時間'], 0, 10) === substr($dakokuDateTime, 0, 10)) {
                             if ($bKintaiData['出勤時間'] >= $roundTime) {
                                 // まるめにより『出勤時間 >=退勤時間』 となる場合：エラー
-                                $this->logger->error("validateDakokuData：まるめによる出勤、退勤時間不正エラー。勤怠実績登録済だが、人件費計算実行しない。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                $this->logger->error("executeTransInsertKintai：まるめによる出勤、退勤時間不正エラー。勤怠実績登録済だが、人件費計算実行しない。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                 $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                 $resultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU_ROUNDING;
                                 $resultData['resultMessage'] = '退勤時刻が出勤より前になっています。勤怠入力画面を確認してください。';
@@ -1145,33 +1189,43 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 }
             });
         } catch (AspitException $e) {
-            $this->logger->error("実績登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
-            //■リトライオーバーになったら、打刻データの処理ステータスを更新
-            //try {
-            //    switch ($dakokuKubun) {
-            //        case DakokuKubun::STORE_IN:
-            //            // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
-            //            $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
-            //            break;
-            //        case DakokuKubun::STORE_OUT:
-            //            // 出店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
-            //            break;
-            //        default:
-            //            //上記以外の打刻の場合、処理結果に応じて更新
-            //            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-            //            break;
-            //    }
-            //} catch (AspitDatabaseException $e) {
-            //    $this->logger->error("実績登録トランザクション後の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]更新に失敗しました。", $e);
-            //}
+            $message = 'executeTransInsertKintai:実績登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 6) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 6;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、打刻データの処理ステータスを更新
+                try {
+                    switch ($dakokuKubun) {
+                        case DakokuKubun::STORE_IN:
+                            // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
+                            $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
+                            break;
+                        case DakokuKubun::STORE_OUT:
+                            // 出店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                            break;
+                        default:
+                            //上記以外の打刻の場合、処理結果に応じて更新
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            break;
+                    }
+                } catch (AspitDatabaseException $e) {
+                    $this->logger->error('executeTransInsertKintai:実績登録トランザクション後の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]更新に失敗しました。', $e);
+                }
+            }
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_4,
                 'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 6,
+                'step'          => $responseStep,
             ];
             return [false, false, $errorResultData];
         }
@@ -1194,6 +1248,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
+        $dakokuKubun = $requestData["hidDakokuKubun"];
         $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
         $dakokuDateTime = $requestData["hidDakokuTime"];
         $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
@@ -1208,17 +1263,41 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, []];
         } catch (AspitException $e) {
-            $this->logger->error("人件費計算呼び出し前処理に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知あり。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_5;
-            $errorResultData['resultMessage'] = '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。';
+            $message = 'preCallKickExeKintai2Batch:人件費計算呼び出し前処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 7) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 7;
+            } else {
+                //リトライオーバー（メール通知あり）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、メール通知するため、[L_メールF]へ登録
+                $aspitSession = $this->getAspitSession();
+                $dao->insertLMailF([
+                    '【タイムレコーダー人件費計算呼び出し前処理エラー】',
+                    '実績登録後の人件費計算呼び出し前処理でエラーが発生しました。',
+                    '後ほど勤怠入力画面で強制更新を行ってください。',
+                    '',
+                    "作業企業CD：{$aspitSession->workComCode()}",
+                    "作業企業名：{$aspitSession->workComName()}",
+                    "作業店舗CD：{$aspitSession->workBrcCode()}",
+                    "作業店舗名：{$aspitSession->workBrcName()}",
+                    '',
+                    "対象社員CD：$employeeCode",
+                    "打刻日時：$dakokuDateTime",
+                    '打刻種類：' . DakokuKubun::getText($dakokuKubun),
+                ]);
+            }
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_5,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 7,
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
@@ -1237,7 +1316,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao): array
     {
-        //TODO: 実装内容の再検討
         //人件費計算処理呼び出し
         $criteria = new PersonalCostCriteria([
             'createDateTime' => $requestData["hidDakokuTime"],
@@ -1263,15 +1341,41 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'step'          => 999,
             ];
         } else {
-            $this->logger->error('人件費計算呼び出し処理に失敗しました。' . $result['resultMessage']);
-            //TODO: このケースは自動リトライ実施＆メール通知あり。実現方法をもうちょっと考える予定。
+            $message = 'executeKickExeKintai2Batch:人件費計算呼び出し処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 8) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 8;
+            } else {
+                //リトライオーバー（メール通知あり）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message . $result['resultMessage']);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、メール通知するため、[L_メールF]へ登録
+                $aspitSession = $this->getAspitSession();
+                $dao->insertLMailF([
+                    '【タイムレコーダー人件費計算エラー】',
+                    '実績登録後の人件費計算でエラーが発生しました。',
+                    '後ほど勤怠入力画面で強制更新を行ってください。',
+                    '',
+                    "作業企業CD：{$aspitSession->workComCode()}",
+                    "作業企業名：{$aspitSession->workComName()}",
+                    "作業店舗CD：{$aspitSession->workBrcCode()}",
+                    "作業店舗名：{$aspitSession->workBrcName()}",
+                    '',
+                    "対象社員CD：{$requestData['hidEmployeeCode']}",
+                    "打刻日時：{$requestData['hidDakokuTime']}",
+                    '打刻種類：' . DakokuKubun::getText($requestData['hidDakokuKubun']),
+                ]);
+            }
             return [
                 'resultCode'    => DakokuResultCode::KICK_EXE_ERROR,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
-                'step'          => 8,
+                'step'          => $responseStep,
             ];
         }
     }
