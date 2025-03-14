@@ -352,14 +352,14 @@ SQL;
         if ($tagName === 'AllShohinInfo') {
             $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);
         } else {
-            $stmt->bindStrValue('lastConfirmationDate10_11', '1');
+            $stmt->bindStrValue('lastConfirmationDate10_11', '0');
         }
         if ($tagName === 'MakerRegistrationShohinInfo') {
             $stmt->bindStrValue('lastConfirmationDate12', $updateInfo['lastConfirmationDate12' . $tagName]);
             $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
         } else {
-            $stmt->bindStrValue('lastConfirmationDate12', '1');
-            $stmt->bindStrValue('lastConfirmationDate24', '1');
+            $stmt->bindStrValue('lastConfirmationDate12', '0');
+            $stmt->bindStrValue('lastConfirmationDate24', '0');
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
