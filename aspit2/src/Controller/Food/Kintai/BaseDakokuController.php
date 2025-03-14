@@ -21,6 +21,7 @@ use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Logger\AspitActionLogForTimeRecorder;
 use App\Controller\Food\BaseAspitKintaiController;
 use App\Controller\Food\Kintai\Dao\Tbf230Dao;
+use DateTime;
 use Exception;
 
 /**
@@ -835,7 +836,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * @param string $format 日時フォーマット
      * @return bool 文字列が指定されたフォーマットで有効な日時の場合はtrue、それ以外はfalse
      */
-    function validateDateTimeFormat(string $str, string $format)
+    function validateDateTimeFormat(string $str, string $format): bool
     {
         try {
             $d = DateTime::createFromFormat($format, $str);
@@ -985,13 +986,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 //休憩の場合、開始～終了の時間を取得
                 switch ($dakokuKubun) {
                     case DakokuKubun::REST_START:
-                        $restTimeList = ['restTimeF' => $roundTime, 'restDateTimeF' => $dakokuTimeWithoutSec, 'restTimeT' => '', 'restDateTimeT' => ''];
+                        $restTimeList = ['restTimeFrom' => $roundTime, 'restDateTimeFrom' => $dakokuTimeWithoutSec, 'restTimeTo' => '', 'restDateTimeTo' => ''];
                         break;
                     case DakokuKubun::REST_END:
-                        $restTimeList = ['restTimeF' => '', 'restDateTimeF' => '', 'restTimeT' => $roundTime, 'restDateTimeT' => $dakokuTimeWithoutSec];
+                        $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => $roundTime, 'restDateTimeTo' => $dakokuTimeWithoutSec];
                         break;
                     case DakokuKubun::REST_MINUTE:
-                        $restTimeList = ['restTimeF' => ''];
+                        $restTimeList = ['restTimeFrom' => '']; //TODO: 後でうまくまとめる
                         break;
                     default:
                         $restTimeList = [];
@@ -1016,14 +1017,21 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $updateBKintai = true;
                     }
                     if ($updateBKintai) {
-                        $dao->updateBKintaiDataF($requestData, $employeeInfo, $bKintaiData, $restTimeList);
+                        if ($restTimeList) {
+                            if ($restTimeList['restTimeFrom'] === '' && $restTimeList['restTimeTo'] > '') {
+                                // 休憩終了時間のみの登録の場合
+                                $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                            } else {
+                                // 休憩開始時間の登録が必要な場合
+                                $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
+                            }
+                        } else {
+                            $targetIdx = 0;
+                        }
+                        $dao->updateBKintaiDataF($requestData, $employeeInfo, $bKintaiData, $restTimeList, $targetIdx);
                     }
                 } else {
-                    if ($restTimeList) {
-                        $dao->insertBKintaiDataF_Rest($requestData, $employeeInfo, $restTimeList);
-                    } else {
-                        $dao->insertBKintaiDataF_Normal($requestData, $employeeInfo);
-                    }
+                    $dao->insertBKintaiDataF($requestData, $employeeInfo, $restTimeList);
                 }
 
                 //■打刻区分に応じた処理
