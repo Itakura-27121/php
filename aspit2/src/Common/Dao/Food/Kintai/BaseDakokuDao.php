@@ -49,7 +49,7 @@ class BaseDakokuDao extends KintaiDao
         parent::__construct($info);
     }
 
-    //region BaseDakokuController->validateDakokuRequest()関連メソッド
+    //region validateDakokuRequest()関連メソッド
 
     /**
      * 二重打刻検出のための、[L_タイムレコーダー打刻管理]レコード有無取得処理
@@ -108,7 +108,7 @@ SQL;
     }
     //endregion
 
-    //region BaseDakokuController->executeTransInsertDakoku()関連メソッド
+    //region executeTransInsertDakoku()関連メソッド
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時]が同時刻のレコード削除処理（打刻登録トランザクション処理）
      *
@@ -246,7 +246,7 @@ SQL;
 
     //endregion
 
-    //region BaseDakokuController->selectMasterInfoList()関連メソッド
+    //region selectMasterInfoList()関連メソッド
     /**
      * 社員情報取得処理。
      *
@@ -288,7 +288,7 @@ SQL;
     //endregion
 
 
-    //region BaseDakokuController->executeTransInsertDakokuAppend()関連メソッド
+    //region executeTransInsertDakokuAppend()関連メソッド
     /**
      * [B_自動打刻管理F2018]の登録処理（打刻付加情報登録トランザクション処理）
      *
@@ -425,7 +425,7 @@ SQL;
     }
     //endregion
 
-    //region BaseDakokuController->validateDakokuData()関連メソッド
+    //region validateDakokuData()関連メソッド
     /**
      * 勤怠締済か否かの検証処理
      *
@@ -961,7 +961,7 @@ sql;
 
     //endregion
 
-    //region BaseDakokuController->executeTransInsertKintai()関連メソッド
+    //region executeTransInsertKintai()の[B_勤怠実績F]関連メソッド
     /**
      * [B_勤怠実績F]の登録処理。
      *
@@ -1088,95 +1088,6 @@ sql;
         $stmt->executeSql();
     }
 
-    //region 遅刻早退計算用のサブルーチン
-
-    /**
-     * 出勤打刻時の遅刻時間を取得処理。
-     *
-     * @param array        $requestData  リクエストデータ
-     * @param ShainSetting $employeeInfo 社員情報
-     * @return string 遅刻時間（十進小数・小数4桁有効）
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectDelayTimeByDakokuIn(array $requestData, ShainSetting $employeeInfo): string
-    {
-        switch ($employeeInfo->getShainKubun()) {
-            case ShainMaster::SHAIN_KUBUN_PART:
-                $sql = 'SELECT [遅刻早退計算区分P] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
-                break;
-            case ShainMaster::SHAIN_KUBUN_ARBEIT:
-                $sql = 'SELECT [遅刻早退計算区分A] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
-                break;
-            default: //ShainMaster::SHAIN_KUBUN_SHAIN
-                $sql = 'SELECT [遅刻早退計算区分] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
-                break;
-        }
-
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
-        try {
-            //単一項目取得
-            $calcKubun = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
-
-        //基準時刻の取得
-        switch ($calcKubun) {
-            case TimeRecorderDao::EARLY_DELAY_CALC_SHIFT: // シフトから計算
-                $sql = 'SELECT [出勤時間] FROM [E_勤怠F] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [社員CD] = :employeeCode AND [年月日] = :targetDate';
-                $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-                $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
-                $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
-                try {
-                    //単一項目取得
-                    $workTimeFrom = $stmt->selectFirstData();
-                } catch (AspitNoRecordException $e) {
-                    return '0';
-                }
-                break;
-            case TimeRecorderDao::EARLY_DELAY_CALC_BASIC: // 勤怠基本情報から計算
-                $workTimeFrom = $employeeInfo->getBaseTimeStart();
-                break;
-            default:
-                return '0';
-        }
-
-        //計算
-        if ($workTimeFrom && $requestData["hidRoundTime"] > $workTimeFrom) {
-            return $this->differentDateTime($requestData["hidRoundTime"], $workTimeFrom);
-        } else {
-            return '0.0';
-        }
-    }
-
-    /**
-     * [分類] = 4(遅刻早退)の[M_勤怠基本勤務区分設定].[区分]を取得する処理。
-     *
-     * @param array        $requestData  リクエストデータ
-     * @param ShainSetting $employeeInfo 社員情報
-     * @return string 遅刻早退の勤務区分
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectEarlyDelayWorkKubun(array $requestData, ShainSetting $employeeInfo): string
-    {
-        //[分類] = 4(遅刻早退)の区分を取得
-        $sql = 'SELECT [区分] FROM [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [分類] = 4';
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
-        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
-        try {
-            //単一項目取得
-            return $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            return '0';
-        }
-    }
-
-    //endregion
-
     /**
      * [B_勤怠実績F]の更新処理。
      *
@@ -1269,6 +1180,274 @@ sql;
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    //region 遅刻早退計算用のサブルーチン
+
+    /**
+     * 出勤打刻時の遅刻時間を取得処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @return string 遅刻時間（十進小数・小数4桁有効）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectDelayTimeByDakokuIn(array $requestData, ShainSetting $employeeInfo): string
+    {
+        switch ($employeeInfo->getShainKubun()) {
+            case ShainMaster::SHAIN_KUBUN_PART:
+                $sql = 'SELECT [遅刻早退計算区分P] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+            case ShainMaster::SHAIN_KUBUN_ARBEIT:
+                $sql = 'SELECT [遅刻早退計算区分A] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+            default: //ShainMaster::SHAIN_KUBUN_SHAIN
+                $sql = 'SELECT [遅刻早退計算区分] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+        }
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
+        try {
+            //単一項目取得
+            $calcKubun = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //基準時刻の取得
+        switch ($calcKubun) {
+            case TimeRecorderDao::EARLY_DELAY_CALC_SHIFT: // シフトから計算
+                $sql = 'SELECT [出勤時間] FROM [E_勤怠F] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [社員CD] = :employeeCode AND [年月日] = :targetDate';
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+                $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+                $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+                try {
+                    //単一項目取得
+                    $workTimeFrom = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    return '0';
+                }
+                break;
+            case TimeRecorderDao::EARLY_DELAY_CALC_BASIC: // 勤怠基本情報から計算
+                $workTimeFrom = $employeeInfo->getBaseTimeStart();
+                break;
+            default:
+                return '0';
+        }
+
+        //計算
+        if ($workTimeFrom && $requestData["hidRoundTime"] > $workTimeFrom) {
+            return $this->differentDateTime($requestData["hidRoundTime"], $workTimeFrom);
+        } else {
+            return '0.0';
+        }
+    }
+
+    /**
+     * [分類] = 4(遅刻早退)の[M_勤怠基本勤務区分設定].[区分]を取得する処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @return string 遅刻早退の勤務区分
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectEarlyDelayWorkKubun(array $requestData, ShainSetting $employeeInfo): string
+    {
+        //[分類] = 4(遅刻早退)の区分を取得
+        $sql = 'SELECT [区分] FROM [VM_勤怠基本勤務区分設定2018] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode AND [分類] = 4';
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
+        try {
+            //単一項目取得
+            return $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return '0';
+        }
+    }
+
+    //endregion
+
+    //endregion
+
+    //region executeTransInsertKintai()の[B_応援実績F]関連メソッド
+
+    /**
+     * [B_応援実績F]への応援開始データ登録処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_OuenStart(array $requestData, ShainSetting $employeeInfo)
+    {
+        //■使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];
+        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
+        $roundTime = $requestData["hidRoundTime"];
+        $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
+        //登録済みか否か確認
+        $sql = <<<sql
+SELECT TOP 1
+ [応援開始時間]
+ FROM [B_応援実績F] WITH(ROWLOCK, UPDLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+ AND [店舗CD] = :tenpoCode
+ AND [部署CD] = :bushoCode
+ AND [応援開始時間] IN (:ouenTimeFrom, '99:99')
+ ORDER BY [応援開始時間]
+sql;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindIntValue('tenpoCode', $dakokuTenpoCode);
+        $stmt->bindIntValue('bushoCode', $dakokuBushoCode);
+        $stmt->bindStrValue('ouenTimeFrom', $roundTime);
+        try {
+            //単一項目取得
+            $data = $stmt->selectFirstData();
+            if ($data === '99:99') {
+                //[B_応援実績F]の更新
+                $sql = <<<sql
+UPDATE [B_応援実績F] SET
+ [打刻応援開始時間] = :ouenDateTimeFrom
+,[応援開始時間] = :ouenTimeFrom
+,[ｶｳﾝﾄ1] = [ｶｳﾝﾄ1] + :count1
+,[ｶｳﾝﾄ2] = [ｶｳﾝﾄ2] + :count2
+,[ｶｳﾝﾄ3] = [ｶｳﾝﾄ3] + :count3
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+ AND [店舗CD] = :tenpoCode
+ AND [応援開始時間] = '99:99'
+sql;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $kigyoCode);
+                $stmt->bindStrValue('targetDate', $targetDate);
+                $stmt->bindIntValue('employeeCode', $employeeCode);
+                $stmt->bindIntValue('tenpoCode', $dakokuTenpoCode);
+                $stmt->bindStrValue('ouenDateTimeFrom', $dakokuTimeWithoutSec);
+                $stmt->bindStrValue('ouenTimeFrom', $roundTime);
+                $stmt->bindIntValue('count1', $requestData["hidCount1"]);
+                $stmt->bindIntValue('count2', $requestData["hidCount2"]);
+                $stmt->bindIntValue('count3', $requestData["hidCount3"]);
+                //UPDATE実行
+                $stmt->executeSql();
+            } else {
+                //重複データあり：処理中断
+                $this->logger->error('insertBOuenDataF_OuenStart：同一応援データが既に存在する。従業員【' . $employeeCode . '】企業【' . $kigyoCode . '】打刻時刻【' . $dakokuDateTime . '】');
+                return;
+            }
+        } catch (AspitNoRecordException $e) {
+            //[B_応援実績F]への登録処理
+            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, '', $roundTime, '');
+        }
+    }
+
+    /**
+     * [B_応援実績F]への応援終了データ登録処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_OuenFinish(array $requestData, ShainSetting $employeeInfo)
+    {
+        $sql = <<<sql
+sql;
+        $stmt = $this->prepare($sql);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [B_応援実績F]への登録処理。
+     *
+     * @param array  $requestData      リクエストデータ
+     * @param string $tenpoCode        応援先店舗CD
+     * @param string $bushoCode        応援先部署CD
+     * @param string $ouenDateTimeFrom 打刻応援開始時間
+     * @param string $ouenDateTimeTo   打刻応援終了時間
+     * @param string $ouenTimeFrom     応援開始時間
+     * @param string $ouenTimeTo       応援終了時間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode, string $ouenDateTimeFrom, string $ouenDateTimeTo, string $ouenTimeFrom, string $ouenTimeTo)
+    {
+        //■使う変数の取り出し
+        $sql = <<<sql
+INSERT INTO [B_応援実績F]
+([企業CD]
+,[年月日]
+,[社員CD]
+,[店舗CD]
+,[部署CD]
+,[打刻応援開始時間]
+,[打刻応援終了時間]
+,[応援開始時間]
+,[応援終了時間]
+,[応援交通費]
+,[交通費支払元]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ [企業CD]
+,:targetDate AS [年月日]
+,[社員CD]
+,[応援先店舗CD] AS [店舗CD]
+,:bushoCode AS [部署CD]
+,:ouenDateTimeFrom AS [打刻応援開始時間]
+,:ouenDateTimeTo AS [打刻応援終了時間]
+,:ouenTimeFrom AS [応援開始時間]
+,:ouenTimeTo AS [応援終了時間]
+,ISNULL([応援交通費], 0) AS [応援交通費]
+,[交通費支払元]
+,:count1 AS [ｶｳﾝﾄ1]
+,:count2 AS [ｶｳﾝﾄ2]
+,:count3 AS [ｶｳﾝﾄ3]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+ FROM (SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元) AS 従業員別応援先店舗
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [応援先店舗CD] = :tenpoCode
+sql;
+        $sql = str_replace('(SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元)', "( " . $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1") . " ) ", $sql);
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+        $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('bushoCode', $bushoCode);
+        $stmt->bindStrValue('ouenDateTimeFrom', $ouenDateTimeFrom);
+        $stmt->bindStrValue('ouenDateTimeTo', $ouenDateTimeTo);
+        $stmt->bindStrValue('ouenTimeFrom', $ouenTimeFrom);
+        $stmt->bindStrValue('ouenTimeTo', $ouenTimeTo);
+        $stmt->bindIntValue('count1', $requestData["hidCount1"]);
+        $stmt->bindIntValue('count2', $requestData["hidCount2"]);
+        $stmt->bindIntValue('count3', $requestData["hidCount3"]);
+        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
+        $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_1", $requestData["hidKigyoCode"], $requestData["targetDate"], $requestData["hidEmployeeCode"], "1");
+        //INSERT実行
         $stmt->executeSql();
     }
 
@@ -1489,7 +1668,7 @@ SQL;
     }
     //endregion
 
-    //region BaseDakokuController->preCallKickExeKintai2Batch()関連メソッド
+    //region preCallKickExeKintai2Batch()関連メソッド
     /**
      * [TMP_日別店舗別単価時間設定]の登録処理。
      *
@@ -1967,5 +2146,6 @@ sql;
         } catch (AspitDatabaseException $ignore) {
         }
     }
+
     //endregion
 }

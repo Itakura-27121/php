@@ -1040,14 +1040,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         //・出勤打刻
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援開始データ登録
-                            //TODO: $dao->registerBOuenStartData($dakokuTenpoCode, $changeBushoCode, $dakokuTimeWithoutSec, $roundTime);
+                            $dao->insertBOuenDataF_OuenStart($requestData, $employeeInfo);
                         }
                         break;
                     case DakokuKubun::OUT:
                         //・退勤打刻
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援終了データ登録
-                            //TODO: $dao->registerBOuenEndData($dakokuTenpoCode, $dakokuTimeWithoutSec, $roundTime);
+                            $dao->insertBOuenDataF_OuenFinish($requestData, $employeeInfo);
                         }
 
                         // 自動休憩時間を[B_勤怠実績F]に登録
