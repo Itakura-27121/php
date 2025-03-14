@@ -72,9 +72,9 @@ use App\View\AspitFoodView;
             <tr>
                 <td class="criteria-cell-label">小計出力</td>
                 <td colspan="4">
-                    <div class="item-radio">
+                    <div class="item-radio subtotalOutputTd">
                         <?= $this->AspitFood->radio('subtotalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['小計出力ﾌﾗｸﾞ'])]) ?>
-                        (業態小計出力する)(地区小計出力する)
+                        <div id="subtotalOutput_text"></div>
                     </div>
                 </td>
             </tr>
