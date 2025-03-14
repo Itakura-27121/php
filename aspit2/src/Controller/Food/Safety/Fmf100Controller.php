@@ -839,7 +839,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     $setListData[] = [
                         "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
                         "項目連番"       => $value['項目連番'],
-                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
+                        "表示用項目名"   => $value['項目名'],
                         "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
                         "表示順_設定"    => $value['表示順_設定'],
                         "必須区分"       => $value['必須区分'],
@@ -851,21 +851,46 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //常時表示項目を取得
                 if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
                     $alwaysListData[] = [
-                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"     => $value['項目連番'],
-                        "項目名"       => $value['項目名'],
-                        "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
-                        "表示順_設定"  => $value['表示順_設定'],
-                        "ｾｯﾄ済みﾌﾗｸﾞ"  => $isSetData
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['項目名'],
+                        "表示順_設定"    => $value['表示順_設定'],
+                        "UL項目区分名称" => $value['UL項目区分名称'],
+                        "ｾｯﾄ済みﾌﾗｸﾞ"    => $isSetData
+                    ];
+                }
+                //項目選択一覧（商品情報）（常時表示項目を除外）
+                if ($value['常時表示ﾌﾗｸﾞ'] === "0" && $value['ﾏｽﾀ識別CD'] !== "9") {
+                    $shohinListData[] = [
+                        "ﾏｽﾀ識別CD"       => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"        => $value['項目連番'],
+                        "表示用項目名"    => $value['項目名'],
+                        "ｶﾃｺﾞﾘｰCD"        => $value['ｶﾃｺﾞﾘｰCD'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ"  => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "UL項目区分名称"  => $value['UL項目区分名称'],
+                        "必須区分"        => $value['必須区分'],
+                        "家庭用商品_基本" => $value['家庭用商品_基本'],
+                        "家庭用商品_品質" => $value['家庭用商品_品質'],
+                        "業務用商品_基本" => $value['業務用商品_基本'],
+                        "業務用商品_品質" => $value['業務用商品_品質'],
+                        "酒類_基本"       => $value['酒類_基本'],
+                        "PITS標準項目"    => $value['PITS標準項目'],
+                    ];
+                }
+                //項目選択一覧（食材情報）（常時表示項目を除外）
+                if ($value['常時表示ﾌﾗｸﾞ'] === "0" && $value['ﾏｽﾀ識別CD'] === "9") {
+                    $shokuzaiListData[] = [
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['項目名'],
+                        "ｶﾃｺﾞﾘｰCD"       => $value['ｶﾃｺﾞﾘｰCD'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "UL項目区分名称" => $value['UL項目区分名称'],
                     ];
                 }
             }
 
-            //項目選択一覧（商品情報）を取得（常時表示項目を除外）
-            $shohinListData = $dao->selectShohinListData($alwaysListData);
-            //項目選択一覧（食材情報）を取得（常時表示項目を除外）
-            $shokuzaiListData = $dao->selectShokuzaiListData($alwaysListData);
-
+            //商品情報について、カテゴリによるフィルター用クラスを定義
             foreach ($shohinListData as $key => $value) {
                 //フィルター
                 //ﾏｽﾀ識別CD
@@ -1067,12 +1092,14 @@ class Fmf100Controller extends BaseAspitSafetyController
                 if ($requestData["patternId"] === "" || $requestData["actionType"] === "duplicate") {
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録、または複写時
                     $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録');
+                    //TODO マージに変更
                     $dao->insertDlPatternSetting($requestData, $createDateTime);
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]の最大値を取得
                     $requestData["patternId"] = $dao->getMaxPatternId($requestData);
                 } else {
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新
                     $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新');
+                    //TODO マージに変更
                     $dao->updateDlPatternSetting($requestData, $createDateTime);
                     //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除
                     $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除');
