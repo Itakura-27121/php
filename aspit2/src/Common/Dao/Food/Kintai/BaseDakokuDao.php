@@ -1075,6 +1075,7 @@ sql;
         $stmt->bindStrValue('workTimeTo', $workTimeTo);
         $stmt->bindStrValue('rest1TimeFrom', $restTimeList['restTimeFrom']);
         $stmt->bindStrValue('rest1TimeTo', $restTimeList['restTimeTo']);
+        $stmt->bindDecValue('earlyDelayTime', $earlyDelayTime);
         $stmt->bindIntValue('count1', $count1);
         $stmt->bindIntValue('count2', $count2);
         $stmt->bindIntValue('count3', $count3);

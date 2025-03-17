@@ -20,7 +20,6 @@ use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Logger\AspitActionLogForTimeRecorder;
 use App\Controller\Food\BaseAspitKintaiController;
-use App\Controller\Food\Kintai\Dao\Tbf230Dao;
 use DateTime;
 use Exception;
 
@@ -45,50 +44,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
     /** @var AspitActionLogForTimeRecorder タイムレコーダー用のアクションログLogger */
     private $actionLogger;
-    //endregion
-
-    //region TODO: 後で削除するメモ
-
-    /**
-     * 多分、「Tbf230Controller->updateDakokuData()」ではこんな感じでexecuteDakokuLogic()を呼ぶ。
-     * 既存実装は200行くらいあるが、共通処理呼び出しにすることで短くなる予定
-     */
-    protected function tbf230Controller_updateDakokuData()
-    {
-        $this->logger->operation('打刻処理');
-        $this->logger->debug('Tbf230Controller->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
-
-        //Dao
-        $dao = new Tbf230Dao($this);
-        $dao->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
-        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
-        $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
-
-        //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
-        $resultData = $this->executeDakokuLogic($request, $dao);
-
-        //応答用パラメータの取得
-        $shoriId = $resultData['shoriId'];
-        $batchId = $resultData['batchId'];
-        $currentDate = date_create_immutable();
-        $now = $currentDate->format('Y/m/d H:i:s');
-        $kintaiMasterData = [];
-        if ($resultData['resultCode'] === DakokuResultCode::SUCCESS) {
-            $kintaiMasterData['本日日付'] = $currentDate->format('Y/m/d');
-            try {
-                $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
-                $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
-            } catch (AspitException $e) {
-            }
-            $kintaiMasterData['前日日付'] = date_create($kintaiMasterData['本日日付'])->modify('-1 days')->format('Y/m/d');
-            $kintaiMasterData['翌日日付'] = date_create($kintaiMasterData['本日日付'])->modify('+1 days')->format('Y/m/d');
-        }
-
-        //結果返却
-        $this->set(compact('resultData', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
-        //※補足：Rev 25.3.5にてリトライ実装修正と無駄排除に伴い、request、errorInfo、isUpdateKintai、commandErrorExistsを削除
-    }
-
     //endregion
 
     //region サブクラスから呼び出されるメソッド
@@ -984,18 +939,34 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 //$dakokuTimeOnlyTime = $requestData['dakokuDateTime']->format('H:i');
 
                 //休憩の場合、開始～終了の時間を取得
+                $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => '', 'restDateTimeTo' => ''];
                 switch ($dakokuKubun) {
                     case DakokuKubun::REST_START:
-                        $restTimeList = ['restTimeFrom' => $roundTime, 'restDateTimeFrom' => $dakokuTimeWithoutSec, 'restTimeTo' => '', 'restDateTimeTo' => ''];
+                        $restTimeList['restTimeFrom'] = $roundTime;
+                        $restTimeList['restDateTimeFrom'] = $dakokuTimeWithoutSec;
                         break;
                     case DakokuKubun::REST_END:
-                        $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => $roundTime, 'restDateTimeTo' => $dakokuTimeWithoutSec];
+                        $restTimeList['restTimeTo'] = $roundTime;
+                        $restTimeList['restDateTimeTo'] = $dakokuTimeWithoutSec;
                         break;
                     case DakokuKubun::REST_MINUTE:
-                        $restTimeList = ['restTimeFrom' => '']; //TODO: 後でうまくまとめる
-                        break;
-                    default:
-                        $restTimeList = [];
+                        $minutes = $requestData["hidRestMinuteSumMinutes"];
+                        $restTimeList['restDateTimeFrom'] = $dakokuTimeWithoutSec;
+                        $tempRestDateTimeTo = $requestData['dakokuDateTime']->modify("+$minutes minute");
+                        $restTimeList['restDateTimeTo'] = $tempRestDateTimeTo->format('Y/m/d H:i');
+                        switch ($employeeInfo->getRestRoundKubun()) {
+                            case '1': //前
+                            case '2': //後
+                                //TODO: getRestRoundTime()を実装する
+                                $temp = $this->getRestRoundTime($requestData['dakokuDateTime']->format('H:i'), $tempRestDateTimeTo->format('H:i'), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                $restTimeList['restTimeFrom'] = $temp['start'];
+                                $restTimeList['restTimeTo'] = $temp['end'];
+                                break;
+                            default: //0:前後
+                                $restTimeList['restTimeFrom'] = $roundTime;
+                                $restTimeList['restTimeTo'] = date_create_immutable("$targetDate $roundTime:00")->modify("+$minutes minute")->format('H:i');
+                                break;
+                        }
                         break;
                 }
 
@@ -1017,14 +988,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $updateBKintai = true;
                     }
                     if ($updateBKintai) {
-                        if ($restTimeList) {
-                            if ($restTimeList['restTimeFrom'] === '' && $restTimeList['restTimeTo'] > '') {
-                                // 休憩終了時間のみの登録の場合
-                                $targetIdx = $this->getRestToEnableIndex($bKintaiData);
-                            } else {
-                                // 休憩開始時間の登録が必要な場合
-                                $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
-                            }
+                        if ($restTimeList['restTimeFrom'] > '') {
+                            // 休憩開始時間の登録が必要な場合
+                            $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
+                        } elseif ($restTimeList['restTimeTo'] > '') {
+                            // 休憩終了時間のみの登録の場合
+                            $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                         } else {
                             $targetIdx = 0;
                         }
@@ -1174,7 +1143,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                 $this->logger->error("executeTransInsertKintai：まるめによる出勤、退勤時間不正エラー。勤怠実績登録済だが、人件費計算実行しない。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                 $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                 $resultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU_ROUNDING;
-                                $resultData['resultMessage'] = '退勤時刻が出勤より前になっています。勤怠入力画面を確認してください。';
+                                $resultData['resultMessage'] = "退勤時刻が出勤より前になっています。\n勤怠入力画面を確認してください。";
                             }
                         }
                     }
