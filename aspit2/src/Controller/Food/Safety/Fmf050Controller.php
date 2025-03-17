@@ -157,23 +157,23 @@ class Fmf050Controller extends BaseAspitSafetyController
                                           1 => '全て入力済み',
                                           2 => '一部未入力'];
             // 企業仕入先公開状態の選択肢
-            $unpublishDateConditionList = [
-                                          0 => '全て',
-                                          1 => '公開中のみ',
-                                          2 => '非公開のみ',
-                                          ];
+            $publicationStatusConditionList = [
+                0 => '全て',
+                1 => '公開中のみ',
+                2 => '非公開のみ',
+            ];
             // 検索項目の選択肢
             $settingList = [
-                'referenceTargetList'        => self::referenceTargetList($workUserType, $isExistShiireJishaShokuzai),
-                'isExistShiireJishaShokuzai' => $isExistShiireJishaShokuzai,
-                'countryList'                => $countryList,
-                'geneticRecombinationList'   => $geneticRecombinationList,
-                'allergenKubunList'          => $allergenKubunList,
-                'allergenList'               => $allergenList,
-                'nutritionList'              => $nutritionList,
-                'makerShiiresakiList'        => $makerShiiresakiList,
-                'requiredItemConditionList'  => $requiredItemConditionList,
-                'unpublishDateConditionList' => $unpublishDateConditionList,
+                'referenceTargetList'            => self::referenceTargetList($workUserType, $isExistShiireJishaShokuzai),
+                'isExistShiireJishaShokuzai'     => $isExistShiireJishaShokuzai,
+                'countryList'                    => $countryList,
+                'geneticRecombinationList'       => $geneticRecombinationList,
+                'allergenKubunList'              => $allergenKubunList,
+                'allergenList'                   => $allergenList,
+                'nutritionList'                  => $nutritionList,
+                'makerShiiresakiList'            => $makerShiiresakiList,
+                'requiredItemConditionList'      => $requiredItemConditionList,
+                'publicationStatusConditionList' => $publicationStatusConditionList,
             ];
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -223,7 +223,7 @@ class Fmf050Controller extends BaseAspitSafetyController
                 'lastUpdateDateMinYear'       => DateTimeUtility::MIN_YEAR,
                 'lastUpdateDateMaxYear'       => $currentYear,
                 'requiredItemCondition'       => 0,
-                'unpublishDateCondition'      => 0,
+                'publicationStatusCondition'  => 0,
             ];
 
             //・画面固有View変数の初期化
@@ -316,30 +316,31 @@ class Fmf050Controller extends BaseAspitSafetyController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $requestData += [
-            'createDateTime'         => '',
-            'kigyo'                  => '0',
-            'shiiresaki'             => '0',
-            'daibunrui'              => '0',
-            'shokuzaiCodeFrom'       => '',
-            'shokuzaiCodeTo'         => '',
-            'shokuzaiCodeMethod'     => '0',
-            'shokuzaiName'           => '',
-            'shokuzaiNameCondition'  => '1',
-            'referenceTarget'        => '0',
-            'relationShohinKbn'      => $aspitSession->workUserType() === UserType::TENPO ? '0' : '2',
-            'dateHandlingBaseDate'   => '',
-            'dateShiireBaseDateFrom' => '',
-            'dateShiireBaseDateTo'   => '',
-            'makerPrivateCodeMethod' => '0',
-            'commonShohinCodeMethod' => '0',
-            'gensankokuNotIncluded'  => '0',
-            'registeredByKigyo'      => '0',
-            'registeredByShiiresaki' => '0',
-            'registeredByMaker'      => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
-            'allergenIncluded'       => '0',
-            'nutritionIncluded'      => '0',
-            'requiredItemCondition'  => '0',
-            'kigyo-requiredItem'     => '*',
+            'createDateTime'             => '',
+            'kigyo'                      => '0',
+            'shiiresaki'                 => '0',
+            'daibunrui'                  => '0',
+            'shokuzaiCodeFrom'           => '',
+            'shokuzaiCodeTo'             => '',
+            'shokuzaiCodeMethod'         => '0',
+            'shokuzaiName'               => '',
+            'shokuzaiNameCondition'      => '1',
+            'referenceTarget'            => '0',
+            'relationShohinKbn'          => $aspitSession->workUserType() === UserType::TENPO ? '0' : '2',
+            'dateHandlingBaseDate'       => '',
+            'dateShiireBaseDateFrom'     => '',
+            'dateShiireBaseDateTo'       => '',
+            'makerPrivateCodeMethod'     => '0',
+            'commonShohinCodeMethod'     => '0',
+            'gensankokuNotIncluded'      => '0',
+            'registeredByKigyo'          => '0',
+            'registeredByShiiresaki'     => '0',
+            'registeredByMaker'          => $aspitSession->workUserType() === UserType::MAKER ? '1' : '0',
+            'allergenIncluded'           => '0',
+            'nutritionIncluded'          => '0',
+            'requiredItemCondition'      => '0',
+            'kigyo-requiredItem'         => '*',
+            'publicationStatusCondition' => '0',
         ];
         $dao = new Fmf050Dao($this);
         $shoriId = '';

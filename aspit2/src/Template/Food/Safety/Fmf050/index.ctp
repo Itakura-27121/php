@@ -490,9 +490,9 @@ use App\View\AspitFoodView;
                     企業仕入先公開状態
                 </td>
                 <td colspan="3">
-                    <div class="divUnpublishDateRadio">
-                        <?= $this->AspitFood->radio('unpublishDateCondition',
-                            $settingList['unpublishDateConditionList'], ['val' => $searchFormData['unpublishDateCondition']]); ?>
+                    <div class="divPublicationStatusRadio">
+                        <?= $this->AspitFood->radio('publicationStatusCondition',
+                            $settingList['publicationStatusConditionList'], ['val' => $searchFormData['publicationStatusCondition']]); ?>
                     </div>
                 </td>
             </tr>
