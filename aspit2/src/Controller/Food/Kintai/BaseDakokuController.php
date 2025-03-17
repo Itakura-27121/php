@@ -586,7 +586,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・不正な入店打刻データ(1) ※退店店舗と同一店舗？
-                    if ($bTimeRecorderLastData['入力店舗CD'] !== $dakokuTenpoCode) {
+                    if ($bTimeRecorderLastData['入力店舗CD'] === $dakokuTenpoCode) {
                         $this->logger->error("validateDakokuData：ペア退店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;

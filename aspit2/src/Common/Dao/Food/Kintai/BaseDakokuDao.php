@@ -776,6 +776,7 @@ sql;
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
      *
      * TimeRecorderDao->registerDakokuStoreIn()の移植実装
+     * 処理ステータス＝1(エラー)を除外するように改修
      *
      * @param string $kigyoCode      [企業CD]
      * @param string $employeeCode   [社員CD]
@@ -800,6 +801,7 @@ SELECT TOP 1
    AND 社員CD   = :employeeCode
    AND 年月日   = :targetDate
    AND 打刻日時 < :dakokuDateTime
+   AND 処理ステータス <> 1
    AND 打刻区分 NOT IN (8, 9, 10, 11)
  ORDER BY
        打刻日時 DESC
