@@ -1134,11 +1134,13 @@ sql;
                 // 出勤打刻時、[遅刻早退時間]の取得
                 $earlyDelayTime = $this->selectDelayTimeByDakokuIn($requestData, $employeeInfo);
                 break;
-            case DakokuKubun::OUT :
+            case DakokuKubun::OUT:
                 $updateItemList[] = '[打刻退勤時間] = :workDateTimeTo';
                 $updateItemList[] = '[退勤時間] = :workTimeTo';
                 $parameterInfoList->addStrValue('workDateTimeTo', $requestData['dakokuDateTime']->format('Y/m/d H:i'));
                 $parameterInfoList->addStrValue('workTimeTo', $requestData['hidRoundTime']);
+                // 退勤打刻時、[遅刻早退時間]の取得
+                $earlyDelayTime = $this->selectDelayTimeByDakokuOut($requestData, $employeeInfo, $bKintaiData);
                 break;
         }
         if ($earlyDelayTime > 0) {
@@ -1187,7 +1189,7 @@ sql;
     //region 遅刻早退計算用のサブルーチン
 
     /**
-     * 出勤打刻時の遅刻時間を取得処理。
+     * 出勤打刻時の遅刻時間を取得する処理。
      *
      * @param array        $requestData  リクエストデータ
      * @param ShainSetting $employeeInfo 社員情報
@@ -1237,7 +1239,8 @@ sql;
                 $workTimeFrom = $employeeInfo->getBaseTimeStart();
                 break;
             default:
-                return '0';
+                //その他のケースは計算しない
+                return '0.0';
         }
 
         //計算
@@ -1246,6 +1249,189 @@ sql;
         } else {
             return '0.0';
         }
+    }
+
+    /**
+     * 退勤打刻時の遅刻時間を取得する処理。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @param array        $bKintaiData  [B_勤怠実績F]データ
+     * @return string 遅刻時間（十進小数・小数4桁有効）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectDelayTimeByDakokuOut(array $requestData, ShainSetting $employeeInfo, array $bKintaiData): string
+    {
+        switch ($employeeInfo->getShainKubun()) {
+            case ShainMaster::SHAIN_KUBUN_PART:
+                $sql = 'SELECT [遅刻早退計算区分P] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+            case ShainMaster::SHAIN_KUBUN_ARBEIT:
+                $sql = 'SELECT [遅刻早退計算区分A] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+            default: //ShainMaster::SHAIN_KUBUN_SHAIN
+                $sql = 'SELECT [遅刻早退計算区分] FROM [TMP_店舗別勤怠基本] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [店舗CD] = :tenpoCode';
+                break;
+        }
+
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
+        try {
+            //単一項目取得
+            $calcKubun = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //基準時刻の取得
+        switch ($calcKubun) {
+            case TimeRecorderDao::EARLY_DELAY_CALC_SHIFT: // シフトから計算
+                $sql = 'SELECT [出勤時間],[退勤時間] FROM [E_勤怠F] WITH(NOLOCK) WHERE [企業CD] = :kigyoCode AND [社員CD] = :employeeCode AND [年月日] = :targetDate';
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+                $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+                $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+                try {
+                    //１行の全項目取得
+                    $row = $stmt->selectFirstRow();
+                    $workTimeFrom = $row['出勤時間'];
+                    $workTimeTo = $row['退勤時間'];
+                } catch (AspitNoRecordException $e) {
+                    return '0.0';
+                }
+                break;
+            case TimeRecorderDao::EARLY_DELAY_CALC_BASIC: // 勤怠基本情報から計算
+                $workTimeFrom = $employeeInfo->getBaseTimeStart();
+                $workTimeTo = $employeeInfo->getBaseTimeEnd();
+                break;
+            case TimeRecorderDao::EARLY_DELAY_CALC_PLANED: // 日の所定労働時間から計算
+                if ($bKintaiData) {
+                    $workTimeFrom = $bKintaiData['出勤時間'];
+                } else {
+                    return '0.0';
+                }
+                $workTimeTo = $requestData["hidRoundTime"];
+                $workTimeDiff = $this->differentDateTime($workTimeFrom, $workTimeTo);
+                if ($workTimeFrom > $workTimeTo) {
+                    // 日またぎ
+                    $workTimeDiff = 24 - $workTimeDiff;
+                }
+                //所定時間の取得
+                $sql = <<<SQL
+SELECT
+ CASE
+ WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生], 0) > 0 AND [M_変形労働基本設定].[留学生管理区分] > 0 AND [M_変形労働基本設定].[留学生管理区分] IN ([M_社員].[管理区分], [M_社員].[管理区分2], [M_社員].[管理区分3])
+ THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間留学生]
+ WHEN [M_社員].[社員区分] = 0
+ THEN CASE
+      WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間], 0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間]
+      WHEN ISNULL([M_社員].[所定時間],            0) > 0 THEN [M_社員].[所定時間]
+      WHEN ISNULL(所定時間設定_店舗.[日所定時間], 0) > 0 THEN 所定時間設定_店舗.[日所定時間]
+      WHEN ISNULL(所定時間設定_ＦＣ.[日所定時間], 0) > 0 THEN 所定時間設定_ＦＣ.[日所定時間]
+      WHEN ISNULL(所定時間設定_業態.[日所定時間], 0) > 0 THEN 所定時間設定_業態.[日所定時間]
+      WHEN ISNULL(所定時間設定_企業.[日所定時間], 0) > 0 THEN 所定時間設定_企業.[日所定時間]
+      END
+ ELSE CASE
+      WHEN ISNULL([M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA], 0) > 0 THEN [M_変形労働ﾊﾟﾀｰﾝ].[日労働時間PA]
+      WHEN ISNULL([M_社員].[所定時間],              0) > 0 THEN [M_社員].[所定時間]
+      WHEN ISNULL(所定時間設定_店舗.[日所定時間PA], 0) > 0 THEN 所定時間設定_店舗.[日所定時間PA]
+      WHEN ISNULL(所定時間設定_ＦＣ.[日所定時間PA], 0) > 0 THEN 所定時間設定_ＦＣ.[日所定時間PA]
+      WHEN ISNULL(所定時間設定_業態.[日所定時間PA], 0) > 0 THEN 所定時間設定_業態.[日所定時間PA]
+      WHEN ISNULL(所定時間設定_企業.[日所定時間PA], 0) > 0 THEN 所定時間設定_企業.[日所定時間PA]
+      END
+ END AS 所定時間
+ FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_1 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ LEFT JOIN [M_変形労働基本設定] WITH(NOLOCK)
+ ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
+ LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
+ ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
+ AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = [M_店舗].[業態CD]
+ AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.店舗CD = 0
+ LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗 WITH(NOLOCK)
+ ON M_変形労働ﾊﾟﾀｰﾝ選択_店舗.企業CD = [M_店舗].[企業CD]
+ AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.業態CD = 0
+ AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.店舗CD = [M_店舗].[店舗CD]
+ LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ ON [M_変形労働ﾊﾟﾀｰﾝ].[企業CD] = [M_店舗].[企業CD]
+ AND [M_変形労働ﾊﾟﾀｰﾝ].[変形労働ﾊﾟﾀｰﾝCD] = CASE
+ WHEN ISNULL([M_社員].[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN [M_社員].[変形労働ﾊﾟﾀｰﾝCD]
+ WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD]
+ WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_業態.[変形労働ﾊﾟﾀｰﾝCD]
+ ELSE 0
+ END
+ AND [M_変形労働基本設定].[変形労働種別] <> 1
+ AND [M_変形労働基本設定].[月変形適用開始日] <= :targetDate_2
+ AND [M_変形労働基本設定].[月変形適用終了日] >= :targetDate_3
+ LEFT JOIN [M_所定時間設定] AS 所定時間設定_企業 WITH(NOLOCK)
+ ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+ AND 所定時間設定_企業.[業態CD] = 0
+ AND 所定時間設定_企業.[店舗CD] = 0
+ LEFT JOIN [M_所定時間設定] AS 所定時間設定_業態 WITH(NOLOCK)
+ ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+ AND 所定時間設定_企業.[業態CD] = [M_店舗].[業態CD]
+ AND 所定時間設定_企業.[店舗CD] = 0
+ LEFT JOIN [M_企業修正] AS FC設定 WITH(NOLOCK)
+ ON FC設定.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ AND FC設定.[ＦＣ店舗設定] = 1
+ LEFT JOIN [M_所定時間設定] AS 所定時間設定_ＦＣ WITH(NOLOCK)
+ ON 所定時間設定_ＦＣ.[企業CD] = ISNULL(FC設定.[企業CD], 0)
+ AND 所定時間設定_ＦＣ.[業態CD] = 0
+ AND 所定時間設定_ＦＣ.[店舗CD] = 0
+ LEFT JOIN [M_所定時間設定] AS 所定時間設定_店舗 WITH(NOLOCK)
+ ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+ AND 所定時間設定_企業.[業態CD] = 0
+ AND 所定時間設定_企業.[店舗CD] = [M_店舗].[店舗CD]
+ WHERE [M_社員].[企業CD] = :kigyoCode
+ AND [M_社員].[社員CD] = :employeeCode
+SQL;
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+                $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+                $stmt->bindStrValue('targetDate_1', $requestData["targetDate"]);
+                $stmt->bindStrValue('targetDate_2', $requestData["targetDate"]);
+                $stmt->bindStrValue('targetDate_3', $requestData["targetDate"]);
+
+                try {
+                    //単一項目取得
+                    $fixedTime = $stmt->selectFirstData();
+                } catch (AspitNoRecordException $e) {
+                    return '0.0';
+                }
+
+                $tmpDiff = $fixedTime - $workTimeDiff;
+                if ($tmpDiff > 0) {
+                    return (string)$tmpDiff;
+                }
+                return '0.0';
+            default:
+                //その他のケースは計算しない
+                return '0.0';
+        }
+
+        //計算
+        if ($workTimeFrom && $workTimeTo) {
+            // 日またぎ設定の場合
+            if ($workTimeFrom > $workTimeTo) {
+                // 打刻日時の日付を取得
+                $dakokuDate = $requestData['dakokuDateTime']->format('Y/m/d');
+                if ($dakokuDate === $requestData["targetDate"]) {
+                    // 日またぎの設定なのに打刻した日付と年月日が同じ：早退している
+                    $diff1 = $this->differentDateTime($requestData['dakokuDateTime']->format('H:i'), "00:00");
+                    $diff2 = $this->differentDateTime("00:00", $workTimeTo);
+                    return bcadd($diff1, $diff2, 4);
+                }
+            }
+            if ($requestData["hidRoundTime"] < $workTimeTo) {
+                //遅刻早退時刻の取得
+                return $this->differentDateTime($requestData["hidRoundTime"], $workTimeTo);
+            }
+        }
+        return '0.0';
     }
 
     /**
