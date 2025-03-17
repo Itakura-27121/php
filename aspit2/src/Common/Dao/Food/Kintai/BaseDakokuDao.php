@@ -869,15 +869,15 @@ sql;
      *
      * TimeRecorderDao->selectExistsCheckDakokuDifferTenpo()の移植実装
      *
-     * 最新のデータ２件を検証(恐らく、現在打刻中のデータと、入店前の出店打刻)
-     * その二件に現在打刻中の店舗かつ出店が含まれたらエラー
+     * 最新のデータ２件を検証(恐らく、現在打刻中のデータと、入店前の退店打刻)
+     * その二件に現在打刻中の店舗かつ退店が含まれたらエラー
      * ※部署移動でエラー打刻だった場合でも、選択部署は変更されたまま(実績などはできない)
      *
      * @param string $kigyoCode       [企業CD]
      * @param string $employeeCode    [社員CD]
      * @param string $targetDate      [年月日]
      * @param string $dakokuTenpoCode 打刻店舗CD
-     * @return bool true:ＯＫ、false:ＮＧ(出店店舗と部署移動店舗が同一)
+     * @return bool true:ＯＫ、false:ＮＧ(退店店舗と部署移動店舗が同一)
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectValidateExistsSameTenpo(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuTenpoCode): bool
@@ -906,7 +906,7 @@ sql;
         if ($stmt->selectExistData()) {
             return false;
         } else {
-            //検証対象２件に『出店かつ店舗が部署移動店舗と同一』のレコードが無ければＯＫ
+            //検証対象２件に『退店かつ店舗が部署移動店舗と同一』のレコードが無ければＯＫ
             return true;
         }
     }
@@ -1866,13 +1866,13 @@ sql;
     }
 
     /**
-     * 応援終了するように[B_応援実績F]を更新する処理（入出店打刻データ用）。
+     * 応援終了するように[B_応援実績F]を更新する処理（入退店打刻データ用）。
      *
-     * 出店打刻店舗が所属店舗と異なる場合に呼び出され、応援終了の登録を行う
+     * 退店打刻店舗が所属店舗と異なる場合に呼び出され、応援終了の登録を行う
      *
      * @param array        $requestData           リクエストデータ
      * @param ShainSetting $employeeInfo          社員情報
-     * @param array        $bTimeRecorderLastData 直前出店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
+     * @param array        $bTimeRecorderLastData 直前退店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function updateBOuenDataF_ForStoreOutFinish(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
@@ -1892,7 +1892,7 @@ sql;
                 break;
             case '3': //勤怠実績応援区分(PA)＝3(後店応援:後応援込)
             default: //勤怠実績応援区分(PA)＝1(全休憩:勤怠休憩含) or 0(最新応援ﾃﾞｰﾀ優先)
-                // 応援終了の登録について：出店打刻時間で登録
+                // 応援終了の登録について：退店打刻時間で登録
                 $storeOutTime = $bTimeRecorderLastData["まるめ時刻"];
                 $storeOutDakokuDateTime = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
                 break;
@@ -1908,14 +1908,14 @@ sql;
     }
 
     /**
-     * 応援開始するように[B_応援実績F]を登録する処理（入出店打刻データ用）。
+     * 応援開始するように[B_応援実績F]を登録する処理（入退店打刻データ用）。
      *
      * 入店打刻店舗が所属店舗と異なる場合に呼び出され、応援開始の登録を行う
      * カウント打刻が先行して[B_応援実績F]が作成済みのケースがあるため、INSERT固定ではない
      *
      * @param array        $requestData           リクエストデータ
      * @param ShainSetting $employeeInfo          社員情報
-     * @param array        $bTimeRecorderLastData 直前出店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
+     * @param array        $bTimeRecorderLastData 直前退店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertBOuenDataF_ForStoreInStart(array $requestData, ShainSetting $employeeInfo, array $bTimeRecorderLastData)
@@ -1929,7 +1929,7 @@ sql;
         $storeInDakokuDateTime = '';
         switch ($employeeInfo->getKintaiOuenKubun()) {
             case '3': //勤怠実績応援区分(PA)＝3(後店応援:後応援込)
-                // 応援開始の登録について：出店打刻時間で登録
+                // 応援開始の登録について：退店打刻時間で登録
                 $storeInTime = $bTimeRecorderLastData["まるめ時刻"];
                 $storeInDakokuDateTime = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
                 break;
