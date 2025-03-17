@@ -12,6 +12,7 @@ use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\Kintai\TimeRecorderDao;
 use App\Common\Dao\Food\MKigyoDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
+use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -65,7 +66,7 @@ class Tbf230Controller extends BaseDakokuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.8.26';
+    const REVISION = '25.3.5.0317'; //TODO: 製造完了時に25.3.5にする予定
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -342,6 +343,11 @@ class Tbf230Controller extends BaseDakokuController
      */
     public function updateDakokuData()
     {
+        //TODO: 後日統合する
+        if (Configure::read('Aspit.dakoku.new.logic')) {
+            $this->updateDakokuData_newLogic();
+            return;
+        }
         $this->logger->operation('打刻処理');
         $this->logger->debug('Tbf230Controller->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
 
@@ -548,6 +554,45 @@ class Tbf230Controller extends BaseDakokuController
 
         //結果返却
         $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData', 'commandErrorExists'));
+    }
+
+    /**
+     * TODO: 後日「updateDakokuData()」と統合する
+     */
+    private function updateDakokuData_newLogic()
+    {
+        $this->logger->operation('打刻処理');
+        $this->logger->debug('Tbf230Controller->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
+
+        //Dao
+        $dao = new Tbf230Dao($this);
+        $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
+        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
+        $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
+
+        //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
+        $resultData = $this->executeDakokuLogic($request, $dao);
+
+        //応答用パラメータの取得
+        $shoriId = $resultData['shoriId'];
+        $batchId = $resultData['batchId'];
+        $currentDate = date_create_immutable();
+        $now = $currentDate->format('Y/m/d H:i:s');
+        $kintaiMasterData = [];
+        if ($resultData['resultCode'] === DakokuResultCode::SUCCESS) {
+            $kintaiMasterData['本日日付'] = $currentDate->format('Y/m/d');
+            try {
+                $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
+                $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
+            } catch (AspitException $e) {
+            }
+            $kintaiMasterData['前日日付'] = date_create($kintaiMasterData['本日日付'])->modify('-1 days')->format('Y/m/d');
+            $kintaiMasterData['翌日日付'] = date_create($kintaiMasterData['本日日付'])->modify('+1 days')->format('Y/m/d');
+        }
+
+        //結果返却
+        $this->set(compact('resultData', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
+        //※補足：Rev 25.3.5にてリトライ実装修正と無駄排除に伴い、request、errorInfo、isUpdateKintai、commandErrorExistsを削除
     }
 
     /**
