@@ -1980,22 +1980,65 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
+ SELECT DISTINCT
+   パターン.[ﾊﾟﾀｰﾝID]
+ , パターン.[ﾊﾟﾀｰﾝ名]
+ FROM
+   [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] AS パターン WITH (NOLOCK)
+ WHERE
+   パターン.[企業区分] = :workUserType_1
+ AND
+   パターン.[企業CD] = :workComCode_1
+ AND
+   NOT EXISTS (
      SELECT
-    [ﾊﾟﾀｰﾝID]
-    , [ﾊﾟﾀｰﾝ名]
+       1
      FROM
-    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
+       (
+       SELECT
+        [ﾏｽﾀ識別CD]
+       , [項目連番]
+       FROM
+         [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
        WHERE
-    [企業区分] = :workUserType
-    AND [企業CD] = :kigyoCode
+         [ﾁｪｯｸ_必須] = 1
+
+       UNION ALL
+
+       SELECT
+         [ﾏｽﾀ識別CD]
+       , [項目連番]
+       FROM
+         [M_FDB商品情報条件設定_必須項目] WITH (NOLOCK)
+       WHERE
+         [企業区分] = :workUserType_2
+       AND
+         [企業CD] = :workComCode_2
+       ) AS 必須項目
+     WHERE
+       NOT EXISTS (
+         SELECT
+           1
+         FROM
+           [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] AS TMPパターン明細 WITH (NOLOCK)
+         WHERE
+           TMPパターン明細.[ﾊﾟﾀｰﾝID] = パターン.[ﾊﾟﾀｰﾝID]
+         AND
+           TMPパターン明細.[ﾏｽﾀ識別CD] = 必須項目.[ﾏｽﾀ識別CD]
+         AND
+           TMPパターン明細.[項目連番] = 必須項目.[項目連番]
+       )
+   )
  ORDER BY
-    [ﾊﾟﾀｰﾝID]
+   パターン.[ﾊﾟﾀｰﾝID]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        for ($i = 1; $i <= 2; ++$i) {
+            $stmt->bindIntValue("workUserType_$i", $this->getAspitSession()->workUserType());
+            $stmt->bindIntValue("workComCode_$i", $this->getAspitSession()->workComCode());
+        }
 
         try {
             return $stmt->selectKeyValueData();
