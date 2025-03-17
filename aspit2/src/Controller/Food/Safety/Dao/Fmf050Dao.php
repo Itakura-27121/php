@@ -2035,10 +2035,12 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        for ($i = 1; $i <= 2; ++$i) {
-            $stmt->bindIntValue("workUserType_$i", $this->getAspitSession()->workUserType());
-            $stmt->bindIntValue("workComCode_$i", $this->getAspitSession()->workComCode());
-        }
+
+        $stmt->bindIntValue("workUserType_1", $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue("workUserType_2", $this->getAspitSession()->workUserType());
+
+        $stmt->bindIntValue("workComCode_1", $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue("workComCode_2", $this->getAspitSession()->workComCode());
 
         try {
             return $stmt->selectKeyValueData();
