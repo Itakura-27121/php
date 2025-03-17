@@ -90,20 +90,23 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">ランキング出力</td>
-            <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day', ['id' => 'salesRanking_1day', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
-                単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
-                累計売上金額
-            </td>
-            <td class="criteria-cell-label">ランキング数</td>
-            <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => (h($pattern['ランキング数'] === '0' ? '' : $pattern['ランキング数']))]); ?>
-                ※空欄時は全店出力
-            </td>
-        </tr>
+        <?php if ($pattern['出力形式'] === "1"): ?>
+            <?php //出力形式：メール本文の場合のみ　?>
+            <tr>
+                <td class="criteria-cell-label">ランキング出力</td>
+                <td class="advanced-setting-item">
+                    <?= $this->AspitFood->checkbox('salesRanking_1day', ['id' => 'salesRanking_1day', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                    単日売上金額
+                    <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                    累計売上金額
+                </td>
+                <td class="criteria-cell-label">ランキング数</td>
+                <td class="advanced-setting-item">
+                    <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => (h($pattern['ランキング数'] === '0' ? '' : $pattern['ランキング数']))]); ?>
+                    ※空欄時は全店出力
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">説明</td>
             <td colspan="4">
