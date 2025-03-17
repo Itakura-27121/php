@@ -1050,8 +1050,11 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $dao->insertBOuenDataF_OuenFinish($requestData, $employeeInfo);
                         }
 
-                        // 自動休憩時間を[B_勤怠実績F]に登録
-                        //TODO: $dao->updateBKintaiRestTime($requestData, $employeeInfo, $bKintaiData);
+                        if ($bKintaiData && $bKintaiData['出勤時間']) {
+                            // 自動休憩時間を[B_勤怠実績F]に登録
+                            $bKintaiData['退勤時間'] = $roundTime;
+                            $dao->updateBKintaiDataF_ForAutoRest($requestData, $employeeInfo, $bKintaiData);
+                        }
                         break;
                     case DakokuKubun::STORE_IN:
                         //・入店打刻

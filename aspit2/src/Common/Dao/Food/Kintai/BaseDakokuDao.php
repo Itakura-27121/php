@@ -1272,6 +1272,233 @@ sql;
 
     //endregion
 
+
+    /**
+     * [B_勤怠実績F]の更新処理（退勤打刻時の自動休憩時間の登録）。
+     *
+     * @param array        $requestData  リクエストデータ
+     * @param ShainSetting $employeeInfo 社員情報
+     * @param array        $bKintaiData  [B_勤怠実績F]データ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBKintaiDataF_ForAutoRest(array $requestData, ShainSetting $employeeInfo, array $bKintaiData)
+    {
+        if ($employeeInfo->getRestTimeStart() === '') {
+            //休憩開始時間が設定されていない場合、自動設定できない⇒処理終了
+            return;
+        }
+
+        if (($bKintaiData['休憩1開始時間'] === '' && $bKintaiData['休憩1終了時間'] !== '') ||
+            ($bKintaiData['休憩1開始時間'] !== '' && $bKintaiData['休憩1終了時間'] === '') ||
+            ($bKintaiData['休憩2開始時間'] === '' && $bKintaiData['休憩2終了時間'] !== '') ||
+            ($bKintaiData['休憩2開始時間'] !== '' && $bKintaiData['休憩2終了時間'] === '') ||
+            ($bKintaiData['休憩3開始時間'] === '' && $bKintaiData['休憩3終了時間'] !== '') ||
+            ($bKintaiData['休憩3開始時間'] !== '' && $bKintaiData['休憩3終了時間'] === '')) {
+            //休憩入力が開始のみまたは終了のみの場合、自動設定できない⇒処理終了
+            return;
+        }
+
+        // 休憩件数
+        $restIndex = false;
+        foreach (range(1, 3) as $index) {
+            if ($bKintaiData["休憩{$index}開始時間"] !== "") {
+                if (DateTimeUtility::isDuplicateTime($bKintaiData["休憩{$index}開始時間"], $bKintaiData["休憩{$index}終了時間"], $employeeInfo->getRestTimeStart(), $employeeInfo->getRestTimeEnd())) {
+                    //休憩のセットが自動設定の時間とかぶる場合、自動設定できない⇒処理終了
+                    return;
+                }
+            } elseif (!$restIndex) {
+                $restIndex = $index;
+            }
+        }
+        if (!$restIndex) {
+            // 休憩セット不可(休憩1～3は既に登録有りのため)
+            return;
+        }
+
+        //比較用のDateTimeを作成する（※比較目的のため、日付は2000/01/01～2000/01/02固定）
+        //出勤時刻＜退勤時刻、出勤時刻≦自動休憩開始時刻、自動休憩開始時刻＜自動休憩終了時刻を満たすように作成
+        $workTimeFrom = date_create_immutable('2000/01/01 ' . $bKintaiData['出勤時間']);
+        if ($bKintaiData['出勤時間'] < $bKintaiData['退勤時間']) {
+            $workTimeTo = date_create_immutable('2000/01/01 ' . $bKintaiData['退勤時間']);
+        } else {
+            $workTimeTo = date_create_immutable('2000/01/02 ' . $bKintaiData['退勤時間']);
+        }
+        if ($bKintaiData['出勤時間'] <= $employeeInfo->getRestTimeStart()) {
+            $restTimeFrom = date_create_immutable('2000/01/01 ' . $employeeInfo->getRestTimeStart());
+            if ($employeeInfo->getRestTimeStart() < $employeeInfo->getRestTimeEnd()) {
+                $restTimeTo = date_create_immutable('2000/01/01 ' . $employeeInfo->getRestTimeEnd());
+            } else {
+                $restTimeTo = date_create_immutable('2000/01/02 ' . $employeeInfo->getRestTimeEnd());
+            }
+        } else {
+            $restTimeFrom = date_create_immutable('2000/01/02 ' . $employeeInfo->getRestTimeStart());
+            if ($employeeInfo->getRestTimeStart() < $employeeInfo->getRestTimeEnd()) {
+                $restTimeTo = date_create_immutable('2000/01/02 ' . $employeeInfo->getRestTimeEnd());
+            } else {
+                $restTimeTo = date_create_immutable('2000/01/03 ' . $employeeInfo->getRestTimeEnd());
+            }
+        }
+
+        //出勤時刻≦自動休憩開始時刻＜自動休憩終了時刻≦退勤時刻を満たすかどうか検査
+        if ($workTimeFrom <= $restTimeFrom && $restTimeFrom < $restTimeTo && $restTimeTo <= $workTimeTo) {
+            //OK
+        } else {
+            //満たさないので自動設定できない⇒処理終了
+            return;
+        }
+
+        //並べ替えしながら、登録用変数を初期化
+        switch ($restIndex) {
+            case 1:
+                $rest1DataTimeFrom = '';
+                $rest1DataTimeTo = '';
+                $rest1TimeFrom = $employeeInfo->getRestTimeStart();
+                $rest1TimeTo = $employeeInfo->getRestTimeEnd();
+                $rest2DataTimeFrom = '';
+                $rest2DataTimeTo = '';
+                $rest2TimeFrom = '';
+                $rest2TimeTo = '';
+                $rest3DataTimeFrom = '';
+                $rest3DataTimeTo = '';
+                $rest3TimeFrom = '';
+                $rest3TimeTo = '';
+                break;
+            case 2:
+                //並べ替え判断必要
+                if ($bKintaiData['出勤時間'] <= $bKintaiData['休憩1開始時間']) {
+                    $tempRest1From = date_create_immutable('2000/01/01 ' . $bKintaiData['休憩1開始時間']);
+                } else {
+                    $tempRest1From = date_create_immutable('2000/01/02 ' . $bKintaiData['休憩1開始時間']);
+                }
+                if ($restTimeFrom < $tempRest1From) {
+                    //自動休憩＜休憩1(更新前)なので並べ替え
+                    $rest1DataTimeFrom = '';
+                    $rest1DataTimeTo = '';
+                    $rest1TimeFrom = $employeeInfo->getRestTimeStart();
+                    $rest1TimeTo = $employeeInfo->getRestTimeEnd();
+                    $rest2DataTimeFrom = $bKintaiData['打刻休憩1開始時間'];
+                    $rest2DataTimeTo = $bKintaiData['打刻休憩1終了時間'];
+                    $rest2TimeFrom = $bKintaiData['休憩1開始時間'];
+                    $rest2TimeTo = $bKintaiData['休憩1終了時間'];
+                } else {
+                    //休憩1(更新前)＜自動休憩
+                    $rest1DataTimeFrom = $bKintaiData['打刻休憩1開始時間'];
+                    $rest1DataTimeTo = $bKintaiData['打刻休憩1終了時間'];
+                    $rest1TimeFrom = $bKintaiData['休憩1開始時間'];
+                    $rest1TimeTo = $bKintaiData['休憩1終了時間'];
+                    $rest2DataTimeFrom = '';
+                    $rest2DataTimeTo = '';
+                    $rest2TimeFrom = $employeeInfo->getRestTimeStart();
+                    $rest2TimeTo = $employeeInfo->getRestTimeEnd();
+                }
+                $rest3DataTimeFrom = '';
+                $rest3DataTimeTo = '';
+                $rest3TimeFrom = '';
+                $rest3TimeTo = '';
+                break;
+            case 3:
+                //並べ替え判断必要
+                if ($bKintaiData['出勤時間'] <= $bKintaiData['休憩1開始時間']) {
+                    $tempRest1From = date_create_immutable('2000/01/01 ' . $bKintaiData['休憩1開始時間']);
+                } else {
+                    $tempRest1From = date_create_immutable('2000/01/02 ' . $bKintaiData['休憩1開始時間']);
+                }
+                if ($bKintaiData['出勤時間'] <= $bKintaiData['休憩2開始時間']) {
+                    $tempRest2From = date_create_immutable('2000/01/01 ' . $bKintaiData['休憩2開始時間']);
+                } else {
+                    $tempRest2From = date_create_immutable('2000/01/02 ' . $bKintaiData['休憩2開始時間']);
+                }
+                if ($restTimeFrom < $tempRest1From) {
+                    //自動休憩＜休憩1(更新前)なので並べ替え
+                    $rest1DataTimeFrom = '';
+                    $rest1DataTimeTo = '';
+                    $rest1TimeFrom = $employeeInfo->getRestTimeStart();
+                    $rest1TimeTo = $employeeInfo->getRestTimeEnd();
+                    $rest2DataTimeFrom = $bKintaiData['打刻休憩1開始時間'];
+                    $rest2DataTimeTo = $bKintaiData['打刻休憩1終了時間'];
+                    $rest2TimeFrom = $bKintaiData['休憩1開始時間'];
+                    $rest2TimeTo = $bKintaiData['休憩1終了時間'];
+                    $rest3DataTimeFrom = $bKintaiData['打刻休憩2開始時間'];
+                    $rest3DataTimeTo = $bKintaiData['打刻休憩2終了時間'];
+                    $rest3TimeFrom = $bKintaiData['休憩2開始時間'];
+                    $rest3TimeTo = $bKintaiData['休憩2終了時間'];
+                } else {
+                    $rest1DataTimeFrom = $bKintaiData['打刻休憩1開始時間'];
+                    $rest1DataTimeTo = $bKintaiData['打刻休憩1終了時間'];
+                    $rest1TimeFrom = $bKintaiData['休憩1開始時間'];
+                    $rest1TimeTo = $bKintaiData['休憩1終了時間'];
+                    if ($restTimeFrom < $tempRest2From) {
+                        //休憩1(更新前)＜自動休憩＜休憩2(更新前)
+                        $rest2DataTimeFrom = '';
+                        $rest2DataTimeTo = '';
+                        $rest2TimeFrom = $employeeInfo->getRestTimeStart();
+                        $rest2TimeTo = $employeeInfo->getRestTimeEnd();
+                        $rest3DataTimeFrom = $bKintaiData['打刻休憩2開始時間'];
+                        $rest3DataTimeTo = $bKintaiData['打刻休憩2終了時間'];
+                        $rest3TimeFrom = $bKintaiData['休憩2開始時間'];
+                        $rest3TimeTo = $bKintaiData['休憩2終了時間'];
+                    } else {
+                        //休憩1(更新前)＜休憩2(更新前)＜自動休憩
+                        $rest2DataTimeFrom = $bKintaiData['打刻休憩2開始時間'];
+                        $rest2DataTimeTo = $bKintaiData['打刻休憩2終了時間'];
+                        $rest2TimeFrom = $bKintaiData['休憩2開始時間'];
+                        $rest2TimeTo = $bKintaiData['休憩2終了時間'];
+                        $rest3DataTimeFrom = '';
+                        $rest3DataTimeTo = '';
+                        $rest3TimeFrom = $employeeInfo->getRestTimeStart();
+                        $rest3TimeTo = $employeeInfo->getRestTimeEnd();
+                    }
+                }
+                break;
+            default:
+                return;
+        }
+
+        // SQL構築
+        $sql = <<<sql
+UPDATE [B_勤怠実績F] SET
+ [打刻休憩1開始時間] = :rest1DataTimeFrom
+,[打刻休憩1終了時間] = :rest1DataTimeTo
+,[打刻休憩2開始時間] = :rest2DataTimeFrom
+,[打刻休憩2終了時間] = :rest2DataTimeTo
+,[打刻休憩3開始時間] = :rest3DataTimeFrom
+,[打刻休憩3終了時間] = :rest3DataTimeTo
+,[休憩1開始時間] = :rest1TimeFrom
+,[休憩1終了時間] = :rest1TimeTo
+,[休憩2開始時間] = :rest2TimeFrom
+,[休憩2終了時間] = :rest2TimeTo
+,[休憩3開始時間] = :rest3TimeFrom
+,[休憩3終了時間] = :rest3TimeTo
+,[ﾕｰｻﾞID] = :userId
+,[更新日付] = :updateDateTime
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+sql;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+        $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindStrValue('rest1DataTimeFrom', $rest1DataTimeFrom);
+        $stmt->bindStrValue('rest1DataTimeTo', $rest1DataTimeTo);
+        $stmt->bindStrValue('rest2DataTimeFrom', $rest2DataTimeFrom);
+        $stmt->bindStrValue('rest2DataTimeTo', $rest2DataTimeTo);
+        $stmt->bindStrValue('rest3DataTimeFrom', $rest3DataTimeFrom);
+        $stmt->bindStrValue('rest3DataTimeTo', $rest3DataTimeTo);
+        $stmt->bindStrValue('rest1TimeFrom', $rest1TimeFrom);
+        $stmt->bindStrValue('rest1TimeTo', $rest1TimeTo);
+        $stmt->bindStrValue('rest2TimeFrom', $rest2TimeFrom);
+        $stmt->bindStrValue('rest2TimeTo', $rest2TimeTo);
+        $stmt->bindStrValue('rest3TimeFrom', $rest3TimeFrom);
+        $stmt->bindStrValue('rest3TimeTo', $rest3TimeTo);
+        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
+        $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //region executeTransInsertKintai()の[B_応援実績F]関連メソッド
