@@ -704,6 +704,22 @@ use App\View\AspitFoodView;
         メーカーが登録した商品情報を検索対象とします。
     </div>
 </div>
+<div class="layer-description" id="description_unpublishDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「非公開予定日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        最終確認日から24か月が経過したメーカー登録商品が非公開となります。<br>
+        非公開となった場合、仕入先、企業から商品情報の閲覧ができなくなります。<br>
+        メーカーにて最終確認日を更新することで再度公開されます。<br>
+        非公開になっても食材の関連付けは保持されます。
+    </div>
+</div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
