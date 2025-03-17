@@ -57,15 +57,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * 'hidKigyoCode'                => 企業CD
      * 'hidTenpoCode'                => 店舗CD
      * 'hidEmployeeCode'             => 社員CD
-     * 'hidToday'                    => 当日
-     * 'hidYesterday'                => 前日
-     * 'targetDate  '                => 対象日付
+     * 'targetDate'                  => 対象日付
      * 'hidDakokuKubun'              => 打刻区分
      * 'hidDakokuTime'               => 打刻日時（yyyy/MM/dd HH:mm）
      * 'hidRoundTime'                => まるめ時間（HH:mm）
      * 'hidBushoCode'                => 部署CD
      * 'hidChangeBushoCode'          => 変更部署CD
-     * 'hidYesterdayFlg'             => 前日フラグ（1:前日、0:当日）
      * 'hidSwitchTime'               => 日付切り替え時間
      * 'hidSwitchKubun'              => 休憩時間まるめ区分
      * 'hidUserId'                   => ユーザID
@@ -219,15 +216,15 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //・不正パラメータ判定
             $errorResultData['resultCode'] = DakokuResultCode::INVALID_PARAMETER;
             $errorResultData['resultMessage'] = 'データ不正のため打刻情報の登録に失敗しました。';
-            if ($requestData["hidKigyoCode"] === '') {
+            if ($requestData["hidKigyoCode"] === '' || $requestData["hidKigyoCode"] === '0') {
                 $this->logger->error("validateDakokuRequest:企業CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidTenpoCode"] === '') {
+            if ($requestData["hidTenpoCode"] === '' || $requestData["hidTenpoCode"] === '0') {
                 $this->logger->error("validateDakokuRequest:店舗CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidEmployeeCode"] === '') {
+            if ($requestData["hidEmployeeCode"] === '' || $requestData["hidEmployeeCode"] === '0') {
                 $this->logger->error("validateDakokuRequest:社員CDが設定されていません。");
                 return [false, $errorResultData];
             }
@@ -251,6 +248,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
             if ($requestData["hidDakokuKubun"] === '') {
                 $this->logger->error("validateDakokuRequest:打刻区分が設定されていません。");
+                return [false, $errorResultData];
+            }
+            if (!in_array($requestData["hidDakokuKubun"], DakokuKubun::getValueList())) {
+                $this->logger->error("validateDakokuRequest:打刻区分が不正です。：{$requestData["hidDakokuKubun"]}");
                 return [false, $errorResultData];
             }
 

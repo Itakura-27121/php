@@ -55,7 +55,7 @@ use Cake\Event\Event;
 class TimeRecorderApiController extends BaseDakokuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.26';
+    const REVISION = '25.3.5.0317'; //TODO: 製造完了時に25.3.5にする予定
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -438,6 +438,11 @@ class TimeRecorderApiController extends BaseDakokuController
      */
     public function getBTimeRecorder2018ResultXml()
     {
+        //TODO: 後日統合する
+        if (Configure::read('Aspit.dakoku.new.logic')) {
+            $this->getBTimeRecorder2018ResultXml_newLogic();
+            return;
+        }
         $this->logger->debug('TimeRecorderApiController->getBTimeRecorder2018ResultXml：B_ﾀｲﾑﾚｺｰﾀﾞｰ2018操作結果取得');
 
         $request = $this->request->getData() + ['RetryCount' => 0];
@@ -472,6 +477,72 @@ class TimeRecorderApiController extends BaseDakokuController
             $this->_responseXml($result, 'BTimeRecorder2018', $resultCode);
         }
 
+    }
+
+    /**
+     * TODO: 後日「getBTimeRecorder2018ResultXml()」と統合する
+     * TODO: 統合の際、不要となる「_updateDakokuData()」「_getConvertDakokuRequestData()」を削除する
+     */
+    private function getBTimeRecorder2018ResultXml_newLogic()
+    {
+        $this->logger->operation('打刻処理');
+        $this->logger->debug('TimeRecorderApiController->getBTimeRecorder2018ResultXml：打刻処理：' . var_export($this->request->getData(), TRUE));
+
+        //Dao
+        $dao = new Tbf230Dao($this);
+
+        $request = $this->request->getData() + ['RetryCount' => 0, 'Step' => 0, 'RemainingRetry' => 0];
+
+        try {
+            // 打刻情報を共通処理用へコンバート
+            $employeeCode = $dao->selectRealEmployeeCode($request["KigyoCode"], $request["DisplayEmployeeCode"]);
+            $dakokuRequest = [
+                'hidKigyoCode'                => $request['KigyoCode'],                 // 企業CD
+                'hidTenpoCode'                => $request['InputTenpoCode'],            // 店舗CD
+                'hidEmployeeCode'             => $employeeCode,                         // 社員CD
+                'targetDate'                  => $request['Nengappi'],                  // 対象日付
+                'hidDakokuKubun'              => $request['DakokuKubun'],               // 打刻区分
+                'hidDakokuTime'               => $request['DakokuTime'],                // 打刻日時（yyyy/MM/dd HH:mm）
+                'hidRoundTime'                => $request['RoundTime'],                 // まるめ時間（HH:mm）
+                'hidBushoCode'                => $request['InputBushoCode'],            // 部署CD
+                'hidChangeBushoCode'          => $request['ChangeBushoCode'],           // 変更部署CD
+                'hidSwitchTime'               => $request['SwitchTime'],                // 日付切り替え時間
+                'hidSwitchKubun'              => $request['SwitchKubun'],               // 休憩時間まるめ区分
+                'hidUserId'                   => $request['UserId'],                    // ユーザID
+                'isLocal'                     => true,                                  // ローカルタイムレコーダーの場合true
+                'hidRestMinuteSumMinutes'     => $request['RestMinuteSumMinutes'],      // 休憩支援時間（n分）
+                'hidCount1'                   => $request['Count1'],                    // カウント1
+                'hidCount2'                   => $request['Count2'],                    // カウント2
+                'hidCount3'                   => $request['Count3'],                    // カウント3
+                'identificationId'            => $request['IdentificationId'],          // [L_認証時顔画像].[identification_id]
+                'hidSelectedEmployeeDateTime' => $request['SelectedEmployeeDateTime'],  // 従業員選択時のシステム日時
+                'step'                        => $request['Step'],                      // ステップ（初回は0、リトライ時は返却情報から引き継ぎ）
+                'retryCount'                  => $request['RetryCount'],                // リトライ回数（初回は0。ログ出力用）
+                'remainingRetry'              => $request['RemainingRetry'],            // リトライ残有無（※ステップ進捗無し、リトライ残無しでエラーになると、リトライオーバー）
+            ];
+
+            //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
+            $resultData = $this->executeDakokuLogic($dakokuRequest, $dao);
+            $resultCode = $resultData['resultCode']; //打刻結果コード
+            $resultDetail = [
+                'UserID'       => $request["UserId"],
+                'ErrorMessage' => $resultData['resultMessage'], //打刻結果メッセージ
+                'ExeKicked'    => $resultData['exeKicked'], //人件費計算処理呼び出し有無
+                'Step'         => $resultData['step'], //返却ステップ（step＜999の場合リトライ可、step＝999の場合リトライ不可）
+            ];
+        } catch (AspitException $e) {
+            $this->logger->error('TimeRecorderApiController->getBTimeRecorder2018ResultXml：エラー ：', $e);
+            $resultCode = '99';
+            $resultDetail = [
+                'UserID'       => $request["UserId"],
+                'ErrorMessage' => $e->getMessage(),
+                'ExeKicked'    => false,
+                'Step'         => 999,
+            ];
+        } finally {
+            //XMLで返却する
+            $this->_responseXml($resultDetail, 'BTimeRecorder2018', $resultCode);
+        }
     }
 
     /**
