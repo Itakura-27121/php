@@ -1825,7 +1825,7 @@ function asExecuteDakoku() {
  *
  * @param {array} vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  * @param {number} vRetryCount リトライ回数
- * @param {number} vStep リトライ回数
+ * @param {number} vStep ステップ
  */
 function asUpdateDakokuData(vData, vRetryCount, vStep) {
     let xIsRetryable = false;
