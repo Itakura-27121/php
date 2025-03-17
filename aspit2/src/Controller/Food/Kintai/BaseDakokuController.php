@@ -1216,10 +1216,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 //■リトライオーバーになったら、打刻データの処理ステータスを更新
                 try {
                     switch ($dakokuKubun) {
-                        case DakokuKubun::STORE_IN:
-                            // 入店打刻の場合 ⇒ ペアとなる退店打刻も一緒に処理フラグ更新を行う
-                            $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
-                            break;
                         case DakokuKubun::STORE_OUT:
                             // 退店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
                             break;
