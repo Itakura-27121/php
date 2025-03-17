@@ -258,6 +258,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ステップ３：詳細設定フォームイベント割り当て
      */
+    //並び順ラジオボタンの変更により小計出力の表示制御
+    $(document).on("change", "input[name=sort]", function () {
+        asChangeSortRadio();
+    });
+
     //ランキング出力チェックボックスの変更によりランキング数の活性・非活性
     $(document).on("change", "#salesRanking_1day, #salesRanking_total", function () {
         asChangeRankingCountDisable();
@@ -848,6 +853,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             //ステップカウント
             $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
             asChangeRankingCountDisable();
+            asChangeSortRadio();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -874,6 +880,32 @@ function asOnClick_backToStep2() {
         return;
     }
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));
+}
+
+/**
+ * ステップ３：並び順ラジオボタンの変更により小計出力の表示制御
+ *
+ */
+function asChangeSortRadio() {
+    let $xSubTotalOutput = $("input[name='subtotalOutput']");
+    let $xSubTotalOutput_text = $("#subtotalOutput_text");
+    switch ($("input[name='sort']:checked").val()) {
+        case "0":
+        case "3":
+            $xSubTotalOutput.prop("disabled", true);
+            $xSubTotalOutput_text.text("");
+            $("#subtotaloutput-0").prop("checked", false);
+            $("#subtotaloutput-1").prop("checked", true);
+            break;
+        case "1":
+            $xSubTotalOutput.prop("disabled", false);
+            $xSubTotalOutput_text.text("（業態小計出力する）");
+            break;
+        case "2":
+            $xSubTotalOutput.prop("disabled", false);
+            $xSubTotalOutput_text.text("（地区小計出力する）");
+            break;
+    }
 }
 
 /**

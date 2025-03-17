@@ -184,6 +184,14 @@ table.advanced-setting {
     min-width: 1145px;
 }
 
+.subtotalOutputTd {
+    display: inline-flex;
+}
+
+#subtotalOutput_text {
+    margin-top: auto;
+}
+
 table.advanced-setting tr td.criteria-cell-label {
     width: 150px;
 }

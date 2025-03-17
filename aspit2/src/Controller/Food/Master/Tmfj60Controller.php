@@ -150,6 +150,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
                 'rankingCount'       => '5',
             ];
+        if ($searchFormData['sort'] === '0' || $searchFormData['sort'] === '3') {
+            $searchFormData['subtotalOutput'] = '1';
+        }
         $dao = new Tmfj60Dao($this);
 
         //取得対象のKeyを取得
@@ -278,6 +281,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
                 'rankingCount'       => '5',
             ];
+        if ($meisaiFormData['sort'] === '0' || $meisaiFormData['sort'] === '3') {
+            $meisaiFormData['subtotalOutput'] = '1';
+        }
         $criteriaTenpo = '0';
         try {
             //パターン詳細ワーク更新処理
@@ -384,6 +390,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_1day'  => '0',
                 'salesRanking_total' => '0',
             ];
+        if ($meisaiFormData['sort'] === '0' || $meisaiFormData['sort'] === '3') {
+            $meisaiFormData['subtotalOutput'] = '1';
+        }
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
