@@ -10,7 +10,6 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -27,6 +26,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  *
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 class Fmf050Dao extends BaseAspitFoodDao
 {
@@ -1813,7 +1813,7 @@ SELECT
     [ﾊﾟﾀｰﾝID]
     , [ﾊﾟﾀｰﾝ名]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     [企業区分] = :workUserType
     AND [企業CD] = :kigyoCode
@@ -1862,7 +1862,7 @@ SELECT
     [ﾊﾟﾀｰﾝID]
     , [ﾊﾟﾀｰﾝ名]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     ([企業区分] = 0 AND [企業CD] = 0)
     OR ([企業区分] = :workUserType AND [企業CD] = 0)
@@ -1914,29 +1914,29 @@ FROM
         SELECT
             [M_企業].[企業CD]
             , [M_企業].[企業略称]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝ名]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[出力形式]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝ名]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[出力形式]
         FROM
-            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+            [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
             INNER JOIN [M_企業] WITH (NOLOCK)
-                ON [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業CD] = [M_企業].[企業CD]
-                AND [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分] = 3
+                ON [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD] = [M_企業].[企業CD]
+                AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分] = 3
     ) AS TMP_A
     INNER JOIN (
         SELECT
             [ﾊﾟﾀｰﾝID]
-            , [業者CD]
+            , [仕入先CD]
         FROM
-            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] WITH (NOLOCK)
+            [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] WITH (NOLOCK)
         WHERE
-            [業者CD] IN (0, :workComCode_1)
+            [仕入先CD] IN (0, :workComCode_1)
             AND [ﾊﾟﾀｰﾝID] IN (
                 SELECT
                     [ﾊﾟﾀｰﾝID]
                 FROM
-                    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+                    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
                 WHERE
                     [企業CD] IN (
                         SELECT
@@ -1980,15 +1980,15 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
+     SELECT
     [ﾊﾟﾀｰﾝID]
     , [ﾊﾟﾀｰﾝ名]
-FROM
-    [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH (NOLOCK)
-WHERE
+     FROM
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
+       WHERE
     [企業区分] = :workUserType
     AND [企業CD] = :kigyoCode
-ORDER BY
+ ORDER BY
     [ﾊﾟﾀｰﾝID]
 SQL;
 
@@ -2019,7 +2019,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [出力形式], [出力時刻]
-FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
         //プリペアドステートメント
@@ -2066,7 +2066,7 @@ SELECT
     , [出力形式]
     , [出力時刻]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
