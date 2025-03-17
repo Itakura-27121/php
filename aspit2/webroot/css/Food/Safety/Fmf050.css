@@ -3,6 +3,7 @@
  * 「商品データ照会」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 
 /*region index用 */
@@ -203,6 +204,10 @@
 
 .approvalStatus {
     width: 100px;
+    text-align: center;
+}
+
+.unpublishDate {
     text-align: center;
 }
 
