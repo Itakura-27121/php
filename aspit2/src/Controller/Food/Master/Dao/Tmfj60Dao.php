@@ -219,6 +219,7 @@ UPDATE WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
 パターン名称 = :patternName
 , 総合計出力ﾌﾗｸﾞ = :totalOutput
 , 明細順区分 = :sort
+, 小計出力ﾌﾗｸﾞ = :subtotalOutputFlag
 , 単日売上ランキング出力ﾌﾗｸﾞ = :salesRanking1dayFlag
 , 累計売上ランキング出力ﾌﾗｸﾞ = :salesRankingTotalFlag
 , ランキング数 = :rankingCount
@@ -234,6 +235,7 @@ SQL;
         $stmt->bindStrValue('patternName', $criteria['patternName']);
         $stmt->bindIntValue('totalOutput', $criteria['totalOutput']);
         $stmt->bindIntValue('sort', $criteria['sort']);
+        $stmt->bindIntValue('subtotalOutputFlag', $criteria['subtotalOutput']);
         $stmt->bindIntValue('salesRanking1dayFlag', $criteria['salesRanking_1day']);
         $stmt->bindIntValue('salesRankingTotalFlag', $criteria['salesRanking_total']);
         $stmt->bindIntValue('rankingCount', ($criteria['rankingCount'] !== '' ? $criteria['rankingCount'] : 0));
@@ -495,6 +497,7 @@ INSERT INTO WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 企業CD
 , 出力形式
 , 明細順区分
+, 小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ
@@ -510,6 +513,7 @@ SELECT
 , 企業CD
 , 出力形式
 , 明細順区分
+, 小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ
@@ -1045,6 +1049,7 @@ SELECT
 , 企業CD
 , 出力形式
 , 明細順区分
+, 小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ
@@ -1235,6 +1240,7 @@ UPDATE M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ SET
 , 企業CD = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.企業CD
 , 出力形式 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力形式
 , 明細順区分 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.明細順区分
+, 小計出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.累計売上ランキング出力ﾌﾗｸﾞ
@@ -1279,6 +1285,7 @@ INSERT INTO M_売上報告ﾒｰﾙﾊﾟﾀｰﾝ (
 , 企業CD
 , 出力形式
 , 明細順区分
+, 小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ
@@ -1293,6 +1300,7 @@ SELECT
 , :kigyoCode
 , 出力形式
 , 明細順区分
+, 小計出力ﾌﾗｸﾞ
 , 総合計出力ﾌﾗｸﾞ
 , 単日売上ランキング出力ﾌﾗｸﾞ
 , 累計売上ランキング出力ﾌﾗｸﾞ
