@@ -23,13 +23,14 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $workUserType
- * @var array         $settingList
+ * @var array $settingList
  * @var array         $searchFormData
  * @var int           $pageLimit
  * @var array         $searchFormData
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 ?>
 
@@ -481,6 +482,18 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('registeredByMaker', ['checked' => true]); ?>
                         メーカー
                     </label>
+                </td>
+            </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    企業仕入先公開状態
+                </td>
+                <td colspan="3">
+                    <div class="divUnpublishDateRadio">
+                        <?= $this->AspitFood->radio('unpublishDateCondition',
+                            $settingList['unpublishDateConditionList'], ['val' => $searchFormData['unpublishDateCondition']]); ?>
+                    </div>
                 </td>
             </tr>
         <?php endif; ?>
