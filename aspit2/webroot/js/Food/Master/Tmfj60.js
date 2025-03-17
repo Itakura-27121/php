@@ -896,8 +896,8 @@ function asChangeSortRadio() {
         case "3":
             $xSubTotalOutput.prop("disabled", true);
             $xSubTotalOutput_text.text("");
-            $("#subtotaloutput-0").prop("checked", false);
-            $("#subtotaloutput-1").prop("checked", true);
+            $("#subtotaloutput-0").prop("checked", true);
+            $("#subtotaloutput-1").prop("checked", false);
             break;
         case "1":
             $xSubTotalOutput.prop("disabled", false);
