@@ -768,9 +768,11 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
     if (!aspit.validateMaxLength($xPatternName, "パターン名", 50)) {
         return false;
     }
-    //ランキング数チェック
-    if (!aspit.validateNumeric($xRankingCount, "ランキング数", 2, 0, 1)) {
-        return false;
+    if ($("#outputType").val() === "1") {
+        //ランキング数チェック
+        if (!aspit.validateNumeric($xRankingCount, "ランキング数", 2, 0, 1)) {
+            return false;
+        }
     }
     //説明：最大長チェック
     if (!aspit.validateMaxLength($("#patternDescription"), "説明", 100)) {
