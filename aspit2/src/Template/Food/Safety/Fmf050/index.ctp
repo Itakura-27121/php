@@ -23,7 +23,7 @@ use App\View\AspitFoodView;
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
  * @var string        $workUserType
- * @var array $settingList
+ * @var array         $settingList
  * @var array         $searchFormData
  * @var int           $pageLimit
  * @var array         $searchFormData
