@@ -963,6 +963,62 @@ sql;
 
     //endregion
 
+    //region executeTransInsertKintai()の休憩関連メソッド
+    /**
+     * 休憩丸め時間を取得する処理。
+     *
+     * 元は、\vbs_common\csKintaiCommon_GetRestMarumeTimeから移植した、TimeRecorderDao->getRestRoundTime()
+     * 参考に改修
+     *
+     * @param string $restTimeFrom   休憩開始時間(HH:mm) ※まるめ前
+     * @param string $restTimeTo     休憩終了時間(HH:mm)※まるめ前
+     * @param string $restRoundMin   休憩時間まるめ分
+     * @param string $restRoundKubun 休憩時間まるめ区分(0:前後 1:前 2:後)
+     * @return array まるめ後の[$restTimeFrom, $restTimeTo]
+     */
+    public function calculateRestTimeFromTo(string $restTimeFrom, string $restTimeTo, string $restRoundMin, string $restRoundKubun): array
+    {
+        switch ($restRoundKubun) {
+            case '1': //前
+            case '2': //後
+                // 実休憩時間を算出(丸め分で切上げ)
+                $restDateTimeFrom = "2000/01/01 $restTimeFrom";
+                if ($restTimeFrom <= $restTimeTo) {
+                    $restDateTimeTo = date_create_immutable("2000/01/01 $restTimeTo");
+                } else {
+                    $restDateTimeTo = date_create_immutable("2000/01/02 $restTimeTo");
+                }
+                $interval = $restDateTimeTo->diff($restDateTimeFrom);
+                $restMinute = ($interval->h * 60) + $interval->i;
+                if ($restMinute % ((int)$restRoundMin) > 0) {
+                    $restMinute = ((int)($restMinute / ((int)$restRoundMin)) + 1) * ((int)$restRoundMin);
+                }
+
+                if ($restRoundKubun == '1') {
+                    //1:前(開始時間から終了時間を計算する)
+                    $restTimeFrom = $this->getRoundTime($restTimeFrom, $restRoundMin, '1');
+                    $restTimeTo = date_create_immutable("2000/01/01 $restTimeFrom")->modify("$restMinute minutes")->format('H:i');
+                } else {
+                    //2:後(終了時間から開始時間を計算する)
+                    $restTimeTo = $this->getRoundTime($restTimeTo, $restRoundMin, '0');
+                    $restTimeFrom = date_create_immutable("2000/01/01 $restTimeTo")->modify("-$restMinute minutes")->format('H:i');
+                }
+                break;
+            default: //0:前後
+                // 開始時間 ⇒ 切捨て
+                $restTimeFrom = $this->getRoundTime($restTimeFrom, $restRoundMin, '1');
+                // 終了時間 ⇒ 切上
+                $restTimeTo = $this->getRoundTime($restTimeTo, $restRoundMin, '0');
+                break;
+
+        }
+        if ($restRoundKubun == '1' || $restRoundKubun == '2') {
+        } else {
+        }
+        return [$restTimeFrom, $restTimeTo];
+    }
+    //endregion
+
     //region executeTransInsertKintai()の[B_勤怠実績F]関連メソッド
     /**
      * [B_勤怠実績F]の登録処理。
@@ -1687,6 +1743,34 @@ sql;
         $stmt->executeSql();
     }
 
+    /**
+     * 退勤済みか否か判断する処理。
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @return bool true:ＯＫ、false:ＮＧ(勤怠締済)
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectIsAlreadyFinishWork(string $kigyoCode, string $employeeCode, string $targetDate): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [B_勤怠実績F] WITH(UPDLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ AND [退勤時間] > ''
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region executeTransInsertKintai()の[B_応援実績F]関連メソッド
@@ -2120,6 +2204,23 @@ sql;
     }
 
     /**
+     * [B_応援実績F]に部署移動データを登録する処理。
+     *
+     * @param array $requestData リクエストデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertBOuenDataF_ForBusho(array $requestData)
+    {
+        //使う変数の取り出し
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];
+        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $roundTime = $requestData["hidRoundTime"];
+        $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
+        //INSERT処理呼び出し
+        $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, $roundTime);
+    }
+
+    /**
      * 所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新する処理。
      *
      * @param array $requestData リクエストデータ
@@ -2141,51 +2242,6 @@ sql;
             //※応援開始日時が不明な場合、「99:99」で登録する仕様（この後入店打刻時の時間でUPDATEする）
             $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, '99:99', '99:99');
         }
-    }
-
-    /**
-     * [B_応援実績F]に部署移動データを登録する処理。
-     *
-     * @param array $requestData リクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertBOuenDataF_ForBusho(array $requestData)
-    {
-        //使う変数の取り出し
-        $dakokuTenpoCode = $requestData["hidTenpoCode"];
-        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
-        $roundTime = $requestData["hidRoundTime"];
-        $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
-        //INSERT処理呼び出し
-        $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, $roundTime);
-    }
-
-    /**
-     * 退勤済みか否か判断する処理。
-     *
-     * @param string $kigyoCode    [企業CD]
-     * @param string $employeeCode [社員CD]
-     * @param string $targetDate   [年月日]
-     * @return bool true:ＯＫ、false:ＮＧ(勤怠締済)
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectIsAlreadyFinishWork(string $kigyoCode, string $employeeCode, string $targetDate): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT * FROM [B_勤怠実績F] WITH(UPDLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [年月日] = :targetDate
- AND [退勤時間] > ''
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
-
-        return $stmt->selectExistData();
     }
     //endregion
 
