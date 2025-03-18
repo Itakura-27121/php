@@ -2,9 +2,9 @@
 //インポート
 use App\Common\Enum\UserType;
 use App\Common\Item\PagingItem;
-use App\View\AspitFoodView;
-use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\Controller\Food\Safety\Fmf050Controller;
+use App\Controller\Food\Safety\Item\Fmf020Define;
+use App\View\AspitFoodView;
 
 /**
  * 「商品データ照会」のサンプル明細画面のCTPファイル。
@@ -19,6 +19,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  * @var string        $checkedRecordFlg
  * @var string        $isUseShonin
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 ?>
 <?php $workUserType = $this->getAspitSession()->workUserType(); ?>
@@ -92,6 +93,19 @@ use App\Controller\Food\Safety\Fmf050Controller;
                     <?php if ($isApprovalStatusDisplay): ?>
                         <td class="approvalStatus">承認ステータス</td>
                     <?php endif; ?>
+                    <td class="unpublishDate">
+                        <?php /*
+                        <span class="description">
+                            <?php if ($workUserType === UserType::MAKER) echo "企業仕入先<br>"; ?>非公開予定日
+                            <input type="hidden" class="id" value="description_unpublishDate">
+                        </span>
+                        */ ?>
+                        <label id="id_description_unpublishDate" class="description">
+                            <?php if ($workUserType === UserType::MAKER) echo "企業仕入先<br>"; ?>非公開予定日
+                            <?= $this->AspitFood->hidden('', ['class' => 'id', 'val' => 'description_unpublishDate']); ?>
+                            <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
+                        </label>
+                    </td>
                 </tr>
             </thead>
             <tbody>
@@ -203,6 +217,11 @@ use App\Controller\Food\Safety\Fmf050Controller;
                                 <?= h(Fmf050Controller::getApprovalStatus($row['承認ステータス'])) ?>
                             </td>
                         <?php endif; ?>
+                        <td class="unpublishDate <?= h($bgColor) ?>">
+                            <span class="" data-key="<?= h($key) ?>"><?= h($row['非公開予定日']) ?></span>
+                            <input type="hidden" id="hidUnpublishDate_<?= h($key) ?>" class="unpublishDate" data-key="<?= h($key) ?>"
+                                   value="<?= h($row['非公開予定日']) ?>"/>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
