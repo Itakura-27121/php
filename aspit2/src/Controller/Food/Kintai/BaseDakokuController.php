@@ -933,14 +933,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         try {
             return $this->transaction(function () use ($requestData, $dao, $employeeInfo) {
                 //■使う変数の取り出し
-                $kigyoCode = $requestData["hidKigyoCode"];
-                $employeeCode = $requestData["hidEmployeeCode"];
-                $targetDate = $requestData["targetDate"];
-                $dakokuKubun = $requestData["hidDakokuKubun"];
+                $kigyoCode = $requestData['hidKigyoCode'];
+                $employeeCode = $requestData['hidEmployeeCode'];
+                $targetDate = $requestData['targetDate'];
+                $dakokuKubun = $requestData['hidDakokuKubun'];
                 $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
-                $roundTime = $requestData["hidRoundTime"];
-                $dakokuTenpoCode = $requestData["hidTenpoCode"];
-                $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+                $roundTime = $requestData['hidRoundTime'];
+                $dakokuTenpoCode = $requestData['hidTenpoCode'];
+                $dakokuBushoCode = $requestData['hidChangeBushoCode'];
                 $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
                 $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
                 $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
@@ -1072,7 +1072,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                         if ($bTimeRecorderLastDataFinished && ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
                             //直前処理済み打刻データが所属と異なる場合、終了するように[B_応援実績F]を更新
-                            $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished);
+                            $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
                         }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //[B_応援実績F]に部署移動データを登録
