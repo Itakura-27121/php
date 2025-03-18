@@ -1125,8 +1125,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         break;
                     case DakokuKubun::BUSHO:
                         //・部署移動
-                        //開始済みの他への応援が存在し、終了していない場合、終了するように[B_応援実績F]を更新
-                        $dao->updateBOuenDataF_Finish($requestData);
+                        //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
+                        $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
+                        if ($bTimeRecorderLastDataFinished && ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
+                            //直前処理済み打刻データが所属と異なる場合、終了するように[B_応援実績F]を更新
+                            $dao->updateBOuenDataF_Finish($requestData, $bTimeRecorderLastDataFinished);
+                        }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
                             //[B_応援実績F]に部署移動データを登録
                             $dao->insertBOuenDataF_ForBusho($requestData);
