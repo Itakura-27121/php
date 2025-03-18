@@ -157,6 +157,7 @@ SQL;
         ,M_FDB商品情報通知設定.通知FLG_商品最終確認後10_11か月
         ,M_FDB商品情報通知設定.通知FLG_商品最終確認後12か月
         ,M_FDB商品情報通知設定.通知FLG_商品最終確認後24か月
+        ,M_FDB商品情報通知設定.未確認商品非公開フラグ
         FROM M_FDB商品情報通知設定 WITH(NOLOCK)
         WHERE M_FDB商品情報通知設定.利用者区分 = :userType
            AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
@@ -184,6 +185,7 @@ SQL;
                 '通知FLG_商品最終確認後10_11か月' => 1,
                 '通知FLG_商品最終確認後12か月'    => 1,
                 '通知FLG_商品最終確認後24か月'    => 1,
+                '未確認商品非公開フラグ'          => 1,
             ];
         }
     }
@@ -305,8 +307,8 @@ SQL;
      * @throws AspitDatabaseException
      */
     public function insertFDBShohinInfoNotificationSettings(array $updateInfo, string $updateDateTime, string $tagName, string $settingCategory): int
-        //SQL構築
     {
+        //SQL構築
         $sql = <<<SQL
         INSERT INTO M_FDB商品情報通知設定
         (利用者区分
@@ -320,6 +322,7 @@ SQL;
         ,通知FLG_商品最終確認後10_11か月
         ,通知FLG_商品最終確認後12か月
         ,通知FLG_商品最終確認後24か月
+        ,未確認商品非公開フラグ
         ,ﾕｰｻﾞID
         ,更新日時
         ) VALUES (
@@ -334,6 +337,7 @@ SQL;
          ,:lastConfirmationDate10_11
          ,:lastConfirmationDate12
          ,:lastConfirmationDate24
+         ,:displayLastConfirmationDate
          ,:logonUserId
          ,:updateDateTime)
         SQL;
@@ -349,17 +353,25 @@ SQL;
             $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName] === '' ? 0 : $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
         $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
-        if ($tagName === 'AllShohinInfo') {
+        if (!is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);
         } else {
             $stmt->bindStrValue('lastConfirmationDate10_11', '0');
         }
-        if ($tagName === 'MakerRegistrationShohinInfo') {
+        if (!is_null($updateInfo['lastConfirmationDate12' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate12', $updateInfo['lastConfirmationDate12' . $tagName]);
-            $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
         } else {
             $stmt->bindStrValue('lastConfirmationDate12', '0');
+        }
+        if (!is_null($updateInfo['lastConfirmationDate24' . $tagName])) {
+            $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
+        } else {
             $stmt->bindStrValue('lastConfirmationDate24', '0');
+        }
+        if (!is_null($updateInfo['displayLastConfirmationDate' . $tagName])) {
+            $stmt->bindStrValue('displayLastConfirmationDate', $updateInfo['displayLastConfirmationDate' . $tagName]);
+        } else {
+            $stmt->bindStrValue('displayLastConfirmationDate', '0');
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);

@@ -147,6 +147,7 @@ class Fmf200Controller extends BaseAspitSafetyController
             'lastConfirmationDate10_11AllShohinInfo'                         => '1',
             'lastConfirmationDate12MakerRegistrationShohinInfo'              => '1',
             'lastConfirmationDate24MakerRegistrationShohinInfo'              => '1',
+            'displayLastConfirmationDate12MakerRegistrationShohinInfo'       => '1',
 
             'emailNotificationSupplierRegisteredShohinInfo'                   => '0',
             'addToRegistrationRequestSupplierRegisteredShohinInfo'            => '0',

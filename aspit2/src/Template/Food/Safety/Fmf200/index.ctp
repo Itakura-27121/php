@@ -315,6 +315,14 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('lastConfirmationDate24MakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知FLG_商品最終確認後24か月']]); ?>
                 </td>
             </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    最終確認日から24か月経過した商品情報の表示
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('displayLastConfirmationDateMakerRegistrationShohinInfo', ['0' => '非公開にしない', '1' => '非公開にする'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品非公開フラグ']]); ?>
+                </td>
+            </tr>
         </table>
     </div>
 
