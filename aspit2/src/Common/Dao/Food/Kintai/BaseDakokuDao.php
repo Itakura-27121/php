@@ -1108,7 +1108,6 @@ sql;
 UPDATE [B_勤怠実績F] SET
  [店舗CD] = :tenpoCode
 ,[部署CD] = :bushoCode
-,[勤務区分] = :workKubun
 ,[ﾕｰｻﾞID] = :userId
 ,[更新日付] = :updateDateTime
  WHERE [企業CD] = :kigyoCode
@@ -1123,9 +1122,9 @@ sql;
         $parameterInfoList->addIntValue('bushoCode', $employeeInfo->getBushoCode());
         $parameterInfoList->addStrValue('userId', $requestData["hidUserId"]);
         $parameterInfoList->addStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+        $updateItemList = ['[部署CD] = :bushoCode'];
 
-        //追加の更新項目
-        $updateItemList = [];
+        //可変の更新項目
         $earlyDelayTime = '0';
         switch ($requestData["hidDakokuKubun"]) {
             case DakokuKubun::IN:
@@ -1179,7 +1178,7 @@ sql;
             $parameterInfoList->addIntValue('count2', $requestData["hidCount2"]);
             $parameterInfoList->addIntValue('count3', $requestData["hidCount3"]);
         }
-        $sql = str_replace('[勤務区分] = :workKubun', implode(',', $updateItemList), $sql);
+        $sql = str_replace('[部署CD] = :bushoCode', implode(',', $updateItemList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

@@ -185,6 +185,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function validateDakokuRequest(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('validateDakokuRequest：Step1・不正な要求かどうか判定する処理');
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
@@ -287,6 +288,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertDakoku(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('executeTransInsertDakoku：Step2・打刻登録トランザクション処理');
         try {
             return $this->transaction(function () use ($requestData, $dao) {
                 $this->actionLog("社員CD[" . $requestData["hidEmployeeCode"] . "] 打刻処理開始");
@@ -335,6 +337,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function selectMasterInfoList(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('selectMasterInfoList：Step3・後続処理のために社員情報と勤怠基本マスタ情報を取得する処理');
         try {
             // 社員情報取得
             $employeeInfo = $dao->selectEmployeeInfo($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"]);
@@ -384,6 +387,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertDakokuAppend(array $requestData, BaseDakokuDao $dao, KintaiMaster $kintaiMaster): array
     {
+        $this->logger->debug('executeTransInsertDakokuAppend：Step4・打刻付加情報登録トランザクション処理');
         try {
             return $this->transaction(function () use ($requestData, $dao, $kintaiMaster) {
                 //使う変数の取り出し
@@ -473,6 +477,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function validateDakokuData(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): array
     {
+        $this->logger->debug('validateDakokuData：Step5・不正なデータかどうか判定する処理');
         //使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
@@ -903,6 +908,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        $this->logger->debug('executeTransInsertKintai：Step6・実績登録トランザクション処理');
         //■使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
@@ -1230,7 +1236,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_4,
-                'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
+                'resultMessage' => "打刻後の実績登録処理に失敗しました。\n操作をやり直してください。",
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
@@ -1253,6 +1259,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        $this->logger->debug('preCallKickExeKintai2Batch：Step7・人件費計算呼び出し前処理');
         //使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
@@ -1325,6 +1332,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('executeKickExeKintai2Batch：Step8・人件費計算呼び出し処理');
         //人件費計算処理呼び出し
         $criteria = new PersonalCostCriteria([
             'createDateTime' => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
