@@ -353,25 +353,25 @@ SQL;
             $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName] === '' ? 0 : $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
         $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
-        if (!is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
-            $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);
-        } else {
+        if (is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate10_11', '0');
-        }
-        if (!is_null($updateInfo['lastConfirmationDate12' . $tagName])) {
-            $stmt->bindStrValue('lastConfirmationDate12', $updateInfo['lastConfirmationDate12' . $tagName]);
         } else {
+            $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);
+        }
+        if (is_null($updateInfo['lastConfirmationDate12' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate12', '0');
-        }
-        if (!is_null($updateInfo['lastConfirmationDate24' . $tagName])) {
-            $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
         } else {
+            $stmt->bindStrValue('lastConfirmationDate12', $updateInfo['lastConfirmationDate12' . $tagName]);
+        }
+        if (is_null($updateInfo['lastConfirmationDate24' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate24', '0');
-        }
-        if (!is_null($updateInfo['displayLastConfirmationDate' . $tagName])) {
-            $stmt->bindStrValue('displayLastConfirmationDate', $updateInfo['displayLastConfirmationDate' . $tagName]);
         } else {
+            $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
+        }
+        if (is_null($updateInfo['displayLastConfirmationDate' . $tagName])) {
             $stmt->bindStrValue('displayLastConfirmationDate', '0');
+        } else {
+            $stmt->bindStrValue('displayLastConfirmationDate', $updateInfo['displayLastConfirmationDate' . $tagName]);
         }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
