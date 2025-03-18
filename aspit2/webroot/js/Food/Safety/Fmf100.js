@@ -2466,17 +2466,16 @@ function as_updateDlPattern(vData) {
              * @property {int} resultCode
              * @property {string} resultMessage
              */
-
-            //メッセージ表示
-            if (json.resultCode !== 2001) {
+            if (json.resultCode === CODE_SUCCESSFUL) {
                 //コマンドボタン非表示
                 $("#commandUpdate").addClass("display-none");
                 //ステップエリアを非表示
                 asShow_patternStep(true, 1);
                 //明細の再読み込み
                 asStart_loadMeisaiDlPattern();
+                //編集フラグ
+                isModified_meisaiForm = false;
             }
-
             //メッセージ表示
             asShowMainMessage(json.resultMessage);
 
@@ -2484,12 +2483,8 @@ function as_updateDlPattern(vData) {
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }, complete: () => { // 共通後処理
-
-            //編集フラグ
-            isModified_meisaiForm = false;
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
-
         }
     });
 }
