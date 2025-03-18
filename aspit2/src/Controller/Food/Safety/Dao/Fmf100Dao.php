@@ -2133,97 +2133,6 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の登録処理。
-     *
-     * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[更新日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertDlPatternSetting(array $criteria, string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]
-(
-[企業CD]
-,[企業区分]
-,[ﾊﾟﾀｰﾝ名]
-,[ﾌｧｲﾙ形式]
-,[出力形式]
-,[圧縮形式]
-,[出力時刻]
-,[商品情報ﾌｧｲﾙ名]
-,[ITF情報ﾌｧｲﾙ名]
-,[内訳情報ﾌｧｲﾙ名]
-,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
-,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
-,[項目名出力ﾌﾗｸﾞ]
-,[食材情報ﾌｧｲﾙ名]
-,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
-,[ｱﾚﾙｷﾞｰ情報出力文言_含む]
-,[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
-,[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
-,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
-:kigyoCode AS 企業CD
-,:workUserType AS 企業区分
-,:patternName AS ﾊﾟﾀｰﾝ名
-,:fileType AS ﾌｧｲﾙ形式
-,:outputType AS 出力形式
-,:archiveType AS 圧縮形式
-,:outputTime AS 出力時刻
-,:shohin AS 商品情報ﾌｧｲﾙ名
-,:itf AS ITF情報ﾌｧｲﾙ名
-,:breakdown AS 内訳情報ﾌｧｲﾙ名
-,:attached AS 画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
-,:imageOutputPattern AS 画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ
-,:itemName AS 項目名出力ﾌﾗｸﾞ
-,:shokuzai AS 食材情報ﾌｧｲﾙ名
-,:allergy AS ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分
-,:allergy_include AS ｱﾚﾙｷﾞｰ情報出力文言_含む
-,:allergy_notInclude AS ｱﾚﾙｷﾞｰ情報出力文言_含まない
-,:allergy_notEntered AS ｱﾚﾙｷﾞｰ情報出力文言_未入力
-,:allergy_later AS ｱﾚﾙｷﾞｰ情報出力文言_後日登録
-,:userId AS ﾕｰｻﾞID
-,:createDateTime AS 更新日付
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        }
-        $stmt->bindStrValue('patternName', $criteria['patternName']);
-        $stmt->bindIntValue('fileType', $criteria['fileType']);
-        $stmt->bindIntValue('outputType', $criteria['outputType']);
-        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
-        $stmt->bindStrValue('outputTime', $criteria['outputTime']);
-        $stmt->bindStrValue('shohin', $criteria['shohin']);
-        $stmt->bindStrValue('itf', $criteria['itf']);
-        $stmt->bindStrValue('breakdown', $criteria['breakdown']);
-        $stmt->bindStrValue('attached', $criteria['attached']);
-        $stmt->bindIntValue('imageOutputPattern', $criteria['imageOutputPattern']);
-        $stmt->bindIntValue('itemName', $criteria['itemName']);
-        $stmt->bindStrValue('shokuzai', $criteria['shokuzai']);
-        $stmt->bindIntValue('allergy', $criteria['allergy']);
-        $stmt->bindStrValue('allergy_include', $criteria['allergy_include']);
-        $stmt->bindStrValue('allergy_notInclude', $criteria['allergy_notInclude']);
-        $stmt->bindStrValue('allergy_notEntered', $criteria['allergy_notEntered']);
-        $stmt->bindStrValue('allergy_later', $criteria['allergy_later']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-
-        //登録処理
-        $stmt->executeSql();
-    }
-
-    /**
      * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の最大ﾊﾟﾀｰﾝIDを取得
      *
      * @param array $criteria 画面からのリクエストデータ
@@ -2254,44 +2163,117 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新処理。
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ処理。
      *
      * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[更新日時]
+     * @param string $createDateTime 作成日時
+     * @return int ﾊﾟﾀｰﾝID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateDlPatternSetting(array $criteria, string $createDateTime): void
+    public function mergeDlUlPatternSetting(array $criteria, string $createDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]
-SET
-[企業CD] = :kigyoCode
-,[企業区分] = :workUserType
-,[ﾊﾟﾀｰﾝ名] = :patternName
-,[ﾌｧｲﾙ形式] = :fileType
-,[出力形式] = :outputType
-,[圧縮形式] = :archiveType
-,[出力時刻] = :outputTime
-,[商品情報ﾌｧｲﾙ名] = :shohin
-,[ITF情報ﾌｧｲﾙ名] = :itf
-,[内訳情報ﾌｧｲﾙ名] = :breakdown
-,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名] = :attached
-,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ] = :imageOutputPattern
-,[項目名出力ﾌﾗｸﾞ] = :itemName
-,[食材情報ﾌｧｲﾙ名] = :shokuzai
-,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分] = :allergy_method
-,[ｱﾚﾙｷﾞｰ情報出力文言_含む] = :allergy_include
-,[ｱﾚﾙｷﾞｰ情報出力文言_含まない] = :allergy_notInclude
-,[ｱﾚﾙｷﾞｰ情報出力文言_未入力] = :allergy_notEntered
-,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録] = :allergy_later
-,[ﾕｰｻﾞID] = :userId
-,[更新日付] = :createDateTime
-WHERE [ﾊﾟﾀｰﾝID] = :patternId
+MERGE INTO [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] USING
+(SELECT
+ :patternId AS ﾊﾟﾀｰﾝID
+,:kigyoCode AS 企業CD
+,:workUserType AS 企業区分
+,:patternName AS ﾊﾟﾀｰﾝ名
+,:fileType AS ﾌｧｲﾙ形式
+,:outputType AS 出力形式
+,:archiveType AS 圧縮形式
+,:outputTime AS 出力時刻
+,:filename_shohin AS 商品情報ﾌｧｲﾙ名
+,:filename_itf AS ITF情報ﾌｧｲﾙ名
+,:filename_uchiwake AS 内訳情報ﾌｧｲﾙ名
+,:filename_image AS 画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
+,:imageOutputPattern AS 画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ
+,:columnOutputFlg AS 項目名出力ﾌﾗｸﾞ
+,:filename_shokuzai AS 食材情報ﾌｧｲﾙ名
+,:allergy_method AS ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分
+,:allergy_include AS ｱﾚﾙｷﾞｰ情報出力文言_含む
+,:allergy_notInclude AS ｱﾚﾙｷﾞｰ情報出力文言_含まない
+,:allergy_notEntered AS ｱﾚﾙｷﾞｰ情報出力文言_未入力
+,:allergy_later AS ｱﾚﾙｷﾞｰ情報出力文言_後日登録
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+) AS TMP
+ ON TMP.[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+ WHEN MATCHED THEN
+UPDATE SET
+ [ﾊﾟﾀｰﾝ名] = TMP.[ﾊﾟﾀｰﾝ名]
+,[ﾌｧｲﾙ形式] = TMP.[ﾌｧｲﾙ形式]
+,[出力形式] = TMP.[出力形式]
+,[圧縮形式] = TMP.[圧縮形式]
+,[出力時刻] = TMP.[出力時刻]
+,[商品情報ﾌｧｲﾙ名] = TMP.[商品情報ﾌｧｲﾙ名]
+,[ITF情報ﾌｧｲﾙ名] = TMP.[ITF情報ﾌｧｲﾙ名]
+,[内訳情報ﾌｧｲﾙ名] = TMP.[内訳情報ﾌｧｲﾙ名]
+,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名] = TMP.[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
+,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ] = TMP.[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
+,[項目名出力ﾌﾗｸﾞ] = TMP.[項目名出力ﾌﾗｸﾞ]
+,[食材情報ﾌｧｲﾙ名] = TMP.[食材情報ﾌｧｲﾙ名]
+,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分] = TMP.[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含む] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含む]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含まない] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
+,[ｱﾚﾙｷﾞｰ情報出力文言_未入力] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
+,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
+,[ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
+,[更新日付] = TMP.[更新日付]
+ WHEN NOT MATCHED THEN
+INSERT (
+ [企業CD]
+,[企業区分]
+,[ﾊﾟﾀｰﾝ名]
+,[ﾌｧｲﾙ形式]
+,[出力形式]
+,[圧縮形式]
+,[出力時刻]
+,[商品情報ﾌｧｲﾙ名]
+,[ITF情報ﾌｧｲﾙ名]
+,[内訳情報ﾌｧｲﾙ名]
+,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
+,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
+,[項目名出力ﾌﾗｸﾞ]
+,[食材情報ﾌｧｲﾙ名]
+,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含む]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
+,[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
+,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
+,[ﾕｰｻﾞID]
+,[更新日付]
+) VALUES (
+ TMP.[企業CD]
+,TMP.[企業区分]
+,TMP.[ﾊﾟﾀｰﾝ名]
+,TMP.[ﾌｧｲﾙ形式]
+,TMP.[出力形式]
+,TMP.[圧縮形式]
+,TMP.[出力時刻]
+,TMP.[商品情報ﾌｧｲﾙ名]
+,TMP.[ITF情報ﾌｧｲﾙ名]
+,TMP.[内訳情報ﾌｧｲﾙ名]
+,TMP.[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
+,TMP.[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
+,TMP.[項目名出力ﾌﾗｸﾞ]
+,TMP.[食材情報ﾌｧｲﾙ名]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含む]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
+,TMP.[ﾕｰｻﾞID]
+,TMP.[更新日付]
+);
 SQL;
+        //新規登録 or 複写
+        $isInsert = ($criteria["patternId"] === "" || $criteria["actionType"] === "duplicate");
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternId', $isInsert ? 0 : $criteria['patternId']);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $stmt->bindIntValue('workUserType', UserType::HONBU);
@@ -2303,24 +2285,40 @@ SQL;
         $stmt->bindIntValue('outputType', $criteria['outputType']);
         $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
-        $stmt->bindStrValue('shohin', $criteria['shohin']);
-        $stmt->bindStrValue('itf', $criteria['itf']);
-        $stmt->bindStrValue('breakdown', $criteria['breakdown']);
-        $stmt->bindStrValue('attached', $criteria['attached']);
+        $stmt->bindStrValue('filename_shohin', $criteria['shohin']);
+        $stmt->bindStrValue('filename_itf', $criteria['itf']);
+        $stmt->bindStrValue('filename_uchiwake', $criteria['breakdown']);
+        $stmt->bindStrValue('filename_image', $criteria['attached']);
         $stmt->bindIntValue('imageOutputPattern', $criteria['imageOutputPattern']);
-        $stmt->bindIntValue('itemName', $criteria['itemName']);
-        $stmt->bindStrValue('shokuzai', $criteria['shokuzai']);
+        $stmt->bindIntValue('columnOutputFlg', $criteria['itemName']);
+        $stmt->bindStrValue('filename_shokuzai', $criteria['shokuzai']);
         $stmt->bindIntValue('allergy_method', $criteria['allergy']);
         $stmt->bindStrValue('allergy_include', $criteria['allergy_include']);
         $stmt->bindStrValue('allergy_notInclude', $criteria['allergy_notInclude']);
         $stmt->bindStrValue('allergy_notEntered', $criteria['allergy_notEntered']);
         $stmt->bindStrValue('allergy_later', $criteria['allergy_later']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternId', $criteria['patternId']);
+        $stmt->bindStrValue('updateDateTime', $createDateTime);
 
         //登録処理
-        $stmt->executeSql();
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            if ($isInsert) {
+                //新規登録時は最新ﾊﾟﾀｰﾝIDを返却
+                $shoriId = $this->conn->lastInsertId();
+                if (is_numeric($shoriId)) {
+                    return (int)$shoriId;
+                } else {
+                    throw new AspitDatabaseUnexpectedException();
+                }
+            } else {
+                //更新時は既存のﾊﾟﾀｰﾝIDを返却
+                return (int)$criteria['patternId'];
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
@@ -2843,7 +2841,6 @@ SQL;
      */
     public function selectSearchMeisai_patternMeisai(string $createDateTime, array $criteria, int $existWorkFlag): array
     {
-        //TODO PHP警告メッセージ削除対応
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT

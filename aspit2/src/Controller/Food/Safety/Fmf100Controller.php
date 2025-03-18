@@ -989,6 +989,10 @@ class Fmf100Controller extends BaseAspitSafetyController
                 'ﾌｧｲﾙ形式'                => '0',
                 '出力形式'                => '0',
                 '圧縮形式'                => '1',
+                '商品情報ﾌｧｲﾙ名'          => 'data1',
+                'ITF情報ﾌｧｲﾙ名'           => 'data2',
+                '内訳情報ﾌｧｲﾙ名'          => 'data3',
+                '画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'  => 'data4',
                 '項目名出力ﾌﾗｸﾞ'          => '1',
                 '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'     => '0',
                 'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分' => '1',
@@ -1089,23 +1093,18 @@ class Fmf100Controller extends BaseAspitSafetyController
                     }
                 }
 
-                if ($requestData["patternId"] === "" || $requestData["actionType"] === "duplicate") {
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録、または複写時
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録');
-                    //TODO マージに変更
-                    $dao->insertDlPatternSetting($requestData, $createDateTime);
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]の最大値を取得
-                    $requestData["patternId"] = $dao->getMaxPatternId($requestData);
-                } else {
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新');
-                    //TODO マージに変更
-                    $dao->updateDlPatternSetting($requestData, $createDateTime);
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除');
-                    $dao->deletePatternSettingMeisai($requestData);
-                }
-                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ');
+                $requestData["patternId"] = $dao->mergeDlUlPatternSetting($requestData, $createDateTime);
+
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の削除
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の削除');
+                $dao->deletePatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録');
                 $dao->insertDlPatternSettingMeisai($requestData);
 
                 //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
