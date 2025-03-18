@@ -79,8 +79,11 @@
     color: #2f36d1;
 }
 
-table td.select,
 table td.order {
+    width: 66px;
+}
+
+table td.select {
     width: 40px;
 }
 
