@@ -923,27 +923,17 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         try {
             return $this->transaction(function () use ($requestData, $dao, $employeeInfo) {
                 //■使う変数の取り出し
-                //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
                 $kigyoCode = $requestData["hidKigyoCode"];
                 $employeeCode = $requestData["hidEmployeeCode"];
                 $targetDate = $requestData["targetDate"];
                 $dakokuKubun = $requestData["hidDakokuKubun"];
                 $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
-                $roundTime = $requestData["hidRoundTime"];//まるめ時間
-                //$count1 = $requestData["hidCount1"];
-                //$count2 = $requestData["hidCount2"];
-                //$count3 = $requestData["hidCount3"];
-                $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-                //$beforeBushoCode = $requestData["hidBushoCode"];//変更前の部署CD
-                $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
-                //$restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"];//休憩支援時間
-                //$switchTime = $requestData["hidSwitchTime"];//日付切り替え時間
-                //$switchKubun = $requestData["hidSwitchKubun"];//日付切り替え区分
-                //$userId = $requestData["hidUserId"];
+                $roundTime = $requestData["hidRoundTime"];
+                $dakokuTenpoCode = $requestData["hidTenpoCode"];
+                $changeBushoCode = $requestData["hidChangeBushoCode"];
                 $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
                 $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
                 $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
-                //$dakokuTimeOnlyTime = $requestData['dakokuDateTime']->format('H:i');
 
                 //休憩の場合、開始～終了の時間を取得
                 $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => '', 'restDateTimeTo' => ''];
@@ -1042,14 +1032,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         //・出勤打刻
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援開始データ登録
-                            $dao->insertBOuenDataF_OuenStart($requestData, $employeeInfo);
+                            $dao->insertBOuenDataF_OuenStart($requestData);
                         }
                         break;
                     case DakokuKubun::OUT:
                         //・退勤打刻
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援終了データ登録
-                            $dao->insertBOuenDataF_OuenFinish($requestData, $employeeInfo);
+                            $dao->insertBOuenDataF_OuenFinish($requestData);
                         }
                         break;
                     case DakokuKubun::STORE_IN:

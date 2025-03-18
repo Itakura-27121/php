@@ -1012,9 +1012,6 @@ sql;
                 break;
 
         }
-        if ($restRoundKubun == '1' || $restRoundKubun == '2') {
-        } else {
-        }
         return [$restTimeFrom, $restTimeTo];
     }
     //endregion
@@ -1953,11 +1950,10 @@ sql;
     /**
      * [B_応援実績F]への応援開始データ登録処理。
      *
-     * @param array        $requestData  リクエストデータ
-     * @param ShainSetting $employeeInfo 社員情報
+     * @param array $requestData リクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBOuenDataF_OuenStart(array $requestData, ShainSetting $employeeInfo)
+    public function insertBOuenDataF_OuenStart(array $requestData)
     {
         //■使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
@@ -2034,11 +2030,10 @@ sql;
     /**
      * [B_応援実績F]への応援終了データ登録処理。
      *
-     * @param array        $requestData  リクエストデータ
-     * @param ShainSetting $employeeInfo 社員情報
+     * @param array $requestData リクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBOuenDataF_OuenFinish(array $requestData, ShainSetting $employeeInfo)
+    public function insertBOuenDataF_OuenFinish(array $requestData)
     {
         //使う変数の取り出し
         $dakokuTenpoCode = $requestData["hidTenpoCode"];
@@ -2053,6 +2048,8 @@ sql;
      * 応援終了するように[B_応援実績F]を更新する処理（入退店打刻データ用）。
      *
      * 退店打刻店舗が所属店舗と異なる場合に呼び出され、応援終了の登録を行う
+     *
+     * TODO: 実装する
      *
      * @param array        $requestData           リクエストデータ
      * @param ShainSetting $employeeInfo          社員情報
@@ -2097,6 +2094,8 @@ sql;
      * 入店打刻店舗が所属店舗と異なる場合に呼び出され、応援開始の登録を行う
      * カウント打刻が先行して[B_応援実績F]が作成済みのケースがあるため、INSERT固定ではない
      *
+     * TODO: 実装する
+     *
      * @param array        $requestData           リクエストデータ
      * @param ShainSetting $employeeInfo          社員情報
      * @param array        $bTimeRecorderLastData 直前退店打刻の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]データ
@@ -2126,7 +2125,7 @@ sql;
         }
         if ($storeInTime) {
             // 応援開始データ登録
-            //TODO: $dao->insertBOuenF_OuenTimeF($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
+            // $dao->insertBOuenF_OuenTimeF($kigyoCode, $employeeCode, $targetDate, $storeOutDakokuDateTime, $storeOutTime, $requestData, $bTimeRecorderLastData);
         }
 
         // 前回[B_応援実績F]の応援終了時間を更新
