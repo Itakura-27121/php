@@ -25,12 +25,13 @@ use App\Controller\Food\Safety\Dao\Fmf200Dao;
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 戸田
  */
 class Fmf200Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.9.19';
+    const REVISION = '25.3.12';
     //endregion
 
     /** @var string FCMode。 */
@@ -143,6 +144,10 @@ class Fmf200Controller extends BaseAspitSafetyController
             'unconfirmedShohinNotificationPeriodMakerRegistrationShohinInfo' => '0',
             'shohinChangeNotificationMakerRegistrationShohinInfo'            => '0',
             'unregisteredShohinNotificationMakerRegistrationShohinInfo'      => '0',
+            'lastConfirmationDate10_11AllShohinInfo'                         => '1',
+            'lastConfirmationDate12MakerRegistrationShohinInfo'              => '1',
+            'lastConfirmationDate24MakerRegistrationShohinInfo'              => '1',
+            'displayLastConfirmationDate12MakerRegistrationShohinInfo'       => '1',
 
             'emailNotificationSupplierRegisteredShohinInfo'                   => '0',
             'addToRegistrationRequestSupplierRegisteredShohinInfo'            => '0',
@@ -166,9 +171,7 @@ class Fmf200Controller extends BaseAspitSafetyController
                 $dao->deleteFDBBasicShohinInfo();
                 $dao->deleteFDBShohinInfoNotificationSettings();
                 $dao->insertFDBBasicShohinInfo($requestData, $updateDateTime);
-                if ($this->getAspitSession()->workUserType() !== UserType::MAKER) {
-                    $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'AllShohinInfo', '0');
-                }
+                $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'AllShohinInfo', '0');
                 if ($requestData['individualSettingMakerRegistrationShohinInfo'] === EnableFilter::ENABLE) {
                     $dao->insertFDBShohinInfoNotificationSettings($requestData, $updateDateTime, 'MakerRegistrationShohinInfo', '3');
                 }
