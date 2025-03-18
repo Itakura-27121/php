@@ -1692,6 +1692,181 @@ sql;
     //region executeTransInsertKintai()の[B_応援実績F]関連メソッド
 
     /**
+     * [B_応援実績F]の直近レコード取得処理
+     *
+     * @param array  $requestData リクエストデータ
+     * @param string $tenpoCode   店舗CD
+     * @param string $bushoCode   部署CD
+     * @return array [B_応援実績F]のデータ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode): array
+    {
+        //■使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+        $targetDate = $requestData["targetDate"];
+
+        //SQL構築
+        $sql = <<<sql
+SELECT TOP 1
+ [打刻応援開始時間]
+,[打刻応援終了時間]
+,[応援開始時間]
+,[応援終了時間]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+ FROM [B_応援実績F] WITH (ROWLOCK, UPDLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+ AND [店舗CD] = :tenpoCode
+ AND [部署CD] = :bushoCode
+ ORDER BY
+ [応援開始時間] DESC
+sql;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('bushoCode', $bushoCode);
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
+    }
+
+    /**
+     * [B_応援実績F]への登録処理。
+     *
+     * @param array  $requestData      リクエストデータ
+     * @param string $tenpoCode        応援先店舗CD
+     * @param string $bushoCode        応援先部署CD
+     * @param string $ouenDateTimeFrom 打刻応援開始時間
+     * @param string $ouenTimeFrom     応援開始時間
+     * @param string $ouenDateTimeTo   打刻応援終了時間
+     * @param string $ouenTimeTo       応援終了時間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode, string $ouenDateTimeFrom, string $ouenTimeFrom, string $ouenDateTimeTo = '', string $ouenTimeTo = '')
+    {
+        //■使う変数の取り出し
+        $kigyoCode = $requestData["hidKigyoCode"];
+        $targetDate = $requestData["targetDate"];
+        $employeeCode = $requestData["hidEmployeeCode"];
+
+        //SQL構築
+        $sql = <<<sql
+INSERT INTO [B_応援実績F]
+([企業CD]
+,[年月日]
+,[社員CD]
+,[店舗CD]
+,[部署CD]
+,[打刻応援開始時間]
+,[打刻応援終了時間]
+,[応援開始時間]
+,[応援終了時間]
+,[応援交通費]
+,[交通費支払元]
+,[ｶｳﾝﾄ1]
+,[ｶｳﾝﾄ2]
+,[ｶｳﾝﾄ3]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+SELECT
+ [企業CD]
+,:targetDate AS [年月日]
+,[社員CD]
+,[応援先店舗CD] AS [店舗CD]
+,:bushoCode AS [部署CD]
+,:ouenDateTimeFrom AS [打刻応援開始時間]
+,:ouenDateTimeTo AS [打刻応援終了時間]
+,:ouenTimeFrom AS [応援開始時間]
+,:ouenTimeTo AS [応援終了時間]
+,ISNULL([応援交通費], 0) AS [応援交通費]
+,[交通費支払元]
+,:count1 AS [ｶｳﾝﾄ1]
+,:count2 AS [ｶｳﾝﾄ2]
+,:count3 AS [ｶｳﾝﾄ3]
+,:userId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+ FROM (SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元) AS 従業員別応援先店舗
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [応援先店舗CD] = :tenpoCode
+sql;
+        $sql = str_replace('(SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元)', "( " . $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1") . " ) ", $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindIntValue('bushoCode', $bushoCode);
+        $stmt->bindStrValue('ouenDateTimeFrom', $ouenDateTimeFrom);
+        $stmt->bindStrValue('ouenDateTimeTo', $ouenDateTimeTo);
+        $stmt->bindStrValue('ouenTimeFrom', $ouenTimeFrom);
+        $stmt->bindStrValue('ouenTimeTo', $ouenTimeTo);
+        $stmt->bindIntValue('count1', $requestData["hidCount1"]);
+        $stmt->bindIntValue('count2', $requestData["hidCount2"]);
+        $stmt->bindIntValue('count3', $requestData["hidCount3"]);
+        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
+        $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_1", $kigyoCode, $targetDate, $employeeCode, "1");
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * [B_応援実績F]の[ｶｳﾝﾄ1]～[ｶｳﾝﾄ3]更新処理。
+     *
+     * @param array  $requestData  リクエストデータ
+     * @param string $tenpoCode    応援先店舗CD
+     * @param string $ouenTimeFrom 応援開始時間
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateBOuenDataF_Count(array $requestData, string $tenpoCode, string $ouenTimeFrom)
+    {
+        //SQL構築
+        $sql = <<<sql
+UPDATE [B_応援実績F] SET
+ [ｶｳﾝﾄ1] = [ｶｳﾝﾄ1] + :count1
+,[ｶｳﾝﾄ2] = [ｶｳﾝﾄ2] + :count2
+,[ｶｳﾝﾄ3] = [ｶｳﾝﾄ3] + :count3
+,[ﾕｰｻﾞID] = :userId
+,[更新日付] = :updateDateTime
+ WHERE [企業CD] = :kigyoCode
+ AND [年月日] = :targetDate
+ AND [社員CD] = :employeeCode
+ AND [店舗CD] = :tenpoCode
+ AND [応援開始時間] = :ouenTimeFrom
+sql;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+        $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+        $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+        $stmt->bindIntValue('tenpoCode', $tenpoCode);
+        $stmt->bindStrValue('ouenTimeFrom', $ouenTimeFrom);
+        $stmt->bindIntValue('count1', $requestData["hidCount1"]);
+        $stmt->bindIntValue('count2', $requestData["hidCount2"]);
+        $stmt->bindIntValue('count3', $requestData["hidCount3"]);
+        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
+        $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
      * [B_応援実績F]への応援開始データ登録処理。
      *
      * @param array        $requestData  リクエストデータ
@@ -1788,92 +1963,6 @@ sql;
         $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
         //INSERT処理呼び出し
         $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, '', '', $dakokuTimeWithoutSec, $roundTime);
-    }
-
-    /**
-     * [B_応援実績F]への登録処理。
-     *
-     * 新規登録は応援開始のみの想定。
-     *
-     * @param array  $requestData      リクエストデータ
-     * @param string $tenpoCode        応援先店舗CD
-     * @param string $bushoCode        応援先部署CD
-     * @param string $ouenDateTimeFrom 打刻応援開始時間
-     * @param string $ouenTimeFrom     応援開始時間
-     * @param string $ouenDateTimeTo   打刻応援終了時間
-     * @param string $ouenTimeTo       応援終了時間
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function insertBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode, string $ouenDateTimeFrom, string $ouenTimeFrom, string $ouenDateTimeTo = '', string $ouenTimeTo = '')
-    {
-        //■使う変数の取り出し
-        $kigyoCode = $requestData["hidKigyoCode"];
-        $targetDate = $requestData["targetDate"];
-        $employeeCode = $requestData["hidEmployeeCode"];
-
-        //SQL構築
-        $sql = <<<sql
-INSERT INTO [B_応援実績F]
-([企業CD]
-,[年月日]
-,[社員CD]
-,[店舗CD]
-,[部署CD]
-,[打刻応援開始時間]
-,[打刻応援終了時間]
-,[応援開始時間]
-,[応援終了時間]
-,[応援交通費]
-,[交通費支払元]
-,[ｶｳﾝﾄ1]
-,[ｶｳﾝﾄ2]
-,[ｶｳﾝﾄ3]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
-SELECT
- [企業CD]
-,:targetDate AS [年月日]
-,[社員CD]
-,[応援先店舗CD] AS [店舗CD]
-,:bushoCode AS [部署CD]
-,:ouenDateTimeFrom AS [打刻応援開始時間]
-,:ouenDateTimeTo AS [打刻応援終了時間]
-,:ouenTimeFrom AS [応援開始時間]
-,:ouenTimeTo AS [応援終了時間]
-,ISNULL([応援交通費], 0) AS [応援交通費]
-,[交通費支払元]
-,:count1 AS [ｶｳﾝﾄ1]
-,:count2 AS [ｶｳﾝﾄ2]
-,:count3 AS [ｶｳﾝﾄ3]
-,:userId AS [ﾕｰｻﾞID]
-,:updateDateTime AS [更新日付]
- FROM (SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元) AS 従業員別応援先店舗
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [応援先店舗CD] = :tenpoCode
-sql;
-        $sql = str_replace('(SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元)', "( " . $this->getSelectedOuenTenpoSubQuery("prefix_tm_1", "1") . " ) ", $sql);
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindIntValue('tenpoCode', $tenpoCode);
-        $stmt->bindIntValue('bushoCode', $bushoCode);
-        $stmt->bindStrValue('ouenDateTimeFrom', $ouenDateTimeFrom);
-        $stmt->bindStrValue('ouenDateTimeTo', $ouenDateTimeTo);
-        $stmt->bindStrValue('ouenTimeFrom', $ouenTimeFrom);
-        $stmt->bindStrValue('ouenTimeTo', $ouenTimeTo);
-        $stmt->bindIntValue('count1', $requestData["hidCount1"]);
-        $stmt->bindIntValue('count2', $requestData["hidCount2"]);
-        $stmt->bindIntValue('count3', $requestData["hidCount3"]);
-        $stmt->bindStrValue('userId', $requestData["hidUserId"]);
-        $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
-        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_1", $kigyoCode, $targetDate, $employeeCode, "1");
-        //INSERT実行
-        $stmt->executeSql();
     }
 
     /**
@@ -2038,28 +2127,20 @@ sql;
      */
     public function insertBOuenDataF_ForCount(array $requestData)
     {
-        //使う変数の取り出し
-        $kigyoCode = $requestData["hidKigyoCode"];
-        $employeeCode = $requestData["hidEmployeeCode"];
-        $targetDate = $requestData["targetDate"];
-        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
-        $roundTime = $requestData["hidRoundTime"];//まるめ時間
-        $count1 = $requestData["hidCount1"];
-        $count2 = $requestData["hidCount2"];
-        $count3 = $requestData["hidCount3"];
-        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更後の部署CD
-        $userId = $requestData["hidUserId"];
+        //■使う変数の取り出し
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];
+        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
 
-        //TODO: 打刻日時直前の[B_応援実績F]があればUPDATE
-        //TODO: [B_応援実績F]が存在しないのでカウントの新規登録・応援開始時刻を'99:99'で登録する（次に出勤・入店打刻時の時間でUPDATEする）
+        $ouenData = $this->selectBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode);
 
-        $sql = <<<sql
-sql;
-        $stmt = $this->prepare($sql);
-
-        //UPDATE実行
-        $stmt->executeSql();
+        if ($ouenData) {
+            //[B_応援実績F]のカウントを更新
+            $this->updateBOuenDataF_Count($requestData, $dakokuTenpoCode, $ouenData['応援開始時間']);
+        } else {
+            //[B_応援実績F]の登録が必要
+            //※応援開始日時が不明な場合、「99:99」で登録する仕様（この後入店打刻時の時間でUPDATEする）
+            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, '99:99', '99:99');
+        }
     }
 
     /**
