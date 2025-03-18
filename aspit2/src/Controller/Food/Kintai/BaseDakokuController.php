@@ -484,12 +484,11 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
         $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
-        $roundTime = $requestData["hidRoundTime"]; //まるめ時間
-        $dakokuTenpoCode = $requestData["hidTenpoCode"]; //打刻店舗CD
-        $changeBushoCode = $requestData["hidChangeBushoCode"]; //変更前の部署CD
-        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"]; //休憩支援時間
-        $switchTime = $requestData["hidSwitchTime"]; //日付切り替え時間
-        $restRoundKubun = $employeeInfo->getRestRoundKubun(); //休憩時間まるめ区分
+        $roundTime = $requestData["hidRoundTime"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];
+        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $switchTime = $requestData["hidSwitchTime"];
+        $restRoundKubun = $employeeInfo->getRestRoundKubun();
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
@@ -615,13 +614,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             break;
                         default:
                             //その他(最新応援ﾃﾞｰﾀ優先、勤怠休憩含)の場合、休憩登録するので、その検証
-                            $restTimeF = $bTimeRecorderLastData['まるめ時刻'];
-                            $restTimeT = $roundTime;
+                            $restTimeFrom = $bTimeRecorderLastData['まるめ時刻'];
+                            $restTimeTo = $roundTime;
                             //勤怠データ取得
                             $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
                             if ($bKintaiData) {
                                 //・休憩時間の重複による入店打刻不可？
-                                if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                                if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
                                     $this->logger->error("validateDakokuData：休憩時間の重複による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                     $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                     $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_TIME_OVERLAP;
@@ -665,22 +664,33 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         //・休憩時間の重複？
                         switch ($dakokuKubun) {
                             case DakokuKubun::REST_START:
-                                $restTimeF = $roundTime;
-                                $restTimeT = '';
+                                $restTimeFrom = $roundTime;
+                                $restTimeTo = '';
                                 break;
                             case DakokuKubun::REST_END:
-                                $restTimeF = '';
-                                $restTimeT = $roundTime;
+                                $restTimeFrom = '';
+                                $restTimeTo = $roundTime;
                                 break;
                             case DakokuKubun::REST_MINUTE:
-                                $restTimeF = $roundTime;
-                                $restTimeT = date_create("$targetDate $roundTime:00")->modify("$restMinuteSumMinutes min")->format('H:i');
+                                $minutes = $requestData["hidRestMinuteSumMinutes"];
+                                switch ($employeeInfo->getRestRoundKubun()) {
+                                    case '1': //前
+                                    case '2': //後
+                                        $restTimeFrom = $requestData['dakokuDateTime']->format('H:i');
+                                        $restTimeTo = $requestData['dakokuDateTime']->modify("+$minutes minute")->format('H:i');
+                                        list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo($restTimeFrom, $restTimeTo, $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                        break;
+                                    default: //0:前後
+                                        $restTimeFrom = $roundTime;
+                                        $restTimeTo = date_create_immutable("$targetDate $roundTime:00")->modify("+$minutes minute")->format('H:i');
+                                        break;
+                                }
                                 break;
                             default:
                                 throw new AspitUnimplementedException();
                         }
 
-                        if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
                             $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
@@ -689,7 +699,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
 
                         //・休憩回数上限による休憩打刻不可？
-                        if ($restTimeF === "" && $restTimeT !== "") {
+                        if ($restTimeFrom === "" && $restTimeTo !== "") {
                             // 休憩終了時間のみの登録の場合
                             $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                         } else {
@@ -704,7 +714,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             return [false, $errorResultData];
                         }
 
-                        if ($restTimeF === "" && $restTimeT !== '') {
+                        if ($restTimeFrom === "" && $restTimeTo !== '') {
                             //・対になる休憩開始打刻無し？
                             if ($restRoundKubun === '1' || $restRoundKubun === '2') {
                                 if ($bKintaiData["打刻休憩{$targetIdx}開始時間"] === "") {
@@ -758,7 +768,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・不正な部署移動打刻データ？
-                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $changeBushoCode) {
+                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $dakokuBushoCode) {
                         $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
@@ -930,7 +940,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
                 $roundTime = $requestData["hidRoundTime"];
                 $dakokuTenpoCode = $requestData["hidTenpoCode"];
-                $changeBushoCode = $requestData["hidChangeBushoCode"];
+                $dakokuBushoCode = $requestData["hidChangeBushoCode"];
                 $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
                 $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
                 $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
@@ -1030,16 +1040,16 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 switch ($dakokuKubun) {
                     case DakokuKubun::IN:
                         //・出勤打刻
-                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援開始データ登録
-                            $dao->insertBOuenDataF_OuenStart($requestData);
+                            $dao->insertBOuenDataF_OuenStart($requestData, $dakokuTimeWithoutSec, $roundTime);
                         }
                         break;
                     case DakokuKubun::OUT:
                         //・退勤打刻
-                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援終了データ登録
-                            $dao->insertBOuenDataF_OuenFinish($requestData);
+                            $dao->insertBOuenDataF_OuenFinish($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, $roundTime);
                         }
                         break;
                     case DakokuKubun::STORE_IN:
@@ -1050,7 +1060,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $dao->updateBOuenDataF_ForStoreOutFinish($requestData, $employeeInfo, $bTimeRecorderLastData);
                         }
                         if ($tenpoCode !== $dakokuTenpoCode ||
-                            $bushoCode !== $changeBushoCode) {
+                            $bushoCode !== $dakokuBushoCode) {
                             //入退店打刻データを元に、[B_応援実績F]の応援開始時間を登録
                             $dao->insertBOuenDataF_ForStoreInStart($requestData, $employeeInfo, $bTimeRecorderLastData);
                         }
@@ -1062,9 +1072,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                         if ($bTimeRecorderLastDataFinished && ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
                             //直前処理済み打刻データが所属と異なる場合、終了するように[B_応援実績F]を更新
-                            $dao->updateBOuenDataF_Finish($requestData, $bTimeRecorderLastDataFinished);
+                            $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished);
                         }
-                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //[B_応援実績F]に部署移動データを登録
                             $dao->insertBOuenDataF_ForBusho($requestData);
                         }
@@ -1077,7 +1087,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     case DakokuKubun::COUNT1:      //・カウント1
                     case DakokuKubun::COUNT2:      //・カウント2
                     case DakokuKubun::COUNT3:      //・カウント3
-                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $changeBushoCode) {
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新
                             $dao->insertBOuenDataF_ForCount($requestData);
                         }
