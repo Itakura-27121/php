@@ -14,12 +14,9 @@
 /*global URL_UPDATE_PRIVATE_SHOHIN: false */
 /*global URL_DELETE_PATTERN: false */
 /*global URL_LOAD_MEISAI_DL_PATTERN: false */
-/*global URL_LOAD_MEISAI_UL_PATTERN: false */
 /*global URL_LOAD_MEISAI_SELECT_ITEM: false */
 /*global URL_LOAD_MEISAI_SET_DL: false */
-/*global URL_LOAD_MEISAI_SET_UL: false */
-/*global URL_UPDATE_DL_PATTERN: false */
-/*global URL_UPDATE_UL_PATTERN: false */
+/*global URL_UPDATE_PATTERN: false */
 
 /**
  * 「商品情報条件設定」画面用JavaScriptファイル
@@ -66,7 +63,6 @@ function afOnloadOnce() { // jshint ignore:line
      * テキストボタン・画像ボタンのアクション呼び出し
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
-        let pageType = $("#pageType").val();
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
         switch (this.id) {
             case "commandInsert":
@@ -132,22 +128,14 @@ function afOnloadOnce() { // jshint ignore:line
                 //DL/ULパターン設定画面「戻る」ボタン
                 if (isModified_meisaiForm) {
                     if (confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-                        if (pageType === "DL") {
-                            asStart_loadMeisaiDlPattern();
-                        } else if (pageType === "UL") {
-                            asStart_loadMeisaiUlPattern();
-                        }
+                        asStart_loadMeisaiDlPattern();
                     }
                 }
                 break;
             case "loadMeisaiSetPattern":
             case "loadMeisaiSetPattern_bottom":
                 //DL/ULパターン設定画面「パターン内容設定」ボタン
-                if (pageType === "DL") {
-                    asStart_loadMeisaiSetDl();
-                } else if (pageType === "UL") {
-                    asStart_loadMeisaiSetUl();
-                }
+                asStart_loadMeisaiSetDl();
                 break;
 
         }
@@ -177,7 +165,7 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=settingType]", asChangeSettingType);
 
     /*--------------------
-     * 必須項目設定 / DLパターン設定：項目選択
+     * 必須項目設定 / DL/ULパターン設定：項目選択
      * 明細部イベント割り当て
      */
     //全選択チェックボックスイベント
@@ -230,7 +218,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-    * DLパターン内容設定
+    * DL/ULパターン内容設定
     * 明細部イベント割り当て
     */
     //ファイル形式変更時
@@ -524,13 +512,9 @@ function asOnClick_actionSearch() {
         //設定方法：非公開商品制御
         asStart_loadMeisaiPrivate();
     } else if (condition === "2") {
-        //検索条件：DLパターン設定
+        //検索条件：DL/ULパターン設定
         asStart_loadMeisaiDlPattern();
-    } else if (condition === "3") {
-        //検索条件：ULパターン設定
-        asStart_loadMeisaiUlPattern();
     }
-
 }
 
 /**
@@ -573,7 +557,7 @@ function asChangeFilter() {
     //4つのグループごとに処理する
     $.each(xCategoryList, function (index, xCategory) {
         $(xCategory + " :checked").each(function () {
-            xGroupFilterList.push("." + $(this).attr("class").replace(" ", "."));
+            xGroupFilterList.push("." + $(this).attr("class").replace(/ /g, "."));
         });
     });
 
@@ -631,7 +615,7 @@ function asClickAddAllButton() {
         $clone.find(".select-button").removeData("add").html("解除").next().hide();
         $clone.find(".select-button").attr("data-release", str);
 
-        if (pageType === "DL" || pageType === "UL") {
+        if (pageType === "DL") {
             //パターン項目設定の場合
             //項目順を表示
             $clone.find(".order").show();
@@ -673,7 +657,7 @@ function asClickAddButton($target) {
     $clone.find(".select-button").removeData("add").html("解除").next().hide();
     $clone.find(".select-button").attr("data-release", str);
 
-    if (pageType === "DL" || pageType === "UL") {
+    if (pageType === "DL") {
         let maxOrder = 0;
         let $order = $("#setTable input[name='order[]']:visible");
         let orderCount = $order.length;
@@ -804,13 +788,6 @@ function asOnClick_update() {
             }
             as_updateDlPattern(aspit.getFormData(setForm, xMergeData, null));
             break;
-        case "UL":
-            //入力検索条件を検証する
-            if (!afValidate_updateUlPattern()) {
-                return;
-            }
-            as_updateUlPattern(aspit.getFormData(setForm, xMergeData, null));
-            break;
     }
 }
 
@@ -890,24 +867,6 @@ function afValidate_updateDlPattern() {
         if (!aspit.validateNotEmpty($("#allergy_later"), "アレルギー情報出力パターン 後日登録")) {
             return false;
         }
-    }
-
-    //チェックOK
-    return true;
-}
-
-/**
- * 入力検索条件を検証する。
- *
- * @returns {boolean} true:チェックOK、false:チェックNG
- */
-function afValidate_updateUlPattern() {
-    let $obj;
-
-    //パターン名
-    $obj = $("#patternName");
-    if (!aspit.validateNotEmpty($obj, "パターン名")) {
-        return false;
     }
 
     //チェックOK
@@ -1620,7 +1579,7 @@ function as_updatePrivateShohin(vData) {
 
 //endregion
 
-//region loadMeisaiDlPattern用の関数（DLパターン明細）
+//region loadMeisaiDlPattern用の関数（DL/ULパターン明細）
 
 /**
  * パターンステップの表示切替
@@ -1740,12 +1699,8 @@ function as_loadMeisaiDlPattern_complete(responseText, textStatus, jqXHR) {
 
 /**
  * 新規登録ボタン押下時処理
- *
- * @param $target           押下ボタン
  */
-
-function asOnClick_insert($target) {
-    //DL or UL
+function asOnClick_insert() {
     let pageType = $("#pageType").val();
     asStart_loadMeisaiSelectItem(pageType, "", "");
 }
@@ -1753,11 +1708,9 @@ function asOnClick_insert($target) {
 /**
  * 複写、編集ボタン押下時処理
  *
- * @param $target           押下ボタン
+ * @param $target 押下ボタン
  */
-
 function asOnClick_actionType($target) {
-    //DL or UL
     let pageType = $("#pageType").val();
     //空の場合 新規 or 有の場合 編集/複製
     let patternId = $target.data("id");
@@ -1769,13 +1722,11 @@ function asOnClick_actionType($target) {
 /**
  * パターン削除ボタン押下時処理
  *
- * @param $target           押下ボタン
+ * @param $target 押下ボタン
  */
 function asOnClick_deletePattern($target) {
-
-    //確認
-    if (!confirm("削除してもよろしいですか？")) {
-        return false;
+    if (!confirm(getAspitMessage(CODE_CONFIRM_DELETE))) {
+        return;
     }
     let patternId = $target.data("id");
     let pageType = $("#pageType").val();
@@ -1812,121 +1763,15 @@ function as_deletePattern(vData) {
         }, error: function () { // Ajaxエラー時処理
             //Ajaxエラー
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-
         }, complete: function () { // 共通後処理
             //明細の再読み込み
-            if ($("#pageType").val() === "DL") {
-                asStart_loadMeisaiDlPattern();
-            } else {
-                asStart_loadMeisaiUlPattern();
-            }
-
+            asStart_loadMeisaiDlPattern();
             //メッセージ表示
             asShowMainMessage(getAspitMessage(CODE_SUCCESSFUL));
-
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
-}
-
-//endregion
-
-//region loadMeisaiUlPattern用の関数（ULパターン明細）
-/**
- * loadMeisaiUlPatternボタン押下時処理。
- */
-function asStart_loadMeisaiUlPattern() {
-    asHideMainMessage();
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //検索実行
-    as_loadMeisaiUlPattern(aspit.getFormData(searchForm, null, null));
-}
-
-/**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisaiUlPattern(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisaiUlPattern"
-        , url: URL_LOAD_MEISAI_UL_PATTERN
-        , data: vData
-        , success: as_loadMeisaiUlPattern_success
-        , error: as_loadMeisaiUlPattern_error
-        , complete: as_loadMeisaiUlPattern_complete
-    });
-}
-
-/**
- * as_loadMeisaiUlPatternの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiUlPattern_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisaiUlPattern").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#resultContainer").show();
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisaiUlPatternのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiUlPattern_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisaiUlPatternの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //値の保存
-    $("#pageType").val("UL");
-    //コマンドボタン表示
-    $("#commandUpdate").addClass("display-none");
-    $("#commandInsert").addClass("display-none");
-    //編集フラグ
-    isModified_meisaiForm = false;
-    //パターンステップの表示、ステップ１
-    asShow_patternStep(true, 1);
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
 }
 
 //endregion
@@ -1936,7 +1781,7 @@ function as_loadMeisaiUlPattern_complete(responseText, textStatus, jqXHR) {
 /**
  * loadMeisaiSelectItem処理
  *
- * @param pageType 表示タイプ(DL/UL)
+ * @param pageType 表示タイプ("DL"のみ)
  * @param patternId パターンID
  * @param actionType 編集/複製
  *
@@ -2014,12 +1859,7 @@ function as_loadMeisaiSelectItem_success(responseText, textStatus, jqXHR) {
             asShow_patternStep(true, 2);
 
             //食材の表示／非表示
-            let $shokuzaiArea = $(".shokuzaiArea");
-            if ($("#pageType").val() === "DL") {
-                $shokuzaiArea.removeClass("display-none");
-            } else {
-                $shokuzaiArea.addClass("display-none");
-            }
+            $(".shokuzaiArea").removeClass("display-none");
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -2062,13 +1902,6 @@ function as_loadMeisaiSelectItem_complete(responseText, textStatus, jqXHR) {
     let str;
     //DL/UL項目選択に表示のある項目の「追加」ボタン（項目選択テーブル）非表示
     $("#setTable .select-button").each(function (index, elem) {
-        str = $(elem).data("release");
-        //項目選択テーブルのボタンを非表示、ラベルを表示
-        $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
-    });
-
-    //UL項目選択が必須項目の場合、「追加」ボタン（項目選択テーブル）非表示
-    $("#setTable .required").each(function (index, elem) {
         str = $(elem).data("release");
         //項目選択テーブルのボタンを非表示、ラベルを表示
         $("#selectTable").find("[data-add='" + str + "']").hide().next().show();
@@ -2120,7 +1953,7 @@ function asOnChange_order() {
 
 //endregion
 
-//region loadMeisaiSetDl用の関数（DLパターン内容設定）
+//region loadMeisaiSetDl用の関数（DL/ULパターン内容設定）
 /**
  * loadMeisaiSetPatternボタン押下時処理。
  */
@@ -2131,7 +1964,7 @@ function asStart_loadMeisaiSetDl() {
     aspit.scrollTop();
 
     //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern("DL")) {
+    if (!afValidate_loadMeisaiSetPattern()) {
         return;
     }
 
@@ -2152,10 +1985,9 @@ function asStart_loadMeisaiSetDl() {
 
 /**
  * 入力検索条件を検証する。
- * @param page ページ区分（DL or UL)
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
-function afValidate_loadMeisaiSetPattern(page) {
+function afValidate_loadMeisaiSetPattern() {
 
     //項目順
     let emptyCount = 0;
@@ -2175,7 +2007,7 @@ function afValidate_loadMeisaiSetPattern(page) {
         }
     });
     if (numArray.length === 0) {
-        alert(page + "項目を一つ以上設定してください");
+        alert("項目を一つ以上設定してください");
         return false;
     } else if (emptyCount > 0) {
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "項目順"));
@@ -2447,7 +2279,7 @@ function asOnClick_backToSelectPattern() {
 }
 
 /**
- * 更新実行処理。(DLパターン設定)
+ * 更新実行処理。(DL/ULパターン設定)
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
@@ -2458,7 +2290,7 @@ function as_updateDlPattern(vData) {
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateDlPattern",
-        url: URL_UPDATE_DL_PATTERN,
+        url: URL_UPDATE_PATTERN,
         data: vData,
         success: json => { // 正常系処理
             /**
@@ -2485,163 +2317,6 @@ function as_updateDlPattern(vData) {
         }, complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
-        }
-    });
-}
-
-//endregion
-
-//region loadMeisaiSetUl用の関数（ULパターン内容設定）
-/**
- * loadMeisaiSetPatternボタン押下時処理。
- */
-function asStart_loadMeisaiSetUl() {
-    asHideMainMessage();
-
-    //一番上にスクロールさせる
-    aspit.scrollTop();
-
-    //入力検索条件を検証する
-    if (!afValidate_loadMeisaiSetPattern("UL")) {
-        return;
-    }
-
-    //値の保存
-    let pageType = $("#pageType").val();
-    let patternId = $("#patternId").val();
-    let actionType = $("#actionType").val();
-
-    let xMergeData = [
-        {"name": "pageType", "value": pageType},
-        {"name": "patternId", "value": patternId},
-        {"name": "actionType", "value": actionType}
-    ];
-
-    //画面遷移
-    as_loadMeisaiSetUl(aspit.getFormData(setForm, xMergeData, null));
-}
-
-/**
- * 検索実行処理。
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_loadMeisaiSetUl(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    //明細Div・メッセージを非表示
-    $("#resultContainer").empty().hide();
-    asHideMainMessage();
-
-    //Ajax呼び出し
-    aspit.load({
-        selector: "#resultContainer"
-        , name: "as_loadMeisaiSetUl"
-        , url: URL_LOAD_MEISAI_SET_UL
-        , data: vData
-        , success: as_loadMeisaiSetUl_success
-        , error: as_loadMeisaiSetUl_error
-        , complete: as_loadMeisaiSetUl_complete
-    });
-}
-
-/**
- * as_loadMeisaiSetUlの成功時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiSetUl_success(responseText, textStatus, jqXHR) {
-    switch ($("#resultCode_loadMeisaiSetUl").val() - 0) {
-        case CODE_SUCCESSFUL:
-            //明細Divを表示
-            $("#resultContainer").show();
-            //コマンドボタンの表示切替
-            $("#commandInsert").addClass("display-none");
-            $("#commandUpdate").removeClass("display-none");
-            //パターンステップの表示、ステップ３
-            asShow_patternStep(true, 3);
-            break;
-        case CODE_NO_RECORD:
-            asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
-            break;
-        case CODE_SQL_TIMEOUT:
-            asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-            break;
-        default: //CODE_DB_ERROR
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            break;
-    }
-}
-
-/**
- * as_loadMeisaiSetUlのエラー時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiSetUl_error(responseText, textStatus, jqXHR) {
-    //Ajaxエラー
-    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-}
-
-/**
- * as_loadMeisaiSetUlの完了時処理。
- *
- * @param responseText レスポンステキスト
- * @param textStatus ステータス
- * @param jqXHR jQuery XHRオブジェクト
- */
-function as_loadMeisaiSetUl_complete(responseText, textStatus, jqXHR) {
-    //検索条件入力部非表示化
-    asToggleSearchBlock(false);
-    //編集フラグ
-    isModified_meisaiForm = true;
-    //処理待ち画像非表示化
-    aspit.closeLoadingWait();
-}
-
-/**
- * 更新実行処理。(ULパターン設定)
- *
- * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- */
-function as_updateUlPattern(vData) {
-    //処理待ち画像表示
-    aspit.openLoadingWait();
-    asHideMainMessage();
-    //Ajax呼び出し
-    aspit.ajaxJSON({
-        name: "as_updateUlPattern",
-        url: URL_UPDATE_UL_PATTERN,
-        data: vData,
-        success: json => { // 正常系処理
-            /**
-             * @typedef {Object} json
-             * @property {int} resultCode
-             * @property {string} resultMessage
-             */
-
-            //コマンドボタン非表示
-            $("#commandUpdate").addClass("display-none");
-            //ステップエリアを非表示
-            asShow_patternStep(true, 1);
-            //明細の再読み込み
-            asStart_loadMeisaiUlPattern();
-            //メッセージ表示
-            asShowMainMessage(json.resultMessage);
-
-        }, error: () => { // Ajaxエラー時処理
-            //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        }, complete: () => { // 共通後処理
-            //編集フラグ
-            isModified_meisaiForm = false;
-            //処理待ち画像非表示化
-            aspit.closeLoadingWait();
-
         }
     });
 }

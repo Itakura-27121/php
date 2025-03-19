@@ -50,8 +50,11 @@ use App\View\AspitFoodView;
                                 <div id="toggleOff" class="normal-button text-button">全解除</div>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
-                                                                                'checked' => $defaultData['初期表示_PITS項目'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'pits',
+                                    'value'   => 'pits',
+                                    'checked' => $defaultData['初期表示_PITS項目'] === '1',
+                                ]); ?>
                                 <label for="pits">PITS項目</label>
                             </div>
                             <div class="padding-checkbox">
@@ -181,9 +184,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
                     <td class="criteria-cell-label center select">選択</td>
-                    <?php if ($requestData["pageType"] === "DL"): ?>
-                        <td class="criteria-cell-label center">UL</td>
-                    <?php endif; ?>
+                    <td class="criteria-cell-label center">UL</td>
                 </tr>
                 </thead>
                 <tbody>
@@ -206,18 +207,14 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </td>
                         <td class="center">
-                            <?php if ($requestData["pageType"] === "DL"): ?>
-                                <div class="text-button select-button normal-color-button"
-                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
-                                </div>
-                                <span style="display:none;">済</span>
-                            <?php endif; ?>
+                            <div class="text-button select-button normal-color-button"
+                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
+                            </div>
+                            <span style="display:none;">済</span>
                         </td>
-                        <?php if ($requestData["pageType"] === "DL"): ?>
-                            <td class="table-cell-center">
-                                <?= h($row['UL項目区分名称']) ?>
-                            </td>
-                        <?php endif; ?>
+                        <td class="table-cell-center">
+                            <?= h($row['UL項目区分名称']) ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
@@ -244,11 +241,9 @@ use App\View\AspitFoodView;
                             </div>
                             <span style="display:none;">済</span>
                         </td>
-                        <?php if ($requestData["pageType"] === "DL"): ?>
-                            <td class="table-cell-center">
-                                <?= h($row['UL項目区分名称']) ?>
-                            </td>
-                        <?php endif; ?>
+                        <td class="table-cell-center">
+                            <?= h($row['UL項目区分名称']) ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
@@ -276,11 +271,9 @@ use App\View\AspitFoodView;
                                 </div>
                                 <span style="display:none;">済</span>
                             </td>
-                            <?php if ($requestData["pageType"] === "DL"): ?>
-                                <td class="table-cell-center">
-                                    <?= h($row['UL項目区分名称']) ?>
-                                </td>
-                            <?php endif; ?>
+                            <td class="table-cell-center">
+                                <?= h($row['UL項目区分名称']) ?>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -330,13 +323,9 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="center">
-                                <?php if ($requestData["pageType"] === "DL"): ?>
-                                    <div class="text-button select-button normal-color-button"
-                                         data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                    </div>
-                                <?php else: ?>
-                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
-                                <?php endif; ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -361,13 +350,9 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="center">
-                                <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] === "1"): ?>
-                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
-                                <?php else: ?>
-                                    <div class="text-button select-button normal-color-button"
-                                         data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                    </div>
-                                <?php endif; ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
                             </td>
                         </tr>
                     <?php endif; ?>
