@@ -728,7 +728,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
                         $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
                         return [false, $errorResultData];
-                    }                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
+                    }
+                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
                     $bTimeRecorderLastNotError = $dao->selectBTimeRecorderLastNotError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
 
                     //・事前打刻のない部署移動打刻？
@@ -794,16 +795,35 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     /**
      * 休憩時間の重複有無判定処理
      *
+     * 旧：TimeRecorderDao->isRestTime(string $time, $kintaiData)を移植して改変
+     *
      * @param string $restTimeF   休憩開始時間
      * @param string $restTimeT   休憩終了時間
      * @param array  $bKintaiData 勤怠データ
-     * @return bool true:ＯＫ、false：ＮＧ（休憩時間の重複あり）
+     * @return bool true:ＯＫ、false:ＮＧ（休憩時間の重複あり）
      */
     private function validateRestTimeOverlap(string $restTimeF, string $restTimeT, array $bKintaiData): bool
     {
         $list = [];
-        if ($restTimeF > '') $list[] = $restTimeF;
-        if ($restTimeT > '') $list[] = $restTimeT;
+        if ($restTimeF > '') {
+            foreach (range(1, 3) as $i) {
+                if ($bKintaiData["休憩{$i}開始時間"] > '' && $bKintaiData["休憩{$i}開始時間"] === $restTimeF) {
+                    //休憩開始時間が登録済の時刻と同じ
+                    return false;
+                }
+            }
+            $list[] = $restTimeF;
+        }
+        if ($restTimeT > '') {
+            foreach (range(1, 3) as $i) {
+                if ($bKintaiData["休憩{$i}終了時間"] > '' && $bKintaiData["休憩{$i}終了時間"] === $restTimeT) {
+                    //休憩終了時間が登録済の時刻と同じ
+                    return false;
+                }
+            }
+            $list[] = $restTimeT;
+        }
+        //範囲チェック
         foreach ($list as $restTime) {
             foreach (range(1, 3) as $i) {
                 if ($bKintaiData["休憩{$i}開始時間"] > '' && $bKintaiData["休憩{$i}終了時間"] > '') {
