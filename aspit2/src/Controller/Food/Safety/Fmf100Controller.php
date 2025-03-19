@@ -764,8 +764,8 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             //設定画面から「戻る」ボタンでの遷移(既存のワークデータを使用)
             if ($requestData['createDateTime'] === "") {
-                //ワーク登録、更新用日付
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワーク作成日時
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 //ワークデータを登録
                 /** @noinspection SpellCheckingInspection */
                 $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]ワークデータ登録');
@@ -991,7 +991,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         ];
 
         $dao = new Fmf100Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //ファイル名の成形
         $fileType = ($requestData["fileType"] === "0") ? ".CSV" : ".DAT";
@@ -1014,7 +1013,8 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・更新処理
         try {
 
-            $check = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $check = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 if ($requestData["outputTypeBefore"] !== "2" && $requestData["outputType"] === "2") {
                     //定期パッチの件数をカウント
@@ -1042,7 +1042,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ
                 /** @noinspection SpellCheckingInspection */
                 $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ');
-                $requestData["patternId"] = $dao->mergeDlUlPatternSetting($requestData, $createDateTime);
+                $requestData["patternId"] = $dao->mergeDlUlPatternSetting($requestData, $updateDateTime);
 
                 //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の削除
                 /** @noinspection SpellCheckingInspection */
@@ -1051,7 +1051,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
                 /** @noinspection SpellCheckingInspection */
                 $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録');
-                $dao->insertDlUlPatternSettingMeisai($requestData);
+                $dao->insertDlUlPatternSettingMeisai($requestData, $updateDateTime);
 
                 //企業ログイン時のみ（M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定）
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
@@ -1063,7 +1063,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     if ($deleteFlag === 0 || $deleteFlag === 1) {
                         //[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録
                         $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録');
-                        $dao->insertDlPatternSettingRelease($requestData, $createDateTime);
+                        $dao->insertDlPatternSettingRelease($requestData, $updateDateTime);
                     }
                 }
                 return true;
