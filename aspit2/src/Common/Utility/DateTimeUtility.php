@@ -21,6 +21,7 @@ use DateTimeInterface;
  * @version  Rev 18.9.13  DATE_TIME_MSを追加 by 吉村
  * @version  Rev 19.2.13  MIN_YEAR、MAX_YEARを追加 by 吉村
  * @version  Rev 20.6.11  No.134 配送確認カレンダー画面のタブレット対応（s-1057） 定数にFORMAT_YEAR, FORMAT_MONTH, FORMAT_DAYを追加 by 吉村
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） isDuplicateTime()を追加 by 吉村
  */
 class DateTimeUtility
 {
@@ -225,16 +226,71 @@ class DateTimeUtility
             return '0:00';
         } else {
             $hourValue100000 = bcmul($hourValue, '100000');
-            /** @noinspection PhpElementIsNotAvailableInCurrentPhpVersionInspection PHP7.1からPHP7.3へのアップグレード待ち */
             $tempValue100000 = bcmod($hourValue100000, '100000');
             $hour = bcdiv(bcsub($hourValue100000, $tempValue100000), '100000');
-            $minuteValue = round(bcmul(bcdiv($tempValue100000, '1000', 3), '0.6', 3));
+            $minuteValue = round(floatval(bcmul(bcdiv($tempValue100000, '1000', 3), '0.6', 3)));
             if ($minuteValue < 60) {
                 return $hour . ':' . str_pad(strval($minuteValue), 2, '0', STR_PAD_LEFT);
             } else {
                 return bcadd($hour, '1') . ':' . str_pad(bcsub(strval($minuteValue), '60'), 2, '0', STR_PAD_LEFT);
             }
         }
+    }
+
+
+    /**
+     * 時間の重複チェック処理。
+     *
+     * \vbs_kintai_data_update_time\cfKintaiDataUpdate_Time_AutoRestSet_CheckJufukuより移植
+     *
+     * @param string $from1 時間1開始時刻（hh:mm形式）
+     * @param string $to1   時間1終了時刻（hh:mm形式）
+     * @param string $from2 時間2開始時刻（hh:mm形式）
+     * @param string $to2   時間2終了時刻（hh:mm形式）
+     * @return bool true:重複あり、false:重複なし
+     */
+    public static function isDuplicateTime(string $from1, string $to1, string $from2, string $to2): bool
+    {
+
+        if ($from1 < $to1) {
+            // 1の時間が通常
+            if ($from2 < $to2) {
+                // 2の時間も、通常の場合
+                if (($from1 <= $from2 && $from2 < $to1) ||
+                    ($from1 < $to2 && $to2 <= $to1) ||
+                    ($from2 <= $from1 && $to1 <= $to2)
+                ) {
+                    // 重複あり
+                    return true;
+                }
+            } else {
+                // 2の時間のみ、日跨ぎの場合
+                if (($from1 <= $from2 && $from2 < $to1) ||
+                    ($from1 < $to2 && $to2 <= $to1) ||
+                    ($from2 <= $from1 || $to1 <= $to2)
+                ) {
+                    // 重複あり
+                    return true;
+                }
+            }
+        } else {
+            // 1の時間が日跨ぎ
+            if ($from2 < $to2) {
+                // 2の時間も、通常の場合
+                if (($from1 < $to2 && $to2 <= "23:59") ||
+                    ("00:00" <= $from2 && $from2 < $to1) ||
+                    ($to2 === "00:00")
+                ) {
+                    // 重複あり
+                    return true;
+                }
+            } else {
+                // 2の時間のみ、日跨ぎの場合
+                // 重複あり
+                return true;
+            }
+        }
+        return false;
     }
     //endregion
 }

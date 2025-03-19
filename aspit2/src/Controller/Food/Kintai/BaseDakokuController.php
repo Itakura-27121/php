@@ -11,6 +11,7 @@ use App\Common\Dao\Food\Kintai\BaseDakokuDao;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
+use App\Common\Enum\Food\Kintai\WorkKubunType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnimplementedException;
@@ -19,7 +20,8 @@ use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Item\Food\Kintai\ShainSetting;
 use App\Common\Logger\AspitActionLogForTimeRecorder;
 use App\Controller\Food\BaseAspitKintaiController;
-use App\Controller\Food\Kintai\Dao\Tbf230Dao;
+use DateTime;
+use Exception;
 
 /**
  * タイムレコーダー機能の共通基底コントローラー。
@@ -44,92 +46,46 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private $actionLogger;
     //endregion
 
-    //region TODO: 後で削除するメモ
-
-    /**
-     * 多分、「Tbf230Controller->updateDakokuData()」ではこんな感じでexecuteDakokuLogic()を呼ぶ。
-     * 既存実装は200行くらいあるが、共通処理呼び出しにすることで短くなる予定
-     */
-    protected function tbf230Controller_updateDakokuData()
-    {
-        $this->logger->operation('打刻処理');
-        $this->logger->debug('Tbf230Controller->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
-
-        //Dao
-        $dao = new Tbf230Dao($this);
-        $dao->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
-        $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
-        $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
-
-        //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
-        $resultData = $this->executeDakokuLogic($request, $dao);
-
-        //戻り値の変換
-        $errorType = "0"; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
-        $message = $resultData['resultMessage'];
-        $errorInfo = compact('errorType', 'message');
-        $isUpdateKintai = $resultData['exeKicked'] ? '1' : '0';
-        $shoriId = $resultData['shoriId'];
-        $batchId = $resultData['batchId'];
-        $commandErrorExists = false; //TODO:$resultData['resultCode']から変換、もしくは$resultCodeへ実装変更
-
-        //Tbf230.jsのfunction setServerTime(jsonData)用のデータ取得
-        $now = date_create()->format('Y/m/d H:i:s');
-        try {
-            $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
-            $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
-            $kintaiMasterData['前日日付'] = date_create($kintaiMasterData['本日日付'])->modify('-1 days')->format('Y/m/d');
-            $kintaiMasterData['翌日日付'] = date_create($kintaiMasterData['本日日付'])->modify('+1 days')->format('Y/m/d');
-        } catch (AspitException $e) {
-            $kintaiMasterData = [];
-        }
-
-        //結果返却 ※TODO: リトライの見直しが必要なため、一部変更を予定
-        $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData', 'commandErrorExists'));
-    }
-
-    //endregion
-
     //region サブクラスから呼び出されるメソッド
     /**
      * 打刻の共通処理。
      *
      * 「Tbf230Controller->updateDakokuData()」と「TimeRecorderApiController->_updateDakokuData()」から呼び出される想定。
      *
-     * ○リクエストデータについて ※TODO: 説明の不足を後で補う ＆リトライの見直しが必要なため、一部変更を予定
+     * ○リクエストデータについて
      * [
      * 'hidKigyoCode'                => 企業CD
      * 'hidTenpoCode'                => 店舗CD
      * 'hidEmployeeCode'             => 社員CD
-     * 'hidToday'                    => 当日
-     * 'hidYesterday'                => 前日
-     * 'targetDate  '                => 対象日付
+     * 'targetDate'                  => 対象日付
      * 'hidDakokuKubun'              => 打刻区分
-     * 'hidDakokuTime'               => 打刻時刻
-     * 'hidRoundTime'                => ？？？
+     * 'hidDakokuTime'               => 打刻日時（yyyy/MM/dd HH:mm）
+     * 'hidRoundTime'                => まるめ時間（HH:mm）
      * 'hidBushoCode'                => 部署CD
      * 'hidChangeBushoCode'          => 変更部署CD
-     * 'hidYesterdayFlg'             => 前日フラグ（1:前日、0:当日）
-     * 'hidSwitchTime'               => ？？？
-     * 'hidSwitchKubun'              => ？？？
+     * 'hidSwitchTime'               => 日付切り替え時間
+     * 'hidSwitchKubun'              => 休憩時間まるめ区分
      * 'hidUserId'                   => ユーザID
      * 'isLocal'                     => ローカルタイムレコーダーの場合true
-     * 'hidRestMinuteSumMinutes'     => ？？？
+     * 'hidRestMinuteSumMinutes'     => 休憩支援時間（n分）
      * 'hidCount1'                   => カウント1
      * 'hidCount2'                   => カウント2
      * 'hidCount3'                   => カウント3
-     * 'identificationId'            => ？？？
+     * 'identificationId'            => [L_認証時顔画像].[identification_id]
      * 'hidSelectedEmployeeDateTime' => 従業員選択時のシステム日時
-     * 'retryCount'                  => リトライ回数
+     * 'step'                        => ステップ（初回は0、リトライ時は返却情報から引き継ぎ）
+     * 'retryCount'                  => リトライ回数（初回は0。ログ出力用）
+     * 'remainingRetry'              => リトライ残有無（※ステップ進捗無し、リトライ残無しでエラーになると、リトライオーバー）
      * ]
      *
-     * ○呼び出し元への返却情報について ※TODO: リトライの見直しが必要なため、検討の最中
+     * ○呼び出し元への返却情報について
      * [
      * 'resultCode'    => 打刻結果コード
      * 'resultMessage' => 打刻結果メッセージ
-     * 'exeKicked'       => 人件費計算処理呼び出し有無
+     * 'exeKicked'     => 人件費計算処理呼び出し有無
      * 'shoriId'       => [L_勤怠共通管理F].[処理ID]
      * 'batchId'       => [Z_バッチ起動サービス管理].[処理ID]
+     * 'step'          => 返却ステップ（step＜999の場合リトライ可、step＝999の場合リトライ不可）
      * ]
      *
      * @param array         $requestData リクエストデータ
@@ -138,65 +94,85 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     protected function executeDakokuLogic(array $requestData, BaseDakokuDao $dao): array
     {
+        $requestData = $requestData + ['hidKigyoCode' => '', 'hidTenpoCode' => '', 'hidEmployeeCode' => '', 'targetDate' => '', 'hidDakokuKubun' => '', 'hidDakokuTime' => '', 'hidRoundTime' => '', 'hidBushoCode' => '', 'hidChangeBushoCode' => '', 'hidSwitchTime' => '', 'hidSwitchKubun' => '', 'hidUserId' => '', 'hidRestMinuteSumMinutes' => '', 'hidCount1' => '', 'hidCount2' => '', 'hidCount3' => '', 'identificationId' => '', 'hidSelectedEmployeeDateTime' => '', 'step' => 0, 'retryCount' => 0, 'remainingRetry' => 0];
+
         //・ロガー取得
         $this->actionLogger = $this->logger->getActionLogObjectForTimeRecorder($requestData["hidKigyoCode"], $requestData["hidTenpoCode"], $requestData["isLocal"]);
 
-        //・不正な要求かどうか判定
-        list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
-        if (!$result) {
-            return $resultData;
+        if ($requestData['retryCount'] > 0) {
+            //実際のリトライの制御は呼び出し側（JS/ローカルタイムレコーダー）側で行う
+            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
         }
 
-        //・打刻登録トランザクション
-        list($result, $resultData) = $this->executeTransInsertDakoku($requestData, $dao);
-        if (!$result) {
-            return $resultData;
+        //Step1・不正な要求かどうか判定（※Step2の前提）
+        if ($requestData['step'] <= 2) {
+            list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
+            if (!$result) {
+                return $resultData;
+            }
+        }
+        $requestData['targetDate'] = date_create_immutable($requestData['targetDate'])->format('Y/m/d');
+        $requestData['dakokuDateTime'] = date_create_immutable($requestData['hidDakokuTime']);
+
+        //Step2・打刻登録トランザクション
+        if ($requestData["step"] <= 2) {
+            list($result, $resultData) = $this->executeTransInsertDakoku($requestData, $dao);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・後続処理のために社員情報と勤怠基本マスタ情報取得
+        //Step3・後続処理のために社員情報と勤怠基本マスタ情報取得（※リトライ時も呼ぶ）
         list($result, $resultData, $employeeInfo, $kintaiMaster) = $this->selectMasterInfoList($requestData, $dao);
         if (!$result) {
             return $resultData;
         }
 
-        //・打刻付加情報登録トランザクション
-        list($result, $resultData) = $this->executeTransInsertDakokuAppend($requestData, $dao, $kintaiMaster);
-        if (!$result) {
-            return $resultData;
+        //Step4・打刻付加情報登録トランザクション
+        if ($requestData['step'] <= 4) {
+            list($result, $resultData) = $this->executeTransInsertDakokuAppend($requestData, $dao, $kintaiMaster);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・不正なデータかどうか判定
-        list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
-        if (!$result) {
-            return $resultData;
+        //Step5・不正なデータかどうか判定（※Step6の前提）
+        if ($requestData['step'] <= 6) {
+            list($result, $resultData) = $this->validateDakokuData($requestData, $dao, $employeeInfo, $kintaiMaster);
+            if (!$result) {
+                return $resultData;
+            }
         }
 
-        //・実績登録トランザクション
-        list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
-        if (!$result) {
-            return $resultData;
+        //Step6・実績登録トランザクション
+        if ($requestData['step'] <= 6) {
+            list($result, $callExe, $resultData) = $this->executeTransInsertKintai($requestData, $dao, $employeeInfo);
+            if (!$result) {
+                return $resultData;
+            }
+            if (!$callExe) {
+                //正常終了
+                return $resultData;
+            }
         }
 
-        if ($callExe) {
-            //・人件費計算呼び出し前処理
+        //Step7・人件費計算呼び出し前処理
+        if ($requestData['step'] <= 7) {
             list($result, $resultData) = $this->preCallKickExeKintai2Batch($requestData, $dao, $employeeInfo);
             if (!$result) {
                 return $resultData;
             }
-
-            //・人件費計算呼び出し処理
-            $resultData = $this->executeKickExeKintai2Batch($requestData, $dao);
         }
 
-        //結果応答
-        return $resultData;
+        //Step8・人件費計算呼び出し処理 =＞ 結果応答
+        return $this->executeKickExeKintai2Batch($requestData, $dao);
     }
     //endregion
 
     //region 内部用のprivateメソッド
 
     /**
-     * 不正な要求かどうか判定する処理。
+     * Step1・不正な要求かどうか判定する処理。
      *
      * 以下の不正要求を検出する。
      * ・二重打刻
@@ -209,10 +185,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function validateDakokuRequest(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('validateDakokuRequest：Step1・不正な要求かどうか判定する処理');
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
             'batchId'   => '',
+            'step'      => 999,
         ];
         try {
             //・二重打刻判定 TODO: 既存では、以下の条件判断だが・・・？要検討
@@ -239,44 +217,67 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //・不正パラメータ判定
             $errorResultData['resultCode'] = DakokuResultCode::INVALID_PARAMETER;
             $errorResultData['resultMessage'] = 'データ不正のため打刻情報の登録に失敗しました。';
-            if ($requestData["hidKigyoCode"] === "") {
-                $this->logger->error("企業CDが設定されていません。");
+            if ($requestData["hidKigyoCode"] === '' || $requestData["hidKigyoCode"] === '0') {
+                $this->logger->error("validateDakokuRequest:企業CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidTenpoCode"] === "") {
-                $this->logger->error("店舗CDが設定されていません。");
+            if ($requestData["hidTenpoCode"] === '' || $requestData["hidTenpoCode"] === '0') {
+                $this->logger->error("validateDakokuRequest:店舗CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidEmployeeCode"] === "") {
-                $this->logger->error("社員CDが設定されていません。");
+            if ($requestData["hidEmployeeCode"] === '' || $requestData["hidEmployeeCode"] === '0') {
+                $this->logger->error("validateDakokuRequest:社員CDが設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidToday"] === "") {
-                $this->logger->error("打刻日付が設定されていません。");
+            if ($requestData["targetDate"] === '') {
+                $this->logger->error("validateDakokuRequest:打刻日付が設定されていません。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidDakokuTime"] === "") {
-                $this->logger->error("打刻時刻が設定されていません。");
+            //例）「2025/03/14」のような年月日フォーマットかどうか確認
+            if (!$this->validateDateTimeFormat($requestData["targetDate"], 'Y/m/d')) {
+                $this->logger->error("validateDakokuRequest:打刻日付の設定が不正です。");
                 return [false, $errorResultData];
             }
-            if ($requestData["hidDakokuKubun"] === "") {
-                $this->logger->error("打刻区分が設定されていません。");
+            if ($requestData["hidDakokuTime"] === '') {
+                $this->logger->error("validateDakokuRequest:打刻時刻が設定されていません。");
+                return [false, $errorResultData];
+            }
+            //例）「2025/03/14 13:08:08」のような年月日時分秒フォーマットかどうか確認
+            if (!$this->validateDateTimeFormat($requestData["hidDakokuTime"], 'Y/m/d H:i:s')) {
+                $this->logger->error("validateDakokuRequest:打刻時刻が設定が不正です。");
+                return [false, $errorResultData];
+            }
+            if ($requestData["hidDakokuKubun"] === '') {
+                $this->logger->error("validateDakokuRequest:打刻区分が設定されていません。");
+                return [false, $errorResultData];
+            }
+            if (!in_array($requestData["hidDakokuKubun"], DakokuKubun::getValueList())) {
+                $this->logger->error("validateDakokuRequest:打刻区分が不正です。：{$requestData["hidDakokuKubun"]}");
                 return [false, $errorResultData];
             }
 
             //OK
-            return [true, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '']];
+            return [true, []];
         } catch (AspitDatabaseException $e) {
-            $this->logger->error("不正な要求かどうか判定に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'validateDakokuRequest:不正な要求かどうか判定に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 1) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 1;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_1;
             $errorResultData['resultMessage'] = '打刻登録に失敗しました。操作をやり直してください。';
+            $errorResultData['step'] = $responseStep;
             return [false, $errorResultData];
         }
     }
 
     /**
-     * 打刻登録トランザクション処理。
+     * Step2・打刻登録トランザクション処理。
      *
      * 以下のテーブルへの登録を行う
      * ・[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
@@ -287,6 +288,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertDakoku(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('executeTransInsertDakoku：Step2・打刻登録トランザクション処理');
         try {
             return $this->transaction(function () use ($requestData, $dao) {
                 $this->actionLog("社員CD[" . $requestData["hidEmployeeCode"] . "] 打刻処理開始");
@@ -302,21 +304,30 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [true, []];
             });
         } catch (AspitException $e) {
-            $this->logger->error("打刻登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'executeTransInsertDakoku:打刻登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 2) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 2;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_1,
                 'resultMessage' => '打刻登録に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
     }
 
     /**
-     * 後続処理のために社員情報と勤怠基本マスタ情報を取得する処理。
+     * Step3・後続処理のために社員情報と勤怠基本マスタ情報を取得する処理。
      *
      * DBエラー時は、後続のexecuteTransInsertDakokuAppend()と同様に扱う。
      *
@@ -326,6 +337,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function selectMasterInfoList(array $requestData, BaseDakokuDao $dao): array
     {
+        $this->logger->debug('selectMasterInfoList：Step3・後続処理のために社員情報と勤怠基本マスタ情報を取得する処理');
         try {
             // 社員情報取得
             $employeeInfo = $dao->selectEmployeeInfo($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"]);
@@ -339,21 +351,30 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, [], $employeeInfo, $kintaiMaster];
         } catch (AspitException $e) {
-            $this->logger->error("マスタ情報取得処理に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'selectMasterInfoList:マスタ情報取得処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 3) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 3;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
                 'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData, null, null];
         }
     }
 
     /**
-     * 打刻付加情報登録トランザクション処理。
+     * Step4・打刻付加情報登録トランザクション処理。
      *
      * 以下のテーブルへの登録を行う
      * ・[B_自動打刻管理F2018]
@@ -366,6 +387,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertDakokuAppend(array $requestData, BaseDakokuDao $dao, KintaiMaster $kintaiMaster): array
     {
+        $this->logger->debug('executeTransInsertDakokuAppend：Step4・打刻付加情報登録トランザクション処理');
         try {
             return $this->transaction(function () use ($requestData, $dao, $kintaiMaster) {
                 //使う変数の取り出し
@@ -373,7 +395,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $employeeCode = $requestData["hidEmployeeCode"];
                 $targetDate = $requestData["targetDate"];
                 $dakokuKubun = $requestData["hidDakokuKubun"];
-                $dakokuDateTime = $requestData["hidDakokuTime"];
+                $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
                 $count1 = $requestData["hidCount1"];
                 $count2 = $requestData["hidCount2"];
                 $count3 = $requestData["hidCount3"];
@@ -396,14 +418,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [true, []];
             });
         } catch (AspitException $e) {
-            $this->logger->error("打刻付加情報登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'executeTransInsertDakokuAppend:打刻付加情報登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 4) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 4;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_2,
                 'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
@@ -411,7 +442,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
 
     /**
-     * 不正なデータかどうか判定する処理。
+     * Step5・不正なデータかどうか判定する処理。
      *
      * 以下の不正データを検出する。
      * ・勤怠締済
@@ -419,11 +450,11 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・非最新打刻エラー
      * ・不正な出勤打刻
      * ・不正な退勤打刻
-     * ・まるめによる不正な退勤打刻データ
      * ・事前打刻のない入店打刻
-     * ・出店打刻のない入店打刻
+     * ・退店打刻のない入店打刻
      * ・不正な入店打刻データ(1)
      * ・不正な入店打刻データ(2)
+     * ・休憩時間の重複による入店打刻不可
      * ・休憩回数上限による入店打刻不可
      * ・前回打刻と異なる店舗での休憩
      * ・休憩時間の重複
@@ -431,9 +462,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・対になる休憩開始打刻無し
      * ・カウント打刻の連打
      * ・前回打刻と異なる店舗での部署移動
-     * ・出店打刻と同一店舗での部署移動
+     * ・退店打刻と同一店舗での部署移動
      * ・事前打刻のない部署移動打刻
      * ・不正な部署移動打刻データ
+     * （※「まるめによる不正な退勤打刻データ」は勤怠実績の登録まではさせるので、このメソッドではチェックしない）
      *
      * ※既存では、TimeRecorderDao->executeTimeRecorderCommon()内に不正データチェックが存在したが、分離実装
      *
@@ -445,22 +477,23 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function validateDakokuData(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): array
     {
+        $this->logger->debug('validateDakokuData：Step5・不正なデータかどうか判定する処理');
         //使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];
-        $roundTime = $requestData["hidRoundTime"]; //まるめ時間
-        $dakokuTenpoCode = $requestData["hidTenpoCode"]; //打刻店舗CD
-        $changeBushoCode = $requestData["hidChangeBushoCode"]; //変更前の部署CD
-        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"]; //休憩支援時間
-        $switchTime = $requestData["hidSwitchTime"]; //日付切り替え時間
-        $restRoundKubun = $employeeInfo->getRestRoundKubun(); //休憩時間まるめ区分
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
+        $roundTime = $requestData["hidRoundTime"];
+        $dakokuTenpoCode = $requestData["hidTenpoCode"];
+        $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $switchTime = $requestData["hidSwitchTime"];
+        $restRoundKubun = $employeeInfo->getRestRoundKubun();
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
             'batchId'   => '',
+            'step'      => 999,
         ];
         try {
             //・勤怠締済？
@@ -531,19 +564,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $errorResultData['resultMessage'] = '退勤入力済みのため退勤打刻できません。';
                             return [false, $errorResultData];
                         }
-                        //・まるめによる不正な退勤打刻データ？
-                        if ($bKintaiData['打刻出勤時間'] > '') {
-                            if (substr($bKintaiData['打刻出勤時間'], 0, 10) === substr($dakokuDateTime, 0, 10)) {
-                                if ($bKintaiData['出勤時間'] >= $roundTime) {
-                                    // まるめにより『出勤時間 >=退勤時間』 となる場合：エラー
-                                    $this->logger->error("validateDakokuData：まるめによる出勤、退勤時間不正エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU_ROUNDING;
-                                    $errorResultData['resultMessage'] = '退勤時刻が出勤より前になるため退勤打刻できません。';
-                                    return [false, $errorResultData];
-                                }
-                            }
-                        }
                     }
 
                     break;
@@ -560,27 +580,27 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         return [false, $errorResultData];
                     }
 
-                    //・出店打刻のない入店打刻？
+                    //・退店打刻のない入店打刻？
                     if ($bTimeRecorderLastData['打刻区分'] !== DakokuKubun::STORE_OUT) {
-                        $this->logger->error("validateDakokuData：ペア出店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $this->logger->error("validateDakokuData：ペア退店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_STORE_OUT;
                         $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
-                    //・不正な入店打刻データ(1) ※出店店舗と同一店舗？
-                    if ($bTimeRecorderLastData['入力店舗CD'] !== $dakokuTenpoCode) {
-                        $this->logger->error("validateDakokuData：ペア出店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                    //・不正な入店打刻データ(1) ※退店店舗と同一店舗？
+                    if ($bTimeRecorderLastData['入力店舗CD'] === $dakokuTenpoCode) {
+                        $this->logger->error("validateDakokuData：ペア退店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;
                         $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
-                    //・不正な入店打刻データ(2) ※出店打刻が未処理以外？
+                    //・不正な入店打刻データ(2) ※退店打刻が未処理以外？
                     if ($bTimeRecorderLastData['処理ステータス'] != '0') {
-                        $this->logger->error("validateDakokuData：ペア出店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $this->logger->error("validateDakokuData：ペア退店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT;
                         $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
@@ -594,13 +614,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             break;
                         default:
                             //その他(最新応援ﾃﾞｰﾀ優先、勤怠休憩含)の場合、休憩登録するので、その検証
-                            $restTimeF = $bTimeRecorderLastData['まるめ時刻'];
-                            $restTimeT = $roundTime;
+                            $restTimeFrom = $bTimeRecorderLastData['まるめ時刻'];
+                            $restTimeTo = $roundTime;
                             //勤怠データ取得
                             $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
                             if ($bKintaiData) {
                                 //・休憩時間の重複による入店打刻不可？
-                                if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                                if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
                                     $this->logger->error("validateDakokuData：休憩時間の重複による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                     $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                     $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_TIME_OVERLAP;
@@ -621,7 +641,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
                     break;
                 case DakokuKubun::STORE_OUT:
-                    //出店打刻固有の不正データ検証処理無し
+                    //退店打刻固有の不正データ検証処理無し
                     break;
                 case DakokuKubun::REST_START:
                 case DakokuKubun::REST_END:
@@ -644,22 +664,33 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         //・休憩時間の重複？
                         switch ($dakokuKubun) {
                             case DakokuKubun::REST_START:
-                                $restTimeF = $roundTime;
-                                $restTimeT = '';
+                                $restTimeFrom = $roundTime;
+                                $restTimeTo = '';
                                 break;
                             case DakokuKubun::REST_END:
-                                $restTimeF = '';
-                                $restTimeT = $roundTime;
+                                $restTimeFrom = '';
+                                $restTimeTo = $roundTime;
                                 break;
                             case DakokuKubun::REST_MINUTE:
-                                $restTimeF = $roundTime;
-                                $restTimeT = date_create("$targetDate $roundTime:00")->modify("$restMinuteSumMinutes min")->format('H:i');
+                                $minutes = $requestData["hidRestMinuteSumMinutes"];
+                                switch ($employeeInfo->getRestRoundKubun()) {
+                                    case '1': //前
+                                    case '2': //後
+                                        $restTimeFrom = $requestData['dakokuDateTime']->format('H:i');
+                                        $restTimeTo = $requestData['dakokuDateTime']->modify("+$minutes minute")->format('H:i');
+                                        list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo($restTimeFrom, $restTimeTo, $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                        break;
+                                    default: //0:前後
+                                        $restTimeFrom = $roundTime;
+                                        $restTimeTo = date_create_immutable("$targetDate $roundTime:00")->modify("+$minutes minute")->format('H:i');
+                                        break;
+                                }
                                 break;
                             default:
                                 throw new AspitUnimplementedException();
                         }
 
-                        if (!$this->validateRestTimeOverlap($restTimeF, $restTimeT, $bKintaiData)) {
+                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
                             $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
@@ -668,7 +699,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
 
                         //・休憩回数上限による休憩打刻不可？
-                        if ($restTimeF === "" && $restTimeT !== "") {
+                        if ($restTimeFrom === "" && $restTimeTo !== "") {
                             // 休憩終了時間のみの登録の場合
                             $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                         } else {
@@ -683,7 +714,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             return [false, $errorResultData];
                         }
 
-                        if ($restTimeF === "" && $restTimeT !== '') {
+                        if ($restTimeFrom === "" && $restTimeTo !== '') {
                             //・対になる休憩開始打刻無し？
                             if ($restRoundKubun === '1' || $restRoundKubun === '2') {
                                 if ($bKintaiData["打刻休憩{$targetIdx}開始時間"] === "") {
@@ -716,7 +747,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         return [false, $errorResultData];
                     }
 
-                    //・出店打刻と同一店舗での部署移動？
+                    //・退店打刻と同一店舗での部署移動？
                     if (!$dao->selectValidateExistsSameTenpo($kigyoCode, $employeeCode, $targetDate, $dakokuTenpoCode)) {
                         $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
@@ -737,7 +768,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・不正な部署移動打刻データ？
-                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $changeBushoCode) {
+                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $dakokuBushoCode) {
                         $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
@@ -750,15 +781,41 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, []];
         } catch (AspitException $e) {
-            $this->logger->error("不正なデータかどうか判定に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'validateDakokuData:不正なデータかどうか判定に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 5) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 5;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_3;
             $errorResultData['resultMessage'] = '打刻後の実績登録処理に失敗しました。操作をやり直してください。';
+            $errorResultData['step'] = $responseStep;
             return [false, $errorResultData];
         }
     }
 
     //region 判定用サブルーチン
+
+    /**
+     * 文字列が指定フォーマットの日時であるかを検索
+     *
+     * @param string $str    日付想定文字列
+     * @param string $format 日時フォーマット
+     * @return bool 文字列が指定されたフォーマットで有効な日時の場合はtrue、それ以外はfalse
+     */
+    function validateDateTimeFormat(string $str, string $format): bool
+    {
+        try {
+            $d = DateTime::createFromFormat($format, $str);
+            return $d && $d->format($format) == $str;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
 
     /**
      * 休憩時間の重複有無判定処理
@@ -846,9 +903,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     }
     //endregion
 
-
     /**
-     * 実績登録トランザクション処理。
+     * Step6・実績登録トランザクション処理。
      *
      * 以下の登録/更新処理を行う
      * ・[B_勤怠実績F]への登録または更新処理
@@ -862,156 +918,296 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeTransInsertKintai(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
-        //使う変数の取り出し
-        //TODO: DakokuDataクラスを使うのをやめて変数にするが、使わない変数は後で消す
+        $this->logger->debug('executeTransInsertKintai：Step6・実績登録トランザクション処理');
+        //■使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
-        $targetDate = $requestData["targetDate"];//TODO: 既存は「nengappi」
+        $targetDate = $requestData["targetDate"];
         $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuDateTime = $requestData["hidDakokuTime"];//TODO: 既存は「dakokuTime」
-        $roundTime = $requestData["hidRoundTime"];//まるめ時間
-        $count1 = $requestData["hidCount1"];
-        $count2 = $requestData["hidCount2"];
-        $count3 = $requestData["hidCount3"];
-        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $beforeBushoCode = $requestData["hidBushoCode"];//変更前の部署CD
-        $changeBushoCode = $requestData["hidChangeBushoCode"];//変更前の部署CD
-        $restMinuteSumMinutes = $requestData["hidRestMinuteSumMinutes"];//休憩支援時間
-        $switchTime = $requestData["hidSwitchTime"];//日付切り替え時間
-        $switchKubun = $requestData["hidSwitchKubun"];//日付切り替え区分
-        $userId = $requestData["hidUserId"];
-        $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
-        $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
-        $dakokuTimeWithoutSec = date_create_immutable($dakokuDateTime)->format('Y/m/d H:i');
-        $dakokuTimeOnlyTime = date_create_immutable($dakokuDateTime)->format('H:i');
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
+        if ($dakokuKubun === DakokuKubun::STORE_OUT && $requestData["hidCount1"] == 0 && $requestData["hidCount2"] == 0 && $requestData["hidCount3"] == 0) {
+            //退店打刻でカウントがないケースは何もしない。正常終了で中断（入店打刻とペアで処理を行う）
+            return [true, false, ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999]];
+        }
+
         try {
-            //打刻区分に応じた実績登録トランザクション処理
-            switch ($dakokuKubun) {
-                case DakokuKubun::IN:
-                    //・出勤打刻
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::OUT:
-                    //・退勤打刻
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::STORE_IN:
-                    //・入店打刻
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::STORE_OUT:
-                    //・出店打刻
-                    if ($count1 > 0 || $count2 > 0 || $count3 > 0) {
-                        //退店時かつカウント打刻と同時の場合、カウント処理のみ行う
-                        //TODO: 実績登録トランザクション処理の実装
-                        $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+            return $this->transaction(function () use ($requestData, $dao, $employeeInfo) {
+                //■使う変数の取り出し
+                $kigyoCode = $requestData['hidKigyoCode'];
+                $employeeCode = $requestData['hidEmployeeCode'];
+                $targetDate = $requestData['targetDate'];
+                $dakokuKubun = $requestData['hidDakokuKubun'];
+                $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
+                $roundTime = $requestData['hidRoundTime'];
+                $dakokuTenpoCode = $requestData['hidTenpoCode'];
+                $dakokuBushoCode = $requestData['hidChangeBushoCode'];
+                $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
+                $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
+                $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
+
+                //休憩の場合、開始～終了の時間を取得
+                $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => '', 'restDateTimeTo' => ''];
+                $bTimeRecorderLastData = [];
+                switch ($dakokuKubun) {
+                    case DakokuKubun::REST_START:
+                        $restTimeList['restTimeFrom'] = $roundTime;
+                        $restTimeList['restDateTimeFrom'] = $dakokuTimeWithoutSec;
+                        break;
+                    case DakokuKubun::REST_END:
+                        $restTimeList['restTimeTo'] = $roundTime;
+                        $restTimeList['restDateTimeTo'] = $dakokuTimeWithoutSec;
+                        break;
+                    case DakokuKubun::REST_MINUTE:
+                        $minutes = $requestData["hidRestMinuteSumMinutes"];
+                        $restTimeList['restDateTimeFrom'] = $dakokuTimeWithoutSec;
+                        $tempRestDateTimeTo = $requestData['dakokuDateTime']->modify("+$minutes minute");
+                        $restTimeList['restDateTimeTo'] = $tempRestDateTimeTo->format('Y/m/d H:i');
+                        switch ($employeeInfo->getRestRoundKubun()) {
+                            case '1': //前
+                            case '2': //後
+                                list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo($requestData['dakokuDateTime']->format('H:i'), $tempRestDateTimeTo->format('H:i'), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                $restTimeList['restTimeFrom'] = $restTimeFrom;
+                                $restTimeList['restTimeTo'] = $restTimeTo;
+                                break;
+                            default: //0:前後
+                                $restTimeList['restTimeFrom'] = $roundTime;
+                                $restTimeList['restTimeTo'] = date_create_immutable("$targetDate $roundTime:00")->modify("+$minutes minute")->format('H:i');
+                                break;
+                        }
+                        break;
+                    case DakokuKubun::STORE_IN:
+                        //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前退店打刻データ取得
+                        $bTimeRecorderLastData = $dao->selectBTimeRecorderLast($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        // 入店打刻の場合、勤怠実績応援区分に依存で休憩登録
+                        switch ($employeeInfo->getKintaiOuenKubun()) {
+                            case '2': //勤怠実績応援区分(PA)＝2(前店応援:前応援込)
+                            case '3': //勤怠実績応援区分(PA)＝3(後店応援:後応援込)
+                                //休憩なし
+                                break;
+                            default: //勤怠実績応援区分(PA)＝1(全休憩:勤怠休憩含) or 0(最新応援ﾃﾞｰﾀ優先)
+                                //休憩あり
+                                $restTimeList['restTimeFrom'] = $bTimeRecorderLastData["まるめ時刻"];
+                                $restTimeList['restDateTimeFrom'] = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
+                                $restTimeList['restTimeTo'] = $roundTime;
+                                $restTimeList['restDateTimeTo'] = $dakokuTimeWithoutSec;
+                                break;
+                        }
+                }
+
+                //◆◆◆ [B_勤怠実績F] ◆◆◆
+
+                // [B_勤怠実績F]データ取得
+                $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
+
+                // [B_勤怠実績F]の登録/更新
+                if ($bKintaiData) {
+                    if ($dakokuKubun === DakokuKubun::STORE_IN) {
+                        if ($bKintaiData["勤務種別"] === WorkKubunType::REST || $bKintaiData["勤務種別"] === WorkKubunType::HOLIDAY) {
+                            //入店打刻の場合、勤務区分が"休暇"・"休日"の場合のみ[B_勤怠実績F]を更新
+                            $updateBKintai = true;
+                        } else {
+                            $updateBKintai = false;
+                        }
                     } else {
-                        //何もしない（入店打刻とペアで処理を行う）
-                        $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
+                        $updateBKintai = true;
                     }
-                    break;
-                case DakokuKubun::REST_START:
-                    //・休憩開始
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::REST_END:
-                    //・休憩終了
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::REST_MINUTE:
-                    //・休憩（５分休憩などの分数指定）
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::COUNT1:
-                case DakokuKubun::COUNT2:
-                case DakokuKubun::COUNT3:
-                    //・カウント1～3
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                case DakokuKubun::BUSHO:
-                    //・部署移動
-                    //TODO: 実績登録トランザクション処理の実装
-                    $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => ''];
-                    break;
-                default:
-                    //不正な打刻区分
-                    throw new AspitUnimplementedException();
-            }
+                    if ($updateBKintai) {
+                        if ($restTimeList['restTimeFrom'] > '') {
+                            // 休憩開始時間の登録が必要な場合
+                            $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
+                        } elseif ($restTimeList['restTimeTo'] > '') {
+                            // 休憩終了時間のみの登録の場合
+                            $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                        } else {
+                            $targetIdx = 0;
+                        }
+                        $dao->updateBKintaiDataF($requestData, $employeeInfo, $bKintaiData, $restTimeList, $targetIdx);
+                    }
+                } else {
+                    $dao->insertBKintaiDataF($requestData, $employeeInfo, $restTimeList);
+                }
+                if ($dakokuKubun === DakokuKubun::OUT) {
+                    //退勤打刻時、条件を満たせば自動休憩を登録
+                    if ($bKintaiData && $bKintaiData['出勤時間']) {
+                        // 自動休憩時間を[B_勤怠実績F]に登録
+                        $bKintaiData['退勤時間'] = $roundTime;
+                        $dao->updateBKintaiDataF_ForAutoRest($requestData, $employeeInfo, $bKintaiData);
+                    }
+                }
 
-            //TODO: 打刻データの処理ステータスを更新
-            switch ($dakokuKubun) {
-                case DakokuKubun::STORE_IN:
-                    // 入店打刻の場合 ⇒ ペアとなる出店打刻も一緒に処理フラグ更新を行う
-                    if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
-                        $dao->updateBTimeRecorderStatusAllFinished($kigyoCode, $employeeCode, $targetDate);
-                    } else {
-                        $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
-                    }
-                    break;
-                case DakokuKubun::STORE_OUT:
-                    // 出店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
-                    break;
-                default:
-                    //上記以外の打刻の場合、処理結果に応じて更新
-                    if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
-                        $dao->updateBTimeRecorderStatusFinished($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                    } else {
-                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                    }
-                    if ($dakokuKubun == DakokuKubun::OUT) {
-                        //退勤打刻の場合 ⇒ 未処理の打刻データを残さないようにする(※エラーとする)
-                        $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                    }
-                    break;
-            }
+                //◆◆◆ [B_応援実績F] ◆◆◆
 
-            if ($resultData['resultCode'] != DakokuResultCode::SUCCESS) {
-                //処理中断
-                return [false, false, $resultData];
-            }
+                switch ($dakokuKubun) {
+                    case DakokuKubun::IN:
+                        //・出勤打刻
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
+                            // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援開始データ登録
+                            $dao->insertBOuenDataF_OuenStart($requestData, $dakokuTimeWithoutSec, $roundTime);
+                        }
+                        break;
+                    case DakokuKubun::OUT:
+                        //・退勤打刻
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
+                            // 所属店舗・所属部署以外での打刻の場合 ⇒ [B_応援実績F]への応援終了データ登録
+                            $dao->insertBOuenDataF_OuenFinish($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, $roundTime);
+                        }
+                        break;
+                    case DakokuKubun::STORE_IN:
+                        //・入店打刻
+                        if ($tenpoCode !== $bTimeRecorderLastData['入力店舗CD'] ||
+                            $bushoCode !== $bTimeRecorderLastData['入力部署CD']) {
+                            //入退店打刻データを元に、前回[B_応援実績F]の応援終了時間を更新
+                            $dao->updateBOuenDataF_ForStoreOutFinish($requestData, $employeeInfo, $bTimeRecorderLastData);
+                        }
+                        if ($tenpoCode !== $dakokuTenpoCode ||
+                            $bushoCode !== $dakokuBushoCode) {
+                            //入退店打刻データを元に、[B_応援実績F]の応援開始時間を登録
+                            $dao->insertBOuenDataF_ForStoreInStart($requestData, $employeeInfo, $bTimeRecorderLastData);
+                        }
+                        // 入店打刻終了
+                        break;
+                    case DakokuKubun::BUSHO:
+                        //・部署移動
+                        //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
+                        $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
+                        if ($bTimeRecorderLastDataFinished && ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
+                            //直前処理済み打刻データが所属と異なる場合、終了するように[B_応援実績F]を更新
+                            $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
+                        }
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
+                            //[B_応援実績F]に部署移動データを登録
+                            $dao->insertBOuenDataF_ForBusho($requestData);
+                        }
+                        // 部署移動終了
+                        break;
+                    case DakokuKubun::STORE_OUT:   //・退店打刻
+                    case DakokuKubun::REST_START:  //・休憩開始
+                    case DakokuKubun::REST_END:    //・休憩終了
+                    case DakokuKubun::REST_MINUTE: //・休憩（５分休憩などの分数指定）
+                    case DakokuKubun::COUNT1:      //・カウント1
+                    case DakokuKubun::COUNT2:      //・カウント2
+                    case DakokuKubun::COUNT3:      //・カウント3
+                        if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
+                            //所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新
+                            $dao->insertBOuenDataF_ForCount($requestData);
+                        }
+                        // カウント1～3終了
+                        break;
+                    default:
+                        //不正な打刻区分
+                        throw new AspitUnimplementedException();
+                }
 
-            //人件費計算呼び出し要否の判定
-            $callExe = false;
-            switch ($dakokuKubun) {
-                case DakokuKubun::OUT:
-                    //退勤打刻の場合、人件費計算呼び出し要
-                    $callExe = true;
-                    break;
-                case DakokuKubun::COUNT1:
-                case DakokuKubun::COUNT2:
-                case DakokuKubun::COUNT3:
-                    if ($dao->selectIsAlreadyFinishWork($kigyoCode, $employeeCode, $targetDate)) {
-                        //退勤後に行われたカウント打刻の場合、人件費計算呼び出し要
-                        $callExe = true;
+                //■ひとまず正常終了の結果作成
+                $resultData = ['resultCode' => DakokuResultCode::SUCCESS, 'resultMessage' => '', 'exeKicked' => false, 'shoriId' => '', 'batchId' => '', 'step' => 999];
+
+                if ($dakokuKubun === DakokuKubun::OUT) {
+                    //・まるめによる不正な退勤打刻データ？（※警告のみ行い、実績登録は行う。人件費計算しない）
+                    if ($bKintaiData['打刻出勤時間'] > '') {
+                        if (substr($bKintaiData['打刻出勤時間'], 0, 10) === substr($dakokuDateTime, 0, 10)) {
+                            if ($bKintaiData['出勤時間'] >= $roundTime) {
+                                // まるめにより『出勤時間 >=退勤時間』 となる場合：エラー
+                                $this->logger->error("executeTransInsertKintai：まるめによる出勤、退勤時間不正エラー。勤怠実績登録済だが、人件費計算実行しない。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                $resultData['resultCode'] = DakokuResultCode::INVALID_FINISH_WORK_DAKOKU_ROUNDING;
+                                $resultData['resultMessage'] = "退勤時刻が出勤より前になっています。\n勤怠入力画面を確認してください。";
+                            }
+                        }
                     }
-                    break;
-            }
+                }
+                //■打刻データの処理ステータスを更新
+                switch ($dakokuKubun) {
+                    case DakokuKubun::STORE_IN:
+                        // 入店打刻の場合 ⇒ ペアとなる退店打刻も一緒に処理フラグ更新を行う
+                        if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
+                            $dao->updateBTimeRecorderStatusAllFinished($kigyoCode, $employeeCode, $targetDate);
+                        } else {
+                            $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
+                        }
+                        break;
+                    case DakokuKubun::STORE_OUT:
+                        // 退店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                        break;
+                    default:
+                        //上記以外の打刻の場合、処理結果に応じて更新
+                        if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
+                            $dao->updateBTimeRecorderStatusFinished($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        } else {
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        }
+                        if ($dakokuKubun == DakokuKubun::OUT) {
+                            //退勤打刻の場合 ⇒ 未処理の打刻データを残さないようにする(※エラーとする)
+                            $dao->updateBTimeRecorderStatusAllError($kigyoCode, $employeeCode, $targetDate);
+                        }
+                        break;
+                }
 
-            //OK
-            return [true, $callExe, $resultData];
+                if ($resultData['resultCode'] == DakokuResultCode::SUCCESS) {
+                    //■人件費計算呼び出し要否の判定
+                    $callExe = false;
+                    switch ($dakokuKubun) {
+                        case DakokuKubun::OUT:
+                            //退勤打刻の場合、人件費計算呼び出し要
+                            $callExe = true;
+                            break;
+                        case DakokuKubun::COUNT1:
+                        case DakokuKubun::COUNT2:
+                        case DakokuKubun::COUNT3:
+                            try {
+                                if ($dao->selectIsAlreadyFinishWork($kigyoCode, $employeeCode, $targetDate)) {
+                                    //退勤後に行われたカウント打刻の場合、人件費計算呼び出し要
+                                    $callExe = true;
+                                }
+                            } catch (AspitDatabaseException $e) {
+                            }
+                            break;
+                    }
+                    return [true, $callExe, $resultData];
+                } else {
+                    return [false, false, $resultData];
+                }
+            });
         } catch (AspitException $e) {
-            $this->logger->error("実績登録トランザクションに失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知無し。実現方法をもうちょっと考える予定。
+            $message = 'executeTransInsertKintai:実績登録トランザクションに失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 6) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 6;
+            } else {
+                //リトライオーバー（メール通知なし）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、打刻データの処理ステータスを更新
+                try {
+                    switch ($dakokuKubun) {
+                        case DakokuKubun::STORE_OUT:
+                            // 退店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                            break;
+                        default:
+                            //上記以外の打刻の場合、処理結果に応じて更新
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            break;
+                    }
+                } catch (AspitDatabaseException $e) {
+                    $this->logger->error('executeTransInsertKintai:実績登録トランザクション後の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]更新に失敗しました。', $e);
+                }
+            }
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_4,
-                'resultMessage' => '打刻後の実績登録処理に失敗しました。操作をやり直してください。',
+                'resultMessage' => "打刻後の実績登録処理に失敗しました。\n操作をやり直してください。",
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
             return [false, false, $errorResultData];
         }
     }
 
     /**
-     * 人件費計算呼び出し前処理。
+     * Step7・人件費計算呼び出し前処理。
      *
      * 以下の登録/更新処理を行う
      * ・[TMP_日別店舗別単価時間設定]への登録
@@ -1023,12 +1219,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
+        $this->logger->debug('preCallKickExeKintai2Batch：Step7・人件費計算呼び出し前処理');
         //使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $employeeCode = $requestData["hidEmployeeCode"];
         $targetDate = $requestData["targetDate"];
+        $dakokuKubun = $requestData["hidDakokuKubun"];
         $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $dakokuDateTime = $requestData["hidDakokuTime"];
+        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
         $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
         $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
         try {
@@ -1041,16 +1239,41 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, []];
         } catch (AspitException $e) {
-            $this->logger->error("人件費計算呼び出し前処理に失敗しました。", $e);
-            //TODO: このケースは自動リトライ実施＆メール通知あり。実現方法をもうちょっと考える予定。
-            $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_5;
-            $errorResultData['resultMessage'] = '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。';
+            $message = 'preCallKickExeKintai2Batch:人件費計算呼び出し前処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 7) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 7;
+            } else {
+                //リトライオーバー（メール通知あり）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message, $e);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、メール通知するため、[L_メールF]へ登録
+                $aspitSession = $this->getAspitSession();
+                $dao->insertLMailF([
+                    '【タイムレコーダー人件費計算呼び出し前処理エラー】',
+                    '実績登録後の人件費計算呼び出し前処理でエラーが発生しました。',
+                    '後ほど勤怠入力画面で強制更新を行ってください。',
+                    '',
+                    "作業企業CD：{$aspitSession->workComCode()}",
+                    "作業企業名：{$aspitSession->workComName()}",
+                    "作業店舗CD：{$aspitSession->workBrcCode()}",
+                    "作業店舗名：{$aspitSession->workBrcName()}",
+                    '',
+                    "対象社員CD：$employeeCode",
+                    "打刻日時：$dakokuDateTime",
+                    '打刻種類：' . DakokuKubun::getText($dakokuKubun),
+                ]);
+            }
             $errorResultData = [
                 'resultCode'    => DakokuResultCode::DB_ERROR_STEP_5,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
             return [false, $errorResultData];
         }
@@ -1058,7 +1281,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
 
     /**
-     * 人件費計算呼び出し処理。
+     * Step8・人件費計算呼び出し処理。
      *
      * ・[L_勤怠共通管理F]への登録を行う
      * ・勤怠共通バッチ「Kintai2Batch.exe」を呼び出す
@@ -1069,22 +1292,18 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      */
     private function executeKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao): array
     {
-        //TODO: 実装内容の再検討
+        $this->logger->debug('executeKickExeKintai2Batch：Step8・人件費計算呼び出し処理');
         //人件費計算処理呼び出し
         $criteria = new PersonalCostCriteria([
-            'createDateTime' => $requestData["hidDakokuTime"],
+            'createDateTime' => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
             'kigyoCode'      => $requestData["hidKigyoCode"],
             'shainCode'      => $requestData["hidEmployeeCode"],
             'nengappi'       => $requestData["targetDate"],
             'dakokuKubun'    => $requestData["hidDakokuKubun"],
-            'dakokuTime'     => $requestData["hidDakokuTime"],
+            'dakokuTime'     => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
             'roundTime'      => $requestData["hidRoundTime"],
             'exeStartKubun'  => "2",
         ]);
-        if ($requestData['retryCount'] > 0) {
-            //実際のリトライの制御はJS側で行う
-            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目");
-        }
         $result = $this->kickExeKintai2Batch($dao, $criteria);
 
         //処理成否判定
@@ -1096,16 +1315,44 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 'exeKicked'     => true,
                 'shoriId'       => $result['shoriId'],
                 'batchId'       => $result['batchId'],
+                'step'          => 999,
             ];
         } else {
-            $this->logger->error('人件費計算呼び出し処理に失敗しました。' . $result['resultMessage']);
-            //TODO: このケースは自動リトライ実施＆メール通知あり。実現方法をもうちょっと考える予定。
+            $message = 'executeKickExeKintai2Batch:人件費計算呼び出し処理に失敗しました。';
+            if ($requestData["remainingRetry"] || $requestData['step'] < 8) {
+                $message .= 'リトライを実施します。';
+                $responseStep = 8;
+            } else {
+                //リトライオーバー（メール通知あり）
+                $message .= 'リトライオーバーです。';
+                $responseStep = 999;
+            }
+            $this->logger->error($message . $result['resultMessage']);
+            if ($responseStep === 999) {
+                //■リトライオーバーになったら、メール通知するため、[L_メールF]へ登録
+                $aspitSession = $this->getAspitSession();
+                $dao->insertLMailF([
+                    '【タイムレコーダー人件費計算エラー】',
+                    '実績登録後の人件費計算でエラーが発生しました。',
+                    '後ほど勤怠入力画面で強制更新を行ってください。',
+                    '',
+                    "作業企業CD：{$aspitSession->workComCode()}",
+                    "作業企業名：{$aspitSession->workComName()}",
+                    "作業店舗CD：{$aspitSession->workBrcCode()}",
+                    "作業店舗名：{$aspitSession->workBrcName()}",
+                    '',
+                    "対象社員CD：{$requestData['hidEmployeeCode']}",
+                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i:s')}",
+                    '打刻種類：' . DakokuKubun::getText($requestData['hidDakokuKubun']),
+                ]);
+            }
             return [
                 'resultCode'    => DakokuResultCode::KICK_EXE_ERROR,
                 'resultMessage' => '実績登録後の人件費計算でエラーが発生しました。後ほど勤怠入力画面で強制更新を行ってください。',
                 'exeKicked'     => false,
                 'shoriId'       => '',
                 'batchId'       => '',
+                'step'          => $responseStep,
             ];
         }
     }
