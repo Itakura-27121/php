@@ -777,7 +777,7 @@ SQL;
         if ($workUserType === UserType::MAKER) {
             $stmt->bindIntValue('publicationStatus', $criteria['publicationStatusCondition']);
         } else {
-            $stmt->bindIntValue('publicationStatus', 1); // 公開中のみ
+            $stmt->bindIntValue('publicationStatus', 0); // 全て
         }
 
         //登録処理
