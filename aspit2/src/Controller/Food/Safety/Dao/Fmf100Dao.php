@@ -1738,8 +1738,9 @@ SQL;
      *
      * ・UL可能真偽：[ﾁｪｯｸ_必須]=1と[M_FDB商品情報条件設定_必須項目]に存在する項目が全て選択されている場合、1とする
      *   ※常時表示ﾌﾗｸﾞにより選択不可項目は除外（商品情報以外かつ'メーカーコード'、'メーカープライベートコード'、'共通商品コード'）
+     *   ※[アレルギー物質：まつたけ]は除外
      *
-     * @return array 表示情報
+     * @return array DL/ULパターン一覧
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDlUlPatternSettingList(): array
@@ -1775,7 +1776,8 @@ END AS 画像ファイル名出力パターン
 ,CASE WHEN NOT EXISTS
  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
-  AND NOT (ﾏｽﾀ識別CD <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
   AND NOT EXISTS
   (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
    WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
@@ -1786,6 +1788,12 @@ END AS 画像ファイル名出力パターン
  (SELECT * FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
   WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
   AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD]
+  AND EXISTS
+  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  )
   AND NOT EXISTS
   (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
    WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
@@ -1979,7 +1987,7 @@ SQL;
      * @param array $criteria 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function deleteDlUlPatternSettingMeisai(array $criteria): void
+    public function deleteDlUlPatternSettingMeisai(array $criteria)
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
@@ -1999,7 +2007,7 @@ SQL;
      * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function insertDlPatternSettingRelease(array $criteria, string $updateDateTime): void
+    public function insertDlPatternSettingRelease(array $criteria, string $updateDateTime)
     {
         $recordList = [];
         foreach ($criteria['gyosha'] as $value) {
@@ -2354,7 +2362,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria): void
+    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria)
     {
         //事前削除
         $this->deleteWorkTable_patternMeisai($createDateTime);
@@ -2373,7 +2381,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria): void
+    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2473,7 +2481,7 @@ SQL;
      * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiNew(string $createDateTime): void
+    private function insertWorkTable_patternMeisaiNew(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2634,9 +2642,10 @@ SQL;
      * ワークテーブル登録処理。(画面の項目順、項目を保存)
      *
      * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param array  $criteria       画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria): void
+    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria)
     {
         //SQL構築(ワークの選択ﾌﾗｸﾞを全て0にする)
         $sql = <<<SQL
