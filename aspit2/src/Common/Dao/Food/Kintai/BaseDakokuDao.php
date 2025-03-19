@@ -54,59 +54,25 @@ class BaseDakokuDao extends KintaiDao
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]の登録処理（打刻登録トランザクション処理）
      *
-     * 既存はDELETE-INSERTだったが、『[受信日時] datetime2 DEFAULT SYSUTCDATETIME()』を追加したため、INSERTのみになった
+     * 既存はDELETE-INSERTだったが、『[受信日時] datetime2 DEFAULT SYSUTCDATETIME()』の追加などを行ったため、以下のように処理する。
+     * １．テーブルロック
+     * ２．１SQLでの一括INSERT
+     * ３．登録条件と合致する[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[受信日時]のリスト取得
+     * ※３で取得する受信日時リストに後続INSERTデータが紛れ込まないように、テーブルロックから入る
      *
      * @param array $requestData 打刻処理リクエストデータ
+     * @param array $insertList  登録用データ
+     * @return array 登録条件と合致する[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[受信日時]のリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBTimeRecorder_For_executeTransInsertDakoku(array $requestData)
+    public function insertBTimeRecorder_For_executeTransInsertDakoku(array $requestData, array $insertList): array
     {
-        $kigyoCode = $requestData['hidKigyoCode'];
-        $employeeCode = $requestData['hidEmployeeCode'];
-        $bushoCode = $requestData['hidBushoCode'];
-        $dakokuKubun = $requestData['hidDakokuKubun'];
-        //登録用データを整理する
-        $list = [];
-        switch ($dakokuKubun) {
-            case DakokuKubun::REST_MINUTE:
-                // 打刻区分が休憩支援の場合：休憩分数をカウントへ
-                $list[] = ['dakokuKubun' => $dakokuKubun, 'countNum' => $requestData['hidRestMinuteSumMinutes']];
-                break;
-            case DakokuKubun::COUNT1:
-            case DakokuKubun::COUNT2:
-            case DakokuKubun::COUNT3:
-            case DakokuKubun::BUSHO:
-                //打刻区分がカウント1～３、部署移動の場合、次処理へ
-                break;
-            default:
-                //その他の場合：カウント、部署移動を含めた打刻の確定
-                $list[] = ['dakokuKubun' => $dakokuKubun, 'countNum' => "0"];
-                break;
-        }
+        //テーブルロック
+        $sql = 'SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH (TABLOCKX)';
+        $stmt = $this->prepare($sql);
+        $stmt->selectExistData();
 
-        // 部署移動あり
-        if ($requestData['hidChangeBushoCode'] !== $bushoCode) {
-            $list[] = ['dakokuKubun' => DakokuKubun::BUSHO, 'countNum' => "0"];
-            // 部署移動レコードを先に登録するため、順序を逆にする
-            $list = array_reverse($list);
-            $bushoCode = $requestData['hidChangeBushoCode'];
-            //※既存のログを敢えてそのまま出力
-            $this->logger->info("TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) [企業CD:$kigyoCode, 社員CD:$employeeCode] {$requestData['hidBushoCode']}, {$requestData['hidChangeBushoCode']}");
-        }
-        // カウント１有り
-        if ($requestData['hidCount1'] > 0) {
-            $list[] = ['dakokuKubun' => DakokuKubun::COUNT1, 'countNum' => $requestData['hidCount1']];
-        }
-        // カウント２有り
-        if ($requestData['hidCount2'] > 0) {
-            $list[] = ['dakokuKubun' => DakokuKubun::COUNT2, 'countNum' => $requestData['hidCount2']];
-        }
-        // カウント３有り
-        if ($requestData["hidCount3"] > 0) {
-            $list[] = ['dakokuKubun' => DakokuKubun::COUNT3, 'countNum' => $requestData["hidCount3"]];
-        }
-
-        //SQL構築
+        //一括INSERTのSQL構築
         $sql = <<<SQL
 INSERT INTO [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
 ([打刻日時]
@@ -123,39 +89,51 @@ INSERT INTO [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES
-(:dakokuDateTime
-,:kigyoCode
-,:employeeCode
-,:targetDate
-,:dakokuKubun
-,:tenpoCode
-,:bushoCode
-,:roundTime
-,''
-,:countNum
-,0
-,:userId
-,:updateDateTime
-)
+(:dakokuDateTime,:kigyoCode,:employeeCode,:targetDate,:dakokuKubun,:tenpoCode,:bushoCode,:roundTime,'',:countNum,0,:userId,:updateDateTime)
 SQL;
-        foreach ($list as $item) {
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('dakokuDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            $stmt->bindIntValue('employeeCode', $employeeCode);
-            $stmt->bindStrValue('targetDate', $requestData['targetDate']);
-            $stmt->bindIntValue('dakokuKubun', $item['dakokuKubun']);
-            $stmt->bindIntValue('tenpoCode', $requestData['hidTenpoCode']);
-            $stmt->bindIntValue('bushoCode', $bushoCode);
-            $stmt->bindStrValue('roundTime', $requestData['hidRoundTime']);
-            $stmt->bindIntValue('countNum', $item['countNum']);
-            $stmt->bindStrValue('userId', $requestData['hidUserId']);
-            $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
-
-            //INSERT実行
-            $stmt->executeSql();
+        $parameterInfoList = new ParameterInfoList();
+        $sqlValueList = [];
+        foreach ($insertList as $index => $item) {
+            $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
+            $sqlValueList[] = "(:dakokuDateTime_$suffix,:kigyoCode_$suffix,:employeeCode_$suffix,:targetDate_$suffix,:dakokuKubun_$suffix,:tenpoCode_$suffix,:bushoCode_$suffix,:roundTime_$suffix,'',:countNum_$suffix,0,:userId_$suffix,:updateDateTime_$suffix)";
+            $parameterInfoList->addStrValue("dakokuDateTime_$suffix", $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+            $parameterInfoList->addIntValue("kigyoCode_$suffix", $requestData['hidKigyoCode']);
+            $parameterInfoList->addIntValue("employeeCode_$suffix", $requestData['hidEmployeeCode']);
+            $parameterInfoList->addStrValue("targetDate_$suffix", $requestData['targetDate']);
+            $parameterInfoList->addIntValue("dakokuKubun_$suffix", $item['dakokuKubun']);
+            $parameterInfoList->addIntValue("tenpoCode_$suffix", $requestData['hidTenpoCode']);
+            $parameterInfoList->addIntValue("bushoCode_$suffix", $requestData['hidChangeBushoCode']);
+            $parameterInfoList->addStrValue("roundTime_$suffix", $requestData['hidRoundTime']);
+            $parameterInfoList->addIntValue("countNum_$suffix", $item['countNum']);
+            $parameterInfoList->addStrValue("userId_$suffix", $requestData['hidUserId']);
+            $parameterInfoList->addStrValue("updateDateTime_$suffix", $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
         }
+        $sql = str_replace("(:dakokuDateTime,:kigyoCode,:employeeCode,:targetDate,:dakokuKubun,:tenpoCode,:bushoCode,:roundTime,'',:countNum,0,:userId,:updateDateTime)", implode(',', $sqlValueList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        //一括INSERT実行
+        $stmt->executeSql();
+
+        //受信日時取得
+        $sql = <<<SQL
+SELECT [受信日時] FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
+ WHERE [打刻日時] = :dakokuDateTime
+ AND [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ ORDER BY [受信日時] DESC
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
+        $stmt->bindIntValue('kigyoCode', $requestData['hidKigyoCode']);
+        $stmt->bindIntValue('employeeCode', $requestData['hidEmployeeCode']);
+        $stmt->bindStrValue('targetDate', $requestData['targetDate']);
+
+        //１項目の全行取得
+        return $stmt->selectFirstCol();
     }
 
     //endregion
@@ -2555,15 +2533,16 @@ SQL;
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を1:エラーに更新する処理
      *
-     * @param string $kigyoCode      [企業CD]
-     * @param string $employeeCode   [社員CD]
-     * @param string $targetDate     [年月日]
-     * @param string $dakokuDateTime [打刻日時]
+     * @param string $kigyoCode       [企業CD]
+     * @param string $employeeCode    [社員CD]
+     * @param string $targetDate      [年月日]
+     * @param string $dakokuDateTime  [打刻日時]
+     * @param string $receiveDateTime [受信日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateBTimeRecorderStatusError(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime)
+    public function updateBTimeRecorderStatusError(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $receiveDateTime = '')
     {
-        $this->updateBTimeRecorderStatus($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, 1);
+        $this->updateBTimeRecorderStatus($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, 1, $receiveDateTime);
     }
 
     /**
@@ -2583,14 +2562,15 @@ SQL;
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]の更新処理
      *
-     * @param string $kigyoCode      [企業CD]
-     * @param string $employeeCode   [社員CD]
-     * @param string $targetDate     [年月日]
-     * @param string $dakokuDateTime [打刻日時]
-     * @param int    $status         [処理ステータス]（1:エラー、9:処理済）
+     * @param string $kigyoCode       [企業CD]
+     * @param string $employeeCode    [社員CD]
+     * @param string $targetDate      [年月日]
+     * @param string $dakokuDateTime  [打刻日時]
+     * @param int    $status          [処理ステータス]（1:エラー、9:処理済）
+     * @param string $receiveDateTime [受信日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateBTimeRecorderStatus(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, int $status)
+    private function updateBTimeRecorderStatus(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, int $status, string $receiveDateTime = '')
     {
         $sql = <<<sql
 UPDATE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] SET
@@ -2599,13 +2579,20 @@ UPDATE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] SET
  AND [企業CD] = :kigyoCode
  AND [社員CD] = :employeeCode
  AND [年月日] = :targetDate
+ AND [処理ステータス] = 0
 sql;
+        if ($receiveDateTime > '') {
+            $sql .= ' AND [受信日時] = :receiveDateTime';
+        }
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('targetDate', $targetDate);
         $stmt->bindIntValue('status', $status);
+        if ($receiveDateTime > '') {
+            $stmt->bindStrValue('receiveDateTime', $receiveDateTime);
+        }
 
         //UPDATE実行
         $stmt->executeSql();

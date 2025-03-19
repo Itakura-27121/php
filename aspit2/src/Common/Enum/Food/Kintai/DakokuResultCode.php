@@ -20,6 +20,9 @@ final class DakokuResultCode
     /** 正常終了 */
     const SUCCESS = '0';
 
+    /** 連打打刻を検出 */
+    const INVALID_DAKOKU_REPEATED = '3';
+    
     /** 不正パラメータ */
     const INVALID_PARAMETER = '4';
 
@@ -76,9 +79,6 @@ final class DakokuResultCode
 
     /** 対になる休憩開始打刻無し */
     const INVALID_REST_DAKOKU_WITHOUT_REST_START = '22';
-
-    /** カウント打刻の連打 */
-    const INVALID_COUNT_DAKOKU_REPEATED = '23';
 
     /** 前回打刻と異なる店舗での部署移動 */
     const INVALID_BUSHO_DAKOKU_DIFFERENT_STORE = '24';
