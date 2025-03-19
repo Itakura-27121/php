@@ -49,98 +49,12 @@ class BaseDakokuDao extends KintaiDao
         parent::__construct($info);
     }
 
-    //region validateDakokuRequest()関連メソッド
-
-    /**
-     * 二重打刻検出のための、[L_タイムレコーダー打刻管理]レコード有無取得処理
-     *
-     * @param string $kigyoCode                作業ユーザ企業CD
-     * @param string $employeeCode             選択した従業員の社員CD
-     * @param string $selectedEmployeeDateTime 従業員選択時のシステム日時
-     * @return bool 処理済みフラグ＝0のレコード有無
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectExistsLTimeRecorderForValidate(string $kigyoCode, string $employeeCode, string $selectedEmployeeDateTime): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT * FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [処理開始日時] = :startDateTime
- AND [処理済みフラグ] = 0
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('startDateTime', $selectedEmployeeDateTime);
-
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * [L_タイムレコーダー打刻管理].[処理済みフラグ]の更新処理
-     *
-     * @param string $kigyoCode                作業ユーザ企業CD
-     * @param string $employeeCode             選択した従業員の社員CD
-     * @param string $selectedEmployeeDateTime 従業員選択時のシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateLTimeRecorderForValidate(string $kigyoCode, string $employeeCode, string $selectedEmployeeDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [L_タイムレコーダー打刻管理] SET
- [処理済みフラグ] = 1
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [処理開始日時] = :selectDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('selectDateTime', $selectedEmployeeDateTime);
-
-        //UPDATE実行
-        $stmt->executeSql();
-    }
-    //endregion
-
     //region executeTransInsertDakoku()関連メソッド
-    /**
-     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時]が同時刻のレコード削除処理（打刻登録トランザクション処理）
-     *
-     * @param string $kigyoCode      [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
-     * @param string $employeeCode   [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD]
-     * @param string $targetDate     [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日]
-     * @param string $dakokuDateTime [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function deleteBTimeRecorder_For_executeTransInsertDakoku(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-DELETE FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [年月日] = :targetDate
- AND [打刻日時] = :dakokuDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
-        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
-
-        //DELETE実行
-        $stmt->executeSql();
-    }
 
     /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]の登録処理（打刻登録トランザクション処理）
+     *
+     * 既存はDELETE-INSERTだったが、『[受信日時] datetime2 DEFAULT SYSUTCDATETIME()』を追加したため、INSERTのみになった
      *
      * @param array $requestData 打刻処理リクエストデータ
      * @throws AspitDatabaseException DBエラー発生時

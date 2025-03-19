@@ -20,9 +20,6 @@ final class DakokuResultCode
     /** 正常終了 */
     const SUCCESS = '0';
 
-    /** 二重打刻 */
-    const DOUBLE_STAMPING = '3';
-
     /** 不正パラメータ */
     const INVALID_PARAMETER = '4';
 

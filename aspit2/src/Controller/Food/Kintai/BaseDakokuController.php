@@ -106,7 +106,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         //Step1・不正な要求かどうか判定（※Step2の前提）
         if ($requestData['step'] <= 2) {
-            list($result, $resultData) = $this->validateDakokuRequest($requestData, $dao);
+            list($result, $resultData) = $this->validateDakokuRequest($requestData);
             if (!$result) {
                 return $resultData;
             }
@@ -179,11 +179,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・不正パラメータ
      * データ内容の不整合については、後続処理のvalidateDakokuData()で対応する
      *
-     * @param array         $requestData リクエストデータ
-     * @param BaseDakokuDao $dao         タイムレコーダー機能の打刻処理のDao
+     * @param array $requestData リクエストデータ
      * @return array [bool $result（処理成否）, array $resultData（処理失敗時、呼び出し元への返却情報）]
      */
-    private function validateDakokuRequest(array $requestData, BaseDakokuDao $dao): array
+    private function validateDakokuRequest(array $requestData): array
     {
         $this->logger->debug('validateDakokuRequest：Step1・不正な要求かどうか判定する処理');
         $errorResultData = [
@@ -193,27 +192,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             'step'      => 999,
         ];
         try {
-            //・二重打刻判定 TODO: 既存では、以下の条件判断だが・・・？要検討
-            $errorResultData['resultCode'] = DakokuResultCode::DOUBLE_STAMPING;
-            $errorResultData['resultMessage'] = '二重打刻を検出しました。';
-            $kigyoCode = $requestData["hidKigyoCode"];
-            $employeeCode = $requestData["hidEmployeeCode"];
-            $selectedEmployeeDateTime = $requestData["hidSelectedEmployeeDateTime"];
-            if ($selectedEmployeeDateTime === "" || is_null($selectedEmployeeDateTime)) {
-                //OK
-            } else {
-                if ($dao->selectExistsLTimeRecorderForValidate($kigyoCode, $employeeCode, $selectedEmployeeDateTime)) {
-                    //OK
-                    $dao->updateLTimeRecorderForValidate($kigyoCode, $employeeCode, $selectedEmployeeDateTime);
-                } else {
-                    if ($requestData['retryCount'] > 0) {
-                        //OK
-                    } else {
-                        return [false, $errorResultData];
-                    }
-                }
-            }
-
             //・不正パラメータ判定
             $errorResultData['resultCode'] = DakokuResultCode::INVALID_PARAMETER;
             $errorResultData['resultMessage'] = 'データ不正のため打刻情報の登録に失敗しました。';
@@ -258,7 +236,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
             //OK
             return [true, []];
-        } catch (AspitDatabaseException $e) {
+        } catch (Exception $e) {
             $message = 'validateDakokuRequest:不正な要求かどうか判定に失敗しました。';
             if ($requestData["remainingRetry"] || $requestData['step'] < 1) {
                 $message .= 'リトライを実施します。';
@@ -268,7 +246,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $message .= 'リトライオーバーです。';
                 $responseStep = 999;
             }
-            $this->logger->error($message, $e);
+            $this->logger->error($message . "\r\n" . $e);
             $errorResultData['resultCode'] = DakokuResultCode::DB_ERROR_STEP_1;
             $errorResultData['resultMessage'] = '打刻登録に失敗しました。操作をやり直してください。';
             $errorResultData['step'] = $responseStep;
@@ -292,10 +270,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         try {
             return $this->transaction(function () use ($requestData, $dao) {
                 $this->actionLog("社員CD[" . $requestData["hidEmployeeCode"] . "] 打刻処理開始");
-
-                // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時]が同時刻のレコード削除
-                $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の削除開始");
-                $dao->deleteBTimeRecorder_For_executeTransInsertDakoku($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["targetDate"], $requestData["hidDakokuTime"]);
 
                 // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]登録
                 $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の登録開始");
