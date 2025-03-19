@@ -1738,8 +1738,9 @@ SQL;
      *
      * ・UL可能真偽：[ﾁｪｯｸ_必須]=1と[M_FDB商品情報条件設定_必須項目]に存在する項目が全て選択されている場合、1とする
      *   ※常時表示ﾌﾗｸﾞにより選択不可項目は除外（商品情報以外かつ'メーカーコード'、'メーカープライベートコード'、'共通商品コード'）
+     *   ※[アレルギー物質：まつたけ]は除外
      *
-     * @return array 表示情報
+     * @return array DL/ULパターン一覧
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDlUlPatternSettingList(): array
@@ -1775,7 +1776,8 @@ END AS 画像ファイル名出力パターン
 ,CASE WHEN NOT EXISTS
  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
-  AND NOT (ﾏｽﾀ識別CD <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
   AND NOT EXISTS
   (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
    WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
@@ -1786,6 +1788,12 @@ END AS 画像ファイル名出力パターン
  (SELECT * FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
   WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
   AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD]
+  AND EXISTS
+  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  )
   AND NOT EXISTS
   (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
    WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
@@ -1956,7 +1964,7 @@ SQL;
 
     /**
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] からの削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * @param array $criteria 画面からのリクエストデータ
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
@@ -1976,10 +1984,10 @@ SQL;
 
     /**
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] からの削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * @param array $criteria 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function deleteDlUlPatternSettingMeisai(array $criteria): void
+    public function deleteDlUlPatternSettingMeisai(array $criteria)
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
@@ -1995,11 +2003,11 @@ SQL;
 
     /**
      * [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録処理。
-     * @param array  $criteria       登録対象のパターンID
-     * @param string $createDateTime [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定].[更新日時]
+     * @param array  $criteria       画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function insertDlPatternSettingRelease(array $criteria, string $createDateTime): void
+    public function insertDlPatternSettingRelease(array $criteria, string $updateDateTime)
     {
         $recordList = [];
         foreach ($criteria['gyosha'] as $value) {
@@ -2007,7 +2015,7 @@ SQL;
                 'patternId'      => $criteria['patternId'],
                 'gyoshaCode'     => (int)$value,
                 'userId'         => $this->getAspitSession()->logonUserId(),
-                'createDateTime' => $createDateTime,
+                'updateDateTime' => $updateDateTime,
             ];
             $recordList[] = $record;
         }
@@ -2028,14 +2036,13 @@ SQL;
         //SQL構築
         $baseSql = <<<SQL
 INSERT INTO [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定]
-(
-[ﾊﾟﾀｰﾝID]
+([ﾊﾟﾀｰﾝID]
 ,[仕入先CD]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
 VALUES
-(:patternId,:gyoshaCode,:userId,:createDateTime)
+(:patternId,:gyoshaCode,:userId,:updateDateTime)
 SQL;
 
         foreach ($record250List as $record250) {
@@ -2043,13 +2050,13 @@ SQL;
             $valuesList = [];
             foreach ($record250 as $key => $record) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $valuesList[] = "(:patternId_$suffix,:gyoshaCode_$suffix,:userId_$suffix,:createDateTime_$suffix)";
+                $valuesList[] = "(:patternId_$suffix,:gyoshaCode_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
                 $parameterInfoList->addIntValue("patternId_$suffix", $record['patternId']);
                 $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
                 $parameterInfoList->addStrValue("userId_$suffix", $record['userId']);
-                $parameterInfoList->addStrValue("createDateTime_$suffix", $record['createDateTime']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $record['updateDateTime']);
             }
-            $sql = str_replace("(:patternId,:gyoshaCode,:userId,:createDateTime)", implode(',', $valuesList), $baseSql);
+            $sql = str_replace("(:patternId,:gyoshaCode,:userId,:updateDateTime)", implode(',', $valuesList), $baseSql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -2061,7 +2068,7 @@ SQL;
 
     /**
      * [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] からの削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * @param array $criteria 画面からのリクエストデータ
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
@@ -2120,11 +2127,11 @@ SQL;
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ処理。
      *
      * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime 作成日時
+     * @param string $updateDateTime 更新日付
      * @return int ﾊﾟﾀｰﾝID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeDlUlPatternSetting(array $criteria, string $createDateTime): int
+    public function mergeDlUlPatternSetting(array $criteria, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -2252,7 +2259,7 @@ SQL;
         $stmt->bindStrValue('allergy_notEntered', $criteria['allergy_notEntered']);
         $stmt->bindStrValue('allergy_later', $criteria['allergy_later']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $createDateTime);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
         //登録処理
         $rowCount = $stmt->executeSql();
@@ -2278,10 +2285,11 @@ SQL;
     /**
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]の登録処理。
      *
-     * @param array $criteria 画面からのリクエストデータ
+     * @param array  $criteria       画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDlUlPatternSettingMeisai(array $criteria): void
+    public function insertDlUlPatternSettingMeisai(array $criteria, string $updateDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
@@ -2303,10 +2311,10 @@ SELECT
 ,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END AS 常時DLﾌﾗｸﾞ
 ,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1 AND [UL項目区分] <> 2 THEN 1 ELSE 0 END AS 常時ULﾌﾗｸﾞ
 ,:userId AS ﾕｰｻﾞID
-,[作成日時] AS 更新日付
+,:updateDateTime AS 更新日付
  FROM [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
- WHERE [AspitID] = :aspitId
- AND [作成日時] = :createDateTime
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
  AND [選択ﾌﾗｸﾞ] = 1
 SQL;
 
@@ -2314,9 +2322,9 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //登録処理
         $stmt->executeSql();
     }
@@ -2354,7 +2362,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria): void
+    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria)
     {
         //事前削除
         $this->deleteWorkTable_patternMeisai($createDateTime);
@@ -2373,7 +2381,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria): void
+    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2456,8 +2464,8 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('patternId_1', $criteria['patternId']);
         $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType_1', $this->getAspitSession()->workUserType());
@@ -2473,7 +2481,7 @@ SQL;
      * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiNew(string $createDateTime): void
+    private function insertWorkTable_patternMeisaiNew(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -2549,8 +2557,8 @@ SQL;
         }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType_1', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('workUserType_2', $this->getAspitSession()->workUserType());
@@ -2634,9 +2642,10 @@ SQL;
      * ワークテーブル登録処理。(画面の項目順、項目を保存)
      *
      * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param array  $criteria       画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria): void
+    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria)
     {
         //SQL構築(ワークの選択ﾌﾗｸﾞを全て0にする)
         $sql = <<<SQL
@@ -2648,8 +2657,8 @@ UPDATE [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] SET
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //登録処理
         $stmt->executeSql();
 
@@ -2666,8 +2675,8 @@ SQL;
         foreach ($criteria['masterCode'] as $key => $value) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindIntValue('masterCode', $value);
             $stmt->bindIntValue('num', $criteria['num'][$key]);
             $stmt->bindIntValue('order', $criteria['order'][$key]);
