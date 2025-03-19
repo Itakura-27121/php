@@ -93,19 +93,15 @@ use App\View\AspitFoodView;
                     <?php if ($isApprovalStatusDisplay): ?>
                         <td class="approvalStatus">承認ステータス</td>
                     <?php endif; ?>
+                    <?php if ($pagingData->data[0]['未確認商品非公開フラグ']): ?>
                     <td class="unpublishDate">
-                        <?php /*
-                        <span class="description">
-                            <?php if ($workUserType === UserType::MAKER) echo "企業仕入先<br>"; ?>非公開予定日
-                            <input type="hidden" class="id" value="description_unpublishDate">
-                        </span>
-                        */ ?>
                         <label id="id_description_unpublishDate" class="description">
                             <?php if ($workUserType === UserType::MAKER) echo "企業仕入先<br>"; ?>非公開予定日
                             <?= $this->AspitFood->hidden('', ['class' => 'id', 'val' => 'description_unpublishDate']); ?>
                             <?php /* ↑は押下時に表示する項目説明レイヤのIDを指定します */ ?>
                         </label>
                     </td>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -217,11 +213,13 @@ use App\View\AspitFoodView;
                                 <?= h(Fmf050Controller::getApprovalStatus($row['承認ステータス'])) ?>
                             </td>
                         <?php endif; ?>
+                        <?php if ($row['未確認商品非公開フラグ']): ?>
                         <td class="unpublishDate <?= h($bgColor) ?>">
                             <span class="" data-key="<?= h($key) ?>"><?= h($row['非公開予定日']) ?></span>
                             <input type="hidden" id="hidUnpublishDate_<?= h($key) ?>" class="unpublishDate" data-key="<?= h($key) ?>"
                                    value="<?= h($row['非公開予定日']) ?>"/>
                         </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
