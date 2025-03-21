@@ -558,7 +558,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //・勤怠確認済？
-            if (!$dao->selectValidateConfirmed($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $employeeInfo, $kintaiMaster)) {
+            if (!$dao->selectValidateConfirmed($kigyoCode, $targetDate, $employeeInfo, $kintaiMaster)) {
                 $this->logger->error("validateDakokuData：勤怠締済エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                 $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                 $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_CONFIRMED;
@@ -1290,24 +1290,26 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     private function preCallKickExeKintai2Batch(array $requestData, BaseDakokuDao $dao, ShainSetting $employeeInfo): array
     {
         $this->logger->debug('preCallKickExeKintai2Batch：Step7・人件費計算呼び出し前処理');
-        //使う変数の取り出し
-        $kigyoCode = $requestData["hidKigyoCode"];
-        $employeeCode = $requestData["hidEmployeeCode"];
-        $targetDate = $requestData["targetDate"];
-        $dakokuKubun = $requestData["hidDakokuKubun"];
-        $dakokuTenpoCode = $requestData["hidTenpoCode"];//打刻店舗CD
-        $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
-        $tenpoCode = $employeeInfo->getTenpoCode(); //所属店舗CD
-        $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
         try {
-            //[TMP_日別店舗別単価時間設定]への登録
-            $dao->insertTankaTimeConfig($kigyoCode, $dakokuTenpoCode, $targetDate, self::RESTRICTED_LOGON_KEY);
+            return $this->transaction(function () use ($requestData, $dao, $employeeInfo) {
+                //使う変数の取り出し
+                $kigyoCode = $requestData["hidKigyoCode"];
+                $employeeCode = $requestData["hidEmployeeCode"];
+                $targetDate = $requestData["targetDate"];
+                $dakokuTenpoCode = $requestData["hidTenpoCode"];
+                $dakokuDateTime = $requestData['dakokuDateTime']->format('Y/m/d H:i:s');
+                $tenpoCode = $employeeInfo->getTenpoCode();
+                $bushoCode = $employeeInfo->getBushoCode();
 
-            //[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
-            $dao->insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
+                //[TMP_日別店舗別単価時間設定]への登録
+                $dao->insertTankaTimeConfig($kigyoCode, $dakokuTenpoCode, $targetDate, self::RESTRICTED_LOGON_KEY);
 
-            //OK
-            return [true, []];
+                //[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
+                $dao->insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
+
+                //OK
+                return [true, []];
+            }, ConnectionNo::KINTAI);
         } catch (AspitException $e) {
             $message = 'preCallKickExeKintai2Batch:人件費計算呼び出し前処理に失敗しました。';
             if ($requestData["remainingRetry"] || $requestData['step'] < 7) {
@@ -1332,9 +1334,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     "作業店舗CD：{$aspitSession->workBrcCode()}",
                     "作業店舗名：{$aspitSession->workBrcName()}",
                     '',
-                    "対象社員CD：$employeeCode",
-                    "打刻日時：$dakokuDateTime",
-                    '打刻種類：' . DakokuKubun::getText($dakokuKubun),
+                    "対象社員CD：{$requestData["hidEmployeeCode"]}",
+                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i:s')}",
+                    '打刻種類：' . DakokuKubun::getText($requestData["hidDakokuKubun"]),
                 ]);
             }
             $errorResultData = [
