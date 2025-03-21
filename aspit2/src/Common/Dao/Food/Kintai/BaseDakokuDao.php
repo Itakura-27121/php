@@ -1756,12 +1756,13 @@ sql;
      * @param string $ouenTimeTo       応援終了時間
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode, string $ouenDateTimeFrom, string $ouenTimeFrom, string $ouenDateTimeTo = '', string $ouenTimeTo = '')
+    private function insertBOuenDataF(array $requestData, string $tenpoCode, string $bushoCode, array $countList, string $ouenDateTimeFrom, string $ouenTimeFrom, string $ouenDateTimeTo = '', string $ouenTimeTo = '')
     {
         //■使う変数の取り出し
         $kigyoCode = $requestData["hidKigyoCode"];
         $targetDate = $requestData["targetDate"];
         $employeeCode = $requestData["hidEmployeeCode"];
+        list($count1, $count2, $count3) = $countList;
 
         //SQL構築
         $sql = <<<sql
@@ -1818,9 +1819,9 @@ sql;
         $stmt->bindStrValue('ouenDateTimeTo', $ouenDateTimeTo);
         $stmt->bindStrValue('ouenTimeFrom', $ouenTimeFrom);
         $stmt->bindStrValue('ouenTimeTo', $ouenTimeTo);
-        $stmt->bindIntValue('count1', $requestData["hidCount1"]);
-        $stmt->bindIntValue('count2', $requestData["hidCount2"]);
-        $stmt->bindIntValue('count3', $requestData["hidCount3"]);
+        $stmt->bindIntValue('count1', $count1);
+        $stmt->bindIntValue('count2', $count2);
+        $stmt->bindIntValue('count3', $count3);
         $stmt->bindStrValue('userId', $requestData["hidUserId"]);
         $stmt->bindStrValue('updateDateTime', $requestData['dakokuDateTime']->format('Y/m/d H:i:s'));
         $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix_tm_1", $kigyoCode, $targetDate, $employeeCode, "1");
@@ -1947,7 +1948,8 @@ sql;
             }
         } catch (AspitNoRecordException $e) {
             //[B_応援実績F]への登録処理
-            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $ouenDateTimeFrom, $ouenTimeFrom);
+            $countList = [$requestData["hidCount1"], $requestData["hidCount2"], $requestData["hidCount3"]];
+            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $countList, $ouenDateTimeFrom, $ouenTimeFrom);
         }
     }
 
@@ -2011,7 +2013,8 @@ sql;
             $stmt->executeSql();
         } else {
             //[B_応援実績F]の登録が必要
-            $this->insertBOuenDataF($requestData, $tenpoCode, $bushoCode, '', '', $ouenDateTimeTo, $ouenTimeTo);
+            $countList = [$requestData["hidCount1"], $requestData["hidCount2"], $requestData["hidCount3"]];
+            $this->insertBOuenDataF($requestData, $tenpoCode, $bushoCode, $countList, '', '', $ouenDateTimeTo, $ouenTimeTo);
         }
     }
 
@@ -2054,7 +2057,7 @@ sql;
             $this->updateBOuenDataF_LastFinish($requestData, $tenpoCode, $bushoCode, $ouenDateTimeTo, $ouenTimeTo);
         } else {
             //[B_応援実績F]の登録が必要
-            $this->insertBOuenDataF($requestData, $tenpoCode, $bushoCode, '', '', $ouenDateTimeTo, $ouenTimeTo);
+            $this->insertBOuenDataF($requestData, $tenpoCode, $bushoCode, [0, 0, 0], '', '', $ouenDateTimeTo, $ouenTimeTo);
         }
     }
 
@@ -2176,10 +2179,11 @@ sql;
         //使う変数の取り出し
         $dakokuTenpoCode = $requestData["hidTenpoCode"];
         $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $countList = [$requestData["hidCount1"], $requestData["hidCount2"], $requestData["hidCount3"]];
         $roundTime = $requestData["hidRoundTime"];
         $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
         //INSERT処理呼び出し
-        $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $dakokuTimeWithoutSec, $roundTime);
+        $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $countList, $dakokuTimeWithoutSec, $roundTime);
     }
 
     /**
@@ -2193,6 +2197,7 @@ sql;
         //■使う変数の取り出し
         $dakokuTenpoCode = $requestData["hidTenpoCode"];
         $dakokuBushoCode = $requestData["hidChangeBushoCode"];
+        $countList = [$requestData["hidCount1"], $requestData["hidCount2"], $requestData["hidCount3"]];
 
         $ouenData = $this->selectBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode);
 
@@ -2202,7 +2207,7 @@ sql;
         } else {
             //[B_応援実績F]の登録が必要
             //※応援開始日時が不明な場合、「99:99」で登録する仕様（この後入店打刻時の時間でUPDATEする）
-            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, '99:99', '99:99');
+            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $countList, '99:99', '99:99');
         }
     }
     //endregion
