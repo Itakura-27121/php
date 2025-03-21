@@ -1128,8 +1128,8 @@ sql;
                 $parameterInfoList->addStrValue('restTimeFrom', $restTimeList['restTimeFrom']);
             }
             if ($restTimeList['restTimeTo'] > '') {
-                $updateItemList[] = "[打刻休憩{$targetIdx}開始時間] = :restDateTimeTo";
-                $updateItemList[] = "[休憩{$targetIdx}開始時間] = :restTimeTo";
+                $updateItemList[] = "[打刻休憩{$targetIdx}終了時間] = :restDateTimeTo";
+                $updateItemList[] = "[休憩{$targetIdx}終了時間] = :restTimeTo";
                 $parameterInfoList->addStrValue('restDateTimeTo', $restTimeList['restDateTimeTo']);
                 $parameterInfoList->addStrValue('restTimeTo', $restTimeList['restTimeTo']);
             }
