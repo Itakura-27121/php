@@ -15,6 +15,7 @@ use App\View\AspitFoodView;
  * @var string[]      $currentSelected
  *
  * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -59,7 +60,7 @@ switch ($workUserType) {
             $userId = $row['ﾕｰｻﾞID'];
             $userName = trim($row['ﾕｰｻﾞ名']);
             $comCode = $row['企業CD'];
-            $comName = $row['企業名称'];
+            $comName = $row['所属名称'];
             $recordText = $comName . ($userName === '' ? '' : '（' . $userName . '）');
             ?>
             <tr>
