@@ -2189,10 +2189,14 @@ sql;
     /**
      * 所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新する処理。
      *
+     * 通常は部署変更なしで、[B_応援実績F]にカウントを更新するか、99:99でカウントを登録するが、
+     * 部署変更ありとして扱う場合、打刻時刻を応援開始時間にするように処理する。
+     *
      * @param array $requestData リクエストデータ
+     * @param bool  $changeBusho 部署変更ありとして扱う場合
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBOuenDataF_ForCount(array $requestData)
+    public function insertBOuenDataF_ForCount(array $requestData, bool $changeBusho)
     {
         //■使う変数の取り出し
         $dakokuTenpoCode = $requestData["hidTenpoCode"];
@@ -2201,13 +2205,20 @@ sql;
 
         $ouenData = $this->selectBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode);
 
-        if ($ouenData) {
+        if ($ouenData && (!$changeBusho || $ouenData['応援開始時間'] === $requestData["hidRoundTime"])) {
             //[B_応援実績F]のカウントを更新
             $this->updateBOuenDataF_Count($requestData, $dakokuTenpoCode, $ouenData['応援開始時間']);
         } else {
             //[B_応援実績F]の登録が必要
-            //※応援開始日時が不明な場合、「99:99」で登録する仕様（この後入店打刻時の時間でUPDATEする）
-            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $countList, '99:99', '99:99');
+            if ($changeBusho) {
+                $ouenDateTimeFrom = $requestData['dakokuDateTime']->format('Y/m/d H:i');
+                $ouenTimeFrom = $requestData["hidRoundTime"];
+            } else {
+                //※応援開始日時が不明な場合、「99:99」で登録する仕様（この後入店打刻時の時間でUPDATEする）
+                $ouenDateTimeFrom = '99:99';
+                $ouenTimeFrom = '99:99';
+            }
+            $this->insertBOuenDataF($requestData, $dakokuTenpoCode, $dakokuBushoCode, $countList, $ouenDateTimeFrom, $ouenTimeFrom);
         }
     }
     //endregion
