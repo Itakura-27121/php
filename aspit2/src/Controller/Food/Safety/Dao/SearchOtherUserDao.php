@@ -355,13 +355,16 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
-,[M_企業].[企業名称] AS 企業名称
+,[M_店舗].[店舗名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[企業CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_企業] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_企業].[企業CD]
+INNER JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_ユーザ].[企業CD]
+  AND [M_店舗].[店舗CD] = [M_ユーザ].[店舗CD]
 WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] IN (3,4)
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
@@ -393,13 +396,16 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
-,[M_仕入先].[仕入先名称] AS 企業名称
+,[M_仕入先営業所].[営業所名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
   ON [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
+  AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
 WHERE [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 2
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
