@@ -685,7 +685,7 @@ sql;
     }
 
     /**
-     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、ペア退店打刻（候補）の打刻データ取得処理。
      *
      * TimeRecorderDao->registerDakokuStoreIn()の移植実装
      * 処理ステータス＝1(エラー)を除外するように改修
@@ -697,7 +697,7 @@ sql;
      * @return array 事前打刻データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectBTimeRecorderLast(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
+    public function selectBTimeRecorderPairStoreOut(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
     {
         //カウント打刻と部署移動打刻を除く
         $sql = <<<sql
@@ -894,7 +894,7 @@ sql;
             case '1': //前
             case '2': //後
                 // 実休憩時間を算出(丸め分で切上げ)
-                $restDateTimeFrom = "2000/01/01 $restTimeFrom";
+                $restDateTimeFrom = date_create_immutable("2000/01/01 $restTimeFrom");
                 if ($restTimeFrom <= $restTimeTo) {
                     $restDateTimeTo = date_create_immutable("2000/01/01 $restTimeTo");
                 } else {
@@ -1128,8 +1128,8 @@ sql;
                 $parameterInfoList->addStrValue('restTimeFrom', $restTimeList['restTimeFrom']);
             }
             if ($restTimeList['restTimeTo'] > '') {
-                $updateItemList[] = "[打刻休憩{$targetIdx}開始時間] = :restDateTimeTo";
-                $updateItemList[] = "[休憩{$targetIdx}開始時間] = :restTimeTo";
+                $updateItemList[] = "[打刻休憩{$targetIdx}終了時間] = :restDateTimeTo";
+                $updateItemList[] = "[休憩{$targetIdx}終了時間] = :restTimeTo";
                 $parameterInfoList->addStrValue('restDateTimeTo', $restTimeList['restDateTimeTo']);
                 $parameterInfoList->addStrValue('restTimeTo', $restTimeList['restTimeTo']);
             }
