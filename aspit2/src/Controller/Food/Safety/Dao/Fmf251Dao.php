@@ -19,6 +19,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.1.29  V2A9-98食の安心情報サービス　リニューアル 改修 by 村山
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class Fmf251Dao extends BaseAspitFoodDao
 {
@@ -78,7 +79,7 @@ LEFT JOIN (
   LEFT JOIN [M_ユーザ] AS 担当ユーザ
     ON 担当ユーザ.[ﾕｰｻﾞID] = 担当.[承認ユーザID]
     AND 担当ユーザ.[企業CD] = 担当.[企業CD]
-    AND 担当ユーザ.[利用者区分] = 担当.[利用者区分]
+    AND CASE WHEN 担当ユーザ.[利用者区分] = 4 THEN 3 ELSE 担当ユーザ.[利用者区分] END = 担当.[利用者区分]
   LEFT JOIN [M_店舗] AS 担当所属
     ON 担当所属.[企業CD] = 担当ユーザ.[企業CD]
     AND 担当所属.[店舗CD] = 担当ユーザ.[店舗CD]
