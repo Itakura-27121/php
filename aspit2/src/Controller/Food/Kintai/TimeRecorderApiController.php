@@ -477,19 +477,21 @@ class TimeRecorderApiController extends BaseDakokuController
             $resultData = $this->executeDakokuLogic($dakokuRequest, $dao);
             $resultCode = $resultData['resultCode']; //打刻結果コード
             $resultDetail = [
-                'UserID'       => $request["UserId"],
-                'ErrorMessage' => $resultData['resultMessage'], //打刻結果メッセージ
-                'ExeKicked'    => $resultData['exeKicked'], //人件費計算処理呼び出し有無
-                'Step'         => $resultData['step'], //返却ステップ（step＜999の場合リトライ可、step＝999の場合リトライ不可）
+                'UserID'             => $request["UserId"],
+                'ErrorMessage'       => $resultData['resultMessage'], //打刻結果メッセージ
+                'ExeKicked'          => $resultData['exeKicked'], //人件費計算処理呼び出し有無
+                'Step'               => $resultData['step'], //返却ステップ（step＜999の場合リトライ可、step＝999の場合リトライ不可）
+                'CommandErrorExists' => $resultData['step'] < 999 ? '1' : '0', //旧のリトライフラグ（※廃止想定）
             ];
         } catch (AspitException $e) {
             $this->logger->error('TimeRecorderApiController->getBTimeRecorder2018ResultXml：エラー ：', $e);
             $resultCode = '99';
             $resultDetail = [
-                'UserID'       => $request["UserId"],
-                'ErrorMessage' => $e->getMessage(),
-                'ExeKicked'    => false,
-                'Step'         => 999,
+                'UserID'             => $request["UserId"],
+                'ErrorMessage'       => $e->getMessage(),
+                'ExeKicked'          => false,
+                'Step'               => 999,
+                'CommandErrorExists' => '0',
             ];
         } finally {
             //XMLで返却する
