@@ -1174,21 +1174,27 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     case DakokuKubun::COUNT1:      //・カウント1
                     case DakokuKubun::COUNT2:      //・カウント2
                     case DakokuKubun::COUNT3:      //・カウント3
+                        $changeBusho = false;
                         if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode']) {
                             //部署移動アリの判断の場合
                             //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
                             $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                             if ($bTimeRecorderLastDataFinished &&
-                                ($dakokuTenpoCode === $bTimeRecorderLastDataFinished['入力店舗CD']) &&
-                                ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
-                                //直前処理済み打刻データの店舗が打刻店舗と同一で、所属と異なる場合、終了するように[B_応援実績F]を更新
-                                // ※退店～入店のケースで以外では、店舗間移動で応援の開始終了をやらない
-                                $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
+                                ($dakokuTenpoCode === $bTimeRecorderLastDataFinished['入力店舗CD'])) {
+                                //直前処理済み打刻データの店舗が打刻店舗と同一
+                                $changeBusho = true;
+                                if ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD']) {
+                                    //直前処理済み打刻データが所属と異なる。この場合、終了するように[B_応援実績F]を更新
+                                    // ※退店～入店のケースで以外では、店舗間移動で応援の開始終了をやらない
+                                    $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
+
+                                }
                             }
+                            //※メモ：カウント＋部署移動の場合は、打刻区分自体が部署移動になるのでこの分岐には来ない
                         }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新
-                            $dao->insertBOuenDataF_ForCount($requestData);
+                            $dao->insertBOuenDataF_ForCount($requestData, $changeBusho);
                         }
                         // カウント1～3終了
                         break;
