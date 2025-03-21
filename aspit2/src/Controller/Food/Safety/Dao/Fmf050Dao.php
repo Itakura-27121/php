@@ -777,7 +777,7 @@ SQL;
         if ($workUserType === UserType::MAKER) {
             $stmt->bindIntValue('publicationStatus', $criteria['publicationStatusCondition']);
         } else {
-            $stmt->bindIntValue('publicationStatus', 1); // 公開中のみ
+            $stmt->bindIntValue('publicationStatus', 0); // 全て
         }
 
         //登録処理
@@ -1674,6 +1674,7 @@ SELECT
     , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
     , 10 AS [承認ステータス]
     , [非公開予定日]
+    , [未確認商品非公開フラグ]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
