@@ -1190,6 +1190,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                                 }
                             }
+                            //※メモ：カウント＋部署移動の場合は、打刻区分自体が部署移動になるのでこの分岐には来ない
                         }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新
