@@ -558,7 +558,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
 
             //・勤怠確認済？
-            if (!$dao->selectValidateConfirmed($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $employeeInfo, $kintaiMaster)) {
+            if (!$dao->selectValidateConfirmed($kigyoCode, $targetDate, $employeeInfo, $kintaiMaster)) {
                 $this->logger->error("validateDakokuData：勤怠締済エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                 $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                 $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_CONFIRMED;

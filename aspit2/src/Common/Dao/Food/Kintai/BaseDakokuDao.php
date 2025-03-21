@@ -408,36 +408,56 @@ SQL;
      *
      * ・[B_勤怠実績確認F].[確認日時]または[確認日時PA]にデータが存在していると、勤怠確認済でＮＧ
      *
-     * @param string       $kigyoCode      [企業CD]
-     * @param string       $employeeCode   [社員CD]
-     * @param string       $targetDate     [年月日]
-     * @param string       $dakokuDateTime [打刻日時]
-     * @param ShainSetting $employeeInfo   社員情報
-     * @param KintaiMaster $kintaiMaster   [TMP_店舗別勤怠基本]のデータ
+     * @param string       $kigyoCode    [企業CD]
+     * @param string       $targetDate   [年月日]
+     * @param ShainSetting $employeeInfo 社員情報
+     * @param KintaiMaster $kintaiMaster [TMP_店舗別勤怠基本]のデータ
      * @return bool true:ＯＫ、false:ＮＧ(勤怠確認済)
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidateConfirmed(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): bool
+    public function selectValidateConfirmed(string $kigyoCode, string $targetDate, ShainSetting $employeeInfo, KintaiMaster $kintaiMaster): bool
     {
-        //SQL構築
-        $sql = <<<'SQL'
-SELECT * FROM [B_勤怠実績締集計F] WITH(UPDLOCK)
- WHERE EXISTS
-(SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] WITH(UPDLOCK)
- WHERE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[打刻日時] = :dakokuDateTime
- AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD] = :kigyoCode
- AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD] = :employeeCode
- AND [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[年月日] = :targetDate
- AND [B_勤怠実績締集計F].[企業CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[企業CD]
- AND [B_勤怠実績締集計F].[年月] >= :getsudo
- AND [B_勤怠実績締集計F].[社員CD] = [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[社員CD]
-)
+        switch ($employeeInfo->getKintaiValidateKubun()) {
+            case TimeRecorderDao::KINTAI_CHECK_KUBUN_EMPLOYEE: //1:店舗単位(従業員ごとの確認機能付き)
+            case TimeRecorderDao::KINTAI_CHECK_KUBUN_TENPO:    //3:店舗単位
+                //SQL構築
+                $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績確認F] WITH(ROWLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [月度] >= :getsudo
+ AND ([確認日時] > '' OR [確認日時PA] > '')
 SQL;
+                break;
+            case TimeRecorderDao::KINTAI_CHECK_KUBUN_SHAIN_PA: //2:社員/PA単位
+                if ($employeeInfo->getShainKubun() === '0') {
+                    //SQL構築（社員区分＝0(社員)）
+                    $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績確認F] WITH(ROWLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [月度] >= :getsudo
+ AND [確認日時] > ''
+SQL;
+                } else {
+                    //SQL構築（社員区分＝1(パート) or 2(アルバイト)）
+                    $sql = <<<'SQL'
+SELECT * FROM [B_勤怠実績確認F] WITH(ROWLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [店舗CD] = :tenpoCode
+ AND [月度PA] >= :getsudo
+ AND [確認日時PA] > ''
+SQL;
+                }
+                break;
+            default:
+                //0:使用しない → 常にＯＫ
+                return true;
+        }
+        //SQL構築
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
         $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
+        $stmt->bindIntValue('tenpoCode', $employeeInfo->getTenpoCode());
         if ($employeeInfo->getShainKubun() === '0') {
             $stmt->bindStrValue('getsudo', $this->getGetsudo($targetDate, $kintaiMaster->getByColName('締日'), $kintaiMaster->getByColName('月度ﾌﾗｸﾞ')));
         } else {
