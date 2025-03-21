@@ -1898,9 +1898,6 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
                         asUpdateDakokuData(vData, xRetryCount, jsonData["resultData"]["step"]);
                     } else {
                         //エラー・リトライ不可
-
-                        //TODO: 複数回打刻検出パターンの処置を要検討
-
                         //画面リセット
                         asLoadCommonFunctionKintaiBatch_Success();
                         if (message) {
