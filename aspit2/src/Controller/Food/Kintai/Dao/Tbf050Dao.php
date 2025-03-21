@@ -379,7 +379,7 @@ SQL;
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：年月日)。
      * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
-     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(タイムレコーダー) BaseDakokuDao.php insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch()
      *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array        $criteria         検索条件
@@ -1265,7 +1265,7 @@ SQL;
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：従業員)。
      * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
-     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(タイムレコーダー) BaseDakokuDao.php insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch()
      *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array  $criteria                 検索条件
@@ -1888,7 +1888,7 @@ SQL;
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]作成処理(検索条件：エラーデータ等)。
      * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
-     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(タイムレコーダー) BaseDakokuDao.php insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch()
      *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array        $criteria             検索条件
@@ -3849,7 +3849,7 @@ SQL;
     /**
      * [WB_勤怠実績ﾃﾞｰﾀ更新F]登録処理(対象は応援データ)。
      * ※交通費の計算について：以下にも同様の実装あり。修正時は対応漏れに注意。
-     *   ・(タイムレコーダー) TimeRecorderDao.php calcPersonalCostFromTimeRecorder()
+     *   ・(タイムレコーダー) BaseDakokuDao.php insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch()
      *   ・(勤怠共通バッチ)   Kintai2Lib\ItemClasses\ItemShainSetting.vb GetTrafficCostCalculate()
      *
      * @param array $ouenData   応援データ
