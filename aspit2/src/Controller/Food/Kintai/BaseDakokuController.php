@@ -620,10 +620,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                     break;
                 case DakokuKubun::STORE_IN:
-                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
-                    $bTimeRecorderLastData = $dao->selectBTimeRecorderLast($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                    //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、ペア退店打刻（候補）の打刻データ取得
+                    $bTimeRecorderPairStoreOut = $dao->selectBTimeRecorderPairStoreOut($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                     //・事前打刻のない入店打刻？
-                    if (!$bTimeRecorderLastData) {
+                    if (!$bTimeRecorderPairStoreOut) {
                         //事前打刻なしの場合：エラー
                         $this->logger->error("validateDakokuData：事前の打刻がないため、入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
@@ -633,7 +633,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・退店打刻のない入店打刻？
-                    if ($bTimeRecorderLastData['打刻区分'] !== DakokuKubun::STORE_OUT) {
+                    if ($bTimeRecorderPairStoreOut['打刻区分'] !== DakokuKubun::STORE_OUT) {
                         $this->logger->error("validateDakokuData：ペア退店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_STORE_OUT;
@@ -642,7 +642,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・不正な入店打刻データ(1) ※退店店舗と同一店舗？
-                    if ($bTimeRecorderLastData['入力店舗CD'] === $dakokuTenpoCode) {
+                    if ($bTimeRecorderPairStoreOut['入力店舗CD'] === $dakokuTenpoCode) {
                         $this->logger->error("validateDakokuData：ペア退店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;
@@ -651,7 +651,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     }
 
                     //・不正な入店打刻データ(2) ※退店打刻が未処理以外？
-                    if ($bTimeRecorderLastData['処理ステータス'] != '0') {
+                    if ($bTimeRecorderPairStoreOut['処理ステータス'] != '0') {
                         $this->logger->error("validateDakokuData：ペア退店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT;
@@ -666,7 +666,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             break;
                         default:
                             //その他(最新応援ﾃﾞｰﾀ優先、勤怠休憩含)の場合、休憩登録するので、その検証
-                            $restTimeFrom = $bTimeRecorderLastData['まるめ時刻'];
+                            $restTimeFrom = $bTimeRecorderPairStoreOut['まるめ時刻'];
                             $restTimeTo = $roundTime;
                             //勤怠データ取得
                             $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
@@ -694,6 +694,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     break;
                 case DakokuKubun::STORE_OUT:
                     //退店打刻固有の不正データ検証処理は無い
+                    //2025/03/21メモ
+                    // 操作上は、A店退店→A店退店→A店退店→A店退店→…とむやみに同じ店舗での退店を繰り返したり、
+                    // A店退店→B店退店→C店退店→D店退店→…と入店しないであっちこっち退店する挿画が可能
+                    // おかしな操作ではあるが、既存動作なので許容する
                     break;
                 case DakokuKubun::REST_START:
                 case DakokuKubun::REST_END:
@@ -702,7 +706,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
                     //・前回打刻と異なる店舗での休憩？
                     if ($bTimeRecorderLastDataFinished && $bTimeRecorderLastDataFinished['入力店舗CD'] <> $dakokuTenpoCode) {
-                        $this->logger->error("validateDakokuData：入力店舗が異なっているため休憩打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                        $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため休憩打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_DIFFERENT_STORE;
                         $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
@@ -786,25 +790,24 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     //カウント打刻固有の不正データ検証処理は無い
                     break;
                 case DakokuKubun::BUSHO:
+                    //ややこしいので本質をまとめる
+                    //・事前打刻（直近非エラー打刻）が無いのははＮＧ
+                    //・退店打刻の後は、他店舗への部署移動のみＯＫ
+                    //・退店打刻以外の場合、同店舗・他部署の部署移動のみOK（※直近処理済打刻と異なる店舗での部署移動がNG ＆ 直近の打刻と同店舗・同部署がNG）
+
                     //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
                     $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
-                    //・前回打刻と異なる店舗での部署移動？
-                    if ($bTimeRecorderLastDataFinished && $bTimeRecorderLastDataFinished['入力店舗CD'] <> $dakokuTenpoCode) {
-                        $this->logger->error("validateDakokuData：入力店舗が異なっているため部署移動不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_DIFFERENT_STORE;
-                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
-                        return [false, $errorResultData];
+                    //・直近処理済打刻と異なる店舗での部署移動？
+                    if ($bTimeRecorderLastDataFinished) {
+                        if ($bTimeRecorderLastDataFinished['入力店舗CD'] <> $dakokuTenpoCode) {
+                            $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため部署移動不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_DIFFERENT_STORE;
+                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            return [false, $errorResultData];
+                        }
                     }
 
-                    //・退店打刻と同一店舗での部署移動？
-                    if (!$dao->selectValidateExistsSameTenpo($kigyoCode, $employeeCode, $targetDate, $dakokuTenpoCode)) {
-                        $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
-                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
-                        return [false, $errorResultData];
-                    }
                     //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得
                     $bTimeRecorderLastNotError = $dao->selectBTimeRecorderLastNotError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
 
@@ -818,13 +821,24 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         return [false, $errorResultData];
                     }
 
-                    //・不正な部署移動打刻データ？
-                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode && $bTimeRecorderLastNotError['入力部署CD'] === $dakokuBushoCode) {
-                        $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
-                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
-                        return [false, $errorResultData];
+                    if ($bTimeRecorderLastNotError['入力店舗CD'] === $dakokuTenpoCode) {
+                        //・退店打刻(※処理ステータス＝未処理)と同一店舗での部署移動？
+                        if ($bTimeRecorderLastNotError['打刻区分'] === DakokuKubun::STORE_OUT) {
+                            $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
+                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            return [false, $errorResultData];
+                        }
+
+                        //・不正な部署移動打刻データ？
+                        if ($bTimeRecorderLastNotError['入力部署CD'] === $dakokuBushoCode) {
+                            $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
+                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            return [false, $errorResultData];
+                        }
                     }
                     break;
             }
@@ -1017,7 +1031,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                 //休憩の場合、開始～終了の時間を取得
                 $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => '', 'restDateTimeTo' => ''];
-                $bTimeRecorderLastData = [];
+                $bTimeRecorderPairStoreOut = [];
                 switch ($dakokuKubun) {
                     case DakokuKubun::REST_START:
                         $restTimeList['restTimeFrom'] = $roundTime;
@@ -1046,8 +1060,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
                         break;
                     case DakokuKubun::STORE_IN:
-                        //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前退店打刻データ取得
-                        $bTimeRecorderLastData = $dao->selectBTimeRecorderLast($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                        //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、ペア退店打刻の打刻データ取得
+                        $bTimeRecorderPairStoreOut = $dao->selectBTimeRecorderPairStoreOut($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         // 入店打刻の場合、勤怠実績応援区分に依存で休憩登録
                         switch ($employeeInfo->getKintaiOuenKubun()) {
                             case '2': //勤怠実績応援区分(PA)＝2(前店応援:前応援込)
@@ -1056,8 +1070,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                 break;
                             default: //勤怠実績応援区分(PA)＝1(全休憩:勤怠休憩含) or 0(最新応援ﾃﾞｰﾀ優先)
                                 //休憩あり
-                                $restTimeList['restTimeFrom'] = $bTimeRecorderLastData["まるめ時刻"];
-                                $restTimeList['restDateTimeFrom'] = substr($bTimeRecorderLastData["打刻日時"], 0, 16);
+                                $restTimeList['restTimeFrom'] = $bTimeRecorderPairStoreOut["まるめ時刻"];
+                                $restTimeList['restDateTimeFrom'] = substr($bTimeRecorderPairStoreOut["打刻日時"], 0, 16);
                                 $restTimeList['restTimeTo'] = $roundTime;
                                 $restTimeList['restDateTimeTo'] = $dakokuTimeWithoutSec;
                                 break;
@@ -1124,15 +1138,15 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         break;
                     case DakokuKubun::STORE_IN:
                         //・入店打刻
-                        if ($tenpoCode !== $bTimeRecorderLastData['入力店舗CD'] ||
-                            $bushoCode !== $bTimeRecorderLastData['入力部署CD']) {
+                        if ($tenpoCode !== $bTimeRecorderPairStoreOut['入力店舗CD'] ||
+                            $bushoCode !== $bTimeRecorderPairStoreOut['入力部署CD']) {
                             //入退店打刻データを元に、前回[B_応援実績F]の応援終了時間を更新
-                            $dao->updateBOuenDataF_ForStoreOutFinish($requestData, $employeeInfo, $bTimeRecorderLastData);
+                            $dao->updateBOuenDataF_ForStoreOutFinish($requestData, $employeeInfo, $bTimeRecorderPairStoreOut);
                         }
                         if ($tenpoCode !== $dakokuTenpoCode ||
                             $bushoCode !== $dakokuBushoCode) {
                             //入退店打刻データを元に、[B_応援実績F]の応援開始時間を登録
-                            $dao->insertBOuenDataF_ForStoreInStart($requestData, $employeeInfo, $bTimeRecorderLastData);
+                            $dao->insertBOuenDataF_ForStoreInStart($requestData, $employeeInfo, $bTimeRecorderPairStoreOut);
                         }
                         // 入店打刻終了
                         break;
@@ -1140,8 +1154,11 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         //・部署移動
                         //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
                         $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
-                        if ($bTimeRecorderLastDataFinished && ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
-                            //直前処理済み打刻データが所属と異なる場合、終了するように[B_応援実績F]を更新
+                        if ($bTimeRecorderLastDataFinished &&
+                            ($dakokuTenpoCode === $bTimeRecorderLastDataFinished['入力店舗CD']) &&
+                            ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
+                            //直前処理済み打刻データの店舗が打刻店舗と同一で、所属と異なる場合、終了するように[B_応援実績F]を更新
+                            // ※退店後の部署移動というケースでは、この場合は直前処理済み打刻データの店舗が打刻店舗と異なり、応援終了させない
                             $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
                         }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
@@ -1157,6 +1174,18 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     case DakokuKubun::COUNT1:      //・カウント1
                     case DakokuKubun::COUNT2:      //・カウント2
                     case DakokuKubun::COUNT3:      //・カウント3
+                        if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode']) {
+                            //部署移動アリの判断の場合
+                            //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前処理済打刻データ取得
+                            $bTimeRecorderLastDataFinished = $dao->selectBTimeRecorderLastFinished($kigyoCode, $employeeCode, $targetDate);
+                            if ($bTimeRecorderLastDataFinished &&
+                                ($dakokuTenpoCode === $bTimeRecorderLastDataFinished['入力店舗CD']) &&
+                                ($tenpoCode !== $bTimeRecorderLastDataFinished['入力店舗CD'] || $bushoCode !== $bTimeRecorderLastDataFinished['入力部署CD'])) {
+                                //直前処理済み打刻データの店舗が打刻店舗と同一で、所属と異なる場合、終了するように[B_応援実績F]を更新
+                                // ※退店～入店のケースで以外では、店舗間移動で応援の開始終了をやらない
+                                $dao->updateBOuenDataF_LastFinish($requestData, $bTimeRecorderLastDataFinished["入力店舗CD"], $bTimeRecorderLastDataFinished["入力部署CD"], $dakokuTimeWithoutSec, $roundTime);
+                            }
+                        }
                         if ($tenpoCode !== $dakokuTenpoCode || $bushoCode !== $dakokuBushoCode) {
                             //所属と異なる店舗・部署の打刻の場合は、[B_応援実績F]にカウントデータを登録／更新
                             $dao->insertBOuenDataF_ForCount($requestData);

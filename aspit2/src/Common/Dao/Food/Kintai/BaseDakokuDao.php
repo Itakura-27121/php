@@ -685,7 +685,7 @@ sql;
     }
 
     /**
-     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
+     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、ペア退店打刻（候補）の打刻データ取得処理。
      *
      * TimeRecorderDao->registerDakokuStoreIn()の移植実装
      * 処理ステータス＝1(エラー)を除外するように改修
@@ -697,7 +697,7 @@ sql;
      * @return array 事前打刻データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectBTimeRecorderLast(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
+    public function selectBTimeRecorderPairStoreOut(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime): array
     {
         //カウント打刻と部署移動打刻を除く
         $sql = <<<sql
