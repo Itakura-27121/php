@@ -894,7 +894,7 @@ sql;
             case '1': //前
             case '2': //後
                 // 実休憩時間を算出(丸め分で切上げ)
-                $restDateTimeFrom = "2000/01/01 $restTimeFrom";
+                $restDateTimeFrom = date_create_immutable("2000/01/01 $restTimeFrom");
                 if ($restTimeFrom <= $restTimeTo) {
                     $restDateTimeTo = date_create_immutable("2000/01/01 $restTimeTo");
                 } else {
