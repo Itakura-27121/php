@@ -783,8 +783,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             foreach ($workData as $value) {
                 $isSetData = "0";
                 //登録済み項目を取得
-                if (($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") ||
-                    ((($requestData['actionType'] === "modify" || $requestData['actionType'] === "duplicate") && $value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "1"))) {
+                if ($value['選択ﾌﾗｸﾞ'] === "1") {
                     $setListData[] = [
                         "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
                         "項目連番"       => $value['項目連番'],
