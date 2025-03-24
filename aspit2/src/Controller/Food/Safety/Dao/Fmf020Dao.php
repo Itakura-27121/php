@@ -2181,14 +2181,8 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
-    CASE WHEN ISNULL(MASTER.[最新確認日付], '') <> ''
-         THEN MASTER.[最新確認日付]
-         ELSE CASE WHEN ISNULL(MASTER.[更新日付], '') <> ''
-                   THEN MASTER.[更新日付]
-                   ELSE '9999/99/99'
-              END
-    END AS 最終確認日付
-FROM [M_FDB商品情報_商品基本他] AS MASTER
+    ISNULL(MASTER.[最新確認日付], ISNULL(MASTER.[最新変更日付], MASTER.[更新日付])) AS 最終確認日付
+FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
 WHERE
     MASTER.[業者CD] = :gyoshaCode
 AND MASTER.[メーカーコード] = :makerCode
@@ -2197,7 +2191,7 @@ AND MASTER.[共通商品コード] = :commonShohinCode
 AND EXISTS(
 SELECT
     *
-FROM [M_FDBﾒｰｶｰ登録商品_IN]
+FROM [M_FDBﾒｰｶｰ登録商品_IN] WITH(NOLOCK)
 WHERE
     [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = MASTER.[メーカーコード]
 AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = MASTER.[メーカープライベートコード]
