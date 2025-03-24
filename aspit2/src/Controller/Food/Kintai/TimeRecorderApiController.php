@@ -445,6 +445,14 @@ class TimeRecorderApiController extends BaseDakokuController
 
         $request = $this->request->getData() + ['RetryCount' => 0, 'Step' => 0, 'RemainingRetry' => 0];
 
+        if ($request['DakokuKubun'] === '99' || $request['KigyoCode'] === '0' || $request['TenpoCode'] === '0') {
+            //ローカルタイムレコーダー向け特殊ロジック
+            $this->logger->error("【打刻時刻】{$request['DakokuDateTime']}【企業】{$request['KigyoCode']}【店舗】{$request['TenpoCode']}【内容】ローカルタイムレコーダーエラー：{$request['ErrorMessage']}");
+            $this->logger->error('Converted Message=' . mb_convert_encoding($request['ErrorMessage'], 'UTF-8', 'SJIS'));
+            //XMLで返却する
+            $this->_responseXml(['UserID' => $request['UserId'], 'ErrorMessage' => '', 'ExeKicked' => false, 'Step' => 999, 'CommandErrorExists' => '0'], 'BTimeRecorder2018', '0');
+            return;
+        }
         try {
             // 打刻情報を共通処理用へコンバート
             $employeeCode = $dao->selectRealEmployeeCode($request["KigyoCode"], $request["DisplayEmployeeCode"]);
