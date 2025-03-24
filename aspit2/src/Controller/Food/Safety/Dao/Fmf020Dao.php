@@ -3150,6 +3150,10 @@ SQL;
 
         //・FDB商品情報登録を登録
         $this->insertShohinInfoEntry($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+        if ($requestData['isUpdate']) {
+            //・更新の場合、WM_FDB画像情報が存在しなければ初期値で登録（G01）
+            $this->insertWorkFdbImageInfoAsDefaultValue($toCriteria, $makerInfo, true, $requestData);
+        }
 
         //・WM_FDB一時保存情報の登録
         if ($fromTableType === self::FDB_TABLE_TYPE_TEMP) {
@@ -3420,8 +3424,44 @@ SQL;
         //INSERT実行
         $stmt->executeSql();
 
-        //SQL構築
-        $sql = <<<SQL
+        $this->insertWorkFdbImageInfoAsDefaultValue($insertValues, $makerInfo, false);
+    }
+
+    /**
+     * 初期値でWM_FDB画像情報登録処理。
+     *
+     * @param array $requestData    画面からのリクエストデータ
+     * @param array $insertValues 登録値
+     * @param array $makerInfo    メーカー情報
+     * @param bool $isUpdate    更新の場合:true
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkFdbImageInfoAsDefaultValue(array $insertValues, array $makerInfo, bool $isUpdate, array $requestData = []) {
+        $gyoshaCode = $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $this->getAspitSession()->workComCode();
+        $isImageWorkTable = false;
+
+        if ($isUpdate) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT *
+ FROM [WM_FDB画像情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [画像区分] = 'G01'
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+            $isImageWorkTable = $stmt->selectExistData();
+        }
+
+        if (!$isImageWorkTable) {
+            //SQL構築
+            $sql = <<<SQL
 INSERT INTO [WM_FDB画像情報] (
  [作成日時]
 ,[AspitID]
@@ -3439,24 +3479,27 @@ INSERT INTO [WM_FDB画像情報] (
 ,:gyoshaCode
 ,:makerCodeKubun
 ,:makerCode
-,''
-,''
+,:makerPrivateCode
+,:commonShohinCode
 ,'G01'
 ,:userId
 ,:updateDateTime
 )
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
-        $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
-        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
-        $stmt->bindStrValue('userId', $insertValues['userId']);
-        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
-        //INSERT実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+            $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
+            $stmt->bindStrValue('makerCode', $isUpdate ? $requestData['makerCode'] : '');
+            $stmt->bindStrValue('makerPrivateCode', $isUpdate ? $requestData['makerPrivateCode'] : '');
+            $stmt->bindStrValue('commonShohinCode', $isUpdate ? $requestData['commonShohinCode'] : '');
+            $stmt->bindStrValue('userId', $insertValues['userId']);
+            $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+            //INSERT実行
+            $stmt->executeSql();
+        }
     }
 
 
