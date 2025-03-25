@@ -23,6 +23,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） ※アレルゲン対応 by 川村
  * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 class Fmf100Dao extends BaseAspitFoodDao
@@ -2285,6 +2286,8 @@ SQL;
     /**
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]の登録処理。
      *
+     * ※[アレルギー物質：まつたけ]（ﾏｽﾀ識別CD=0,項目連番=189）は除外する
+     *
      * @param array  $criteria       画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
@@ -2316,6 +2319,7 @@ SELECT
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [選択ﾌﾗｸﾞ] = 1
+ AND NOT ([ﾏｽﾀ識別CD] = 0 AND [項目連番] = 189)
 SQL;
 
         //プリペアドステートメント
