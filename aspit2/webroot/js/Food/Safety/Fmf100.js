@@ -1518,7 +1518,7 @@ function as_loadMeisaiPrivateShohin_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadMeisaiPrivateShohin").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
-            $("#privateResultContainer").show();
+            $("#privateResultContainer").removeClass("display-none");
             //コマンドボタンを表示
             $("#commandUpdateRecords").removeClass("display-none");
             //表示切替
