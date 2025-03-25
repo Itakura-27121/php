@@ -21,7 +21,7 @@ use App\View\AspitFoodView;
  * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'setDlForm', 'type' => 'post']); ?>
 <?= $this->AspitFood->hidden('patternId', ["value" => $requestData['patternId']]); ?>
 <?= $this->AspitFood->hidden('createDateTime', ["value" => $requestData['createDataTime']]); ?>
 <div class="buttonArea">

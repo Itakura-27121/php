@@ -304,7 +304,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($alwaysListData as $key => $row): ?>
-                    <?php if (empty($requestData["patternId"]) || $row['ｾｯﾄ済みﾌﾗｸﾞ']): ?>
+                    <?php if ($row['ｾｯﾄ済みﾌﾗｸﾞ']): ?>
                         <tr>
                             <td class="order">
                                 <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>

@@ -28,9 +28,9 @@ use App\View\AspitFoodView;
                 <td class="outputType">出力<br>形式</td>
                 <td class="itemName">項目名<br>出力</td>
                 <td class="shohin">商品情報</td>
-                <td class="itp">ITF情報</td>
-                <td class="breakdown">内訳情報</td>
-                <td class="attached">画像添付ファイル情報</td>
+                <td class="itf">ITF情報</td>
+                <td class="uchiwake">内訳情報</td>
+                <td class="image">画像添付<br>ファイル情報</td>
                 <td class="imageOutputPattern">画像ファイル名<br>出力パターン</td>
                 <td class="shokuzai">食材情報</td>
                 <td class="enabledUpload">UL可能</td>
@@ -42,7 +42,7 @@ use App\View\AspitFoodView;
                     <td class="patternName">
                         <span><?= h($row['パターン名']) ?></span>
                     </td>
-                    <td class="control center">
+                    <td class="control table-cell-center">
                         <div class="button-container">
                             <?php if ($this->getAspitSession()->logonUserId() === h($row['ユーザID'])): ?>
                                 <div class="text-button normal-button modifyPattern" data-id="<?= h($row['パターンID']) ?>" data-action="modify">
@@ -59,13 +59,13 @@ use App\View\AspitFoodView;
                             <?php endif; ?>
                         </div>
                     </td>
-                    <td class="fileType center">
+                    <td class="fileType table-cell-center">
                         <span><?= h($row['ファイル形式']) ?></span>
                     </td>
-                    <td class="outputType center">
+                    <td class="outputType table-cell-center">
                         <span><?= h($row['出力形式']) ?></span>
                     </td>
-                    <td class="itemName center">
+                    <td class="itemName table-cell-center">
                         <span><?= h($row['項目名出力']) ?></span>
                     </td>
                     <td class="shohin">
@@ -74,10 +74,10 @@ use App\View\AspitFoodView;
                     <td class="itf">
                         <span><?= h($row['ITF情報']) ?></span>
                     </td>
-                    <td class="breakdown">
+                    <td class="uchiwake">
                         <span><?= h($row['内訳情報']) ?></span>
                     </td>
-                    <td class="attached">
+                    <td class="image">
                         <span><?= h($row['画像添付ファイル情報']) ?></span>
                     </td>
                     <td class="imageOutputPattern">
