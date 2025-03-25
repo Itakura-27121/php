@@ -1891,11 +1891,13 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
                         //エラー・リトライ可
                         xIsRetryable = true;
                         let xRetryCount = vRetryCount + 1;
+                        let xNextStep = vStep;
                         if (vStep < jsonData["resultData"]["step"]) {
-                            //進捗あり→リトライカウントをリセット
+                            //進捗あり→リトライカウントをリセット＆次回のstepを進める（※進捗無しの場合前回のstepを継続）
                             xRetryCount = 1;
+                            xNextStep = jsonData["resultData"]["step"];
                         }
-                        asUpdateDakokuData(vData, xRetryCount, jsonData["resultData"]["step"]);
+                        asUpdateDakokuData(vData, xRetryCount, xNextStep);
                     } else {
                         //エラー・リトライ不可
                         //画面リセット
