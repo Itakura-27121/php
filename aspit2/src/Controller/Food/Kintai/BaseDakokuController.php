@@ -758,6 +758,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         if ($restTimeFrom === "" && $restTimeTo !== "") {
                             // 休憩終了時間のみの登録の場合
                             $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                            if ($targetIdx > 0 && !$this->validateRestTimeInclude($bKintaiData["休憩{$targetIdx}開始時間"], $restTimeTo, $bKintaiData)) {
+                                $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
+                                $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                                return [false, $errorResultData];
+                            }
                         } else {
                             // 休憩開始時間の登録が必要な場合
                             $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
@@ -926,6 +933,51 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     } else {
                         // 休憩終了＜休憩開始（日またぎ）の場合：休憩開始≦検証時刻、または、検証時刻≦休憩終了ならばＮＧ
                         if ($bKintaiData["休憩{$i}開始時間"] <= $restTime || $restTime <= $bKintaiData["休憩{$i}終了時間"]) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        //包含チェック
+        return $this->validateRestTimeInclude($restTimeF, $restTimeT, $bKintaiData);
+    }
+
+    /**
+     * 休憩時間の重複有無判定処理のうち包含チェック
+     *
+     * 既存実装では見落とされていたパターン
+     *
+     * @param string $restTimeF   休憩開始時間
+     * @param string $restTimeT   休憩終了時間
+     * @param array  $bKintaiData 勤怠データ
+     * @return bool true:ＯＫ、false:ＮＧ（休憩時間の重複あり）
+     */
+    private function validateRestTimeInclude(string $restTimeF, string $restTimeT, array $bKintaiData): bool
+    {
+        if ($restTimeF > '' && $restTimeT > '') {
+            foreach (range(1, 3) as $i) {
+                if ($restTimeT < $restTimeF) {
+                    //日またぎ：既存休憩時間＜$restTimeT または $restTimeF＜既存休憩時間
+                    if ($bKintaiData["休憩{$i}開始時間"] > '') {
+                        if ($bKintaiData["休憩{$i}開始時間"] < $restTimeT || $restTimeF < $bKintaiData["休憩{$i}開始時間"]) {
+                            return false;
+                        }
+                    }
+                    if ($bKintaiData["休憩{$i}終了時間"] > '') {
+                        if ($bKintaiData["休憩{$i}終了時間"] < $restTimeT || $restTimeF < $bKintaiData["休憩{$i}終了時間"]) {
+                            return false;
+                        }
+                    }
+                } else {
+                    //$restTimeF ＜ 既存休憩時間 ＜ $restTimeTだとＮＧ
+                    if ($bKintaiData["休憩{$i}開始時間"] > '') {
+                        if ($restTimeF < $bKintaiData["休憩{$i}開始時間"] && $bKintaiData["休憩{$i}開始時間"] < $restTimeT) {
+                            return false;
+                        }
+                    }
+                    if ($bKintaiData["休憩{$i}終了時間"] > '') {
+                        if ($restTimeF < $bKintaiData["休憩{$i}終了時間"] && $bKintaiData["休憩{$i}終了時間"] < $restTimeT) {
                             return false;
                         }
                     }
