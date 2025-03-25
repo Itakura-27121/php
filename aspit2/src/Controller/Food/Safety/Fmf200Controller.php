@@ -83,8 +83,13 @@ class Fmf200Controller extends BaseAspitSafetyController
             $shohinInfoMaster = $dao->selectShohinInfoMaster();
             $shohinInfoMasterTabAllShohinInfo = $dao->selectShohinInfoMasterTab("0");
             $shohinInfoMasterTabMakerRegistrationShohinInfo = $dao->selectShohinInfoMasterTab("3");
-            $shohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
-            $shohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
+            if ($this->getAspitSession()->workUserType() !== UserType::SHIIRE) {
+                $shohinInfoMasterTabSupplierRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
+                $shohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("1");
+            } else {
+                $shohinInfoMasterTabCompanyRegisteredShohinInfo = $dao->selectShohinInfoMasterTab("2");
+            }
+
 
             // 未確認商品通知期間の設定単位
             $notificationPeriodList = [0 => '選択無し'];
