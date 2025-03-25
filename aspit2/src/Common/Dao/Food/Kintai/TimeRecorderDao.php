@@ -705,7 +705,6 @@ LEFT JOIN (
     WHERE
         企業CD = :kigyoCode_1
     AND 年月日 = :targetDate_1
-    AND 処理ステータス <> 1
 ) B_ﾀｲﾑﾚｺｰﾀﾞｰF2018
 ON
     M_社員.企業CD = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD
