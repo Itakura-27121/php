@@ -78,18 +78,19 @@ use App\View\AspitFoodView;
                     </div>
                 </td>
             </tr>
+            <tr>
+                <td class="criteria-cell-label">総合計出力</td>
+                <td colspan="4">
+                    <div class="item-radio">
+                        <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
+                    </div>
+                </td>
+            </tr>
         <?php else: ?>
-            <?= $this->AspitFood->hidden('sort', ['val' => $pattern['明細順区分']]); ?>
-            <?= $this->AspitFood->hidden('subtotalOutput', ['val' => $pattern['小計出力ﾌﾗｸﾞ']]); ?>
+            <?= $this->AspitFood->hidden('sort', ['val' => '0']); ?>
+            <?= $this->AspitFood->hidden('subtotalOutput', ['val' => '0']); ?>
+            <?= $this->AspitFood->hidden('totalOutput', ['val' => '0']); ?>
         <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">総合計出力</td>
-            <td colspan="4">
-                <div class="item-radio">
-                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
-                </div>
-            </td>
-        </tr>
         <?php if ($pattern['出力形式'] === "1"): ?>
             <?php //出力形式：メール本文の場合のみ　?>
             <tr>
