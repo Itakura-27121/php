@@ -71,7 +71,7 @@ SQL;
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('programId', $programId);
             $stmt->bindStrValue('mailAddress', $mailAddress);
-            $stmt->bindStrValue('fileName', $mailAddress);
+            $stmt->bindStrValue('fileName', $fileName);
             $stmt->bindIntValue('lineNumber', $lineNumber);
             $stmt->bindStrValue('kigyoName', $kigyoName);
             $stmt->bindStrValue('eigyoshoName', $eigyoshoName);
