@@ -59,6 +59,7 @@
  * @property {Object} genzairyoCondition
  * @property {Object} genzairyoGensanchiCondition
  * @property {Object} requiredItemCondition
+ * @property {Object} publicationStatusCondition
  * @property {Object} createDateTime
  * @property {Object} mode
  * @property {Object} kigyoCode
@@ -816,6 +817,7 @@ function asSaveCookie() {
     aspit.saveCookie("genzairyoCondition", $("[name=genzairyoCondition]:checked").val());
     aspit.saveCookie("genzairyoGensanchiCondition", $("[name=genzairyoGensanchiCondition]:checked").val());
     aspit.saveCookie("requiredItemCondition", $("[name=requiredItemCondition]:checked").val());
+    aspit.saveCookie("publicationStatusCondition", $("[name=publicationStatusCondition]:checked").val());
 }
 
 /**
@@ -836,6 +838,7 @@ function asLoadCookie() {
     $(searchForm.genzairyoCondition).val([aspit.loadCookie("genzairyoCondition", 1)]);
     $(searchForm.genzairyoGensanchiCondition).val([aspit.loadCookie("genzairyoGensanchiCondition", 1)]);
     $(searchForm.requiredItemCondition).val([aspit.loadCookie("requiredItemCondition", 0)]);
+    $(searchForm.publicationStatusCondition).val([aspit.loadCookie("publicationStatusCondition", 0)]);
 }
 
 /**
