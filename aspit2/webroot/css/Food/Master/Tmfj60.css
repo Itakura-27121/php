@@ -71,6 +71,11 @@ table.pattern-select-table thead tr td:nth-child(4) {
     display: inline-flex;
 }
 
+.outputType-text {
+    display: flex;
+    align-items: center;
+}
+
 /* テキストボタン(2文字用) */
 .patternEdit, .patternCopy, .patternDelete, .backToStep1, .addItem, .backToStep2, .backToStep3, .backToStep4 {
     width: 50px;

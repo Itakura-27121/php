@@ -40,7 +40,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">出力形式</td>
             <td>
                 <div class="action">
-                    <div>
+                    <div class="outputType-text">
                         <?php switch ($pattern['出力形式']) {
                             case '1': ?>
                                 メール本文
