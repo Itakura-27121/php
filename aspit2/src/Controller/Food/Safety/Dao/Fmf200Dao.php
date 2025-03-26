@@ -353,7 +353,7 @@ SQL;
             $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName] === '' ? 0 : $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
         $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
-        if (is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
+        if ($this->getAspitSession()->workUserType() !== UserType::MAKER || is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
             $stmt->bindStrValue('lastConfirmationDate10_11', '0');
         } else {
             $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);

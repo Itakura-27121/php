@@ -170,7 +170,7 @@ use App\View\AspitFoodView;
                     最終確認日から10-11か月経過した商品情報
                 </td>
                 <td>
-                    <?= $this->AspitFood->radio('lastConfirmationDate10_11AllShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知FLG_商品最終確認後10_11か月']]); ?>
+                    <?= $this->AspitFood->radio('lastConfirmationDate10_11AllShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabAllShohinInfo['通知FLG_商品最終確認後10_11か月']]); ?>
                 </td>
             </tr>
         <?php endif; ?>
