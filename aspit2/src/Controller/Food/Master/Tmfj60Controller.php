@@ -505,11 +505,13 @@ class Tmfj60Controller extends BaseAspitMasterController
         //・変数初期化処理
         $meisaiFormData = $this->request->getData();
         $dao = new Tmfj60Dao($this);
+        $idx = $meisaiFormData['hidIdx'];
+        $settingFlag = $meisaiFormData['hidSettingFlag'];
 
         //・更新処理
         try {
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
-            $dao->updateWorkFormula($meisaiFormData);
+            $settingFlag = $dao->updateWorkFormula($meisaiFormData);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '計算式を一時保存しました。';
             if ($meisaiFormData['hidItemName'] !== '') {
@@ -522,7 +524,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'idx', 'settingFlag'));
     }
 
 
