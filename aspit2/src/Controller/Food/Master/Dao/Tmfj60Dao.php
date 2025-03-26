@@ -320,16 +320,16 @@ SQL;
      * 計算式設定情報の更新処理。
      *
      * @param array $meisaiFormData
-     * @return void
+     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkFormula(array $meisaiFormData)
+    public function updateWorkFormula(array $meisaiFormData): int
     {
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
         //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除
         $this->logger->debug('Tmfj60Dao->deletePatternDetailCalculationWork：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]削除');
         $this->deletePatternDetailCalculationWork($meisaiFormData['hidCreateDateTime'], $meisaiFormData['hidItemCode']);
-
+        $settingFlag = 0;
         for ($colIndex = 1; $colIndex <= self::MAX_COL_INDEX; $colIndex++) {
             //計算入力値が非活性の場合、規定値をセット
             $meisaiFormData += ['calculationInput_' . $colIndex => '0'];
@@ -348,10 +348,12 @@ SQL;
                 //計算項目名が空白でない場合、[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録
                 $this->logger->debug('Tmfj60Dao->insertPatternDetailCalculationWorkFromFormData：[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]登録');
                 $this->insertPatternDetailCalculationWorkFromFormData($meisaiFormData, $formulaData);
+                $settingFlag = 1;
             } else {
                 break;
             }
         }
+        return $settingFlag;
     }
 
     /**
@@ -1103,8 +1105,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
-  項目CD
+SELECT DISTINCT
+  WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目CD
   , wk項目順
   , WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目型
   , 出力項目名
@@ -1117,12 +1119,17 @@ SELECT
   , WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.出力形式
   , MNT_売上報告ﾒｰﾙ項目.PDF出力可否
   , MNT_売上報告ﾒｰﾙ項目.CSV出力可否
+  , CASE WHEN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.項目CD > 0 THEN 1 ELSE 0 END AS 計算式設定ﾌﾗｸﾞ
 FROM WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細 WITH(NOLOCK)
   LEFT JOIN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ WITH(NOLOCK)
     ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.AspitId = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId
     AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ.作成日時 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時
   LEFT JOIN MNT_売上報告ﾒｰﾙ項目 WITH(NOLOCK)
     ON MNT_売上報告ﾒｰﾙ項目.項目名 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目名
+  LEFT JOIN WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式 WITH(NOLOCK)
+    ON WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.AspitId = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId
+    AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.作成日時 = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時
+    AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式.項目CD = WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.項目CD
 WHERE
   WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.AspitId = :aspitId
   AND WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細.作成日時 = :createDateTime

@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
                     asOnClick_loadLayerMailSamples();
                 } else if ($(this).hasClass("calculationConfig")) {
                     //ステップ３：計算式設定
-                    asOnClick_loadLayerFormulaSetting(this.id);
+                    asOnClick_loadLayerFormulaSetting(this);
                 }
                 break;
         }
@@ -795,6 +795,8 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
 
     if (vMoveFlag) {
         //ステップ４に進む場合
+
+        //項目選択必須
         let xCount = 0;
         xCount += $xHidPatternDetailListCnt.val() - 0;
         xCount += $("#hidAddCount").val() - 0;
@@ -802,6 +804,19 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
         if (xCount === 0) {
             alert("1つ以上選択してください。");
             return false;
+        }
+
+        //計算式設定必須
+        for (xIdx = 0; xIdx < $xHidPatternDetailListCnt.val(); xIdx++) {
+            if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
+                continue;
+            }
+            if ($("#hidItemType_" + xIdx).val() === "4") {
+                if ($("#loadLayerFormulaSetting_" + xIdx).data("set") === 0) {
+                    alert("計算式を設定してください");
+                    return false;
+                }
+            }
         }
     }
 
@@ -1259,17 +1274,19 @@ function as_loadLayerMailSamples(vData) {
 /**
  * loadLayerFormulaSettingボタン押下時処理。
  *
- * @param vIdx
+ * @param vObj
  */
-function asOnClick_loadLayerFormulaSetting(vIdx) {
+function asOnClick_loadLayerFormulaSetting(vObj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    let xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
-        "name": "hidItemName",
-        "value": $("#outputItemName_" + vIdx).val()
-    }];
+    let xIdx = $(vObj).data("key");
+    let xMergeData = [
+        {"name": "hidItemCode", "value": $("#hidItemCode_" + xIdx).val()},
+        {"name": "hidItemName", "value": $("#outputItemName_" + xIdx).val()},
+        {"name": "hidIdx", "value": xIdx},
+        {"name": "hidSettingFlag", "value": $(vObj).data("set")}
+    ];
 
     //レイヤ表示
     as_loadLayerFormulaSetting(aspit.getFormData(patternSelectForm, xMergeData, null));
@@ -1565,9 +1582,13 @@ function as_updateFormulaSetting(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {string} idx
+             * @property {int} settingFlag
              */
             aspit.closeLayer(1);
             asShowMainMessage(json.resultMessage);
+            //計算式設定済み
+            $("#loadLayerFormulaSetting_" + json.idx).data("set", json.settingFlag);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

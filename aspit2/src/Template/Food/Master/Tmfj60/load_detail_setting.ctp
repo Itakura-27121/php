@@ -146,7 +146,9 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php if ($row['項目型'] === "4"): ?>
-                        <div class="reset-criteria-button text-button action-text-button calculationConfig" id="<?= $key ?>">
+                        <div class="reset-criteria-button text-button action-text-button calculationConfig" id="loadLayerFormulaSetting_<?= $key ?>"
+                             data-key="<?= $key ?>"
+                             data-set="<?= h($row['計算式設定ﾌﾗｸﾞ']) ?>">
                             計算式設定
                         </div>
                     <?php else: ?>
