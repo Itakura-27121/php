@@ -233,7 +233,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             switch ($requestData["hidDakokuKubun"]) {
                 case DakokuKubun::IN: //出勤
                 case DakokuKubun::OUT: //退勤
-                case DakokuKubun::STORE_IN: //退店
+                case DakokuKubun::STORE_IN: //入店
                 case DakokuKubun::STORE_OUT: //退店
                 case DakokuKubun::REST_START: //休憩開始
                 case DakokuKubun::REST_END: //休憩終了
