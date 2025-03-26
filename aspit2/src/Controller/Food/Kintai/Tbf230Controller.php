@@ -605,8 +605,6 @@ class Tbf230Controller extends BaseDakokuController
                 $alertMessage["yesterday"] .= $kintaiMasterData["本日日付"] . "の打刻の場合はキャンセルを押下してください。";
             }
 
-            //選択した従業員情報の登録
-            $dao->insertEmployeeTimeRecorder($request["hidKigyoCode"], $realEmployeeCode, $request['hidSeverNowTime']);
             //従業員選択時のシステム日時を保持
             $selectedEmployeeDateTime = $request['hidSeverNowTime'];
 

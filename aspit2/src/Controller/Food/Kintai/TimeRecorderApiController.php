@@ -527,8 +527,6 @@ class TimeRecorderApiController extends BaseDakokuController
             $beforeInfo = $this->_getBeforeInfoOfSelectEmployeeData($request, $employeeCode, $request["Today"], $request["Yesterday"]);
             $data = [];
             $currentDateTime = date_create()->format('Y/m/d H:i:s');
-            //選択した従業員情報の登録
-            $tbf230Dao->insertEmployeeTimeRecorder($request["KigyoCode"], $employeeCode, $currentDateTime);
             try {
                 if ($beforeInfo["needAlertYesterdayOutDakoku"] !== "1") {
                     $data = $timeRecorderDao->selectTimeRecorderDisplayData($request["KigyoCode"], $request["TenpoCode"], $employeeCode, $request["Today"]);
