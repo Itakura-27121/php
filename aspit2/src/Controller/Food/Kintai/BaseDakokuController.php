@@ -102,7 +102,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         if ($requestData['retryCount'] > 0) {
             //実際のリトライの制御は呼び出し側（JS/ローカルタイムレコーダー）側で行う
-            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
+            $this->logger->info("打刻処理リトライ実行{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
         }
 
         //Step1・不正な要求かどうか判定（※Step2の前提）
