@@ -25,6 +25,7 @@ use App\Controller\Food\Api\Dao\AizeDao;
  * @version  Rev 23.12.28 V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262） by 吉田
  * @version  Rev 24.4.2   V2A9-855 タイムレコーダーの複数打刻制御の件（s-1262）L_タイムレコーダー打刻管理 キー違反対応 by 横尾
  * @version  Rev 24.4.24  V2A9-431 カウント機能のタイムレコーダー表示について by 鈴木隆士
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
 class Tbf230Dao extends TimeRecorderDao
 {
@@ -433,52 +434,7 @@ SQL;
         return $stmt->selectExistData();
     }
 
-    /**
-     * [L_タイムレコーダー打刻管理]登録
-     *
-     * @param string $kigyoCode              作業ユーザ企業CD
-     * @param string $employeeCode           選択した従業員の社員CD
-     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
-     * @return int
-     * @throws AspitDatabaseException
-     */
-    public function insertEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-MERGE INTO L_タイムレコーダー打刻管理 USING
-(select
-  :kigyoCode AS 企業CD
-, :employeeCode AS 社員CD
-, :selectDateTime AS 処理開始日時
-) AS TMP
-ON TMP.企業CD = L_タイムレコーダー打刻管理.企業CD
-AND TMP.社員CD = L_タイムレコーダー打刻管理.社員CD
-AND TMP.処理開始日時 = L_タイムレコーダー打刻管理.処理開始日時
-WHEN NOT MATCHED THEN
-INSERT
-( 企業CD
-, 社員CD
-, 処理開始日時
-, 処理済みフラグ
-)
-VALUES (
-TMP.企業CD
-,TMP.社員CD
-,TMP.処理開始日時
-, 0
-);
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
-
-        //INSERT実行
-        return $stmt->executeSql();
-    }
-#endregion
+    #endregion
 
 #region マスタ処理
     /**
@@ -595,7 +551,7 @@ SQL;
   [店舗CD] AS tenpoCode
  ,[店舗名称] AS tenpoName
  ,CASE WHEN [ｶｳﾝﾄ1名称] = ''
-       THEN 'ｶｳﾝﾄ1' 
+       THEN 'ｶｳﾝﾄ1'
        ELSE [ｶｳﾝﾄ1名称] END AS nameOfCount_1
  ,CASE WHEN [ｶｳﾝﾄ2名称] = ''
        THEN 'ｶｳﾝﾄ2'
@@ -788,68 +744,6 @@ SQL;
         $dao = new AizeDao($this->info);
         $apiData = $dao->selectAizeApiData($kigyoCode);
         return (int)$apiData['最大パターン登録数'];
-    }
-//endregion
-
-
-#region 確定処理
-    /**
-     * 処理済みフラグの取得処理
-     *
-     * @param string $kigyoCode              作業ユーザ企業CD
-     * @param string $employeeCode           選択した従業員の社員CD
-     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
-     * @return bool 処理済みフラグ＝0のデータが存在すればTrue
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectProcessedFlg(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- [処理済みフラグ]
- FROM [L_タイムレコーダー打刻管理] WITH(NOLOCK)
- WHERE [企業CD] = :kigyoCode
- AND [社員CD] = :employeeCode
- AND [処理開始日時] = :selectDateTime
- AND [処理済みフラグ] = 0
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
-
-        return $stmt->selectExistData();
-    }
-
-    /**
-     * [L_タイムレコーダー打刻管理]更新
-     *
-     * @param string $kigyoCode              作業ユーザ企業CD
-     * @param string $employeeCode           選択した従業員の社員CD
-     * @param string $selectEmployeeDateTime 従業員選択時のシステム日時
-     * @return int
-     * @throws AspitDatabaseException  DBエラー発生時
-     */
-    public function updateEmployeeTimeRecorder(string $kigyoCode, string $employeeCode, string $selectEmployeeDateTime): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE L_タイムレコーダー打刻管理 SET
- 処理済みフラグ = 1
-WHERE 企業CD = :kigyoCode
-AND 社員CD = :employeeCode
-AND 処理開始日時 = :selectDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('selectDateTime', $selectEmployeeDateTime);
-
-        //UPDATE実行
-        return $stmt->executeSql();
     }
 //endregion
 

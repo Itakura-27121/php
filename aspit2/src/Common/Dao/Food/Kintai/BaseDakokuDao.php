@@ -779,53 +779,6 @@ sql;
     }
 
     /**
-     * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直近２件の非エラー打刻データの検証処理。
-     *
-     * TimeRecorderDao->selectExistsCheckDakokuDifferTenpo()の移植実装
-     *
-     * 最新のデータ２件を検証(恐らく、現在打刻中のデータと、入店前の退店打刻)
-     * その二件に現在打刻中の店舗かつ退店が含まれたらエラー
-     * ※部署移動でエラー打刻だった場合でも、選択部署は変更されたまま(実績などはできない)
-     *
-     * @param string $kigyoCode       [企業CD]
-     * @param string $employeeCode    [社員CD]
-     * @param string $targetDate      [年月日]
-     * @param string $dakokuTenpoCode 打刻店舗CD
-     * @return bool true:ＯＫ、false:ＮＧ(退店店舗と部署移動店舗が同一)
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectValidateExistsSameTenpo(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuTenpoCode): bool
-    {
-        //カウント打刻を除く
-        $sql = <<<sql
-SELECT * FROM (
-    SELECT TOP 2 *
-    FROM B_ﾀｲﾑﾚｺｰﾀﾞｰF2018 WITH(NOLOCK)
-    WHERE 企業CD = :kigyoCode
-      AND 社員CD = :employeeCode
-      AND 年月日 = :targetDate
-      AND 処理ステータス <> 1
-      AND 打刻区分 NOT IN (8, 9, 10)
-    ORDER BY 打刻日時 DESC
-) AS TMP_ﾀｲﾑﾚｺｰﾀﾞｰ
-WHERE TMP_ﾀｲﾑﾚｺｰﾀﾞｰ.入力店舗CD = :tenpoCode
-   AND TMP_ﾀｲﾑﾚｺｰﾀﾞｰ.打刻区分 = 4
-sql;
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        $stmt->bindIntValue('employeeCode', $employeeCode);
-        $stmt->bindStrValue('targetDate', $targetDate);
-        $stmt->bindIntValue('tenpoCode', $dakokuTenpoCode);
-
-        if ($stmt->selectExistData()) {
-            return false;
-        } else {
-            //検証対象２件に『退店かつ店舗が部署移動店舗と同一』のレコードが無ければＯＫ
-            return true;
-        }
-    }
-
-    /**
      * [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]より、直前打刻データ取得処理。
      *
      * TimeRecorderDao->registerDakokuBusho()の移植実装
