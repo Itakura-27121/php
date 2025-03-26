@@ -1991,67 +1991,47 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
- SELECT DISTINCT
-   パターン.[ﾊﾟﾀｰﾝID]
- , パターン.[ﾊﾟﾀｰﾝ名]
- FROM
-   [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] AS パターン WITH (NOLOCK)
- WHERE
-   パターン.[企業区分] = :workUserType_1
- AND
-   パターン.[企業CD] = :workComCode_1
- AND
-   NOT EXISTS (
-     SELECT
-       1
-     FROM
-       (
-       SELECT
-        [ﾏｽﾀ識別CD]
-       , [項目連番]
-       FROM
-         [M_FDBﾏｽﾀ項目名管理] WITH (NOLOCK)
-       WHERE
-         [ﾁｪｯｸ_必須] = 1
-
-       UNION ALL
-
-       SELECT
-         [ﾏｽﾀ識別CD]
-       , [項目連番]
-       FROM
-         [M_FDB商品情報条件設定_必須項目] WITH (NOLOCK)
-       WHERE
-         [企業区分] = :workUserType_2
-       AND
-         [企業CD] = :workComCode_2
-       ) AS 必須項目
-     WHERE
-       NOT EXISTS (
-         SELECT
-           1
-         FROM
-           [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] AS TMPパターン明細 WITH (NOLOCK)
-         WHERE
-           TMPパターン明細.[ﾊﾟﾀｰﾝID] = パターン.[ﾊﾟﾀｰﾝID]
-         AND
-           TMPパターン明細.[ﾏｽﾀ識別CD] = 必須項目.[ﾏｽﾀ識別CD]
-         AND
-           TMPパターン明細.[項目連番] = 必須項目.[項目連番]
-       )
-   )
- ORDER BY
-   パターン.[ﾊﾟﾀｰﾝID]
+ SELECT
+   [ﾊﾟﾀｰﾝID] AS パターンID
+ , [ﾊﾟﾀｰﾝ名] AS パターン名
+ FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ WHERE [企業区分] = :workUserType
+ AND [企業CD] = :kigyoCode
+ AND NOT EXISTS
+ (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
+  AND NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+  )
+ ) AND NOT EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
+  WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
+  AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD]
+  AND EXISTS
+  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  )
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+  )
+ )
+ ORDER BY [ﾊﾟﾀｰﾝID]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-
-        $stmt->bindIntValue("workUserType_1", $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue("workUserType_2", $this->getAspitSession()->workUserType());
-
-        $stmt->bindIntValue("workComCode_1", $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue("workComCode_2", $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue("workUserType", $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue("kigyoCode", $this->getAspitSession()->workComCode());
 
         try {
             return $stmt->selectKeyValueData();
@@ -2128,11 +2108,11 @@ WHERE
 SQL;
         if ($requestData['downloadPatternCondition'] === '4') {
             return [
-                'ﾊﾟﾀｰﾝID' => $requestData['patternId'],
+                'ﾊﾟﾀｰﾝID'  => $requestData['patternId'],
                 'ﾊﾟﾀｰﾝ名'  => $requestData['patternName'],
-                'ﾌｧｲﾙ形式'  => '0',
-                '出力形式'    => '0',
-                '出力時刻'    => ''
+                'ﾌｧｲﾙ形式' => '0',
+                '出力形式' => '0',
+                '出力時刻' => ''
             ];
         }
 
@@ -2983,8 +2963,8 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]と[WM_FDB商品情報出力条件_○○] の削除処理。
      *
-     * @param string    $shoriId       処理ID
-     * @param array     $tableNameList 削除テーブル名
+     * @param string $shoriId       処理ID
+     * @param array  $tableNameList 削除テーブル名
      * @return int 削除行数
      * @throws AspitDatabaseException DBエラー発生時
      */
