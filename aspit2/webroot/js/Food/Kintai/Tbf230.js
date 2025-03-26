@@ -1830,11 +1830,8 @@ function asExecuteDakoku() {
 function asUpdateDakokuData(vData, vRetryCount, vStep) {
     let xIsRetryable = false;
     let xData = [...vData];
-    if (vStep) {
-        xData.push({"name": "step", "value": vStep});
-    } else {
-        xData.push({"name": "step", "value": 0});
-    }
+    const xRequestStep = (vStep ? vStep : 0);
+    xData.push({"name": "step", "value": xRequestStep});
     xData.push({"name": "retryCount", "value": vRetryCount});
     xData.push({"name": "remainingRetry", "value": (vRetryCount < RETRY_MAX_COUNT ? 1 : 0)});
 
@@ -1887,15 +1884,16 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
                     aspit.closeLoadingWait();
                     break;
                 default:
-                    if (jsonData["resultData"]["step"] - 0 < 999 && vRetryCount < RETRY_MAX_COUNT) {
+                    const resultStep = jsonData["resultData"]["step"] - 0;
+                    if (resultStep < 999 && vRetryCount < RETRY_MAX_COUNT) {
                         //エラー・リトライ可
                         xIsRetryable = true;
                         let xRetryCount = vRetryCount + 1;
-                        let xNextStep = vStep;
-                        if (vStep < jsonData["resultData"]["step"]) {
+                        let xNextStep = xRequestStep;
+                        if (xRequestStep < resultStep) {
                             //進捗あり→リトライカウントをリセット＆次回のstepを進める（※進捗無しの場合前回のstepを継続）
                             xRetryCount = 1;
-                            xNextStep = jsonData["resultData"]["step"];
+                            xNextStep = resultStep;
                         }
                         asUpdateDakokuData(vData, xRetryCount, xNextStep);
                     } else {
