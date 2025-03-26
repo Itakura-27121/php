@@ -88,8 +88,13 @@ use App\View\AspitFoodView;
                     <div>□全店売上---</div>
                 <?php endif; ?>
                 <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
-                    <div><?= $meisaiFormData['outputItemName_' . $i] ?>：【<?= $meisaiFormData['itemName_' . $i] ?>
-                        】<?= $meisaiFormData['suffix_' . $i] ?></div>
+                    <div>
+                        <?= $meisaiFormData['outputItemName_' . $i] ?>
+                        <?php if ($meisaiFormData['hidItemType_' . $i] !== "3"): ?>
+                            ：【<?= $meisaiFormData['itemName_' . $i] ?>
+                            】<?= $meisaiFormData['suffix_' . $i] ?>
+                        <?php endif; ?>
+                    </div>
                 <?php endfor; ?>
             </div>
             <div id="ranking-area">
