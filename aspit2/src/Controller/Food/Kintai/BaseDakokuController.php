@@ -102,7 +102,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         if ($requestData['retryCount'] > 0) {
             //実際のリトライの制御は呼び出し側（JS/ローカルタイムレコーダー）側で行う
-            $this->logger->debug("バッチ起動リトライ{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
+            $this->logger->info("打刻処理リトライ実行{$requestData['retryCount']}回目：Step＝{$requestData['step']}");
         }
 
         //Step1・不正な要求かどうか判定（※Step2の前提）
@@ -230,9 +230,24 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $this->logger->error("validateDakokuRequest:打刻区分が設定されていません。");
                 return [false, $errorResultData];
             }
-            if (!in_array($requestData["hidDakokuKubun"], DakokuKubun::getValueList())) {
-                $this->logger->error("validateDakokuRequest:打刻区分が不正です。：{$requestData["hidDakokuKubun"]}");
-                return [false, $errorResultData];
+            switch ($requestData["hidDakokuKubun"]) {
+                case DakokuKubun::IN: //出勤
+                case DakokuKubun::OUT: //退勤
+                case DakokuKubun::STORE_IN: //入店
+                case DakokuKubun::STORE_OUT: //退店
+                case DakokuKubun::REST_START: //休憩開始
+                case DakokuKubun::REST_END: //休憩終了
+                case DakokuKubun::REST_MINUTE: //休憩(分数指定)
+                case DakokuKubun::COUNT1: //カウント1
+                case DakokuKubun::COUNT2: //カウント2
+                case DakokuKubun::COUNT3: //カウント3
+                case DakokuKubun::BUSHO: //部署移動
+                    //ＯＫ
+                    break;
+                default:
+                    //ＮＧ
+                    $this->logger->error("validateDakokuRequest:打刻区分が不正です。：{$requestData["hidDakokuKubun"]}");
+                    return [false, $errorResultData];
             }
 
             //OK
