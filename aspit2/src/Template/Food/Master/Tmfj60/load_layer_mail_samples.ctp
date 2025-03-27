@@ -63,7 +63,7 @@ use App\View\AspitFoodView;
                                 【<?= $meisaiFormData['itemName_' . $i] ?>】
                             <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
                                 <?php /*固定文字列*/ ?>
-                                <?= $meisaiFormData['outputItemName_' . $i] ?>
+                                <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                             <?php else: ?>
                                 <?php /*その他*/ ?>
                                 <?= $meisaiFormData['outputItemName_' . $i] ?>
@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
                                 【<?= $meisaiFormData['itemName_' . $i] ?>】
                             <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
                                 <?php /*固定文字列*/ ?>
-                                <?= $meisaiFormData['outputItemName_' . $i] ?>
+                                <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                             <?php else: ?>
                                 <?php /*その他*/ ?>
                                 <?= $meisaiFormData['outputItemName_' . $i] ?>
@@ -137,7 +137,7 @@ use App\View\AspitFoodView;
                             【<?= $meisaiFormData['itemName_' . $i] ?>】
                         <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
                             <?php /*固定文字列*/ ?>
-                            <?= $meisaiFormData['outputItemName_' . $i] ?>
+                            <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                         <?php else: ?>
                             <?php /*その他*/ ?>
                             <?= $meisaiFormData['outputItemName_' . $i] ?>
@@ -148,15 +148,18 @@ use App\View\AspitFoodView;
                 <?php endfor; ?>
             </div>
             <div id="ranking-area">
-                <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
-                    <div>====================================<br>
-                        【ランキング出力(単日売上金額順)】
-                    </div>
-                <?php endif; ?>
-                <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
-                    <div>====================================<br>
-                        【ランキング出力(累計売上金額順)】
-                    </div>
+                <?php if ($meisaiFormData['salesRanking_1day'] === "1" || $meisaiFormData['salesRanking_total'] === "1"): ?>
+                    <div>====================================</div>
+                    <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
+                        <div><br>
+                            【ランキング出力(単日売上金額順)】
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
+                        <div><br>
+                            【ランキング出力(累計売上金額順)】
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
             <?php /*▲▲▲ここまでパターン設定内容出力部▲▲▲*/ ?>
