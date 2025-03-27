@@ -1216,7 +1216,7 @@ function asOnClick_loadLayerMailSamples() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_loadDetailSettingForm(true)) {
+    if (!afValidate_loadDetailSettingForm(false)) {
         return;
     }
 
