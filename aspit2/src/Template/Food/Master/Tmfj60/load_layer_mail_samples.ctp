@@ -48,8 +48,6 @@ use App\View\AspitFoodView;
                     <div> 客単価：9,999</div>
                     <div> 予算比：999.99</div>
                     <div> 月度期間の予算比</div>
-                </div>
-                <div class="mail-samples-fix">
                     ====================================
                 </div>
             <?php endif; ?>
@@ -58,27 +56,72 @@ use App\View\AspitFoodView;
             <?php if ($meisaiFormData['totalOutput'] === "1"): ?>
                 <div id="pattern-setting-area">
                     <div>■総合計</div>
-                    <div>総売上：99,999</div>
-                    <div>純売上：99,999</div>
-                    <div>予算：999,999</div>
-                    <div>組数：999</div>
-                    <div>客数：99</div>
-                    <div>割引金額：9,999</div>
-                    <div>値引金額：9,999</div>
+                    <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
+                        <div>
+                            <?php if ($meisaiFormData['hidItemType_' . $i] === "2"): ?>
+                                <?php /*複数行文字列*/ ?>
+                                【<?= $meisaiFormData['itemName_' . $i] ?>】
+                            <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
+                                <?php /*固定文字列*/ ?>
+                                <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
+                            <?php else: ?>
+                                <?php /*その他*/ ?>
+                                <?= $meisaiFormData['outputItemName_' . $i] ?>
+                                ：【<?= $meisaiFormData['itemName_' . $i] ?>
+                                】<?= $meisaiFormData['suffix_' . $i] ?>
+                            <?php endif; ?>
+                        </div>
+                    <?php endfor; ?>
                     <div>-------------------------------------------------</div>
                 </div>
             <?php endif; ?>
             <?php /*▲▲▲ここまで総合計出力部▲▲▲*/ ?>
+            <?php /*▼▼▼小計出力部▼▼▼*/ ?>
+            <?php if ($meisaiFormData['subtotalOutput'] === "1"): ?>
+                <div class="mail-samples-fix">
+                    <?php if ($meisaiFormData['sort'] === "1"): ?>
+                        <div>■業態：（【業態CD】）【業態名称】　計</div>
+                    <?php else: ?>
+                        <div>■地区：（【地区CD】）【地区名称】　計</div>
+                    <?php endif; ?>
+                    <div>月度累計</div>
+                    <div>&nbsp;&nbsp;純売上(税抜)：9,999,999</div>
+                    <div>&nbsp;&nbsp;客数：9,999,999</div>
+                    <div>&nbsp;&nbsp;客単価：9,999,999</div>
+                    <div>&nbsp;&nbsp;予算比：9,999,999</div>
+                    <div>&nbsp;&nbsp;月度期間の予算比</div>
+                </div>
+                <div id="pattern-setting-area">
+                    <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
+                        <div>
+                            <?php if ($meisaiFormData['hidItemType_' . $i] === "2"): ?>
+                                <?php /*複数行文字列*/ ?>
+                                【<?= $meisaiFormData['itemName_' . $i] ?>】
+                            <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
+                                <?php /*固定文字列*/ ?>
+                                <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
+                            <?php else: ?>
+                                <?php /*その他*/ ?>
+                                <?= $meisaiFormData['outputItemName_' . $i] ?>
+                                ：【<?= $meisaiFormData['itemName_' . $i] ?>
+                                】<?= $meisaiFormData['suffix_' . $i] ?>
+                            <?php endif; ?>
+                        </div>
+                    <?php endfor; ?>
+                    <div>-------------------------------------------------</div>
+                </div>
+            <?php endif; ?>
+            <?php /*▲▲▲ここまで小計出力部▲▲▲*/ ?>
             <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
             <?php if ($meisaiFormData['hidOutputUnitKubun'] === "1"): ?>
                 <div class="mail-samples-fix">
                     <div>●【店舗CD】：【店舗名称】</div>
                     <div>月度累計</div>
-                    <div> 純売上(税抜)：9,999,999</div>
-                    <div> 客数：9,999,999</div>
-                    <div> 客単価：9,999,999</div>
-                    <div> 予算比：9,999,999</div>
-                    <div> 月度期間の予算比</div>
+                    <div>&nbsp;&nbsp;純売上(税抜)：9,999,999</div>
+                    <div>&nbsp;&nbsp;客数：9,999,999</div>
+                    <div>&nbsp;&nbsp;客単価：9,999,999</div>
+                    <div>&nbsp;&nbsp;予算比：9,999,999</div>
+                    <div>&nbsp;&nbsp;月度期間の予算比</div>
                 </div>
             <?php endif; ?>
             <?php /*▲▲▲ここまで店舗単位出力の場合の固定部▲▲▲*/ ?>
@@ -89,8 +132,15 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
                 <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
                     <div>
-                        <?= $meisaiFormData['outputItemName_' . $i] ?>
-                        <?php if ($meisaiFormData['hidItemType_' . $i] !== "3"): ?>
+                        <?php if ($meisaiFormData['hidItemType_' . $i] === "2"): ?>
+                            <?php /*複数行文字列*/ ?>
+                            【<?= $meisaiFormData['itemName_' . $i] ?>】
+                        <?php elseif ($meisaiFormData['hidItemType_' . $i] === "3"): ?>
+                            <?php /*固定文字列*/ ?>
+                            <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
+                        <?php else: ?>
+                            <?php /*その他*/ ?>
+                            <?= $meisaiFormData['outputItemName_' . $i] ?>
                             ：【<?= $meisaiFormData['itemName_' . $i] ?>
                             】<?= $meisaiFormData['suffix_' . $i] ?>
                         <?php endif; ?>
@@ -98,15 +148,18 @@ use App\View\AspitFoodView;
                 <?php endfor; ?>
             </div>
             <div id="ranking-area">
-                <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
-                    <div>====================================<br>
-                        【ランキング出力(単日売上金額順)】
-                    </div>
-                <?php endif; ?>
-                <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
-                    <div>====================================<br>
-                        【ランキング出力(累計売上金額順)】
-                    </div>
+                <?php if ($meisaiFormData['salesRanking_1day'] === "1" || $meisaiFormData['salesRanking_total'] === "1"): ?>
+                    <div>====================================</div>
+                    <?php if ($meisaiFormData['salesRanking_1day'] === "1"): ?>
+                        <div><br>
+                            【ランキング出力(単日売上金額順)】
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($meisaiFormData['salesRanking_total'] === "1"): ?>
+                        <div><br>
+                            【ランキング出力(累計売上金額順)】
+                        </div>
+                    <?php endif; ?>
                 <?php endif; ?>
             </div>
             <?php /*▲▲▲ここまでパターン設定内容出力部▲▲▲*/ ?>
@@ -115,7 +168,7 @@ use App\View\AspitFoodView;
                 ====================================<br>
                 ※99:99時点の内容となります。通信環境やデータ取込有無によりデータが<br>反映されていない場合があります。
             </div>
-            <div class="mail-samples-fix">
+            <div class="mail-samples-endFix">
                 ご利用ありがとうございました<br>
                 *************************************<br>
                 ** お問い合わせにつきましては、<br>
