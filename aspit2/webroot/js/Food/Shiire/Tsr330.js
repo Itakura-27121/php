@@ -2472,6 +2472,7 @@ function asChangeMeisaiOutputContentsMethod_k() {
             $(searchForm.subtotalBumonCheckBox_k).prop("checked", false);
             $(searchForm.subtotalEigyoushoCheckBox_k).prop("disabled", false);
             $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
+            $(searchForm.subtotalVoucherCheckBox_k).prop("disabled", false);
             asChangeSubtotalTenpoCheckBox_k();
             break;
     }
