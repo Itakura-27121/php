@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
                 <div class="cell_field"></div>
                 <div>:固定出力分につき、編集不可</div>
             </div>
-            <div class="mail-samples-fix">
+            <div class="mail-samples-endFix">
                 9999年99月99日 99:99時点の最新の売上情報です。
             </div>
             <?php /*▼▼▼店舗単位出力の場合の固定部▼▼▼*/ ?>
@@ -127,9 +127,6 @@ use App\View\AspitFoodView;
             <?php /*▲▲▲ここまで店舗単位出力の場合の固定部▲▲▲*/ ?>
             <?php /*▼▼▼パターン設定内容出力部▼▼▼*/ ?>
             <div id="pattern-setting-area">
-                <?php if ($meisaiFormData['hidOutputUnitKubun'] === "2"): ?>
-                    <div>□全店売上---</div>
-                <?php endif; ?>
                 <?php for ($i = 0; $i < $meisaiFormData['meisaiCount']; $i++): ?>
                     <div>
                         <?php if ($meisaiFormData['hidItemType_' . $i] === "2"): ?>

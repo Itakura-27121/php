@@ -391,7 +391,7 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
             ];
         if ($meisaiFormData['sort'] === '0' || $meisaiFormData['sort'] === '3') {
-            $meisaiFormData['subtotalOutput'] = '1';
+            $meisaiFormData['subtotalOutput'] = '0';
         }
         $resultCode = CODE_SUCCESSFUL;
 
