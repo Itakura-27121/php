@@ -12,7 +12,6 @@ use App\Common\Enum\ConnectionNo;
 use App\Common\Enum\Food\Kintai\DakokuKubun;
 use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
-use App\Common\Enum\Food\Kintai\WorkKubunType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnimplementedException;
@@ -1152,38 +1151,16 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                 // [B_勤怠実績F]の登録/更新
                 if ($bKintaiData) {
-                    if ($dakokuKubun === DakokuKubun::STORE_IN) {
-                        //入店打刻の場合、更新項目が無ければ[B_勤怠実績F]を更新しない
-                        $updateBKintai = false;
-                        switch ($bKintaiData["勤務種別"]) {
-                            case WorkKubunType::REST:
-                            case WorkKubunType::HOLIDAY:
-                                //勤務区分が"休暇"・"休日"の場合、[B_勤怠実績F]を更新
-                                $updateBKintai = true;
-                        }
-                        if ($restTimeList['restTimeFrom'] > '' || $restTimeList['restTimeTo'] > '') {
-                            //休憩アリならば、[B_勤怠実績F]を更新
-                            $updateBKintai = true;
-                        }
-                        if ($employeeInfo->getTenpoCode() === $dakokuTenpoCode && $employeeInfo->getBushoCode() === $dakokuBushoCode) {
-                            //打刻と所属が同一の場合、[B_勤怠実績F]を更新
-                            $updateBKintai = true;
-                        }
+                    if ($restTimeList['restTimeFrom'] > '') {
+                        // 休憩開始時間の登録が必要な場合
+                        $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
+                    } elseif ($restTimeList['restTimeTo'] > '') {
+                        // 休憩終了時間のみの登録の場合
+                        $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                     } else {
-                        $updateBKintai = true;
+                        $targetIdx = 0;
                     }
-                    if ($updateBKintai) {
-                        if ($restTimeList['restTimeFrom'] > '') {
-                            // 休憩開始時間の登録が必要な場合
-                            $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
-                        } elseif ($restTimeList['restTimeTo'] > '') {
-                            // 休憩終了時間のみの登録の場合
-                            $targetIdx = $this->getRestToEnableIndex($bKintaiData);
-                        } else {
-                            $targetIdx = 0;
-                        }
-                        $dao->updateBKintaiDataF($requestData, $employeeInfo, $bKintaiData, $restTimeList, $targetIdx);
-                    }
+                    $dao->updateBKintaiDataF($requestData, $employeeInfo, $bKintaiData, $restTimeList, $targetIdx);
                 } else {
                     $dao->insertBKintaiDataF($requestData, $employeeInfo, $restTimeList);
                 }
