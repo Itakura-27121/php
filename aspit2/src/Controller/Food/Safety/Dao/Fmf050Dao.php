@@ -2025,6 +2025,11 @@ SQL;
    AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
   )
  )
+ AND NOT EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH (NOLOCK)
+  WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+  AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = 9
+ )
  ORDER BY [ﾊﾟﾀｰﾝID]
 SQL;
 
