@@ -1873,9 +1873,6 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
                         aspit.closeLoadingWait();
                     }
                     break;
-                case 1:
-                case 2:
-                case 3:
                 case 4:
                     //致命的エラー：画面操作不可にする
                     $("#unknownMessageLayer").removeClass("display-none");
@@ -1913,6 +1910,9 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
             return;
         }
         , error: function () { // Ajaxエラー時処理
+            //致命的エラー：画面操作不可にする
+            $("#unknownMessageLayer").removeClass("display-none");
+            $(".critical-message").html("通信エラーが発生しました。画面を読み込みなおしてください。");
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
