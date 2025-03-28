@@ -1153,11 +1153,21 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 // [B_勤怠実績F]の登録/更新
                 if ($bKintaiData) {
                     if ($dakokuKubun === DakokuKubun::STORE_IN) {
-                        if ($bKintaiData["勤務種別"] === WorkKubunType::REST || $bKintaiData["勤務種別"] === WorkKubunType::HOLIDAY) {
-                            //入店打刻の場合、勤務区分が"休暇"・"休日"の場合のみ[B_勤怠実績F]を更新
+                        //入店打刻の場合、更新項目が無ければ[B_勤怠実績F]を更新しない
+                        $updateBKintai = false;
+                        switch ($bKintaiData["勤務種別"]) {
+                            case WorkKubunType::REST:
+                            case WorkKubunType::HOLIDAY:
+                                //勤務区分が"休暇"・"休日"の場合、[B_勤怠実績F]を更新
+                                $updateBKintai = true;
+                        }
+                        if ($restTimeList['restTimeFrom'] > '' || $restTimeList['restTimeTo'] > '') {
+                            //休憩アリならば、[B_勤怠実績F]を更新
                             $updateBKintai = true;
-                        } else {
-                            $updateBKintai = false;
+                        }
+                        if ($employeeInfo->getTenpoCode() === $dakokuTenpoCode && $employeeInfo->getBushoCode() === $dakokuBushoCode) {
+                            //打刻と所属が同一の場合、[B_勤怠実績F]を更新
+                            $updateBKintai = true;
                         }
                     } else {
                         $updateBKintai = true;
