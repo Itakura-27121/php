@@ -40,6 +40,7 @@ use App\Controller\Food\Master\Tmf480Controller;
  * @version  Rev 19.12.24 保守対応・No.67 企業食材一覧で条件絞込み時のレスポンス対応 by 吉村
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
+ * @version  Rev 25.3.28  V2A9-1212  【依頼】全仕入先食材マスタCSVダウンロード（help-13564） by 川村
  */
 class Tmf480Dao extends BaseAspitFoodDao
 {
@@ -1825,13 +1826,13 @@ SQLPARTS;
   AND [M_業態別食材終了日設定].[業態CD] = [M_店舗].[業態CD]
   AND [M_業態別食材終了日設定].[企業食材CD] = [M_業者企業食材].[企業食材CD]
  LEFT JOIN [M_使用食材選択]
-   AS 使用食材選択_業態 WITH(NOLOCK)
+   AS 使用食材選択_業態 WITH(NOLOCK, INDEX(IDX_M_使用食材選択1))
    ON 使用食材選択_業態.[企業CD] = [M_店舗].[企業CD]
   AND 使用食材選択_業態.[KeyCD] = [M_店舗].[業態CD]
   AND 使用食材選択_業態.[区分] = 0
   AND 使用食材選択_業態.[企業食材CD] = [M_業者企業食材].[企業食材CD]
  LEFT JOIN [M_使用食材選択]
-   AS 使用食材選択_店舗 WITH(NOLOCK)
+   AS 使用食材選択_店舗 WITH(NOLOCK, INDEX(IDX_M_使用食材選択1))
    ON 使用食材選択_店舗.[企業CD] = [M_店舗].[企業CD]
   AND 使用食材選択_店舗.[KeyCD] = [M_店舗].[店舗CD]
   AND 使用食材選択_店舗.[区分] = 1
