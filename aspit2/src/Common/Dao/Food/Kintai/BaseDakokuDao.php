@@ -1043,9 +1043,11 @@ sql;
         $updateItemList = ['[部署CD] = :bushoCode'];
 
         //可変の更新項目
+        $executeUpdate = false;
         $earlyDelayTime = '0';
         switch ($requestData["hidDakokuKubun"]) {
             case DakokuKubun::IN:
+                $executeUpdate = true;
                 $updateItemList[] = '[打刻出勤時間] = :workDateTimeFrom';
                 $updateItemList[] = '[出勤時間] = :workTimeFrom';
                 $parameterInfoList->addStrValue('workDateTimeFrom', $requestData['dakokuDateTime']->format('Y/m/d H:i'));
@@ -1054,6 +1056,7 @@ sql;
                 $earlyDelayTime = $this->selectDelayTimeByDakokuIn($requestData, $employeeInfo);
                 break;
             case DakokuKubun::OUT:
+                $executeUpdate = true;
                 $updateItemList[] = '[打刻退勤時間] = :workDateTimeTo';
                 $updateItemList[] = '[退勤時間] = :workTimeTo';
                 $parameterInfoList->addStrValue('workDateTimeTo', $requestData['dakokuDateTime']->format('Y/m/d H:i'));
@@ -1064,23 +1067,27 @@ sql;
         }
         if ($earlyDelayTime > 0) {
             //遅刻早退がある場合、勤務区分と遅刻早退時間を更新
+            $executeUpdate = true;
             $updateItemList[] = '[勤務区分] = :workKubun';
             $updateItemList[] = '[遅刻早退時間] = [遅刻早退時間] + :earlyDelayTime';
             $parameterInfoList->addIntValue('workKubun', $this->selectEarlyDelayWorkKubun($requestData, $employeeInfo));
             $parameterInfoList->addDecValue('earlyDelayTime', $earlyDelayTime);
         } elseif ($bKintaiData['勤務種別'] === WorkKubunType::REST || $bKintaiData["勤務種別"] === WorkKubunType::HOLIDAY) {
             //既存の勤務種別が休暇or休日の場合、勤務区分を0にリセット
+            $executeUpdate = true;
             $updateItemList[] = '[勤務区分] = 0';
         }
         if ($restTimeList) {
             //休憩がある場合登録
             if ($restTimeList['restTimeFrom'] > '') {
+                $executeUpdate = true;
                 $updateItemList[] = "[打刻休憩{$targetIdx}開始時間] = :restDateTimeFrom";
                 $updateItemList[] = "[休憩{$targetIdx}開始時間] = :restTimeFrom";
                 $parameterInfoList->addStrValue('restDateTimeFrom', $restTimeList['restDateTimeFrom']);
                 $parameterInfoList->addStrValue('restTimeFrom', $restTimeList['restTimeFrom']);
             }
             if ($restTimeList['restTimeTo'] > '') {
+                $executeUpdate = true;
                 $updateItemList[] = "[打刻休憩{$targetIdx}終了時間] = :restDateTimeTo";
                 $updateItemList[] = "[休憩{$targetIdx}終了時間] = :restTimeTo";
                 $parameterInfoList->addStrValue('restDateTimeTo', $restTimeList['restDateTimeTo']);
@@ -1089,6 +1096,7 @@ sql;
         }
         if ($employeeInfo->getTenpoCode() === $requestData["hidTenpoCode"] && $employeeInfo->getBushoCode() === $requestData["hidChangeBushoCode"]) {
             //打刻と所属が同一の場合、カウントを登録
+            $executeUpdate = true;
             $updateItemList[] = '[ｶｳﾝﾄ1] = [ｶｳﾝﾄ1] + :count1';
             $updateItemList[] = '[ｶｳﾝﾄ2] = [ｶｳﾝﾄ2] + :count2';
             $updateItemList[] = '[ｶｳﾝﾄ3] = [ｶｳﾝﾄ3] + :count3';
@@ -1096,13 +1104,15 @@ sql;
             $parameterInfoList->addIntValue('count2', $requestData["hidCount2"]);
             $parameterInfoList->addIntValue('count3', $requestData["hidCount3"]);
         }
-        $sql = str_replace('[部署CD] = :bushoCode', implode(',', $updateItemList), $sql);
+        if ($executeUpdate) {
+            $sql = str_replace('[部署CD] = :bushoCode', implode(',', $updateItemList), $sql);
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        //UPDATE実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindParameterInfoList($parameterInfoList);
+            //UPDATE実行
+            $stmt->executeSql();
+        }
     }
 
     //region 遅刻早退計算用のサブルーチン
