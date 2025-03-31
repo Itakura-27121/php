@@ -61,7 +61,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * 'hidDakokuKubun'              => 打刻区分
      * 'hidDakokuTime'               => 打刻日時（yyyy/MM/dd HH:mm）
      * 'hidRoundTime'                => まるめ時間（HH:mm）
-     * 'hidBushoCode'                => 部署CD
      * 'hidChangeBushoCode'          => 変更部署CD
      * 'hidSwitchTime'               => 日付切り替え時間
      * 'hidSwitchKubun'              => 休憩時間まるめ区分
@@ -113,6 +112,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         }
         $requestData['targetDate'] = date_create_immutable($requestData['targetDate'])->format('Y/m/d');
         $requestData['dakokuDateTime'] = date_create_immutable($requestData['hidDakokuTime']);
+
+        //Step1.5・リクエストデータの変更前部署CDは信頼ならないので、直前処理済み打刻の部署CDをここで取得して上書きする
+        $requestData['hidBushoCode'] = $dao->selectBeforeBushoCodeFromBTimeRecorder($requestData);
 
         //Step2・打刻登録トランザクション
         if ($requestData["step"] <= 2) {
