@@ -373,6 +373,19 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             //OK
             return [true, []];
         } catch (AspitException $e) {
+            if ($e->getCode() == CODE_SQL_DUPLICATE_KEY) {
+                //キー重複が起きるのは『INSERT INTO [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]』限定。意図しない連打ケースとして扱う。
+                $this->logger->error("executeTransInsertDakoku：多重打刻検出につき処理中断。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$requestData['dakokuDateTime']}】");
+                $errorResultData = [
+                    'resultCode'    => DakokuResultCode::INVALID_DAKOKU_REPEATED,
+                    'resultMessage' => '',
+                    'exeKicked'     => false,
+                    'shoriId'       => '',
+                    'batchId'       => '',
+                    'step'          => 999,
+                ];
+                return [false, $errorResultData];
+            }
             $message = 'executeTransInsertDakoku:打刻登録トランザクションに失敗しました。';
             if ($requestData["remainingRetry"] || $requestData['step'] < 2) {
                 $message .= 'リトライを実施します。';
