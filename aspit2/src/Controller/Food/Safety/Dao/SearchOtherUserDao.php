@@ -396,7 +396,7 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
-,CASE WHEN [M_ユーザ].[店舗CD] > 0 THEN [M_仕入先営業所].[営業所名称] ELSE [M_ユーザ].[企業名称] END AS 所属名称
+,CASE WHEN [M_ユーザ].[店舗CD] > 0 THEN [M_仕入先営業所].[営業所名称] ELSE [M_仕入先].[仕入先名称] END AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
