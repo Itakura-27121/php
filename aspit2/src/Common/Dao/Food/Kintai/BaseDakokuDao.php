@@ -15,6 +15,7 @@ use App\Common\Enum\Food\Kintai\WorkKubunType;
 use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\Food\Kintai\KintaiMaster;
@@ -48,6 +49,44 @@ class BaseDakokuDao extends KintaiDao
     {
         parent::__construct($info);
     }
+
+    //region 不具合回避目的のパッチ実装
+
+    /**
+     * 直前処理済み打刻の部署CD取得処理。
+     *
+     * これをリクエストデータの変更前部署CDとして扱うことで不具合を回避する。
+     * 不具合回避目的のパッチ実装のため、例外を投げない。
+     *
+     * @param array $requestData 打刻処理リクエストデータ
+     * @return string 直前処理済み打刻の部署CD
+     */
+    public function selectBeforeBushoCodeFromBTimeRecorder(array $requestData): string
+    {
+        try {
+            $bTimeRecorderLastDataFinished = $this->selectBTimeRecorderLastFinished($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"], $requestData["targetDate"]);
+            if ($bTimeRecorderLastDataFinished && $bTimeRecorderLastDataFinished['入力部署CD'] > 0) {
+                return $bTimeRecorderLastDataFinished['入力部署CD'];
+            } else {
+                //非エラーの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]無しの場合は、所属部署を取得
+                $sql = <<<SQL
+SELECT
+ CASE WHEN [新店舗開始日] >= :targetDate THEN [新部署CD] ELSE [部署CD] END AS 部署CD
+ FROM [M_社員] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+SQL;
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+                $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+                $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+                return $stmt->selectFirstData();
+            }
+        } catch (AspitException $ignore) {
+        }
+        return $requestData['hidBushoCode'];
+    }
+    //endregion
 
     //region executeTransInsertDakoku()関連メソッド
 
