@@ -71,7 +71,7 @@ class BaseDakokuDao extends KintaiDao
                 //非エラーの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]無しの場合は、所属部署を取得
                 $sql = <<<SQL
 SELECT
- CASE WHEN [新店舗開始日] >= :targetDate THEN [新部署CD] ELSE [部署CD] END AS 部署CD
+ CASE WHEN [新店舗開始日] <= :targetDate THEN [新部署CD] ELSE [部署CD] END AS 部署CD
  FROM [M_社員] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
  AND [社員CD] = :employeeCode
