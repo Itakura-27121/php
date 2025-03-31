@@ -42,19 +42,6 @@ $getRequiredIcon = function (array $column): string {
 };
 
 /**
- * [M_FDBﾏｽﾀ項目名管理].[必須項目]を元に必須アイコンを返却する（グループヘッダー用）
- *
- * @param array $column [M_FDBﾏｽﾀ項目名管理]
- * @return string input要素(HTML)
- */
-$getRequiredIconHeader = function (array $column): string {
-    if ($column['必須項目'] === '1') {
-        return $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon-header']);
-    }
-    return '';
-};
-
-/**
  * [M_FDBﾏｽﾀ項目名管理].[要素]を元にinput要素を返却する
  *
  * @param Fmf020FdbData $fdbData  FDB情報アイテムクラス
@@ -670,7 +657,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($colspan) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area flexbox-flex-start">
-                                    <?= $getRequiredIconHeader($item); ?>
                                     <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
@@ -1011,7 +997,6 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
                             <td class="criteria-cell-label table-cell-center" colspan="<?= h($fdbImage->getColspanOfCategory()) ?>">
                                 <?= h($groupContents) ?>
                                 <div class="header-sticky-area flexbox-flex-start">
-                                    <?= $getRequiredIconHeader($item); ?>
                                     <div id="actionEnableImage_<?= h($categoryKey) ?>"
                                          class="category-additional-button text-button <?= h($isExistImage ? 'display-none' : '') ?>"
                                          data-image-kubun="<?= h($category['ｶﾃｺﾞﾘｰCD']) ?>">
