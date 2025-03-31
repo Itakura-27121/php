@@ -1424,7 +1424,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     "作業店舗名：{$aspitSession->workBrcName()}",
                     '',
                     "対象社員CD：{$requestData["hidEmployeeCode"]}",
-                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i:s')}",
+                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i')}",
                     '打刻種類：' . DakokuKubun::getText($requestData["hidDakokuKubun"]),
                 ]);
             }
@@ -1503,7 +1503,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     "作業店舗名：{$aspitSession->workBrcName()}",
                     '',
                     "対象社員CD：{$requestData['hidEmployeeCode']}",
-                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i:s')}",
+                    "打刻日時：{$requestData['dakokuDateTime']->format('Y/m/d H:i')}",
                     '打刻種類：' . DakokuKubun::getText($requestData['hidDakokuKubun']),
                 ]);
             }
