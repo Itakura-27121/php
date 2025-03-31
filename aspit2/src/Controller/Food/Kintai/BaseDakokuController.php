@@ -1394,6 +1394,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $dao->insertTankaTimeConfig($kigyoCode, $dakokuTenpoCode, $targetDate, self::RESTRICTED_LOGON_KEY);
 
                 //[WB_勤怠実績ﾃﾞｰﾀ更新F]への登録
+                $dao->setRestrictedLogonKey(self::RESTRICTED_LOGON_KEY);
                 $dao->insertWorkKintaiDataUpdate_for_preCallKickExeKintai2Batch($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $tenpoCode, $bushoCode);
 
                 //OK
