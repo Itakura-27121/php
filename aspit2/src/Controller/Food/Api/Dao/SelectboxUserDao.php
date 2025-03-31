@@ -144,7 +144,7 @@ class SelectboxUserDao extends BaseSelectboxDao
                 $sql = <<<SQL
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
-,ISNULL([M_仕入先営業所].[営業所名称], [M_仕入先].[仕入先名称]) AS 所属名称
+,[M_仕入先営業所].[営業所名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 LEFT JOIN [M_仕入先] WITH(NOLOCK)
