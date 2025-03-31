@@ -49,6 +49,7 @@ use Exception;
  * @version  Rev 20.8.12  No.33 【インテック様案件】メニュー刷新に伴うリダイレクト処理追加（s-982） by 鈴木
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  * @version  Rev 23.9.2   V2A9-1013 商品情報検索 ユーザ判定仕様の変更（s-1313） by 村山
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
 class AspitAuthComponent extends Component
 {
@@ -1140,7 +1141,7 @@ class AspitAuthComponent extends Component
 
         //・ログオン情報取得→SESSIONに設定
         $logonInfo = $dao->selectLogonInfoByRestrictedAspitId($restrictedAspitId);
-        $logonInfo['AspitID'] = $restrictedLogonKey;
+        $logonInfo['AspitID'] = $restrictedAspitId;
         $sessionUpdate = date_create()->format('YmdHis');
         $aspitSession = new AspitSession($session);
         $aspitSession->writeByLogonTable($logonInfo, $sessionUpdate);
