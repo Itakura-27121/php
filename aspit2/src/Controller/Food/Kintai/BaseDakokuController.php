@@ -733,15 +733,16 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
 
                     if ($bKintaiData) {
-                        //・休憩時間の重複？
                         switch ($dakokuKubun) {
                             case DakokuKubun::REST_START:
                                 $restTimeFrom = $roundTime;
                                 $restTimeTo = '';
+                                $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
                                 break;
                             case DakokuKubun::REST_END:
                                 $restTimeFrom = '';
                                 $restTimeTo = $roundTime;
+                                $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                                 break;
                             case DakokuKubun::REST_MINUTE:
                                 $minutes = $requestData["hidRestMinuteSumMinutes"];
@@ -757,34 +758,13 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                         $restTimeTo = date_create_immutable("$targetDate $roundTime:00")->modify("+$minutes minute")->format('H:i');
                                         break;
                                 }
+                                $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
                                 break;
                             default:
                                 throw new AspitUnimplementedException();
                         }
 
-                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
-                            $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
-                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
-                            return [false, $errorResultData];
-                        }
-
                         //・休憩回数上限による休憩打刻不可？
-                        if ($restTimeFrom === "" && $restTimeTo !== "") {
-                            // 休憩終了時間のみの登録の場合
-                            $targetIdx = $this->getRestToEnableIndex($bKintaiData);
-                            if ($targetIdx > 0 && !$this->validateRestTimeInclude($bKintaiData["休憩{$targetIdx}開始時間"], $restTimeTo, $bKintaiData)) {
-                                $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                                $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                                $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
-                                $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
-                                return [false, $errorResultData];
-                            }
-                        } else {
-                            // 休憩開始時間の登録が必要な場合
-                            $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
-                        }
                         if ($targetIdx === 0) {
                             $this->logger->error("validateDakokuData：休憩回数上限による休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
@@ -793,17 +773,37 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             return [false, $errorResultData];
                         }
 
-                        if ($restTimeFrom === "" && $restTimeTo !== '') {
-                            //・対になる休憩開始打刻無し？
-                            if ($restRoundKubun === '1' || $restRoundKubun === '2') {
-                                if ($bKintaiData["打刻休憩{$targetIdx}開始時間"] === "") {
-                                    $this->logger->error("validateDakokuData：対になる休憩開始打刻が存在しないため休憩終了データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                                    $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                                    $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_WITHOUT_REST_START;
-                                    $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
-                                    return [false, $errorResultData];
-                                }
+                        if ($dakokuKubun === DakokuKubun::REST_END) {
+                            //休憩終了打刻の場合
+                            switch ($employeeInfo->getRestRoundKubun()) {
+                                case '1': //前
+                                case '2': //後
+                                    //・対になる休憩開始打刻無し？
+                                    if ($bKintaiData["打刻休憩{$targetIdx}開始時間"] === "") {
+                                        $this->logger->error("validateDakokuData：対になる休憩開始打刻が存在しないため休憩終了データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_WITHOUT_REST_START;
+                                        $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                                        return [false, $errorResultData];
+                                    }
+
+                                    //休憩終了打刻の場合、休憩開始～休憩終了の時刻を算出しなおす
+                                    $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                                    list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo(substr($bKintaiData["打刻休憩{$targetIdx}開始時間"], 11, 5), $requestData['dakokuDateTime']->format('H:i'), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                    break;
+                                default: //0:前後
+                                    $restTimeFrom = $bKintaiData["休憩{$targetIdx}開始時間"];
+                                    break;
                             }
+                        }
+
+                        //・休憩時間の重複？
+                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
+                            $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                            $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                            $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
+                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                            return [false, $errorResultData];
                         }
                     }
                     break;
