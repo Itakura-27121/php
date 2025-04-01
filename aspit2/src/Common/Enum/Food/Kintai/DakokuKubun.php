@@ -21,7 +21,7 @@ final class DakokuKubun
     const IN = "1";
     /** 退勤 */
     const OUT = "2";
-    /** 退店 */
+    /** 入店 */
     const STORE_IN = "3";
     /** 退店 */
     const STORE_OUT = "4";
