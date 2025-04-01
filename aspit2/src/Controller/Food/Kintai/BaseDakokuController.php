@@ -1097,6 +1097,9 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $bushoCode = $employeeInfo->getBushoCode(); //所属部署CD
                 $dakokuTimeWithoutSec = $requestData['dakokuDateTime']->format('Y/m/d H:i');
 
+                // [B_勤怠実績F]データ取得
+                $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
+
                 //休憩の場合、開始～終了の時間を取得
                 $restTimeList = ['restTimeFrom' => '', 'restDateTimeFrom' => '', 'restTimeTo' => '', 'restDateTimeTo' => ''];
                 $bTimeRecorderPairStoreOut = [];
@@ -1108,6 +1111,22 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     case DakokuKubun::REST_END:
                         $restTimeList['restTimeTo'] = $roundTime;
                         $restTimeList['restDateTimeTo'] = $dakokuTimeWithoutSec;
+                        if ($bKintaiData) {
+                            switch ($employeeInfo->getRestRoundKubun()) {
+                                case '1': //前
+                                case '2': //後
+                                    //休憩開始～休憩終了を改めて求める
+                                    $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                                    $restTimeList['restDateTimeFrom'] = $bKintaiData["打刻休憩{$targetIdx}開始時間"];
+                                    list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo(substr($restTimeList['restDateTimeFrom'], 11, 5), substr($restTimeList['restDateTimeTo'], 11, 5), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                    $restTimeList['restTimeFrom'] = $restTimeFrom;
+                                    $restTimeList['restTimeTo'] = $restTimeTo;
+                                    break;
+                                default: //0:前後
+                                    //そのままで良い
+                                    break;
+                            }
+                        }
                         break;
                     case DakokuKubun::REST_MINUTE:
                         $minutes = $requestData["hidRestMinuteSumMinutes"];
@@ -1147,9 +1166,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 }
 
                 //◆◆◆ [B_勤怠実績F] ◆◆◆
-
-                // [B_勤怠実績F]データ取得
-                $bKintaiData = $dao->selectBKintai($kigyoCode, $employeeCode, $targetDate);
 
                 // [B_勤怠実績F]の登録/更新
                 if ($bKintaiData) {
