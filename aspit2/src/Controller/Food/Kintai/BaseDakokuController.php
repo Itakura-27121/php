@@ -224,7 +224,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             }
             //例）「2025/03/14 13:08:08」のような年月日時分秒フォーマットかどうか確認
             if (!$this->validateDateTimeFormat($requestData["hidDakokuTime"], 'Y/m/d H:i:s')) {
-                $this->logger->error("validateDakokuRequest:打刻時刻が設定が不正です。");
+                $this->logger->error("validateDakokuRequest:打刻時刻の設定が不正です。");
                 return [false, $errorResultData];
             }
             if ($requestData["hidDakokuKubun"] === '') {
