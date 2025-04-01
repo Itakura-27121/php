@@ -628,7 +628,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：不正な出勤打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_START_WORK_DAKOKU;
-                            $errorResultData['resultMessage'] = 'データ不正のため出勤打刻できません。';
+                            $errorResultData['resultMessage'] = '出退勤または休憩登録済みのため、出勤打刻できません。';
                             return [false, $errorResultData];
                         }
                     }
@@ -657,7 +657,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：事前の打刻がないため、入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_BEFOREHAND;
-                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        $errorResultData['resultMessage'] = '退店打刻が無いため、入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
@@ -666,7 +666,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_STORE_OUT;
-                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        $errorResultData['resultMessage'] = '退店打刻が無いため、入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
@@ -675,7 +675,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;
-                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        $errorResultData['resultMessage'] = '退店打刻と同じ店舗には入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
@@ -684,7 +684,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT;
-                        $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                        $errorResultData['resultMessage'] = '退店打刻が不正なため、入店打刻できません。';
                         return [false, $errorResultData];
                     }
 
@@ -839,7 +839,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため部署移動不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_DIFFERENT_STORE;
-                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = 'この店舗での事前打刻が見つからないため部署移動打刻できません。';
                             return [false, $errorResultData];
                         }
                     }
@@ -853,7 +853,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：事前の打刻がないため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_WITHOUT_BEFOREHAND;
-                        $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                        $errorResultData['resultMessage'] = '事前打刻が見つからないため部署移動打刻できません。';
                         return [false, $errorResultData];
                     }
 
@@ -863,7 +863,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
-                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = '退店打刻と同じ店舗には部署移動打刻できません。';
                             return [false, $errorResultData];
                         }
 
@@ -872,7 +872,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
-                            $errorResultData['resultMessage'] = 'データ不正のため部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = '同じ部署には部署移動打刻できません。';
                             return [false, $errorResultData];
                         }
                     }
