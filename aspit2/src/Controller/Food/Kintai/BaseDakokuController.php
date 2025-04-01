@@ -354,7 +354,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     $dateInterval->h === 0 &&
                     $dateInterval->i === 0 &&
                     $dateInterval->s === 0 &&
-                    $dateInterval->f < 100000) {
+                    $dateInterval->f < 0.1) {
                     //差が100ms未満→連打を検出：[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]登録についてはこのまま行うが、後続処理を行わないように中断する。
                     //※意図しない連打と考えられるため応答を返さない＝resultMessageは空
                     $this->logger->error("executeTransInsertDakoku：多重打刻検出につき処理中断。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
