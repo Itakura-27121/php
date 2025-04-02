@@ -31,6 +31,7 @@ use App\Common\Utility\NumberUtility;
  * @version  Rev 20.5.25  No.131 PHP発注画面への「お気に入り」機能と「単価」列の追加（s-1061） by 吉村
  * @version  Rev 21.9.3   No.261 発注支援機能の強化（s-1122） by 鈴木
  * @version  Rev 22.3.10  No.318 レスポンス向上対応（s-1144） by 松尾
+ * @version  Rev 25.4.2   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
  */
 class Thf020Dao extends HacchuDao
 {
@@ -508,8 +509,8 @@ SQL;
             $result = [];
             foreach ($list as $item) {
                 $result += [$item['表示順CD'] => [
-                    '表示順名称'  => $item['表示順名称'],
-                    '表示順SQL' => $item['表示順SQL'],
+                    '表示順名称' => $item['表示順名称'],
+                    '表示順SQL'  => $item['表示順SQL'],
                 ]];
             }
             return $result;
@@ -916,17 +917,61 @@ SQL;
     }
 
     /**
-     * 部門-発注分類の存在チェック
+     * 店舗の部門存在判定検証処理
+     *
+     * 部門CDが0の時に呼び出す想定
+     * 部門マスタが存在するならば、部門の指定は必須なので不正
+     *
+     * @param array $formData
+     * @return bool 店舗の部門存在有無
+     *
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function validateExistsBumon(array $formData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_部門] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+   AND [終了日付] = CONVERT(Varchar, GETDATE(), 111)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 部門CDと発注分類CDとの妥当性検証処理
+     *
+     * 部門CDと発注分類CDの両方が指定された時に呼び出す想定
+     * 部門CDによって発注分類CDが制限されるケースで、定義外の組み合わせならば不正
      *
      * @param array $formData
      * @return bool 部門-発注分類の存在有無
      *
      * @throws AspitDatabaseException DBエラー時
      */
-    public function checkExistsBumonHacchuBunrui(array $formData): bool
+    public function validateBumonHacchuBunrui(array $formData): bool
     {
         //SQL構築
         $sql = <<<SQL
+SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+ WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = :kigyoCode
+   AND [M_発注ｺﾝﾄﾛｰﾙ].[発注分類表示制御使用ﾌﾗｸﾞ_部門] = 1
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        if ($stmt->selectExistData()) {
+            //検査続行
+            //SQL構築
+            $sql = <<<SQL
 SELECT * FROM [M_部門発注分類選択] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [店舗CD] = :tenpoCode
@@ -934,16 +979,18 @@ SELECT * FROM [M_部門発注分類選択] WITH(NOLOCK)
    AND [発注分類CD] = :hacchuBunruiCode
    AND [業店判断ﾌﾗｸﾞ] = :tenpoGyotaiKubun
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
-        $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
-        $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunruiCode']);
-        // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
-        $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
+            $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
+            $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunruiCode']);
+            // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
+            $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
 
-        return $stmt->selectExistData();
+            return $stmt->selectExistData();
+        }
+        return true;
     }
 
     /**
@@ -982,7 +1029,7 @@ SQL;
         if (!$bumonDataList) {
             $bumonDataList = [
                 0 => [
-                    '部門CD' => '0',
+                    '部門CD'   => '0',
                     '部門名称' => '',
                 ],
             ];
@@ -1336,42 +1383,42 @@ SQL;
                             //$paramListにワークテーブル登録用のパラメータを溜め込む
                             array_push($paramList, [
                                 '作成日時'               => $createDateTime,
-                                'AspitID'            => $this->getAspitID(),
-                                '企業CD'               => $this->getAspitSession()->workComCode(),
-                                '店舗CD'               => $formData['tenpoCode'],
-                                '部門CD'               => $zenBumonData['部門CD'],
-                                '納品日'                => $deliveryPossibleData->getNouhinDate(),
+                                'AspitID'                => $this->getAspitID(),
+                                '企業CD'                 => $this->getAspitSession()->workComCode(),
+                                '店舗CD'                 => $formData['tenpoCode'],
+                                '部門CD'                 => $zenBumonData['部門CD'],
+                                '納品日'                 => $deliveryPossibleData->getNouhinDate(),
                                 '指定科目CD'             => $formData['hidShiteiKamokuCD'],
                                 '企業食材CD'             => $shokuzaiData['企業食材CD'],
                                 '業者食材CD'             => $shokuzaiData['業者食材CD'],
-                                '食材名'                => $shokuzaiData['企業食材名称'],
-                                '食材ｶﾅ名'              => $shokuzaiData['企業食材ｶﾅ名称'],
-                                '規格'                 => $shokuzaiData['規格'],
-                                '入数'                 => $shokuzaiData['入数'],
-                                '発注量制限数'             => $shokuzaiData['発注量制限数'],
+                                '食材名'                 => $shokuzaiData['企業食材名称'],
+                                '食材ｶﾅ名'               => $shokuzaiData['企業食材ｶﾅ名称'],
+                                '規格'                   => $shokuzaiData['規格'],
+                                '入数'                   => $shokuzaiData['入数'],
+                                '発注量制限数'           => $shokuzaiData['発注量制限数'],
                                 '発注単位'               => $shokuzaiData['発注単位'],
                                 '単価単位'               => $shokuzaiData['単価単位'],
                                 '発注単価'               => $tempHacchuTanka,
-                                '単価'                 => $tempTanka,
-                                '仕入先CD'              => $shokuzaiData['配送部門CD'] === '0' ? $shokuzaiData['仕入先CD'] : '0',
+                                '単価'                   => $tempTanka,
+                                '仕入先CD'               => $shokuzaiData['配送部門CD'] === '0' ? $shokuzaiData['仕入先CD'] : '0',
                                 '配送部門CD'             => $shokuzaiData['配送部門CD'],
                                 '仕入先名'               => $shokuzaiData['仕入先配送部門名称'],
-                                '営業所CD'              => $deliveryPattern->getEigyoshoCode() === '' ? '0' : $deliveryPattern->getEigyoshoCode(),
-                                '大分類CD'              => $shokuzaiData['大分類CD'],
+                                '営業所CD'               => $deliveryPattern->getEigyoshoCode() === '' ? '0' : $deliveryPattern->getEigyoshoCode(),
+                                '大分類CD'               => $shokuzaiData['大分類CD'],
                                 '大分類名'               => $shokuzaiData['大分類名称'],
-                                '科目CD'               => $shokuzaiData['科目CD'],
-                                '中分類CD'              => $shokuzaiData['中分類CD'],
+                                '科目CD'                 => $shokuzaiData['科目CD'],
+                                '中分類CD'               => $shokuzaiData['中分類CD'],
                                 '中分類名'               => is_null($shokuzaiData['中分類名称']) ? '' : $shokuzaiData['中分類名称'],
                                 '発注分類CD'             => $shokuzaiData['発注分類CD'],
                                 '優先順位'               => $shokuzaiData['優先順位'],
-                                '食材表示指定色'            => $shokuzaiData['食材表示指定色'],
-                                '配送ﾊﾟﾀｰﾝCD'          => $shokuzaiData['配送ﾊﾟﾀｰﾝCD'],
+                                '食材表示指定色'         => $shokuzaiData['食材表示指定色'],
+                                '配送ﾊﾟﾀｰﾝCD'            => $shokuzaiData['配送ﾊﾟﾀｰﾝCD'],
                                 '配送ﾊﾟﾀｰﾝ名称'          => $shokuzaiData['配送ﾊﾟﾀｰﾝ名称'],
-                                '発注日'                => $deliveryPossibleData->getHacchuSouteiDate(),
-                                'ﾕｰｻﾞID'             => $this->getAspitSession()->logonUserId(),
+                                '発注日'                 => $deliveryPossibleData->getHacchuSouteiDate(),
+                                'ﾕｰｻﾞID'                 => $this->getAspitSession()->logonUserId(),
                                 '小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ' => $shokuzaiData['小数発注ﾌﾗｸﾞ_ﾃｷｽﾄﾎﾞｯｸｽ'],
-                                '小数発注ﾌﾗｸﾞ_部門集計'      => $shokuzaiData['小数発注ﾌﾗｸﾞ_部門集計'],
-                                '小分け入力ﾌﾗｸﾞ'          => $shokuzaiData['小分け入力ﾌﾗｸﾞ'],
+                                '小数発注ﾌﾗｸﾞ_部門集計'  => $shokuzaiData['小数発注ﾌﾗｸﾞ_部門集計'],
+                                '小分け入力ﾌﾗｸﾞ'         => $shokuzaiData['小分け入力ﾌﾗｸﾞ'],
                             ]);
                         }
                         /* ＼__________[ 部門ごとのループ ]__________／ */
@@ -2874,7 +2921,7 @@ SQL;
         // 数量項目の算出方法を置換する
         $sqlHacchuAmount1 = 'ROUND([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数] + 0.49, 0)';
         $sqlHacchuAmount2 = '[dbo].[fn_金額計算_小数端数処理]([WH_発注入力更新2018].[自動計算分] / [WH_発注入力更新2018].[入数], 2, 2)';
-        
+
         if ($ceilFlag === '1') {
             $sql = str_replace('___HACCHU_AMOUNT___', $sqlHacchuAmount1, $sql);
         } else {
