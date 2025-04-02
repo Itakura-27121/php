@@ -512,22 +512,15 @@ SQL;
     }
 
     /**
-     * 最新打刻か否かの検証処理
+     * 処理済み最新[打刻日時]の取得処理。
      *
-     * ・最新でない場合ＮＧ
-     *
-     * @param string $kigyoCode      [企業CD]
-     * @param string $employeeCode   [社員CD]
-     * @param string $targetDate     [年月日]
-     * @param string $dakokuDateTime 打刻日時
-     * @param string $dakokuKubun    打刻区分
-     * @param string $roundTime      まるめ時間
-     * @param string $switchTime     日付切り替え時間
-     * @return bool true:ＯＫ、false:ＮＧ(最新ではない)
-     * @throws AspitDatabaseArgumentException
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @return string 処理済み最新[打刻日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidateLatest(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $dakokuKubun, string $roundTime, string $switchTime): bool
+    public function selectLatestDakokuDateTime(string $kigyoCode, string $employeeCode, string $targetDate): string
     {
         //SQL構築
         $sql = <<<'SQL'
@@ -544,36 +537,30 @@ SQL;
         $stmt->bindIntValue('employeeCode', $employeeCode);
         $stmt->bindStrValue('targetDate', $targetDate);
 
-        //単一項目取得
         try {
-            $tmpDateTime = $stmt->selectFirstData();
-            if ($dakokuDateTime < $tmpDateTime) {
-                return false;
-            }
+            //単一項目取得
+            return $stmt->selectFirstData();
         } catch (AspitNoRecordException $e) {
-            //検証処理継続
+            return '0000/00/00 00:00:00';
         }
+    }
 
-        // まるめ時間が指定無しの場合 ⇒ この時点でチェックＯＫ
-        if ($roundTime === "") {
-            return true;
-        }
-
-        // 打刻区分がカウント・部署移動の場合 ⇒ この時点でチェックＯＫ
-        switch ($dakokuKubun) {
-            case DakokuKubun::COUNT1:
-            case DakokuKubun::COUNT2:
-            case DakokuKubun::COUNT3:
-            case DakokuKubun::BUSHO:
-                return true;
-        }
-
+    /**
+     * 勤怠実績・応援実績の時間リスト取得処理
+     *
+     * @param string $kigyoCode    [企業CD]
+     * @param string $employeeCode [社員CD]
+     * @param string $targetDate   [年月日]
+     * @param string $switchTime   日付切り替え時間
+     * @return array [出勤時間, 退勤時間, 休憩1開始時間, 休憩1終了時間, 休憩2開始時間, 休憩2終了時間, 休憩3開始時間, 応援開始時間, 応援終了時間]
+     * @throws AspitDatabaseArgumentException
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectKintaiOuenTimeList(string $kigyoCode, string $employeeCode, string $targetDate, string $switchTime): array
+    {
         //SQL構築
         $sql = <<<'SQL'
-SELECT B_勤怠実績F.企業CD
-     , B_勤怠実績F.社員CD
-     , B_勤怠実績F.年月日
-     , IsNull(B_勤怠実績F.出勤時間, '') AS 出勤時間
+SELECT IsNull(B_勤怠実績F.出勤時間, '') AS 出勤時間
      , IsNull(B_勤怠実績F.退勤時間, '') AS 退勤時間
      , IsNull(B_勤怠実績F.休憩1開始時間, '') AS 休憩1開始時間
      , IsNull(B_勤怠実績F.休憩1終了時間, '') AS 休憩1終了時間
@@ -619,46 +606,9 @@ SQL;
 
         try {
             //１行の全項目取得
-            $ret = $stmt->selectFirstRow();
-            if ($ret["出勤時間"] !== "") {
-                // 出勤時間との大小比較 (まるめ<出勤時間も日跨ぎ打刻と判断)
-                if ($ret["年月日"] < substr($dakokuDateTime, 0, 10)
-                    || $roundTime < $ret["出勤時間"]) {
-                    // 日跨ぎ打刻の場合
-                    if ($switchTime < $ret["出勤時間"]) {
-                        // 出勤時間が日付切替時間以降の場合
-                        if ($ret["出勤時間"] < $roundTime) {
-                            // 出勤時間 < 打刻まるめ時間 の場合 ⇒ 最新打刻ではない
-                            return false;
-                        }
-                    }
-                } else {
-                    // 日跨ぎ打刻ではない場合
-                    //※既存移植したが、この下の条件がtrueになることが無いためコメントアウト
-                    //if ($roundTime < $ret["出勤時間"]) {
-                    //    // 打刻まるめ時間 < 出勤時間 の場合 ⇒ 最新打刻ではない
-                    //    return false;
-                    //}
-                }
-                foreach ($ret as $key => $value) {
-                    if ($key === "企業CD" || $key === "社員CD" || $key === "年月日" || $key === "出勤時間") {
-                        continue;
-                    }
-                    // 出勤時間を日付切替時間として他の日付との大小比較
-                    // 出勤・入店なしカウント打刻時に入店時間に'99:99'が入る場合はスキップ
-                    if ($value !== "" && $value !== "0" && $value !== "99:99") {
-                        if (DateTimeUtility::compareTime($value, $roundTime, $ret["出勤時間"]) > 0) {
-                            return false;
-                        }
-                    }
-
-                }
-            }
-            //OK
-            return true;
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            //レコード無しはOK
-            return true;
+            return [];
         }
     }
 
