@@ -968,10 +968,11 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
-        if ($stmt->selectExistData()) {
-            //検査続行
-            //SQL構築
-            $sql = <<<SQL
+        if (!$stmt->selectExistData()) return true;
+
+        //M_発注ｺﾝﾄﾛｰﾙが存在する場合、検査続行
+        //SQL構築
+        $sql = <<<SQL
 SELECT * FROM [M_部門発注分類選択] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [店舗CD] = :tenpoCode
@@ -979,18 +980,17 @@ SELECT * FROM [M_部門発注分類選択] WITH(NOLOCK)
    AND [発注分類CD] = :hacchuBunruiCode
    AND [業店判断ﾌﾗｸﾞ] = :tenpoGyotaiKubun
 SQL;
-            //プリペアドステートメント
-            $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
-            $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
-            $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunruiCode']);
-            // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
-            $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
+        $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
+        $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunruiCode']);
+        // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
+        $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
 
-            return $stmt->selectExistData();
-        }
-        return true;
+        return $stmt->selectExistData();
+
     }
 
     /**

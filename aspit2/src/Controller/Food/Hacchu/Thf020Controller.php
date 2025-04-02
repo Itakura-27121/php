@@ -603,8 +603,8 @@ class Thf020Controller extends BaseAspitHacchuController
                     if ($meisaiFormData['bumonCode'] == '0') {
                         //店舗の部門存在判定検証処理
                         if (!$thf020Dao->validateExistsBumon($meisaiFormData)) {
-                            $this->logger->error("部門の指定は必須です。");
-                            $resultMessage = "部門の指定は必須です。";
+                            $this->logger->error("Thf020Controller->loadView02：部門の指定は必須です。");
+                            $resultMessage = $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '部門');
                             $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
                             return;
                         }
@@ -615,7 +615,7 @@ class Thf020Controller extends BaseAspitHacchuController
                             && $meisaiFormData['hacchuBunruiCode'] !== '99999') {
                             //部門CDと発注分類CDとの妥当性検証処理
                             if (!$thf020Dao->validateBumonHacchuBunrui($meisaiFormData)) {
-                                $this->logger->error('選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
+                                $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
                                 $resultMessage = "選択した部門で該当の発注分類は選択できません。\n発注条件設定からやり直してください。";
                                 $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
                                 return;
