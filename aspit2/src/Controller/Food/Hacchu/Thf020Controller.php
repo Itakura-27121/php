@@ -616,7 +616,7 @@ class Thf020Controller extends BaseAspitHacchuController
                             //部門CDと発注分類CDとの妥当性検証処理
                             if (!$thf020Dao->validateBumonHacchuBunrui($meisaiFormData)) {
                                 $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
-                                $resultMessage = "選択した部門で該当の発注分類は選択できません。\n発注条件設定からやり直してください。";
+                                $resultMessage = $this->getMessage(CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI);
                                 $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
                                 return;
                             }
