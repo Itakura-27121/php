@@ -60,6 +60,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 23.11.17 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） isChoai()を追加 by 吉村
  * @version  Rev 24.8.19  V2A9-956 ASPITシステム 画面毎の利用頻度収集機能追加の件（s-1288） by 吉村
  * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 吉村
+ * @version  Rev 25.4.2   V2A9-1112 チャットボット、Fullstarのユーザー名連携の改修 （s-1358） by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
@@ -283,18 +284,28 @@ abstract class BaseAspitFoodController extends BaseAspitController
 
         //・チャットボット・fullstar用の情報を取得
         $dao = new MntServiceUseByProgramDao($this);
+        $userTypeNameList = [
+            UserType::ASPIT       => 'システム管理者',
+            UserType::SHIIRE      => '仕入先',
+            UserType::HONBU       => '企業本部',
+            UserType::TENPO       => '企業店舗',
+            UserType::SVR         => 'ＳＶＲ',
+            UserType::MAKER       => 'メーカー',
+            UserType::SEIKYU_ONLY => '請求のみ利用',
+        ];
         list ($useChatbot, $chatbotId) = $dao->select($this->getProgramId(), MntServiceUseByProgramDao::chatbot);
         list ($useFullstar, $fullstarId) = $dao->select($this->getProgramId(), MntServiceUseByProgramDao::fullstar);
         $this->addJsBoolParameter('useChatbot', $useChatbot);
         $this->addJsBoolParameter('useFullstar', $useFullstar);
         $this->addJsStringParameter('CHATBOT_ID', $chatbotId);
-        $this->addJsStringParameter('CHATBOT_LG_ID', '');
+        $this->addJsStringParameter('CHATBOT_LG_ID', "{$aspitSession->logonUserType()}_{$userTypeNameList[$aspitSession->logonUserType()]}_{$aspitSession->logonComCode()}_{$aspitSession->logonComName()}_{$aspitSession->logonUserId()}_{$aspitSession->logonUserName()}");
         $this->addJsStringParameter('FULLSTAR_ID', $fullstarId);
-        $this->addJsStringParameter('FULLSTAR_USER_UUID', 'ユーザーのUUID');
-        $this->addJsStringParameter('FULLSTAR_COMPANY_NAME', 'ユーザーの会社名');
-        $this->addJsStringParameter('FULLSTAR_USER_NAME', 'ユーザーの氏名');
-        $this->addJsStringParameter('FULLSTAR_USER_EMAIL', 'ユーザーのEmail');
-        $this->addJsStringParameter('FULLSTAR_PLAN_NAME', 'ユーザーのプラン名');
+        $this->addJsStringParameter('FULLSTAR_USER_UUID', "{$aspitSession->logonComCode()}_{$aspitSession->logonUserId()}");
+        $this->addJsStringParameter('FULLSTAR_COMPANY_NAME', "{$aspitSession->logonComCode()}_{$aspitSession->logonComName()}");
+        $this->addJsStringParameter('FULLSTAR_USER_NAME', $aspitSession->logonUserName());
+        $this->addJsStringParameter('FULLSTAR_USER_EMAIL', 'dummy@example.com');
+        $this->addJsStringParameter('FULLSTAR_PLAN_NAME', 'plan');
+        $this->addJsStringParameter('FULLSTAR_TAG', "{$aspitSession->logonUserType()}_{$userTypeNameList[$aspitSession->logonUserType()]}");
 
         //・AspitFoodViewとaspit_foodレイアウトを指定
         $this->viewBuilder()->setClassName('AspitFood');
