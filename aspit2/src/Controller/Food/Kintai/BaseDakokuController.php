@@ -836,6 +836,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             return [false, $errorResultData];
                         }
 
+                        $tmpTimeFrom = '';
                         if ($dakokuKubun === DakokuKubun::REST_END) {
                             //休憩終了打刻の場合
                             switch ($employeeInfo->getRestRoundKubun()) {
@@ -852,16 +853,17 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                                     //休憩終了打刻の場合、休憩開始～休憩終了の時刻を算出しなおす
                                     $targetIdx = $this->getRestToEnableIndex($bKintaiData);
-                                    list($restTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo(substr($bKintaiData["打刻休憩{$targetIdx}開始時間"], 11, 5), $requestData['dakokuDateTime']->format('H:i'), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
+                                    list($tmpTimeFrom, $restTimeTo) = $dao->calculateRestTimeFromTo(substr($bKintaiData["打刻休憩{$targetIdx}開始時間"], 11, 5), $requestData['dakokuDateTime']->format('H:i'), $employeeInfo->getRestRoundMin(), $employeeInfo->getRestRoundKubun());
                                     break;
                                 default: //0:前後
-                                    $restTimeFrom = $bKintaiData["休憩{$targetIdx}開始時間"];
+                                    $tmpTimeFrom = $bKintaiData["休憩{$targetIdx}開始時間"];
                                     break;
                             }
                         }
 
                         //・休憩時間の重複？
-                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData)) {
+                        if (!$this->validateRestTimeOverlap($restTimeFrom, $restTimeTo, $bKintaiData) ||
+                            ($dakokuKubun === DakokuKubun::REST_END && !$this->validateRestTimeInclude($tmpTimeFrom, $restTimeTo, $bKintaiData))) {
                             $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
