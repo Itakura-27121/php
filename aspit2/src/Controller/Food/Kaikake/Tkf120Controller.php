@@ -229,52 +229,36 @@ class Tkf120Controller extends BaseAspitKaikakeController
         $headerData = [];
         $settingList = [];
         //仕入訂正ボタン・違算消込ボタン制御（true:表示/false:非表示）
-        $shiireCorrect = false;
-        $isanClearing = false;
-        $controlKbn = false;
+        $shiireCorrect = true;
+        $isanClearing = true;
 
         try {
             $headerData = $dao->selectHeaderData($requestData['createDateTime'], $requestData['rowNumber']);
             $settingList = $dao->selectMeisaiList($headerData['企業CD'], $headerData['企業伝票番号'], $requestData['kingakuDisplayKubun']);
-            $shimeDayData = $dao->selectKigyoShimeDay($headerData['企業CD'], $headerData['仕入先CD']);
 
             //ボタン制御
-            if (!empty($headerData['精算仕入日']) and !$headerData['買掛締ﾌﾗｸﾞ']) {
-                //検品済み && 買掛締をしていない
-                if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
-                    or ($headerData['伝票制御区分'] == '2' and !empty($headerData['発注日']))
-                    or ($headerData['伝票制御区分'] == '2' and empty($headerData['発注日']) and !empty($headerData['売上日']))
-                    or ($headerData['伝票制御区分'] == '3' and !empty($headerData['売上日']))) {
-                    $controlKbn = true;
-                }
-                //仕入訂正(FC不可)
-                if (!$controlKbn and $requestData['fcmode'] === FcMode::NORMAL) {
-                    $shiireCorrect = true;
-                }
-                //違算消込(店舗ユーザ不可)
-                if (!$this->isTenpo()) {
-                    if ($dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号']) and !$controlKbn) {
-                        $isanClearing = true;
-                    }
-                }
-                //月度違いの場合は仕入訂正・違算消込可
-                if (!empty($headerData['売上日'])) {
-                    $shiireGetsudo = $this->getGetsudo($headerData['精算仕入日'], $shimeDayData['企業仕入先締日'], $shimeDayData['月度ﾌﾗｸﾞ']);
-                    $uriageGetsudo = $this->getGetsudo($headerData['売上日'], $shimeDayData['企業仕入先締日'], $shimeDayData['月度ﾌﾗｸﾞ']);
-                    if ($shiireGetsudo <> $uriageGetsudo and !$controlKbn) {
-                        if ($requestData['fcmode'] === FcMode::NORMAL) {
-                            $shiireCorrect = true;
-                        }
-                        if (!$this->isTenpo()) {
-                            $isanClearing = true;
-                        }
-                    }
-                }
+            if ($requestData['fcmode'] !== FcMode::NORMAL) {
+                $shiireCorrect = false;
+            }
+            if ($this->isTenpo()) {
+                $isanClearing = false;
+            }
+            if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
+                $shiireCorrect = false;
+                $isanClearing = false;
+            }
+            if (($headerData['伝票制御区分'] == '1' and !empty($headerData['発注日']))
+                or ($headerData['伝票制御区分'] == '2' and (!empty($headerData['発注日']) or !empty($headerData['売上日'])))
+                or ($headerData['伝票制御区分'] == '3' and !empty($headerData['売上日']))) {
+                $shiireCorrect = false;
+            }
+            if (!$dao->selectExistsIsanMeisai($headerData['企業CD'], $headerData['企業伝票番号'])) {
+                $isanClearing = false;
             }
 
             $resultCode = CODE_SUCCESSFUL;
         } catch
-        (AspitException $e) {
+        (AspitDatabaseException $e) {
             $this->logger->error('Tkf120Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
