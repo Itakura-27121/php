@@ -60,7 +60,7 @@ use Cake\Network\Exception\BadRequestException;
  * @version  Rev 23.11.17 V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） isChoai()を追加 by 吉村
  * @version  Rev 24.8.19  V2A9-956 ASPITシステム 画面毎の利用頻度収集機能追加の件（s-1288） by 吉村
  * @version  Rev 24.9.13  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 吉村
- * @version  Rev 25.4.2   V2A9-1112 チャットボット、Fullstarのユーザー名連携の改修 （s-1358） by 吉村
+ * @version  Rev 25.4.2   V2A9-1095 チャットボット、Fullstarのユーザー名連携の改修 （s-1358） by 吉村
  */
 abstract class BaseAspitFoodController extends BaseAspitController
 {
