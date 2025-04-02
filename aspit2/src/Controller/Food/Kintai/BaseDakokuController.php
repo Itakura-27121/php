@@ -297,6 +297,10 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]登録
             $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の登録開始");
             //登録用データを整理する
+            if ($dakokuKubun === DakokuKubun::STORE_OUT) {
+                //退店打刻の場合、部署移動を無効とする
+                $requestData['hidChangeBushoCode'] = $requestData["hidBushoCode"];
+            }
             $list = [];
             switch ($dakokuKubun) {
                 case DakokuKubun::REST_MINUTE:
