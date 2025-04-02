@@ -257,8 +257,7 @@ class Tkf120Controller extends BaseAspitKaikakeController
             }
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch
-        (AspitDatabaseException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tkf120Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
