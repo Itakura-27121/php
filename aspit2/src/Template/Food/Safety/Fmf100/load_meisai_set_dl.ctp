@@ -18,17 +18,19 @@ use App\View\AspitFoodView;
  * @var array         $releaseData
  *
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
-<?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'setDlForm', 'type' => 'post']); ?>
 <?= $this->AspitFood->hidden('patternId', ["value" => $requestData['patternId']]); ?>
 <?= $this->AspitFood->hidden('createDateTime', ["value" => $requestData['createDataTime']]); ?>
 <div class="buttonArea">
     <div id="backToSelectPattern" class="normal-button text-button">戻る</div>
 </div>
-<table id="criteriaTable" class="criteria-table">
+<table id="patternSettingTable" class="criteria-table">
     <tr>
-        <td class="criteria-cell-label">パターン名</td>
+        <td class="criteria-cell-label">パターン名
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td><?= $this->AspitFood->text('patternName', 50, ['value' => h($patternData['ﾊﾟﾀｰﾝ名'])]); ?></td>
     </tr>
     <tr>
@@ -68,28 +70,35 @@ use App\View\AspitFoodView;
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">商品情報ﾌｧｲﾙ名</td>
+        <td class="criteria-cell-label">商品情報ﾌｧｲﾙ名
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('shohin', 50, ['value' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('shohin', 50, ['value' => h($patternData['商品情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">ITF情報ﾌｧｲﾙ名</td>
+        <td class="criteria-cell-label">ITF情報ﾌｧｲﾙ名
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('itf', 50, ['value' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('itf', 50, ['value' => h($patternData['ITF情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">内訳情報ﾌｧｲﾙ名</td>
+        <td class="criteria-cell-label">内訳情報ﾌｧｲﾙ名
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('breakdown', 50, ['value' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('breakdown', 50, ['value' => h($patternData['内訳情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
-        <td class="criteria-cell-label">画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名</td>
+        <td class="criteria-cell-label">画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
+            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?></td>
         <td>
-            <?= $this->AspitFood->text('attached', 50, ['value' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?> <span
-                class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('attached', 50, ['value' => h($patternData['画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
@@ -101,7 +110,8 @@ use App\View\AspitFoodView;
     <tr>
         <td class="criteria-cell-label">食材情報ﾌｧｲﾙ名</td>
         <td>
-            <?= $this->AspitFood->text('shokuzai', 50, ['value' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?> <span class="fileTypeStr">CSV</span>
+            <?= $this->AspitFood->text('shokuzai', 50, ['value' => h($patternData['食材情報ﾌｧｲﾙ名'])]); ?>
+            <span class="fileTypeStr">CSV</span>
         </td>
     </tr>
     <tr>
@@ -110,40 +120,42 @@ use App\View\AspitFoodView;
             <?= $this->AspitFood->radio('allergy', ['1' => 'コード', '2' => '指定文言'], ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分'])]) ?>
         </td>
     </tr>
-    <td>
-        <table id="allergyPatternTable">
-            <thead>
-            <tr class="bg_color_2">
-                <td>コード</td>
-                <td class="text">文言</td>
-                <td>備考</td>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>1</td>
-                <td class="text"><?= $this->AspitFood->text('allergy_include', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含む'])]); ?></td>
-                <td>含む</td>
-            </tr>
-            <tr>
-            <tr>
-                <td>2</td>
-                <td class="text"><?= $this->AspitFood->text('allergy_notInclude', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含まない'])]); ?></td>
-                <td>含まない</td>
-            </tr>
-            <tr>
-                <td>0</td>
-                <td class="text"><?= $this->AspitFood->text('allergy_notEntered', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_未入力'])]); ?></td>
-                <td>未入力</td>
-            </tr>
-            <tr>
-                <td>*</td>
-                <td class="text"><?= $this->AspitFood->text('allergy_later', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_後日登録'])]); ?></td>
-                <td>後日登録</td>
-            </tr>
-            </tbody>
-        </table>
-    </td>
+    <tr>
+        <td>
+            <table id="allergyPatternTable">
+                <thead>
+                <tr class="bg_color_2">
+                    <td>コード</td>
+                    <td class="text">文言</td>
+                    <td>備考</td>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>1</td>
+                    <td class="text"><?= $this->AspitFood->text('allergy_include', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含む'])]); ?></td>
+                    <td>含む</td>
+                </tr>
+                <tr>
+                <tr>
+                    <td>2</td>
+                    <td class="text"><?= $this->AspitFood->text('allergy_notInclude', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_含まない'])]); ?></td>
+                    <td>含まない</td>
+                </tr>
+                <tr>
+                    <td>0</td>
+                    <td class="text"><?= $this->AspitFood->text('allergy_notEntered', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_未入力'])]); ?></td>
+                    <td>未入力</td>
+                </tr>
+                <tr>
+                    <td>*</td>
+                    <td class="text"><?= $this->AspitFood->text('allergy_later', 20, ['value' => h($patternData['ｱﾚﾙｷﾞｰ情報出力文言_後日登録'])]); ?></td>
+                    <td>後日登録</td>
+                </tr>
+                </tbody>
+            </table>
+        </td>
+    </tr>
 </table>
 
 <div class="caution-alert">

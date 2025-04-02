@@ -27,6 +27,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 22.11.10 V2A9-405 レスポンス向上対応 第1フェーズ保守対応 by 白水
  * @version  Rev 23.10.16 V2A9-450 レスポンス向上対応 第2フェーズ タイムアウト対応 by 山下
  * @version  Rev 24.9.26【保守対応】勤務中従業員照会にて同じ従業員が2行表示される原因が知りたい(help-12402) by 高柳
+ * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
  */
 class Tbr240Dao extends KintaiDao
 {
@@ -392,6 +393,15 @@ sql;
      )
  AND B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.企業CD = :kigyoCode_03
  AND (B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 <= 7 OR B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.打刻区分 = 11)
+ AND NOT EXISTS
+ (SELECT * FROM [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] AS 同時打刻 WITH(NOLOCK)
+  WHERE 同時打刻.[企業CD] = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[企業CD]
+  AND 同時打刻.[社員CD] = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[社員CD]
+  AND 同時打刻.[年月日] = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[年月日]
+  AND 同時打刻.[打刻日時] = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[打刻日時]
+  AND 同時打刻.[打刻区分] = B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[打刻区分]
+  AND 同時打刻.[受信日時] < B_ﾀｲﾑﾚｺｰﾀﾞｰF2018.[受信日時]
+ )
  ORDER BY
      CASE WHEN
           TMP_社員.所属店舗CD = :tenpoCode_03 THEN 0

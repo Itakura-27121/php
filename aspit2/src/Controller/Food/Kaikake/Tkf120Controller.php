@@ -240,6 +240,9 @@ class Tkf120Controller extends BaseAspitKaikakeController
             if ($requestData['fcmode'] !== FcMode::NORMAL) {
                 $shiireCorrect = false;
             }
+            if ($this->isTenpo()) {
+                $isanClearing = false;
+            }
             if (empty($headerData['売上日']) or empty($headerData['精算仕入日']) or $headerData['買掛締ﾌﾗｸﾞ']) {
                 $shiireCorrect = false;
                 $isanClearing = false;

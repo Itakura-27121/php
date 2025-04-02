@@ -23,12 +23,13 @@ use App\Controller\Food\Safety\Dao\Fmf251Dao;
  * @category Controller
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.1.29  V2A9-98食の安心情報サービス　リニューアル 改修 by 村山
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class Fmf251Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '23.6.28';
+    const REVISION = '25.3.10';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion

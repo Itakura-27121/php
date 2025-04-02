@@ -31,6 +31,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
 
@@ -96,9 +97,9 @@ use App\View\AspitFoodView;
             <td>
                 <div class="flexbox-flex-start">
                     <?php if ($this->getAspitSession()->workUserType() === UserType::HONBU): ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '1' => '公開制御設定', '2' => 'DL／ULパターン設定'], ['value' => 0]) ?>
                     <?php else: ?>
-                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DLパターン設定', '3' => 'ULパターン設定'], ['value' => 0]) ?>
+                        <?= $this->AspitFood->radio('condition', ['0' => '必須項目設定', '2' => 'DL／ULパターン設定'], ['value' => 0]) ?>
                     <?php endif ?>
                 </div>
             </td>
@@ -237,8 +238,8 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-<?= $this->AspitFood->hidden('pageType', []); ?>
-<?= $this->AspitFood->hidden('patternId', []); ?>
-<?= $this->AspitFood->hidden('actionType', []); ?>
-<?= $this->AspitFood->hidden('pageStatus', []); ?>
+<?= $this->AspitFood->hidden('pageType'); ?>
+<?= $this->AspitFood->hidden('patternId'); ?>
+<?= $this->AspitFood->hidden('actionType'); ?>
+<?= $this->AspitFood->hidden('pageStatus'); ?>
 <?= $this->AspitFood->hidden('userType', ["value" => $userType]); ?>

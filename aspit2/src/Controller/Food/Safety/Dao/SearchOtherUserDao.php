@@ -25,9 +25,15 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.6.28  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class SearchOtherUserDao extends BaseAspitFoodDao
 {
+    //region 定数
+    /** システムID：食の安心情報 */
+    const SAFETY_SYSTEM_ID = 15;
+    //endregion
+
     /**
      * コンストラクタ。
      *
@@ -349,18 +355,31 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
-,[M_企業].[企業名称] AS 企業名称
+,[M_店舗].[店舗名称] AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_企業仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[企業CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_企業] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_企業].[企業CD]
+INNER JOIN [M_店舗] WITH(NOLOCK)
+  ON [M_店舗].[企業CD] = [M_ユーザ].[企業CD]
+  AND [M_店舗].[店舗CD] = [M_ユーザ].[店舗CD]
 WHERE [M_企業仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] IN (3,4)
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_企業].[企業名称] LIKE :comNameLike
+  AND ISNULL([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ], '') <> ''
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = :systemId
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -377,18 +396,31 @@ SQL;
 SELECT
 [M_ユーザ].[ﾕｰｻﾞID]
 ,[M_ユーザ].[企業CD]
-,[M_仕入先].[仕入先名称] AS 企業名称
+,ISNULL([M_仕入先営業所].[営業所名称], [M_仕入先].[仕入先名称]) AS 所属名称
 ,ISNULL([M_ユーザ].[ﾕｰｻﾞ名], '') AS [ﾕｰｻﾞ名]
 FROM [M_ユーザ] WITH(NOLOCK)
 INNER JOIN [M_ﾒｰｶｰ仕入先] WITH(NOLOCK)
   ON [M_ﾒｰｶｰ仕入先].[関連仕入先CD] = [M_ユーザ].[企業CD]
 INNER JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_ユーザ].[企業CD] = [M_仕入先].[仕入先CD]
+LEFT JOIN [M_仕入先営業所] WITH(NOLOCK)
+  ON [M_仕入先営業所].[仕入先CD] = [M_ユーザ].[企業CD]
+  AND [M_仕入先営業所].[営業所CD] = [M_ユーザ].[店舗CD]
 WHERE [M_ﾒｰｶｰ仕入先].[AspitﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 2
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_仕入先].[仕入先名称] LIKE :comNameLike
+  AND ISNULL([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ], '') <> ''
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = :systemId
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -416,6 +448,7 @@ SQL;
             case UserType::SHIIRE:
             case UserType::MAKER:
                 $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+                $stmt->bindIntValue('systemId', self::SAFETY_SYSTEM_ID);
                 break;
             case UserType::HONBU:
             case UserType::TENPO:

@@ -37,10 +37,10 @@ use App\View\AspitFoodView;
             <td>
                 <?= $this->AspitFood->text('patternName', 50, ['value' => $pattern['パターン名称'], 'class' => 'width-full']); ?>
             </td>
-            <td class="criteria-cell-label" rowspan="2">出力形式</td>
-            <td rowspan="2">
+            <td class="criteria-cell-label">出力形式</td>
+            <td>
                 <div class="action">
-                    <div>
+                    <div class="outputType-text">
                         <?php switch ($pattern['出力形式']) {
                             case '1': ?>
                                 メール本文
@@ -62,14 +62,6 @@ use App\View\AspitFoodView;
                 </div>
             </td>
         </tr>
-        <tr>
-            <td class="criteria-cell-label">総合計出力</td>
-            <td>
-                <div class="item-radio">
-                    <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
-                </div>
-            </td>
-        </tr>
         <?php if ($searchFormData['hidOutputUnitKubun'] === "1"): ?>
             <tr>
                 <td class="criteria-cell-label">並び順</td>
@@ -77,23 +69,45 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->radio('sort', ['0' => '店舗CD順', '1' => '業態CD、店舗CD順', '2' => '地区CD、店舗CD順', '3' => '総売上順'], ['val' => h($pattern['明細順区分'])]) ?>
                 </td>
             </tr>
+            <tr>
+                <td class="criteria-cell-label">小計出力</td>
+                <td colspan="4">
+                    <div class="item-radio subtotalOutputTd">
+                        <?= $this->AspitFood->radio('subtotalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['小計出力ﾌﾗｸﾞ'])]) ?>
+                        <div id="subtotalOutput_text"></div>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">総合計出力</td>
+                <td colspan="4">
+                    <div class="item-radio">
+                        <?= $this->AspitFood->radio('totalOutput', ['0' => 'しない', '1' => 'する'], ['val' => h($pattern['総合計出力ﾌﾗｸﾞ'])]) ?>
+                    </div>
+                </td>
+            </tr>
         <?php else: ?>
-            <?= $this->AspitFood->hidden('sort', ['val' => $pattern['明細順区分']]); ?>
+            <?= $this->AspitFood->hidden('sort', ['val' => '0']); ?>
+            <?= $this->AspitFood->hidden('subtotalOutput', ['val' => '0']); ?>
+            <?= $this->AspitFood->hidden('totalOutput', ['val' => '0']); ?>
         <?php endif; ?>
-        <tr>
-            <td class="criteria-cell-label">ランキング出力</td>
-            <td class="advanced-setting-item">
-                <?= $this->AspitFood->checkbox('salesRanking_1day', ['id' => 'salesRanking_1day', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
-                単日売上金額
-                <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
-                累計売上金額
-            </td>
-            <td class="criteria-cell-label">ランキング数</td>
-            <td class="advanced-setting-item">
-                <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => (h($pattern['ランキング数'] === '0' ? '' : $pattern['ランキング数']))]); ?>
-                ※空欄時は全店出力
-            </td>
-        </tr>
+        <?php if ($pattern['出力形式'] === "1"): ?>
+            <?php //出力形式：メール本文の場合のみ　?>
+            <tr>
+                <td class="criteria-cell-label">ランキング出力</td>
+                <td class="advanced-setting-item">
+                    <?= $this->AspitFood->checkbox('salesRanking_1day', ['id' => 'salesRanking_1day', 'checked' => h($pattern['単日売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                    単日売上金額
+                    <?= $this->AspitFood->checkbox('salesRanking_total', ['id' => 'salesRanking_total', 'checked' => h($pattern['累計売上ランキング出力ﾌﾗｸﾞ']), 'disabled' => '0']) ?>
+                    累計売上金額
+                </td>
+                <td class="criteria-cell-label">ランキング数</td>
+                <td class="advanced-setting-item">
+                    <?= $this->AspitFood->text('rankingCount', 2, ['class' => 'numeric-2', 'val' => (h($pattern['ランキング数'] === '0' ? '' : $pattern['ランキング数']))]); ?>
+                    ※空欄時は全店出力
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td class="criteria-cell-label">説明</td>
             <td colspan="4">
@@ -133,7 +147,9 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?php if ($row['項目型'] === "4"): ?>
-                        <div class="reset-criteria-button text-button action-text-button calculationConfig" id="<?= $key ?>">
+                        <div class="reset-criteria-button text-button action-text-button calculationConfig" id="loadLayerFormulaSetting_<?= $key ?>"
+                             data-key="<?= $key ?>"
+                             data-set="<?= h($row['計算式設定ﾌﾗｸﾞ']) ?>">
                             計算式設定
                         </div>
                     <?php else: ?>

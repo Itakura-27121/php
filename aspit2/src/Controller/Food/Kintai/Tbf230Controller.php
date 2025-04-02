@@ -11,15 +11,13 @@ use App\Common\Dao\Food\Kintai\KintaiDao;
 use App\Common\Dao\Food\Kintai\KintaiMasterDao;
 use App\Common\Dao\Food\Kintai\TimeRecorderDao;
 use App\Common\Dao\Food\MKigyoDao;
-use App\Common\Enum\Food\Kintai\DakokuKubun;
+use App\Common\Enum\Food\Kintai\DakokuResultCode;
 use App\Common\Enum\Food\Kintai\KintaiCommonResultCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\Food\AspitNoDakokuException;
 use App\Common\Item\Food\Kintai\KintaiCommonResult;
-use App\Common\Item\Food\Kintai\PersonalCostCriteria;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxBushoDao;
 use App\Controller\Food\BaseAspitFoodController;
@@ -65,7 +63,7 @@ class Tbf230Controller extends BaseDakokuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.8.26';
+    const REVISION = '25.3.5';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */
@@ -337,8 +335,11 @@ class Tbf230Controller extends BaseDakokuController
     /**
      * 打刻処理
      *
-     * ローカルタイムレコーダー用のTimeRecorderApiControllerにもほぼ同様の処理があるため
+     * ローカルタイムレコーダー用のTimeRecorderApiControllerにも同じ目的の処理があるため
      * 修正を加える場合はTimeRecorderApiControllerも確認すること
+     * ただし、共通部分はあらかたBaseDakokuController->executeDakokuLogic()に移植済
+     *
+     * URL:/ASPIT_BASE/food/kintai/tbf230/updateDakokuData で呼ばれる
      */
     public function updateDakokuData()
     {
@@ -349,205 +350,31 @@ class Tbf230Controller extends BaseDakokuController
         $dao = new Tbf230Dao($this);
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
         $request = $this->request->getData() + ["isLocal" => false, "identificationId" => '', "retryCount" => 0];
+        $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
 
-        // 打刻処理
-        $errorInfo = ["errorType" => "0", "message" => ""];
-        $resultMessage = "";
-        $isUpdateKintai = "0";
-        $shoriId = "";
-        $resultCode = "0";
-        $batchId = "";
-        $commandErrorExists = false;
-        $isMultipleDakoku = false;
+        //◆◆◆ 打刻の共通処理呼び出し ◆◆◆
+        $resultData = $this->executeDakokuLogic($request, $dao);
 
+        //応答用パラメータの取得
+        $shoriId = $resultData['shoriId'];
+        $batchId = $resultData['batchId'];
+        $currentDate = date_create_immutable();
+        $now = $currentDate->format('Y/m/d H:i:s');
         $kintaiMasterData = [];
-        try {
-            $isBefore = false;
-            //[L_タイムレコーダー打刻管理]の[処理済みフラグ]取得処理
-            if ($request["hidSelectedEmployeeDateTime"] === "" || is_null($request["hidSelectedEmployeeDateTime"])) {
-                $isBefore = true;
-            } else {
-                try {
-                    if ($dao->selectProcessedFlg($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"])) {
-                        //[L_タイムレコーダー打刻管理]の更新処理
-                        $dao->updateEmployeeTimeRecorder($request["hidKigyoCode"], $request["hidEmployeeCode"], $request["hidSelectedEmployeeDateTime"]);
-                        $isBefore = true;
-                    }
-                } catch (AspitDatabaseException $e) {
-                    throw new AspitNoDakokuException($e);
-                }
-            }
-            if ($isBefore) {
-                //サーバー時間取得
-                $now = date_create()->format("Y/m/d H:i:s");
+        if ($resultData['resultCode'] === DakokuResultCode::SUCCESS) {
+            $kintaiMasterData['本日日付'] = $currentDate->format('Y/m/d');
+            try {
                 $kintaiMasterData = $dao->selectKintaiMasterData($request["hidKigyoCode"], $request["hidTenpoCode"]);
-                //年月日まるめ処理を行う (まるめによる年月日繰り越し対応)
-                $kintaiMasterData["本日日付"] = $dao->getRoundDay("", "", $kintaiMasterData);
-                $kintaiMasterData["前日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " -1 days"));
-                $kintaiMasterData["翌日日付"] = date("Y/m/d", strtotime($kintaiMasterData["本日日付"] . " 1 days"));
-
-                // データチェック
-                if (!$dao->validateDakokuData($request)) {
-                    // error
-                    $tmpResultCode = KintaiCommonResultCode::ERROR_OTHERS;
-                } else {
-                    // 打刻日付判定
-                    if ($request["hidYesterdayFlg"] === "1") {
-                        $request["targetDate"] = $request["hidYesterday"];
-                    } else {
-                        $request["targetDate"] = $request["hidToday"];
-                    }
-
-                    // 打刻ファイル登録
-                    try {
-                        $tmpResultCode = $this->transaction(function () use ($dao, $request) {
-                            return $dao->executeDakoku($request);
-                        }, $dao->getConnectionNo());
-                    } catch (AspitException $e) {
-                        throw new AspitNoDakokuException($e);
-                    }
-                }
-
-                // ﾀｲﾑﾚｺｰﾀﾞｰ共通処理
-                if ($tmpResultCode === KintaiCommonResultCode::FINISH) {
-                    $resultCode = $this->transaction(function () use ($dao, $request) {
-                        return $dao->executeTimeRecorderCommon($request);
-                    }, $dao->getConnectionNo());
-                } else {
-                    $resultCode = $tmpResultCode;
-                }
-
-                // 人件費計算判断
-                if ($resultCode === KintaiCommonResultCode::FINISH) {
-                    $canCalcPersonalCost = false;
-                    // 退勤打刻・退勤後のカウント打刻の場合のみ
-                    if ($request["hidDakokuKubun"] === DakokuKubun::OUT) {
-                        $canCalcPersonalCost = true;
-                    } else if ($request["hidDakokuKubun"] === DakokuKubun::COUNT1 ||
-                        $request["hidDakokuKubun"] === DakokuKubun::COUNT2 ||
-                        $request["hidDakokuKubun"] === DakokuKubun::COUNT3) {
-                        if ($dao->isOutFinished()) {
-                            $canCalcPersonalCost = true;
-                        }
-                    }
-                    if ($canCalcPersonalCost) {
-                        // 単価時間設定の作成
-                        $this->recreateTmpTankaTimeConfig($request["hidKigyoCode"]
-                            , [$request["hidTenpoCode"]]
-                            , date_create($request["targetDate"])
-                            , date_create($request["targetDate"])
-                            , $this->_restrictedLogonKey
-                        ); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
-
-                        // ワーク作成
-                        $dao->calcPersonalCostFromTimeRecorder();
-
-                        // 人件費計算処理呼び出し有り
-                        $isUpdateKintai = "1";
-                    }
-                }
-            } else {
-                if ($request['retryCount'] > 0) {
-                    //リトライ時は、初回で実績やワークの作成までは正常に済んでいるはずなので、人件費計算処理呼び出しのみ行う
-                    $isUpdateKintai = "1";
-                    //打刻日付判定
-                    $request["targetDate"] = $request["hidYesterdayFlg"] ? $request["hidYesterday"] : $request["hidToday"];
-                } else {
-                    //打刻確定処理を中断
-                    $resultCode = KintaiCommonResultCode::ERROR_OTHERS;
-                    $isMultipleDakoku = true;
-                    $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku中断：企業CD=' . $request["hidKigyoCode"] . " and 社員CD=" . $request["hidEmployeeCode"] .
-                        " and 年月日='" . $request["hidToday"] . "' and 入力店舗CD=" . $request["hidTenpoCode"] . " and 打刻区分=" . $request["hidDakokuKubun"]);
-                }
+                $kintaiMasterData['本日日付'] = $dao->getRoundDay('', '', $kintaiMasterData);
+            } catch (AspitException $e) {
             }
-
-            if ($isUpdateKintai) {
-                //人件費計算処理呼び出し
-                $criteria = new PersonalCostCriteria([
-                    'createDateTime' => $request["hidDakokuTime"],
-                    'kigyoCode'      => $request["hidKigyoCode"],
-                    'shainCode'      => $request["hidEmployeeCode"],
-                    'nengappi'       => $request["targetDate"],
-                    'dakokuKubun'    => $request["hidDakokuKubun"],
-                    'dakokuTime'     => $request["hidDakokuTime"],
-                    'roundTime'      => $request["hidRoundTime"],
-                    'exeStartKubun'  => "2",
-                ]); //TODO:$request["hidToday"]ではなく、$request["targetDate"]では？ 一応変換済み
-                if ($request['retryCount'] > 0) {
-                    //実際のリトライの制御はJS側で行う
-                    $this->logger->debug("バッチ起動リトライ{$request['retryCount']}回目");
-                }
-                $result = $this->kickExeKintai2Batch($dao, $criteria);
-                $shoriId = $result['shoriId'];
-                $resultCode = $result['resultCode'];
-                $batchId = $result['batchId'];
-            }
-
-        } catch (AspitNoDakokuException $e) {
-            $resultCode = CODE_UPDATE_FAILED;
-            $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeDakoku失敗：' . $e);
-        } catch (AspitException $e) {
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $this->logger->error('Tbf230Controller->updateDakokuData：$dao->executeTimeRecorderCommon失敗：' . $e);
+            $kintaiMasterData['前日日付'] = date_create($kintaiMasterData['本日日付'])->modify('-1 days')->format('Y/m/d');
+            $kintaiMasterData['翌日日付'] = date_create($kintaiMasterData['本日日付'])->modify('+1 days')->format('Y/m/d');
         }
-
-        switch ($resultCode) {
-            case KintaiCommonResultCode::FINISH:
-                // 正常終了
-                break;
-            case KintaiCommonResultCode::ERROR_SHIME_FINISH:
-                // 締済み
-                $errorInfo["errorType"] = "1";
-                $errorInfo["message"] = "勤怠締済のため更新できません。";
-                break;
-            case KintaiCommonResultCode::ERROR_CHECK_FINISH:
-                // 確認済み
-                $errorInfo["errorType"] = "1";
-                $errorInfo["message"] = "確認済みのため更新できません。";
-                break;
-            case KintaiCommonResultCode::ERROR_NO_RECORD_TERM_GAINFUL_COUNT:
-                // B_期間別有休残Fレコードなし
-                $errorInfo["errorType"] = "9";
-                $errorInfo["message"] = "期間別有休残が未設定のため更新できません。";
-                break;
-            case KintaiCommonResultCode::ERROR_CAN_NOT_MERGE:
-            case KintaiCommonResultCode::ERROR_NO_DATA_KINTAI:
-                // マージ不可・データなし
-                $errorInfo["errorType"] = "9";
-                $errorInfo["message"] = "データが存在しないか、データの操作に失敗しました。";
-                break;
-            case CODE_UPDATE_FAILED:
-                //[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]への登録失敗の場合、エラーメッセージを表示・操作可能とする
-                $errorInfo["errorType"] = "1";
-                $errorInfo["message"] = "打刻に失敗しました。";
-                break;
-            case CODE_SQL_TIMEOUT:
-                $errorInfo["errorType"] = "9";
-                $errorInfo["message"] = $resultMessage;
-                break;
-            case CODE_COMMAND_ERROR:
-                // 勤怠共通バッチ起動失敗
-                $commandErrorExists = true;
-                break;
-            default:
-                // その他エラー
-                if ($isMultipleDakoku) {
-                    $errorInfo["errorType"] = "3";
-                    $errorInfo["message"] = "複数打刻です。";
-                } else {
-                    $errorInfo["errorType"] = "2";
-                    $errorInfo["message"] = $resultMessage;
-                }
-        }
-
-        //返却形式をJSON指定
-        /** @noinspection PhpDeprecationInspection 動作検証が厳しいため、ひとまず非推奨の警告を抑止 */
-        $this->response->type('json');
 
         //結果返却
-        $this->set(compact('request', 'errorInfo', 'isUpdateKintai', 'shoriId', 'batchId', 'now', 'kintaiMasterData', 'commandErrorExists'));
+        $this->set(compact('resultData', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
+        //※補足：Rev 25.3.5にてリトライ実装修正と無駄排除に伴い、request、errorInfo、isUpdateKintai、commandErrorExistsを削除
     }
 
     /**
@@ -778,8 +605,6 @@ class Tbf230Controller extends BaseDakokuController
                 $alertMessage["yesterday"] .= $kintaiMasterData["本日日付"] . "の打刻の場合はキャンセルを押下してください。";
             }
 
-            //選択した従業員情報の登録
-            $dao->insertEmployeeTimeRecorder($request["hidKigyoCode"], $realEmployeeCode, $request['hidSeverNowTime']);
             //従業員選択時のシステム日時を保持
             $selectedEmployeeDateTime = $request['hidSeverNowTime'];
 

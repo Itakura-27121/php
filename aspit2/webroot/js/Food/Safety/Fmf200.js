@@ -4,6 +4,7 @@
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 戸田
  */
 
 /**
@@ -19,9 +20,6 @@
 //編集フラグ
 let isModified_dataForm;
 //ユーザータイプ定数
-//利用者区分(メーカー)
-const USER_TYPE_MAKER = "6";
-//セレクトボックス用のDeferredインタフェース
 
 //region 共通定義の上書き関数
 
@@ -260,7 +258,7 @@ function asOnClick_updateRecord() {
         return;
     }
 
-    if ($("#hidWorkUserType").val() !== USER_TYPE_MAKER && $("#notificationMailAddress").val() === "") {
+    if ($("#notificationMailAddress").val() === "") {
         //通知先メールアドレスが未入力の場合は確認メッセージの内容を変更する
         if (!confirm("通知先メールアドレスが入力されていないため、メールでの通知は行われませんがよろしいですか？")) {
             return;
@@ -285,14 +283,12 @@ function asOnClick_updateRecord() {
  */
 function afValidate_updateRecord() {
 
-    if ($("#hidWorkUserType").val() !== USER_TYPE_MAKER) {
-        //・「通知先メールアドレス」の妥当性チェック
-        const $mailAddress = $("#notificationMailAddress");
-        if (!aspit.isValidMailAddress($mailAddress.val())) {
-            aspit.setFocus($mailAddress);
-            alert("通知先メールアドレスが不正です。もう一度確認して下さい。");
-            return false;
-        }
+    //・「通知先メールアドレス」の妥当性チェック
+    const $mailAddress = $("#notificationMailAddress");
+    if (!aspit.isValidMailAddress($mailAddress.val())) {
+        aspit.setFocus($mailAddress);
+        alert("通知先メールアドレスが不正です。もう一度確認して下さい。");
+        return false;
     }
 
     //チェックOK

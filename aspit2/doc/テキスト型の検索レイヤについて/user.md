@@ -16,12 +16,16 @@ Rev 18.12.25現在、未サポートです。
 
     [
     'searchUserType' => '検索利用者区分・3:本部、4:店舗',
+    'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+    'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
     ]
 
 ### ・店舗ユーザ
 
     [
     'searchUserType' => '検索利用者区分・4:店舗',
+    'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+    'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
     ]
 
 ### ・SVRユーザ
@@ -36,12 +40,16 @@ Rev 18.12.25現在、未サポートです。
 
     [
     'searchUserType' => '検索利用者区分・2:仕入先',
+    'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+    'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
     ]
 
 ### ・メーカーユーザ
 
     [
     'searchUserType' => '検索利用者区分・6:メーカー',
+    'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+    'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
     ]
 
 ## 実装

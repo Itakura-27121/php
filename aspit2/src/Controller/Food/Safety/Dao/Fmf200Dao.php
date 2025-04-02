@@ -20,6 +20,7 @@ use App\Common\Item\AspitItem;
  *
  * @category DataAccessObject
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 戸田
  */
 class Fmf200Dao extends BaseAspitFoodDao
 {
@@ -123,9 +124,9 @@ SQL;
                 '初期表示_家庭用商品_品質' => 1,
                 '初期表示_酒類_基本'       => 1,
                 '初期表示_必須項目'        => 1,
-                '初期表示_カテゴリーなし'         => 1,
+                '初期表示_カテゴリーなし'  => 1,
                 '初期表示_PITS項目'        => 1,
-                '承認機能利用フラグ'          => 0,
+                '承認機能利用フラグ'       => 0,
                 'ﾒｰﾙｱﾄﾞﾚｽ'                 => '',
                 '前回ﾁｪｯｸ日時'             => '',
             ];
@@ -153,6 +154,10 @@ SQL;
             END AS 未確認商品通知期間
         ,M_FDB商品情報通知設定.メニュー関連付け商品変更通知
         ,M_FDB商品情報通知設定.必須項目未登録商品通知
+        ,M_FDB商品情報通知設定.通知FLG_商品最終確認後10_11か月
+        ,M_FDB商品情報通知設定.通知FLG_商品最終確認後12か月
+        ,M_FDB商品情報通知設定.通知FLG_商品最終確認後24か月
+        ,M_FDB商品情報通知設定.未確認商品非公開フラグ
         FROM M_FDB商品情報通知設定 WITH(NOLOCK)
         WHERE M_FDB商品情報通知設定.利用者区分 = :userType
            AND M_FDB商品情報通知設定.[企業CD] = :kigyoCode
@@ -171,12 +176,16 @@ SQL;
         } catch (AspitNoRecordException $e) {
             //throw new AspitDatabaseUnexpectedException();
             return [
-                '個別設定'                => 0,
-                '通知方法_メール通知'        => 0,
-                '通知方法_登録依頼に追加'  => 0,
-                '未確認商品通知期間'      => '',
-                'メニュー関連付け商品変更通知' => 0,
-                '必須項目未登録商品通知'  => 0,
+                '個別設定'                        => 0,
+                '通知方法_メール通知'             => 0,
+                '通知方法_登録依頼に追加'         => 0,
+                '未確認商品通知期間'              => '',
+                'メニュー関連付け商品変更通知'    => 0,
+                '必須項目未登録商品通知'          => 0,
+                '通知FLG_商品最終確認後10_11か月' => 1,
+                '通知FLG_商品最終確認後12か月'    => 1,
+                '通知FLG_商品最終確認後24か月'    => 1,
+                '未確認商品非公開フラグ'          => 1,
             ];
         }
     }
@@ -310,6 +319,10 @@ SQL;
         ,未確認商品通知期間
         ,メニュー関連付け商品変更通知
         ,必須項目未登録商品通知
+        ,通知FLG_商品最終確認後10_11か月
+        ,通知FLG_商品最終確認後12か月
+        ,通知FLG_商品最終確認後24か月
+        ,未確認商品非公開フラグ
         ,ﾕｰｻﾞID
         ,更新日時
         ) VALUES (
@@ -321,6 +334,10 @@ SQL;
          ,:unconfirmedShohinNotificationPeriod
          ,:shohinChangeNotification
          ,:unregisteredShohinNotification
+         ,:lastConfirmationDate10_11
+         ,:lastConfirmationDate12
+         ,:lastConfirmationDate24
+         ,:displayLastConfirmationDate
          ,:logonUserId
          ,:updateDateTime)
         SQL;
@@ -336,6 +353,26 @@ SQL;
             $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName] === '' ? 0 : $updateInfo['unconfirmedShohinNotificationPeriod' . $tagName]);
         $stmt->bindStrValue('shohinChangeNotification', $updateInfo['shohinChangeNotification' . $tagName]);
         $stmt->bindStrValue('unregisteredShohinNotification', $updateInfo['unregisteredShohinNotification' . $tagName]);
+        if ($this->getAspitSession()->workUserType() !== UserType::MAKER || is_null($updateInfo['lastConfirmationDate10_11' . $tagName])) {
+            $stmt->bindStrValue('lastConfirmationDate10_11', '0');
+        } else {
+            $stmt->bindStrValue('lastConfirmationDate10_11', $updateInfo['lastConfirmationDate10_11' . $tagName]);
+        }
+        if (is_null($updateInfo['lastConfirmationDate12' . $tagName])) {
+            $stmt->bindStrValue('lastConfirmationDate12', '0');
+        } else {
+            $stmt->bindStrValue('lastConfirmationDate12', $updateInfo['lastConfirmationDate12' . $tagName]);
+        }
+        if (is_null($updateInfo['lastConfirmationDate24' . $tagName])) {
+            $stmt->bindStrValue('lastConfirmationDate24', '0');
+        } else {
+            $stmt->bindStrValue('lastConfirmationDate24', $updateInfo['lastConfirmationDate24' . $tagName]);
+        }
+        if (is_null($updateInfo['displayLastConfirmationDate' . $tagName])) {
+            $stmt->bindStrValue('displayLastConfirmationDate', '0');
+        } else {
+            $stmt->bindStrValue('displayLastConfirmationDate', $updateInfo['displayLastConfirmationDate' . $tagName]);
+        }
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
 

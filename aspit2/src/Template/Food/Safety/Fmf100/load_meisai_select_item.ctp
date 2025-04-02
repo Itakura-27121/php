@@ -19,7 +19,8 @@ use App\View\AspitFoodView;
  * @var array         $defaultData
  * @var string        $createDateTime
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
- * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） ※アレルゲン対応 by 川村
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 ?>
 
@@ -49,38 +50,53 @@ use App\View\AspitFoodView;
                                 <div id="toggleOff" class="normal-button text-button">全解除</div>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'pits', 'value' => 'pits',
-                                                                                'checked' => $defaultData['初期表示_PITS項目'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'pits',
+                                    'value'   => 'pits',
+                                    'checked' => $defaultData['初期表示_PITS項目'] === '1',
+                                ]); ?>
                                 <label for="pits">PITS項目</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'business_basic', 'value' => 'business_basic',
-                                                                                'checked' => $defaultData['初期表示_業務用商品_基本'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'business_basic', 'value' => 'business_basic',
+                                    'checked' => $defaultData['初期表示_業務用商品_基本'] === '1',
+                                ]); ?>
                                 <label for="business_basic">業務用商品（基本）</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'business_quality', 'value' => 'business_quality',
-                                                                                'checked' => $defaultData['初期表示_業務用商品_品質'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'business_quality', 'value' => 'business_quality',
+                                    'checked' => $defaultData['初期表示_業務用商品_品質'] === '1',
+                                ]); ?>
                                 <label for="business_quality">業務用商品（品質）</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'home_basic', 'value' => 'home_basic',
-                                                                                'checked' => $defaultData['初期表示_家庭用商品_基本'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'home_basic', 'value' => 'home_basic',
+                                    'checked' => $defaultData['初期表示_家庭用商品_基本'] === '1',
+                                ]); ?>
                                 <label for="home_basic">家庭用商品（基本）</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'home_quality', 'value' => 'home_quality',
-                                                                                'checked' => $defaultData['初期表示_家庭用商品_品質'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'home_quality', 'value' => 'home_quality',
+                                    'checked' => $defaultData['初期表示_家庭用商品_品質'] === '1',
+                                ]); ?>
                                 <label for="home_quality">家庭用商品（品質）</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'liquor_basic', 'value' => 'liquor_basic',
-                                                                                'checked' => $defaultData['初期表示_酒類_基本'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'liquor_basic', 'value' => 'liquor_basic',
+                                    'checked' => $defaultData['初期表示_酒類_基本'] === '1',
+                                ]); ?>
                                 <label for="liquor_basic">酒類（基本）</label>
                             </div>
                             <div class="padding-checkbox">
-                                <?= $this->AspitFood->checkbox('shohinFilter', ['id'      => 'category_none', 'value' => 'category_none',
-                                                                                'checked' => $defaultData['初期表示_カテゴリーなし'] === '1']); ?>
+                                <?= $this->AspitFood->checkbox('shohinFilter', [
+                                    'id'      => 'category_none', 'value' => 'category_none',
+                                    'checked' => $defaultData['初期表示_カテゴリーなし'] === '1',
+                                ]); ?>
                                 <label for="category_none">カテゴリーなし</label>
                             </div>
                         </div>
@@ -168,6 +184,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label center">項目名</td>
                     <td class="criteria-cell-label center select">選択</td>
+                    <td class="criteria-cell-label center">UL</td>
                 </tr>
                 </thead>
                 <tbody>
@@ -189,16 +206,15 @@ use App\View\AspitFoodView;
                                 <span><?= h($row['表示用項目名']) ?></span>
                             <?php endif; ?>
                         </td>
-
                         <td class="center">
-                            <?php if ($requestData["pageType"] === "DL"): ?>
-                                <div class="text-button select-button normal-color-button"
-                                     data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
-                                </div>
-                                <span style="display:none;">済</span>
-                            <?php endif; ?>
+                            <div class="text-button select-button normal-color-button"
+                                 data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
+                            </div>
+                            <span style="display:none;">済</span>
                         </td>
-
+                        <td class="table-cell-center">
+                            <?= h($row['UL項目区分名称']) ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
                 <?php foreach ($shohinListData as $key => $row): ?>
@@ -224,7 +240,9 @@ use App\View\AspitFoodView;
                                  data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
                             </div>
                             <span style="display:none;">済</span>
-
+                        </td>
+                        <td class="table-cell-center">
+                            <?= h($row['UL項目区分名称']) ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -238,13 +256,13 @@ use App\View\AspitFoodView;
                             </td>
                             <td>
                                 <?php if (h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'])): ?>
-                                    <span class="description" data-title="<?= h($row['項目名']) ?>"
+                                    <span class="description" data-title="<?= h($row['表示用項目名']) ?>"
                                           data-contents="<?= h($row['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ']) ?>">
-                                        <?= h($row['項目名']) ?>
+                                        <?= h($row['表示用項目名']) ?>
                                         <input type="hidden" class="id" value="">
                                     </span>
                                 <?php else: ?>
-                                    <span><?= h($row['項目名']) ?></span>
+                                    <span><?= h($row['表示用項目名']) ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="center">
@@ -252,6 +270,9 @@ use App\View\AspitFoodView;
                                      data-add="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">追加
                                 </div>
                                 <span style="display:none;">済</span>
+                            </td>
+                            <td class="table-cell-center">
+                                <?= h($row['UL項目区分名称']) ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -268,7 +289,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
     <?= $this->AspitFood->hidden('createDateTime', ['value' => $createDateTime]); ?>
     <div>
-        <div class="criteria-group-header"><?= h($requestData["pageType"]) ?>項目選択</div>
+        <div class="criteria-group-header">項目選択</div>
         <div class="border-box">
             <div class="right-block">
                 <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
@@ -283,7 +304,7 @@ use App\View\AspitFoodView;
                 </thead>
                 <tbody>
                 <?php foreach ($alwaysListData as $key => $row): ?>
-                    <?php if (empty($requestData["patternId"]) || $row['ｾｯﾄ済みﾌﾗｸﾞ']): ?>
+                    <?php if ($row['ｾｯﾄ済みﾌﾗｸﾞ']): ?>
                         <tr>
                             <td class="order">
                                 <?= $this->AspitFood->text('order[]', 4, ["value" => h($row['表示順_設定'])]); ?>
@@ -302,13 +323,9 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="center">
-                                <?php if ($requestData["pageType"] === "DL"): ?>
-                                    <div class="text-button select-button normal-color-button"
-                                         data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                    </div>
-                                <?php else: ?>
-                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
-                                <?php endif; ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -333,13 +350,9 @@ use App\View\AspitFoodView;
                                 <?php endif; ?>
                             </td>
                             <td class="center">
-                                <?php if (h($requestData["pageType"]) === "UL" && $row['必須区分'] === "1"): ?>
-                                    <span class="required" data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">必須</span>
-                                <?php else: ?>
-                                    <div class="text-button select-button normal-color-button"
-                                         data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
-                                    </div>
-                                <?php endif; ?>
+                                <div class="text-button select-button normal-color-button"
+                                     data-release="<?= h($row['ﾏｽﾀ識別CD']) . '_' . h($row['項目連番']) ?>">解除
+                                </div>
                             </td>
                         </tr>
                     <?php endif; ?>

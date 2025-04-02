@@ -31,13 +31,14 @@ use Cake\Http\Response;
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
- * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
+ * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） ※アレルゲン対応 by 川村
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.1.20a';
+    const REVISION = '25.3.12';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -148,20 +149,12 @@ class Fmf100Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_WAIT_LOAD_MEISAI', 'fmf100', 'waitLoadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_PRIVATE_SHOHIN', 'fmf100', 'loadMeisaiPrivateShohin');
             $this->addJsUrlParameter('URL_UPDATE_PRIVATE_SHOHIN', 'fmf100', 'updatePrivateShohin');
-            //DL/ULパターン（明細共通）
-            $this->addJsUrlParameter('URL_DELETE_PATTERN', 'fmf100', 'deletePattern');
-            //DLパターン（明細）
+            //DL/ULパターン
             $this->addJsUrlParameter('URL_LOAD_MEISAI_DL_PATTERN', 'fmf100', 'loadMeisaiDlPattern');
-            //ULパターン（明細）
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_UL_PATTERN', 'fmf100', 'loadMeisaiUlPattern');
-            //DL/ULパターン(選択)
             $this->addJsUrlParameter('URL_LOAD_MEISAI_SELECT_ITEM', 'fmf100', 'loadMeisaiSelectItem');
-            //DLパターン(設定)
             $this->addJsUrlParameter('URL_LOAD_MEISAI_SET_DL', 'fmf100', 'loadMeisaiSetDl');
-            $this->addJsUrlParameter('URL_UPDATE_DL_PATTERN', 'fmf100', 'updateDlPattern');
-            //ULパターン(設定)
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_SET_UL', 'fmf100', 'loadMeisaiSetUl');
-            $this->addJsUrlParameter('URL_UPDATE_UL_PATTERN', 'fmf100', 'updateUlPattern');
+            $this->addJsUrlParameter('URL_UPDATE_PATTERN', 'fmf100', 'updatePattern');
+            $this->addJsUrlParameter('URL_DELETE_PATTERN', 'fmf100', 'deletePattern');
 
         } catch (AspitException $e) {
             $this->logger->error('Fmf100Controller->index：検索条件入力画面初期表示エラー', $e);
@@ -661,17 +654,17 @@ class Fmf100Controller extends BaseAspitSafetyController
 
     //endregion
 
-    //region DLパターン明細
+    //region DL/ULパターン
 
     /**
-     * DLパターン明細HTML読み込み処理。
+     * DL/ULパターン明細HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiDlPattern で呼ばれる。
      */
     public function loadMeisaiDlPattern()
     {
-        $this->logger->operation('DLパターン明細HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：DLパターン明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('DL／ULパターン明細HTML読み込み処理');
+        $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：DL／ULパターン明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -679,10 +672,8 @@ class Fmf100Controller extends BaseAspitSafetyController
         $meisaiData = [];
         $dao = new Fmf100Dao($this);
         try {
-
-            //DLパターン一覧の取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：表示DLパターン一覧取得');
-            $meisaiData = $dao->selectDLPatternSettingList();
+            $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：DL／ULパターン一覧取得');
+            $meisaiData = $dao->selectDlUlPatternSettingList();
 
             if (count($meisaiData) === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -690,7 +681,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                 $resultCode = CODE_SUCCESSFUL;
             }
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiDlPattern：表示DLパターン一覧取得処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiDlPattern：DL／ULパターン一覧取得処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -699,7 +690,7 @@ class Fmf100Controller extends BaseAspitSafetyController
     }
 
     /**
-     * DLパターン削除処理。
+     * DL/ULパターン削除処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf100/deletePattern で呼ばれる。
      */
@@ -715,14 +706,14 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・削除処理
         try {
             $this->transaction(function () use ($dao, $requestData) {
-                if ($requestData["pageType"] === "DL") {
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の該当データを削除する
+                if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
+                    //[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の該当データを削除する
                     $dao->deleteDlPatternSettingRelease($requestData);
                 }
-                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]の該当データを更新する
-                $dao->deletePatternSetting($requestData);
-                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]の該当データを削除する
-                $dao->deletePatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の該当データを削除する
+                $dao->deleteDlUlPatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] の該当データを削除する
+                $dao->deleteDlUlPatternSetting($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
@@ -736,47 +727,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・JSON形式で結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
-    //endregion
 
-    //region ULパターン明細
-
-    /**
-     * ULパターン明細HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiUlPattern で呼ばれる。
-     */
-    public function loadMeisaiUlPattern()
-    {
-        $this->logger->operation('ULパターン明細HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：ULパターン明細HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-
-        $dao = new Fmf100Dao($this);
-        $meisaiData = [];
-        try {
-            //ULパターンの取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiUlPattern：表示ULパターン一覧取得');
-            $meisaiData = $dao->selectULPatternSettingList();
-
-            if (count($meisaiData) === 0) {
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiUlPattern：表示ULパターン一覧取得処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'meisaiData'));
-    }
-
-    //endregion
-
-    //region DL/ULパターン項目
     /**
      * DL/ULパターン項目選択HTML読み込み処理。
      *
@@ -784,8 +735,8 @@ class Fmf100Controller extends BaseAspitSafetyController
      */
     public function loadMeisaiSelectItem()
     {
-        $this->logger->operation('DL/ULパターン項目選択HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：DL/ULパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('DL／ULパターン項目選択HTML読み込み処理');
+        $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：DL／ULパターン項目選択HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         $alwaysListData = [];
         $setListData = [];
@@ -804,7 +755,7 @@ class Fmf100Controller extends BaseAspitSafetyController
             if ($requestData['patternId'] !== "") {
                 if (!$dao->selectExist_pattern($requestData)) {
                     //編集、複製
-                    //M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ/M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝの存在チェック
+                    //M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝの存在チェック
                     $this->viewBuilder()->setTemplate('error');
                     $this->set('resultMessage', '選択されたパターンIDのデータが消去されています。');
                     return;
@@ -813,32 +764,30 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             //設定画面から「戻る」ボタンでの遷移(既存のワークデータを使用)
             if ($requestData['createDateTime'] === "") {
-                //ワーク登録、更新用日付
-                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //ワーク作成日時
+                $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME_MS);
                 //ワークデータを登録
-                $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータ登録');
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]ワークデータ登録');
                 $dao->insertWorkTableList_patternMeisai($createDateTime, $requestData);
-                $existWorkFlag = 0;
             } else {
                 //明細画面からの遷移
                 $createDateTime = $requestData['createDateTime'];
-                $existWorkFlag = 1;
             }
 
             //ワークデータのレコードを取得
-            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワークデータのレコードを取得');
-            //DL/UL項目選択の一覧を取得
-            $workData = $dao->selectSearchMeisai_patternMeisai($createDateTime, $requestData, $existWorkFlag);
+            /** @noinspection SpellCheckingInspection */
+            $this->logger->debug('Fmf100Controller->loadMeisaiSelectItem：[WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]ワークデータのレコードを取得');
+            $workData = $dao->selectSearchMeisai_patternMeisai($createDateTime);
 
             foreach ($workData as $value) {
                 $isSetData = "0";
                 //登録済み項目を取得
-                if (($value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "0") ||
-                    ((($requestData['actionType'] === "modify" || $requestData['actionType'] === "duplicate") && $value['選択ﾌﾗｸﾞ'] === "1" && $value['常時表示ﾌﾗｸﾞ'] === "1"))) {
+                if ($value['選択ﾌﾗｸﾞ'] === "1") {
                     $setListData[] = [
                         "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
                         "項目連番"       => $value['項目連番'],
-                        "表示用項目名"   => $value['表示用項目名'] ?: $value['項目名'],
+                        "表示用項目名"   => $value['項目名'],
                         "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
                         "表示順_設定"    => $value['表示順_設定'],
                         "必須区分"       => $value['必須区分'],
@@ -850,21 +799,46 @@ class Fmf100Controller extends BaseAspitSafetyController
                 //常時表示項目を取得
                 if (($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "0") || ($value['常時表示ﾌﾗｸﾞ'] === "1" && $value['ﾏｽﾀ識別CD'] === "9")) {
                     $alwaysListData[] = [
-                        "ﾏｽﾀ識別CD"    => $value['ﾏｽﾀ識別CD'],
-                        "項目連番"     => $value['項目連番'],
-                        "項目名"       => $value['項目名'],
-                        "表示用項目名" => $value['表示用項目名'] ?: $value['項目名'],
-                        "表示順_設定"  => $value['表示順_設定'],
-                        "ｾｯﾄ済みﾌﾗｸﾞ"  => $isSetData
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['項目名'],
+                        "表示順_設定"    => $value['表示順_設定'],
+                        "UL項目区分名称" => $value['UL項目区分名称'],
+                        "ｾｯﾄ済みﾌﾗｸﾞ"    => $isSetData
+                    ];
+                }
+                //項目選択一覧（商品情報）（常時表示項目を除外）
+                if ($value['常時表示ﾌﾗｸﾞ'] === "0" && $value['ﾏｽﾀ識別CD'] !== "9") {
+                    $shohinListData[] = [
+                        "ﾏｽﾀ識別CD"       => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"        => $value['項目連番'],
+                        "表示用項目名"    => $value['項目名'],
+                        "ｶﾃｺﾞﾘｰCD"        => $value['ｶﾃｺﾞﾘｰCD'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ"  => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "UL項目区分名称"  => $value['UL項目区分名称'],
+                        "必須区分"        => $value['必須区分'],
+                        "家庭用商品_基本" => $value['家庭用商品_基本'],
+                        "家庭用商品_品質" => $value['家庭用商品_品質'],
+                        "業務用商品_基本" => $value['業務用商品_基本'],
+                        "業務用商品_品質" => $value['業務用商品_品質'],
+                        "酒類_基本"       => $value['酒類_基本'],
+                        "PITS標準項目"    => $value['PITS標準項目'],
+                    ];
+                }
+                //項目選択一覧（食材情報）（常時表示項目を除外）
+                if ($value['常時表示ﾌﾗｸﾞ'] === "0" && $value['ﾏｽﾀ識別CD'] === "9") {
+                    $shokuzaiListData[] = [
+                        "ﾏｽﾀ識別CD"      => $value['ﾏｽﾀ識別CD'],
+                        "項目連番"       => $value['項目連番'],
+                        "表示用項目名"   => $value['項目名'],
+                        "ｶﾃｺﾞﾘｰCD"       => $value['ｶﾃｺﾞﾘｰCD'],
+                        "注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ" => $value['注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ'],
+                        "UL項目区分名称" => $value['UL項目区分名称'],
                     ];
                 }
             }
 
-            //項目選択一覧（商品情報）を取得（常時表示項目を除外）
-            $shohinListData = $dao->selectShohinListData($alwaysListData);
-            //項目選択一覧（食材情報）を取得（常時表示項目を除外）
-            $shokuzaiListData = $dao->selectShokuzaiListData($alwaysListData);
-
+            //商品情報について、カテゴリによるフィルター用クラスを定義
             foreach ($shohinListData as $key => $value) {
                 //フィルター
                 //ﾏｽﾀ識別CD
@@ -915,25 +889,23 @@ class Fmf100Controller extends BaseAspitSafetyController
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiSelectItem：[DL/ULパターン項目選択HTML読み込み処理]ワーク操作処理エラー', $e);
+            $this->logger->error('Fmf100Controller->loadMeisaiSelectItem：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'requestData', 'createDateTime', 'categoryData', 'alwaysListData', 'shohinListData', 'shokuzaiListData', 'setListData', 'defaultData'));
     }
-    //endregion
 
-    //region DLパターン設定
     /**
-     * DLパターン内容設定HTML読み込み処理。
+     * DL/ULパターン内容設定HTML読み込み処理。
      *
      * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiSetDl で呼ばれる。
      */
     public function loadMeisaiSetDl()
     {
-        $this->logger->operation('DLパターン内容設定HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン内容設定' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('DL／ULパターン内容設定HTML読み込み処理');
+        $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DL／ULパターン内容設定' . var_export($this->request->getData(), TRUE));
 
         $patternData = [];
         $hourList = [];
@@ -948,21 +920,24 @@ class Fmf100Controller extends BaseAspitSafetyController
 
         try {
             //ワークデータを更新
-            $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：[DLパターン内容設定]ワークデータ更新');
+            /** @noinspection SpellCheckingInspection */
+            $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：[WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]ワークデータ更新');
             $dao->updateWorkTable_patternMeisai($createDateTime, $requestData);
 
-            //編集時
             if ($requestData["patternId"]) {
-                //編集時
-                //登録済みのパターンを取得
-                $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DLパターン設定取得');
-                $patternData = $dao->selectDLPatternSettingData($requestData["patternId"]);
+                //編集時は登録済みデータを取得
+                $this->logger->debug('Fmf100Controller->loadMeisaiSetDl：DL／ULパターン設定取得');
+                $patternData = $dao->selectDlUlPatternSettingData($requestData["patternId"]);
             }
             //初期値の設定
             $patternData += [
                 'ﾌｧｲﾙ形式'                => '0',
                 '出力形式'                => '0',
                 '圧縮形式'                => '1',
+                '商品情報ﾌｧｲﾙ名'          => 'data1',
+                'ITF情報ﾌｧｲﾙ名'           => 'data2',
+                '内訳情報ﾌｧｲﾙ名'          => 'data3',
+                '画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名'  => 'data4',
                 '項目名出力ﾌﾗｸﾞ'          => '1',
                 '画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ'     => '0',
                 'ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分' => '1',
@@ -998,12 +973,12 @@ class Fmf100Controller extends BaseAspitSafetyController
     /**
      * 更新処理。
      *
-     * URL:/ASPIT_BASE/food/safety/fmf100/updateDlPattern で呼ばれる。
+     * URL:/ASPIT_BASE/food/safety/fmf100/updatePattern で呼ばれる。
      */
-    public function updateDlPattern()
+    public function updatePattern()
     {
         $this->logger->operation('更新処理');
-        $this->logger->debug('Fmf100Controller->updateDlPattern：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Fmf100Controller->updatePattern：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -1015,7 +990,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         ];
 
         $dao = new Fmf100Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
         //ファイル名の成形
         $fileType = ($requestData["fileType"] === "0") ? ".CSV" : ".DAT";
@@ -1038,11 +1012,12 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・更新処理
         try {
 
-            $check = $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+            $check = $this->transaction(function () use ($dao, $requestData) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 if ($requestData["outputTypeBefore"] !== "2" && $requestData["outputType"] === "2") {
                     //定期パッチの件数をカウント
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：定期バッチ数カウント');
+                    $this->logger->debug('Fmf100Controller->updatePattern：定期バッチ数カウント');
                     $count = $dao->countRegularBatch();
                     if ($count + 1 > self::CON_MAX_BATCH_CNT) {
                         //最大件数以上の場合はエラー
@@ -1051,7 +1026,7 @@ class Fmf100Controller extends BaseAspitSafetyController
                     }
                 }
 
-                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]の削除フラグ設定
+                //[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定]の削除フラグ設定
                 $deleteFlag = 0;
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                     if ($requestData["outputType"] !== "0" && $requestData["patternId"] !== "") {
@@ -1063,34 +1038,31 @@ class Fmf100Controller extends BaseAspitSafetyController
                     }
                 }
 
-                if ($requestData["patternId"] === "" || $requestData["actionType"] === "duplicate") {
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録、または複写時
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の新規登録');
-                    $dao->insertDlPatternSetting($requestData, $createDateTime);
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]の最大値を取得
-                    $requestData["patternId"] = $dao->getMaxPatternId($requestData);
-                } else {
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新');
-                    $dao->updateDlPatternSetting($requestData, $createDateTime);
-                    //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除
-                    $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の削除');
-                    $dao->deletePatternSettingMeisai($requestData);
-                }
-                //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
-                $dao->insertDlPatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ');
+                $requestData["patternId"] = $dao->mergeDlUlPatternSetting($requestData, $updateDateTime);
 
-                //企業ログイン時のみ（M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定）
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の削除
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の削除');
+                $dao->deleteDlUlPatternSettingMeisai($requestData);
+                //[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
+                /** @noinspection SpellCheckingInspection */
+                $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] の登録');
+                $dao->insertDlUlPatternSettingMeisai($requestData, $updateDateTime);
+
+                //企業ログイン時のみ（M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定）
                 if ($this->getAspitSession()->workUserType() === UserType::HONBU) {
                     if ($deleteFlag === 1 || $deleteFlag === 2) {
-                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除
-                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除');
+                        //[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の削除
+                        $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の削除');
                         $dao->deleteDlPatternSettingRelease($requestData);
                     }
                     if ($deleteFlag === 0 || $deleteFlag === 1) {
-                        //[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録
-                        $this->logger->debug('Fmf100Controller->updateDlPattern：[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録');
-                        $dao->insertDlPatternSettingRelease($requestData, $createDateTime);
+                        //[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録
+                        $this->logger->debug('Fmf100Controller->updatePattern：[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録');
+                        $dao->insertDlPatternSettingRelease($requestData, $updateDateTime);
                     }
                 }
                 return true;
@@ -1110,7 +1082,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         } catch (AspitException $e) {
             $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $this->logger->error('Fmf100Controller->updateDlPattern：登録・更新失敗', $e);
+            $this->logger->error('Fmf100Controller->updatePattern：登録・更新失敗', $e);
         }
 
         //返却形式をJSON指定
@@ -1118,103 +1090,6 @@ class Fmf100Controller extends BaseAspitSafetyController
         //・結果返却
         $this->set(compact('resultCode', 'resultMessage'));
     }
-    //endregion
-
-    //region ULパターン設定
-    /**
-     * ULパターン内容設定HTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/loadMeisaiSetUl で呼ばれる。
-     */
-    public function loadMeisaiSetUl()
-    {
-        $this->logger->operation('ULパターン内容設定HTML読み込み処理');
-        $this->logger->debug('Fmf100Controller->loadMeisaiSetUl：ULパターン内容設定' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $patternData = [];
-        $requestData = $this->request->getData();
-
-        $dao = new Fmf100Dao($this);
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            //ワークデータを更新
-            $this->logger->debug('Fmf100Controller->loadMeisaiSetUl：[ULパターン内容設定]ワークデータ更新');
-            $dao->updateWorkTable_patternMeisai($createDateTime, $requestData);
-
-            //編集時
-            if ($requestData["patternId"]) {
-                //編集時
-                //登録済みのパターンを取得
-                $this->logger->debug('Fmf100Controller->loadMeisaiSetUl：ULパターン設定取得');
-                $patternData = $dao->selectULPatternSettingData($requestData["patternId"]);
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
-
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Fmf100Controller->loadMeisaiSetUl：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'patternData'));
-    }
-
-    /**
-     * 更新処理。
-     *
-     * URL:/ASPIT_BASE/food/safety/fmf100/updateUlPattern で呼ばれる。
-     */
-    public function updateUlPattern()
-    {
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Fmf100Controller->updateUlPattern：更新処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $requestData = $this->request->getData();
-        $dao = new Fmf100Dao($this);
-        $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-
-        //・更新処理
-        try {
-            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
-
-                if ($requestData["patternId"] === "" || $requestData["actionType"] === "duplicate") {
-                    //[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の新規登録、または複写時
-                    $this->logger->debug('Fmf100Controller->updateUlPattern：[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の新規登録');
-                    $dao->insertUlPatternSetting($requestData, $createDateTime);
-                    //M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]の最大値を取得
-                    $requestData["patternId"] = $dao->getMaxPatternId($requestData);
-                } else {
-                    //[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の更新
-                    $this->logger->debug('Fmf100Controller->updateUlPattern：[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の更新');
-                    $dao->updateUlPatternSetting($requestData, $createDateTime);
-                    //[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] の削除
-                    $this->logger->debug('Fmf100Controller->updateUlPattern：[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] の削除');
-                    $dao->deletePatternSettingMeisai($requestData);
-                }
-                //[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] の登録(ワークより取得)
-                $dao->insertUlPatternSettingMeisai($requestData);
-
-            }, $dao->getConnectionNo());
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
-
-        } catch (AspitException $e) {
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_COMMAND_ERROR);
-            $this->logger->error('Fmf100Controller->updateUlPattern：登録・更新失敗', $e);
-        }
-
-        //返却形式をJSON指定
-        $this->response->withtype('json');
-        //・結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
-    }
-
     //endregion
 
     /**

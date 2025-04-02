@@ -10,7 +10,6 @@ namespace App\Controller\Food\Safety\Dao;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\CodeMethod;
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
@@ -27,6 +26,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  *
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
+ * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 class Fmf050Dao extends BaseAspitFoodDao
 {
@@ -503,6 +503,7 @@ INSERT INTO [WM_FDB商品情報出力条件]
 ,[食材ｺｰﾄﾞ検索区分]
 ,[ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,[共通商品ｺｰﾄﾞ検索区分]
+,[企業仕入先公開状態]
 )
 SELECT
 :aspitId AS [AspitID]
@@ -559,6 +560,7 @@ SELECT
 ,:shokuzaiCodeKubun AS [食材ｺｰﾄﾞ検索区分]
 ,:makerPrivateCodeKubun AS [ﾒｰｶｰﾌﾟﾗｲﾍﾞｰﾄｺｰﾄﾞ検索区分]
 ,:commonShohinCodeKubun AS [共通商品ｺｰﾄﾞ検索区分]
+,:publicationStatus AS [企業仕入先公開状態]
 SQL;
         // 仕入実績期間が未指定の場合は登録を行わない
         if ($criteria['dateShiireBaseDateFrom'] === "" && $criteria['dateShiireBaseDateTo'] === "") {
@@ -770,6 +772,13 @@ SQL;
         $stmt->bindIntValue('makerPrivateCodeKubun', $criteria['makerPrivateCodeMethod']);
         //共通商品ｺｰﾄﾞ検索区分
         $stmt->bindIntValue('commonShohinCodeKubun', $criteria['commonShohinCodeMethod']);
+
+        // 企業仕入先公開状態
+        if ($workUserType === UserType::MAKER) {
+            $stmt->bindIntValue('publicationStatus', $criteria['publicationStatusCondition']);
+        } else {
+            $stmt->bindIntValue('publicationStatus', 0); // 全て
+        }
 
         //登録処理
         $count += $stmt->executeSql();
@@ -1664,6 +1673,8 @@ SELECT
     , [最新確認日付更新ﾌﾗｸﾞ]
     , 0 AS [関連ﾒｰｶｰ商品ﾌﾗｸﾞ]
     , 10 AS [承認ステータス]
+    , [非公開予定日]
+    , [未確認商品非公開フラグ]
     , [行番号]
 FROM
     [WM_FDB商品情報] WITH (NOLOCK)
@@ -1813,7 +1824,7 @@ SELECT
     [ﾊﾟﾀｰﾝID]
     , [ﾊﾟﾀｰﾝ名]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     [企業区分] = :workUserType
     AND [企業CD] = :kigyoCode
@@ -1862,7 +1873,7 @@ SELECT
     [ﾊﾟﾀｰﾝID]
     , [ﾊﾟﾀｰﾝ名]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     ([企業区分] = 0 AND [企業CD] = 0)
     OR ([企業区分] = :workUserType AND [企業CD] = 0)
@@ -1914,29 +1925,29 @@ FROM
         SELECT
             [M_企業].[企業CD]
             , [M_企業].[企業略称]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝ名]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分]
-            , [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[出力形式]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝ名]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
+            , [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[出力形式]
         FROM
-            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+            [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
             INNER JOIN [M_企業] WITH (NOLOCK)
-                ON [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業CD] = [M_企業].[企業CD]
-                AND [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[企業区分] = 3
+                ON [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD] = [M_企業].[企業CD]
+                AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分] = 3
     ) AS TMP_A
     INNER JOIN (
         SELECT
             [ﾊﾟﾀｰﾝID]
-            , [業者CD]
+            , [仕入先CD]
         FROM
-            [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] WITH (NOLOCK)
+            [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] WITH (NOLOCK)
         WHERE
-            [業者CD] IN (0, :workComCode_1)
+            [仕入先CD] IN (0, :workComCode_1)
             AND [ﾊﾟﾀｰﾝID] IN (
                 SELECT
                     [ﾊﾟﾀｰﾝID]
                 FROM
-                    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+                    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
                 WHERE
                     [企業CD] IN (
                         SELECT
@@ -1980,22 +1991,52 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT
-    [ﾊﾟﾀｰﾝID]
-    , [ﾊﾟﾀｰﾝ名]
-FROM
-    [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH (NOLOCK)
-WHERE
-    [企業区分] = :workUserType
-    AND [企業CD] = :kigyoCode
-ORDER BY
-    [ﾊﾟﾀｰﾝID]
+ SELECT
+   [ﾊﾟﾀｰﾝID] AS パターンID
+ , [ﾊﾟﾀｰﾝ名] AS パターン名
+ FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ WHERE [企業区分] = :workUserType
+ AND [企業CD] = :kigyoCode
+ AND NOT EXISTS
+ (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
+  AND NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+  )
+ ) AND NOT EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
+  WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
+  AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD]
+  AND EXISTS
+  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  )
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+  )
+ )
+ AND NOT EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH (NOLOCK)
+  WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+  AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = 9
+ )
+ ORDER BY [ﾊﾟﾀｰﾝID]
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue("workUserType", $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue("kigyoCode", $this->getAspitSession()->workComCode());
 
         try {
             return $stmt->selectKeyValueData();
@@ -2019,7 +2060,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [出力形式], [出力時刻]
-FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
         //プリペアドステートメント
@@ -2066,17 +2107,17 @@ SELECT
     , [出力形式]
     , [出力時刻]
 FROM
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH (NOLOCK)
+    [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH (NOLOCK)
 WHERE
     [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
         if ($requestData['downloadPatternCondition'] === '4') {
             return [
-                'ﾊﾟﾀｰﾝID' => $requestData['patternId'],
+                'ﾊﾟﾀｰﾝID'  => $requestData['patternId'],
                 'ﾊﾟﾀｰﾝ名'  => $requestData['patternName'],
-                'ﾌｧｲﾙ形式'  => '0',
-                '出力形式'    => '0',
-                '出力時刻'    => ''
+                'ﾌｧｲﾙ形式' => '0',
+                '出力形式' => '0',
+                '出力時刻' => ''
             ];
         }
 
@@ -2927,8 +2968,8 @@ SQL;
     /**
      * [L_ﾀﾞｳﾝﾛｰﾄﾞﾛｸﾞF_商品情報]と[L_ﾀﾞｳﾝﾛｰﾄﾞ検索条件F_商品情報]と[WM_FDB商品情報出力条件_○○] の削除処理。
      *
-     * @param string    $shoriId       処理ID
-     * @param array     $tableNameList 削除テーブル名
+     * @param string $shoriId       処理ID
+     * @param array  $tableNameList 削除テーブル名
      * @return int 削除行数
      * @throws AspitDatabaseException DBエラー発生時
      */

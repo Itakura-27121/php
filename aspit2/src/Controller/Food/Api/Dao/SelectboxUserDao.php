@@ -28,6 +28,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
+ * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
@@ -111,6 +112,8 @@ class SelectboxUserDao extends BaseSelectboxDao
      *                        'searchUser_userId'     => 'ユーザID',
      *                        'searchUser_userName'   => 'ユーザ名',
      *                        'searchUser_belongName' => '本部・店舗・営業所名',
+     *                        'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+     *                        'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -125,6 +128,8 @@ class SelectboxUserDao extends BaseSelectboxDao
             'searchUser_userId'     => '',
             'searchUser_userName'   => '',
             'searchUser_belongName' => '',
+            'requireSafetyModule' => '0',
+            'requireMailAddress'  => '0',
         ];
 
         $searchUserTypeList = explode(',', $criteria['searchUserType']);
@@ -152,11 +157,12 @@ WHERE [M_仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
+  AND '__safetyFilter__'
+  AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
                 break;
-
             case UserType::HONBU:
             case UserType::TENPO:
                 //OK（Rev 18.12.25に実装）
@@ -175,6 +181,8 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
+  AND '__safetyFilter__'
+  AND '__mailAddressFilter__'
 ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -216,6 +224,8 @@ WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[利用者区分] = 6
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
+  AND '__safetyFilter__'
+  AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
 SQL;
@@ -232,6 +242,34 @@ SQL;
         if ($criteria['searchUser_belongName'] === '') {
             $sql = str_replace(' AND [M_ユーザ].[店舗名称] LIKE :belongNameLike', '', $sql);
         }
+        $search = "  AND '__safetyFilter__'";
+        if ($criteria["requireSafetyModule"] === "1") {
+            //食の安心情報の[M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID]＝15
+            $replace = <<<PARTS
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+        ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
+      WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
+PARTS;
+        } else {
+            $replace = "";
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = "  AND '__mailAddressFilter__'";
+        if ($criteria["requireMailAddress"] === "1") {
+            $replace = <<<PARTS
+  AND ISNULL([M_ユーザ].[ﾒｰﾙｱﾄﾞﾚｽ], '') <> ''
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

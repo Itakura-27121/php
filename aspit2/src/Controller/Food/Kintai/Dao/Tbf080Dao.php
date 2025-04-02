@@ -1161,10 +1161,11 @@ SQL;
      * @param string $kigyoCode        企業CD
      * @param int    $fcOwnerKigyoCode FCｵｰﾅｰ企業CD
      * @param string $shimeNenGetsudo  締年月度
+     * @param string $shoriKubun       処理区分(0:締、1:解除)
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, int $fcOwnerKigyoCode, string $shimeNenGetsudo): int
+    public function mergeKintaiResultShime(string $employeeKbn, string $kigyoCode, int $fcOwnerKigyoCode, string $shimeNenGetsudo, string $shoriKubun): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1211,7 +1212,7 @@ SQL;
         $stmt->bindIntValue('fcOwnerKigyoCode', $fcOwnerKigyoCode);
         $stmt->bindIntValue('employeeKbn', $employeeKbn);
         $stmt->bindStrValue('userId', $aspitSession->logonUserId());
-        $stmt->bindStrValue('shimeNenGetsudo', $shimeNenGetsudo);
+        $stmt->bindStrValue('shimeNenGetsudo', $shoriKubun ? $shimeNenGetsudo : date_create($shimeNenGetsudo . '/01')->modify('-1 month')->format('Y/m'));
 
         //SQL実行
         return $stmt->executeSql();

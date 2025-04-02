@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  */
 ?>
 
@@ -483,6 +484,18 @@ use App\View\AspitFoodView;
                     </label>
                 </td>
             </tr>
+        <?php else: ?>
+            <tr>
+                <td class="criteria-cell-label">
+                    企業仕入先公開状態
+                </td>
+                <td colspan="3">
+                    <div class="divPublicationStatusRadio">
+                        <?= $this->AspitFood->radio('publicationStatusCondition',
+                            $settingList['publicationStatusConditionList'], ['val' => $searchFormData['publicationStatusCondition']]); ?>
+                    </div>
+                </td>
+            </tr>
         <?php endif; ?>
         <tr>
             <td class="criteria-group-header" colspan="4">
@@ -689,6 +702,22 @@ use App\View\AspitFoodView;
         <?php endif; ?>
         <br><br>■メーカー<br>
         メーカーが登録した商品情報を検索対象とします。
+    </div>
+</div>
+<div class="layer-description" id="description_unpublishDate">
+    <div class="flexbox-space-between">
+        <div class="title-main">「非公開予定日」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        最終確認日から24か月が経過したメーカー登録商品が非公開となります。<br>
+        非公開となった場合、仕入先、企業から商品情報の閲覧ができなくなります。<br>
+        メーカーにて最終確認日を更新することで再度公開されます。<br>
+        非公開になっても食材の関連付けは保持されます。
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

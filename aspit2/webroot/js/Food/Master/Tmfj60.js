@@ -159,7 +159,7 @@ function afOnloadOnce() { // jshint ignore:line
                     asOnClick_loadLayerMailSamples();
                 } else if ($(this).hasClass("calculationConfig")) {
                     //ステップ３：計算式設定
-                    asOnClick_loadLayerFormulaSetting(this.id);
+                    asOnClick_loadLayerFormulaSetting(this);
                 }
                 break;
         }
@@ -258,6 +258,11 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * ステップ３：詳細設定フォームイベント割り当て
      */
+    //並び順ラジオボタンの変更により小計出力の表示制御
+    $(document).on("change", "input[name=sort]", function () {
+        asChangeSortRadio();
+    });
+
     //ランキング出力チェックボックスの変更によりランキング数の活性・非活性
     $(document).on("change", "#salesRanking_1day, #salesRanking_total", function () {
         asChangeRankingCountDisable();
@@ -763,9 +768,11 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
     if (!aspit.validateMaxLength($xPatternName, "パターン名", 50)) {
         return false;
     }
-    //ランキング数チェック
-    if (!aspit.validateNumeric($xRankingCount, "ランキング数", 2, 0, 1)) {
-        return false;
+    if ($("#outputType").val() === "1") {
+        //ランキング数チェック
+        if (!aspit.validateNumeric($xRankingCount, "ランキング数", 2, 0, 1)) {
+            return false;
+        }
     }
     //説明：最大長チェック
     if (!aspit.validateMaxLength($("#patternDescription"), "説明", 100)) {
@@ -788,6 +795,8 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
 
     if (vMoveFlag) {
         //ステップ４に進む場合
+
+        //項目選択必須
         let xCount = 0;
         xCount += $xHidPatternDetailListCnt.val() - 0;
         xCount += $("#hidAddCount").val() - 0;
@@ -795,6 +804,19 @@ function afValidate_loadDetailSettingForm(vMoveFlag) {
         if (xCount === 0) {
             alert("1つ以上選択してください。");
             return false;
+        }
+
+        //計算式設定必須
+        for (xIdx = 0; xIdx < $xHidPatternDetailListCnt.val(); xIdx++) {
+            if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
+                continue;
+            }
+            if ($("#hidItemType_" + xIdx).val() === "4") {
+                if ($("#loadLayerFormulaSetting_" + xIdx).data("set") === 0) {
+                    alert("計算式を設定してください");
+                    return false;
+                }
+            }
         }
     }
 
@@ -848,6 +870,7 @@ function as_loadDetailSetting_success(responseText, textStatus, jqXHR) {
             //ステップカウント
             $("#stepCount").removeClass("display-none").text("パターン設定完了まで残り１ステップ");
             asChangeRankingCountDisable();
+            asChangeSortRadio();
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -874,6 +897,32 @@ function asOnClick_backToStep2() {
         return;
     }
     as_loadSelectingItem(aspit.getFormData(patternSelectForm, null, null));
+}
+
+/**
+ * ステップ３：並び順ラジオボタンの変更により小計出力の表示制御
+ *
+ */
+function asChangeSortRadio() {
+    let $xSubTotalOutput = $("input[name='subtotalOutput']");
+    let $xSubTotalOutput_text = $("#subtotalOutput_text");
+    switch ($("input[name='sort']:checked").val()) {
+        case "0":
+        case "3":
+            $xSubTotalOutput.prop("disabled", true);
+            $xSubTotalOutput_text.text("");
+            $("#subtotaloutput-0").prop("checked", true);
+            $("#subtotaloutput-1").prop("checked", false);
+            break;
+        case "1":
+            $xSubTotalOutput.prop("disabled", false);
+            $xSubTotalOutput_text.text("（業態小計出力する）");
+            break;
+        case "2":
+            $xSubTotalOutput.prop("disabled", false);
+            $xSubTotalOutput_text.text("（地区小計出力する）");
+            break;
+    }
 }
 
 /**
@@ -1167,7 +1216,7 @@ function asOnClick_loadLayerMailSamples() {
     aspit.scrollTop();
 
     //入力内容を検証する
-    if (!afValidate_loadDetailSettingForm(true)) {
+    if (!afValidate_loadDetailSettingForm(false)) {
         return;
     }
 
@@ -1225,17 +1274,19 @@ function as_loadLayerMailSamples(vData) {
 /**
  * loadLayerFormulaSettingボタン押下時処理。
  *
- * @param vIdx
+ * @param vObj
  */
-function asOnClick_loadLayerFormulaSetting(vIdx) {
+function asOnClick_loadLayerFormulaSetting(vObj) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
-
-    let xMergeData = [{"name": "hidItemCode", "value": $("#hidItemCode_" + vIdx).val()}, {
-        "name": "hidItemName",
-        "value": $("#outputItemName_" + vIdx).val()
-    }];
+    let xIdx = $(vObj).data("key");
+    let xMergeData = [
+        {"name": "hidItemCode", "value": $("#hidItemCode_" + xIdx).val()},
+        {"name": "hidItemName", "value": $("#outputItemName_" + xIdx).val()},
+        {"name": "hidIdx", "value": xIdx},
+        {"name": "hidSettingFlag", "value": $(vObj).data("set")}
+    ];
 
     //レイヤ表示
     as_loadLayerFormulaSetting(aspit.getFormData(patternSelectForm, xMergeData, null));
@@ -1531,9 +1582,13 @@ function as_updateFormulaSetting(vData) {
             /**
              * @typedef {Object} json
              * @property {string} resultMessage
+             * @property {string} idx
+             * @property {int} settingFlag
              */
             aspit.closeLayer(1);
             asShowMainMessage(json.resultMessage);
+            //計算式設定済み
+            $("#loadLayerFormulaSetting_" + json.idx).data("set", json.settingFlag);
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー

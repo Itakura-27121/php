@@ -30,6 +30,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.5.23  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 弓山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 戸田
  */
 ?>
 
@@ -150,17 +151,29 @@ use App\View\AspitFoodView;
                 <?= $this->AspitFood->radio('approvalFunctionUseFlag', [0 => '利用しない', 1 => '利用する'], ['val' => $shohinInfoMaster['承認機能利用フラグ']]); ?>
             </td>
         </tr>
-        <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
+        <tr>
+            <td class="criteria-cell-label">
+                通知先メールアドレス
+            </td>
+            <td>
+                <?= $this->AspitFood->text('notificationMailAddress', 50, ['value' => $shohinInfoMaster['ﾒｰﾙｱﾄﾞﾚｽ']]) ?>
+            </td>
+        </tr>
+        <?php if ($this->getAspitSession()->workUserType() === UserType::MAKER): ?>
+            <tr>
+                <td class="criteria-cell-aleat-label" style="background-color: #FF4747;color:#FFFFFF;" colspan="999">
+                    商品情報に関するアラート通知情報設定
+                </td>
+            </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    通知先メールアドレス
+                    最終確認日から10-11か月経過した商品情報
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('notificationMailAddress', 50, ['value' => $shohinInfoMaster['ﾒｰﾙｱﾄﾞﾚｽ']]) ?>
+                    <?= $this->AspitFood->radio('lastConfirmationDate10_11AllShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabAllShohinInfo['通知FLG_商品最終確認後10_11か月']]); ?>
                 </td>
             </tr>
         <?php endif; ?>
-
     </table>
 </div>
 
@@ -179,7 +192,6 @@ use App\View\AspitFoodView;
         <div class="criteria-tab-after"></div>
     <?php endif ?>
 </div>
-
 <?php if ($this->getAspitSession()->workUserType() !== UserType::MAKER): ?>
     <div class="criteria-tab-content" id="criteriaTabContentAllShohinInfo">
         <div class="criteria-group-header">
@@ -285,6 +297,30 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?= $this->AspitFood->radio('unregisteredShohinNotificationMakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['必須項目未登録商品通知']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    最終確認日から12か月経過した商品情報
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('lastConfirmationDate12MakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知FLG_商品最終確認後12か月']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    最終確認日から24か月経過した商品情報
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('lastConfirmationDate24MakerRegistrationShohinInfo', ['0' => '通知しない', '1' => '通知する'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['通知FLG_商品最終確認後24か月']]); ?>
+                </td>
+            </tr>
+            <tr>
+                <td class="criteria-cell-label">
+                    最終確認日から24か月経過した商品情報の表示
+                </td>
+                <td>
+                    <?= $this->AspitFood->radio('displayLastConfirmationDateMakerRegistrationShohinInfo', ['0' => '非公開にしない', '1' => '非公開にする'], ['class' => 'individual-setting', 'val' => $shohinInfoMasterTabMakerRegistrationShohinInfo['未確認商品非公開フラグ']]); ?>
                 </td>
             </tr>
         </table>

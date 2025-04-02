@@ -2165,6 +2165,76 @@ SQL;
 
     //endregion
 
+    //region 結果メッセージ取得関連
+
+    /**
+     * 最終確認日付のチェック処理。
+     *
+     * @param array $requestData 画面からの引継ぎパラメータ
+     * @return string メッセージ
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function getValidationLastConfirmDate(array $requestData): string
+    {
+        $aspitSession = $this->getAspitSession();
+        $isMakerLogin = $aspitSession->workUserType() === UserType::MAKER;
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    ISNULL(MASTER.[最新確認日付], ISNULL(MASTER.[最新変更日付], MASTER.[更新日付])) AS 最終確認日付
+FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
+WHERE
+    MASTER.[業者CD] = :gyoshaCode
+AND MASTER.[メーカーコード] = :makerCode
+AND MASTER.[メーカープライベートコード] = :makerPrivateCode
+AND MASTER.[共通商品コード] = :commonShohinCode
+AND EXISTS(
+SELECT
+    *
+FROM [M_FDBﾒｰｶｰ登録商品_IN] WITH(NOLOCK)
+WHERE
+    [M_FDBﾒｰｶｰ登録商品_IN].[メーカーコード] = MASTER.[メーカーコード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[メーカープライベートコード] = MASTER.[メーカープライベートコード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[共通商品コード] = MASTER.[共通商品コード]
+AND [M_FDBﾒｰｶｰ登録商品_IN].[ASPITﾒｰｶｰCD] = :aspitMakerCode
+)
+SQL;
+        if ($requestData['kigyoCode'] > '0') {
+            //FDB商品情報_企業をチェック
+            $tableName = $this->getReplacedTableName(self::FDB_TABLE_TYPE_KIGYO, 'M_FDB商品情報_商品基本他');
+            $sql = str_replace('[M_FDB商品情報_商品基本他]', "[$tableName]", $sql);
+            $sql = str_replace('MASTER.[業者CD]', 'MASTER.[企業CD]', $sql);
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('gyoshaCode', $requestData['kigyoCode'] > '0' ? $requestData['kigyoCode'] : $requestData['gyoshaCode']);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        $stmt->bindStrValue('aspitMakerCode', $isMakerLogin ? $aspitSession->workComCode() : '0');
+        //単一項目取得
+        try {
+            $lastConfirmDate = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            return "";
+        }
+
+        $message = "";
+        $dateTime = date_create_immutable()->format(DateTimeUtility::DATE);
+        $confirmDateOneYears = date_create_immutable($lastConfirmDate)->modify('+12 month')->format(DateTimeUtility::DATE);
+        $confirmDateTwoYears = date_create_immutable($lastConfirmDate)->modify('+24 month')->format(DateTimeUtility::DATE);
+        if ($dateTime >= $confirmDateTwoYears) {
+            //最終確認日付が24か月以上経過している場合
+            $message = "こちらの商品は現在非公開となっております。\n";
+        } else if ($dateTime >= $confirmDateOneYears) {
+            //最終確認日付が12か月以上経過している場合
+            $twoYearsLater = date_create_immutable($confirmDateTwoYears)->format(DateTimeUtility::DATE_JP);
+            $message = "こちらの商品は{$twoYearsLater}に非公開となります。\n";
+        }
+        return $message;
+    }
+    //endregion
+
     //endregion
 
     //region load_data_temp等での利用を想定したメソッド
@@ -3080,6 +3150,10 @@ SQL;
 
         //・FDB商品情報登録を登録
         $this->insertShohinInfoEntry($fromTableType, $fromCriteria, $toTableType, $toCriteria);
+        if ($requestData['isUpdate']) {
+            //・更新の場合、WM_FDB画像情報が存在しなければ初期値で登録（G01）
+            $this->insertWorkFdbImageInfoAsDefaultValue($toCriteria, $makerInfo, true, $requestData);
+        }
 
         //・WM_FDB一時保存情報の登録
         if ($fromTableType === self::FDB_TABLE_TYPE_TEMP) {
@@ -3350,8 +3424,44 @@ SQL;
         //INSERT実行
         $stmt->executeSql();
 
-        //SQL構築
-        $sql = <<<SQL
+        $this->insertWorkFdbImageInfoAsDefaultValue($insertValues, $makerInfo, false);
+    }
+
+    /**
+     * 初期値でWM_FDB画像情報登録処理。
+     *
+     * @param array $requestData    画面からのリクエストデータ
+     * @param array $insertValues 登録値
+     * @param array $makerInfo    メーカー情報
+     * @param bool $isUpdate    更新の場合:true
+     *
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function insertWorkFdbImageInfoAsDefaultValue(array $insertValues, array $makerInfo, bool $isUpdate, array $requestData = []) {
+        $gyoshaCode = $makerInfo['ﾒｰｶｰﾛｸﾞｵﾝﾌﾗｸﾞ'] === '1' ? '0' : $this->getAspitSession()->workComCode();
+        $isImageWorkTable = false;
+
+        if ($isUpdate) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT *
+ FROM [WM_FDB画像情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [画像区分] = 'G01'
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+            $isImageWorkTable = $stmt->selectExistData();
+        }
+
+        if (!$isImageWorkTable) {
+            //SQL構築
+            $sql = <<<SQL
 INSERT INTO [WM_FDB画像情報] (
  [作成日時]
 ,[AspitID]
@@ -3369,24 +3479,27 @@ INSERT INTO [WM_FDB画像情報] (
 ,:gyoshaCode
 ,:makerCodeKubun
 ,:makerCode
-,''
-,''
+,:makerPrivateCode
+,:commonShohinCode
 ,'G01'
 ,:userId
 ,:updateDateTime
 )
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
-        $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
-        $stmt->bindStrValue('makerCode', $makerInfo['ﾒｰｶｰCD']);
-        $stmt->bindStrValue('userId', $insertValues['userId']);
-        $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
-        //INSERT実行
-        $stmt->executeSql();
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('createDateTime', $insertValues['createDateTime']);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
+            $stmt->bindIntValue('gyoshaCode', $gyoshaCode);
+            $stmt->bindStrValue('makerCodeKubun', $makerInfo['ﾒｰｶｰｺｰﾄﾞ区分']);
+            $stmt->bindStrValue('makerCode', $isUpdate ? $requestData['makerCode'] : '');
+            $stmt->bindStrValue('makerPrivateCode', $isUpdate ? $requestData['makerPrivateCode'] : '');
+            $stmt->bindStrValue('commonShohinCode', $isUpdate ? $requestData['commonShohinCode'] : '');
+            $stmt->bindStrValue('userId', $insertValues['userId']);
+            $stmt->bindStrValue('updateDateTime', $insertValues['createDateTime']);
+            //INSERT実行
+            $stmt->executeSql();
+        }
     }
 
 
@@ -3754,6 +3867,19 @@ SQL;
             'userId'         => $makerInfo['関連ﾕｰｻﾞID'] ?: $aspitSession->logonUserId(),
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
+
+        if ($masterKeyCode === MasterKeyCode::IMAGE) {
+            //・画像登録更新日を取得
+            $categoryNum = $this->selectImageUpdateDate();
+            $imageUpdateDateList = $this->selectImageWorkTableUpdateDate($requestData);
+            if ($imageUpdateDateList) {
+                foreach ($imageUpdateDateList as $item) {
+                    if ($item['画像区分'] && $item['登録更新日'] <> '') {
+                        $requestData['fdbInput_3_' . $item['画像区分'] . '_' . $categoryNum] = $item['登録更新日'];
+                    }
+                }
+            }
+        }
 
         //・入力値を抽出
         $inputValues = [];
@@ -5177,6 +5303,76 @@ SQL;
         $stmt->bindStrValue('commonShohinCode', $criteria['commonShohinCode']);
         //DELETE実行
         $stmt->executeSql();
+    }
+
+    /**
+     * 画像登録更新日の項目連番取得処理。
+     *
+     * @return string 項目連番
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectImageUpdateDate(): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [項目連番]
+ FROM [M_FDBﾏｽﾀ項目名管理]
+ WHERE [項目名] = '画像登録更新日'
+ AND ﾏｽﾀ識別CD = 3
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //１行の全項目取得
+        try {
+            $data = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+        return $data;
+    }
+
+    /**
+     * 画像登録更新日、画像区分の取得処理
+     *
+     * @return array WM_FDB画像情報のデータリスト
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function selectImageWorkTableUpdateDate(array $requestData): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ ISNULL([画像登録更新日], '') AS 登録更新日
+ ,[画像区分]
+ FROM [WM_FDB画像情報]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [業者CD] = :gyoshaCode
+ AND [メーカーコード] = :makerCode
+ AND [メーカープライベートコード] = :makerPrivateCode
+ AND [共通商品コード] = :commonShohinCode
+SQL;
+        switch ($this->getAspitSession()->workUserType()) {
+            case UserType::SHIIRE:
+                $code = $requestData['gyoshaCode'];
+                break;
+            case UserType::MAKER:
+                $code = '0';
+                break;
+            default:
+                $code = $requestData['kigyoCode'];
+                break;
+        }
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('gyoshaCode', $code);
+        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
+        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
+        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+        return $stmt->selectArrayData();
     }
 
     //endregion

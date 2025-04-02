@@ -686,8 +686,21 @@ HTML;
                 }
                 break;
             case Fmf020Define::VIEW_TYPE_INPUT:
+                //・変数初期化処理
+                $dao = new Fmf020Dao($this);
+                $message = "各タブの入力が完了したら「次へ」ボタンを押してください。";
+                if ($requestData['isUpdate']) {
+                    try {
+                        $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
+                    } catch (AspitDatabaseException $e) {
+                        $messageLastConfirmDate = "";
+                    }
+                    if ($messageLastConfirmDate <> "") {
+                        $message = $messageLastConfirmDate.$message;
+                    }
+                }
                 return <<<HTML
-各タブの入力が完了したら「次へ」ボタンを押してください。
+$message
 HTML;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
                 if ($mode === Fmf020Define::MODE_SHONIN) {

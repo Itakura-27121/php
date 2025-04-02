@@ -108,6 +108,8 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->hidden('hidPatternCode', ['val' => h($meisaiFormData['hidPatternCode'])]); ?>
         <?= $this->AspitFood->hidden('hidItemCode', ['val' => h($meisaiFormData['hidItemCode'])]); ?>
         <?= $this->AspitFood->hidden('hidItemName', ['val' => h($meisaiFormData['hidItemName'])]); ?>
+        <?= $this->AspitFood->hidden('hidIdx', ['val' => h($meisaiFormData['hidIdx'])]); ?>
+        <?= $this->AspitFood->hidden('hidSettingFlag', ['val' => h($meisaiFormData['hidSettingFlag'])]); ?>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>

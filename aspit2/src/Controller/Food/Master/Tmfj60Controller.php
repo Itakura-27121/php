@@ -150,6 +150,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
                 'rankingCount'       => '5',
             ];
+        if ($searchFormData['sort'] === '0' || $searchFormData['sort'] === '3') {
+            $searchFormData['subtotalOutput'] = '1';
+        }
         $dao = new Tmfj60Dao($this);
 
         //取得対象のKeyを取得
@@ -278,6 +281,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_total' => '0',
                 'rankingCount'       => '5',
             ];
+        if ($meisaiFormData['sort'] === '0' || $meisaiFormData['sort'] === '3') {
+            $meisaiFormData['subtotalOutput'] = '1';
+        }
         $criteriaTenpo = '0';
         try {
             //パターン詳細ワーク更新処理
@@ -384,6 +390,9 @@ class Tmfj60Controller extends BaseAspitMasterController
                 'salesRanking_1day'  => '0',
                 'salesRanking_total' => '0',
             ];
+        if ($meisaiFormData['sort'] === '0' || $meisaiFormData['sort'] === '3') {
+            $meisaiFormData['subtotalOutput'] = '0';
+        }
         $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
@@ -496,11 +505,13 @@ class Tmfj60Controller extends BaseAspitMasterController
         //・変数初期化処理
         $meisaiFormData = $this->request->getData();
         $dao = new Tmfj60Dao($this);
+        $idx = $meisaiFormData['hidIdx'];
+        $settingFlag = $meisaiFormData['hidSettingFlag'];
 
         //・更新処理
         try {
             //[WM_売上報告ﾒｰﾙﾊﾟﾀｰﾝ詳細_計算式]の更新処理（DELETE-INSERT）
-            $dao->updateWorkFormula($meisaiFormData);
+            $settingFlag = $dao->updateWorkFormula($meisaiFormData);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = '計算式を一時保存しました。';
             if ($meisaiFormData['hidItemName'] !== '') {
@@ -513,7 +524,7 @@ class Tmfj60Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'idx', 'settingFlag'));
     }
 
 

@@ -22,7 +22,9 @@ use App\Common\Item\PagingItem;
  * 「商品情報条件設定」画面のDAOクラス
  *
  * @category DataAccessObject
- * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 23.9.26  V2A9-98 食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） ※アレルゲン対応 by 川村
+ * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
 class Fmf100Dao extends BaseAspitFoodDao
 {
@@ -130,7 +132,7 @@ SQL;
                 '初期表示_家庭用商品_基本' => "0",
                 '初期表示_家庭用商品_品質' => "0",
                 '初期表示_酒類_基本'       => "0",
-                '初期表示_カテゴリーなし'         => "0"
+                '初期表示_カテゴリーなし'  => "0"
             ];
         }
     }
@@ -1721,31 +1723,31 @@ SELECT
   AND   [M_FDB商品情報条件設定_非公開商品].[FC区分] = :targetTenpo
   ORDER BY [業者CD], [メーカーコード], [メーカープライベートコード], [共通商品コード]
 SQL;
-        $parameterInfoList = new ParameterInfoList();
-
-        $parameterInfoList->addIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-        $parameterInfoList->addIntValue('targetTenpo', $criteria["targetTenpo"]);
-
-
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('targetTenpo', $criteria["targetTenpo"]);
         //複数項目取得
         return $stmt->selectArrayData();
     }
     //endregion
 
-    //region DLパターン
+    //region DL/ULパターン
     /**
-     * 表示情報の取得処理。
-     **
-     * @return array 表示情報
+     * DL/ULパターン一覧の取得処理。
+     *
+     * ・UL可能真偽：
+     *   - ﾏｽﾀ識別CD=9(食材情報)が含まれる場合、0とする
+     *   - [ﾁｪｯｸ_必須]=1と[M_FDB商品情報条件設定_必須項目]に存在する項目が全て選択されている場合、1とする
+     *   ※常時表示ﾌﾗｸﾞにより選択不可項目は除外（商品情報以外かつ'メーカーコード'、'メーカープライベートコード'、'共通商品コード'）
+     *   ※[アレルギー物質：まつたけ]は除外
+     *
+     * @return array DL/ULパターン一覧
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDLPatternSettingList(): array
+    public function selectDlUlPatternSettingList(): array
     {
-
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -1774,32 +1776,63 @@ END AS 項目名出力
   WHEN [画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ] = 9 THEN '出力しない'
 END AS 画像ファイル名出力パターン
 ,[食材情報ﾌｧｲﾙ名] AS 食材情報ファイル名
+,CASE WHEN EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+  WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+  AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = 9
+ ) THEN 0
+ WHEN NOT EXISTS
+ (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+  WHERE [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
+  AND NOT ([M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] <> 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード'))
+  AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+  )
+ ) AND NOT EXISTS
+ (SELECT * FROM [M_FDB商品情報条件設定_必須項目] WITH(NOLOCK)
+  WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業区分]
+  AND [M_FDB商品情報条件設定_必須項目].[企業CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[企業CD]
+  AND EXISTS
+  (SELECT * FROM [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+   WHERE [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+   AND [M_FDBﾏｽﾀ項目名管理].[項目名] <> 'アレルギー物質：まつたけ'
+  )
+  AND NOT EXISTS
+  (SELECT * FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
+   WHERE [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD]
+   AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDB商品情報条件設定_必須項目].[項目連番]
+  )
+ )
+ THEN 1 ELSE 0 END AS UL可能真偽
 ,[ﾕｰｻﾞID] AS ユーザID
-  FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH(NOLOCK)
-WHERE [企業区分] = :workUserType
-  AND [企業CD] = :kigyoCode
-  ORDER BY [ﾌｧｲﾙ形式], [出力形式], [ﾊﾟﾀｰﾝ名]
+ FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ WHERE [企業区分] = :workUserType
+ AND [企業CD] = :kigyoCode
+ ORDER BY [ﾌｧｲﾙ形式], [出力形式], [ﾊﾟﾀｰﾝ名]
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-
         //複数項目取得
         return $stmt->selectArrayData();
     }
 
     /**
-     * 表示情報の取得処理。(パターン内容設定画面)
-     **
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]の取得処理。(パターン内容設定画面)
+     *
      * @param string $patternId 取得対象のパターンID
-     * @return array 表示情報
+     * @return array M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDLPatternSettingData(string $patternId): array
+    public function selectDlUlPatternSettingData(string $patternId): array
     {
-
         //SQL構築
         $sql = <<<SQL
 SELECT
@@ -1821,7 +1854,7 @@ SELECT
      ,[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
      ,[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
      ,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
-  FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+  FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
 
@@ -1854,8 +1887,8 @@ SQL;
 SELECT
 [M_仕入先].[仕入先CD] AS 仕入先CD
 ,[M_仕入先].[仕入先略称] AS 仕入先略称
-FROM [M_企業仕入先]
-LEFT JOIN [M_仕入先]
+FROM [M_企業仕入先] WITH(NOLOCK)
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
 WHERE [M_企業仕入先].[企業CD] = :kigyoCode_1
   AND [M_仕入先].[FDB使用区分] = 1
@@ -1863,8 +1896,8 @@ UNION
 SELECT
 0 AS 仕入先CD
 ,'全業者' AS 仕入先略称
-FROM [M_企業仕入先]
-LEFT JOIN [M_仕入先]
+FROM [M_企業仕入先] WITH(NOLOCK)
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
 WHERE [M_企業仕入先].[企業CD] = :kigyoCode_2
   AND [M_仕入先].[FDB使用区分] = 1
@@ -1877,47 +1910,47 @@ SQL;
 SELECT
 [M_仕入先].[仕入先CD] AS 仕入先CD
 ,[M_仕入先].[仕入先略称] AS 仕入先略称
-,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID] IS NULL
+,CASE WHEN ISNULL(商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID], 0) = 0
   THEN '0' ELSE
-    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0 THEN '0' ELSE '1'
+    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = 0 THEN '0' ELSE '1'
   END
 END AS 業者選択ﾌﾗｸﾞ
-,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
+,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = 0
   THEN '1'
   ELSE '0'
 END AS 業者選択非活性ﾌﾗｸﾞ
-FROM [M_企業仕入先]
-LEFT JOIN [M_仕入先]
+FROM [M_企業仕入先] WITH(NOLOCK)
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
 LEFT JOIN (
-  SELECT [ﾊﾟﾀｰﾝID],[業者CD]
-  FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]
+  SELECT [ﾊﾟﾀｰﾝID],[仕入先CD]
+  FROM [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] WITH(NOLOCK)
   WHERE [ﾊﾟﾀｰﾝID] = :patternId_1
   ) AS 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定
-  ON 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = [M_企業仕入先].[仕入先CD]
-  OR 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
+  ON 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = [M_企業仕入先].[仕入先CD]
+  OR 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = 0
 WHERE [M_企業仕入先].[企業CD] = :kigyoCode_1
   AND [M_仕入先].[FDB使用区分] = 1
 UNION
 SELECT
 0 AS 仕入先CD
 ,'全業者' AS 仕入先略称
-,CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID] IS NULL
+,CASE WHEN ISNULL(商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[ﾊﾟﾀｰﾝID], 0) = 0
   THEN '' ELSE
-    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
+    CASE WHEN 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = 0
       THEN '1' ELSE '0'
     END
 END AS 業者選択ﾌﾗｸﾞ
 ,'0' AS 業者選択非活性ﾌﾗｸﾞ
-FROM [M_企業仕入先]
-LEFT JOIN [M_仕入先]
+FROM [M_企業仕入先] WITH(NOLOCK)
+LEFT JOIN [M_仕入先] WITH(NOLOCK)
   ON [M_企業仕入先].[仕入先CD] = [M_仕入先].[仕入先CD]
 LEFT JOIN (
-  SELECT [ﾊﾟﾀｰﾝID],[業者CD]
-  FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]
+  SELECT [ﾊﾟﾀｰﾝID],[仕入先CD]
+  FROM [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] WITH(NOLOCK)
   WHERE [ﾊﾟﾀｰﾝID] = :patternId_2
 ) AS 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定
-ON 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[業者CD] = 0
+ON 商品情報条件設定_ﾊﾟﾀｰﾝ公開設定.[仕入先CD] = 0
 WHERE [M_企業仕入先].[企業CD] = :kigyoCode_2
   AND [M_仕入先].[FDB使用区分] = 1
 ORDER BY [仕入先CD]
@@ -1938,22 +1971,18 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] からの削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] からの削除処理。
+     * @param array $criteria 画面からのリクエストデータ
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function deletePatternSetting(array $criteria): int
+    public function deleteDlUlPatternSetting(array $criteria): int
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
-DELETE FROM dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
-WHERE dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID] = :patternId
+DELETE FROM dbo.[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]
+WHERE dbo.[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID] = :patternId
 SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]", "[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]", $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
@@ -1962,20 +1991,17 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] /  [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] からの削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] からの削除処理。
+     * @param array $criteria 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function deletePatternSettingMeisai(array $criteria): void
+    public function deleteDlUlPatternSettingMeisai(array $criteria)
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
-DELETE FROM dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-WHERE dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId
+DELETE FROM dbo.[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+WHERE dbo.[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId
 SQL;
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
@@ -1984,12 +2010,12 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の登録処理。
-     * @param array  $criteria       登録対象のパターンID
-     * @param string $createDateTime [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定].[更新日時]
+     * [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] の登録処理。
+     * @param array  $criteria       画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function insertDlPatternSettingRelease(array $criteria, string $createDateTime): void
+    public function insertDlPatternSettingRelease(array $criteria, string $updateDateTime)
     {
         $recordList = [];
         foreach ($criteria['gyosha'] as $value) {
@@ -1997,7 +2023,7 @@ SQL;
                 'patternId'      => $criteria['patternId'],
                 'gyoshaCode'     => (int)$value,
                 'userId'         => $this->getAspitSession()->logonUserId(),
-                'createDateTime' => $createDateTime,
+                'updateDateTime' => $updateDateTime,
             ];
             $recordList[] = $record;
         }
@@ -2017,15 +2043,14 @@ SQL;
 
         //SQL構築
         $baseSql = <<<SQL
-INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]
-(
-[ﾊﾟﾀｰﾝID]
-,[業者CD]
+INSERT INTO [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定]
+([ﾊﾟﾀｰﾝID]
+,[仕入先CD]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
 VALUES
-(:patternId,:gyoshaCode,:userId,:createDateTime)
+(:patternId,:gyoshaCode,:userId,:updateDateTime)
 SQL;
 
         foreach ($record250List as $record250) {
@@ -2033,13 +2058,13 @@ SQL;
             $valuesList = [];
             foreach ($record250 as $key => $record) {
                 $suffix = str_pad((string)$key, 3, '0', STR_PAD_LEFT);
-                $valuesList[] = "(:patternId_$suffix,:gyoshaCode_$suffix,:userId_$suffix,:createDateTime_$suffix)";
+                $valuesList[] = "(:patternId_$suffix,:gyoshaCode_$suffix,:userId_$suffix,:updateDateTime_$suffix)";
                 $parameterInfoList->addIntValue("patternId_$suffix", $record['patternId']);
                 $parameterInfoList->addIntValue("gyoshaCode_$suffix", $record['gyoshaCode']);
                 $parameterInfoList->addStrValue("userId_$suffix", $record['userId']);
-                $parameterInfoList->addStrValue("createDateTime_$suffix", $record['createDateTime']);
+                $parameterInfoList->addStrValue("updateDateTime_$suffix", $record['updateDateTime']);
             }
-            $sql = str_replace("(:patternId,:gyoshaCode,:userId,:createDateTime)", implode(',', $valuesList), $baseSql);
+            $sql = str_replace("(:patternId,:gyoshaCode,:userId,:updateDateTime)", implode(',', $valuesList), $baseSql);
 
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -2050,8 +2075,8 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定] の削除処理。
-     * @param array $criteria 削除対象のパターンID
+     * [M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定] からの削除処理。
+     * @param array $criteria 画面からのリクエストデータ
      * @return int 更新系SQL実行によって作用した行数
      * @throws AspitDatabaseException DBエラー発生時。
      */
@@ -2059,8 +2084,8 @@ SQL;
     {
         //SQL構築（※DELETE文はなぜかdbo.から始めないと警告になる）
         $sql = <<<SQL
-DELETE FROM dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定]
-WHERE dbo.[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ公開設定].[ﾊﾟﾀｰﾝID] = :patternId
+DELETE FROM dbo.[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定]
+WHERE dbo.[M_FDB商品情報条件設定_DLﾊﾟﾀｰﾝ公開設定].[ﾊﾟﾀｰﾝID] = :patternId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -2077,11 +2102,10 @@ SQL;
      */
     public function countRegularBatch(): int
     {
-
         //SQL構築
         $sql = <<<SQL
 SELECT COUNT(*)
-  FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] WITH(NOLOCK)
+  FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 AND [出力形式] = 2
 AND [企業区分] = :workUserType
@@ -2108,19 +2132,67 @@ SQL;
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の登録処理。
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] のマージ処理。
      *
      * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[更新日時]
+     * @param string $updateDateTime 更新日付
+     * @return int ﾊﾟﾀｰﾝID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDlPatternSetting(array $criteria, string $createDateTime): void
+    public function mergeDlUlPatternSetting(array $criteria, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
-(
-[企業CD]
+MERGE INTO [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] USING
+(SELECT
+ :patternId AS ﾊﾟﾀｰﾝID
+,:kigyoCode AS 企業CD
+,:workUserType AS 企業区分
+,:patternName AS ﾊﾟﾀｰﾝ名
+,:fileType AS ﾌｧｲﾙ形式
+,:outputType AS 出力形式
+,:archiveType AS 圧縮形式
+,:outputTime AS 出力時刻
+,:filename_shohin AS 商品情報ﾌｧｲﾙ名
+,:filename_itf AS ITF情報ﾌｧｲﾙ名
+,:filename_uchiwake AS 内訳情報ﾌｧｲﾙ名
+,:filename_image AS 画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
+,:imageOutputPattern AS 画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ
+,:columnOutputFlg AS 項目名出力ﾌﾗｸﾞ
+,:filename_shokuzai AS 食材情報ﾌｧｲﾙ名
+,:allergy_method AS ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分
+,:allergy_include AS ｱﾚﾙｷﾞｰ情報出力文言_含む
+,:allergy_notInclude AS ｱﾚﾙｷﾞｰ情報出力文言_含まない
+,:allergy_notEntered AS ｱﾚﾙｷﾞｰ情報出力文言_未入力
+,:allergy_later AS ｱﾚﾙｷﾞｰ情報出力文言_後日登録
+,:userId AS ﾕｰｻﾞID
+,:updateDateTime AS 更新日付
+) AS TMP
+ ON TMP.[ﾊﾟﾀｰﾝID] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ].[ﾊﾟﾀｰﾝID]
+ WHEN MATCHED THEN
+UPDATE SET
+ [ﾊﾟﾀｰﾝ名] = TMP.[ﾊﾟﾀｰﾝ名]
+,[ﾌｧｲﾙ形式] = TMP.[ﾌｧｲﾙ形式]
+,[出力形式] = TMP.[出力形式]
+,[圧縮形式] = TMP.[圧縮形式]
+,[出力時刻] = TMP.[出力時刻]
+,[商品情報ﾌｧｲﾙ名] = TMP.[商品情報ﾌｧｲﾙ名]
+,[ITF情報ﾌｧｲﾙ名] = TMP.[ITF情報ﾌｧｲﾙ名]
+,[内訳情報ﾌｧｲﾙ名] = TMP.[内訳情報ﾌｧｲﾙ名]
+,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名] = TMP.[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
+,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ] = TMP.[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
+,[項目名出力ﾌﾗｸﾞ] = TMP.[項目名出力ﾌﾗｸﾞ]
+,[食材情報ﾌｧｲﾙ名] = TMP.[食材情報ﾌｧｲﾙ名]
+,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分] = TMP.[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含む] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含む]
+,[ｱﾚﾙｷﾞｰ情報出力文言_含まない] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
+,[ｱﾚﾙｷﾞｰ情報出力文言_未入力] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
+,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録] = TMP.[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
+,[ﾕｰｻﾞID] = TMP.[ﾕｰｻﾞID]
+,[更新日付] = TMP.[更新日付]
+ WHEN NOT MATCHED THEN
+INSERT (
+ [企業CD]
 ,[企業区分]
 ,[ﾊﾟﾀｰﾝ名]
 ,[ﾌｧｲﾙ形式]
@@ -2140,34 +2212,37 @@ INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
 ,[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
 ,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
 ,[ﾕｰｻﾞID]
-,[更新日時]
-)
-SELECT
-:kigyoCode AS 企業CD
-,:workUserType AS 企業区分
-,:patternName AS ﾊﾟﾀｰﾝ名
-,:fileType AS ﾌｧｲﾙ形式
-,:outputType AS 出力形式
-,:archiveType AS 圧縮形式
-,:outputTime AS 出力時刻
-,:shohin AS 商品情報ﾌｧｲﾙ名
-,:itf AS ITF情報ﾌｧｲﾙ名
-,:breakdown AS 内訳情報ﾌｧｲﾙ名
-,:attached AS 画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名
-,:imageOutputPattern AS 画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ
-,:itemName AS 項目名出力ﾌﾗｸﾞ
-,:shokuzai AS 食材情報ﾌｧｲﾙ名
-,:allergy AS ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分
-,:allergy_include AS ｱﾚﾙｷﾞｰ情報出力文言_含む
-,:allergy_notInclude AS ｱﾚﾙｷﾞｰ情報出力文言_含まない
-,:allergy_notEntered AS ｱﾚﾙｷﾞｰ情報出力文言_未入力
-,:allergy_later AS ｱﾚﾙｷﾞｰ情報出力文言_後日登録
-,:userId AS ﾕｰｻﾞID
-,:createDateTime AS 更新日時
+,[更新日付]
+) VALUES (
+ TMP.[企業CD]
+,TMP.[企業区分]
+,TMP.[ﾊﾟﾀｰﾝ名]
+,TMP.[ﾌｧｲﾙ形式]
+,TMP.[出力形式]
+,TMP.[圧縮形式]
+,TMP.[出力時刻]
+,TMP.[商品情報ﾌｧｲﾙ名]
+,TMP.[ITF情報ﾌｧｲﾙ名]
+,TMP.[内訳情報ﾌｧｲﾙ名]
+,TMP.[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名]
+,TMP.[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ]
+,TMP.[項目名出力ﾌﾗｸﾞ]
+,TMP.[食材情報ﾌｧｲﾙ名]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含む]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_含まない]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_未入力]
+,TMP.[ｱﾚﾙｷﾞｰ情報出力文言_後日登録]
+,TMP.[ﾕｰｻﾞID]
+,TMP.[更新日付]
+);
 SQL;
+        //新規登録 or 複写
+        $isInsert = ($criteria["patternId"] === "" || $criteria["actionType"] === "duplicate");
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('patternId', $isInsert ? 0 : $criteria['patternId']);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
             $stmt->bindIntValue('workUserType', UserType::HONBU);
@@ -2179,376 +2254,97 @@ SQL;
         $stmt->bindIntValue('outputType', $criteria['outputType']);
         $stmt->bindIntValue('archiveType', $criteria['archiveType']);
         $stmt->bindStrValue('outputTime', $criteria['outputTime']);
-        $stmt->bindStrValue('shohin', $criteria['shohin']);
-        $stmt->bindStrValue('itf', $criteria['itf']);
-        $stmt->bindStrValue('breakdown', $criteria['breakdown']);
-        $stmt->bindStrValue('attached', $criteria['attached']);
+        $stmt->bindStrValue('filename_shohin', $criteria['shohin']);
+        $stmt->bindStrValue('filename_itf', $criteria['itf']);
+        $stmt->bindStrValue('filename_uchiwake', $criteria['breakdown']);
+        $stmt->bindStrValue('filename_image', $criteria['attached']);
         $stmt->bindIntValue('imageOutputPattern', $criteria['imageOutputPattern']);
-        $stmt->bindIntValue('itemName', $criteria['itemName']);
-        $stmt->bindStrValue('shokuzai', $criteria['shokuzai']);
-        $stmt->bindIntValue('allergy', $criteria['allergy']);
-        $stmt->bindStrValue('allergy_include', $criteria['allergy_include']);
-        $stmt->bindStrValue('allergy_notInclude', $criteria['allergy_notInclude']);
-        $stmt->bindStrValue('allergy_notEntered', $criteria['allergy_notEntered']);
-        $stmt->bindStrValue('allergy_later', $criteria['allergy_later']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-
-        //登録処理
-        $stmt->executeSql();
-    }
-
-    /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の最大ﾊﾟﾀｰﾝIDを取得
-     *
-     * @param array $criteria 画面からのリクエストデータ
-     * @return int 最大ﾊﾟﾀｰﾝID
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function getMaxPatternId(array $criteria): int
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT MAX([ﾊﾟﾀｰﾝID])
-FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
-SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]", "[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]", $sql);
-        }
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        try {
-            //単一項目取得
-            return (int)$stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //レコード無しはあり得ない
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-
-    /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] の更新処理。
-     *
-     * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ].[更新日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateDlPatternSetting(array $criteria, string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
-SET
-[企業CD] = :kigyoCode
-,[企業区分] = :workUserType
-,[ﾊﾟﾀｰﾝ名] = :patternName
-,[ﾌｧｲﾙ形式] = :fileType
-,[出力形式] = :outputType
-,[圧縮形式] = :archiveType
-,[出力時刻] = :outputTime
-,[商品情報ﾌｧｲﾙ名] = :shohin
-,[ITF情報ﾌｧｲﾙ名] = :itf
-,[内訳情報ﾌｧｲﾙ名] = :breakdown
-,[画像添付ﾌｧｲﾙ情報ﾌｧｲﾙ名] = :attached
-,[画像ﾌｧｲﾙ名出力ﾊﾟﾀｰﾝ] = :imageOutputPattern
-,[項目名出力ﾌﾗｸﾞ] = :itemName
-,[食材情報ﾌｧｲﾙ名] = :shokuzai
-,[ｱﾚﾙｷﾞｰ情報出力ﾊﾟﾀｰﾝ区分] = :allergy_method
-,[ｱﾚﾙｷﾞｰ情報出力文言_含む] = :allergy_include
-,[ｱﾚﾙｷﾞｰ情報出力文言_含まない] = :allergy_notInclude
-,[ｱﾚﾙｷﾞｰ情報出力文言_未入力] = :allergy_notEntered
-,[ｱﾚﾙｷﾞｰ情報出力文言_後日登録] = :allergy_later
-,[ﾕｰｻﾞID] = :userId
-,[更新日時] = :createDateTime
-WHERE [ﾊﾟﾀｰﾝID] = :patternId
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        }
-        $stmt->bindStrValue('patternName', $criteria['patternName']);
-        $stmt->bindIntValue('fileType', $criteria['fileType']);
-        $stmt->bindIntValue('outputType', $criteria['outputType']);
-        $stmt->bindIntValue('archiveType', $criteria['archiveType']);
-        $stmt->bindStrValue('outputTime', $criteria['outputTime']);
-        $stmt->bindStrValue('shohin', $criteria['shohin']);
-        $stmt->bindStrValue('itf', $criteria['itf']);
-        $stmt->bindStrValue('breakdown', $criteria['breakdown']);
-        $stmt->bindStrValue('attached', $criteria['attached']);
-        $stmt->bindIntValue('imageOutputPattern', $criteria['imageOutputPattern']);
-        $stmt->bindIntValue('itemName', $criteria['itemName']);
-        $stmt->bindStrValue('shokuzai', $criteria['shokuzai']);
+        $stmt->bindIntValue('columnOutputFlg', $criteria['itemName']);
+        $stmt->bindStrValue('filename_shokuzai', $criteria['shokuzai']);
         $stmt->bindIntValue('allergy_method', $criteria['allergy']);
         $stmt->bindStrValue('allergy_include', $criteria['allergy_include']);
         $stmt->bindStrValue('allergy_notInclude', $criteria['allergy_notInclude']);
         $stmt->bindStrValue('allergy_notEntered', $criteria['allergy_notEntered']);
         $stmt->bindStrValue('allergy_later', $criteria['allergy_later']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternId', $criteria['patternId']);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
         //登録処理
-        $stmt->executeSql();
+        $rowCount = $stmt->executeSql();
+        if ($rowCount > 0) {
+            //処理IDの取得
+            if ($isInsert) {
+                //新規登録時は最新ﾊﾟﾀｰﾝIDを返却
+                $shoriId = $this->conn->lastInsertId();
+                if (is_numeric($shoriId)) {
+                    return (int)$shoriId;
+                } else {
+                    throw new AspitDatabaseUnexpectedException();
+                }
+            } else {
+                //更新時は既存のﾊﾟﾀｰﾝIDを返却
+                return (int)$criteria['patternId'];
+            }
+        } else {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] の登録処理。
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]の登録処理。
      *
-     * @param array $criteria 画面からのリクエストデータ
+     * ※[アレルギー物質：まつたけ]（ﾏｽﾀ識別CD=0,項目連番=189）は除外する
+     *
+     * @param array  $criteria       画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDlPatternSettingMeisai(array $criteria): void
+    public function insertDlUlPatternSettingMeisai(array $criteria, string $updateDateTime): void
     {
         //SQL構築
         $sql = <<<SQL
-        INSERT INTO [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-(
-[ﾊﾟﾀｰﾝID]
+INSERT INTO [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+([ﾊﾟﾀｰﾝID]
 ,[ﾏｽﾀ識別CD]
 ,[項目連番]
-,[表示順]
-,[ﾕｰｻﾞID]
-,[更新日時]
+,[入出力順]
 ,[常時DLﾌﾗｸﾞ]
-)
-SELECT
-:patternId AS ﾊﾟﾀｰﾝID
-,[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-,[項目連番] AS 項目連番
-,[DL表示順] AS 表示順
-,:userId AS ﾕｰｻﾞID
-,[作成日時] AS 更新日時
-,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1
-  THEN 1 ELSE 0
-END AS 常時DLﾌﾗｸﾞ
-FROM [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-WHERE [AspitID] = :aspitId
-AND [作成日時] = :createDateTime
-AND [選択ﾌﾗｸﾞ] = 1
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('patternId', $criteria['patternId']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-
-        //登録処理
-        $stmt->executeSql();
-    }
-
-    //endregion
-
-    //region ULパターン
-    /**
-     * 表示情報の取得処理。
-     **
-     * @return array 表示情報
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectULPatternSettingList(): array
-    {
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-[ﾊﾟﾀｰﾝID] AS パターンID
-,[企業区分] AS 企業区分
-,[企業CD] AS 企業CD
-,[ﾊﾟﾀｰﾝ名] AS パターン名
-,[ﾕｰｻﾞID] AS ユーザID
-  FROM [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH(NOLOCK)
-WHERE
-    ([企業区分] = :workUserType AND [企業CD] = :kigyoCode)
-    OR
-    ([企業区分] = 0 AND [企業CD] = 0)
-  ORDER BY
-      [企業区分] DESC, [ﾊﾟﾀｰﾝID]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        }
-
-        //複数項目取得
-        return $stmt->selectArrayData();
-    }
-
-    /**
-     * 表示情報の取得処理。(パターン内容設定画面)
-     **
-     * @param string $patternId 取得対象のパターンID
-     * @return array 表示情報
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectULPatternSettingData(string $patternId): array
-    {
-
-        //SQL構築
-        $sql = <<<SQL
-SELECT
-     [ﾊﾟﾀｰﾝ名]
-  FROM [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] WITH(NOLOCK)
-WHERE [ﾊﾟﾀｰﾝID] = :patternId
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('patternId', $patternId);
-
-        //単一項目取得
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseException($e->getMessage(), $e->getCode());
-        }
-    }
-
-    /**
-     * [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の登録処理。
-     *
-     * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ].[更新日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertUlPatternSetting(array $criteria, string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]
-(
-[企業CD]
-,[企業区分]
-,[ﾊﾟﾀｰﾝ名]
+,[常時ULﾌﾗｸﾞ]
 ,[ﾕｰｻﾞID]
-,[更新日時]
+,[更新日付]
 )
 SELECT
-:kigyoCode AS 企業CD
-,:workUserType AS 企業区分
-,:patternName AS ﾊﾟﾀｰﾝ名
-,:userId AS ﾕｰｻﾞID
-,:createDateTime AS 更新日時
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        }
-        $stmt->bindStrValue('patternName', $criteria['patternName']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-
-        //登録処理
-        $stmt->executeSql();
-    }
-
-    /**
-     * [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ] の更新処理。
-     *
-     * @param array  $criteria       画面からのリクエストデータ
-     * @param string $createDateTime [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ].[更新日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function updateUlPatternSetting(array $criteria, string $createDateTime): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]
-SET
-[企業CD] = :kigyoCode
-,[企業区分] = :workUserType
-,[ﾊﾟﾀｰﾝ名] = :patternName
-,[ﾕｰｻﾞID] = :userId
-,[更新日時] = :createDateTime
-WHERE [ﾊﾟﾀｰﾝID] = :patternId
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
-        }
-        $stmt->bindStrValue('patternName', $criteria['patternName']);
-        $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindIntValue('patternId', $criteria['patternId']);
-
-        //登録処理
-        $stmt->executeSql();
-    }
-
-    /**
-     * [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] の登録処理。
-     *
-     * @param array $criteria 画面からのリクエストデータ
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function insertUlPatternSettingMeisai(array $criteria): void
-    {
-        //SQL構築
-        $sql = <<<SQL
-        INSERT INTO [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]
-(
-[ﾊﾟﾀｰﾝID]
+ :patternId AS ﾊﾟﾀｰﾝID
 ,[ﾏｽﾀ識別CD]
 ,[項目連番]
-,[表示順]
-,[ﾕｰｻﾞID]
-,[更新日時]
-,[常時ULﾌﾗｸﾞ]
-)
-SELECT
-:patternId AS ﾊﾟﾀｰﾝID
-,[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-,[項目連番] AS 項目連番
-,[UL表示順] AS 表示順
+,[入出力順]
+,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1 THEN 1 ELSE 0 END AS 常時DLﾌﾗｸﾞ
+,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1 AND [UL項目区分] <> 2 THEN 1 ELSE 0 END AS 常時ULﾌﾗｸﾞ
 ,:userId AS ﾕｰｻﾞID
-,[作成日時] AS 更新日時
-,CASE WHEN [常時表示ﾌﾗｸﾞ] = 1
-  THEN 1 ELSE 0
-END AS 常時ULﾌﾗｸﾞ
-FROM [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]
-WHERE [AspitID] = :aspitId
-AND [作成日時] = :createDateTime
-AND [選択ﾌﾗｸﾞ] = 1
+,:updateDateTime AS 更新日付
+ FROM [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+ AND [選択ﾌﾗｸﾞ] = 1
+ AND NOT ([ﾏｽﾀ識別CD] = 0 AND [項目連番] = 189)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('createDateTime', $criteria['createDateTime']);
-
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //登録処理
         $stmt->executeSql();
     }
+
     //endregion
 
     //region パターン関連 ワークテーブルの操作関連
     /**
-     * [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ] / [M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]存在チェック
+     * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]存在チェック
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return bool レコード有無
@@ -2559,14 +2355,9 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT [ﾊﾟﾀｰﾝID]
-FROM [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]
+FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
 WHERE [ﾊﾟﾀｰﾝID] = :patternId
 SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ]", "[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ]", $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('patternId', $criteria['patternId']);
@@ -2576,19 +2367,19 @@ SQL;
     }
 
     /**
-     * [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]ワークテーブル登録処理。
+     * [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] ワークテーブル登録処理。
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria): void
+    public function insertWorkTableList_patternMeisai(string $createDateTime, array $criteria)
     {
         //事前削除
-        $this->deleteWorkTable_patternMeisai($createDateTime, $criteria);
+        $this->deleteWorkTable_patternMeisai($createDateTime);
         //ワーク登録
         if ($criteria["patternId"] === "") {
-            $this->insertWorkTable_patternMeisaiNew($createDateTime, $criteria);
+            $this->insertWorkTable_patternMeisaiNew($createDateTime);
         } else {
             $this->insertWorkTable_patternMeisaiCopy($createDateTime, $criteria);
         }
@@ -2597,145 +2388,100 @@ SQL;
     /**
      * ワークテーブル登録処理。（編集、複製）
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria): void
+    private function insertWorkTable_patternMeisaiCopy(string $createDateTime, array $criteria)
     {
         //SQL構築
         $sql = <<<SQL
-        INSERT INTO [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-(
-    [AspitID]
-    ,[作成日時]
-    ,[ﾏｽﾀ識別CD]
-    ,[項目連番]
-    ,[表示順]
-    ,[項目名]
-    ,[DL表示順]
-    ,[表示ﾌﾗｸﾞ]
-    ,[常時表示ﾌﾗｸﾞ]
-    ,[選択ﾌﾗｸﾞ]
-    ,[注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ]
+INSERT INTO [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+([作成日時]
+,[AspitID]
+,[ﾏｽﾀ識別CD]
+,[項目連番]
+,[項目名]
+,[表示順]
+,[入出力順]
+,[選択ﾌﾗｸﾞ]
+,[常時表示ﾌﾗｸﾞ]
+,[UL項目区分]
 )
 SELECT
-    :aspitId
-    ,:createDateTime
-    ,WORK.[ﾏｽﾀ識別CD]
-    ,WORK.[項目連番]
-    ,WORK.[表示順]
-    ,WORK.[項目名]
-    ,WORK.[DL表示順]
-    ,WORK.[表示ﾌﾗｸﾞ]
-    ,WORK.[常時表示ﾌﾗｸﾞ]
-    ,WORK.[選択ﾌﾗｸﾞ]
-    ,WORK.[注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ]
+ :createDateTime
+,:aspitId
+,WORK.[ﾏｽﾀ識別CD]
+,WORK.[項目連番]
+,WORK.[項目名]
+,ROW_NUMBER() OVER
+ (ORDER BY
+  CASE WHEN WORK.[ﾏｽﾀ識別CD] = 9 AND WORK.[項目連番] IN (1,2,7,8) THEN 0 ELSE 1 END
+ ,WORK.[ﾏｽﾀ識別CD]
+ ,WORK.[表示順]
+ ) AS [表示順]
+,ISNULL(WORK.[入出力順], 0)
+,WORK.[選択ﾌﾗｸﾞ]
+,WORK.[常時表示ﾌﾗｸﾞ]
+,WORK.[UL項目区分]
 FROM
 (SELECT
-   [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] AS ﾊﾟﾀｰﾝID
-  ,[M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-  ,[M_FDBﾏｽﾀ項目名管理].[項目連番] AS 項目連番
-  ,[M_FDBﾏｽﾀ項目名管理].[表示順] AS 表示順
-  ,[M_FDBﾏｽﾀ項目名管理].[項目名] AS 項目名
-  ,CASE
-    WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] IS NULL
-    THEN 0 ELSE [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順]
-  END AS [DL表示順]
-  ,0 AS 表示ﾌﾗｸﾞ
-  ,CASE
-    WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')
-    THEN 1 ELSE 0
-   END AS 常時表示ﾌﾗｸﾞ
-  ,CASE
-    WHEN ISNULL([M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番],0) = 0
-    THEN 0 ELSE 1
-   END AS 選択ﾌﾗｸﾞ
-  ,CASE
-    WHEN ISNULL([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
-    THEN 0 ELSE 1
-  END AS 注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
-  FROM [M_FDBﾏｽﾀ項目名管理]
-  LEFT JOIN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
-    ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD]
-    AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番]
-    AND [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId_1
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,ISNULL([M_FDBﾏｽﾀ項目名管理].[表示用項目名], [M_FDBﾏｽﾀ項目名管理].[項目名]) AS 項目名
+,[M_FDBﾏｽﾀ項目名管理].[表示順]
+,[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[入出力順]
+,CASE WHEN [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] IS NOT NULL THEN 1 ELSE 0 END AS 選択ﾌﾗｸﾞ
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード') THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
+        OR EXISTS
+        (SELECT * FROM [M_FDB商品情報条件設定_必須項目]
+         WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = :workUserType_1
+         AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :workComCode_1
+         AND [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+         AND [M_FDB商品情報条件設定_必須項目].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+        )
+      THEN 1 ELSE 0 END AS UL項目区分
+ FROM [M_FDBﾏｽﾀ項目名管理]
+ LEFT JOIN [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+ ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番]
+ AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId_1
+UNION ALL
+SELECT
+ [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目名]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[表示順]
+,[M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[入出力順]
+,CASE WHEN [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番] IS NOT NULL THEN 1 ELSE 0 END AS 選択ﾌﾗｸﾞ
+,0 AS 食材常時表示ﾌﾗｸﾞ
+,2 AS UL項目区分
+ FROM [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ]
+ LEFT JOIN [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+ ON [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[項目連番]
+ AND [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId_2
+ WHERE [利用者区分] = :workUserType_2
 ) AS WORK
 SQL;
-
-        $part = <<<PART
-UNION ALL
-  SELECT
-    [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] AS ﾊﾟﾀｰﾝID
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] AS 項目連番
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[表示順] AS 表示順
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目名] AS 項目名
-    ,0 AS 食材表示順
-    ,0 AS 食材表示ﾌﾗｸﾞ
-    ,0 AS 食材常時表示ﾌﾗｸﾞ
-    ,CASE
-     WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番] IS NULL
-     THEN 0 ELSE 1
-    END AS 選択ﾌﾗｸﾞ
-    ,CASE
-     WHEN ISNULL([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
-     THEN 0 ELSE 1
-    END AS 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
-    FROM [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ]
-    LEFT JOIN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
-      ON [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD]
-      AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番]
-      AND [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾊﾟﾀｰﾝID] = :patternId_2
-PART;
-
-        $parameterInfoList = new ParameterInfoList();
-
-        if ($criteria["pageType"] === "DL") {
-            $sql = str_replace(":patternId_1", ":patternId_1 " . $part, $sql);
-            $parameterInfoList->addIntValue('patternId_2', $criteria['patternId']);
-        }
-
+        //（食材）常時表示ﾌﾗｸﾞ
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
-                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')", $sql);
-            //（食材）表示ﾌﾗｸﾞ、常時表示ﾌﾗｸﾞ
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            //（食材）DL/UL表示順
-            $sql = str_replace(",0 AS 食材表示順",
-                ",CASE WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] IS NULL THEN CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 7 THEN 1 ELSE CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 8 THEN 2 ELSE 0 END END ELSE [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] END AS [DL表示順]", $sql);
+            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ", $sql);
         } elseif ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
-                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')", $sql);
-            //（食材）表示ﾌﾗｸﾞ、常時表示ﾌﾗｸﾞ
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            //（食材）DL/UL表示順
-            $sql = str_replace(",0 AS 食材表示順",
-                ",CASE WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] IS NULL THEN CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 1 THEN 1 ELSE CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 2 THEN 2 ELSE 0 END END ELSE [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] END AS [DL表示順]", $sql);
+            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ", $sql);
         } else {
-            $sql = str_replace(",0 AS 食材表示順", ",CASE WHEN [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] IS NULL THEN 0 ELSE [M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] END AS [DL表示順]", $sql);
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",0 AS 表示ﾌﾗｸﾞ", $sql);
             $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",0 AS 常時表示ﾌﾗｸﾞ", $sql);
         }
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-            $sql = str_replace("[M_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[M_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-            $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
-        }
-
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $parameterInfoList->addIntValue('patternId_1', $criteria['patternId']);
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('patternId_1', $criteria['patternId']);
+        $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('patternId_2', $criteria['patternId']);
+        $stmt->bindIntValue('workUserType_2', $this->getAspitSession()->workUserType());
         //登録処理実行
         $stmt->executeSql();
     }
@@ -2743,176 +2489,116 @@ PART;
     /**
      * ワークテーブル登録処理。(新規登録)
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkTable_patternMeisaiNew(string $createDateTime, array $criteria): void
+    private function insertWorkTable_patternMeisaiNew(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-        INSERT INTO [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-(
-    [AspitID]
-    ,[作成日時]
-    ,[ﾏｽﾀ識別CD]
-    ,[項目連番]
-    ,[表示順]
-    ,[項目名]
-    ,[DL表示順]
-    ,[表示ﾌﾗｸﾞ]
-    ,[常時表示ﾌﾗｸﾞ]
-    ,[選択ﾌﾗｸﾞ]
-    ,[注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ]
+INSERT INTO [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
+([作成日時]
+,[AspitID]
+,[ﾏｽﾀ識別CD]
+,[項目連番]
+,[項目名]
+,[表示順]
+,[入出力順]
+,[選択ﾌﾗｸﾞ]
+,[常時表示ﾌﾗｸﾞ]
+,[UL項目区分]
 )
 SELECT
-    :aspitId
-    ,:createDateTime
-    ,WORK.[ﾏｽﾀ識別CD]
-    ,WORK.[項目連番]
-    ,WORK.[表示順]
-    ,WORK.[項目名]
-    ,WORK.[DL表示順]
-    ,0
-    ,WORK.[常時表示ﾌﾗｸﾞ]
-    ,WORK.[選択ﾌﾗｸﾞ]
-    ,WORK.[注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ]
+ :createDateTime
+,:aspitId
+,WORK.[ﾏｽﾀ識別CD]
+,WORK.[項目連番]
+,WORK.[項目名]
+,ROW_NUMBER() OVER
+ (ORDER BY
+  CASE WHEN WORK.[ﾏｽﾀ識別CD] = 9 AND WORK.[項目連番] IN (1,2,7,8) THEN 0 ELSE 1 END
+ ,WORK.[ﾏｽﾀ識別CD]
+ ,WORK.[表示順]
+ ) AS [表示順]
+,0 AS [入出力順]
+,WORK.[選択ﾌﾗｸﾞ]
+,WORK.[常時表示ﾌﾗｸﾞ]
+,WORK.[UL項目区分]
 FROM
 (SELECT
-  [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-  ,[M_FDBﾏｽﾀ項目名管理].[項目連番] AS 項目連番
-  ,[M_FDBﾏｽﾀ項目名管理].[表示順] AS 表示順
-  ,[M_FDBﾏｽﾀ項目名管理].[項目名] AS 項目名
-  ,0 AS [DL表示順]
-  ,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')
-   THEN 1 ELSE 0
-  END AS 常時表示ﾌﾗｸﾞ
-  ,CASE
-   WHEN (([M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカーコード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR
-       ([M_FDBﾏｽﾀ項目名管理].[項目名] = 'メーカープライベートコード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR
-       ([M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0))
-   THEN 1 ELSE 0
-  END AS 選択ﾌﾗｸﾞ
-  ,CASE
-   WHEN ISNULL([M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
-   THEN 1 ELSE 0
-  END AS 注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
-  FROM [M_FDBﾏｽﾀ項目名管理]
+ [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理].[項目連番]
+,ISNULL([M_FDBﾏｽﾀ項目名管理].[表示用項目名], [M_FDBﾏｽﾀ項目名管理].[項目名]) AS 項目名
+,[M_FDBﾏｽﾀ項目名管理].[表示順]
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 AND [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード') THEN 1 ELSE 0 END AS 選択ﾌﾗｸﾞ
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード') THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ
+,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[ﾁｪｯｸ_必須] = 1
+        OR EXISTS
+        (SELECT * FROM [M_FDB商品情報条件設定_必須項目]
+         WHERE [M_FDB商品情報条件設定_必須項目].[企業区分] = :workUserType_1
+         AND [M_FDB商品情報条件設定_必須項目].[企業CD] = :workComCode_1
+         AND [M_FDB商品情報条件設定_必須項目].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
+         AND [M_FDB商品情報条件設定_必須項目].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
+        )
+      THEN 1 ELSE 0 END AS UL項目区分
+FROM [M_FDBﾏｽﾀ項目名管理]
+UNION ALL
+SELECT
+ [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目名]
+,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[表示順]
+,0 AS 食材選択ﾌﾗｸﾞ
+,0 AS 食材常時表示ﾌﾗｸﾞ
+,2 AS UL項目区分
+ FROM [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ]
+ WHERE [利用者区分] = :workUserType_2
 ) AS WORK
 SQL;
-
-        $part = <<<PART
-UNION ALL
-  SELECT
-    [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] AS ﾏｽﾀ識別CD
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] AS 項目連番
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[表示順] AS 表示順
-    ,[M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目名] AS 項目名
-    ,0 AS 食材表示順
-    ,0 AS 食材常時表示ﾌﾗｸﾞ
-    ,0 AS 食材選択ﾌﾗｸﾞ
-    ,CASE WHEN ISNULL([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], '') = ''
-     THEN 0 ELSE 1
-    END AS 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ
-    FROM [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ]
-PART;
-
-        $parameterInfoList = new ParameterInfoList();
-
-        if ($criteria["pageType"] === "DL") {
-            $sql = str_replace("FROM [M_FDBﾏｽﾀ項目名管理]", "FROM [M_FDBﾏｽﾀ項目名管理] " . $part, $sql);
-        }
-
+        //（食材）選択ﾌﾗｸﾞ、常時表示ﾌﾗｸﾞ
         if ($this->getAspitSession()->workUserType() === UserType::SHIIRE) {
-            //DL表示順
-            $replace =
-                ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
-                . " 0 END AS [DL表示順]";
-            $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);
-            //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
-                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '業者食材CD', '業者食材名称')", $sql);
-            //選択ﾌﾗｸﾞ
-            $sql = str_replace("([M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0)",
-                "([M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR ([M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材CD' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR ([M_FDBﾏｽﾀ項目名管理].[項目名] = '業者食材名称' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0)", $sql);
-            //（食材）表示ﾌﾗｸﾞ、常時表示ﾌﾗｸﾞ
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            //（食材）DL表示順
-            $sql = str_replace(",0 AS 食材表示順",
-                ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 7 THEN 1 ELSE (CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 8 THEN 2 ELSE 0 END) END AS [DL表示順]", $sql);
+            $sql = str_replace(",0 AS 食材選択ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 選択ﾌﾗｸﾞ", $sql);
+            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (7,8) THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ", $sql);
         } elseif ($this->getAspitSession()->workUserType() === UserType::HONBU) {
-            //DL表示順
-            $replace =
-                ",CASE WHEN [M_FDBﾏｽﾀ項目名管理].[項目名] IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')"
-                . " AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0 THEN ROW_NUMBER() OVER (ORDER BY [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD],[M_FDBﾏｽﾀ項目名管理].[表示順]) + 1 ELSE"
-                . " 0 END AS [DL表示順]";
-
-            $sql = str_replace(',0 AS [DL表示順]', $replace, $sql);
-            //常時表示ﾌﾗｸﾞ
-            $sql = str_replace("IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード')",
-                "IN ('メーカーコード', 'メーカープライベートコード', '共通商品コード', '企業食材CD', '企業食材名称')", $sql);
-            //選択ﾌﾗｸﾞ
-            $sql = str_replace("([M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0)",
-                "([M_FDBﾏｽﾀ項目名管理].[項目名] = '共通商品コード' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR ([M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材CD' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0) OR ([M_FDBﾏｽﾀ項目名管理].[項目名] = '企業食材名称' AND [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = 0)", $sql);
-            //（食材）表示ﾌﾗｸﾞ、常時表示ﾌﾗｸﾞ
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 表示ﾌﾗｸﾞ", $sql);
-            //（食材）DL表示順
-            $sql = str_replace(",0 AS 食材表示順",
-                ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 1 THEN 1 ELSE (CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = 2 THEN 2 ELSE 0 END) END AS [DL表示順]", $sql);
+            $sql = str_replace(",0 AS 食材選択ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 選択ﾌﾗｸﾞ", $sql);
+            $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",CASE WHEN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] IN (1,2) THEN 1 ELSE 0 END AS 常時表示ﾌﾗｸﾞ", $sql);
         } else {
-            $sql = str_replace(",0 AS 食材表示順", ",0 AS [DL表示順]", $sql);
-            $sql = str_replace(",0 AS 食材表示ﾌﾗｸﾞ", ",0 AS 表示ﾌﾗｸﾞ", $sql);
+            $sql = str_replace(",0 AS 食材選択ﾌﾗｸﾞ", ",0 AS 選択ﾌﾗｸﾞ", $sql);
             $sql = str_replace(",0 AS 食材常時表示ﾌﾗｸﾞ", ",0 AS 常時表示ﾌﾗｸﾞ", $sql);
         }
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-            $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('createDateTime', $createDateTime);
-        $stmt->bindParameterInfoList($parameterInfoList);
-
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('workComCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('workUserType_1', $this->getAspitSession()->workUserType());
+        $stmt->bindIntValue('workUserType_2', $this->getAspitSession()->workUserType());
         //登録処理実行
         $stmt->executeSql();
-
     }
 
     /**
-     * [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細] レコード取得処理
+     * [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] レコード取得処理
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
-     * @param int    $existWorkFlag  ワークデータ使用フラグ
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @return array 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai_patternMeisai(string $createDateTime, array $criteria, int $existWorkFlag): array
+    public function selectSearchMeisai_patternMeisai(string $createDateTime): array
     {
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
-[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD]
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番]
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] + 1 AS 表示順
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目名]
-,CASE WHEN [M_FDBﾏｽﾀ項目名管理].[表示用項目名] IS NULL
-  THEN [M_FDBﾏｽﾀ項目名管理].[項目名]
-  ELSE [M_FDBﾏｽﾀ項目名管理].[表示用項目名]
-END AS 表示用項目名
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[DL表示順] AS 表示順_設定
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示ﾌﾗｸﾞ]
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[常時表示ﾌﾗｸﾞ]
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[選択ﾌﾗｸﾞ]
-,[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[注釈ﾎﾟｯﾌﾟｱｯﾌﾟﾌﾗｸﾞ]
-,[M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]
-,[M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]
+ パターン明細.[ﾏｽﾀ識別CD]
+,パターン明細.[項目連番]
+,パターン明細.[表示順]
+,パターン明細.[項目名]
+,パターン明細.[入出力順] AS 表示順_設定
+,パターン明細.[選択ﾌﾗｸﾞ]
+,パターン明細.[常時表示ﾌﾗｸﾞ]
+,CASE パターン明細.[UL項目区分] WHEN 1 THEN '必須' WHEN 2 THEN '不可' ELSE '' END AS UL項目区分名称
+,ISNULL([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ], [M_FDBﾏｽﾀ項目名管理].[注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ]) AS 注釈_ﾎﾟｯﾌﾟｱｯﾌﾟ
+,ISNULL([M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ｶﾃｺﾞﾘｰCD], [M_FDBﾏｽﾀ項目名管理].[ｶﾃｺﾞﾘｰCD]) AS ｶﾃｺﾞﾘｰCD
 ,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_基本]
 ,[M_FDBﾏｽﾀ項目名管理].[家庭用商品_品質]
 ,[M_FDBﾏｽﾀ項目名管理].[業務用商品_基本]
@@ -2920,28 +2606,23 @@ END AS 表示用項目名
 ,[M_FDBﾏｽﾀ項目名管理].[酒類_基本]
 ,[M_FDBﾏｽﾀ項目名管理].[PITS標準項目]
 ,[M_FDBﾏｽﾀ項目名管理].[必須区分]
-  FROM [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細] WITH(NOLOCK)
-  LEFT JOIN [M_FDBﾏｽﾀ項目名管理]
-  ON [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[ﾏｽﾀ識別CD] = [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD]
-  AND [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[項目連番] = [M_FDBﾏｽﾀ項目名管理].[項目連番]
- WHERE [作成日時] = :createDateTime
-   AND [AspitID] = :aspitId
- ORDER BY [表示順]
+ FROM [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] AS パターン明細 WITH(NOLOCK)
+ LEFT JOIN [M_FDBﾏｽﾀ項目名管理] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀ項目名管理].[ﾏｽﾀ識別CD] = パターン明細.[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀ項目名管理].[項目連番] = パターン明細.[項目連番]
+ AND パターン明細.[ﾏｽﾀ識別CD] <> 9
+ LEFT JOIN [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ] WITH(NOLOCK)
+ ON [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[ﾏｽﾀ識別CD] = パターン明細.[ﾏｽﾀ識別CD]
+ AND [M_FDBﾏｽﾀ項目名管理_食材ﾏｽﾀ].[項目連番] = パターン明細.[項目連番]
+ AND パターン明細.[ﾏｽﾀ識別CD] = 9
+ WHERE パターン明細.[作成日時] = :createDateTime
+ AND パターン明細.[AspitID] = :aspitId
+ ORDER BY パターン明細.[表示順]
 SQL;
-
-        if ($existWorkFlag === 1) {
-            $sql = str_replace(",[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順] + 1 AS 表示順", ",[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[表示順]", $sql);
-        }
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-            $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-
         //複数項目取得
         return $stmt->selectArrayData();
     }
@@ -2949,23 +2630,17 @@ SQL;
     /**
      * ワークテーブル事前削除
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
-     * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function deleteWorkTable_patternMeisai(string $createDateTime, array $criteria)
+    private function deleteWorkTable_patternMeisai(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
+DELETE FROM [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
@@ -2977,62 +2652,47 @@ SQL;
     /**
      * ワークテーブル登録処理。(画面の項目順、項目を保存)
      *
-     * @param string $createDateTime [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細].[作成日時] / [WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param string $createDateTime [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細].[作成日時]
+     * @param array  $criteria       画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria): void
+    public function updateWorkTable_patternMeisai(string $createDateTime, array $criteria)
     {
         //SQL構築(ワークの選択ﾌﾗｸﾞを全て0にする)
         $sql = <<<SQL
-UPDATE [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-SET
-[選択ﾌﾗｸﾞ] = 0
-WHERE [作成日時] = :createDateTime
-AND [AspitID] = :aspitId
+UPDATE [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] SET
+ [選択ﾌﾗｸﾞ] = 0
+,[入出力順] = 0
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
 SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-        }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime', $createDateTime);
-
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
         //登録処理
         $stmt->executeSql();
 
         //SQL構築(選択された対象の選択ﾌﾗｸﾞ=1にする)
         $sql = <<<SQL
-UPDATE [WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]
-SET
-[選択ﾌﾗｸﾞ] = 1
-,[DL表示順] = :order
+UPDATE [WM_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ明細] SET
+ [選択ﾌﾗｸﾞ] = 1
+,[入出力順] = :order
 WHERE [作成日時] = :createDateTime
 AND [AspitID] = :aspitId
 AND [ﾏｽﾀ識別CD] = :masterCode
 AND [項目連番] = :num
 SQL;
-
-        if ($criteria["pageType"] === "UL") {
-            $sql = str_replace("[WM_FDB商品情報条件設定_ﾊﾟﾀｰﾝ明細]", "[WM_FDB商品情報条件設定_ULﾊﾟﾀｰﾝ明細]", $sql);
-            $sql = str_replace("[DL表示順]", "[UL表示順]", $sql);
-        }
-
         foreach ($criteria['masterCode'] as $key => $value) {
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindStrValue('aspitId', $this->getAspitID());
             $stmt->bindIntValue('masterCode', $value);
             $stmt->bindIntValue('num', $criteria['num'][$key]);
             $stmt->bindIntValue('order', $criteria['order'][$key]);
-
             //登録処理
             $stmt->executeSql();
         }
-
     }
-
 }

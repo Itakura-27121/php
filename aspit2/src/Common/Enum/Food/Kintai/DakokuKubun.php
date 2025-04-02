@@ -23,7 +23,7 @@ final class DakokuKubun
     const OUT = "2";
     /** 入店 */
     const STORE_IN = "3";
-    /** 出店 */
+    /** 退店 */
     const STORE_OUT = "4";
     /** 休憩開始 */
     const REST_START = "5";
