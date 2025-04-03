@@ -600,64 +600,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 return [false, $errorResultData];
             }
 
-            //・非最新打刻エラー？
-            $latestDakokuDateTime = $dao->selectLatestDakokuDateTime($kigyoCode, $employeeCode, $targetDate);
-            if ($dakokuDateTime < $latestDakokuDateTime) {
-                $this->logger->error("validateDakokuData：処理済み最新[打刻日時]より古い打刻日時のためエラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
-                $errorResultData['resultMessage'] = '処理済の最新打刻日時より古いため更新できません。';
-                return [false, $errorResultData];
-            }
-            if ($roundTime > '') {
-                switch ($dakokuKubun) {
-                    case DakokuKubun::COUNT1:
-                    case DakokuKubun::COUNT2:
-                    case DakokuKubun::COUNT3:
-                    case DakokuKubun::BUSHO:
-                        break;
-                    default:
-                        //勤怠・応援関連時刻リスト取得
-                        $timeList = $dao->selectKintaiOuenTimeList($kigyoCode, $employeeCode, $targetDate, $switchTime);
-                        if ($timeList && $timeList['出勤時間'] > '') {
-                            // 出勤時間との大小比較 (まるめ<出勤時間も日跨ぎ打刻と判断)
-                            // ※補足：既存ロジック移植にあたり、無意味な分岐は削除済
-                            if ($targetDate < substr($dakokuDateTime, 0, 10)) {
-                                // 日跨ぎ打刻の場合
-                                if ($switchTime < $timeList["出勤時間"]) {
-                                    // 出勤時間が日付切替時間以降の場合（前日分として打刻している場合）
-                                    if ($timeList["出勤時間"] < $roundTime) {
-                                        // 出勤時間 < 打刻まるめ時間 の場合 ⇒ 最新打刻ではない扱い
-                                        $this->logger->error("validateDakokuData：労働時間が24時間を超える想定。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
-                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
-                                        return [false, $errorResultData];
-                                    }
-                                }
-                            }
-                            foreach ($timeList as $key => $value) {
-                                if ($key === "出勤時間") {
-                                    continue;
-                                }
-                                // 出勤時間を日付切替時間として他の日付との大小比較
-                                // 出勤・入店なしカウント打刻時に入店時間に'99:99'が入る場合はスキップ
-                                if ($value !== "" && $value !== "0" && $value !== "99:99") {
-                                    if (DateTimeUtility::compareTime($value, $roundTime, $timeList["出勤時間"]) > 0) {
-                                        $this->logger->error("validateDakokuData：{$key}＞まるめ時間。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
-                                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
-                                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
-                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
-                                        return [false, $errorResultData];
-                                    }
-                                }
-
-                            }
-                        }
-                        break;
-                }
-            }
-
             switch ($dakokuKubun) {
                 case DakokuKubun::IN:
                     //・不正な出勤打刻？
@@ -933,6 +875,64 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
                     }
                     break;
+            }
+
+            //・非最新打刻エラー？
+            $latestDakokuDateTime = $dao->selectLatestDakokuDateTime($kigyoCode, $employeeCode, $targetDate);
+            if ($dakokuDateTime < $latestDakokuDateTime) {
+                $this->logger->error("validateDakokuData：処理済み最新[打刻日時]より古い打刻日時のためエラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
+                $errorResultData['resultMessage'] = '処理済の最新打刻日時より古いため更新できません。';
+                return [false, $errorResultData];
+            }
+            if ($roundTime > '') {
+                switch ($dakokuKubun) {
+                    case DakokuKubun::COUNT1:
+                    case DakokuKubun::COUNT2:
+                    case DakokuKubun::COUNT3:
+                    case DakokuKubun::BUSHO:
+                        break;
+                    default:
+                        //勤怠・応援関連時刻リスト取得
+                        $timeList = $dao->selectKintaiOuenTimeList($kigyoCode, $employeeCode, $targetDate, $switchTime);
+                        if ($timeList && $timeList['出勤時間'] > '') {
+                            // 出勤時間との大小比較 (まるめ<出勤時間も日跨ぎ打刻と判断)
+                            // ※補足：既存ロジック移植にあたり、無意味な分岐は削除済
+                            if ($targetDate < substr($dakokuDateTime, 0, 10)) {
+                                // 日跨ぎ打刻の場合
+                                if ($switchTime < $timeList["出勤時間"]) {
+                                    // 出勤時間が日付切替時間以降の場合（前日分として打刻している場合）
+                                    if ($timeList["出勤時間"] < $roundTime) {
+                                        // 出勤時間 < 打刻まるめ時間 の場合 ⇒ 最新打刻ではない扱い
+                                        $this->logger->error("validateDakokuData：労働時間が24時間を超える想定。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
+                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
+                                        return [false, $errorResultData];
+                                    }
+                                }
+                            }
+                            foreach ($timeList as $key => $value) {
+                                if ($key === "出勤時間") {
+                                    continue;
+                                }
+                                // 出勤時間を日付切替時間として他の日付との大小比較
+                                // 出勤・入店なしカウント打刻時に入店時間に'99:99'が入る場合はスキップ
+                                if ($value !== "" && $value !== "0" && $value !== "99:99") {
+                                    if (DateTimeUtility::compareTime($value, $roundTime, $timeList["出勤時間"]) > 0) {
+                                        $this->logger->error("validateDakokuData：{$key}＞まるめ時間。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
+                                        $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                        $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
+                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
+                                        return [false, $errorResultData];
+                                    }
+                                }
+
+                            }
+                        }
+                        break;
+                }
             }
 
             //OK
