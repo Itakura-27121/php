@@ -851,7 +851,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                         $this->logger->error("validateDakokuData：対になる休憩開始打刻が存在しないため休憩終了データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_WITHOUT_REST_START;
-                                        $errorResultData['resultMessage'] = '休憩開始打刻が見つからないため、休憩終了打刻できません。。';
+                                        $errorResultData['resultMessage'] = '休憩開始打刻が見つからないため、休憩終了打刻できません。';
                                         return [false, $errorResultData];
                                     }
 
