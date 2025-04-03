@@ -116,6 +116,88 @@ SQL;
     /////////////////////////////////////////////////////////////////////////////////////////////////////////
 
     /**
+     * 店舗の部門存在判定検証処理
+     *
+     * 部門CDが0の時に呼び出す想定
+     * 部門マスタが存在するならば、部門の指定は必須なので不正
+     *
+     * @param array $formData
+     * @return bool 店舗の部門存在有無
+     *
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function validateExistsBumon(array $formData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_部門] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+   AND [終了日付] >= :baseDate
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
+        $stmt->bindStrValue('baseDate', $formData['hacchuDate']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * 部門CDと発注分類CDとの妥当性検証処理
+     *
+     * 部門CDと発注分類CDの両方が指定された時に呼び出す想定
+     * 部門CDによって発注分類CDが制限されるケースで、定義外の組み合わせならば不正
+     *
+     * @param array $formData
+     * @return bool 部門-発注分類の存在有無
+     *
+     * @throws AspitDatabaseException DBエラー時
+     */
+    public function validateBumonHacchuBunrui(array $formData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+ WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = :kigyoCode
+   AND [M_発注ｺﾝﾄﾛｰﾙ].[発注分類表示制御使用ﾌﾗｸﾞ_部門] = 1
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+
+        if (!$stmt->selectExistData()) return true;
+        //検査続行
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_部門発注分類選択] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+   AND [店舗CD] = :tenpoCode
+   AND [部門CD] = :bumonCode
+   AND [発注分類CD] = :hacchuBunruiCode
+   AND [業店判断ﾌﾗｸﾞ] = :tenpoGyotaiKubun
+   AND EXISTS(
+       SELECT *
+         FROM [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
+        WHERE [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [M_部門発注分類選択].[企業CD]
+          AND [M_発注ｺﾝﾄﾛｰﾙ].[発注分類表示制御使用ﾌﾗｸﾞ_部門] = 1
+   )
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
+        $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
+        $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunrui']);
+        // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
+        $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
+
+        return $stmt->selectExistData();
+    }
+
+    /**
      * 抽出最大件数を取得
      *
      * @return int 抽出最大件数
@@ -275,7 +357,7 @@ SQL;
             //SQL構築(登録)
             $sql = /** @lang text */
                 <<<PARTS
-INSERT INTO [WH_売上予測発注_中間ワーク_食材] 
+INSERT INTO [WH_売上予測発注_中間ワーク_食材]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
@@ -321,7 +403,7 @@ INSERT INTO [WH_売上予測発注_中間ワーク_食材]
 ,[新半製品原価]
 ,[発注量制限数]
 ,[表示対象フラグ]
-) VALUES 
+) VALUES
 PARTS;
             $partsList = [];
             foreach ($recordList as $idx => $recordData) {
@@ -609,7 +691,7 @@ SQL;
             }
             $deliveryPossibleData = $this->selectDeliveryPossibleData($patternData, $hacchuDate, $nouhinTestDate);
             if ($deliveryPossibleData->isOk()) {
-                $specialSettingData = $this->selectSpecialSettingData($patternData,  $nouhinTestDate);
+                $specialSettingData = $this->selectSpecialSettingData($patternData, $nouhinTestDate);
                 if ($datePossible) {
                     $datePossible2nd = $nouhinTestDate;
                     if ($lastHacchuDate === $specialSettingData->getLastHacchuDate()) {
@@ -641,7 +723,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WH_売上予測発注_中間ワーク_配送パターン] 
+INSERT INTO [WH_売上予測発注_中間ワーク_配送パターン]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
@@ -881,7 +963,7 @@ SQL;
 
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WH_売上予測発注_入力更新] 
+INSERT INTO [WH_売上予測発注_入力更新]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
@@ -934,7 +1016,7 @@ INSERT INTO [WH_売上予測発注_入力更新]
 ,[基準売上金額]
 ,[単価単位必要数]
 ,[発注単位必要数]
-) 
+)
 SELECT
  ワーク_食材.[作成日時]
 ,ワーク_食材.[AspitID]
@@ -1106,7 +1188,7 @@ SELECT
  FROM [WH_売上予測発注_中間ワーク_食材] AS ワーク_食材 WITH(NOLOCK)
  INNER JOIN
   (SELECT :hacchuDate AS 発注日
-         ,:tanaoroshiDate AS 棚卸日   
+         ,:tanaoroshiDate AS 棚卸日
   ) AS 画面入力値
     ON 画面入力値.発注日 > ''
  INNER JOIN [WH_売上予測発注_中間ワーク_配送パターン] AS 配送パターン納品日 WITH(NOLOCK)
@@ -1242,7 +1324,7 @@ SQL;
         $kigyoCode = $this->getAspitSession()->workComCode();
         //SQL構築（INSERT）
         $sql = <<<SQL
-INSERT INTO [WH_売上予測発注_日別必要数] 
+INSERT INTO [WH_売上予測発注_日別必要数]
 ([作成日時]
 ,[AspitID]
 ,[企業CD]
@@ -1318,7 +1400,7 @@ SQL;
         $sql = <<<SQL
 UPDATE [WH_売上予測発注_日別必要数] SET
  [入荷予定数] = CEILING(ISNULL(入出荷予定伝票.仕入数量 * 1000 / NULLIF([WH_売上予測発注_日別必要数].[入数], 0), 0)) / 1000
- FROM 
+ FROM
   (SELECT [S_入出荷予定伝票HF].[企業CD]
          ,[S_入出荷予定伝票HF].[店舗CD]
          ,[S_入出荷予定伝票HF].[部門CD]
@@ -1360,7 +1442,7 @@ SQL;
         $sql = <<<SQL
 UPDATE [WH_売上予測発注_日別必要数] SET
  [入荷予定数] = CEILING(ISNULL(振替伝票.振替数量 * 1000 / NULLIF([WH_売上予測発注_日別必要数].[入数], 0), 0)) / 1000
- FROM 
+ FROM
   (SELECT [G_振替F].[企業CD]
          ,[G_振替F].[振替先店舗CD]
          ,[G_振替F].[振替先部門CD]
@@ -2057,21 +2139,21 @@ SQL;
             $data = $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             return [
-                '企業CD'         => '',
-                '店舗CD'         => '',
-                '部門CD'         => '',
-                '納品日'          => '',
-                '食材CD'         => '',
-                '棚卸数'          => '',
+                '企業CD'                   => '',
+                '店舗CD'                   => '',
+                '部門CD'                   => '',
+                '納品日'                   => '',
+                '食材CD'                   => '',
+                '棚卸数'                   => '',
                 '使用想定期間の前日在庫数' => '',
                 '使用想定期間の入荷予定数' => '',
                 '使用想定期間の使用予測数' => '',
-                '使用想定期間の必要数'   => '',
-                '使用想定期間開始日'    => '',
-                '使用想定期間終了日'    => '',
-                '単価単位必要数'      => '',
-                '開始日'          => '',
-                '終了日'          => '',
+                '使用想定期間の必要数'     => '',
+                '使用想定期間開始日'       => '',
+                '使用想定期間終了日'       => '',
+                '単価単位必要数'           => '',
+                '開始日'                   => '',
+                '終了日'                   => '',
             ];
         }
         //SQL構築
@@ -2179,7 +2261,7 @@ UPDATE [WH_売上予測発注_日別必要数] SET
 ,[前日在庫数] = TMP.[当日想定在庫数]
 ,[当日想定在庫数] = CASE WHEN TMP.[当日想定在庫数] + [入荷予定数] - [使用予測数] < 0 THEN 0 ELSE TMP.[当日想定在庫数] + [入荷予定数] - [使用予測数] END
 ,[不足数] = CASE WHEN [WH_売上予測発注_日別必要数].[日付] >= [納品日] THEN CASE WHEN [使用予測数] - (TMP.[当日想定在庫数] + [入荷予定数]) < 0 THEN 0 ELSE [使用予測数] - (TMP.[当日想定在庫数] + [入荷予定数]) END ELSE NULL END
- FROM 
+ FROM
  (SELECT
      [作成日時]
     ,[AspitID]
@@ -2436,7 +2518,7 @@ SQL;
         $this->logger->debug('Thf460Dao->updateTanaoroshiByWork：[H_棚卸F]の更新または登録処理');
         //SQL構築
         $sql = <<<SQL
-MERGE [H_棚卸F] USING 
+MERGE [H_棚卸F] USING
 (SELECT
  [企業CD]
 ,[店舗CD]
@@ -2492,7 +2574,7 @@ MERGE [H_棚卸F] USING
     ,[棚卸単価]
     ,[ﾕｰｻﾞID]
     ,[更新日付]
-    ) VALUES 
+    ) VALUES
     (WORK.[企業CD]
     ,WORK.[店舗CD]
     ,WORK.[部門CD]
@@ -2588,7 +2670,7 @@ SQL;
         $sql = <<<SQL
 SELECT * FROM
     H_発注F
-WHERE 
+WHERE
     H_発注F.企業CD = :kigyoCode
     AND H_発注F.店舗CD = :tenpoCode
     AND H_発注F.部門CD = :bumonCode
@@ -2652,7 +2734,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT * FROM
-    [H_発注F] 
+    [H_発注F]
 WHERE
     [H_発注F].[企業CD] = :kigyoCode
     AND [H_発注F].[店舗CD] = :tenpoCode
@@ -2661,7 +2743,7 @@ WHERE
     AND [H_発注F].[本部配送部門CD] = :deliveryBumonCode
     AND [H_発注F].[配送ﾊﾟﾀｰﾝCD] = :deliveryPatternCode
     AND [H_発注F].[納品日] = :nouhinDate
-    AND [H_発注F].[発注締ﾌﾗｸﾞ] = 0 
+    AND [H_発注F].[発注締ﾌﾗｸﾞ] = 0
     AND [H_発注F].[更新日付] > :createDate_1
     AND EXISTS
     (
@@ -2669,13 +2751,13 @@ WHERE
          WHERE [WH_売上予測発注_入力更新].[作成日時] = :createDate_2
            AND [WH_売上予測発注_入力更新].[AspitID] = :aspitId
            AND [WH_売上予測発注_入力更新].[発注更新フラグ] = 1
-           AND [WH_売上予測発注_入力更新].[企業CD] = [H_発注F].[企業CD] 
-           AND [WH_売上予測発注_入力更新].[店舗CD] = [H_発注F].[店舗CD] 
-           AND [WH_売上予測発注_入力更新].[部門CD] = [H_発注F].[部門CD] 
-           AND [WH_売上予測発注_入力更新].[仕入先CD] = [H_発注F].[仕入先CD] 
-           AND [WH_売上予測発注_入力更新].[配送部門CD] = [H_発注F].[本部配送部門CD] 
-           AND [WH_売上予測発注_入力更新].[配送パターンCD] = [H_発注F].[配送ﾊﾟﾀｰﾝCD] 
-           AND [WH_売上予測発注_入力更新].[納品日] = [H_発注F].[納品日] 
+           AND [WH_売上予測発注_入力更新].[企業CD] = [H_発注F].[企業CD]
+           AND [WH_売上予測発注_入力更新].[店舗CD] = [H_発注F].[店舗CD]
+           AND [WH_売上予測発注_入力更新].[部門CD] = [H_発注F].[部門CD]
+           AND [WH_売上予測発注_入力更新].[仕入先CD] = [H_発注F].[仕入先CD]
+           AND [WH_売上予測発注_入力更新].[配送部門CD] = [H_発注F].[本部配送部門CD]
+           AND [WH_売上予測発注_入力更新].[配送パターンCD] = [H_発注F].[配送ﾊﾟﾀｰﾝCD]
+           AND [WH_売上予測発注_入力更新].[納品日] = [H_発注F].[納品日]
            AND [WH_売上予測発注_入力更新].[食材CD] = [H_発注F].[企業食材CD]
     )
 SQL;
@@ -2718,7 +2800,7 @@ SQL;
         $this->logger->debug('Thf460Dao->updateHacchuByWork：[H_発注F]の更新または登録処理');
         //SQL構築
         $sql = <<<SQL
-MERGE [H_発注F] USING 
+MERGE [H_発注F] USING
 (SELECT
  [企業CD]
 ,[店舗CD]
@@ -2774,7 +2856,7 @@ MERGE [H_発注F] USING
     ,[ﾕｰｻﾞID]
     ,[更新日付]
     ,[配送ﾊﾟﾀｰﾝCD]
-    ) VALUES 
+    ) VALUES
     (WORK.[企業CD]
     ,WORK.[店舗CD]
     ,WORK.[部門CD]

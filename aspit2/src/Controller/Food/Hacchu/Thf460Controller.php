@@ -276,6 +276,7 @@ class Thf460Controller extends BaseAspitHacchuController
         $operationMonitorHistoryDao = null;
         $dao = new Thf460Dao($this);
         $pagingData = new PagingItem();
+        $resultCode = CODE_SUCCESSFUL;
 
         $createDateTime = $meisaiFormData['createDateTime'];
         try {
@@ -285,6 +286,30 @@ class Thf460Controller extends BaseAspitHacchuController
                 $resultCode = CODE_FOOD_HACCHU_DATE_OVER;
                 $this->set(compact('pagingData', 'resultCode'));
                 return;
+            }
+
+            // 部門毎に発注分類表示する 設定時、検索条件で選択した部門-発注分類の設定が存在しない（発注分類セレクト連動失敗時）場合はＮＧ
+            if ($meisaiFormData['bumonCode'] == '0') {
+                //店舗の部門存在判定検証処理
+                if ($dao->validateExistsBumon($meisaiFormData)) {
+                    $this->logger->error("Thf020Controller->loadView02：部門の指定は必須です。");
+                    $resultMessage = $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '部門');
+                    $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                    return;
+                }
+            } else {
+                // ※発注分類選択なし OR 発注分類未登録食材選択 OR 発注分類全登録食材選択の場合はチェックスルー
+                if ($meisaiFormData['hacchuBunrui'] !== '0'
+                    && $meisaiFormData['hacchuBunrui'] !== '099998'
+                    && $meisaiFormData['hacchuBunrui'] !== '099999') {
+                    //部門CDと発注分類CDとの妥当性検証処理
+                    if (!$dao->validateBumonHacchuBunrui($meisaiFormData)) {
+                        $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunrui']);
+                        $resultMessage = $this->getMessage(CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI);
+                        $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                        return;
+                    }
+                }
             }
 
             $nouhinDateLabel = $dao->selectNouhinDateLabel();
