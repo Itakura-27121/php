@@ -41,6 +41,7 @@ use Cake\Event\Event;
  * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  * @version  Rev 24.8.22  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
+ * @version  Rev 25.4.3   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
  */
 class Thf460Controller extends BaseAspitHacchuController
 {
@@ -276,7 +277,6 @@ class Thf460Controller extends BaseAspitHacchuController
         $operationMonitorHistoryDao = null;
         $dao = new Thf460Dao($this);
         $pagingData = new PagingItem();
-        $resultCode = CODE_SUCCESSFUL;
 
         $createDateTime = $meisaiFormData['createDateTime'];
         try {
@@ -293,8 +293,8 @@ class Thf460Controller extends BaseAspitHacchuController
                 //店舗の部門存在判定検証処理
                 if ($dao->validateExistsBumon($meisaiFormData)) {
                     $this->logger->error("Thf020Controller->loadView02：部門の指定は必須です。");
-                    $resultMessage = $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '部門');
-                    $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                    $resultCode = CODE_VALIDATE_SELECTION_REQUIRED;
+                    $this->set(compact('pagingData', 'resultCode'));
                     return;
                 }
             } else {
@@ -305,8 +305,8 @@ class Thf460Controller extends BaseAspitHacchuController
                     //部門CDと発注分類CDとの妥当性検証処理
                     if (!$dao->validateBumonHacchuBunrui($meisaiFormData)) {
                         $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunrui']);
-                        $resultMessage = $this->getMessage(CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI);
-                        $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                        $resultCode = CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI;
+                        $this->set(compact('pagingData', 'resultCode'));
                         return;
                     }
                 }
