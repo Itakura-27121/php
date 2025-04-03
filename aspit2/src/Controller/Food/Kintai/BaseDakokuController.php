@@ -490,16 +490,18 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $identificationId = $requestData["identificationId"];
 
                 // [B_自動打刻管理F2018]登録
-                $this->actionLog("B_自動打刻管理F2018の登録開始");
                 if ($kintaiMaster->getByColName('退勤時間設定区分') <> '0') {
                     //『[TMP_店舗別勤怠基本].[退勤時間設定区分] <> 0』の場合に登録
-                    $dao->insertBAutoDakokuManagement($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $userId);
+                    if ($dao->insertBAutoDakokuManagement($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime, $userId) > 0) {
+                        $this->actionLog("B_自動打刻管理F2018の登録実施");
+                    }
                 }
 
                 if ($requestData['identificationId'] > '') {
                     //[L_認証時顔画像]を更新
-                    $this->actionLog("L_認証時顔画像の更新開始");
-                    $dao->updateLAuthenticatedFacialImage($kigyoCode, $employeeCode, $dakokuKubun, $dakokuDateTime, $identificationId, $count1, $count2, $count3);
+                    if ($dao->updateLAuthenticatedFacialImage($kigyoCode, $employeeCode, $dakokuKubun, $dakokuDateTime, $identificationId, $count1, $count2, $count3) > 0) {
+                        $this->actionLog("L_認証時顔画像の更新実施");
+                    }
                 }
                 //OK
                 return [true, []];
@@ -1543,6 +1545,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
     {
         $this->logger->debug('executeKickExeKintai2Batch：Step8・人件費計算呼び出し処理');
         //人件費計算処理呼び出し
+        $this->actionLog("人件費計算処理呼び出し");
         $criteria = new PersonalCostCriteria([
             'createDateTime' => $requestData['dakokuDateTime']->format('Y/m/d H:i:s'),
             'kigyoCode'      => $requestData["hidKigyoCode"],

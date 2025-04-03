@@ -235,9 +235,10 @@ SQL;
      * @param string $targetDate     [年月日]
      * @param string $dakokuDateTime [打刻日時]
      * @param string $userId         [ﾕｰｻﾞID]
+     * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBAutoDakokuManagement(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $userId): void
+    public function insertBAutoDakokuManagement(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime, string $userId): int
     {
         $sql = <<<sql
 INSERT INTO [B_自動打刻管理F2018]
@@ -282,7 +283,7 @@ sql;
         $stmt->bindStrValue('updateDateTime', $dakokuDateTime);
 
         //INSERT実行
-        $stmt->executeSql();
+        return $stmt->executeSql();
     }
 
     /**
@@ -298,11 +299,12 @@ sql;
      * @param string $count1           カウント1
      * @param string $count2           カウント2
      * @param string $count3           カウント3
+     * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLAuthenticatedFacialImage(string $kigyoCode, string $employeeCode, string $dakokuKubun, string $dakokuDateTime, string $identificationId, string $count1, string $count2, string $count3): void
+    public function updateLAuthenticatedFacialImage(string $kigyoCode, string $employeeCode, string $dakokuKubun, string $dakokuDateTime, string $identificationId, string $count1, string $count2, string $count3): int
     {
-//・認証日時の取得
+        //・認証日時の取得
         $sql = <<<'SQL'
 SELECT TOP 1 [認証日時] FROM [L_認証時顔画像] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
@@ -351,8 +353,9 @@ SQL;
             $stmt->bindStrValue('authenticateDateTime', $authenticateDateTime);
 
             //UPDATE実行
-            $stmt->executeSql();
+            return $stmt->executeSql();
         }
+        return 0;
     }
     //endregion
 
