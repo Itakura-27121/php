@@ -792,7 +792,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため休憩打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_DIFFERENT_STORE;
-                        $errorResultData['resultMessage'] = 'この店舗での事前打刻が見つからないため休憩打刻できません。。';
+                        $errorResultData['resultMessage'] = 'この店舗での事前打刻が見つからないため休憩打刻できません。';
                         return [false, $errorResultData];
                     }
 
