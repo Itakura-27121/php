@@ -1236,6 +1236,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
                 }
 
+                $this->actionLog("B_勤怠実績F/B_応援実績Fの登録・更新開始");
                 //◆◆◆ [B_勤怠実績F] ◆◆◆
 
                 // [B_勤怠実績F]の登録/更新
