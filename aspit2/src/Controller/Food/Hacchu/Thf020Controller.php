@@ -548,7 +548,6 @@ class Thf020Controller extends BaseAspitHacchuController
                 'hacchuBunruiOrderBookControlKubun' => '0',
                 'favorite'                          => 'all',
                 'scrollPagingFlag'                  => 'false',
-                'bumonBaseDate'                     => date_create_immutable('now')->format('Y/m/d'),
             ];
         $targetDataList = [
             'INSERT対象データリスト'    => [],

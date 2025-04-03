@@ -934,13 +934,13 @@ SQL;
 SELECT * FROM [M_部門] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
    AND [店舗CD] = :tenpoCode
-   AND [終了日付] >= :bumonBaseDate
+   AND [終了日付] >= :baseDate
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
-        $stmt->bindStrValue('bumonBaseDate', $formData['bumonBaseDate']);
+        $stmt->bindStrValue('baseDate', $formData['baseDate']);
 
         return $stmt->selectExistData();
     }
