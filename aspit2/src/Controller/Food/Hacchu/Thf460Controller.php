@@ -298,13 +298,14 @@ class Thf460Controller extends BaseAspitHacchuController
                     return;
                 }
             } else {
+                $meisaiFormData += ['hacchuBunruiCode' => substr($meisaiFormData['hacchuBunrui'], 2),];
                 // ※発注分類選択なし OR 発注分類未登録食材選択 OR 発注分類全登録食材選択の場合はチェックスルー
-                if ($meisaiFormData['hacchuBunrui'] !== '0'
-                    && $meisaiFormData['hacchuBunrui'] !== '099998'
-                    && $meisaiFormData['hacchuBunrui'] !== '099999') {
+                if ($meisaiFormData['hacchuBunruiCode'] !== '0'
+                    && $meisaiFormData['hacchuBunruiCode'] !== '99998'
+                    && $meisaiFormData['hacchuBunruiCode'] !== '99999') {
                     //部門CDと発注分類CDとの妥当性検証処理
                     if (!$dao->validateBumonHacchuBunrui($meisaiFormData)) {
-                        $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunrui']);
+                        $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
                         $resultCode = CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI;
                         $this->set(compact('pagingData', 'resultCode'));
                         return;

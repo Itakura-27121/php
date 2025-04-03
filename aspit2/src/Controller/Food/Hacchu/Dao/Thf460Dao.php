@@ -191,7 +191,7 @@ SQL;
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('tenpoCode', $formData['tenpoCode']);
         $stmt->bindIntValue('bumonCode', $formData['bumonCode']);
-        $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunrui']);
+        $stmt->bindIntValue('hacchuBunruiCode', $formData['hacchuBunruiCode']);
         // 業店判断ﾌﾗｸﾞ テーブル定義上：業態発注分類→0、店舗発注分類→1 のため、値を反転
         $stmt->bindIntValue('tenpoGyotaiKubun', $formData['tenGyoKubunOfHacchuBunrui'] === '0' ? '1' : '0');
 
