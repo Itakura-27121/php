@@ -113,7 +113,7 @@ class Tmf611Controller extends BaseAspitMasterController
     const KIGYO_SETTING_KUBUN_PA = '3';
 
     //警告メッセージ
-    const WARNING_MESSAGE = '従業員区分・給与区分を変更する場合は、勤怠入力で対象従業員の強制更新を実施して人件費の再計算を行ってください。';
+    const WARNING_MESSAGE = '従業員区分・店舗・給与区分を変更する場合は、勤怠入力で対象従業員の強制更新を実施して人件費の再計算を行ってください。';
 
     /**
      * 共通で呼び出される初期処理。

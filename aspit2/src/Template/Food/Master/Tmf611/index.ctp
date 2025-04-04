@@ -40,6 +40,7 @@ use App\View\AspitFoodView;
  * @version  Rev 21.9.29  No.243 勤怠シフトアプリ by 川上
  * @version  Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
+ * @version  Rev 25.4.4   V2A9-1100 所属店舗変更時の注意喚起対応（s-1356） by 山下
  */
 ?>
 
@@ -198,7 +199,15 @@ use App\View\AspitFoodView;
                 <label>店舗名</label>
             </td>
             <td>
-                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full fixed-time-select', 'multiple' => false]) ?>
+                <div class="tenpo-container">
+                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full fixed-time-select', 'multiple' => false]) ?>
+                    <?php if (!$isInsert): ?>
+                        <span id="lblTenpoName" class="width-full"></span>
+                        <div id="changeTenpoDisplay" class="reset-criteria-button text-button change-tenpo-code">
+                            所属店舗変更<?= $this->AspitFood->cautionIcon(['title' => Tmf611Controller::WARNING_MESSAGE]); ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
                 <?= $this->AspitFood->hidden('hidTenpo', ['val' => h($shainData['hid店舗CD'])]); ?>
                 <?= $this->AspitFood->hidden('closeTenpoCode', ['val' => h($shainData['閉店店舗CD'])]); ?>
                 <?= $this->AspitFood->hidden('closeTenpoName', ['val' => h($shainData['閉店店舗名称'])]); ?>
