@@ -302,6 +302,15 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                 $requestData['hidChangeBushoCode'] = $requestData["hidBushoCode"];
             }
             $list = [];
+
+            // 部署移動あり、または部署移動打刻（※部署移動レコードを先に登録する）
+            if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode'] || $dakokuKubun === DakokuKubun::BUSHO) {
+                $list[] = ['dakokuKubun' => DakokuKubun::BUSHO, 'countNum' => '0'];
+                //※既存のログを敢えてそのままの文言で出力
+                $this->logger->info("TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) [企業CD:$kigyoCode, 社員CD:$employeeCode] {$requestData['hidBushoCode']}, {$requestData['hidChangeBushoCode']}");
+            }
+
+            //打刻区分ごとの登録
             switch ($dakokuKubun) {
                 case DakokuKubun::REST_MINUTE:
                     // 打刻区分が休憩支援の場合：休憩分数をカウントへ
@@ -319,24 +328,16 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                     break;
             }
 
-            // 部署移動あり
-            if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode']) {
-                $list[] = ['dakokuKubun' => DakokuKubun::BUSHO, 'countNum' => '0'];
-                // 部署移動レコードを先に登録するため、順序を逆にする
-                $list = array_reverse($list);
-                //※既存のログを敢えてそのままの文言で出力
-                $this->logger->info("TimeRecorderDao->insertB_TimeRecorder_F：help10715：(hidBushoCode, hidChangeBushoCode) [企業CD:$kigyoCode, 社員CD:$employeeCode] {$requestData['hidBushoCode']}, {$requestData['hidChangeBushoCode']}");
-            }
-            // カウント１有り
-            if ($requestData['hidCount1'] > 0) {
+            // カウント１有り、またはカウント１打刻
+            if ($requestData['hidCount1'] > 0 || $dakokuKubun === DakokuKubun::COUNT1) {
                 $list[] = ['dakokuKubun' => DakokuKubun::COUNT1, 'countNum' => $requestData['hidCount1']];
             }
-            // カウント２有り
-            if ($requestData['hidCount2'] > 0) {
+            // カウント２有り、またはカウント２打刻
+            if ($requestData['hidCount2'] > 0 || $dakokuKubun === DakokuKubun::COUNT2) {
                 $list[] = ['dakokuKubun' => DakokuKubun::COUNT2, 'countNum' => $requestData['hidCount2']];
             }
-            // カウント３有り
-            if ($requestData["hidCount3"] > 0) {
+            // カウント３有り、またはカウント３打刻
+            if ($requestData["hidCount3"] > 0 || $dakokuKubun === DakokuKubun::COUNT3) {
                 $list[] = ['dakokuKubun' => DakokuKubun::COUNT3, 'countNum' => $requestData["hidCount3"]];
             }
 
