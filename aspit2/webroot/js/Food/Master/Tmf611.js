@@ -74,6 +74,7 @@
  * @version Rev 23.5.9  V2A9-443 勤務設定時間単位の細分化（s-1174） by 吉田
  * @version  Rev 23.5.22  V2A9-741 従業員マスタ半角カンマチェック追加対応 (help-9385) by 吉田
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
+ * @version  Rev 25.4.4   V2A9-1100 所属店舗変更時の注意喚起対応（s-1356） by 山下
  */
 
 //DateObj
@@ -743,6 +744,27 @@ function afOnloadOnce() { // jshint ignore:line
         //応援設定タブ押下時、応援設定再取得
         $("#selectOuenSakiSettings").val("1");
     });
+    //所属店舗変更ボタン
+    $(document).on("click", "#changeTenpoDisplay", function () {
+        const $tenpo = $("#tenpo");
+        const $tenpoCode = $("#hidTenpo");
+        const $lblTenpoName = $("#lblTenpoName");
+        if ($lblTenpoName.text() === "") {
+            //セレクトボックス表示→ラベル表示
+            //TODO:初期表示時にここを通るように
+            $tenpoCode.val($tenpo.find("option:selected").val());
+            $lblTenpoName.text($tenpo.find("option:selected").text());
+            $tenpo.addClass("display-none");
+            $lblTenpoName.removeClass("display-none");
+        } else {
+            //ラベル表示→セレクトボックス表示
+            //TODO:アラートを表示
+            $lblTenpoName.text("");
+            $tenpo.removeClass("display-none");
+            $lblTenpoName.addClass("display-none");
+            //TODO：店舗変更アラートが表示されるので確認
+        }
+    });
     //新所属店舗変更時処理
     $(document).on("change", "#newTenpo", function () {
         //店舗・新店舗変更時の確認メッセージ表示（"以下内容を確認してください"）
@@ -1075,6 +1097,7 @@ function asInitialize(vResetFlg) {
             .always(aspit.closeLoadingWait);
     }
 
+    //TODO：表示制御を入れる
     if ($("#shoriMode").val() === "insert") {
         //新規登録
         $("#employeeCode").removeClass("display-none");
@@ -1461,6 +1484,7 @@ function asOnClickCommandCopy() {
     $("#requiredIcon").removeClass("display-none");
     $("#changeEmployeeCode").hide();
     $("#paidHolidayKanri").addClass("display-none");
+    //TODO：店舗ラベルの非表示を行う
     //研修者準拠が出来ない場合に強制的に個人設定になっているものをもとに戻す
     if (afMasterTargetDataNone()) {
         $("input[name=trainingPeriodSettings]").val([0]);

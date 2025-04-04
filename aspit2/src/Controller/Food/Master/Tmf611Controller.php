@@ -363,7 +363,6 @@ class Tmf611Controller extends BaseAspitMasterController
                 $shainData['hid新店舗CD'] = '0';
                 $shainData['閉店店舗名称'] = '';
                 $shainData['新閉店店舗名称'] = '';
-                $shainData['選択店舗名称'] = '';
                 $shainData['MAX年月日_勤怠実績'] = '0000/00/00';
                 $shainData['MAX年月日_勤怠実績_NEXT'] = '0000/00/00';
                 $shainData['有休ﾊﾟﾀｰﾝCD'] = '0';
@@ -402,7 +401,6 @@ class Tmf611Controller extends BaseAspitMasterController
                     } else {
                         $shainData['閉店店舗名称'] = '';
                     }
-                    $shainData['選択店舗名称'] = $dao->selectTenpoName($shainData['企業CD'], $shainData['店舗CD']);
                 } catch (AspitNoRecordException $e) {
                     $shainData['閉店店舗名称'] = '';
                 }
