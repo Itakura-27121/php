@@ -190,7 +190,13 @@ class Tmfg20Controller extends BaseAspitMasterController
 
             //レコードを取得
             $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
-            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            // help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー
+            // ログオン企業CDがウオクニ様の場合の暫定対応
+            if ($this->getAspitSession()->workComCode() === '7755') {
+                $pagingData = $dao->selectSearchMeisai_UokuniOnly($pagingData, $requestData);
+            } else {
+                $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            }
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
