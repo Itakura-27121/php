@@ -34,6 +34,7 @@ use Cake\Http\Response;
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  * @version  Rev 24.12.25  help-13032 店舗価格マスタ複写のタイムアウト, help-13047 店舗価格マスタ検索エラー by 中間
  * @version  Rev 25.3.5  help-13400 伝票訂正ができない by 中間
+ * @version  Rev 25.4.4  help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー by 中間
  */
 class Tmfg20Controller extends BaseAspitMasterController
 {
@@ -190,7 +191,13 @@ class Tmfg20Controller extends BaseAspitMasterController
 
             //レコードを取得
             $this->logger->debug('Tmfg20Controller->loadMeisai：店舗価格設定明細を取得');
-            $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            // help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー
+            // ログオン企業CDがウオクニ様の場合の暫定対応
+            if ($this->getAspitSession()->workComCode() === '7755') {
+                $pagingData = $dao->selectSearchMeisai_UokuniOnly($pagingData, $requestData);
+            } else {
+                $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
+            }
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
             } elseif ($pagingData->total > self::SEARCH_RESULT_LIMIT) {
