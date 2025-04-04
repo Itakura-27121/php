@@ -1369,11 +1369,11 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
             $commandUpdate.removeClass("display-none");
             if ($("#shoriMode").val() === "update") {
                 $("#commandCopy").removeClass("display-none");
+                //店舗ラベル表示制御・店舗名称取得
+                asOnClickChangeTenpoDisplay();
             }
             //従業員別応援先店舗にてcheckboxのdisabled制御
             asSetDisable_OuenTenpo();
-            //店舗ラベル表示制御・店舗名称取得
-            asOnClickChangeTenpoDisplay();
             break;
         case CODE_NO_RECORD:
             $commandUpdate.addClass("display-none");
