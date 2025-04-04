@@ -53,6 +53,7 @@ use Cake\Http\Response;
  * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 25.4.4   V2A9-1100 所属店舗変更時の注意喚起対応（s-1356） by 山下
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
