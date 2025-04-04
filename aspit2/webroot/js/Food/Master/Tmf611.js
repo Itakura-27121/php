@@ -408,6 +408,10 @@ function afOnloadOnce() { // jshint ignore:line
                 ];
                 asOnClickUpdatePaidHolidayData(aspit.getFormData(null, xMergeData, null));
                 break;
+            case "changeTenpoDisplay":
+                //所属店舗変更ボタン
+                asOnClickChangeTenpoDisplay();
+                break;
         }
         window.setTimeout(function () {
             //100ミリ秒後にdisabledを解除
@@ -744,27 +748,6 @@ function afOnloadOnce() { // jshint ignore:line
         //応援設定タブ押下時、応援設定再取得
         $("#selectOuenSakiSettings").val("1");
     });
-    //所属店舗変更ボタン
-    $(document).on("click", "#changeTenpoDisplay", function () {
-        const $tenpo = $("#tenpo");
-        const $tenpoCode = $("#hidTenpo");
-        const $lblTenpoName = $("#lblTenpoName");
-        if ($lblTenpoName.text() === "") {
-            //セレクトボックス表示→ラベル表示
-            //TODO:初期表示時にここを通るように
-            $tenpoCode.val($tenpo.find("option:selected").val());
-            $lblTenpoName.text($tenpo.find("option:selected").text());
-            $tenpo.addClass("display-none");
-            $lblTenpoName.removeClass("display-none");
-        } else {
-            //ラベル表示→セレクトボックス表示
-            //TODO:アラートを表示
-            $lblTenpoName.text("");
-            $tenpo.removeClass("display-none");
-            $lblTenpoName.addClass("display-none");
-            //TODO：店舗変更アラートが表示されるので確認
-        }
-    });
     //新所属店舗変更時処理
     $(document).on("change", "#newTenpo", function () {
         //店舗・新店舗変更時の確認メッセージ表示（"以下内容を確認してください"）
@@ -1097,7 +1080,6 @@ function asInitialize(vResetFlg) {
             .always(aspit.closeLoadingWait);
     }
 
-    //TODO：表示制御を入れる
     if ($("#shoriMode").val() === "insert") {
         //新規登録
         $("#employeeCode").removeClass("display-none");
@@ -1390,6 +1372,8 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
             }
             //従業員別応援先店舗にてcheckboxのdisabled制御
             asSetDisable_OuenTenpo();
+            //店舗ラベル表示制御・店舗名称取得
+            asOnClickChangeTenpoDisplay();
             break;
         case CODE_NO_RECORD:
             $commandUpdate.addClass("display-none");
@@ -1484,7 +1468,9 @@ function asOnClickCommandCopy() {
     $("#requiredIcon").removeClass("display-none");
     $("#changeEmployeeCode").hide();
     $("#paidHolidayKanri").addClass("display-none");
-    //TODO：店舗ラベルの非表示を行う
+    $("#tenpo").removeClass("display-none");
+    $("#lblTenpoName").addClass("display-none");
+    $("#changeTenpoDisplay").addClass("display-none");
     //研修者準拠が出来ない場合に強制的に個人設定になっているものをもとに戻す
     if (afMasterTargetDataNone()) {
         $("input[name=trainingPeriodSettings]").val([0]);
@@ -3449,6 +3435,33 @@ function asChangePaidHolidayAddDayCount() {
         paidHolidayHaveDayCount = parseFloat(paidHolidayHaveDayCount).toFixed(1);
         $lblPaidHolidayHaveDayCount.text(paidHolidayHaveDayCount);
         $("#paidHolidayHaveDayCount").val(paidHolidayHaveDayCount);
+    }
+}
+
+/**
+ * 所属店舗変更ボタン押下処理。
+ *
+ */
+function asOnClickChangeTenpoDisplay() {
+    const $tenpo = $("#tenpo");
+    const $tenpoCode = $("#hidTenpo");
+    const $lblTenpoName = $("#lblTenpoName");
+    if ($lblTenpoName.text() === "") {
+        //セレクトボックス表示→ラベル表示
+        $tenpoCode.val($tenpo.val());
+        $lblTenpoName.text($tenpo.find("option:selected").text());
+        $tenpo.addClass("display-none");
+        $lblTenpoName.removeClass("display-none");
+    } else {
+        //ラベル表示→セレクトボックス表示
+        if (confirm("所属店舗を変更する場合は、新所属情報(新店舗開始日、新店舗、新部署)から登録してください。\n" +
+            "現在の所属(店舗)を運用途中で変更するとデータの不整合が発生する場合がある為、" +
+            "変更後に＜勤怠入力＞で対象従業員の強制更新を実施して人件費の再計算を行う必要があります。\n" +
+            "店舗の変更を行いますか？")) {
+            $lblTenpoName.text("");
+            $tenpo.removeClass("display-none");
+            $lblTenpoName.addClass("display-none");
+        }
     }
 }
 
