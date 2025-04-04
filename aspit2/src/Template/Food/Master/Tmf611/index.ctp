@@ -199,6 +199,12 @@ use App\View\AspitFoodView;
             </td>
             <td>
                 <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full fixed-time-select', 'multiple' => false]) ?>
+                <div class="tenpo-container display-none">
+                    <span id="lblTenpoName"><?= h($shainData['選択店舗名称']) ?></span>
+                    <div id="changeTenpoDisplay" class="reset-criteria-button text-button change-tenpo-code">
+                        所属店舗変更<?= $this->AspitFood->cautionIcon(['title' => Tmf611Controller::WARNING_MESSAGE]); ?>
+                    </div>
+                </div>
                 <?= $this->AspitFood->hidden('hidTenpo', ['val' => h($shainData['hid店舗CD'])]); ?>
                 <?= $this->AspitFood->hidden('closeTenpoCode', ['val' => h($shainData['閉店店舗CD'])]); ?>
                 <?= $this->AspitFood->hidden('closeTenpoName', ['val' => h($shainData['閉店店舗名称'])]); ?>
