@@ -34,6 +34,7 @@ use Cake\Http\Response;
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  * @version  Rev 24.12.25  help-13032 店舗価格マスタ複写のタイムアウト, help-13047 店舗価格マスタ検索エラー by 中間
  * @version  Rev 25.3.5  help-13400 伝票訂正ができない by 中間
+ * @version  Rev 25.4.4  help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー by 中間
  */
 class Tmfg20Controller extends BaseAspitMasterController
 {
