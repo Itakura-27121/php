@@ -194,10 +194,9 @@ class Tmfg20Controller extends BaseAspitMasterController
             // help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー
             // ログオン企業CDがウオクニ様の場合の暫定対応
             if ($this->getAspitSession()->workComCode() === '7755') {
-                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                $dao->deleteWorkShokuzaiData_UokuniOnly();
-                $dao->insertWorkShokuzaiData_UokuniOnly($requestData, $updateDateTime);
-                $pagingData = $dao->selectSearchMeisai_UokuniOnly($pagingData, $requestData, $updateDateTime);
+                $dao->deleteWorkShokuzaiData_UokuniOnly($createDateTime);
+                $dao->insertWorkShokuzaiData_UokuniOnly($requestData, $createDateTime);
+                $pagingData = $dao->selectSearchMeisai_UokuniOnly($pagingData, $requestData, $createDateTime);
             } else {
                 $pagingData = $dao->selectSearchMeisai($pagingData, $requestData);
             }

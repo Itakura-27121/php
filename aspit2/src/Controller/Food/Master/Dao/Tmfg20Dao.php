@@ -1250,19 +1250,19 @@ class Tmfg20Dao extends BaseAspitFoodDao
     /**
      * ウオクニ専用テーブルのデータをクリア
      *
+     * @param string $createDateTime [作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteWorkShokuzaiData_UokuniOnly(): void
+    public function deleteWorkShokuzaiData_UokuniOnly(string $createDateTime): void
     {
         $sql = <<<SQL
 DELETE FROM WK_店舗価格マスタ_ウオクニ専用
-WHERE 企業CD = :kigyoCode
-AND [AspitID] = :aspitId
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
@@ -1604,7 +1604,7 @@ SQL;
     {
         $params = [];
 
-        $sql_Shokuzai = 'SELECT ';
+        $sql_Shokuzai = 'SELECT TOP 1001';
         $sql_Shokuzai .= '       5 AS 単位NO';
         $sql_Shokuzai .= '     , WK_食材.企業CD';
         if ($criteria['priceSettingTani'] < 3) {
