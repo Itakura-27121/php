@@ -577,7 +577,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         $dakokuTenpoCode = $requestData["hidTenpoCode"];
         $dakokuBushoCode = $requestData["hidChangeBushoCode"];
         $switchTime = $requestData["hidSwitchTime"];
-        $restRoundKubun = $employeeInfo->getRestRoundKubun();
         $errorResultData = [
             'exeKicked' => false,
             'shoriId'   => '',
@@ -1376,7 +1375,8 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         }
                         break;
                     case DakokuKubun::STORE_OUT:
-                        // 退店打刻の場合 ⇒ 処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                        // 退店打刻の場合 ⇒ 退店打刻以外は処理済みに、退店打刻の分は処理フラグを未処理のままにする(次回打刻が入店以外の場合強制的にエラー打刻となる)
+                        $dao->updateBTimeRecorderStatusStoreOutFinished($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         break;
                     default:
                         //上記以外の打刻の場合、処理結果に応じて更新
