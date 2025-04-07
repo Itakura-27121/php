@@ -664,12 +664,13 @@ class Tmfg20Dao extends BaseAspitFoodDao
     /**
      * ウオクニ様専用の明細データ取得処理（ページネーションあり）。
      *
-     * @param PagingItem $pagingData  ページネーション用
-     * @param array      $requestData リクエストデータ
+     * @param PagingItem $pagingData     ページネーション用
+     * @param array      $requestData    リクエストデータ
+     * @param string     $createDateTime 作成日時
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisai_UokuniOnly(PagingItem $pagingData, array $requestData): PagingItem
+    public function selectSearchMeisai_UokuniOnly(PagingItem $pagingData, array $requestData, string $createDateTime): PagingItem
     {
         $priceSettingTaniFlg = 0;
         //価格設定単位
@@ -835,7 +836,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_FC = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -852,7 +853,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Tenpo = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -923,7 +924,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Shiiresaki = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -948,7 +949,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Shiiresaki = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -973,7 +974,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -998,7 +999,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -1027,7 +1028,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -1060,7 +1061,7 @@ class Tmfg20Dao extends BaseAspitFoodDao
                 $sql_Daibunrui = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
-                $result = $this->createSqlMeisai_Shokuzai($requestData);
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
                 $sql_Shokuzai = $result['sql'];
                 $params = array_merge($params, $result['params']);
 
@@ -1249,16 +1250,21 @@ class Tmfg20Dao extends BaseAspitFoodDao
     /**
      * ウオクニ専用テーブルのデータをクリア
      *
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public function deleteWorkShokuzaiData_UokuniOnly(): void
     {
         $sql = <<<SQL
 DELETE FROM WK_店舗価格マスタ_ウオクニ専用
 WHERE 企業CD = :kigyoCode
+AND [AspitID] = :aspitId
 SQL;
 
+        //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
         $stmt->executeSql();
     }
 
@@ -1590,15 +1596,15 @@ SQL;
     /**
      * ウオクニ専用：明細取得用SQL作成(価格設定) ◆食材単位◆
      *
-     *
-     * @param array $criteria
+     * @param array  $criteria
+     * @param string $createDateTime 作成日時
      * @return array 明細取得用SQL,パラメーター
      */
-    private function createSqlMeisai_Shokuzai_UokuniOnly(array $criteria): array
+    private function createSqlMeisai_Shokuzai_UokuniOnly(array $criteria, string $createDateTime): array
     {
         $params = [];
 
-        $sql_Shokuzai = 'SELECT TOP 1001';
+        $sql_Shokuzai = 'SELECT ';
         $sql_Shokuzai .= '       5 AS 単位NO';
         $sql_Shokuzai .= '     , WK_食材.企業CD';
         if ($criteria['priceSettingTani'] < 3) {
@@ -1674,7 +1680,7 @@ SQL;
         $sql_Shokuzai .= '     , WK_食材.FC_店舗名';
         //--- 仕入先も単位指定の場合
         if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '     , WK_食材.仕入先名 AS 仕入先略称';
+            $sql_Shokuzai .= '     , M_企業仕入先.仕入先略称 AS 仕入先略称';
         } else {
             $sql_Shokuzai .= "     , '' AS 仕入先略称";
         }
@@ -1685,300 +1691,12 @@ SQL;
             $sql_Shokuzai .= "     , '' AS 大分類名称";
         }
         //■FROM
-        $sql_Shokuzai .= '  FROM (SELECT WK_マスタ.企業CD';
-        $sql_Shokuzai .= '             , WK_マスタ.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '             , M_企業.企業略称 AS FC_店舗名';
-        } else {
-            $sql_Shokuzai .= '             , WK_マスタ.店舗CD';
-            $sql_Shokuzai .= '             , WK_マスタ.店舗名称 AS FC_店舗名';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '             , WK_マスタ.仕入先CD';
-            $sql_Shokuzai .= '             , M_企業仕入先.仕入先略称 AS 仕入先名';
-        } else {
-            $sql_Shokuzai .= "             , '' AS 仕入先名";
-        }
-        //--- 大分類も単位指定の場合
-        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '             , WK_マスタ.大分類CD';
-            $sql_Shokuzai .= '             , M_大分類.大分類名称 AS 大分類名';
-        } else {
-            $sql_Shokuzai .= "             , '' AS 大分類名";
-        }
-        $sql_Shokuzai .= '             , WK_マスタ.企業食材CD';
-        $sql_Shokuzai .= '             , WK_マスタ.企業食材名称';
-        $sql_Shokuzai .= '             , WK_マスタ.規格';
-        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_現.UP率 AS UP率_現';
-        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_現.UP額 AS UP額_現';
-        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.開始日 AS 開始日_新';
-        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP額 AS UP額_新';
-        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP率 AS UP率_新';
-        $sql_Shokuzai .= '             , :sysShokuzaiDate_00 AS 基準日';
-        $params['sysShokuzaiDate_00'] = ['type' => 'string', 'value' => $criteria['baseDate']];
-        $sql_Shokuzai .= '             , WK_マスタ.新単価開始日';
-        $sql_Shokuzai .= '             , WK_マスタ.本部旧売価';
-        $sql_Shokuzai .= '             , WK_マスタ.店舗旧売価';
-        $sql_Shokuzai .= '             , WK_マスタ.本部新売価';
-        $sql_Shokuzai .= '             , WK_マスタ.店舗新売価';
-        $sql_Shokuzai .= '             , WK_マスタ.店舗単価適用ﾌﾗｸﾞ';
-        $sql_Shokuzai .= '             , WK_マスタ.取扱開始日';
-        $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数処理区分, M_店舗仕入単価端数設定_企業.端数処理区分) As 端数処理区分';
-        $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数桁数, M_店舗仕入単価端数設定_企業.端数桁数) As 端数桁数';
-
-        // TODO***** FROM *****
-        $sql_Shokuzai .= '          FROM (SELECT VM_店舗使用食材一覧.企業CD';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] >= 3) {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
-        }
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
-        }
-        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
-        }
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材名称';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.規格';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.新単価開始日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部旧売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗旧売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部新売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗新売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
-        $sql_Shokuzai .= '                  FROM VM_店舗使用食材一覧 WITH(NOLOCK)';
-        $sql_Shokuzai .= '                       LEFT JOIN';
-        $sql_Shokuzai .= '                       M_店舗 WITH(NOLOCK)';
-        $sql_Shokuzai .= '                       ON';
-        $sql_Shokuzai .= '                           VM_店舗使用食材一覧.企業CD = M_店舗.企業CD';
-        $sql_Shokuzai .= '                       AND VM_店舗使用食材一覧.店舗CD = M_店舗.店舗CD';
-        $sql_Shokuzai .= '                 WHERE VM_店舗使用食材一覧.企業CD = :shokuzaiKigyoCode_00';
-        $params['shokuzaiKigyoCode_00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
-        $sql_Shokuzai .= '                   AND 店舗単価適用ﾌﾗｸﾞ = 1';
-        $sql_Shokuzai .= '                   AND M_店舗.FC区分 = 1';
-        $sql_Shokuzai .= '                   AND M_店舗.店舗区分 <> 2';
-        $sql_Shokuzai .= '                   AND 半製品区分 = 0';
-        //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
-        if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';
-            $params['shiire_Shokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
-        }
-        //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
-        if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';
-            $params['daibunrui_Shokuzai_0'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
-        }
-        //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
-        if (($criteria['priceSettingTani'] % 2) <> 0) {
-            $sql_Shokuzai .= '                     AND VM_店舗使用食材一覧.開始日 <= :sysShokuzaiDate_01';
-            $sql_Shokuzai .= '                     AND VM_店舗使用食材一覧.終了日 > :sysShokuzaiDate_02';
-            $params['sysShokuzaiDate_01'] = ['type' => 'string', 'value' => $criteria['baseDate']];
-            $params['sysShokuzaiDate_02'] = ['type' => 'string', 'value' => $criteria['baseDate']];
-        }
-        if ($criteria['priceSettingTani'] < 3) {
-            //--- FCｵｰﾅｰ選択
-            $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD > 0';
-            if ($criteria['fcOwner'][0] <> '0') {
-                $parameterList = [];
-                $i = 0;
-                foreach ($criteria['fcOwner'] as $item) {
-                    $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
-                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                    $i++;
-                }
-                $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
-            }
-        } else {
-            //--- 店舗選択
-            if ($criteria['tenpo'][0] <> '0') {
-                $parameterList = [];
-                $i = 0;
-                foreach ($criteria['tenpo'] as $item) {
-                    $suffix = sprintf('%04d', $i);
-                    $parameterList[] = ':tenpo_Shokuzai_' . $suffix;
-                    $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                    $i++;
-                }
-                $sql_Shokuzai .= '   AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
-            }
-        }
-        //--- 仕入先選択
-        if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_01';
-            $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
-        }
-        //--- 大分類選択
-        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
-            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_1';
-            $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
-        }
-        //--- 食材ｺｰﾄﾞ（From）
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
-            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD >= :shokuzaiCodeFrom)';
-            $params['shokuzaiCodeFrom'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeFrom']];
-        }
-        //--- 食材ｺｰﾄﾞ（To）
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeTo'] <> '') {
-            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD <= :shokuzaiCodeTo)';
-            $params['shokuzaiCodeTo'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeTo']];
-        }
-        //--- 食材名称
-        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiName'] <> '') {
-            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.企業食材名称 like :shokuzaiName ';
-            $params['shokuzaiName'] = ['type' => 'string', 'value' => $this->formatToFuzzySearch($criteria['shokuzaiName'])];
-        }
-
-        $sql_Shokuzai .= '                 GROUP BY';
-        $sql_Shokuzai .= '                       VM_店舗使用食材一覧.企業CD';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
-        if ($criteria['priceSettingTani'] >= 3) {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
-        }
-        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
-        }
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材名称';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.規格';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.新単価開始日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部旧売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗旧売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部新売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗新売価';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
-        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
-        //--- 検索条件「取扱終了」　含まない場合の条件
-        if ($criteria['handingEnd'] <> 1) {
-            $sql_Shokuzai .= '                HAVING (    MIN(VM_店舗使用食材一覧.取扱終了日) >= :sysShokuzaiDate_03)';
-            $params['sysShokuzaiDate_03'] = ['type' => 'string', 'value' => $criteria['baseDate']];
-        }
-        $sql_Shokuzai .= '               ) WK_マスタ';
-        //TODO
-        //****** 現情報JOIN ******
-        $sql_Shokuzai .= '          LEFT JOIN';
-        $sql_Shokuzai .= '               (SELECT *';
-        $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
-        } else {
-            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD = 0';
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD <> 0';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD <> 0';
-        } else {
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD = 0';
-        }
-        $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.大分類CD = 0';
-        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.企業食材CD <> '' ";
-        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.開始日 = '0000/00/00'";
-        $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_現';
-        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_現.企業CD';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_現.FCｵｰﾅｰ企業CD';
-        } else {
-            $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_現.店舗CD';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD = WK_店舗仕入単価設定_食材_現.仕入先CD';
-        }
-        $sql_Shokuzai .= '           AND WK_マスタ.企業食材CD = WK_店舗仕入単価設定_食材_現.企業食材CD';
-        //****** 新情報JOIN ******
-        $sql_Shokuzai .= '          LEFT JOIN';
-        $sql_Shokuzai .= '               (SELECT *';
-        $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
-        } else {
-            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD = 0';
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD <> 0';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD <> 0';
-        } else {
-            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD = 0';
-        }
-        $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.大分類CD = 0';
-        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.企業食材CD <> ''";
-        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.開始日 <> '0000/00/00'";
-        $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_新';
-        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_新.企業CD';
-        //--- FC/店舗
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_新.FCｵｰﾅｰ企業CD';
-        } else {
-            $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_新.店舗CD';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD = WK_店舗仕入単価設定_食材_新.仕入先CD';
-        }
-        $sql_Shokuzai .= '           AND WK_マスタ.企業食材CD = WK_店舗仕入単価設定_食材_新.企業食材CD';
-        //****** その他JOIN ******
-        //--- FC
-        if ($criteria['priceSettingTani'] < 3) {
-            $sql_Shokuzai .= '          LEFT JOIN';
-            $sql_Shokuzai .= '               M_企業 WITH(NOLOCK)';
-            $sql_Shokuzai .= '            ON WK_マスタ.FCｵｰﾅｰ企業CD = M_企業.企業CD';
-        }
-        //--- 仕入先も単位指定の場合
-        if (($criteria['priceSettingTani'] % 2) === 0) {
-            $sql_Shokuzai .= '          LEFT JOIN';
-            $sql_Shokuzai .= '               M_企業仕入先 WITH(NOLOCK)';
-            $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_企業仕入先.企業CD';
-            $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD =M_企業仕入先.仕入先CD';
-        }
-        //--- 大分類も単位指定の場合
-        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
-            $sql_Shokuzai .= '          LEFT JOIN';
-            $sql_Shokuzai .= '               M_大分類 WITH(NOLOCK)';
-            $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_大分類.企業CD';
-            $sql_Shokuzai .= '           AND WK_マスタ.大分類CD = M_大分類.大分類CD';
-        }
-        $sql_Shokuzai .= '          LEFT JOIN';
-        $sql_Shokuzai .= '               M_店舗仕入単価端数設定 M_店舗仕入単価端数設定_FC WITH(NOLOCK)';
-        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_店舗仕入単価端数設定_FC.企業CD';
-        $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = M_店舗仕入単価端数設定_FC.FCｵｰﾅｰ企業CD';
-        $sql_Shokuzai .= '           AND M_店舗仕入単価端数設定_FC.FCｵｰﾅｰ企業CD <> 0';
-        $sql_Shokuzai .= '          LEFT JOIN';
-        $sql_Shokuzai .= '               M_店舗仕入単価端数設定 M_店舗仕入単価端数設定_企業 WITH(NOLOCK)';
-        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_店舗仕入単価端数設定_企業.企業CD';
-        $sql_Shokuzai .= '           AND M_店舗仕入単価端数設定_企業.FCｵｰﾅｰ企業CD = 0';
-        //--- 価格設定
-        switch ($criteria['priceSettingExists']) {
-            case '9';  //--- 全て
-                break;
-            case '0';  //--- 未設定
-                $sql_Shokuzai .= '         WHERE WK_店舗仕入単価設定_食材_現.企業CD Is Null';
-                break;
-            case '1'; //--- 設定済
-                $sql_Shokuzai .= '         WHERE WK_店舗仕入単価設定_食材_現.企業CD Is Not Null';
-                break;
-        }
+        $sql_Shokuzai .= '  FROM (SELECT * FROM WK_店舗価格マスタ_ウオクニ専用 WHERE 作成日時 = :createDateTime AND AspitID = :aspitId';
         $sql_Shokuzai .= '       ) WK_食材';
+        $sql_Shokuzai .= '  LEFT JOIN M_企業仕入先 ON WK_食材.企業CD = M_企業仕入先.企業CD AND WK_食材.仕入先CD = M_企業仕入先.仕入先CD';
         $sql_Shokuzai .= ' WHERE WK_食材.企業CD = :shokuzaiKigyoCode_01';
+        $params['createDateTime'] = ['type' => 'string', 'value' => $createDateTime];
+        $params['aspitId'] = ['type' => 'string', 'value' => $this->getAspitID()];
         $params['shokuzaiKigyoCode_01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
 
         return ['sql' => $sql_Shokuzai, 'params' => $params];
