@@ -2590,6 +2590,37 @@ sql;
     }
 
     /**
+     * 打刻区分＝4(退店)以外の[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を9:処理済に更新する処理
+     *
+     * @param string $kigyoCode      [企業CD]
+     * @param string $employeeCode   [社員CD]
+     * @param string $targetDate     [年月日]
+     * @param string $dakokuDateTime [打刻日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateBTimeRecorderStatusStoreOutFinished(string $kigyoCode, string $employeeCode, string $targetDate, string $dakokuDateTime)
+    {
+        $sql = <<<sql
+UPDATE [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018] SET
+ [処理ステータス] = 9
+ WHERE [打刻日時] = :dakokuDateTime
+ AND [企業CD] = :kigyoCode
+ AND [社員CD] = :employeeCode
+ AND [年月日] = :targetDate
+ AND [処理ステータス] = 0
+ AND [打刻区分] <> 4
+sql;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('dakokuDateTime', $dakokuDateTime);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('employeeCode', $employeeCode);
+        $stmt->bindStrValue('targetDate', $targetDate);
+
+        //UPDATE実行
+        $stmt->executeSql();
+    }
+
+    /**
      * 未処理レコードの[B_ﾀｲﾑﾚｺｰﾀﾞｰF2018].[処理ステータス]を1:エラーに更新する処理
      *
      * @param string $kigyoCode    [企業CD]
