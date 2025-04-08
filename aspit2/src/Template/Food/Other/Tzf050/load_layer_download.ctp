@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @var array         $downloadLog
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
+ * @version  Rev 25.4.8 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 高柳
  */
 /**
  * 渡された処理ステータスから処理ステータスのCSSのclassを返す

@@ -33,12 +33,13 @@ use Exception;
  * @category Controller
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
+ * @version  Rev 25.4.8 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 高柳
  */
 class Tzf050Controller extends BaseAspitOtherController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.8';
+    const REVISION = '25.4.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ﾊﾟﾀｰﾝCD。 */
