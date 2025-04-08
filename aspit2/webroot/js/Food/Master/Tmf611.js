@@ -646,9 +646,8 @@ function afOnloadOnce() { // jshint ignore:line
                 dfd_kanriKubun2(),
                 dfd_kanriKubun3()
             ).then(() => {
-                    asAjax_WorkWarningSettingsSelect(),
-                    asLoadShiftPattern()
-                );
+                asAjax_WorkWarningSettingsSelect();
+                asLoadShiftPattern();
             });
         });
     }
@@ -2667,6 +2666,7 @@ function asTabInfoConfirmAlert_Work() {
  *
  */
 function asAjax_WorkWarningSettingsSelect() {
+	aspit.log("asAjax_WorkWarningSettingsSelect：開始");
     //処理待ち画像表示
     aspit.openLoadingWait();
     var sendArray = $("#tenpo").toArray();
@@ -2745,6 +2745,7 @@ function asOnchangeTenpo_GetKintaiBaseInfo() {
  * @param {boolean} vNeedCloseLoadingWait 処理待ち画像非表示化が必要ならTrue（不要のときは未指定 or False）
  */
 function asLoadShiftPattern(vNeedCloseLoadingWait) {
+	aspit.log("asLoadShiftPattern：開始");
     //処理待ち画像表示
     aspit.openLoadingWait();
 
