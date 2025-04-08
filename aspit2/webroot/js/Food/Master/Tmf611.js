@@ -633,17 +633,27 @@ function afOnloadOnce() { // jshint ignore:line
     if ($kigyo.length) {
         //企業セレクトの変更イベント
         $(document).on("change", "#kigyo", function () {
-            dfd_chiku();
-            dfd_gyotai();
             //検索実行(応援設定データを取得)
             $("#initializeFlag").val("1");
             asSearchMeisai(aspit.getFormData(searchForm, null, null));
             asjChangeKigyoCd();
-            return jQuery.when(dfd_tenpo().then(dfd_newTenpo).then(function () {
-                $tenpo.change();
-            }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern());
+            jQuery.when(
+                dfd_chiku(),
+                dfd_gyotai(),
+                dfd_tenpo().then(() => jQuery.when(dfd_busho, () => $tenpo.change())),
+                dfd_newTenpo().then(() => jQuery.when(dfd_newBusho, () => $("#newTenpo").change())),
+                dfd_kanriKubun1(),
+                dfd_kanriKubun2(),
+                dfd_kanriKubun3()
+            ).then(() => {
+                return jQuery.when(
+                    () => asAjax_WorkWarningSettingsSelect,
+                    () => asLoadShiftPattern
+                );
+            });
         });
     }
+
     //店舗セレクトの変更イベント
     $(document).on("change", "#tenpo", function () {
         dfd_busho();
@@ -1038,48 +1048,6 @@ function asInitialize(vResetFlg) {
     dateStayDateFrom.setWeekName();
     dateStayDateTo.setWeekName();
 
-    //セレクトボックス全部クリア
-    $("#kigyo, #tenpo, #newTenpo, #busho, #newBusho, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
-    //セレクトボックス初期化処理
-    if ($(searchForm.fcMode).val() === "1") {
-        //企業初期化
-        //->店舗＆管理区分初期化
-        //->部署初期化
-        //->処理待ち画像非表示化
-        dfd_kigyo()
-            .then(function () {
-                dfd_chiku();
-                dfd_gyotai();
-                return dfd_tenpo()
-                    .then(dfd_newTenpo)
-                    .then(function () {
-                        return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                        }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart(), asOnClickChangeTenpoDisplay());
-                    });
-            })
-            .fail(function () {
-                asShowCriticalErrorMessage(CODE_DB_ERROR);
-            })
-            .always(aspit.closeLoadingWait);
-    } else {
-        //店舗初期化
-        //->管理区分初期化
-        //->部署初期化
-        //->処理待ち画像非表示化
-        dfd_chiku();
-        dfd_gyotai();
-        dfd_tenpo()
-            .then(dfd_newTenpo)
-            .then(function () {
-                return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart(), asOnClickChangeTenpoDisplay());
-            })
-            .fail(function () {
-                asShowCriticalErrorMessage(CODE_DB_ERROR);
-            })
-            .always(aspit.closeLoadingWait);
-    }
-
     if ($("#shoriMode").val() === "insert") {
         //新規登録
         $("#employeeCode").removeClass("display-none");
@@ -1112,11 +1080,53 @@ function asInitialize(vResetFlg) {
     $(".disabled-true").prop("disabled", true);
 
     if (vResetFlg) {
-        aspit.closeLoadingWait();
     } else {
         //検索実行
         asSearchMeisai(aspit.getFormData(searchForm, null, null));
     }
+
+    //セレクトボックス全部クリア
+    $("#kigyo, #tenpo, #newTenpo, #busho, #newBusho, #kanriKubun1, #kanriKubun2, #kanriKubun3").empty();
+    //セレクトボックス初期化処理
+    //企業初期化
+    //->地区初期化、
+    //   業態初期化、
+    //   店舗初期化->部署初期化、
+    //   新店舗初期化->新部署初期化、
+    //   管理区分1初期化、
+    //   管理区分2初期化、
+    //   管理区分3初期化
+    //->asAjax_WorkWarningSettingsSelect()
+    //   asLoadShiftPattern()
+    //   asTenpoLblDisplayInit()
+    //   asjCheckTenpoStart()
+    //   asOnClickChangeTenpoDisplay()
+    //->処理待ち画像非表示化
+    dfd_kigyo()
+        .then(() => {
+            return jQuery.when(
+                dfd_chiku(),
+                dfd_gyotai(),
+                dfd_tenpo().then(dfd_busho),
+                dfd_newTenpo().then(dfd_newBusho),
+                dfd_kanriKubun1(),
+                dfd_kanriKubun2(),
+                dfd_kanriKubun3()
+            );
+        })
+        .then(() => {
+            return jQuery.when(
+                () => asAjax_WorkWarningSettingsSelect,
+                () => asLoadShiftPattern,
+                () => asTenpoLblDisplayInit,
+                () => asjCheckTenpoStart,
+                () => asOnClickChangeTenpoDisplay
+            );
+        })
+        .fail(() => {
+            asShowMainMessage(CODE_DB_ERROR);
+            aspit.closeLoadingWait();
+        }).always(aspit.closeLoadingWait);
 }
 
 /**
