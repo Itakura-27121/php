@@ -410,7 +410,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case "changeTenpoDisplay":
                 //所属店舗変更ボタン
-                asOnClickChangeTenpoDisplay();
+                asOnClickChangeTenpoDisplay(false);
                 break;
         }
         window.setTimeout(function () {
@@ -646,9 +646,8 @@ function afOnloadOnce() { // jshint ignore:line
                 dfd_kanriKubun2(),
                 dfd_kanriKubun3()
             ).then(() => {
-                return jQuery.when(
-                    () => asAjax_WorkWarningSettingsSelect,
-                    () => asLoadShiftPattern
+                    asAjax_WorkWarningSettingsSelect(),
+                    asLoadShiftPattern()
                 );
             });
         });
@@ -1115,13 +1114,11 @@ function asInitialize(vResetFlg) {
             );
         })
         .then(() => {
-            return jQuery.when(
-                () => asAjax_WorkWarningSettingsSelect,
-                () => asLoadShiftPattern,
-                () => asTenpoLblDisplayInit,
-                () => asjCheckTenpoStart,
-                () => asOnClickChangeTenpoDisplay
-            );
+            asAjax_WorkWarningSettingsSelect();
+            asLoadShiftPattern();
+            asTenpoLblDisplayInit();
+            asjCheckTenpoStart();
+            asOnClickChangeTenpoDisplay(vResetFlg);
         })
         .fail(() => {
             asShowMainMessage(CODE_DB_ERROR);
@@ -3449,13 +3446,14 @@ function asChangePaidHolidayAddDayCount() {
 /**
  * 所属店舗変更ボタン押下処理。
  *
+ * @param vResetFlg リセット時のみtrue
  */
-function asOnClickChangeTenpoDisplay() {
+function asOnClickChangeTenpoDisplay(vResetFlg) {
     if ($("#shoriMode").val() === "update") {
         const $tenpo = $("#tenpo");
         const $tenpoCode = $("#hidTenpo");
         const $lblTenpoName = $("#lblTenpoName");
-        if ($lblTenpoName.text() === "") {
+        if (vResetFlg || $lblTenpoName.text() === "") {
             //セレクトボックス表示→ラベル表示
             $tenpoCode.val($tenpo.val());
             $lblTenpoName.text($tenpo.find("option:selected").text());
