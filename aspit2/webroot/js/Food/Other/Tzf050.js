@@ -614,7 +614,14 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                as_loadLayerDownload(aspit.getFormData(null, null, null));
+                const xMergeData = [
+                    {"name": "shoriId", "value": json.shoriId}
+                    ,
+                    {"name": "batchId", "value": json.batchId}
+                    ,
+                    {"name": "userId", "value": json.userId}
+                ];
+                as_loadLayerDownload(aspit.getFormData(null, xMergeData, null));
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitDownload(json);
@@ -673,7 +680,7 @@ function as_waitDownload(jsonOfWaiting) {
                         as_waitDownload(jsonOfWaiting);
                     }, 1000);
                 } else {
-                    as_loadLayerDownload(aspit.getFormData(null, null, null));
+                    as_loadLayerDownload(xData);
                 }
             }
         }

@@ -9,9 +9,9 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
- * @var int   $resultCode
- * @var array $settingList
- * @var array $downloadLog
+ * @var int           $resultCode
+ * @var array         $settingList
+ * @var array         $downloadLog
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  */
 /**
@@ -59,14 +59,14 @@ $getStatusColorClass = function (?string $shoriStatus) {
                 </thead>
                 <tbody>
                 <?php
-                $statusColorClass = $getStatusColorClass($downloadLog[0]['処理ｽﾃｰﾀｽ']);
-                $statusName = LStatusCode::getDisplayName($downloadLog[0]['処理ｽﾃｰﾀｽ']);
+                $statusColorClass = $getStatusColorClass($downloadLog['処理ｽﾃｰﾀｽ']);
+                $statusName = LStatusCode::getDisplayName($downloadLog['処理ｽﾃｰﾀｽ']);
                 ?>
                 <tr>
                     <td class="table-cell-file-name">
-                        <?php if ($downloadLog[0]['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
+                        <?php if ($downloadLog['処理ｽﾃｰﾀｽ'] === LStatusCode::SUCCESSFUL): ?>
                             <span class="link-text download-file" data-source-type="download"
-                                  data-shori-id="<?= h($downloadLog[0]["処理ID"]) ?>"><?= h($downloadLog[0]['ﾌｧｲﾙ名']) ?></span>
+                                  data-shori-id="<?= h($downloadLog["処理ID"]) ?>"><?= h($downloadLog['ﾌｧｲﾙ名']) ?></span>
                         <?php endif; ?>
                     </td>
                     <td class="table-cell-process-status <?= h($statusColorClass) ?>">

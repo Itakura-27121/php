@@ -299,11 +299,23 @@ class Tzf050Controller extends BaseAspitOtherController
         $keepDays = 1;
         $settingList = [];
         $downloadLog = [];
+        $downloadLogList = [];
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoriId' => '',
+        ];
+        $shoriId = $requestData['shoriId'];
 
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードログテーブルのレコード取得');
-            $downloadLog = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            $downloadLogList = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            //・取得したList中からshoriIdで検索
+            $downloadLog = array_filter($downloadLogList, function ($list) use ($shoriId) {
+                return $list['処理ID'] === $shoriId;
+            });
+            //・再インデックス化
+            $downloadLog = array_values($downloadLog)[0];
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
