@@ -429,6 +429,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
         try {
             // 社員情報取得
             $employeeInfo = $dao->selectEmployeeInfo($requestData["hidKigyoCode"], $requestData["hidEmployeeCode"]);
+            $employeeInfo->baseDate = $requestData["targetDate"];
 
             // 勤怠情報取得
             $tenpoKintaiMasterList = $dao->selectTenpoKintaiMasterList($requestData["hidKigyoCode"], [$requestData["hidTenpoCode"], $employeeInfo->getTenpoCode()]);
