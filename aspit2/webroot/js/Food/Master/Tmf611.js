@@ -648,7 +648,10 @@ function afOnloadOnce() { // jshint ignore:line
             ).then(() => {
                 asAjax_WorkWarningSettingsSelect();
                 asLoadShiftPattern();
-            });
+            }).fail(() => {
+                asShowMainMessage(CODE_DB_ERROR);
+                aspit.closeLoadingWait();
+            }).always(aspit.closeLoadingWait);
         });
     }
 
