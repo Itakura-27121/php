@@ -12,7 +12,6 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -303,18 +302,18 @@ class Tzf050Controller extends BaseAspitOtherController
         ];
         $shoriId = $requestData['shoriId'];
         $dao = new Tzf050Dao($this);
+        $keepDays = 1;
         $settingList = [];
         $downloadLog = [];
 
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードログテーブルのレコード取得');
-            $downloadLog['処理ｽﾃｰﾀｽ'] = $dao->selectDownloadStatus($shoriId);
-            $downloadLog['ﾌｧｲﾙ名'] = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId())[0];
-            $downloadLog['処理ID'] = $shoriId;
+            //・ユーザIDで絞りたいのでFcMode::SVRを指定
+            $downloadLog = $dao->selectDownloadLog(FcMode::SVR, $keepDays);
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException|AspitNoRecordException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tzf050Controller->loadLayerDownload：ダウンロードレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
