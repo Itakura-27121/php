@@ -1054,7 +1054,7 @@ function asInitialize(vResetFlg) {
                     .then(dfd_newTenpo)
                     .then(function () {
                         return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                        }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart());
+                        }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart(), asOnClickChangeTenpoDisplay());
                     });
             })
             .fail(function () {
@@ -1072,7 +1072,7 @@ function asInitialize(vResetFlg) {
             .then(dfd_newTenpo)
             .then(function () {
                 return jQuery.when(dfd_busho().then(dfd_newBusho).then(function () {
-                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart());
+                }), dfd_kanriKubun1(), dfd_kanriKubun2(), dfd_kanriKubun3(), asAjax_WorkWarningSettingsSelect(), asLoadShiftPattern(), asTenpoLblDisplayInit(), asjCheckTenpoStart(), asOnClickChangeTenpoDisplay());
             })
             .fail(function () {
                 asShowCriticalErrorMessage(CODE_DB_ERROR);
@@ -1369,8 +1369,6 @@ function asSearchMeisai_success(responseText, textStatus, jqXHR) {
             $commandUpdate.removeClass("display-none");
             if ($("#shoriMode").val() === "update") {
                 $("#commandCopy").removeClass("display-none");
-                //店舗ラベル表示制御・店舗名称取得
-                asOnClickChangeTenpoDisplay();
             }
             //従業員別応援先店舗にてcheckboxのdisabled制御
             asSetDisable_OuenTenpo();
@@ -3443,24 +3441,26 @@ function asChangePaidHolidayAddDayCount() {
  *
  */
 function asOnClickChangeTenpoDisplay() {
-    const $tenpo = $("#tenpo");
-    const $tenpoCode = $("#hidTenpo");
-    const $lblTenpoName = $("#lblTenpoName");
-    if ($lblTenpoName.text() === "") {
-        //セレクトボックス表示→ラベル表示
-        $tenpoCode.val($tenpo.val());
-        $lblTenpoName.text($tenpo.find("option:selected").text());
-        $tenpo.addClass("display-none");
-        $lblTenpoName.removeClass("display-none");
-    } else {
-        //ラベル表示→セレクトボックス表示
-        if (confirm("所属店舗を変更する場合は、新所属情報(新店舗開始日、新店舗、新部署)から登録してください。\n" +
-            "現在の所属(店舗)を運用途中で変更するとデータの不整合が発生する場合がある為、" +
-            "変更後に＜勤怠入力＞で対象従業員の強制更新を実施して人件費の再計算を行う必要があります。\n" +
-            "店舗の変更を行いますか？")) {
-            $lblTenpoName.text("");
-            $tenpo.removeClass("display-none");
-            $lblTenpoName.addClass("display-none");
+    if ($("#shoriMode").val() === "update") {
+        const $tenpo = $("#tenpo");
+        const $tenpoCode = $("#hidTenpo");
+        const $lblTenpoName = $("#lblTenpoName");
+        if ($lblTenpoName.text() === "") {
+            //セレクトボックス表示→ラベル表示
+            $tenpoCode.val($tenpo.val());
+            $lblTenpoName.text($tenpo.find("option:selected").text());
+            $tenpo.addClass("display-none");
+            $lblTenpoName.removeClass("display-none");
+        } else {
+            //ラベル表示→セレクトボックス表示
+            if (confirm("所属店舗を変更する場合は、新所属情報(新店舗開始日、新店舗、新部署)から登録してください。\n" +
+                "現在の所属(店舗)を運用途中で変更するとデータの不整合が発生する場合がある為、" +
+                "変更後に＜勤怠入力＞で対象従業員の強制更新を実施して人件費の再計算を行う必要があります。\n" +
+                "店舗の変更を行いますか？")) {
+                $lblTenpoName.text("");
+                $tenpo.removeClass("display-none");
+                $lblTenpoName.addClass("display-none");
+            }
         }
     }
 }
