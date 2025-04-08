@@ -296,11 +296,6 @@ class Tzf050Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        $requestData = $this->request->getData();
-        $requestData += [
-            'shoriId' => '',
-        ];
-        $shoriId = $requestData['shoriId'];
         $dao = new Tzf050Dao($this);
         $keepDays = 1;
         $settingList = [];
