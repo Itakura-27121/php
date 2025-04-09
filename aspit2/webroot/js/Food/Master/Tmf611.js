@@ -650,7 +650,6 @@ function afOnloadOnce() { // jshint ignore:line
                 asLoadShiftPattern();
             }).fail(() => {
                 asShowMainMessage(CODE_DB_ERROR);
-                aspit.closeLoadingWait();
             }).always(aspit.closeLoadingWait);
         });
     }
@@ -1124,7 +1123,6 @@ function asInitialize(vResetFlg) {
         })
         .fail(() => {
             asShowMainMessage(CODE_DB_ERROR);
-            aspit.closeLoadingWait();
         }).always(aspit.closeLoadingWait);
 }
 
