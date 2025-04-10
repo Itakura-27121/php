@@ -86,6 +86,45 @@ SQL;
         }
         return $requestData['hidBushoCode'];
     }
+
+    /**
+     * 部署移動用まるめ時間の取得処理。
+     *
+     * これをリクエストデータのまるめ時間として上書きすることで不具合を回避する。
+     * 不具合回避目的のパッチ実装のため、例外を投げない。
+     *
+     * @param array $requestData 打刻処理リクエストデータ
+     * @return string まるめ時間
+     */
+    public function selectGetBushoRoundTime(array $requestData): string
+    {
+        try {
+            //出勤時間まるめ分を取得
+            $sql = <<<SQL
+SELECT
+ [M_勤怠基本].[出勤時間] AS 出勤時間まるめ分
+ FROM [M_社員] WITH(NOLOCK)
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON [M_店舗].[企業CD] = [M_社員].[企業CD]
+ AND [M_店舗].[店舗CD] = CASE WHEN :targetDate >= [M_社員].[新店舗開始日] THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
+ LEFT JOIN [M_企業修正] WITH(NOLOCK)
+ ON [M_企業修正].[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ INNER JOIN [M_勤怠基本] WITH(NOLOCK)
+ ON [M_勤怠基本].[企業CD] = CASE WHEN [M_企業修正].[ＦＣ店舗設定] = 1 THEN [M_店舗].[FCｵｰﾅｰ企業CD] ELSE [M_社員].[企業CD] END
+ WHERE [M_社員].[企業CD] = :kigyoCode
+ AND [M_社員].[社員CD] = :employeeCode
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('kigyoCode', $requestData["hidKigyoCode"]);
+            $stmt->bindIntValue('employeeCode', $requestData["hidEmployeeCode"]);
+            $stmt->bindStrValue('targetDate', $requestData["targetDate"]);
+            $roundMin = $stmt->selectFirstData();
+            return $this->getRoundTime($requestData['hidRoundTime'], $roundMin, '0');
+        } catch (AspitException $ignore) {
+        }
+        return $requestData['hidRoundTime'];
+    }
+
     //endregion
 
     //region executeTransInsertDakoku()関連メソッド

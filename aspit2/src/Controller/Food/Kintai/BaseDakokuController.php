@@ -116,13 +116,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         //Step1.5・リクエストデータの変更前部署CDは信頼ならないので、直前処理済み打刻の部署CDをここで取得して上書きする
         $requestData['hidBushoCode'] = $dao->selectBeforeBushoCodeFromBTimeRecorder($requestData);
-        //Step1.6・カウント打刻に部署移動が含まれる場合、打刻区分を部署移動にする
+        //Step1.6・カウント打刻に部署移動が含まれる場合、打刻区分を部署移動にし、まるめ時間を上書きする
         switch ($requestData['hidDakokuKubun']) {
             case DakokuKubun::COUNT1:
             case DakokuKubun::COUNT2:
             case DakokuKubun::COUNT3:
                 if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode']) {
                     $requestData['hidDakokuKubun'] = DakokuKubun::BUSHO;
+                    $requestData['hidRoundTime'] = $dao->selectGetBushoRoundTime($requestData);
                 }
                 break;
         }
