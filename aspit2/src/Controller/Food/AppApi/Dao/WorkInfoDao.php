@@ -20,6 +20,7 @@ use App\Common\Item\Food\Kintai\KintaiMaster;
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.3.14  V2A9-535【保守対応】ASPITimeの実績確認画面で設定と異なる勤務区分が表示される by 松尾
  * @version  Rev 24.11.13 V2A9-1157 勤怠シフトアプリの申請機能強化_フェーズ１（s-1176） by 吉村
+ * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class WorkInfoDao extends BaseAppKintaiDao
 {
@@ -34,6 +35,7 @@ class WorkInfoDao extends BaseAppKintaiDao
      */
     public function selectShiftKintaiData(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster, array $getsudoDate): array
     {
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         //SQL構築
         $sql = <<<'SQL'
 SELECT
@@ -393,7 +395,7 @@ SELECT
  [B_応援実績F].[年月日]
 ,[B_応援実績F].[店舗CD]
 ,[M_店舗].[店舗名称]
-,[B_応援実績F].[応援開始時間]
+,CASE WHEN [B_応援実績F].[応援開始時間] = '99:99' THEN '' ELSE [B_応援実績F].[応援開始時間] END AS [応援開始時間]
 ,[B_応援実績F].[応援終了時間]
  FROM [B_応援実績F] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)

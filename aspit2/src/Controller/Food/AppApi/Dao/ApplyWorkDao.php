@@ -23,6 +23,7 @@ use App\Controller\Food\Kintai\Dao\Tbf010Dao;
  * @category DataAccessObject
  * @version  Rev 21.7.29  No.243 勤怠シフトアプリの開発 新規作成 by 吉村
  * @version  Rev 23.10.16 V2A9-953 【保守対応】アスピットタイムで表示されない勤務区分がある不具合（help-10288） by 松尾
+ * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class ApplyWorkDao extends BaseAppKintaiDao
 {
@@ -289,6 +290,7 @@ SQL;
      */
     public function selectKintaiShimeDate(AspitAppAccessData $accessData, KintaiMaster $kintaiMaster): string
     {
+        /** @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<'SQL'
 SELECT
  [B_勤怠実績締F].[締年月度PA]
@@ -491,6 +493,12 @@ SQL;
      *
      * ※$fromと$toが降順なことに注意
      *
+     * [B_応援実績F]が持つ打刻時のカウント情報を引き継ぐため、アプリ画面非表示のsourceOuenTenpoCode、sourceOuenTimeF、sourceOuenTimeTも返す
+     * ※『help-12215 勤怠承認エラー「データの取得に失敗しました」 承認できない』の対応
+     *
+     * [B_応援実績F].[応援開始時間] = '99:99'は応援開始時間としては未入力と同じように扱う。実績応援開始時間としてはそのまま
+     * ※『help-12140 勤怠承認がエラーになり承認できない』の対応
+     *
      * @param AspitAppAccessData $accessData アクセスデータ
      * @param string             $from       開始日付
      * @param string             $to         終了日付
@@ -509,7 +517,9 @@ SELECT
 ,ISNULL([M_部署].[部署名称], '') AS bushoName
 ,ouenTimeF
 ,ouenTimeT
+,ISNULL(sourceOuenTenpoCode, 0) AS sourceOuenTenpoCode
 ,ISNULL(sourceOuenTimeF, '') AS sourceOuenTimeF
+,ISNULL(sourceOuenTimeT, '') AS sourceOuenTimeT
  FROM
 (SELECT
  [年月日] AS targetDate
@@ -517,7 +527,9 @@ SELECT
 ,[部署CD] AS bushoCode
 ,[応援開始時間] AS ouenTimeF
 ,[応援終了時間] AS ouenTimeT
+,[実績応援店舗CD] AS sourceOuenTenpoCode
 ,[実績応援開始時間] AS sourceOuenTimeF
+,[実績応援終了時間] AS sourceOuenTimeT
  FROM [B_応援実績申請F] WITH(NOLOCK)
  WHERE EXISTS
 (SELECT * FROM
@@ -537,9 +549,11 @@ SELECT
  [年月日] AS targetDate
 ,[店舗CD] AS tenpoCode
 ,[部署CD] AS bushoCode
-,[応援開始時間] AS ouenTimeF
-,[応援終了時間] AS ouenTimeF
+,CASE WHEN [応援開始時間] = '99:99' THEN '' ELSE [応援開始時間] END AS ouenTimeF
+,[応援終了時間] AS ouenTimeT
+,[店舗CD] AS sourceOuenTenpoCode
 ,[応援開始時間] AS sourceOuenTimeF
+,[応援終了時間] AS sourceOuenTimeT
  FROM [B_応援実績F] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode_2
  AND [年月日] BETWEEN :to_2 AND :from_2
@@ -752,15 +766,17 @@ INSERT INTO [B_応援実績申請F]
 ,[部署CD]
 ,[応援開始時間]
 ,[応援終了時間]
+,[実績応援店舗CD]
 ,[実績応援開始時間]
+,[実績応援終了時間]
 ,[ユーザID]
 ,[更新日付]
 )
  VALUES
-(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
+(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTenpoCode,:sourceOuenTimeF,:sourceOuenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))
 SQL;
         //SQLのVALUE部は置き換えを行う
-        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTimeF,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
+        $search = "(:kigyoCode,:targetDate,:employeeCode,:applyDateTime,:tenpoCode,:bushoCode,:ouenTimeF,:ouenTimeT,:sourceOuenTenpoCode,:sourceOuenTimeF,:sourceOuenTimeT,:userId,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/'))";
         $suffixList = [];
         $sqlValueList = [];
         foreach ($applyData['ouen'] as $index => $ouen) {
@@ -775,7 +791,9 @@ SQL;
 ,:bushoCode_$suffix
 ,:ouenTimeF_$suffix
 ,:ouenTimeT_$suffix
+,:sourceOuenTenpoCode_$suffix
 ,:sourceOuenTimeF_$suffix
+,:sourceOuenTimeT_$suffix
 ,LEFT(:userId_$suffix, 8)
 ,REPLACE(CONVERT(VARCHAR,GETDATE(),120),'-','/')
 )
@@ -785,8 +803,9 @@ VALUES;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $orderNumber = 1;
         foreach ($applyData['ouen'] as $index => $ouenData) {
+            //sourceOuenTenpoCodeとsourceOuenTimeTはアプリバージョン1.0.12の追加パラメータのため、アプリ旧バージョン対応でデフォルト値を設定
+            $ouenData += ['sourceOuenTenpoCode' => $ouenData['tenpoCode'], 'sourceOuenTimeT' => $ouenData['ouenTimeT']];
             $suffix = $suffixList[$index];
             $stmt->bindIntValue("kigyoCode_$suffix", $accessData->kigyoCode());
             $stmt->bindStrValue("targetDate_$suffix", $applyData['targetDate']);
@@ -796,9 +815,10 @@ VALUES;
             $stmt->bindIntValue("bushoCode_$suffix", $ouenData['bushoCode']);
             $stmt->bindStrValue("ouenTimeF_$suffix", $ouenData['ouenTimeF']);
             $stmt->bindStrValue("ouenTimeT_$suffix", $ouenData['ouenTimeT']);
+            $stmt->bindIntValue("sourceOuenTenpoCode_$suffix", $ouenData['sourceOuenTenpoCode']);
             $stmt->bindStrValue("sourceOuenTimeF_$suffix", $ouenData['sourceOuenTimeF']);
+            $stmt->bindStrValue("sourceOuenTimeT_$suffix", $ouenData['sourceOuenTimeT']);
             $stmt->bindStrValue("userId_$suffix", $accessData->employeeCode());
-            $orderNumber++;
         }
         //登録処理
         return $stmt->executeSql();
