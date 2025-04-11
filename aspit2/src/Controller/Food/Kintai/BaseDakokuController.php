@@ -116,11 +116,15 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
         //Step1.5・リクエストデータの変更前部署CDは信頼ならないので、直前処理済み打刻の部署CDをここで取得して上書きする
         $requestData['hidBushoCode'] = $dao->selectBeforeBushoCodeFromBTimeRecorder($requestData);
-        //Step1.6・カウント打刻に部署移動が含まれる場合、打刻区分を部署移動にし、まるめ時間を上書きする
+        //Step1.6・データの書き換え
         switch ($requestData['hidDakokuKubun']) {
+            case DakokuKubun::STORE_OUT:
+                //退店打刻の場合、部署移動を無効とする
+                $requestData['hidChangeBushoCode'] = $requestData["hidBushoCode"];
             case DakokuKubun::COUNT1:
             case DakokuKubun::COUNT2:
             case DakokuKubun::COUNT3:
+                //カウント打刻に部署移動が含まれる場合、打刻区分を部署移動にし、まるめ時間を上書きする
                 if ($requestData['hidChangeBushoCode'] !== $requestData['hidBushoCode']) {
                     $requestData['hidDakokuKubun'] = DakokuKubun::BUSHO;
                     $requestData['hidRoundTime'] = $dao->selectGetBushoRoundTime($requestData);
@@ -308,10 +312,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
             // [B_ﾀｲﾑﾚｺｰﾀﾞｰF2018]登録
             $this->actionLog("B_ﾀｲﾑﾚｺｰﾀﾞｰF2018の登録開始");
             //登録用データを整理する
-            if ($dakokuKubun === DakokuKubun::STORE_OUT) {
-                //退店打刻の場合、部署移動を無効とする
-                $requestData['hidChangeBushoCode'] = $requestData["hidBushoCode"];
-            }
             $list = [];
 
             // 部署移動あり、または部署移動打刻（※部署移動レコードを先に登録する）
