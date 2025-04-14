@@ -13,6 +13,7 @@
  *
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
+ * @version  Rev 25.4.8 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 高柳
  */
 
 /**
@@ -614,7 +615,14 @@ function as_kickExeDownload(vData) {
         , data: vData
         , success: json => { // 正常系処理
             if (json.resultCode === CODE_SUCCESSFUL) {
-                as_loadLayerDownload(aspit.getFormData(null, null, null));
+                const xMergeData = [
+                    {"name": "shoriId", "value": json.shoriId}
+                    ,
+                    {"name": "batchId", "value": json.batchId}
+                    ,
+                    {"name": "userId", "value": json.userId}
+                ];
+                as_loadLayerDownload(aspit.getFormData(null, xMergeData, null));
                 // 待ち合わせ（初回は10秒）
                 setTimeout(() => {
                     as_waitDownload(json);
@@ -673,7 +681,7 @@ function as_waitDownload(jsonOfWaiting) {
                         as_waitDownload(jsonOfWaiting);
                     }, 1000);
                 } else {
-                    as_loadLayerDownload(aspit.getFormData(null, null, null));
+                    as_loadLayerDownload(aspit.getFormData(xData));
                 }
             }
         }
