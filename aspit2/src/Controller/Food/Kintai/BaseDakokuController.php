@@ -1253,12 +1253,12 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
 
                 // [B_勤怠実績F]の登録/更新
                 if ($bKintaiData) {
-                    if ($restTimeList['restTimeFrom'] > '') {
-                        // 休憩開始時間の登録が必要な場合
-                        $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
-                    } elseif ($restTimeList['restTimeTo'] > '') {
+                    if ($dakokuKubun == DakokuKubun::REST_END) {
                         // 休憩終了時間のみの登録の場合
                         $targetIdx = $this->getRestToEnableIndex($bKintaiData);
+                    } else if ($restTimeList['restTimeFrom'] > '') {
+                        // 休憩開始時間の登録が必要な場合 （※休憩開始・休憩終了及び、入店かつ全休憩）
+                        $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
                     } else {
                         $targetIdx = 0;
                     }
