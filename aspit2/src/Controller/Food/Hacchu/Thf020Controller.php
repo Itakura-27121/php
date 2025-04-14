@@ -55,11 +55,12 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 24.8.7   V2A9-856 iOS17・Android13対応 by 高柳
  * @version  Rev 24.8.21  V2A9-856 iOS17・Android13対応 by 堺
  * @version  Rev 25.4.2   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
+ * @version  Rev 25.4.14   V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by メーダーヴィ
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.21';
+    const REVISION = '25.4.14';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
