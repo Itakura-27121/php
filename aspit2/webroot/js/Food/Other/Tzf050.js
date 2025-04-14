@@ -681,7 +681,7 @@ function as_waitDownload(jsonOfWaiting) {
                         as_waitDownload(jsonOfWaiting);
                     }, 1000);
                 } else {
-                    as_loadLayerDownload(aspit.getFormData(xData));
+                    as_loadLayerDownload(xData);
                 }
             }
         }
