@@ -1257,7 +1257,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         // 休憩終了時間のみの登録の場合
                         $targetIdx = $this->getRestToEnableIndex($bKintaiData);
                     } else if ($restTimeList['restTimeFrom'] > '') {
-                        // 休憩開始時間の登録が必要な場合 （※休憩開始・休憩終了及び、入店かつ全休憩）
+                        // 休憩開始時間の登録が必要な場合 （※休憩開始・休憩(分数指定) 及び、入店かつ全休憩）
                         $targetIdx = $this->getRestFromEnableIndex($bKintaiData);
                     } else {
                         $targetIdx = 0;
