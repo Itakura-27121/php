@@ -148,7 +148,7 @@ use App\View\AspitFoodView;
 <?= $this->element('description_protoCode') ?>
 <div class="layer-description" id="description_koteihihiwariOutputContents">
     <div class="flexbox-space-between">
-        <div class="title-main">「固定費日割」の説明</div>
+        <div class="title-main">「固定費日割」の<br>説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -172,9 +172,9 @@ use App\View\AspitFoodView;
         <div>営業利益＝限界利益額－（家賃＋減価償却費＋諸経費）<br>営業利益（売上比）＝営業利益÷売上（合計）×１００</div>
     </div>
 </div>
-<div class="layer-description" id="description_marginal_profit" style="width: 300px;">
+<div class="layer-description" id="description_marginal_profit">
     <div class="flexbox-space-between">
-        <div class="title-main">「限界利益額」の説明</div>
+        <div class="title-main">「限界利益額」の<br>説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
