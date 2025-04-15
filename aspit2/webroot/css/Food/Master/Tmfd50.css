@@ -4,6 +4,7 @@
  *
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
+ * @version  Rev 25.4.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366 by メーダーヴィ
  */
 
 /*region index用 */
@@ -210,6 +211,12 @@ span.attention-label {
 #tradeSakiBankText_loadLayerFcKanriMaster_div,
 #tradeSakiBankBranchText_loadLayerFcKanriMaster_div {
     width: 32px;
+    margin: 0 3px;
+}
+
+/*口座番号テキスト*/
+#accountNumber_loadLayerFcKanriMaster_div {
+    width: 55px;
     margin: 0 3px;
 }
 
