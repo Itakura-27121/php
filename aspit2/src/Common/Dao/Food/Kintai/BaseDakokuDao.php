@@ -1307,16 +1307,18 @@ SELECT
  AND [M_店舗].[店舗CD] = CASE WHEN [M_社員].[新店舗開始日] <= :targetDate_1 THEN [M_社員].[新店舗CD] ELSE [M_社員].[店舗CD] END
  LEFT JOIN [M_変形労働基本設定] WITH(NOLOCK)
  ON [M_変形労働基本設定].[企業CD] = [M_社員].[企業CD]
- LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
- ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
+ LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択]
+  AS M_変形労働ﾊﾟﾀｰﾝ選択_業態 WITH(NOLOCK)
+  ON M_変形労働ﾊﾟﾀｰﾝ選択_業態.企業CD = [M_店舗].[企業CD]
  AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.業態CD = [M_店舗].[業態CD]
  AND M_変形労働ﾊﾟﾀｰﾝ選択_業態.店舗CD = 0
- LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択] AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗 WITH(NOLOCK)
- ON M_変形労働ﾊﾟﾀｰﾝ選択_店舗.企業CD = [M_店舗].[企業CD]
+ LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ選択]
+  AS M_変形労働ﾊﾟﾀｰﾝ選択_店舗 WITH(NOLOCK)
+  ON M_変形労働ﾊﾟﾀｰﾝ選択_店舗.企業CD = [M_店舗].[企業CD]
  AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.業態CD = 0
  AND M_変形労働ﾊﾟﾀｰﾝ選択_店舗.店舗CD = [M_店舗].[店舗CD]
  LEFT JOIN [M_変形労働ﾊﾟﾀｰﾝ] WITH(NOLOCK)
- ON [M_変形労働ﾊﾟﾀｰﾝ].[企業CD] = [M_店舗].[企業CD]
+  ON [M_変形労働ﾊﾟﾀｰﾝ].[企業CD] = [M_店舗].[企業CD]
  AND [M_変形労働ﾊﾟﾀｰﾝ].[変形労働ﾊﾟﾀｰﾝCD] = CASE
  WHEN ISNULL([M_社員].[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN [M_社員].[変形労働ﾊﾟﾀｰﾝCD]
  WHEN ISNULL(M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD], 0) > 0 THEN M_変形労働ﾊﾟﾀｰﾝ選択_店舗.[変形労働ﾊﾟﾀｰﾝCD]
@@ -1326,25 +1328,30 @@ SELECT
  AND [M_変形労働基本設定].[変形労働種別] <> 1
  AND [M_変形労働基本設定].[月変形適用開始日] <= :targetDate_2
  AND [M_変形労働基本設定].[月変形適用終了日] >= :targetDate_3
- LEFT JOIN [M_所定時間設定] AS 所定時間設定_企業 WITH(NOLOCK)
- ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
+ LEFT JOIN [M_所定時間設定]
+  AS 所定時間設定_企業 WITH(NOLOCK)
+  ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
  AND 所定時間設定_企業.[業態CD] = 0
  AND 所定時間設定_企業.[店舗CD] = 0
- LEFT JOIN [M_所定時間設定] AS 所定時間設定_業態 WITH(NOLOCK)
- ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
- AND 所定時間設定_企業.[業態CD] = [M_店舗].[業態CD]
- AND 所定時間設定_企業.[店舗CD] = 0
- LEFT JOIN [M_企業修正] AS FC設定 WITH(NOLOCK)
- ON FC設定.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
+ LEFT JOIN [M_所定時間設定]
+  AS 所定時間設定_業態 WITH(NOLOCK)
+  ON 所定時間設定_業態.[企業CD] = [M_店舗].[企業CD]
+ AND 所定時間設定_業態.[業態CD] = [M_店舗].[業態CD]
+ AND 所定時間設定_業態.[店舗CD] = 0
+ LEFT JOIN [M_企業修正]
+  AS FC設定 WITH(NOLOCK)
+  ON FC設定.[企業CD] = [M_店舗].[FCｵｰﾅｰ企業CD]
  AND FC設定.[ＦＣ店舗設定] = 1
- LEFT JOIN [M_所定時間設定] AS 所定時間設定_ＦＣ WITH(NOLOCK)
- ON 所定時間設定_ＦＣ.[企業CD] = ISNULL(FC設定.[企業CD], 0)
+ LEFT JOIN [M_所定時間設定]
+  AS 所定時間設定_ＦＣ WITH(NOLOCK)
+  ON 所定時間設定_ＦＣ.[企業CD] = ISNULL(FC設定.[企業CD], 0)
  AND 所定時間設定_ＦＣ.[業態CD] = 0
  AND 所定時間設定_ＦＣ.[店舗CD] = 0
- LEFT JOIN [M_所定時間設定] AS 所定時間設定_店舗 WITH(NOLOCK)
- ON 所定時間設定_企業.[企業CD] = [M_店舗].[企業CD]
- AND 所定時間設定_企業.[業態CD] = 0
- AND 所定時間設定_企業.[店舗CD] = [M_店舗].[店舗CD]
+ LEFT JOIN [M_所定時間設定]
+  AS 所定時間設定_店舗 WITH(NOLOCK)
+  ON 所定時間設定_店舗.[企業CD] = [M_店舗].[企業CD]
+ AND 所定時間設定_店舗.[業態CD] = 0
+ AND 所定時間設定_店舗.[店舗CD] = [M_店舗].[店舗CD]
  WHERE [M_社員].[企業CD] = :kigyoCode
  AND [M_社員].[社員CD] = :employeeCode
 SQL;
