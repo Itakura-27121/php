@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
+ * @version  Rev 25.4.15  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 ?>
 
@@ -147,7 +148,7 @@ use App\View\AspitFoodView;
 <?= $this->element('description_protoCode') ?>
 <div class="layer-description" id="description_koteihihiwariOutputContents">
     <div class="flexbox-space-between">
-        <div class="title-main">「固定費日割」の説明</div>
+        <div class="title-main">「固定費日割」の<br>説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
@@ -173,7 +174,7 @@ use App\View\AspitFoodView;
 </div>
 <div class="layer-description" id="description_marginal_profit">
     <div class="flexbox-space-between">
-        <div class="title-main">「限界利益額」の説明</div>
+        <div class="title-main">「限界利益額」の<br>説明</div>
         <div>
             <div class="layer-closer-description layer-close-button text-button">
                 閉じる
