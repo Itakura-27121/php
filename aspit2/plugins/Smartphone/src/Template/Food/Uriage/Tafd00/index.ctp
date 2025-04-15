@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @version  Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
+ * @version  Rev 25.4.15  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 ?>
 
@@ -171,7 +172,7 @@ use App\View\AspitFoodView;
         <div>営業利益＝限界利益額－（家賃＋減価償却費＋諸経費）<br>営業利益（売上比）＝営業利益÷売上（合計）×１００</div>
     </div>
 </div>
-<div class="layer-description" id="description_marginal_profit">
+<div class="layer-description" id="description_marginal_profit" style="width: 300px;">
     <div class="flexbox-space-between">
         <div class="title-main">「限界利益額」の説明</div>
         <div>
