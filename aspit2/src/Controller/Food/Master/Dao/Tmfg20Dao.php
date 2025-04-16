@@ -3333,7 +3333,9 @@ SQL;
         if ($criteria['copySettingTani'] === '1') {
             $result = $this->createSqlMeisaiCopy_FC($criteria);
         } else {
-            $result = $this->createSqlMeisaiCopy_tenpo($criteria);
+            //[MT_店舗選択表示].[表示順]　取得
+            $tenpoCopyList = $this->getTenpoCopyList($criteria);
+            $result = $this->createSqlMeisaiCopy_tenpo($criteria, $tenpoCopyList);
         }
         $meisai_select = $result['sql'];
         $params = array_merge($params, $result['params']);
@@ -3708,12 +3710,58 @@ SQL;
     }
 
     /**
-     * 複写先件数データ取得処理(店舗用)
+     *　[MT_店舗選択表示] から 表示順を取得
      *
      * @param array $requestData 画面からのリクエストデータ
+     * @return array 表示順
+     * @throws AspitDatabaseException DBエラー発生時
+     *
+     */
+    public function getTenpoCopyList(array $requestData): array
+    {
+        $sql = <<<SQL
+SELECT 表示順
+  FROM MT_店舗選択表示 WITH(NOLOCK)
+ WHERE 表示企業CD = :kigyoCode
+ AND 表示店舗CD IN (:tenpoCode);
+SQL;
+
+        $tenpoCodeMap = [];
+        $parameterList = [];
+        if ($requestData['tenpoCopy'][0] <> '0') {
+            foreach ($requestData['tenpoCopy'] as $idx => $tenpoCode) {
+                $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoCodeMap[$parameterKey] = $tenpoCode;
+                $parameterList[] = ':' . $parameterKey;
+            }
+        } else {
+            //「全ての店舗」が選択されている場合
+            foreach ($requestData['selectList'] as $idx => $tenpoCode) {
+                $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoCodeMap[$parameterKey] = $tenpoCode;
+                $parameterList[] = ':' . $parameterKey;
+            }
+        }
+        $sql = str_replace(':tenpoCode', implode(',', $parameterList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        foreach ($tenpoCodeMap as $key => $value) {
+            $stmt->bindIntValue($key, $value);
+        }
+        //SQL実行
+        return $stmt->selectFirstCol();
+    }
+
+    /**
+     * 複写先件数データ取得処理(店舗用)
+     *
+     * @param array $requestData   画面からのリクエストデータ
+     * @param array $tenpoCopyList 選択店舗（[MT_店舗選択表示].[表示順]）
      * @return array 明細取得用SQL,パラメーター
      */
-    public function createSqlMeisaiCopy_tenpo(array $requestData): array
+    public function createSqlMeisaiCopy_tenpo(array $requestData, array $tenpoCopyList): array
     {
         // 明細レコード取得用SQLの構築
         $params = [];
@@ -3737,22 +3785,13 @@ SQL;
         $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $parameterList = [];
         $i = 0;
-        if ($requestData['tenpoCopy'][0] <> '0') {
-            foreach ($requestData['tenpoCopy'] as $item) {
-                $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':tenpo_' . $suffix;
-                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                $i++;
-            }
-        } else {
-            foreach ($requestData['selectList'] as $item) {
-                $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':tenpo_' . $suffix;
-                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                $i++;
-            }
+        foreach ($tenpoCopyList as $item) {
+            $suffix = sprintf('%04d', $i);
+            $parameterList[] = ':tenpo_' . $suffix;
+            $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+            $i++;
         }
-        $meisai_select .= '  AND MT_店舗選択表示.表示店舗CD IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= '  AND MT_店舗選択表示.表示順 IN (' . implode(',', $parameterList) . ')';
         $meisai_select .= ' ) AS TMP';
         $meisai_select .= ' LEFT JOIN';
         $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";

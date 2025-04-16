@@ -35,12 +35,13 @@ use Cake\Http\Response;
  * @version  Rev 24.12.25  help-13032 店舗価格マスタ複写のタイムアウト, help-13047 店舗価格マスタ検索エラー by 中間
  * @version  Rev 25.3.5  help-13400 伝票訂正ができない by 中間
  * @version  Rev 25.4.4  help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー by 中間
+ * @version  Rev 25.4.16  help-13682 店舗価格マスタ　アクセス集中エラー by 川上
  */
 class Tmfg20Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.12.25';
+    const REVISION = '25.4.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
