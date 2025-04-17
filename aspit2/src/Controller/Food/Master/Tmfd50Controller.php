@@ -28,12 +28,13 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
+ * @version  Rev 25.4.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366 by メーダーヴィ
  */
 class Tmfd50Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.1.22';
+    const REVISION = '25.4.14';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion

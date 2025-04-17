@@ -18,6 +18,7 @@ use App\View\AspitFoodView;
  * @var array         $selectedOptions
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
+ * @version  Rev 25.4.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366 by メーダーヴィ
  */
 
 //・タブレット起動時、テキスト要素が<td>要素からはみ出さないための対応。
@@ -331,7 +332,7 @@ $kingakuFormat = function ($string): string {
                                     口座番号：<?= $this->AspitFood->text('accountNumber', 7, ['id' => 'accountNumber_loadLayerFcKanriMaster', 'class' => 'alphabet numeric-7', 'val' => $fcKanriList['口座番号']]); ?>
                                 <?php else: ?>
                                     <?php /* ソフトウェアキーボード */ ?>
-                                    <div class="software-keyboard-area">
+                                    <div class="software-keyboard-area flexbox-flex-start">
                                         口座番号：
                                         <div id="accountNumber_loadLayerFcKanriMaster_div"
                                              class="number-text"><?= h($fcKanriList['口座番号']); ?></div>
