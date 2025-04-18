@@ -29,6 +29,7 @@ use App\View\AspitFoodView;
  * @var array         $menuBunruiList_2
  * @var array         $searchFormData
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
+ * @version  Rev 25.4.18  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） リリース後修正 by 高柳
  */
 
 //テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
@@ -45,8 +46,15 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
 
-<li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
-
+<?php if ($isPopup): ?>
+    <li id="commandWindowClose" class="text-button command-button">閉じる</li>
+<?php else: ?>
+    <?php if ($urlOfBackToMenu): ?>
+        <li id="commandBackToMenu" class="text-button command-button">メニュー<br>に戻る</li>
+    <?php else: ?>
+        <li id="commandBackToTop" class="text-button command-button">ＴＯＰ<br>に戻る</li>
+    <?php endif; ?>
+<?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（右側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('titleContents'); /*▼▼▼ タイトルコンテンツの開始 ▼▼▼*/ ?>
