@@ -30,12 +30,13 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 24.1.31  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） 新規作成 by 山下
  * @version  Rev 24.3.25c  V2A9-492 メニューマスタ画面統合と原価小数点対応（s-1223） by 伊藤
+ * @version  Rev 25.4.18  V2A9-514 メニューマスタ内における「レシピ原価反映」の改修（s-1209） リリース後修正 by 高柳
  */
 class Tmf300Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.3.25c';
+    const REVISION = '25.4.18';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
@@ -59,6 +60,10 @@ class Tmf300Controller extends BaseAspitMasterController
         //PCのみ
         $this->AspitAuth->disableTablet();
         $this->AspitAuth->disableSmartphone();
+        //popup画面かの判定
+        if ($this->isPopupRequest()) {
+            $this->setIsPopup();
+        }
     }
 
 
