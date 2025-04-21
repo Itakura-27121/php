@@ -37,6 +37,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
+ * @version  Rev 25.4.21  V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -852,14 +853,14 @@ SQL;
             return $result;
         } catch (AspitNoRecordException $e) {
             return [
-                '業者委任ﾌﾗｸﾞ'             => '0',
-                '店舗単価強制自動反映区分' => '0',
-                '食材自動承認区分'         => '0',
-                '食材自動切換区分'         => '0',
-                '食材承認ルート使用有無区分'  => '0',
-                '相場品使用区分'           => '0',
-                '店舗毎単価使用区分'       => '0',
-                '企業仕入先マスタ存在ﾌﾗｸﾞ'    => '0'
+                '業者委任ﾌﾗｸﾞ'               => '0',
+                '店舗単価強制自動反映区分'   => '0',
+                '食材自動承認区分'           => '0',
+                '食材自動切換区分'           => '0',
+                '食材承認ルート使用有無区分' => '0',
+                '相場品使用区分'             => '0',
+                '店舗毎単価使用区分'         => '0',
+                '企業仕入先マスタ存在ﾌﾗｸﾞ'   => '0'
             ];
         }
     }
@@ -1762,13 +1763,13 @@ PARTS;
                 }
                 $replace .= ') ) ';
             }
-            if ($shokuzaiData->getValue('optionalDeliveryPatternCodeList')) {
-                //　OR 現在情報で設定されている配送パターンCDの削除がある
-                $replace .= <<<PARTS
+            //　OR 現在情報で設定されている配送パターンCDの削除がある
+            $replace .= <<<PARTS
     OR EXISTS
        (SELECT * FROM M_仕入先追加配送ﾊﾟﾀｰﾝ WITH(NOLOCK)
          WHERE M_仕入先追加配送ﾊﾟﾀｰﾝ.食材ID = M_業者企業食材.食材ID
 PARTS;
+            if ($shokuzaiData->getValue('optionalDeliveryPatternCodeList') !== '') {
                 $replace .= ' AND M_仕入先追加配送ﾊﾟﾀｰﾝ.配送ﾊﾟﾀｰﾝCD NOT IN ( ';
                 foreach ($shokuzaiData->getOptionalDeliveryPatternCodeArray() as $index => $code) {
                     if ($index > 0) {
@@ -1776,8 +1777,9 @@ PARTS;
                     }
                     $replace .= ":optionalDeliveryPatternCode_2_$index";
                 }
-                $replace .= ') ) ';
+                $replace .= ') ';
             }
+            $replace .= ')';
         }
 
         //売価項目のチェック(登録ルールの相場品の売価変更通知はこちらで考慮することになる）
