@@ -346,6 +346,7 @@ class Tbf230Controller extends BaseDakokuController
         $this->logger->operation('打刻処理');
         $this->logger->debug('Tbf230Controller->updateDakokuData：打刻処理：' . var_export($this->request->getData(), TRUE));
 
+        $isOld = $this->request->getData('remainingRetry', 'x') === 'x'; //画面JSがRev 24.8.26かどうか判定
         //Dao
         $dao = new Tbf230Dao($this);
         $dao->setRestrictedLogonKey($this->_restrictedLogonKey);
@@ -375,6 +376,11 @@ class Tbf230Controller extends BaseDakokuController
         //結果返却
         $this->set(compact('resultData', 'shoriId', 'batchId', 'now', 'kintaiMasterData'));
         //※補足：Rev 25.3.5にてリトライ実装修正と無駄排除に伴い、request、errorInfo、isUpdateKintai、commandErrorExistsを削除
+        if ($isOld) {
+            //Rev 25.3.5のリリース直後で起動中画面のJSだけ古い場合に、操作不能画面を出して再読込を誘導する
+            $errorInfo = ['errorType' => '2', 'message' => 'プログラムが更新されました。画面を再読込してください。'];
+            $this->set(compact('errorInfo'));
+        }
     }
 
     /**
