@@ -38,6 +38,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  * @version  Rev 25.4.21  V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
+ * @version  Rev 25.4.23  V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353） by 堺
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -724,6 +725,7 @@ SQL;
         $otherMaster['承認ﾙｰﾄ使用区分'] = $kigyoShiiresakiData['食材承認ルート使用有無区分'];
         $otherMaster['相場品使用区分'] = $kigyoShiiresakiData['相場品使用区分'];
         $otherMaster['店舗毎単価使用区分'] = $kigyoShiiresakiData['店舗毎単価使用区分'];
+        $otherMaster['FTP企業管理_新存在ﾌﾗｸﾞ'] = $this->selectExistFTPKigyoKanriShin($kigyoCode);
 
         return $otherMaster;
     }
@@ -750,6 +752,7 @@ SQL;
         $otherMaster['useShoninRouteKubun'] = $otherMaster_raw['承認ﾙｰﾄ使用区分'];
         $otherMaster['useSoubahinKubun'] = $otherMaster_raw['相場品使用区分'];
         $otherMaster['perTenpoTankaKubun'] = $otherMaster_raw['店舗毎単価使用区分'];
+        $otherMaster['ftpKigyoKanriShinFlg'] = $otherMaster_raw['FTP企業管理_新存在ﾌﾗｸﾞ'];
         return $otherMaster;
     }
 
@@ -2290,6 +2293,27 @@ SQL;
         } catch (AspitNoRecordException $e) {
             return [];
         }
+    }
+
+    /**
+     * M_FTP企業管理_新 存在チェック
+     *
+     * @param string $kigyoCode 企業コード
+     * @return bool 存在する場合、true
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistFTPKigyoKanriShin(string $kigyoCode): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM M_FTP企業管理_新 WITH(NOLOCK)
+WHERE 企業CD = :kigyoCode
+SQL;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
+        return $stmt->selectExistData();
     }
 
 #endregion

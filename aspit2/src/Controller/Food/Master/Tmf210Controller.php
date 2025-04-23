@@ -67,11 +67,12 @@ define('CODE_TMF430_ERROR_CODE_KIGYO_SHOKUZAI_CODE_VALIDATION', 999);          /
  * @version  Rev 23.10.20 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  * @version  Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）追加作業 by 村山
  * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
+ * @version  Rev 25.4.23  V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353） by 堺
  */
 class Tmf210Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.2.6';
+    const REVISION = '25.4.23';
 
     /** 備考の文字数の最大値 */
     const NOTE_MAX_LENGTH = '77';
