@@ -17,7 +17,7 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
 ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->Form->create(NULL, ['id' => 'searchShiiresakiAndDeliveryBumon_meisaiForm', 'type' => 'post', 'url' => $formUrl]); ?>
-    <div id="searchShiiresakiAndDeliveryBumon_paginationArea" class="flexbox-space-between" style="white-space: nowrap;">
+    <div id="searchShiiresakiAndDeliveryBumon_paginationArea" class="flexbox-space-between">
         <?= $this->AspitPaginator->createMini($pagingData, 'searchShiiresakiAndDeliveryBumon_meisai_'); ?>
     </div>
     <table class="search-layer-detail-table search-layer-detail-table-<?= ($requestData['multiple'] ? 'multiple' : 'single') ?>">
