@@ -42,11 +42,12 @@ use Cake\Event\Event;
  * @version  Rev 24.8.22  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
  * @version  Rev 25.4.3   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
+ * @version  Rev 25.4.23  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 class Thf460Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.10.31';
+    const REVISION = '25.4.23';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
