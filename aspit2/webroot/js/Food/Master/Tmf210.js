@@ -30,7 +30,6 @@
  * @version Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version Rev 23.10.25 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 山下
  * @version Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
- * @version Rev 25.4.23  V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353） by 堺
  */
 
 /**
@@ -1539,12 +1538,11 @@ function asControlItemByKigyoData() {
     if (typeof otherMaster === "undefined") {
         otherMaster = {
             "existShiiresakiDeliveryPatternMasterFlag": "0",
-            "hacchuControlFlag": "0",
-            "ftpKigyoKanriShinFlg": "0"
+            "hacchuControlFlag": "0"
         };
     }
     asDisplayItem(".optionalDeliveryPatternItem", otherMaster["existShiiresakiDeliveryPatternMasterFlag"]);
-    asDisplayItem(".hacchuControlExistItem", otherMaster["hacchuControlFlag"] || otherMaster["ftpKigyoKanriShinFlg"]);
+    asDisplayItem(".hacchuControlExistItem", otherMaster["hacchuControlFlag"]);
     if (otherMaster["useTankaNKubun"] === "1") {
         $("#tankaNHeaderTr").removeClass("display-none");
     } else {
@@ -1606,7 +1604,7 @@ function asControlItemByKigyoDataForReference() {
 
     asDisplayItem(".chubunruiExistItem", otherMaster["existChubunruiMasterFlag"]);
     asDisplayItem(".optionalDeliveryPatternItem", otherMaster["existShiiresakiDeliveryPatternMasterFlag"]);
-    asDisplayItem(".hacchuControlExistItem", otherMaster["hacchuControlFlag"] || otherMaster["ftpKigyoKanriShinFlg"]);
+    asDisplayItem(".hacchuControlExistItem", otherMaster["hacchuControlFlag"]);
     asDisplayItem(".useShoninRouteItem", otherMaster["useShoninRouteKubun"] === "1");
     if (otherMaster["useTankaNKubun"] === "1") {
         $("#tankaNHeaderTr").removeClass("display-none");

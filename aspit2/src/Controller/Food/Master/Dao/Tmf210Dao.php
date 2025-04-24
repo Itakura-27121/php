@@ -725,7 +725,6 @@ SQL;
         $otherMaster['承認ﾙｰﾄ使用区分'] = $kigyoShiiresakiData['食材承認ルート使用有無区分'];
         $otherMaster['相場品使用区分'] = $kigyoShiiresakiData['相場品使用区分'];
         $otherMaster['店舗毎単価使用区分'] = $kigyoShiiresakiData['店舗毎単価使用区分'];
-        $otherMaster['FTP企業管理_新存在ﾌﾗｸﾞ'] = $this->selectExistFTPKigyoKanriShin($kigyoCode);
 
         return $otherMaster;
     }
@@ -752,7 +751,6 @@ SQL;
         $otherMaster['useShoninRouteKubun'] = $otherMaster_raw['承認ﾙｰﾄ使用区分'];
         $otherMaster['useSoubahinKubun'] = $otherMaster_raw['相場品使用区分'];
         $otherMaster['perTenpoTankaKubun'] = $otherMaster_raw['店舗毎単価使用区分'];
-        $otherMaster['ftpKigyoKanriShinFlg'] = $otherMaster_raw['FTP企業管理_新存在ﾌﾗｸﾞ'];
         return $otherMaster;
     }
 
@@ -897,24 +895,33 @@ SQL;
 
 #region "確認処理系"
     /**
-     * M_発注ｺﾝﾄﾛｰﾙ存在チェック
+     * M_発注ｺﾝﾄﾛｰﾙ・M_FTP企業管理_新存在チェック
      *
      * @param string $kigyoCode 企業コード
-     * @return bool 存在する場合、true
+     * @return bool どちらも存在しない場合、false。それ以外の場合、true。
      * @throws AspitDatabaseException DBエラー発生時。
      */
     public function selectExistHacchuControl(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode
+SELECT CASE WHEN EXISTS
+(SELECT * FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK) WHERE 企業CD = :kigyoCode1)
+OR EXISTS
+(SELECT * FROM M_FTP企業管理_新 WITH(NOLOCK) WHERE 企業CD = :kigyoCode2)
+THEN 1 ELSE 0 END
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
-        return $stmt->selectExistData();
+        $stmt->bindIntValue('kigyoCode1', (int)$kigyoCode);
+        $stmt->bindIntValue('kigyoCode2', (int)$kigyoCode);
+
+        try {
+            return $stmt->selectFirstData() == 1;
+        } catch (AspitNoRecordException $e) {
+            //発生しない
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     /**
@@ -2293,27 +2300,6 @@ SQL;
         } catch (AspitNoRecordException $e) {
             return [];
         }
-    }
-
-    /**
-     * M_FTP企業管理_新 存在チェック
-     *
-     * @param string $kigyoCode 企業コード
-     * @return bool 存在する場合、true
-     * @throws AspitDatabaseException DBエラー発生時。
-     */
-    public function selectExistFTPKigyoKanriShin(string $kigyoCode): bool
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT *
-FROM M_FTP企業管理_新 WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode
-SQL;
-        //SQL実行
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
-        return $stmt->selectExistData();
     }
 
 #endregion
