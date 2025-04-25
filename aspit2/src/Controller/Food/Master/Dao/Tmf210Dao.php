@@ -905,23 +905,15 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT CASE WHEN EXISTS
-(SELECT * FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK) WHERE 企業CD = :kigyoCode1)
-OR EXISTS
-(SELECT * FROM M_FTP企業管理_新 WITH(NOLOCK) WHERE 企業CD = :kigyoCode2)
-THEN 1 ELSE 0 END
+SELECT 企業CD FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK) WHERE 企業CD = :kigyoCode1
+UNION
+SELECT 企業CD FROM M_FTP企業管理_新 WITH(NOLOCK) WHERE 企業CD = :kigyoCode2
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode1', (int)$kigyoCode);
         $stmt->bindIntValue('kigyoCode2', (int)$kigyoCode);
-
-        try {
-            return $stmt->selectFirstData() == 1;
-        } catch (AspitNoRecordException $e) {
-            //発生しない
-            throw new AspitDatabaseUnexpectedException();
-        }
+        return $stmt->selectExistData();
     }
 
     /**
