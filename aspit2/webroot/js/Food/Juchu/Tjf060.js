@@ -1047,6 +1047,7 @@ function asInitialize(vResetFlg) {
             )
             .then(dfd_useHacchuGroup)
             .then(() => jQuery.when(dfd_eigyoshoCell(), dfd_juchuEigyoshoCell()))
+            .then(() => asGet_settingListByKigyoAndShiiresakiAndTenpo($("#kigyo").get(0))) //企業セレクトを渡して企業セレクト変更時と見なす
             .fail(() => {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })
@@ -4278,7 +4279,7 @@ function gotoTjf060_afterUpdated(vIsModify, vMeisaiKeepFlag) {
             gotoTjf060Form.juchuShiiresakiCode.value = "0";
         }
         const $juchuEigyosho = $("#juchuEigyosho");
-        if ($juchuEigyosho.length) {
+        if ($juchuEigyosho.length && !$juchuEigyosho.hasClass("display-none")) {
             gotoTjf060Form.juchuEigyoshoCode.value = $juchuEigyosho.val();
         } else {
             gotoTjf060Form.juchuEigyoshoCode.value = "-1";
