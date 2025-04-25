@@ -16,13 +16,13 @@ use App\View\AspitFoodView;
  * @var array         $patternList
  * @var string        $shoriMode
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandGotoTmfj60" class="text-button command-button display-none">パターン<br>設定</li>
-<li id="commandGotoTmfj61" class="text-button command-button display-none">変換表<br>設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
