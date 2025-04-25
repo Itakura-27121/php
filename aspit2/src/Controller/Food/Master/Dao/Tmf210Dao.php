@@ -38,6 +38,7 @@ use App\Controller\Food\Master\Item\Tmf212Define;
  * @version  Rev 23.6.20  V2A9-488 トーホー様買掛システム（1次フェーズ） by 川村
  * @version  Rev 24.2.6   V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） by 川村
  * @version  Rev 25.4.21  V2A9-1081 トーホー様買掛案件の追加対応2次（s-1343） by 川村
+ * @version  Rev 25.4.23  V2A9-1092 トーホー様買掛案件の追加対応（3次）（s-1353） by 堺
  */
 class Tmf210Dao extends BaseAspitFoodDao
 {
@@ -894,23 +895,24 @@ SQL;
 
 #region "確認処理系"
     /**
-     * M_発注ｺﾝﾄﾛｰﾙ存在チェック
+     * M_発注ｺﾝﾄﾛｰﾙ・M_FTP企業管理_新存在チェック
      *
      * @param string $kigyoCode 企業コード
-     * @return bool 存在する場合、true
+     * @return bool どちらも存在しない場合、false。それ以外の場合、true。
      * @throws AspitDatabaseException DBエラー発生時。
      */
     public function selectExistHacchuControl(string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
-FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK)
-WHERE 企業CD = :kigyoCode
+SELECT 企業CD FROM M_発注ｺﾝﾄﾛｰﾙ WITH(NOLOCK) WHERE 企業CD = :kigyoCode1
+UNION
+SELECT 企業CD FROM M_FTP企業管理_新 WITH(NOLOCK) WHERE 企業CD = :kigyoCode2
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', (int)$kigyoCode);
+        $stmt->bindIntValue('kigyoCode1', (int)$kigyoCode);
+        $stmt->bindIntValue('kigyoCode2', (int)$kigyoCode);
         return $stmt->selectExistData();
     }
 
