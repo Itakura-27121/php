@@ -50,27 +50,14 @@ return [
          */
         'log'       => [
             'level'       => 'trace',
-            'logon'       => [
-                'level' => 'info',
-            ],
-            'auth'        => [
-                'level' => 'info',
-            ],
-            'top'         => [
-                'level' => 'info',
-            ],
-            'header'      => [
-                'level' => 'info',
-            ],
-            'tjf370'      => [
-                'level' => 'info',
-            ],
-            'selectbox'   => [
-                'level' => 'info',
-            ],
-            'searchlayer' => [
-                'level' => 'info',
-            ],
+            'logon'       => ['level' => 'info'],
+            'auth'        => ['level' => 'info'],
+            'top'         => ['level' => 'info'],
+            'header'      => ['level' => 'info'],
+            'oauth2'      => ['level' => 'info'],
+            'tjf370'      => ['level' => 'info'],
+            'selectbox'   => ['level' => 'info'],
+            'searchlayer' => ['level' => 'info'],
         ],
 
         /**

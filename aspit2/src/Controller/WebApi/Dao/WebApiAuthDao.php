@@ -22,14 +22,6 @@ use App\Common\Exception\AspitNoRecordException;
  */
 class WebApiAuthDao extends BaseAspitDao
 {
-    //region 定数
-    /** [Z_APIアクセストークン].[アクセストークン]の長さ */
-    const ACCESS_TOKEN_LENGTH = 30;
-    /** [Z_APIリフレッシュトークン].[リフレッシュトークン]の長さ */
-    const REFRESH_TOKEN_LENGTH = 30;
-    //endregion
-
-
     //region AspitWebApiAuthComponent用のメソッド
 
     /**
@@ -194,13 +186,14 @@ SQL;
     /**
      * [Z_APIアクセストークン]へのDELETE-INSERT-SELECT処理。
      *
-     * @param string $clientId  クライアントID
-     * @param string $apiUserId APIユーザID
+     * @param string $clientId    クライアントID
+     * @param string $apiUserId   APIユーザID
+     * @param int    $tokenLength アクセストークンの長さ
      * @return array [Z_APIアクセストークン].[アクセストークン],[有効期限日時]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitException 認証失敗時
      */
-    public function insertZApiAccessToken(string $clientId, string $apiUserId): array
+    public function insertZApiAccessToken(string $clientId, string $apiUserId, int $tokenLength): array
     {
         // 事前削除
         $sql = 'DELETE FROM [Z_APIアクセストークン] WHERE [クライアントID] = :clientId AND [APIユーザID] = :apiUserId';
@@ -212,7 +205,7 @@ SQL;
         // アクセストークン生成
         $accessToken = '';
         for ($xIdx = 0; $accessToken == '' && $xIdx < 10; $xIdx++) {
-            $accessToken = self::createRandomString(self::ACCESS_TOKEN_LENGTH);
+            $accessToken = self::createRandomString($tokenLength);
 
             //[Z_APIアクセストークン]へ登録
             $sql = <<<'SQL'
@@ -266,13 +259,14 @@ SQL;
     /**
      * [Z_APIリフレッシュトークン]へのDELETE-INSERT-SELECT処理。
      *
-     * @param string $clientId  クライアントID
-     * @param string $apiUserId APIユーザID
+     * @param string $clientId    クライアントID
+     * @param string $apiUserId   APIユーザID
+     * @param int    $tokenLength リフレッシュトークンの長さ
      * @return array [Z_APIリフレッシュトークン].[リフレッシュトークン],[有効期限日時]
      * @throws AspitDatabaseException DBエラー発生時
      * @throws AspitException 認証失敗時
      */
-    public function insertZApiRefreshToken(string $clientId, string $apiUserId): array
+    public function insertZApiRefreshToken(string $clientId, string $apiUserId, int $tokenLength): array
     {
         // 事前削除
         $sql = 'DELETE FROM [Z_APIリフレッシュトークン] WHERE [クライアントID] = :clientId AND [APIユーザID] = :apiUserId';
@@ -284,7 +278,7 @@ SQL;
         // リフレッシュトークン生成
         $refreshToken = '';
         for ($xIdx = 0; $refreshToken == '' && $xIdx < 10; $xIdx++) {
-            $refreshToken = self::createRandomString(self::REFRESH_TOKEN_LENGTH);
+            $refreshToken = self::createRandomString($tokenLength);
 
             //[Z_APIリフレッシュトークン]へ登録
             $sql = <<<'SQL'
