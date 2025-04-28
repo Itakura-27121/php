@@ -4,6 +4,7 @@
  *
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) 新規作成 by 白水
  * @version Rev 19.4.5   No.18_015 軽減税率対応(s-57) ロジック追加に伴う修正 by 村井
+ * @version Rev 25.4.28  V2A9-1105_スマートフォン_タブレットのandroid14対応（s-1366） by メーダーヴィ
  */
 
 /*region index用 */
@@ -35,8 +36,8 @@
 }
 
 #remarksText {
-    width: 280px;
-    margin-left: 10px;
+    width: 260px;
+    margin-left: 5px;
 }
 
 /*endregion*/
