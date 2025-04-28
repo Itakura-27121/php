@@ -35,7 +35,18 @@ class Oauth2Controller extends BaseWebApiController
     /** [Z_APIリフレッシュトークン].[リフレッシュトークン]の長さ */
     const REFRESH_TOKEN_LENGTH = 50;
     //endregion
-    //region 初期処理メソッド
+
+    //region 実装が必要なメソッド
+
+    /**
+     * 必要な『利用機能』を返却するメソッド。
+     *
+     * @return string ''
+     */
+    public function getScope(): string
+    {
+        return '';
+    }
 
     /**
      * Aspit業務向けAPIの基盤コントローラーの初期処理。
@@ -177,13 +188,13 @@ class Oauth2Controller extends BaseWebApiController
         //[M_APIクライアント]の有効判定
         if (!$dao->selectValidateMApiClient($clientId, $clientSecret)) {
             $this->logger->debug('Oauth2Controller->tokenMain : クライアントID無効');
-            throw new AspitException(getAspitMessage(CODE_APP_AUTHENTICATION_ERROR));
+            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //[M_APIユーザ]の有効判定
         if (!$dao->selectValidateMApiUser($clientId, $apiUserId, $apiUserPassword)) {
             $this->logger->debug('Oauth2Controller->tokenMain : APIユーザID無効');
-            throw new AspitException(getAspitMessage(CODE_APP_AUTHENTICATION_ERROR));
+            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //アクセストークンとリフレッシュトークンを再生成して返却
@@ -220,7 +231,7 @@ class Oauth2Controller extends BaseWebApiController
             $apiUserId = $dao->selectApiUserIdFromZApiRefreshToken($clientId, $refreshToken);
         } catch (AspitNoRecordException $e) {
             $this->logger->debug('Oauth2Controller->tokenMain : リフレッシュトークン無効');
-            throw new AspitException(getAspitMessage(CODE_APP_AUTHENTICATION_ERROR));
+            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //アクセストークンとリフレッシュトークンを再生成して返却

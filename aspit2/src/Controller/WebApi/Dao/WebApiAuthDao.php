@@ -61,6 +61,31 @@ SQL;
     }
 
     /**
+     * 必要な『利用機能』の存在チェック処理。
+     *
+     * @param string $clientId クライアントID
+     * @param string $scope    利用機能
+     * @return bool 必要な『利用機能』の有無
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistsScope(string $clientId, string $scope): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT * FROM [M_APIクライアント利用機能] WITH(NOLOCK)
+ WHERE [クライアントID] = :clientId
+ AND [利用機能] = :scope
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('scope', $scope);
+
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    /**
      * [M_APIユーザ].[APIコール最終日時]と[M_APIクライアント].[APIコール最終日時]の更新処理。
      *
      * @param string $clientId  クライアントID
@@ -252,7 +277,7 @@ SQL;
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitException(getAspitMessage(CODE_APP_AUTHENTICATION_ERROR));
+            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
     }
 
@@ -326,7 +351,7 @@ SQL;
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitException(getAspitMessage(CODE_APP_AUTHENTICATION_ERROR));
+            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
     }
 

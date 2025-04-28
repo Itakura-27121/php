@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 25.4.2.143231
+ * @version 25.4.28.180903
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -74,6 +74,8 @@ var CODE_DELETE_FAILED = 2049;
 var CODE_VALIDATE_RANGE_DATE = 2050;
 var CODE_EXECUTE_TARGET_LIMIT_OVER = 2051;
 var CODE_MEISAI_KINGAKU_LIMIT_OVER = 2052;
+var CODE_AUTHENTICATION_ERROR = 2053;
+var CODE_AUTHORIZATION_ERROR = 2054;
 var CODE_UNIMPLEMENTED_ERROR = 2998;
 var CODE_UNEXPECTED_ERROR = 2999;
 var CODE_FOOD_CONFIRM_CLEAR_TRAFFIC_COST = 3001;
@@ -330,6 +332,12 @@ function getAspitMessage(code)
         break;
     case 2052:
         message = "明細金額の制限を越えています。";
+        break;
+    case 2053:
+        message = "認証エラーです。";
+        break;
+    case 2054:
+        message = "認可エラーです。";
         break;
     case 2998:
         message = "未実装です。";

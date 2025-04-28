@@ -48,7 +48,7 @@ class AspitWebApiAuthComponent extends Component
             $logger->debug('アクセストークン認証無効');
             return null;
         }
-        
+
         $logger->debug('アクセストークン認証有効');
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
         if (strpos($authorization, 'Bearer ') === 0) {
@@ -57,8 +57,24 @@ class AspitWebApiAuthComponent extends Component
             try {
                 $accessData = $dao->selectAccessTokenInformation($token);
                 $aspitWebApiAccessData = $controller->getAspitWebApiAccessData();
-                $aspitWebApiAccessData->setAccessData($accessData);//APIコール最終日時の更新
-                $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);// 正常終了
+                $aspitWebApiAccessData->setAccessData($accessData);
+                //必要な『利用機能』のチェック
+                $scope = $controller->getScope();
+                if ($scope) {
+                    if (!$dao->selectExistsScope($aspitWebApiAccessData->clientId(), $scope)) {
+                        $data = ['result' => false, 'message' => getAspitMessage(CODE_AUTHORIZATION_ERROR)];
+                        $controller->disableAutoRender();
+                        $controller->response = $controller->response->withType('application/json')
+                            ->withStatus(401)
+                            ->withHeader('WWW-Authenticate', 'Bearer error="insufficient_scope"')
+                            ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+                        return $controller->response;
+                    }
+                }
+
+                //APIコール最終日時の更新
+                $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);
+                // 正常終了
                 return null;
             } catch (AspitNoRecordException $e) {
                 try {
@@ -73,10 +89,11 @@ class AspitWebApiAuthComponent extends Component
         }
 
         //認証失敗
-        $data = ['result' => false, 'message' => getAspitMessage(CODE_APP_AUTHENTICATION_ERROR)];
+        $data = ['result' => false, 'message' => getAspitMessage(CODE_AUTHENTICATION_ERROR)];
         $controller->disableAutoRender();
         $controller->response = $controller->response->withType('application/json')
             ->withStatus(401)
+            ->withHeader('WWW-Authenticate', 'Bearer error="invalid_token"')
             ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $controller->response;
     }

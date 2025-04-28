@@ -30,7 +30,7 @@ use Throwable;
  * @category Controller
  * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
  */
-class BaseWebApiController extends Controller implements AspitItem
+abstract class BaseWebApiController extends Controller implements AspitItem
 {
     //region 定数
     /** SQLクエリのタイムアウト秒数のデフォルト値（30秒） */
@@ -46,6 +46,19 @@ class BaseWebApiController extends Controller implements AspitItem
     protected $logger;
     /** @var AspitWebApiAccessData アクセスAPIユーザ情報。 */
     protected $aspitWebApiAccessData;
+    //endregion
+
+    //region サブクラスに実装を要求するメソッド
+
+    /**
+     * 必要な『利用機能』を返却するメソッド。
+     *
+     * 必要機能なしの場合は、空文字を返却する。
+     *
+     * @return string 必要な『利用機能』
+     */
+    public abstract function getScope(): string;
+
     //endregion
 
     //region メソッド
