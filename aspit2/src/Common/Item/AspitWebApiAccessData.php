@@ -625,9 +625,10 @@ class AspitWebApiAccessData extends AspitSession
     /**
      * 使わない想定。
      *
+     * @param int $deviceType
      * @return bool false
      */
-    public function eqDeviceType(): bool
+    public function eqDeviceType(int $deviceType): bool
     {
         return false;
     }

@@ -16,6 +16,7 @@
  * @copyright     Copyright (c) Cake Software Foundation, Inc. (http://cakefoundation.org)
  * @link          http://cakephp.org CakePHP(tm) Project
  * @license       http://www.opensource.org/licenses/mit-license.php MIT License
+ * @version       Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
  */
 
 use Cake\Core\Plugin;
@@ -47,6 +48,13 @@ Router::defaultRouteClass(DashedRoute::class);
  * 共通API用のルーティング
  */
 Router::prefix('api', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
+});
+
+/**
+ * WebAPI用のルーティング
+ */
+Router::prefix('webapi', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 
