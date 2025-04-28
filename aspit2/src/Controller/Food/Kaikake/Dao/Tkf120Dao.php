@@ -254,6 +254,7 @@ SQL;
 INSERT INTO [WK_買掛照合]
 ([作成日時]
 ,[AspitID]
+,[売上日]
 ,[精算仕入日]
 ,[仕入日]
 ,[発注日]
@@ -278,6 +279,7 @@ INSERT INTO [WK_買掛照合]
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
+,[S_売上伝票HF].[売上日]
 ,[S_仕入伝票HF].[精算仕入日]
 ,[S_仕入伝票HF].[仕入日]
 ,[S_仕入伝票HF].[発注日]
@@ -309,6 +311,9 @@ FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
  LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH (NOLOCK)
         ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
        AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+ LEFT JOIN [S_売上伝票HF] WITH (NOLOCK)
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+       AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
  LEFT JOIN [M_企業] WITH (NOLOCK)
         ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
  LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
@@ -478,6 +483,7 @@ SELECT
 ,[S_売上伝票HF].[店舗CD]
 ,[S_売上伝票HF].[企業伝票番号]
 ,[S_売上伝票HF].[売上日]
+,[S_仕入伝票HF].[精算仕入日]
 ,[S_売上伝票HF].[発注日]
 ,[S_売上伝票HF].[出荷日] AS 仕入日
 ,ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) AS 店舗仕入単価設定区分
@@ -500,6 +506,9 @@ FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
  LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH (NOLOCK)
         ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
        AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+ LEFT JOIN [S_仕入伝票HF] WITH (NOLOCK)
+        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
+       AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
  LEFT JOIN [M_企業] WITH (NOLOCK)
         ON [M_企業].[企業CD] = [S_売上伝票HF].[企業CD]
  LEFT JOIN [M_企業仕入先] WITH (NOLOCK)
@@ -665,6 +674,7 @@ INSERT(
 [作成日時]
 ,[AspitID]
 ,[売上日]
+,[精算仕入日]
 ,[仕入日]
 ,[発注日]
 ,[企業CD]
@@ -689,6 +699,7 @@ VALUES(
  :createDateTime_2
 ,:aspitId_2
 ,[売上伝票].[売上日]
+,[売上伝票].[精算仕入日]
 ,[売上伝票].[仕入日]
 ,[売上伝票].[発注日]
 ,[売上伝票].[企業CD]

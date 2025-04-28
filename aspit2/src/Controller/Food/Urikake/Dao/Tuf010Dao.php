@@ -21,6 +21,7 @@ use App\Common\Item\PagingItem;
  * @category DataAccessObject
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  * @version  Rev 25.1.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by メーダーヴィ
+ * @version  Rev 25.4.28 V2A9-1224 help-13740 売掛照合で違算消込ができずステータスが変わる by 高柳
  */
 class Tuf010Dao extends BaseAspitFoodDao
 {
@@ -277,6 +278,7 @@ INSERT INTO [WU_売掛照合]
 ,[店舗CD]
 ,[企業伝票番号]
 ,[売上日]
+,[精算仕入日]
 ,[発注日]
 ,[出荷日]
 ,[店舗仕入単価設定区分]
@@ -302,6 +304,7 @@ SELECT
 ,[S_売上伝票HF].[店舗CD]
 ,[S_売上伝票HF].[企業伝票番号]
 ,[S_売上伝票HF].[売上日]
+,[S_仕入伝票HF].[精算仕入日]
 ,[S_売上伝票HF].[発注日]
 ,[S_売上伝票HF].[出荷日]
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
@@ -339,6 +342,9 @@ FROM
     LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_売上伝票ｻﾌﾞHF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
+    LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
+        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
+        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_売上伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
@@ -359,6 +365,9 @@ FROM
      LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+     LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
+        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
+        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
      LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
          ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [S_売上伝票HF].[企業CD]
          AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
@@ -531,6 +540,7 @@ SELECT
 ,[S_仕入伝票HF].[企業CD]
 ,[S_仕入伝票HF].[店舗CD]
 ,[S_仕入伝票HF].[企業伝票番号]
+,[S_売上伝票HF].[売上日]
 ,[S_仕入伝票HF].[精算仕入日]
 ,[S_仕入伝票HF].[発注日]
 ,[S_仕入伝票HF].[仕入日] AS 出荷日
@@ -560,6 +570,9 @@ FROM
     LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
+    LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
@@ -580,6 +593,9 @@ FROM
      LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+     LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
      LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
          ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [S_仕入伝票HF].[企業CD]
          AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
@@ -737,6 +753,7 @@ INSERT(
 ,[企業CD]
 ,[店舗CD]
 ,[企業伝票番号]
+,[売上日]
 ,[精算仕入日]
 ,[発注日]
 ,[出荷日]
@@ -762,6 +779,7 @@ VALUES(
 ,[仕入伝票].[企業CD]
 ,[仕入伝票].[店舗CD]
 ,[仕入伝票].[企業伝票番号]
+,[仕入伝票].[売上日]
 ,[仕入伝票].[精算仕入日]
 ,[仕入伝票].[発注日]
 ,[仕入伝票].[出荷日]
