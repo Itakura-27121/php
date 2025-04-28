@@ -1147,7 +1147,7 @@ function asCreateBushoList(vIdx) {
 
     if ($("#device").val() === "tablet") {
         if ($("input[name=displayOuenTrafficCost_" + vIdx + "]").val() !== undefined) {
-            //タブレットの場合のみ、数値入力レイヤ作成
+            //タブレットかつ入力項目が存在する場合（＝勤怠締前）のみ、数値入力レイヤ作成
             asCreateInputNumberLayer(vIdx);
         }
     }
