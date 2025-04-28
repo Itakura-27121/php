@@ -28,12 +28,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
+ * @version  Rev 25.4.28 V2A9-1224 help-13737 売掛照合で違算消込ができない by 高柳
  */
 class Tkf120Controller extends BaseAspitKaikakeController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.10b';
+    const REVISION = '25.4.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion

@@ -27,6 +27,7 @@ use PDO;
  *
  * @category DataAccessObject
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
+ * @version  Rev 25.4.28 V2A9-1224 help-13737 売掛照合で違算消込ができない by 高柳
  */
 class Tkf120Dao extends BaseAspitFoodDao
 {
@@ -1279,7 +1280,7 @@ SELECT :createDateTime
      , [M_摘要管理].[備考区分]
      , [S_仕入伝票HF].[摘要設定]
      , :userID
-     , [S_売上伝票HF].[返品元年月]
+     , ISNULL([S_売上伝票HF].[返品元年月],'') AS 返品元年月
      , [S_売上伝票HF].[旧税率ﾌﾗｸﾞ]
      , [S_売上伝票HF].[店舗伝票外税対象金額_標準税率対象]
      , [S_売上伝票HF].[店舗伝票外税対象金額_軽減税率対象]
