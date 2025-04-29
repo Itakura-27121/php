@@ -34,7 +34,7 @@ class SalesController extends BaseWebApiController
      */
     public function getScope(): string
     {
-        return 'uriage';
+        return 'sales';
     }
 
     /**
