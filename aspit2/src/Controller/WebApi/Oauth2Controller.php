@@ -8,11 +8,14 @@ namespace App\Controller\WebApi;
 
 //インポート
 use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Dao\WebApiAuthDao;
 use Cake\Http\Response;
 use Exception;
+use Throwable;
 
 /**
  * WebAPIのエントリ関連コントローラー。
@@ -105,7 +108,7 @@ class Oauth2Controller extends BaseWebApiController
             $this->disableAutoRender();
             $this->response = $this->response->withType('application/json')
                 ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
-        } catch (AspitException $e) {
+        } catch (AspitWebApiException $e) {
             //認証失敗時
             $data = ['result' => false, 'message' => $e->getMessage()];
             $this->disableAutoRender();
@@ -113,6 +116,14 @@ class Oauth2Controller extends BaseWebApiController
                 ->withStatus(401)
                 ->withHeader('WWW-Authenticate', 'Bearer error="invalid_request"')
                 ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        } catch (Throwable $e) {
+            //DBエラー等
+            $data = ['result' => false, 'message' => $e->getMessage()];
+            $this->disableAutoRender();
+            $this->response = $this->response->withType('application/json')
+                ->withStatus(500)
+                ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+
         }
         return $this->response;
     }
@@ -127,7 +138,9 @@ class Oauth2Controller extends BaseWebApiController
      *
      * @param array $requestData リクエストのJSONデータ
      * @return array アクセストークンリクエスト処理結果
-     * @throws AspitException 認証失敗時
+     * @throws AspitWebApiException 認証失敗時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException トランザクションエラー時
      */
     private function tokenMain(array $requestData): array
     {
@@ -139,34 +152,34 @@ class Oauth2Controller extends BaseWebApiController
             case 'authorization_code':
                 if (empty($clientId)) {
                     $this->logger->debug('Oauth2Controller->tokenMain : client_id 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
                 }
                 if (empty($requestData['client_secret'])) {
                     $this->logger->debug('Oauth2Controller->tokenMain : client_secret 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_secret'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_secret'));
                 }
                 if (empty($requestData['api_user_id'])) {
                     $this->logger->debug('Oauth2Controller->tokenMain : api_user_id 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_id'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_id'));
                 }
                 if (empty($requestData['api_user_password'])) {
                     $this->logger->debug('Oauth2Controller->tokenMain : api_user_password 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_password'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_password'));
                 }
                 return $this->tokenMain_authorization_code($clientId, $requestData['client_secret'], $requestData['api_user_id'], $requestData['api_user_password']);
             case 'refresh_token':
                 if (empty($clientId)) {
                     $this->logger->debug('Oauth2Controller->tokenMain : client_id 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
                 }
                 if (empty($requestData['refresh_token'])) {
                     $this->logger->debug('Oauth2Controller->tokenMain : refresh_token 無し');
-                    throw new AspitException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'refresh_token'));
+                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'refresh_token'));
                 }
                 return $this->tokenMain_refresh_token($clientId, $requestData['refresh_token']);
             default:
                 $this->logger->debug("Oauth2Controller->tokenMain : grant_type 不正：$grantType");
-                throw new AspitException(getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'grant_type'));
+                throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'grant_type'));
         }
     }
 
@@ -178,7 +191,9 @@ class Oauth2Controller extends BaseWebApiController
      * @param string $apiUserId       APIユーザID
      * @param string $apiUserPassword APIユーザパスワード
      * @return array アクセストークンリクエスト処理結果
-     * @throws AspitException 認証失敗時
+     * @throws AspitWebApiException 認証失敗時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException トランザクションエラー時
      */
     private function tokenMain_authorization_code(string $clientId, string $clientSecret, string $apiUserId, string $apiUserPassword): array
     {
@@ -188,13 +203,13 @@ class Oauth2Controller extends BaseWebApiController
         //[M_APIクライアント]の有効判定
         if (!$dao->selectValidateMApiClient($clientId, $clientSecret)) {
             $this->logger->debug('Oauth2Controller->tokenMain : クライアントID無効');
-            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
+            throw new AspitWebApiException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //[M_APIユーザ]の有効判定
         if (!$dao->selectValidateMApiUser($clientId, $apiUserId, $apiUserPassword)) {
             $this->logger->debug('Oauth2Controller->tokenMain : APIユーザID無効');
-            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
+            throw new AspitWebApiException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //アクセストークンとリフレッシュトークンを再生成して返却
@@ -219,7 +234,9 @@ class Oauth2Controller extends BaseWebApiController
      * @param string $clientId     クライアントID
      * @param string $refreshToken リフレッシュトークン
      * @return array アクセストークンリクエスト処理結果
-     * @throws AspitException 認証失敗時
+     * @throws AspitWebApiException 認証失敗時
+     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitException トランザクションエラー時
      */
     private function tokenMain_refresh_token(string $clientId, string $refreshToken): array
     {
@@ -231,7 +248,7 @@ class Oauth2Controller extends BaseWebApiController
             $apiUserId = $dao->selectApiUserIdFromZApiRefreshToken($clientId, $refreshToken);
         } catch (AspitNoRecordException $e) {
             $this->logger->debug('Oauth2Controller->tokenMain : リフレッシュトークン無効');
-            throw new AspitException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
+            throw new AspitWebApiException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
         }
 
         //アクセストークンとリフレッシュトークンを再生成して返却
