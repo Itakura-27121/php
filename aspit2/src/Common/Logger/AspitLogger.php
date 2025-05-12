@@ -7,10 +7,10 @@ declare(strict_types=1);
 namespace App\Common\Logger;
 
 //インポート
-use App\Common\Exception\AspitException;
 use App\Common\Item\AspitItem;
 use Cake\Core\Configure;
 use PDOException;
+use Throwable;
 
 /**
  * Aspit用のロガークラス。
@@ -18,6 +18,7 @@ use PDOException;
  * @category Logger
  * @version  Rev 18.1.9   No.17_034 PHP共通処理 新規作成 by 鈴木
  * @version  Rev 18.4.12  No.17_001 勤怠大改修PJ（s-682） getActionLogObjectForTimeRecorder() by 吉村
+ * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
  */
 class AspitLogger
 {
@@ -148,9 +149,9 @@ class AspitLogger
      * 指定タイプのログオブジェクトを取得。
      *
      * @param string $logType ログタイプ
-     * @return BaseAspitFileLog ファイルログオブジェクト
+     * @return BaseAspitFileLog|null ファイルログオブジェクト
      */
-    private function getLogObject(string $logType): BaseAspitFileLog
+    private function getLogObject(string $logType): ?BaseAspitFileLog
     {
         switch ($logType) {
             case self::LOG_TYPE_FILE:
@@ -175,9 +176,9 @@ class AspitLogger
      * ※ASPの「csWriteErrorLog」に相当
      *
      * @param string         $message 出力メッセージ
-     * @param AspitException $e       例外オブジェクト
+     * @param Throwable|null $e       例外オブジェクト
      */
-    public function error(string $message, AspitException $e = null)
+    public function error(string $message, Throwable $e = null)
     {
         if (($this->level >= self::LOG_LEVEL_ERROR) && ($this->initLogObject(self::LOG_TYPE_FILE))) {
             if ($e !== null) {
