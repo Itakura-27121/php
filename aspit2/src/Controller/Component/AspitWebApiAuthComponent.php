@@ -8,12 +8,12 @@ namespace App\Controller\Component;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Controller\WebApi\BaseWebApiController;
 use App\Controller\WebApi\Dao\WebApiAuthDao;
 use Cake\Controller\Component;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use Throwable;
 
 /**
  * WebAPIの認証コンポーネント
@@ -45,55 +45,76 @@ class AspitWebApiAuthComponent extends Component
         $logger = $controller->getLogger();
         $logger->debug('AspitWebApiAuthComponent->startup()');
         if ($this->_disableAccessTokenAuthentication) {
+            //認証不要
             $logger->debug('アクセストークン認証無効');
             return null;
         }
 
         $logger->debug('アクセストークン認証有効');
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
-        if (strpos($authorization, 'Bearer ') === 0) {
+        if (strpos($authorization, 'Bearer ') !== 0) {
+            //認証失敗
+            return $this->createErrorResponse($controller, CODE_AUTHORIZATION_ERROR, 'Bearer error="invalid_token"');
+        }
+
+        try {
             $token = substr($authorization, 7);
             $dao = new WebApiAuthDao($controller);
-            try {
-                $accessData = $dao->selectAccessTokenInformation($token);
-                $aspitWebApiAccessData = $controller->getAspitWebApiAccessData();
-                $aspitWebApiAccessData->setAccessData($accessData);
-                //必要な『利用機能』のチェック
-                $scope = $controller->getScope();
-                if ($scope) {
-                    if (!$dao->selectExistsScope($aspitWebApiAccessData->clientId(), $scope)) {
-                        $data = ['result' => false, 'message' => getAspitMessage(CODE_AUTHORIZATION_ERROR)];
-                        $controller->disableAutoRender();
-                        $controller->response = $controller->response->withType('application/json')
-                            ->withStatus(401)
-                            ->withHeader('WWW-Authenticate', 'Bearer error="insufficient_scope"')
-                            ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
-                        return $controller->response;
-                    }
-                }
 
-                //APIコール最終日時の更新
-                $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);
-                // 正常終了
-                return null;
-            } catch (AspitNoRecordException $e) {
+            //アクセストークン認証チェック
+            $accessData = $dao->selectAccessTokenInformation($token);
+            if (empty($accessData)) {
+                //認証失敗
                 try {
                     //無効なトークンを削除
                     $dao->deleteZAPPLogonInformation($token);
                 } catch (AspitDatabaseException $ignore) {
                 }
-            } catch (AspitDatabaseException $e) {
-                //DBエラー
-                $logger->error('アクセストークン認証エラー', $e);
+                return $this->createErrorResponse($controller, CODE_AUTHENTICATION_ERROR, 'Bearer error="invalid_token"');
             }
-        }
+            $aspitWebApiAccessData = $controller->getAspitWebApiAccessData();
+            $aspitWebApiAccessData->setAccessData($accessData);
 
-        //認証失敗
-        $data = ['result' => false, 'message' => getAspitMessage(CODE_AUTHENTICATION_ERROR)];
+            //必要な『利用機能』の認可チェック
+            $scope = $controller->getScope();
+            if ($scope) {
+                if (!$dao->selectExistsScope($aspitWebApiAccessData->clientId(), $scope)) {
+                    //認可失敗
+                    return $this->createErrorResponse($controller, CODE_AUTHORIZATION_ERROR, 'Bearer error="insufficient_scope"');
+                }
+            }
+
+            //APIコール最終日時の更新
+            $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);
+            // 正常終了
+            return null;
+        } catch (Throwable $e) {
+            //DBエラー等
+            $logger->error('アクセストークン認証エラー', $e);
+            $data = ['result' => false, 'message' => $e->getMessage()];
+            $controller->disableAutoRender();
+            $controller->response = $controller->response->withType('application/json')
+                ->withStatus(500)
+                ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+            return $controller->response;
+        }
+    }
+
+    /**
+     * エラーレスポンスの作成処理。
+     *
+     * @param BaseWebApiController $controller コントローラークラス
+     * @param int                  $code       エラーコード
+     * @param string               $error      エラー情報
+     * @return Response 返却用レスポンス
+     */
+    private function createErrorResponse(BaseWebApiController $controller, int $code, string $error): Response
+    {
+        $data = ['result' => false, 'message' => getAspitMessage($code)];
         $controller->disableAutoRender();
         $controller->response = $controller->response->withType('application/json')
             ->withStatus(401)
-            ->withHeader('WWW-Authenticate', 'Bearer error="invalid_token"')
+            ->withHeader('WWW-Authenticate', $error)
             ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $controller->response;
     }

@@ -30,7 +30,6 @@ class WebApiAuthDao extends BaseAspitDao
      * @param string $token アクセストークン
      * @return array アクセスAPIユーザデータ
      * @throws AspitDatabaseException DBエラー発生時
-     * @throws AspitNoRecordException レコード無し時
      */
     public function selectAccessTokenInformation(string $token): array
     {
@@ -51,13 +50,19 @@ SELECT
  AND [M_APIユーザ].[APIユーザID] = [Z_APIアクセストークン].[APIユーザID]
  WHERE [Z_APIアクセストークン].[アクセストークン] = :token
  AND [Z_APIアクセストークン].[有効期限日時] >= GETDATE()
+ AND [M_APIクライアント].[利用停止フラグ] = 0
+ AND [M_APIユーザ].[利用停止フラグ] = 0
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('token', $token);
 
-        //１行の全項目取得
-        return $stmt->selectFirstRow();
+        try {
+            //１行の全項目取得
+            return $stmt->selectFirstRow();
+        } catch (AspitNoRecordException $e) {
+            return [];
+        }
     }
 
     /**
