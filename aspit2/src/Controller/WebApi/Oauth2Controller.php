@@ -243,6 +243,12 @@ class Oauth2Controller extends BaseWebApiController
         $this->logger->debug('Oauth2Controller->tokenMain_authorization_code(' . $clientId . ', ' . $refreshToken . ')');
         $dao = new WebApiAuthDao($this);
 
+        //[M_APIクライアント]の有効判定
+        if (!$dao->selectValidateMApiClient($clientId)) {
+            $this->logger->debug('Oauth2Controller->tokenMain : クライアントID無効');
+            throw new AspitWebApiException(getAspitMessage(CODE_AUTHENTICATION_ERROR));
+        }
+
         //[Z_APIリフレッシュトークン].[APIユーザID]の取得
         try {
             $apiUserId = $dao->selectApiUserIdFromZApiRefreshToken($clientId, $refreshToken);

@@ -139,19 +139,29 @@ SQL;
      * @return bool クライアントID・クライアントシークレットが有効かどうか
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidateMApiClient(string $clientId, string $clientSecret): bool
+    public function selectValidateMApiClient(string $clientId, string $clientSecret = ''): bool
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($clientSecret) {
+            $sql = <<<SQL
 SELECT * FROM [M_APIクライアント]
  WHERE [クライアントID] = :clientId
  AND [クライアントシークレット] = :clientSecret
  AND [利用停止フラグ] = 0
 SQL;
+        } else {
+            $sql = <<<SQL
+SELECT * FROM [M_APIクライアント]
+ WHERE [クライアントID] = :clientId
+ AND [利用停止フラグ] = 0
+SQL;
+        }
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $clientId);
-        $stmt->bindStrValue('clientSecret', $clientSecret);
+        if ($clientSecret) {
+            $stmt->bindStrValue('clientSecret', $clientSecret);
+        }
 
         //存在チェック
         return $stmt->selectExistData();
@@ -203,6 +213,7 @@ SELECT [APIユーザID] FROM [Z_APIリフレッシュトークン]
  WHERE [クライアントID] = :clientId
  AND [リフレッシュトークン] = :refreshToken
  AND [有効期限日時] >= GETDATE()
+ AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[利用停止フラグ] = 0)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
