@@ -25,12 +25,13 @@ use Cake\Http\Response;
  *
  * @category Controller
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 class Tmfj60Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.2.5';
+    const REVISION = '25.4.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
