@@ -49,7 +49,7 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.1.29  （help-10920） チェックをしていない商品が承認されてしまう対応 by 山下
  * @version  Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
- * @version  Rev 25.5.8  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
+ * @version  Rev 25.5.13  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 class Tmf420Controller extends BaseAspitMasterController
 {
