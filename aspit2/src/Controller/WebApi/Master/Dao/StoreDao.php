@@ -4,20 +4,22 @@
  */
 declare(strict_types=1);
 
-namespace App\Controller\WebApi\Dao;
+namespace App\Controller\WebApi\Master\Dao;
 
+//インポート
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Exception\AspitDatabaseException;
+use App\Controller\WebApi\Dao\BaseWebApiDao;
 
 /**
- * マスタ系WebAPIのDAOクラス。
+ * WebAPI（店舗マスタ情報）のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by ＸＸ
+ * @version  Rev 25.5.dd  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by ＸＸ TODO: 書き換え必要
  */
-class MasterWebApiDao extends BaseWebApiDao
+class StoreDao extends BaseWebApiDao
 {
-    //region サンプルメソッド
+    //region サンプルメソッド TODO: これ自体はいずれ削除する事
     /**
      * サンプルメソッド。
      *
