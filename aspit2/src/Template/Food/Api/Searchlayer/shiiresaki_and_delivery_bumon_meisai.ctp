@@ -10,7 +10,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
- * @version Rev 25.5.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by メーダーヴィ
+ * @version Rev 25.5.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by 川崎
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
