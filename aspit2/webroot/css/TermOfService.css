@@ -78,9 +78,7 @@ div, iframe {
     overflow-y: scroll;
     border: 1px solid;
     padding: 10px;
-    margin-top: 10px;
-    margin-left: 5%;
-    margin-right: 5%;
+    margin: 10px 5% auto;
     background-color: white;
     word-break: break-all
 }
