@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace App\Controller\WebApi;
 
 //インポート
+use App\Common\Exception\AspitDatabaseException;
+use App\Controller\WebApi\Dao\MasterWebApiDao;
 use Cake\Http\Response;
 use Exception;
 
@@ -84,7 +86,13 @@ class MasterController extends BaseWebApiController
         $requestData = $this->getRequest()->getQuery();
         $this->logger->debug('MasterController->store : GET DATA＝' . var_export($requestData, true));
 
-        //TODO: ロジックの実装が必要
+        //TODO: ロジックの実装が必要・下はサンプル
+        $dao = new MasterWebApiDao($this);
+        try {
+            $list = $dao->selectSample($requestData['store_name'], date_create_immutable()->format('Y-m-d'));
+            $this->logger->debug('MasterController->store : $list＝' . var_export($list, true));
+        } catch (AspitDatabaseException $e) {
+        }
 
         return $this->response;
     }
