@@ -53,8 +53,18 @@ Router::prefix('api', function (RouteBuilder $routes) {
 
 /**
  * WebAPI用のルーティング
+ *
+ *  webapi          : Oauth2Controller用
+ *  webapi/master   : マスタ系機能用
+ *  webapi/sales    : 売上系機能用
  */
 Router::prefix('webapi', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
+});
+Router::prefix('webapi/master', function (RouteBuilder $routes) {
+    $routes->fallbacks('DashedRoute');
+});
+Router::prefix('webapi/sales', function (RouteBuilder $routes) {
     $routes->fallbacks('DashedRoute');
 });
 
