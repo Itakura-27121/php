@@ -210,7 +210,7 @@ SQL;
      *
      * 1回目のINSERTで、検索範囲内に売上伝票がある場合の伝票を取得(対応する伝票は検索範囲外からも取得)
      * 2回目のINSERTで、検索範囲内に仕入伝票だけがある場合の伝票を取得(対応する伝票は検索範囲外からも取得)
-     * ※1 OUTER JOINを使って1回のクエリでINSERTしようとするとタイムアウトになる
+     * ※1 FULL JOINを使って1回のクエリでINSERTしようとするとタイムアウトになる
      * ※2 売上伝票だけでINSERT、仕入伝票だけでMERGEとすると、検索範囲外の対応伝票を拾えない
      *
      * @param string $createDateTime [WU_売掛照合].[作成日時]
@@ -407,7 +407,6 @@ SQL_PARTS;
         $sql .= <<<SQL_PARTS
  WHERE
      [S_売上伝票HF].[支払区分] = 0
-     AND ISNULL([S_仕入伝票HF].[伝票区分], 0) <> 2
      AND [S_売上伝票HF].[企業CD] BETWEEN :kigyoCodeFrom AND :kigyoCodeTo
 
 
@@ -517,7 +516,7 @@ SQL_PARTS;
         //--------------------
         if ($criteria['kenpin_only']) {
             $sql .= <<<SQL_PARTS
- AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+ AND [S_仕入伝票HF].[企業伝票番号] IS NOT NULL
 SQL_PARTS;
         }
         //プリペアドステートメント
@@ -594,7 +593,7 @@ SELECT
 ,[S_仕入伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_仕入伝票HF].[仕入先営業所CD] AS 受注営業所CD
 ,[M_仕入先].[仕入先略称] AS 受注仕入先名
-,ISNULL([S_売上伝票HF].[伝票区分],[S_仕入伝票HF].[伝票区分]) AS 伝票区分
+,[S_仕入伝票HF].[伝票区分] AS 伝票区分
 ,ISNULL([S_売上伝票HF].[伝票合計金額],0) AS 伝票合計金額_売上伝票
 ,ISNULL([S_仕入伝票HF].[伝票合計金額],0) AS 伝票合計金額_仕入伝票
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
@@ -631,8 +630,8 @@ FROM
         ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
     LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
-        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
-        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
     LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_売上伝票ｻﾌﾞHF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
@@ -657,8 +656,8 @@ FROM
         ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
      LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
-        ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
-        AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+        ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
      LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
         ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
