@@ -208,6 +208,10 @@ SQL;
     /**
      * ワークテーブル登録処理。
      *
+     * 1回目のINSERTで、検索範囲内に売上伝票がある場合の伝票を取得(対応する伝票は検索範囲外からも取得)
+     * 2回目のINSERTで、検索範囲内に仕入伝票だけがある場合の伝票を取得(対応する伝票は検索範囲外からも取得)
+     * ※1 FULL JOINを使って1回のクエリでINSERTしようとするとタイムアウトになる
+     * ※2 売上伝票だけでINSERT、仕入伝票だけでMERGEとすると、検索範囲外の対応伝票を拾えない
      *
      * @param string $createDateTime [WU_売掛照合].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
@@ -218,10 +222,10 @@ SQL;
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
-        //INSERT実行
-        $this->insertWorkByCriteria($createDateTime, $criteria);
-        //MERGE実行
-        $this->mergeWorkByCriteria($createDateTime, $criteria);
+        //INSERT1実行
+        $this->insertWorkByCriteriaFirst($createDateTime, $criteria);
+        //INSERT2実行
+        $this->insertWorkByCriteriaSecond($createDateTime, $criteria);
         //行番号の更新
         return $this->updateWorkRowNumber($createDateTime);
     }
@@ -257,7 +261,7 @@ SQL;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function insertWorkByCriteria(string $createDateTime, array $criteria)
+    private function insertWorkByCriteriaFirst(string $createDateTime, array $criteria)
     {
         // 金額表示の判断
         if ($criteria['kingakuDisplayKubun']) {
@@ -308,23 +312,34 @@ SELECT
 ,[S_売上伝票HF].[発注日]
 ,[S_売上伝票HF].[出荷日]
 ,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
-,0 AS 売掛月度違いﾌﾗｸﾞ
+,CASE WHEN [S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+      AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
+      <>
+      LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
+     THEN 1
+     ELSE 0 END AS 売掛月度違いﾌﾗｸﾞ
 ,[S_売上伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_売上伝票HF].[仕入先営業所CD] AS 受注営業所CD
 ,[M_仕入先].[仕入先略称] AS 受注仕入先名
 ,[S_売上伝票HF].[伝票区分]
 ,ISNULL([S_売上伝票HF].[伝票合計金額],0) AS 伝票合計金額_売上伝票
-,0 AS 伝票合計金額_仕入伝票
+,ISNULL([S_仕入伝票HF].[伝票合計金額],0) AS 伝票合計金額_仕入伝票
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
        END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
        END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷消費税
-,0 AS 買掛税抜金額
-,0 AS 買掛消費税
+,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
+,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+ CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE '' END AS 仕入先企業伝票番号
 
@@ -345,6 +360,9 @@ FROM
     LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+    LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_仕入伝票HF].[企業CD] = [S_仕入伝票ｻﾌﾞHF].[企業CD]
+        AND [S_仕入伝票HF].[企業伝票番号] = [S_仕入伝票ｻﾌﾞHF].[企業伝票番号]
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_売上伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_売上伝票HF].[仕入先CD]
@@ -368,6 +386,9 @@ FROM
      LEFT JOIN [S_仕入伝票HF] WITH(NOLOCK)
         ON [S_仕入伝票HF].[企業CD] = [S_売上伝票HF].[企業CD]
         AND [S_仕入伝票HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
+     LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_仕入伝票ｻﾌﾞHF].[企業CD] = [S_仕入伝票HF].[企業CD]
+        AND [S_仕入伝票ｻﾌﾞHF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
      LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
          ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [S_売上伝票HF].[企業CD]
          AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
@@ -386,7 +407,6 @@ SQL_PARTS;
         $sql .= <<<SQL_PARTS
  WHERE
      [S_売上伝票HF].[支払区分] = 0
-     AND ISNULL([S_売上伝票HF].[伝票区分], 0) <> 2
      AND [S_売上伝票HF].[企業CD] BETWEEN :kigyoCodeFrom AND :kigyoCodeTo
 
 
@@ -496,12 +516,7 @@ SQL_PARTS;
         //--------------------
         if ($criteria['kenpin_only']) {
             $sql .= <<<SQL_PARTS
- AND EXISTS
-(SELECT 'X'
-   FROM [S_仕入伝票HF]
-  WHERE [企業CD] = [S_売上伝票HF].[企業CD]
-   AND [企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
-)
+ AND [S_仕入伝票HF].[企業伝票番号] IS NOT NULL
 SQL_PARTS;
         }
         //プリペアドステートメント
@@ -518,7 +533,7 @@ SQL_PARTS;
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function mergeWorkByCriteria(string $createDateTime, array $criteria)
+    private function insertWorkByCriteriaSecond(string $createDateTime, array $criteria)
     {
         // 金額表示の判断
         if ($criteria['kingakuDisplayKubun']) {
@@ -531,9 +546,33 @@ SQL_PARTS;
             $denpyoSotozeiTax = '[伝票外税消費税金額]';
         }
         //SQL構築
-        $sql = <<<SQL_PARTS
-MERGE INTO [WU_売掛照合] [売掛照合]
-USING(
+        $sql = <<<SQL
+INSERT INTO [WU_売掛照合]
+([作成日時]
+,[AspitID]
+,[企業CD]
+,[店舗CD]
+,[企業伝票番号]
+,[売上日]
+,[精算仕入日]
+,[発注日]
+,[出荷日]
+,[店舗仕入単価設定区分]
+,[売掛月度違いﾌﾗｸﾞ]
+,[受注仕入先CD]
+,[受注営業所CD]
+,[受注仕入先名]
+,[伝票区分]
+,[伝票合計金額_売上伝票]
+,[伝票合計金額_仕入伝票]
+,[出荷税抜金額]
+,[出荷消費税]
+,[買掛税抜金額]
+,[買掛消費税]
+,[差異税抜金額]
+,[差異消費税]
+,[仕入先企業伝票番号]
+)
 SELECT
  :createDateTime_1 AS [作成日時]
 ,:aspitId_1 AS [AspitID]
@@ -542,21 +581,41 @@ SELECT
 ,[S_仕入伝票HF].[企業伝票番号]
 ,[S_売上伝票HF].[売上日]
 ,[S_仕入伝票HF].[精算仕入日]
-,[S_仕入伝票HF].[発注日]
-,[S_仕入伝票HF].[仕入日] AS 出荷日
-,ISNULL([M_企業仕入先].[店舗仕入単価設定区分], 0) AS 店舗仕入単価設定区分
+,[S_売上伝票HF].[発注日] AS 発注日
+,ISNULL([S_売上伝票HF].[出荷日],[S_仕入伝票HF].[仕入日]) AS 出荷日
+,ISNULL(M_企業仕入先.店舗仕入単価設定区分, 0) AS 店舗仕入単価設定区分
+,CASE WHEN [S_売上伝票HF].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
+      AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
+      <>
+      LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
+     THEN 1
+     ELSE 0 END AS 売掛月度違いﾌﾗｸﾞ
 ,[S_仕入伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_仕入伝票HF].[仕入先営業所CD] AS 受注営業所CD
 ,[M_仕入先].[仕入先略称] AS 受注仕入先名
-,[S_仕入伝票HF].[伝票区分]
-,[S_仕入伝票HF].[伝票合計金額] AS 伝票合計金額_仕入伝票
+,[S_仕入伝票HF].[伝票区分] AS 伝票区分
+,ISNULL([S_売上伝票HF].[伝票合計金額],0) AS 伝票合計金額_売上伝票
+,ISNULL([S_仕入伝票HF].[伝票合計金額],0) AS 伝票合計金額_仕入伝票
+,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷税抜金額
+,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 出荷消費税
 ,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
        END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛税抜金額
 ,CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
        END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
-,[M_企業仕入先].[締日]
+,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+ CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
+      THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE '' END AS 仕入先企業伝票番号
 
-SQL_PARTS;
+SQL;
         //---------------------------------------------------------
         // FROM句 帳合の時
         //---------------------------------------------------------
@@ -573,6 +632,9 @@ FROM
     LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+    LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_売上伝票HF].[企業CD] = [S_売上伝票ｻﾌﾞHF].[企業CD]
+        AND [S_売上伝票HF].[企業伝票番号] = [S_売上伝票ｻﾌﾞHF].[企業伝票番号]
     LEFT JOIN [M_企業仕入先] WITH(NOLOCK)
         ON [M_企業仕入先].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND  [M_企業仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
@@ -580,7 +642,6 @@ FROM
         ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
     LEFT JOIN [M_仕入先] WITH(NOLOCK)
         ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-
 SQL_PARTS;
         }
         //---------------------------------------------------------
@@ -588,6 +649,7 @@ SQL_PARTS;
         //---------------------------------------------------------
         else {
             $sql .= <<<SQL_PARTS
+
 FROM
      [S_仕入伝票HF] WITH(NOLOCK)
      LEFT JOIN [S_仕入伝票ｻﾌﾞHF] WITH(NOLOCK)
@@ -596,6 +658,9 @@ FROM
      LEFT JOIN [S_売上伝票HF] WITH(NOLOCK)
         ON [S_売上伝票HF].[企業CD] = [S_仕入伝票HF].[企業CD]
         AND [S_売上伝票HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+     LEFT JOIN [S_売上伝票ｻﾌﾞHF] WITH(NOLOCK)
+        ON [S_売上伝票ｻﾌﾞHF].[企業CD] = [S_売上伝票HF].[企業CD]
+        AND [S_売上伝票ｻﾌﾞHF].[企業伝票番号] = [S_売上伝票HF].[企業伝票番号]
      LEFT JOIN [S_ﾄｰﾎｰ発注伝票付加情報HF] WITH(NOLOCK)
          ON [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業CD] = [S_仕入伝票HF].[企業CD]
          AND [S_ﾄｰﾎｰ発注伝票付加情報HF].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
@@ -606,7 +671,6 @@ FROM
         ON [M_企業].[企業CD] = [S_仕入伝票HF].[企業CD]
      LEFT JOIN [M_仕入先] WITH(NOLOCK)
          ON [M_仕入先].[仕入先CD] = [S_仕入伝票HF].[仕入先CD]
-
 SQL_PARTS;
         }
         //---------------------------------------------------------
@@ -617,12 +681,23 @@ SQL_PARTS;
      [S_仕入伝票HF].[支払区分] = 0
      AND ISNULL([S_仕入伝票HF].[伝票区分], 0) <> 2
      AND [S_仕入伝票HF].[企業CD] BETWEEN :kigyoCodeFrom AND :kigyoCodeTo
+     AND NOT EXISTS(
+        SELECT 'X'
+          FROM [WU_売掛照合] WITH(NOLOCK)
+         WHERE [WU_売掛照合].[企業CD] = [S_仕入伝票HF].[企業CD]
+           AND [WU_売掛照合].[企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
+           AND [WU_売掛照合].[作成日時] = :createDateTime_2
+           AND [WU_売掛照合].[AspitID] = :aspitId_2
+     )
+
 
 SQL_PARTS;
         $parameterInfoList = new ParameterInfoList();
         $aspitSession = $this->getAspitSession();
         $parameterInfoList->addStrValue('createDateTime_1', $createDateTime);
+        $parameterInfoList->addStrValue('createDateTime_2', $createDateTime);
         $parameterInfoList->addStrValue('aspitId_1', $this->getAspitID());
+        $parameterInfoList->addStrValue('aspitId_2', $this->getAspitID());
         if (($criteria['kigyo']) == 0) {
             $parameterInfoList->addStrValue('kigyoCodeFrom', "0");
             $parameterInfoList->addStrValue('kigyoCodeTo', "99999999");
@@ -636,7 +711,6 @@ SQL_PARTS;
         if ($criteria['isChoai']) {
             $sql .= <<<SQL_PARTS
  AND ISNULL([S_ﾄｰﾎｰ発注伝票付加情報HF].[帳合仕入先CD], 0) = :logonShiiresakiCode
-
 SQL_PARTS;
             $parameterInfoList->addStrValue('logonShiiresakiCode', $aspitSession->workComCode());
         }
@@ -681,7 +755,6 @@ SQL_PARTS;
                 if (($criteria['kigyo']) == 0) {
                     $sql .= <<<SQL_PARTS
  AND [S_仕入伝票HF].[精算仕入日] BETWEEN :targetGetsudoFrom_1 AND :targetGetsudoTo_1
-
 SQL_PARTS;
                     $parameterInfoList->addStrValue('targetGetsudoFrom_1', $criteria['targetGetsudo'] . '/00');
                     $parameterInfoList->addStrValue('targetGetsudoTo_1', $criteria['targetGetsudo'] . '/99');
@@ -689,7 +762,6 @@ SQL_PARTS;
                     $sql .= <<<SQL_PARTS
  AND [S_仕入伝票HF].[精算仕入日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_1, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
                                AND RIGHT(dbo.fn_GetGetsudoHanni2(:targetGetsudo_2, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-
 SQL_PARTS;
                     $parameterInfoList->addStrValue('targetGetsudo_1', $criteria['targetGetsudo']);
                     $parameterInfoList->addStrValue('targetGetsudo_2', $criteria['targetGetsudo']);
@@ -698,14 +770,12 @@ SQL_PARTS;
             case "2"://単日指定
                 $sql .= <<<SQL_PARTS
  AND [S_仕入伝票HF].[精算仕入日] = :targetDateFrom_1
-
 SQL_PARTS;
                 $parameterInfoList->addStrValue('targetDateFrom_1', $criteria['targetDateFrom']);
                 break;
             case "3"://範囲指定
                 $sql .= <<<SQL_PARTS
  AND [S_仕入伝票HF].[精算仕入日] BETWEEN :targetDateFrom_1  AND  :targetDateTo_1
-
 SQL_PARTS;
                 $parameterInfoList->addStrValue('targetDateFrom_1', $criteria['targetDateFrom']);
                 $parameterInfoList->addStrValue('targetDateTo_1', $criteria['targetDateTo']);
@@ -718,91 +788,14 @@ SQL_PARTS;
             $sql .= <<<SQL_PARTS
  AND EXISTS
 (SELECT 'X'
-   FROM [S_違算伝票明細]
+   FROM [S_違算伝票明細] WITH(NOLOCK)
   WHERE [企業CD] = [S_仕入伝票HF].[企業CD]
    AND [企業伝票番号] = [S_仕入伝票HF].[企業伝票番号]
 )
-
 SQL_PARTS;
         }
-        $sql .= <<<SQL_PARTS
-) [仕入伝票]
-ON [売掛照合].[作成日時] = [仕入伝票].[作成日時]
-AND [売掛照合].[AspitID] = [仕入伝票].[AspitID]
-AND [売掛照合].[企業CD] = [仕入伝票].[企業CD]
-AND [売掛照合].[企業伝票番号] = [仕入伝票].[企業伝票番号]
-WHEN MATCHED THEN
-UPDATE SET
- [売掛照合].[精算仕入日] = [仕入伝票].[精算仕入日]
-,[売掛照合].[売掛月度違いﾌﾗｸﾞ] =
-CASE WHEN [売掛照合].[受注仕入先CD] = [仕入伝票].[受注仕入先CD]
-      AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [仕入伝票].[締日] >= RIGHT([売掛照合].[売上日],2) THEN 0 ELSE 1 END), [売掛照合].[売上日]), 111), 7)
-      <>
-      LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [仕入伝票].[締日] >= RIGHT([仕入伝票].[精算仕入日],2) THEN 0 ELSE 1 END), [仕入伝票].[精算仕入日]), 111), 7)
-     THEN 1
-     ELSE 0 END
-,[売掛照合].[伝票合計金額_仕入伝票] = [仕入伝票].[伝票合計金額_仕入伝票]
-,[売掛照合].[買掛税抜金額] = [仕入伝票].[買掛税抜金額]
-,[売掛照合].[買掛消費税] = [仕入伝票].[買掛消費税]
-,[売掛照合].[差異税抜金額] = [売掛照合].[差異税抜金額] - [仕入伝票].[買掛税抜金額]
-,[売掛照合].[差異消費税] = [売掛照合].[差異消費税] - [仕入伝票].[買掛消費税]
-WHEN NOT MATCHED THEN
-INSERT(
- [作成日時]
-,[AspitID]
-,[企業CD]
-,[店舗CD]
-,[企業伝票番号]
-,[売上日]
-,[精算仕入日]
-,[発注日]
-,[出荷日]
-,[店舗仕入単価設定区分]
-,[売掛月度違いﾌﾗｸﾞ]
-,[受注仕入先CD]
-,[受注営業所CD]
-,[受注仕入先名]
-,[伝票区分]
-,[伝票合計金額_売上伝票]
-,[伝票合計金額_仕入伝票]
-,[出荷税抜金額]
-,[出荷消費税]
-,[買掛税抜金額]
-,[買掛消費税]
-,[差異税抜金額]
-,[差異消費税]
-,[仕入先企業伝票番号]
-)
-VALUES(
- :createDateTime_2
-,:aspitId_2
-,[仕入伝票].[企業CD]
-,[仕入伝票].[店舗CD]
-,[仕入伝票].[企業伝票番号]
-,[仕入伝票].[売上日]
-,[仕入伝票].[精算仕入日]
-,[仕入伝票].[発注日]
-,[仕入伝票].[出荷日]
-,[仕入伝票].[店舗仕入単価設定区分]
-,0
-,[仕入伝票].[受注仕入先CD]
-,[仕入伝票].[受注営業所CD]
-,[仕入伝票].[受注仕入先名]
-,[仕入伝票].[伝票区分]
-,0
-,[仕入伝票].[伝票合計金額_仕入伝票]
-,0
-,0
-,[仕入伝票].[買掛税抜金額]
-,[仕入伝票].[買掛消費税]
-,- [仕入伝票].[買掛税抜金額]
-,- [仕入伝票].[買掛消費税]
-,''
-);
-SQL_PARTS;
+
         //プリペアドステートメント
-        $parameterInfoList->addStrValue('createDateTime_2', $createDateTime);
-        $parameterInfoList->addStrValue('aspitId_2', $this->getAspitID());
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
         $stmt->executeSql();
