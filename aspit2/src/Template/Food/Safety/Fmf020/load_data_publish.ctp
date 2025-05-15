@@ -14,6 +14,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var array         $publishList
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 25.5.13  V2A9-1231 商品情報が登録できない(help-13689) by 川村
  */
 ?>
 <div id="messageContainer_loadData">
@@ -57,12 +58,10 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <tr>
                         <td class="td-check">
-                            <?php if ($item['isShiire']): ?>
-                                <?= $this->AspitFood->checkbox('checkGyosha[]',
-                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
-                            <?php else: ?>
-                                <?= $this->AspitFood->checkbox('checkKigyo[]',
-                                    ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
+                            <?php $fieldName = $item['isShiire'] ? 'checkGyosha[]' : 'checkKigyo[]'; ?>
+                            <?= $this->AspitFood->checkbox($fieldName, ['value' => $item['code'], 'checked' => $item['checked'], 'disabled' => $item['disabled']]); ?>
+                            <?php if ($item['disabled']): ?>
+                                <?= $this->AspitFood->hidden($fieldName, ['value' => $item['code']]); ?>
                             <?php endif; ?>
                         </td>
                         <td>
