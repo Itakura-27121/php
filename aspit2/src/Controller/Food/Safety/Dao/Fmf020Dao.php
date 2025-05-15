@@ -7039,12 +7039,12 @@ SQL;
         $this->deleteFdbRelationInfoKigyo($requestData);
 
         //・公開設定の削除
-        if ($mainTableType === self::FDB_TABLE_TYPE_KIGYO) {
+        if ($mainTableType !== self::FDB_TABLE_TYPE_KIGYO) {
             $mainTableType = self::FDB_TABLE_TYPE_MAIN;
+            //・削除処理
+            $this->deleteFdbPublishSetting($mainTableType, $mainCriteria);
+            $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
         }
-        //・削除処理
-        $this->deleteFdbPublishSetting($mainTableType, $mainCriteria);
-        $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
     }
 
     /**
