@@ -13,6 +13,8 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Dao\WebApiAuthDao;
+use App\Controller\WebApi\Validator\StringValidator;
+use App\Controller\WebApi\Validator\WebApiValidator;
 use Cake\Http\Response;
 use Exception;
 use Throwable;
@@ -110,19 +112,17 @@ class Oauth2Controller extends BaseWebApiController
                 ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         } catch (AspitWebApiException $e) {
             //認証失敗時
-            $data = ['result' => false, 'message' => $e->getMessage()];
             $this->disableAutoRender();
             $this->response = $this->response->withType('application/json')
                 ->withStatus(401)
                 ->withHeader('WWW-Authenticate', 'Bearer error="invalid_request"')
-                ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+                ->withStringBody($e->getStringBody());
         } catch (Throwable $e) {
             //DBエラー等
-            $data = ['result' => false, 'message' => $e->getMessage()];
             $this->disableAutoRender();
             $this->response = $this->response->withType('application/json')
                 ->withStatus(500)
-                ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+                ->withStringBody(json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE));
 
         }
         return $this->response;
@@ -150,32 +150,22 @@ class Oauth2Controller extends BaseWebApiController
         $clientId = $requestData['client_id'];
         switch ($grantType) {
             case 'authorization_code':
-                if (empty($clientId)) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : client_id 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
-                }
-                if (empty($requestData['client_secret'])) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : client_secret 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_secret'));
-                }
-                if (empty($requestData['api_user_id'])) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : api_user_id 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_id'));
-                }
-                if (empty($requestData['api_user_password'])) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : api_user_password 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'api_user_password'));
-                }
+                WebApiValidator::validateAll($requestData,
+                    [
+                        new StringValidator('client_id', true),
+                        new StringValidator('client_secret', true),
+                        new StringValidator('api_user_id', true),
+                        new StringValidator('api_user_password', true),
+                    ],
+                    $this->logger, 'Oauth2Controller->tokenMain : ');
                 return $this->tokenMain_authorization_code($clientId, $requestData['client_secret'], $requestData['api_user_id'], $requestData['api_user_password']);
             case 'refresh_token':
-                if (empty($clientId)) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : client_id 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'client_id'));
-                }
-                if (empty($requestData['refresh_token'])) {
-                    $this->logger->debug('Oauth2Controller->tokenMain : refresh_token 無し');
-                    throw new AspitWebApiException(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, 'refresh_token'));
-                }
+                WebApiValidator::validateAll($requestData,
+                    [
+                        new StringValidator('client_id', true),
+                        new StringValidator('refresh_token', true),
+                    ],
+                    $this->logger, 'Oauth2Controller->tokenMain : ');
                 return $this->tokenMain_refresh_token($clientId, $requestData['refresh_token']);
             default:
                 $this->logger->debug("Oauth2Controller->tokenMain : grant_type 不正：$grantType");
