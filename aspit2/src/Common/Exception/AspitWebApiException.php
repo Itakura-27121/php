@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Common\Exception;
 
 //インポート
-use Throwable;
 
 /**
  * WebAPI関連処理エラーの例外クラス。
@@ -17,15 +16,32 @@ use Throwable;
  */
 class AspitWebApiException extends AspitException
 {
+    /** @var string[] WebAPI応答用のメッセージリスト */
+    private $messages;
+
     /**
      * コンストラクタ。
      *
-     * @param string    $message  スローする例外メッセージ。
-     * @param int       $code     例外コード。
-     * @param Throwable $previous 以前に使われた例外。例外の連結に使用します。
+     * @param string $message  スローする例外メッセージ。
+     * @param array  $messages WebApiValidatorによるエラーメッセージ。
      */
-    public function __construct(string $message, int $code = 0, Throwable $previous = NULL)
+    public function __construct(string $message, array $messages = [])
     {
-        parent::__construct($message, $code, $previous);
+        parent::__construct($message);
+        if (empty($messages)) {
+            $this->messages = [$message];
+        } else {
+            $this->messages = $messages;
+        }
+    }
+
+    /**
+     * WebAPI応答用のレスポンスボディを返却する処理。
+     *
+     * @return string WebAPI応答用のレスポンスボディ
+     */
+    public function getStringBody(): string
+    {
+        return json_encode(['messages' => $this->messages], JSON_UNESCAPED_UNICODE);
     }
 }
