@@ -15,7 +15,7 @@ use App\Controller\WebApi\Dao\BaseWebApiDao;
  * WebAPI（店舗マスタ情報）のDAOクラス。
  *
  * @category DataAccessObject
- * @version  Rev 25.5.dd  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by ＸＸ TODO: 書き換え必要
+ * @version  Rev 25.5.16  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 川﨑
  */
 class StoreDao extends BaseWebApiDao
 {
@@ -36,6 +36,12 @@ SELECT
  [企業CD]
 ,[店舗CD]
 ,[店舗名称]
+,[店舗カナ名称]
+,[業態CD]
+,[地区CD]
+,[店舗区分]
+,[FCオーナー企業CD]
+,[FCザー企業CD]
   FROM [M_店舗] WITH(NOLOCK)
 SQL;
         //パラメータ情報

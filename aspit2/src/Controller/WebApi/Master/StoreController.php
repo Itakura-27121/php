@@ -17,7 +17,7 @@ use Cake\Http\Response;
  * URL:/ASPIT_BASE/webapi/master/store と対応。
  *
  * @category Controller
- * @version  Rev 25.5.dd  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by ＸＸ TODO: 書き換え必要
+ * @version  Rev 25.5.16  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 川﨑
  */
 class StoreController extends BaseMasterController
 {
@@ -45,10 +45,12 @@ class StoreController extends BaseMasterController
         try {
             $list = $dao->selectSample($requestData['store_name'], date_create_immutable()->format('Y-m-d'));
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
+            foreach ($list as $value) {
+                $listData[] = [$data = ['list' => ['company_code' => $value['企業CD'], 'store_code' => $value['店舗CD'], 'store_name' => $value['店舗名称'], 'store_name_katakana' => $value['店舗カナ名称'], 'business_category_code' => $value['業態CD'], 'district_code' => $value['地区CD'], 'store_type' => $value['店舗区分'], 'fc_owner_company_code' => $value['FCオーナー企業CD'], 'franchisor_company_code' => $value['FCザー企業CD']]]];
+            }
+            $data = ['list' => $listData];
         } catch (AspitDatabaseException $e) {
         }
-        $data = ['list' => [['company_code' => 12345678, 'store_code' => 1234, 'store_name' => '店舗名称1234'], ['company_code' => 12345678, 'store_code' => 5678, 'store_name' => '店舗名称5678']]];
-
         //JSONで結果返却
         $this->autoRender = false;
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
