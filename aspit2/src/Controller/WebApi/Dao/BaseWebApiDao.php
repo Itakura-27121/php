@@ -68,11 +68,11 @@ abstract class BaseWebApiDao extends BaseAspitDao
      *
      * @param string $tableName メインテーブル名
      * @param string $prefix    パラメータ用プレフィックス
-     * @param string $baseDate  閉店起点日
+     * @param string $baseDate  閉店起点日（※指定するかどうかは仕様の確認必要）
      * @return string 標準絞り込み用のSQL式
      * @throws AspitDatabaseException エラー発生時
      */
-    protected function getStandardCondition(string $tableName, string $prefix, string $baseDate): string
+    protected function getStandardCondition(string $tableName, string $prefix, string $baseDate = ''): string
     {
         switch ($this->getAspitWebApiAccessData()->userType()) {
             case UserType::HONBU:
@@ -92,11 +92,11 @@ abstract class BaseWebApiDao extends BaseAspitDao
      * 店舗サブクエリの取得処理。
      *
      * @param string $prefix   パラメータ用プレフィックス
-     * @param string $baseDate 閉店起点日
+     * @param string $baseDate 閉店起点日（※指定するかどうかは仕様の確認必要）
      * @return string 店舗サブクエリ
      * @throws AspitDatabaseException エラー発生時
      */
-    protected function getSubQuery_Store(string $prefix, string $baseDate): string
+    protected function getSubQuery_Store(string $prefix, string $baseDate = ''): string
     {
         $conditionList = [];
         switch ($this->getAspitWebApiAccessData()->fcMode()) {
@@ -135,10 +135,10 @@ PARTS;
      *
      * @param AspitStatement $stmt     プリペアドステートメント
      * @param string         $prefix   パラメータ用プレフィックス
-     * @param string         $baseDate 閉店起点日
+     * @param string         $baseDate 閉店起点日（※指定するかどうかは仕様の確認必要）
      * @throws AspitDatabaseException エラー発生時
      */
-    protected function bindStandardConditionParam(AspitStatement $stmt, string $prefix, string $baseDate)
+    protected function bindStandardConditionParam(AspitStatement $stmt, string $prefix, string $baseDate = '')
     {
         $aspitWebApiAccessData = $this->getAspitWebApiAccessData();
         switch ($aspitWebApiAccessData->userType()) {
@@ -168,10 +168,10 @@ PARTS;
      *
      * @param ParameterInfoList $parameterInfoList パラメータ情報アイテムクラス
      * @param string            $prefix            パラメータ用プレフィックス
-     * @param string            $baseDate          閉店起点日
+     * @param string            $baseDate          閉店起点日（※指定するかどうかは仕様の確認必要）
      * @throws AspitDatabaseException エラー発生時
      */
-    protected function addStandardConditionParam(ParameterInfoList $parameterInfoList, string $prefix, string $baseDate)
+    protected function addStandardConditionParam(ParameterInfoList $parameterInfoList, string $prefix, string $baseDate = '')
     {
         $aspitWebApiAccessData = $this->getAspitWebApiAccessData();
         switch ($aspitWebApiAccessData->userType()) {
@@ -201,6 +201,9 @@ PARTS;
      */
     private static function isYmdString(string $dateString): bool
     {
+        if ($dateString === '') {
+            return false;
+        }
         return ($dateString === date('Y/m/d', strtotime($dateString)));
     }
     //endregion
