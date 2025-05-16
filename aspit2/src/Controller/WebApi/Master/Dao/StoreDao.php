@@ -23,12 +23,13 @@ class StoreDao extends BaseWebApiDao
     /**
      * サンプルメソッド。
      *
-     * @param string $storeName 店舗名称
-     * @param string $baseDate  閉店起点日
+     * @param string $storeName   店舗名称
+     * @param string $companyCode 企業CD
+     * @param string $baseDate    閉店起点日
      * @return array 結果データリスト
      * @throws AspitDatabaseException DBエラー
      */
-    public function selectSample(string $storeName, string $baseDate): array
+    public function selectSample(string $storeName, string $companyCode, string $baseDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -52,6 +53,12 @@ SQL;
         //標準絞り込み
         $conditionList[] = $this->getStandardCondition('[M_店舗]', 'prefix', $baseDate);
         $this->addStandardConditionParam($parameterInfoList, 'prefix', $baseDate);
+
+        //企業CD絞り込み
+        if ($companyCode != '') {
+            $conditionList[] = '[企業CD] = :companyCode';
+            $parameterInfoList->addStrValue('companyCode', $companyCode);
+        }
 
         //店舗名称絞り込み
         if ($storeName != '') {

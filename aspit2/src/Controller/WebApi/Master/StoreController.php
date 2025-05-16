@@ -43,7 +43,7 @@ class StoreController extends BaseMasterController
         //TODO: ロジックの実装が必要・下はサンプル
         $dao = new StoreDao($this);
         try {
-            $list = $dao->selectSample($requestData['store_name'], date_create_immutable()->format('Y-m-d'));
+            $list = $dao->selectSample($requestData['store_name'], $requestData['company_code'], date_create_immutable()->format('Y-m-d'));
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
             foreach ($list as $value) {
                 $listData[] = [$data = ['list' => ['company_code' => $value['企業CD'], 'store_code' => $value['店舗CD'], 'store_name' => $value['店舗名称'], 'store_name_katakana' => $value['店舗カナ名称'], 'business_category_code' => $value['業態CD'], 'district_code' => $value['地区CD'], 'store_type' => $value['店舗区分'], 'fc_owner_company_code' => $value['FCオーナー企業CD'], 'franchisor_company_code' => $value['FCザー企業CD']]]];
