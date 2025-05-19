@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerInsert">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerInsert）</div>
+        <div class="title-main">APIクライアントID発行</div>
         <div>
             <div id="actionCloseLayer_loadLayerInsert" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,41 +37,35 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">
+                        <label>クライアント名称</label>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    </td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerInsert', 'class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('clientName', 30, ['id' => 'clientName_loadLayerInsert']); ?>
+                        (全角50文字以内)
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">
+                        <label>利用者区分</label>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    </td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->radio('userType', ["企業"], ['value' => 0]); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
-                    <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
+                    <?php /*TODO ここはDBの値取得? MNT_API利用機能*/ ?>
+                    <td class="criteria-cell-label">
+                        <label>利用機能</label>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerInsert', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerInsert', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerInsert', 'class' => 'width-full']); ?>
+                        <label>
+                            <?= $this->AspitFood->checkbox('useSales'); ?>
+                            売上管理
+                        </label>
                     </td>
                 </tr>
                 </tbody>
