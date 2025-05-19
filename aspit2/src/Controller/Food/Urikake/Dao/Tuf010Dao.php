@@ -273,6 +273,8 @@ SQL;
             $denpyoUchizeiTax = '[伝票内税消費税金額]';
             $denpyoSotozeiTax = '[伝票外税消費税金額]';
         }
+        // 仕入伝票が検索範囲内にあるかどうかの判定
+
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WU_売掛照合]
@@ -314,7 +316,7 @@ SELECT
       AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
       <>
       LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
-     THEN CASE WHEN __shiireDenpyoExists__ THEN 1 ELSE 2 END
+     THEN CASE WHEN [仕入伝票が検索範囲内にいるかどうか] THEN 1 ELSE 2 END
      ELSE 0 END AS 売掛月度違いﾌﾗｸﾞ
 ,[S_売上伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_売上伝票HF].[仕入先営業所CD] AS 受注営業所CD
@@ -412,42 +414,6 @@ SQL_PARTS;
             $parameterInfoList->addStrValue('kigyoCodeFrom', $criteria['kigyo']);
             $parameterInfoList->addStrValue('kigyoCodeTo', $criteria['kigyo']);
         }
-        $search = '__shiireDenpyoExists__';
-        switch ($criteria['searchConditions']) {
-            case "1"://月度指定
-                //全ての企業選択時
-                if (($criteria['kigyo']) == 0) {
-                    $replace = <<<PARTS
- [S_仕入伝票HF].[精算仕入日] BETWEEN :shiireTargetGetsudoFrom_1 AND :shiireTargetGetsudoTo_1
-PARTS;
-                    $parameterInfoList->addStrValue('shiireTargetGetsudoFrom_1', $criteria['targetGetsudo'] . '/00');
-                    $parameterInfoList->addStrValue('shiireTargetGetsudoTo_1', $criteria['targetGetsudo'] . '/99');
-                } else {
-                    $replace = <<<PARTS
- [S_仕入伝票HF].[精算仕入日] BETWEEN LEFT(dbo.fn_GetGetsudoHanni2(:shiireTargetGetsudo_1, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-                               AND RIGHT(dbo.fn_GetGetsudoHanni2(:shiireTargetGetsudo_2, [M_企業仕入先].[締日], [M_企業].[月度ﾌﾗｸﾞ]), 10)
-PARTS;
-                    $parameterInfoList->addStrValue('shiireTargetGetsudo_1', $criteria['targetGetsudo']);
-                    $parameterInfoList->addStrValue('shiireTargetGetsudo_2', $criteria['targetGetsudo']);
-                }
-                break;
-            case "2"://単日指定
-                $replace = <<<PARTS
- [S_仕入伝票HF].[精算仕入日] = :shiireTargetDateFrom_1
-PARTS;
-                $parameterInfoList->addStrValue('shiireTargetDateFrom_1', $criteria['targetDateFrom']);
-                break;
-            case "3"://範囲指定
-                $replace = <<<PARTS
- [S_仕入伝票HF].[精算仕入日] BETWEEN :shiireTargetDateFrom_1  AND  :shiireTargetDateTo_1
-PARTS;
-                $parameterInfoList->addStrValue('shiireTargetDateFrom_1', $criteria['targetDateFrom']);
-                $parameterInfoList->addStrValue('shiireTargetDateTo_1', $criteria['targetDateTo']);
-                break;
-            default:
-                $replace = '';
-        }
-        $sql = str_replace($search, $replace, $sql);
         //--------------------
         //帳合のとき
         //--------------------
@@ -612,7 +578,7 @@ SELECT
       AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
       <>
       LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
-     THEN 3
+     THEN 2
      ELSE 0 END AS 売掛月度違いﾌﾗｸﾞ
 ,[S_仕入伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_仕入伝票HF].[仕入先営業所CD] AS 受注営業所CD
@@ -847,12 +813,12 @@ UPDATE [WU_売掛照合] SET
 ,[M_企業].[企業略称]
 ,[M_店舗].[店舗名称]
 ,ISNULL([M_仕入先営業所].[営業所略称],'') AS 受注営業所名
-,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 3 THEN 0 ELSE [出荷税抜金額] END AS 出荷税抜金額
-,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 3 THEN 0 ELSE [出荷消費税] END AS 出荷消費税
-,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [買掛税抜金額] END AS 買掛税抜金額
-,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [買掛消費税] END AS 買掛消費税
+,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [出荷税抜金額] END AS 出荷税抜金額
+,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [出荷消費税] END AS 出荷消費税
+,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 1 THEN 0 ELSE [買掛税抜金額] END AS 買掛税抜金額
+,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 1 THEN 0 ELSE [買掛消費税] END AS 買掛消費税
 ,[WU_売掛照合].[企業伝票番号]
-,ROW_NUMBER() OVER (ORDER BY CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 3 THEN [精算仕入日] ELSE ISNULL([売上日],[精算仕入日]) END, [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN [精算仕入日] ELSE ISNULL([売上日],[精算仕入日]) END, [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
  FROM [WU_売掛照合] WITH(NOLOCK)
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [WU_売掛照合].[企業CD]
