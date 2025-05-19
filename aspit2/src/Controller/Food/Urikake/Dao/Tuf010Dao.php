@@ -826,7 +826,7 @@ UPDATE [WU_売掛照合] SET
 ,[M_店舗].[店舗名称]
 ,ISNULL([M_仕入先営業所].[営業所略称],'') AS 受注営業所名
 ,[WU_売掛照合].[企業伝票番号]
-,ROW_NUMBER() OVER (ORDER BY ISNULL([売上日],[精算仕入日]) , [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY ISNULL([WU_売掛照合].[売上日],[WU_売掛照合].[精算仕入日]), [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
  FROM [WU_売掛照合] WITH(NOLOCK)
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [WU_売掛照合].[企業CD]
