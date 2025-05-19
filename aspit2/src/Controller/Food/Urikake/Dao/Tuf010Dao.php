@@ -852,7 +852,7 @@ UPDATE [WU_売掛照合] SET
 ,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [買掛税抜金額] END AS 買掛税抜金額
 ,CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN 0 ELSE [買掛消費税] END AS 買掛消費税
 ,[WU_売掛照合].[企業伝票番号]
-,ROW_NUMBER() OVER (ORDER BY CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 2 THEN [精算仕入日] ELSE ISNULL([売上日],[精算仕入日]) END, [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
+,ROW_NUMBER() OVER (ORDER BY CASE WHEN [売掛月度違いﾌﾗｸﾞ] = 3 THEN [精算仕入日] ELSE ISNULL([売上日],[精算仕入日]) END, [WU_売掛照合].[店舗CD], [WU_売掛照合].[企業伝票番号]) AS 行番号
  FROM [WU_売掛照合] WITH(NOLOCK)
  LEFT JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [WU_売掛照合].[企業CD]
