@@ -314,7 +314,7 @@ SELECT
       AND LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_売上伝票HF].[売上日],2) THEN 0 ELSE 1 END), [S_売上伝票HF].[売上日]), 111), 7)
       <>
       LEFT(CONVERT(varchar, DATEADD(MONTH, (CASE WHEN [M_企業仕入先].[締日] >= RIGHT([S_仕入伝票HF].[精算仕入日],2) THEN 0 ELSE 1 END), [S_仕入伝票HF].[精算仕入日]), 111), 7)
-     THEN CASE WHEN __shiireDenpyoExist__ THEN 1 ELSE 2 END
+     THEN CASE WHEN __shiireDenpyoExists__ THEN 1 ELSE 2 END
      ELSE 0 END AS 売掛月度違いﾌﾗｸﾞ
 ,[S_売上伝票HF].[仕入先CD] AS 受注仕入先CD
 ,[S_売上伝票HF].[仕入先営業所CD] AS 受注営業所CD
@@ -412,7 +412,7 @@ SQL_PARTS;
             $parameterInfoList->addStrValue('kigyoCodeFrom', $criteria['kigyo']);
             $parameterInfoList->addStrValue('kigyoCodeTo', $criteria['kigyo']);
         }
-        $search = '__shiireDenpyoExist__';
+        $search = '__shiireDenpyoExists__';
         switch ($criteria['searchConditions']) {
             case "1"://月度指定
                 //全ての企業選択時
