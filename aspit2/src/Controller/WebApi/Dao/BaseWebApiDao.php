@@ -101,13 +101,13 @@ abstract class BaseWebApiDao extends BaseAspitDao
         $conditionList = [];
         switch ($this->getAspitWebApiAccessData()->fcMode()) {
             case FcMode::NORMAL:
-                $conditionList[] = '[企業CD] = :${prefix}_comCode_1';
+                $conditionList[] = "[企業CD] = :${prefix}_comCode_1";
                 break;
             case FcMode::FC_SEE:
-                $conditionList[] = '[FCｵｰﾅｰ企業CD] = :${prefix}_comCode_1';
+                $conditionList[] = "[FCｵｰﾅｰ企業CD] = :${prefix}_comCode_1";
                 break;
             case FcMode::FC_SER:
-                $conditionList[] = '([企業CD] = :${prefix}_comCode_1 OR [FCｻﾞｰ企業CD] = :${prefix}_comCode_2)';
+                $conditionList[] = "([企業CD] = :${prefix}_comCode_1 OR [FCｻﾞｰ企業CD] = :${prefix}_comCode_2)";
                 break;
             default:
                 throw new AspitDatabaseUnexpectedException();

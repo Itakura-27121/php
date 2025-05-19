@@ -91,11 +91,10 @@ class AspitWebApiAuthComponent extends Component
         } catch (Throwable $e) {
             //DBエラー等
             $logger->error('アクセストークン認証エラー', $e);
-            $data = ['result' => false, 'message' => $e->getMessage()];
             $controller->disableAutoRender();
             $controller->response = $controller->response->withType('application/json')
                 ->withStatus(500)
-                ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+                ->withStringBody(json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE));
             return $controller->response;
         }
     }
@@ -110,12 +109,11 @@ class AspitWebApiAuthComponent extends Component
      */
     private function createErrorResponse(BaseWebApiController $controller, int $code, string $error): Response
     {
-        $data = ['result' => false, 'message' => getAspitMessage($code)];
         $controller->disableAutoRender();
         $controller->response = $controller->response->withType('application/json')
             ->withStatus(401)
             ->withHeader('WWW-Authenticate', $error)
-            ->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+            ->withStringBody(json_encode(['messages' => [getAspitMessage($code)]], JSON_UNESCAPED_UNICODE));
         return $controller->response;
     }
 
