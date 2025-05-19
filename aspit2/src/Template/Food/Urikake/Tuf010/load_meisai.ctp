@@ -24,7 +24,7 @@ $toggleCheckboxTitlePrefix = ($deleteExpectedFood === ExistsFilter::EXISTS || $i
 function getTrClass(array $row): string
 {
     $trClass = '';
-    if (($row['売掛月度違いﾌﾗｸﾞ']) == 1) {
+    if ($row['売掛月度違いﾌﾗｸﾞ'] == 1 || $row['売掛月度違いﾌﾗｸﾞ'] == 2) {
         $trClass = 'difference-urikakeGetsudo';
     }
     if (is_null($row['売上日'])) {
@@ -86,7 +86,7 @@ function getTrClass(array $row): string
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr class='<?= getTrClass($row) ?>'>
                     <td class="uriage-date table-cell-center">
-                        <span><?= h($row['売上日'] ?: $row['精算仕入日']) ?></span>
+                        <span><?= h($row['売掛月度違いﾌﾗｸﾞ'] == 2 ? $row['精算仕入日'] : $row['売上日']) ?></span>
                     </td>
                     <td class="shukka-date table-cell-center">
                         <span><?= h($row['出荷日']) ?></span>
