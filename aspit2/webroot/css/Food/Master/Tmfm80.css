@@ -25,26 +25,12 @@
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
+#clientName {
+    width: calc(100% - 20px);
 }
 
 #requestAdditionFlexContainer {
     margin-top: 20px;
-    /* .flexbox-space-between も指定*/
 }
 
 #requestAdditionFlexLeft,
@@ -61,7 +47,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
@@ -72,62 +59,92 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.clientName {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.clientId {
+    width: 250px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
+#detailTable_loadMeisai tbody tr td.LastAPICall {
     width: 180px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.status {
+    width: 140px;
 }
 
 /*endregion*/
 
 /*region loadLayerInsert用 */
 #layerContainer_loadLayerInsert {
-    width: 600px;
+    width: 750px;
     height: auto;
     padding: 10px;
 }
 
+/*レイヤ内の登録ボタン*/
 #actionInsert_loadLayerInsert {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+    width: 75px;
+    height: 40px;
+    margin-top: 15px;
+    margin-left: 15px;
+}
+
+#clientName_loadLayerInsert {
+    width: calc(70% - 5px);
+}
+
+/*必須アイコン*/
+.required-icon {
+    float: right;
+}
+
+#criteriaTable_loadLayerInsert label {
+    display: inline-block;
+    margin-top: 5px;
 }
 
 /*endregion*/
 
 /*region loadLayerDetail用 */
 #layerContainer_loadLayerDetail {
-    width: 600px;
+    width: 750px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetail {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+/*レイヤ内の各種ボタン*/
+#actionOpen_popupUserMaster {
+    width: 120px;
+    height: 15px;
+    display: inline-block;
+}
+
+#criteriaTable_loadLayerDetail tr td:first-child {
+    width: 300px;
+}
+
+#actionUpdate_loadLayerDetail,
+#actionDelete_loadLayerDetail,
+#actionUpdateStatus_loadLayerDetail {
+    width: 75px;
+    height: 40px;
+    margin-top: 15px;
+    margin-left: 15px;
+}
+
+#actionUpdateClientSecret_loadLayerDetail {
+    width: 200px;
+    height: 40px;
+    margin-top: 15px;
+}
+
+#criteriaTable_loadLayerDetail label {
+    display: inline-block;
+    margin-top: 5px;
 }
 
 /*endregion*/

@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,11 +17,16 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerDetail">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerDetail）</div>
+        <div class="title-main">APIクライアントID 詳細</div>
         <div>
             <div id="actionCloseLayer_loadLayerDetail" class="layer-closer-1 layer-close-button text-button">
                 閉じる
             </div>
+        </div>
+    </div>
+    <div class="flexbox-space-between">
+        <div id="actionResetCriteria" class="reset-criteria-button text-button">
+            <?= $this->AspitFood->resetIcon(); ?>入力リセット
         </div>
     </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
@@ -38,49 +42,86 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">
+                        <label>クライアント名称</label>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerDetail', 'class' => 'numeric-8']); ?>
+                        <?= $this->AspitFood->text('clientName', 30, ['id' => 'clientName_loadLayerInsert']); ?>
+                        (全角50文字以内)
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">利用者区分</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerDetail', 'class' => 'width-full']); ?>
+                        <?= $this->AspitFood->radio('userType', ["企業"], ['value' => 0]); ?>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">
+                        <label>利用機能</label>
+                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    </td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <label>
+                            <?= $this->AspitFood->checkbox('useSales'); ?>
+                            売上管理
+                        </label>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">クライアントID</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerDetail', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <span>ABCDEFGHIJKLMNOPQRSTUVWXYZabcd</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">倍率</td>
+                    <td class="criteria-cell-label">クライアントシークレット</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerDetail', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        <span>ABCDEFGHIJKLMNOPQRSTUVWXYZabcd</span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
+                    <td class="criteria-cell-label">利用状況</td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerDetail', 'class' => 'width-full']); ?>
+                        <span>利用中</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">APIコール最終日時</td>
+                    <td>
+                        <span>2025/04/01 12:00:00</span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        <div>
+                            クライアント利用ユーザ数
+                            <span class="text-button command-button" id="actionOpen_popupUserMaster">利用ユーザ設定</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span>999</span>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerDetail">
-                    登録
-                </div>
+            <div class="flexbox-space-between">
+                <ul class="flexbox-flex-start">
+                    <li class="text-button command-important command-button" id="actionUpdateClientSecret_loadLayerDetail">
+                        クライアントシークレット<br>再生成
+                    </li>
+                </ul>
+                <ul class="flexbox-flex-end">
+                    <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail">
+                        利用再開
+                    </li>
+                    <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail">
+                        削除
+                    </li>
+                    <li class="text-button command-important command-button" id="actionUpdate_loadLayerDetail">
+                        更新
+                    </li>
+                </ul>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
