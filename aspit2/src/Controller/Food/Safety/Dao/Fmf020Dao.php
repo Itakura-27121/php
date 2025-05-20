@@ -344,7 +344,11 @@ SQL;
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
+        if ($requestData['kigyoCode'] > '0') {
+            $stmt->bindIntValue('workUserType', UserType::HONBU);
+        } else {
+            $stmt->bindIntValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
+        }
         //単一項目取得
         try {
             return $stmt->selectFirstData();
@@ -1779,7 +1783,8 @@ SELECT [却下理由]
   GROUP BY [業者CD],[メーカーコード],[メーカープライベートコード],[共通商品コード]
  ) AS 承認依頼
  ON 承認依頼.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
- WHERE [承認ステータス] = 9
+ WHERE [M_FDB商品情報_承認履歴].[承認担当利用者区分] = :workUserType
+ AND [M_FDB商品情報_承認履歴].[承認ステータス] = 9
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -1787,6 +1792,11 @@ SQL;
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+            if ($requestData['kigyoCode'] > '0') {
+                $stmt->bindIntValue('workUserType', UserType::HONBU);
+            } else {
+                $stmt->bindIntValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
+            }
             //単一項目取得
             try {
                 return $stmt->selectFirstData();
@@ -2379,7 +2389,6 @@ SELECT
     ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
-        $parameterInfoList->addIntValue('workUserType', $aspitSession->workUserType());
 
         if ($requestData['isUpdate']) {
             //-- 更新時 --
@@ -2389,6 +2398,11 @@ SQL;
             $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
             $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
+            if ($requestData['kigyoCode'] > '0') {
+                $parameterInfoList->addStrValue('workUserType', UserType::HONBU);
+            } else {
+                $parameterInfoList->addStrValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
+            }
 
             //マスタ存在チェックは不要
             $search = <<<PARTS
@@ -2405,6 +2419,7 @@ PARTS;
 
         } else {
             //-- 新規登録時 --
+            $parameterInfoList->addIntValue('workUserType', $aspitSession->workUserType());
 
             if ($requestData['isMaker']) {
                 //メーカ―判定時は、メーカーコードで絞り込み
@@ -2948,7 +2963,7 @@ PARTS;
   AND [共通商品コード] = :commonShohinCode
   AND EXISTS(
    SELECT * FROM [M_ユーザ] WITH(NOLOCK)
-   WHERE [企業CD] = 公開設定.[ASPITﾒｰｶｰCD]
+   WHERE [企業CD] = :aspitMakerCode
    AND [ﾕｰｻﾞID] = :userId
    AND [利用者区分] = :workUserType
   )
@@ -2974,6 +2989,7 @@ PARTS;
                 break;
             default:
                 if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
+                    $stmt->bindIntValue('aspitMakerCode', $makerInfo['ASPITﾒｰｶｰCD']);
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 }
@@ -7043,7 +7059,10 @@ SQL;
             $mainTableType = self::FDB_TABLE_TYPE_MAIN;
             //・削除処理
             $this->deleteFdbPublishSetting($mainTableType, $mainCriteria);
-            $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
+            if ($mainCriteria['gyoshaCode'] === '0') {
+                //※メーカー登録商品（業者CD=0）の場合のみ、M_FDBﾒｰｶｰ登録商品_INの削除
+                $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
+            }
         }
     }
 
@@ -7526,7 +7545,10 @@ SQL;
 
         //・公開設定の更新
         $this->mergeFdbPublishSetting($requestData['checkKigyo'], $fdbTableType, $criteria, $updateDateTime);
-        $this->mergeFdbMakerEntryIn($requestData['checkGyosha'], $fdbTableType, $criteria, $updateDateTime);
+        if ($criteria['gyoshaCode'] === '0') {
+            //※メーカー登録商品（業者CD=0）の場合のみ、M_FDBﾒｰｶｰ登録商品_INの登録
+            $this->mergeFdbMakerEntryIn($requestData['checkGyosha'], $fdbTableType, $criteria, $updateDateTime);
+        }
     }
 
     /**
