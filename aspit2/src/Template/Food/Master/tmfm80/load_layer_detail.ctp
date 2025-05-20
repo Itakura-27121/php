@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
 
 /**
@@ -43,7 +44,7 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>クライアント名称</label>
+                        <span>クライアント名称</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     <td>
                         <?= $this->AspitFood->text('clientName', 30, ['id' => 'clientName_loadLayerInsert']); ?>
@@ -53,12 +54,17 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">利用者区分</td>
                     <td>
-                        <?= $this->AspitFood->radio('userType', ["企業"], ['value' => 0]); ?>
+                        <?php
+                        $userTypeList = [
+                            UserType::HONBU => '企業',
+                        ];
+                        ?>
+                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU]); ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>利用機能</label>
+                        <span>利用機能</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>

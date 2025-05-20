@@ -43,7 +43,7 @@
 /*region loadMeisai用 */
 
 #paginationArea_loadMeisai {
-    width: 1000px;
+    width: 1300px;
 }
 
 #loadMeisai_preview {
@@ -51,7 +51,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1300px;
     /*table.detail-table 指定*/
 }
 
@@ -102,7 +102,7 @@
     float: right;
 }
 
-#criteriaTable_loadLayerInsert label {
+#criteriaTable_loadLayerInsert span {
     display: inline-block;
     margin-top: 5px;
 }
@@ -142,7 +142,7 @@
     margin-top: 15px;
 }
 
-#criteriaTable_loadLayerDetail label {
+#criteriaTable_loadLayerDetail span {
     display: inline-block;
     margin-top: 5px;
 }
