@@ -334,8 +334,14 @@ AND EXISTS (
     SELECT *
     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
     WHERE [承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
-    AND [承認担当利用者区分] = :workUserType
     AND [承認ステータス] = 0
+)
+AND EXISTS (
+    SELECT *
+    FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+    WHERE [承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+    AND [承認担当利用者区分] = :workUserType
+    AND [承認段階] = 0
 )
 SQL;
         //プリペアドステートメント
@@ -1776,10 +1782,17 @@ SELECT [却下理由]
   AND [メーカーコード] = :makerCode
   AND [メーカープライベートコード] = :makerPrivateCode
   AND [共通商品コード] = :commonShohinCode
+  AND EXISTS (
+      SELECT *
+      FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+      WHERE [承認依頼ID] = [M_FDB商品情報_承認依頼].[承認依頼ID]
+      AND [承認担当利用者区分] = :workUserType
+      AND [承認段階] = 0
+  )
   GROUP BY [業者CD],[メーカーコード],[メーカープライベートコード],[共通商品コード]
  ) AS 承認依頼
  ON 承認依頼.[承認依頼ID] = [M_FDB商品情報_承認履歴].[承認依頼ID]
- WHERE [承認ステータス] = 9
+ WHERE [M_FDB商品情報_承認履歴].[承認ステータス] = 9
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -1787,6 +1800,7 @@ SQL;
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
             //単一項目取得
             try {
                 return $stmt->selectFirstData();
@@ -2331,7 +2345,6 @@ SELECT
      ,[M_FDB商品情報_承認依頼].[メーカーコード]
      ,[M_FDB商品情報_承認依頼].[メーカープライベートコード]
      ,[M_FDB商品情報_承認依頼].[共通商品コード]
-     ,[M_FDB商品情報_承認履歴].[承認担当利用者区分]
      ,[M_FDB商品情報_承認履歴].[処理日時]
      FROM [M_FDB商品情報_承認依頼] WITH(NOLOCK)
      INNER JOIN [M_FDB商品情報_承認履歴] WITH(NOLOCK)
@@ -2349,12 +2362,18 @@ SELECT
  AND 承認履歴.[メーカーコード] = [M_FDB商品情報_商品基本他_承認前].[メーカーコード]
  AND 承認履歴.[メーカープライベートコード] = [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード]
  AND 承認履歴.[共通商品コード] = [M_FDB商品情報_商品基本他_承認前].[共通商品コード]
- WHERE 承認履歴.[承認担当利用者区分] = :workUserType
- AND [M_FDB商品情報_商品基本他_承認前].[業者CD] = :gyoshaCode
+ WHERE [M_FDB商品情報_商品基本他_承認前].[業者CD] = :gyoshaCode
  AND [M_FDB商品情報_商品基本他_承認前].[メーカーコード] = :makerCode
  AND [M_FDB商品情報_商品基本他_承認前].[メーカープライベートコード] = :makerPrivateCode
  AND [M_FDB商品情報_商品基本他_承認前].[共通商品コード] = :commonShohinCode
  AND [M_FDB商品情報_商品基本他_承認前].[ASPITﾒｰｶｰCD] = :aspitMakerCode
+ AND EXISTS (
+     SELECT *
+     FROM [M_FDB商品情報_承認履歴] WITH(NOLOCK)
+     WHERE [承認依頼ID] = [M_FDB商品情報_商品基本他_承認前].[承認依頼ID]
+     AND [承認担当利用者区分] = :workUserType
+     AND [承認段階] = 0
+ )
  AND NOT EXISTS (
      SELECT *
      FROM [M_FDB商品情報_商品基本他] AS MASTER WITH(NOLOCK)
@@ -2948,7 +2967,7 @@ PARTS;
   AND [共通商品コード] = :commonShohinCode
   AND EXISTS(
    SELECT * FROM [M_ユーザ] WITH(NOLOCK)
-   WHERE [企業CD] = 公開設定.[ASPITﾒｰｶｰCD]
+   WHERE [企業CD] = :aspitMakerCode
    AND [ﾕｰｻﾞID] = :userId
    AND [利用者区分] = :workUserType
   )
@@ -2974,6 +2993,7 @@ PARTS;
                 break;
             default:
                 if ($makerInfo['関連ﾕｰｻﾞID'] > '') {
+                    $stmt->bindIntValue('aspitMakerCode', $makerInfo['ASPITﾒｰｶｰCD']);
                     $stmt->bindStrValue('userId', $makerInfo['関連ﾕｰｻﾞID']);
                     $stmt->bindIntValue('workUserType', UserType::MAKER);
                 }
@@ -7043,7 +7063,10 @@ SQL;
             $mainTableType = self::FDB_TABLE_TYPE_MAIN;
             //・削除処理
             $this->deleteFdbPublishSetting($mainTableType, $mainCriteria);
-            $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
+            if ($mainCriteria['gyoshaCode'] === '0') {
+                //※メーカー登録商品（業者CD=0）の場合のみ、M_FDBﾒｰｶｰ登録商品_INの削除
+                $this->deleteFdbMakerEntryIn($mainTableType, $mainCriteria);
+            }
         }
     }
 
@@ -7526,7 +7549,10 @@ SQL;
 
         //・公開設定の更新
         $this->mergeFdbPublishSetting($requestData['checkKigyo'], $fdbTableType, $criteria, $updateDateTime);
-        $this->mergeFdbMakerEntryIn($requestData['checkGyosha'], $fdbTableType, $criteria, $updateDateTime);
+        if ($criteria['gyoshaCode'] === '0') {
+            //※メーカー登録商品（業者CD=0）の場合のみ、M_FDBﾒｰｶｰ登録商品_INの登録
+            $this->mergeFdbMakerEntryIn($requestData['checkGyosha'], $fdbTableType, $criteria, $updateDateTime);
+        }
     }
 
     /**
