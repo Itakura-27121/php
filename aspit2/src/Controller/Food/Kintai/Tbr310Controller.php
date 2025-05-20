@@ -39,6 +39,7 @@ use Cake\Http\Response;
  *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
  *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
  *            Rev 24.8.20  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
+ * @version  Rev 25.5.20  V2A9-1176 研修者一覧の検索条件追加改修（s-1397） by 松本
  */
 class Tbr310Controller extends BaseAspitKintaiController
 {
@@ -205,7 +206,7 @@ class Tbr310Controller extends BaseAspitKintaiController
                 break;
         }
         //'kigyo' をマージ
-        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE) {
             //ジーログオン時以外、選択企業CDに自企業CDを格納
             $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
         }
@@ -329,7 +330,7 @@ class Tbr310Controller extends BaseAspitKintaiController
                 'createDateTime' => ''
             ];
         //'kigyo' をマージ
-        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE){
+        if ($meisaiFormData['fcmode'] !== FcMode::FC_SEE) {
             //ジーログオン時以外、選択企業CDに自企業CDを格納
             $meisaiFormData += ['kigyo' => $this->getWorkComCode()];
         }
