@@ -344,11 +344,7 @@ SQL;
         $stmt->bindStrValue('makerCode', $requestData['makerCode']);
         $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
         $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        if ($requestData['kigyoCode'] > '0') {
-            $stmt->bindIntValue('workUserType', UserType::HONBU);
-        } else {
-            $stmt->bindIntValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
-        }
+        $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
         //単一項目取得
         try {
             return $stmt->selectFirstData();
@@ -1792,11 +1788,7 @@ SQL;
             $stmt->bindStrValue('makerCode', $requestData['makerCode']);
             $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-            if ($requestData['kigyoCode'] > '0') {
-                $stmt->bindIntValue('workUserType', UserType::HONBU);
-            } else {
-                $stmt->bindIntValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
-            }
+            $stmt->bindIntValue('workUserType', $this->getAspitSession()->workUserType());
             //単一項目取得
             try {
                 return $stmt->selectFirstData();
@@ -2389,6 +2381,7 @@ SELECT
     ,[M_FDB商品情報_商品基本他_承認前].[共通商品コード]
 SQL;
         $parameterInfoList = new ParameterInfoList();
+        $parameterInfoList->addIntValue('workUserType', $aspitSession->workUserType());
 
         if ($requestData['isUpdate']) {
             //-- 更新時 --
@@ -2398,11 +2391,6 @@ SQL;
             $parameterInfoList->addStrValue('makerCode', $requestData['makerCode']);
             $parameterInfoList->addStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
             $parameterInfoList->addStrValue('commonShohinCode', $requestData['commonShohinCode']);
-            if ($requestData['kigyoCode'] > '0') {
-                $parameterInfoList->addStrValue('workUserType', UserType::HONBU);
-            } else {
-                $parameterInfoList->addStrValue('workUserType', $requestData['gyoshaCode'] > '0' ? UserType::SHIIRE : UserType::MAKER);
-            }
 
             //マスタ存在チェックは不要
             $search = <<<PARTS
@@ -2419,7 +2407,6 @@ PARTS;
 
         } else {
             //-- 新規登録時 --
-            $parameterInfoList->addIntValue('workUserType', $aspitSession->workUserType());
 
             if ($requestData['isMaker']) {
                 //メーカ―判定時は、メーカーコードで絞り込み
