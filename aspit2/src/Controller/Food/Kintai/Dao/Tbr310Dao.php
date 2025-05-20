@@ -25,6 +25,7 @@ use App\Common\Utility\DateTimeUtility;
  * @version  Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  *            Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
  *            Rev 20.5.27  No.112  テストデータ作成自動化 by 力久
+ * @version  Rev 25.5.20  V2A9-1176 研修者一覧の検索条件追加改修（s-1397） by 松本
  */
 class Tbr310Dao extends BaseKintaiDao
 {
@@ -181,8 +182,9 @@ INSERT INTO SVB_研修者実績一覧_検索条件
 ,表示用社員CD
 ,研修完了日From
 ,研修完了日To
+,退職者
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:fcMode
@@ -194,6 +196,7 @@ INSERT INTO SVB_研修者実績一覧_検索条件
 ,:employeeCode
 ,:trainingEndDateFrom
 ,:trainingEndDateTo
+,:retireeDisplay
 )
 SQL;
         //プリペアドステートメント
@@ -209,6 +212,7 @@ SQL;
         $stmt->bindIntValue('employeeCode', $criteria['employeeCode']);
         $stmt->bindStrValue('trainingEndDateFrom', $criteria['trainingEndDateFrom']);
         $stmt->bindStrValue('trainingEndDateTo', $criteria['trainingEndDateTo']);
+        $stmt->bindIntValue('retireeDisplay', $criteria['retireeDisplay']);
         //INSERT実行
         return $stmt->executeSql();
     }
@@ -255,7 +259,7 @@ INSERT INTO W_抽出条件_選択店舗
 ,選択企業CD
 ,選択店舗CD
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:kigyo
@@ -325,9 +329,10 @@ SQL;
                 'displayOrder' => '4'
             ];
         }
-
+        //退職者
+        $criteriaList[] = ['name' => '退職者', 'value' => $meisaiFormData['retireeDisplay'] ? '含める' : '含めない', 'displayOrder' => '5'];
         //出力条件
-        $criteriaList[] = ['name' => '出力条件', 'value' => '研修者一覧', 'displayOrder' => '5'];
+        $criteriaList[] = ['name' => '出力条件', 'value' => '研修者一覧', 'displayOrder' => '6'];
         //[L_出力履歴ログ_検索条件F]レコード登録
         $this->logger->debug('Tbr310Dao->insertOutputHistoryLogSearchCondition：[L_出力履歴ログ_検索条件F]登録');
         $this->insertOutputHistoryLogSearchCondition($shoriId, date_create_immutable($meisaiFormData['createDateTime'])->format(DateTimeUtility::DATE_TIME), $criteriaList);
@@ -381,7 +386,7 @@ INSERT INTO L_研修者実績一覧_履歴ログ
 ,出力形式_日付
 ,出力形式_時刻
 )
- VALUES 
+ VALUES
 (:createDateTime
 ,:aspitId
 ,:programId
@@ -455,7 +460,7 @@ INSERT INTO L_出力履歴ログ_検索条件F
 ,検索条件値
 ,作成日時
 )
- VALUES 
+ VALUES
 (:shoriId ,:programId ,:displayOrder ,:criteriaName ,:criteriaValue ,:createDateTime)
 SQL;
         //SQLのVALUE部は置き換えを行う（検索条件名・検索条件値は文字列が長い場合は切り捨てる）
@@ -613,9 +618,9 @@ SELECT
 :shoriId AS 処理ID
 ,[L_検索条件].[ProgramId]
 ,[L_検索条件].[表示順]
-,[L_検索条件].[検索条件名] 
+,[L_検索条件].[検索条件名]
 ,CASE [L_検索条件].[検索条件名] WHEN '出力条件' THEN '研修者一覧（完了者のみ）' ELSE [L_検索条件].[検索条件値] END 検索条件値
-,[L_検索条件].[作成日時] 
+,[L_検索条件].[作成日時]
 FROM L_出力履歴ログ_検索条件F AS L_検索条件 WITH(NOLOCK)
 WHERE [L_検索条件].[処理ID] =:registerShoriId
 AND ProgramId = :programId
@@ -771,7 +776,7 @@ WHERE
   AND 作成日時 = :createDateTime
   AND 企業CD = :kigyo
   AND 店舗CD IN (:tenpoCode)
-  AND 表示用社員CD =:shainCode 
+  AND 表示用社員CD =:shainCode
 SQL;
         $suffixList = [];
         $tenpoCodeList = [];
@@ -829,7 +834,7 @@ SQL;
         $aspitSession = $this->getAspitSession();
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
   処理ID
 , 作成日時
 , 実行ﾕｰｻﾞID
@@ -837,7 +842,7 @@ SELECT
 , 処理ｽﾃｰﾀｽ名称
 , ﾌｧｲﾙ名称
 , 保存先ﾌｧｲﾙﾊﾟｽ
-FROM L_研修者実績一覧_履歴ログ WITH(NOLOCK) 
+FROM L_研修者実績一覧_履歴ログ WITH(NOLOCK)
  WHERE 作成日時 >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120),'-','/')
  AND 起動元 = :fcMode
  AND ComType = :logonUserType
@@ -874,7 +879,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT 
+SELECT
 処理ｽﾃｰﾀｽ
 , ﾌｧｲﾙ名称
 FROM L_研修者実績一覧_履歴ログ WITH(NOLOCK)
@@ -907,8 +912,8 @@ SELECT
 , 検索条件名
 , 検索条件値
  FROM L_出力履歴ログ_検索条件F WITH(NOLOCK)
- WHERE 
-  処理ID IN (SELECT 処理ID FROM L_研修者実績一覧_履歴ログ WITH(NOLOCK) 
+ WHERE
+  処理ID IN (SELECT 処理ID FROM L_研修者実績一覧_履歴ログ WITH(NOLOCK)
              WHERE 作成日時 >= Replace(CONVERT(NVARCHAR, DATEADD(DAY, -1 * :keepDays, GETDATE()), 120),'-','/')
              AND 起動元 = :fcMode
              AND ComType = :logonUserType
