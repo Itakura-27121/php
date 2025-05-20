@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\EnableFilter;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
@@ -90,21 +91,23 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span>
-                    クライアント名称
-                </span>
+                クライアント名称
             <td>
                 <?= $this->AspitFood->text('clientName', 50); ?>
             </td>
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <span>
-                    利用状況
-                </span>
+                利用状況
             <td>
-                <?php /*TODO VALUEにcookieをセット*/ ?>
-                <?= $this->AspitFood->radio('inputWay', ["全て", "利用中", "利用停止"], ['value' => 0]); ?>
+                <?php
+                $useFilterList = [
+                    EnableFilter::ALL     => '全て',
+                    EnableFilter::ENABLE  => '利用中',
+                    EnableFilter::DISABLE => '利用停止',
+                ];
+                ?>
+                <?= $this->AspitFood->radio('status', $useFilterList, ['val' => EnableFilter::ALL]); ?>
             </td>
         </tr>
     </table>

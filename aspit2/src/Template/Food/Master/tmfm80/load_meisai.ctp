@@ -45,26 +45,20 @@ function truncateText(string $text): string
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="clientName">
-                        <?php
-                        /*
-                         * TODO 明細をべた書きからDB取得値に変更
-                        </php><span><?= h($row['プロトタイプ名称']);?></span>
-                        */
-                        ?>
                         <span class="link-text" data-row-number="<?php /*$row['行番号']*/ ?>">
-                            <?= truncateText("最大文字数最大文字数最大文字数") ?>
+                            <?= h($row['クライアント名称']) ?>
                         </span>
                     </td>
                     <td class="clientId">
                         <span class="link-text" data-row-number="<?php /*$row['行番号']*/ ?>">
-                            <?= truncateText("最大文字数最大文字数最大文字数") ?>
+                            <?= truncateText($row['クライアントID']) ?>
                         </span>
                     </td>
                     <td class="LastAPICall">
-                        <span>2025/05/16 12:00:00</span>
+                        <span><?= h($row['APIコール最終日時']) ?></span>
                     </td>
                     <td class="status">
-                        <span>利用停止中</span>
+                        <span><?= h($row['利用停止フラグ'] == 0 ? "" : "利用停止中") ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>

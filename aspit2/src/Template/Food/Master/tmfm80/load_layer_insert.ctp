@@ -38,7 +38,7 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>クライアント名称</label>
+                        <span>クライアント名称</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
@@ -48,7 +48,7 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>利用者区分</label>
+                        <span>利用者区分</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                 <tr>
                     <?php /*TODO ここはDBの値取得? MNT_API利用機能*/ ?>
                     <td class="criteria-cell-label">
-                        <label>利用機能</label>
+                        <span>利用機能</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
