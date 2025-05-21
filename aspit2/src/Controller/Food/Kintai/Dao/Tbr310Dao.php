@@ -161,6 +161,7 @@ SQL;
      *                          'employeeCode'          =>'表示用社員CD',
      *                          'trainingEndDateFrom'   =>'研修完了日From',
      *                          'trainingEndDateTo'     =>'研修完了日To',
+     *                          'retireeDisplay'        =>'退職者'
      *                          ]
      * @return int
      * @throws AspitException DBエラー発生時
