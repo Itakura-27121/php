@@ -1825,6 +1825,32 @@ SQL;
     }
 
     /**
+     * ASPIT標準パターン一覧の取得処理。
+     *
+     * 複写用のパターンとして企業区分＝０かつ企業CD＜０のレコードを取得する。
+     *
+     * @return array ASPIT標準パターン一覧
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectDefaultPatternSettingList(): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [ﾊﾟﾀｰﾝID] AS パターンID
+,[ﾊﾟﾀｰﾝ名] AS パターン名
+ FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
+ WHERE [企業区分] = 0
+ AND [企業CD] < 0
+ ORDER BY [企業CD]
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+
+    /**
      * [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ]の取得処理。(パターン内容設定画面)
      *
      * @param string $patternId 取得対象のパターンID

@@ -38,7 +38,7 @@ class Fmf100Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.3.12';
+    const REVISION = '25.5.21';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 定期バッチ最大件数。 */
@@ -670,10 +670,12 @@ class Fmf100Controller extends BaseAspitSafetyController
         $requestData = $this->request->getData();
 
         $meisaiData = [];
+        $defaultPatternData = [];
         $dao = new Fmf100Dao($this);
         try {
             $this->logger->debug('Fmf100Controller->loadMeisaiDlPattern：DL／ULパターン一覧取得');
             $meisaiData = $dao->selectDlUlPatternSettingList();
+            $defaultPatternData = $dao->selectDefaultPatternSettingList();
 
             if (count($meisaiData) === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -686,7 +688,7 @@ class Fmf100Controller extends BaseAspitSafetyController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'meisaiData'));
+        $this->set(compact('resultCode', 'requestData', 'meisaiData', 'defaultPatternData'));
     }
 
     /**
