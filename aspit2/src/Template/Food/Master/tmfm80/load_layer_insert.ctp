@@ -1,6 +1,8 @@
 <?php
 //インポート
+use App\Common\Enum\UserType;
 use App\View\AspitFoodView;
+
 
 /**
  * 「APIクライアントマスタ」の新規登録レイヤのCTPファイル。
@@ -42,7 +44,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('clientName', 30, ['id' => 'clientName_loadLayerInsert']); ?>
+                        <?= $this->AspitFood->text('clientName_loadLayerInsert', 30, ['id' => 'clientName_loadLayerInsert']); ?>
                         (全角50文字以内)
                     </td>
                 </tr>
@@ -52,7 +54,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->radio('userType', ["企業"], ['value' => 0]); ?>
+                        <?php
+                        $userTypeList = [
+                            UserType::HONBU => '企業',
+                        ];
+                        ?>
+                        <?= $this->AspitFood->radio('userType_loadLayerInsert', $userTypeList, ['val' => UserType::HONBU]); ?>
                     </td>
                 </tr>
                 <tr>
@@ -63,7 +70,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <label>
-                            <?= $this->AspitFood->checkbox('useSales'); ?>
+                            <?= $this->AspitFood->checkbox('useSales_loadLayerInsert', ["value" => "sales"]); ?>
                             売上管理
                         </label>
                     </td>
@@ -75,6 +82,52 @@ use App\View\AspitFoodView;
                     登録
                 </div>
             </div>
+        </div>
+        <div id="detailAreaResult_loadLayerInsert" class="display-none">
+            <table id="criteriaTable_loadLayerInsert" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアント名称
+                    </td>
+                    <td>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        利用者区分
+                    </td>
+                    <td>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        利用機能
+                    </td>
+                    <td>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアントID
+                    </td>
+                    <td>
+
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアントシークレット
+                    </td>
+                    <td>
+
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

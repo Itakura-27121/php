@@ -323,7 +323,7 @@ function asToggleSearchBlock(vFlg) {
 //            aspit.scrollTop();
 //        }
 //    } else {
-        aspit.toggleSearchBlock(vFlg);
+    aspit.toggleSearchBlock(vFlg);
 //    }
 }
 
@@ -766,44 +766,22 @@ function asOnClick_loadLayerInsert() {
  */
 function afValidate_loadLayerInsert() {
     let $obj;
-    //コード：コードチェック(最大8桁)
-    $obj = $("#code_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "コード")) {
+    //クライアント名称:必須・最大長チェック(最大全角50桁)
+    $obj = $("#clientName_loadLayerInsert");
+    if (!aspit.validateNotEmpty($obj, "クライアント名称")) {
         return false;
     }
-    if (!aspit.validateNumericCode1($obj, "コード", 8)) {
+    if (!aspit.validateMaxLength($obj, "クライアント名称", 100)) {
         return false;
     }
 
-    //名称：最大長チェック(最大30桁)
+    //利用者区分：必須チェック
     $obj = $("#name_loadLayerInsert");
-    if (!aspit.validateMaxLength($obj, "名称", 30)) {
+    if (!aspit.validateNotEmpty($obj, "利用者区分")) {
         return false;
     }
 
-    //数量：数値チェック(整数8桁・最小値・最大値)
-    $obj = $("#amount_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "数量")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-        return false;
-    }
-
-    //倍率：数値チェック(整数4桁,小数3桁)
-    $obj = $("#rate_loadLayerInsert");
-    if (!aspit.validateNotEmpty($obj, "倍率")) {
-        return false;
-    }
-    if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-        return false;
-    }
-
-    //ファイル名：最大長チェック(最大100桁)
-    $obj = $("#fileName_loadLayerInsert");
-    if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-        return false;
-    }
+    //利用機能：必須チェック
 
     //チェックOK
     return true;
@@ -978,11 +956,10 @@ function as_loadLayerDetail(vData) {
  */
 function asOnClick_insertRecord() {
     asHideMainMessage();
-    //TODO：aspit.scrollTop() と afValidate_insertRecord() の実行順は設計に合わせて変更してもよい
+
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 入力内容を検証する
     if (!afValidate_insertRecord()) {
         return;
     }
@@ -992,7 +969,6 @@ function asOnClick_insertRecord() {
     isModified_meisaiForm = false;
 
     //登録実行
-    //TODO: このサンプルではレイヤのフォーム情報を送信する
     as_insertRecord(aspit.getFormData(layerForm_loadLayerInsert, null, null));
 }
 
@@ -1015,15 +991,13 @@ function afValidate_insertRecord() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_insertRecord(vData) {
-    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
+    $("#commandUpdate").addClass("display-none");
+    //明細Div・メッセージを非表示
+    $("#detailArea_loadLayerInsert").empty().hide();
     //メッセージを非表示
-    asHideMainMessage();
+    asHideLayerMessage();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertRecord"
@@ -1034,16 +1008,14 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            asShowLayerMessage(json.resultMessage);
+            $("#detailAreaResult_loadLayerInsert").removeClass("display-none");
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
@@ -1190,6 +1162,27 @@ function as_deleteRecord(vData) {
             aspit.closeLoadingWait();
         }
     });
+}
+
+//endregion
+//region
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessage(vMessage) {
+    $("#messageText_loadLayerInsert").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerInsert").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessage() {
+    $("#messageText_loadLayerInsert").empty();
+    $("#messageContainer_loadLayerInsert").addClass("display-none");
 }
 
 //endregion
