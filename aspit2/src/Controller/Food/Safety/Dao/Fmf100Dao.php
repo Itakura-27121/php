@@ -1842,7 +1842,7 @@ SELECT
  FROM [M_FDB商品情報条件設定_DLULﾊﾟﾀｰﾝ] WITH(NOLOCK)
  WHERE [企業区分] = 0
  AND [企業CD] < 0
- ORDER BY [ﾊﾟﾀｰﾝID]
+ ORDER BY [企業CD]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
