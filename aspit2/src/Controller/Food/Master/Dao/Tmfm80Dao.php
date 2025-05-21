@@ -19,6 +19,7 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitPDOException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
@@ -238,28 +239,37 @@ SELECT
 ,[利用停止フラグ]
 ,[APIコール最終日時]
  FROM [M_APIクライアント] WITH(NOLOCK)
-WHERE [クライアント名称] LIKE :clientName
 SQL;
-        // 利用状況「全て」以外の場合は絞り込み
-        switch ($criteria['status']) {
-            case EnableFilter::ENABLE:
-                $sql .= <<<SQL_PARTS
- AND [利用停止フラグ] = 0
-SQL_PARTS;
-                break;
-            case EnableFilter::DISABLE:
-                $sql .= <<<SQL_PARTS
- AND [利用停止フラグ] = 1
-SQL_PARTS;
-                break;
-        }
-        $sql .= <<<SQL_PARTS
-SQL_PARTS;
-
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
-        $parameterInfoList->addStrValue('clientName', $this->formatToFuzzySearch($criteria['clientName']));
+
+        //条件リスト
+        $conditionList = [];
+
+        //--------------------
+        // クライアント名称
+        //--------------------
+        if ($this->notEmpty($criteria['protoName'])) {
+            $conditionList[] = '[クライアント名称] LIKE :clientName';
+            $parameterInfoList->addStrValue('clientName', $this->formatToFuzzySearch($criteria['clientName']));
+        }
+
+        //--------------------
+        // 利用状況
+        //--------------------
+        switch ($criteria['status']) {
+            case EnableFilter::ENABLE:
+                $conditionList[] = '[利用停止フラグ] = 0';
+                break;
+            case EnableFilter::DISABLE:
+                $conditionList[] = '[利用停止フラグ] = 1';
+                break;
+        }
+
+        if ($this->notEmpty($conditionList)) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditionList);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -559,36 +569,60 @@ SQL;
 
     //region insertメソッドでの利用を想定したサンプルメソッド
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_APIクライアント]存在チェック。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function selectExistsAPIClient(array $requestData): bool
+    {
+        //テーブルロック
+        $sql = 'SELECT * FROM [M_APIクライアント] WITH (TABLOCKX)';
+        $stmt = $this->prepare($sql);
+        $stmt->selectExistData();
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+ FROM [M_APIクライアント]
+WHERE [クライアント名称] = :clientName
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientName', $requestData['clientName_loadLayerInsert']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_APIクライアント]のレコード登録処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_APIクライアント].[更新日付]
+     * @return string $clientId    ランダム生成した文字列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecordApiClient(array $requestData, string $updateDateTime): string
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+INSERT INTO [M_APIクライアント]
+([クライアントID]
+,[クライアント名称]
+,[クライアントシークレット]
+,[利用者区分]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 )
  VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
+(:clientId
+,:clientName
+,:clientSecret
+,:userType
 ,:logonUserId
 ,:updateDateTime
 );
@@ -596,16 +630,70 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
+        $stmt->bindStrValue('clientName', $requestData['clientName_loadLayerInsert']);
+        $stmt->bindStrValue('clientSecret', $this->createRandomString(30));
+        $stmt->bindStrValue('userType', $requestData['userType_loadLayerInsert']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         //登録処理
-        return $stmt->executeSql();
+        while (True) {
+            try {
+                //clientId生成
+                $clientId = $this->createRandomString(30);
+                $stmt->bindStrValue('clientId', $clientId);
+
+                //INSERT実行
+                $stmt->executeSql();
+
+                //正常終了時、ループを抜ける
+                break;
+            } catch (AspitPDOException $pdoEx) {
+                if ($pdoEx->getCode() !== CODE_SQL_DUPLICATE_KEY) {
+                    //主キー重複以外の場合例外スロー
+                    throw $pdoEx;
+                }
+            }
+        }
+        return $clientId;
+    }
+
+    /**
+     * [M_APIクライアント利用機能]のレコード登録処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_APIクライアント].[更新日付]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecordApiClientUtilizationFeatures(array $requestData, string $updateDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_APIクライアント利用機能]
+([クライアントID]
+,[利用機能]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+ VALUES
+(:clientId
+,:utilizationFeature
+,:logonUserId
+,:updateDateTime
+);
+SQL;
+        //画面で選択した利用機能の回数INSERT
+        foreach ($requestData['utilizationFeatures'] as $utilizationFeature) {
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('utilizationFeature', $utilizationFeature);
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //登録処理
+            $stmt->executeSql();
+        }
     }
     //endregion
 
@@ -1413,4 +1501,20 @@ SQL;
         return [$fileName, $filePath];
     }
     //endregion
+
+    /**
+     * ランダム文字列生成 (英数字)。
+     *
+     * @param int $length 長さ
+     * @return string ランダム文字列
+     */
+    public function createRandomString(int $length): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $r_str = null;
+        for ($i = 0; $i < $length; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
 }

@@ -9,6 +9,7 @@ namespace App\Controller\Food\Master;
 //インポート
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDuplicateException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -45,7 +46,7 @@ class Tmfm80Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '2025.5.16';
+    const REVISION = '25.5.16';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -93,7 +94,6 @@ class Tmfm80Controller extends BaseAspitMasterController
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm80', 'loadMeisai');
-            $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'tmfm80', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tmfm80', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tmfm80', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'tmfm80', 'insertRecord');
@@ -173,17 +173,14 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function loadLayerInsert()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('新規登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm80Controller->loadLayerInsert：新規登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $dao = new Tmfm80Dao($this);
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
             $settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
@@ -193,7 +190,6 @@ class Tmfm80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'settingList'));
     }
 
@@ -235,29 +231,32 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function insertRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録処理');
         $this->logger->debug('Tmfm80Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        // 利用機能を1つの配列にまとめる　※今後利用機能が増えたら、ここに追加すると画面でチェックした項目はすべてINSERTされる
+        $requestData += ['utilizationFeatures' => [$requestData['useSales_loadLayerInsert']]];
         $dao = new Tmfm80Dao($this);
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                // M_APIクライアント.クライアント名称 重複チェック(テーブルロック有)
+                if ($dao->selectExistsAPIClient($requestData)) {
+                    throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
+                }
+                // M_APIクライアント INSERT実行
+                $requestData += ['clientId' => $dao->insertRecordApiClient($requestData, $updateDateTime)];
+                // M_APIクライアント利用機能 INSERT実行
+                $dao->insertRecordApiClientUtilizationFeatures($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
-
             $this->logger->debug('Tmfm80Controller->insertRecord：登録処理成功');
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->insertRecord：登録処理エラー', $e);
             $resultCode = $e->getCode();
