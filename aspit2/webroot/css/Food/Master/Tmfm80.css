@@ -104,7 +104,19 @@
 
 #criteriaTable_loadLayerInsert span {
     display: inline-block;
-    margin-top: 5px;
+    margin: 5px;
+}
+
+#result_detailArea_loadLayerInsert #criteriaTable_loadLayerInsert tr td:first-child {
+    width: 30%;
+}
+
+/*利用ユーザ設定*/
+#actionOpen_popupUserMaster_loadLayerInsert {
+    width: 140px;
+    height: 25px;
+    margin-top: 15px;
+    border-color: #ea5c52;
 }
 
 /*endregion*/
@@ -120,7 +132,7 @@
 #actionOpen_popupUserMaster {
     width: 120px;
     height: 15px;
-    display: inline-block;
+    border-color: #ea5c52;
 }
 
 #criteriaTable_loadLayerDetail tr td:first-child {
@@ -144,7 +156,7 @@
 
 #criteriaTable_loadLayerDetail span {
     display: inline-block;
-    margin-top: 5px;
+    margin: 5px 0;
 }
 
 /*endregion*/

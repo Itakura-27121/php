@@ -45,14 +45,10 @@ function truncateText(string $text): string
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="clientName">
-                        <span class="link-text" data-row-number="<?php /*$row['行番号']*/ ?>">
-                            <?= h($row['クライアント名称']) ?>
-                        </span>
+                        <span class="link-text" data-client-id="<?= $row['クライアントID'] ?>"><?= h($row['クライアント名称']) ?></span>
                     </td>
                     <td class="clientId">
-                        <span class="link-text" data-row-number="<?php /*$row['行番号']*/ ?>">
-                            <?= truncateText($row['クライアントID']) ?>
-                        </span>
+                        <span class="link-text" data-client-id="<?= $row['クライアントID'] ?>"><?= truncateText($row['クライアントID']) ?></span>
                     </td>
                     <td class="LastAPICall">
                         <span><?= h($row['APIコール最終日時']) ?></span>
