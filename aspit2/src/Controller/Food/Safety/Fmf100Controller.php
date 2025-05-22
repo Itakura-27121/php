@@ -677,7 +677,8 @@ class Fmf100Controller extends BaseAspitSafetyController
             $meisaiData = $dao->selectDlUlPatternSettingList();
             $defaultPatternData = $dao->selectDefaultPatternSettingList();
 
-            if (count($meisaiData) === 0) {
+            //運用的にASPIT標準パターンは必ず存在するが、念のためメッセージ表示判定は行う
+            if (count($meisaiData) + count($defaultPatternData) === 0) {
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
