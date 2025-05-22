@@ -14,6 +14,7 @@ use Exception;
  *
  * @category Validator
  * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
+ * @method validator(string $value)
  */
 class NStringValidator extends WebApiValidator
 {
@@ -96,6 +97,7 @@ class NStringValidator extends WebApiValidator
         //改行をCrLfに統一
         $value = str_replace("\n", "\r\n", str_replace("\r\n", "\n", $value));
         $array = str_split($value);
+        $count = 0;
         foreach ($array as $char) {
             $codePoint = mb_ord($char, 'UTF-8');
             if (($codePoint >= 0x0 && $codePoint < 0x81) || ($codePoint === 0xf8f0) || ($codePoint >= 0xff61 && $codePoint < 0xffa0) || ($codePoint >= 0xf8f1 && $codePoint < 0xf8f4)) {
