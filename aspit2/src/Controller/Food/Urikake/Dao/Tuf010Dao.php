@@ -22,6 +22,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 24.10.10 V2A9-1056 売掛照合と買掛照合のPHP化対応（s-1333） 新規作成 by 森口・高柳
  * @version  Rev 25.1.28 V2A9-868 納品明細書の改正電子帳簿保存法対応（s-1257）by メーダーヴィ
  * @version  Rev 25.4.28 V2A9-1224 help-13740 売掛照合で違算消込ができずステータスが変わる by 高柳
+ * @version  Rev 25.5.15 V2A9-1235 売掛照合と買掛照合で差がある（help-13799） by 高柳
  */
 class Tuf010Dao extends BaseAspitFoodDao
 {
