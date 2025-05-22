@@ -6,11 +6,15 @@ declare(strict_types=1);
 
 namespace App\Controller\WebApi\Validator;
 
+//インポート
+use Exception;
+
 /**
  * 数値文字列のリクエストデータ検査処理クラス。
  *
  * @category Validator
  * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
+ * @method validator(string $value)
  */
 class NumericValidator extends WebApiValidator
 {
@@ -67,14 +71,12 @@ class NumericValidator extends WebApiValidator
 
         // 数値妥当性検査
         if (is_numeric($value)) {
-            if (strlen($value) > $this->maxLength) {
-                return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, $this->name, "半角{$this->maxLength}文字");
-            }
+            return getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, $this->name);
         }
 
         //小数部桁数チェック
-        $strpos = strpos($value, '.');
-        $decDigit = $strpos === false ? 0 : strlen($value) - $strpos - 1;
+        $strPos = strpos($value, '.');
+        $decDigit = $strPos === false ? 0 : strlen($value) - $strPos - 1;
         if ($this->decDigit < $decDigit) {
             if ($this->decDigit === 0) {
                 return getAspitMessage(CODE_VALIDATE_ILLEGAL_DECIMAL, $this->name);
@@ -88,7 +90,7 @@ class NumericValidator extends WebApiValidator
             return getAspitMessage(CODE_VALIDATE_OUT_OF_MIN_VALUE, $this->name, $this->minValue);
         }
 
-        //最小値チェック
+        //最大値チェック
         if ($value - $this->maxValue > 0) {
             return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_VALUE, $this->name, $this->maxValue);
         }

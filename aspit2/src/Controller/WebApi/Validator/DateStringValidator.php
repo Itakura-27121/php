@@ -6,11 +6,15 @@ declare(strict_types=1);
 
 namespace App\Controller\WebApi\Validator;
 
+//インポート
+use Exception;
+
 /**
  * 日付文字列のリクエストデータ検査処理クラス。
  *
  * @category Validator
  * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
+ * @method validator(string $value)
  */
 class DateStringValidator extends WebApiValidator
 {
