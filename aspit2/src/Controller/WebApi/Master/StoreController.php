@@ -38,15 +38,16 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
+        $requestData += ['company_code' => '', 'business_category_code[]' => '', 'district_code[]' => '', 'store_code[]' => '', 'store_name' => '', 'analysis_group_code[]' => ''];
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
         //TODO: ロジックの実装が必要・下はサンプル
         $dao = new StoreDao($this);
         try {
-            $list = $dao->selectSample($requestData['store_name'], $requestData['company_code'], date_create_immutable()->format('Y-m-d'));
+            $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
             foreach ($list as $value) {
-                $listData[] = [$data = ['list' => ['company_code' => $value['企業CD'], 'store_code' => $value['店舗CD'], 'store_name' => $value['店舗名称'], 'store_name_katakana' => $value['店舗カナ名称'], 'business_category_code' => $value['業態CD'], 'district_code' => $value['地区CD'], 'store_type' => $value['店舗区分'], 'fc_owner_company_code' => $value['FCオーナー企業CD'], 'franchisor_company_code' => $value['FCザー企業CD']]]];
+                $listData[] = [$value['company_code'], $value['store_code'], $value['store_name'], $value['store_name_katakana'], $value['business_category_code'], $value['district_code'], $value['store_type'], $value['fc_owner_company_code'], $value['franchisor_company_code']];
             }
             $data = ['list' => $listData];
         } catch (AspitDatabaseException $e) {
