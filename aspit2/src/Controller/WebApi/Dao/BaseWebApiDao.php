@@ -48,6 +48,44 @@ abstract class BaseWebApiDao extends BaseAspitDao
     }
     //endregion
 
+    //region publicメソッド
+    /**
+     * 参照可店舗の存在チェック処理（『参照可否チェック』用）
+     *
+     * GET(単一)、PATCH、DELETEメソッドといったURLパスパラメータの企業CD、店舗CDの参照可否チェック用
+     *
+     * @param string $companyCode 企業CD
+     * @param string $storeCode   店舗CD
+     * @return bool 参照可店舗の有無
+     * @throws AspitDatabaseException データベースエラーの場合
+     */
+    public function selectExistsTenpoRecord(string $companyCode, string $storeCode): bool
+    {
+        //SQL構築
+        $sql = 'SELECT * FROM [M_店舗] WITH(NOLOCK)';
+        //条件リスト＆パラメータ情報
+        $conditionList = [];
+        $parameterInfoList = new ParameterInfoList();
+        //標準絞り込み
+        $conditionList[] = $this->getStandardCondition('[M_店舗]', 'prefix');
+        $this->addStandardConditionParam($parameterInfoList, 'prefix');
+        //企業CD
+        $conditionList[] = '[企業CD] = :companyCode';
+        $parameterInfoList->addIntValue('companyCode', $companyCode);
+        //店舗CD
+        $conditionList[] = '[店舗CD] = :store_code';
+        $parameterInfoList->addIntValue('store_code', $storeCode);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql . ' WHERE ' . implode(' AND ', $conditionList));
+        $stmt->bindParameterInfoList($parameterInfoList);
+
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
+    //endregion
+
     //region protectedメソッド
     /**
      * AspitWebApiAccessDataの返却
