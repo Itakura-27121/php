@@ -4,6 +4,7 @@ namespace App\Controller\WebApi\Validator;
 
 use App\Common\Exception\AspitWebApiException;
 use App\Common\Logger\AspitLogger;
+use Exception;
 
 
 /**
@@ -14,6 +15,10 @@ use App\Common\Logger\AspitLogger;
  */
 abstract class WebApiValidator
 {
+    /** @var string 検査対象の名前 */
+    protected $name;
+    /** @var callable|null カスタムバリデータ */
+    protected $customValidator;
 
     /**
      * サブクラスで実装するリクエストデータ検査処理。
@@ -21,7 +26,45 @@ abstract class WebApiValidator
      * @param array $requestData リクエストデータ
      * @return string 検査エラーメッセージ。正常時は空（''）を返却する。
      */
-    public abstract function validate(array $requestData): string;
+    public function validate(array $requestData): string
+    {
+        //値の取り出し
+        $data = array_key_exists($this->name, $requestData) ? $requestData[$this->name] : '';
+
+        if (is_array($data)) {
+            $array = $data;
+        } else {
+            $array = [$data];
+        }
+        $validator = $this->customValidator;
+
+        foreach ($array as $value) {
+            $result = $this->validateValue($value);
+            if ($result) {
+                return $result;
+            }
+            if (is_callable($validator)) {
+                //カスタムバリデータ
+                try {
+                    $result = $validator($value);
+                    if ($result > '') {
+                        return $result;
+                    }
+                } catch (Exception $e) {
+                    return $e->getMessage();
+                }
+            }
+        }
+        return '';
+    }
+
+    /**
+     * データ検査処理。
+     *
+     * @param string $value データ
+     * @return string 検査エラーメッセージ。正常時は空（''）を返却する。
+     */
+    protected abstract function validateValue(string $value): string;
 
     /**
      * WebAPI向けの一括パラメータ検査の実行。
