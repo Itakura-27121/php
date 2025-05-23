@@ -38,19 +38,29 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $requestData += ['company_code' => '', 'business_category_code[]' => '', 'district_code[]' => '', 'store_code[]' => '', 'store_name' => '', 'analysis_group_code[]' => ''];
+        $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => []];
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
-        //TODO: ロジックの実装が必要・下はサンプル
         $dao = new StoreDao($this);
         try {
             $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
-            foreach ($list as $value) {
-                $listData[] = [$value['company_code'], $value['store_code'], $value['store_name'], $value['store_name_katakana'], $value['business_category_code'], $value['district_code'], $value['store_type'], $value['fc_owner_company_code'], $value['franchisor_company_code']];
-            }
-            $data = ['list' => $listData];
+            $listData = array_map(function ($value) {
+                return [
+                    "company_code"            => $value['company_code'],
+                    "store_code"              => $value['store_code'],
+                    "store_name"              => $value['store_name'],
+                    "store_name_katakana"     => $value['store_name_katakana'],
+                    "business_category_code"  => $value['business_category_code'],
+                    "district_code"           => $value['district_code'],
+                    "store_type"              => $value['store_type'],
+                    "fc_owner_company_code"   => $value['fc_owner_company_code'],
+                    "franchisor_company_code" => $value['franchisor_company_code']
+                ];
+            }, $list);
+            $data = ["list" => $listData];
         } catch (AspitDatabaseException $e) {
+            //TODO: エラー処理は後から実装する
         }
         //JSONで結果返却
         $this->autoRender = false;
