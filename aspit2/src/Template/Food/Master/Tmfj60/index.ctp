@@ -157,9 +157,28 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        ■店舗単位<br>売上データを店舗単位で出力します<br>
-        <br>
-        ■企業単位<br>全店舗分の売上データを集計して出力します
+        出力単位によって出力可能項目・形式が異なります。<br>
+        &emsp;<br>
+        ■店舗単位<br>
+        &emsp;売上データを店舗単位で7項目まで出力できます<br>
+        &emsp;例）<br>
+        &emsp;-------<br>
+        &emsp;・店舗A<br>
+        &emsp;総売上：999,999<br>
+        &emsp;予算：999,999<br>
+        &emsp;-------<br>
+        &emsp;・店舗B<br>
+        &emsp;総売上：999,999<br>
+        &emsp;予算：999,999<br>
+        &emsp;-------<br>
+        &emsp;<br>
+        ■企業単位<br>
+        &emsp;全店舗分の売上データを集計して出力できます<br>
+        &emsp;例）<br>
+        &emsp;-------<br>
+        &emsp;全店売上：999,999<br>
+        &emsp;全店売上月累計：999,999<br>
+        &emsp;全店売上前年対比：999,999
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
