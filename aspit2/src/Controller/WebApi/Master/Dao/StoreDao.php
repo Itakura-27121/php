@@ -19,9 +19,9 @@ use App\Controller\WebApi\Dao\BaseWebApiDao;
  */
 class StoreDao extends BaseWebApiDao
 {
-    //region サンプルメソッド TODO: これ自体はいずれ削除する事
+    //region 店舗マスタ情報の取得メソッド TODO: これ自体はいずれ削除する事
     /**
-     * サンプルメソッド。
+     * 店舗マスタ情報の取得メソッド。
      *
      * @param string $storeName   店舗名称
      * @param string $companyCode 企業CD
@@ -59,19 +59,41 @@ SQL;
             $conditionList[] = '[企業CD] = :companyCode';
             $parameterInfoList->addStrValue('companyCode', $requestData['company_code']);
         }
+
         //業態CD絞り込み
+        if (!empty($requestData['business_category_code']) && is_array($requestData['business_category_code'])) {
+            $businessCategoryCodes = $requestData['business_category_code'];
+            $paramList = [];
+            for ($i = 0; $i < count($businessCategoryCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramList[] = ":business_category_code_" . $paddedIndex;
+                $parameterInfoList->addStrValue('business_category_code_' . $paddedIndex, $businessCategoryCodes[$i]);
+            }
+            $conditionList[] = '業態CD IN (' . implode(', ', $paramList) . ')';
+        }
+
         //地区CD絞り込み
+        if (!empty($requestData['district_code']) && is_array($requestData['district_code'])) {
+            $districtCodes = $requestData['district_code'];
+            $paramList = [];
+            for ($i = 0; $i < count($districtCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramList[] = ":district_code_" . $paddedIndex;
+                $parameterInfoList->addStrValue('district_code_' . $paddedIndex, $districtCodes[$i]);
+            }
+            $conditionList[] = '地区CD IN (' . implode(', ', $paramList) . ')';
+        }
+
         //店舗CD絞り込み
         if (!empty($requestData['store_code']) && is_array($requestData['store_code'])) {
             $storeCodes = $requestData['store_code'];
-            if (count($storeCodes) > 0) {
-                $paramList = [];
-                for ($i = 0; $i < count($storeCodes); $i++) {
-                    $paramList[] = ":store_code_" . $i;
-                    $parameterInfoList->addStrValue('store_code_' . $i, $storeCodes[$i]);
-                }
-                $conditionList[] = '店舗CD IN (' . implode(', ', $paramList) . ')';
+            $paramList = [];
+            for ($i = 0; $i < count($storeCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramList[] = ":store_code_" . $paddedIndex;
+                $parameterInfoList->addStrValue('store_code_' . $paddedIndex, $storeCodes[$i]);
             }
+            $conditionList[] = '店舗CD IN (' . implode(', ', $paramList) . ')';
         }
 
         //店舗名称絞り込み
@@ -81,6 +103,8 @@ SQL;
         }
 
         //分析グループCD絞り込み
+
+        //閉店起点日絞り込み
 
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
