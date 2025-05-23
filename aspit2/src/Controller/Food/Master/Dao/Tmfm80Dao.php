@@ -336,10 +336,10 @@ SELECT
 ,[M_APIクライアント].[クライアントシークレット]
 ,[M_APIクライアント].[利用停止フラグ]
 ,FORMAT([M_APIクライアント].[APIコール最終日時], 'yyyy/MM/dd HH:mm:ss') AS [APIコール最終日時]
-,COUNT([M_APIユーザ].[APIユーザID]) AS クライアント利用ユーザ数
+,(SELECT COUNT(*)
+    FROM [M_APIユーザ] WITH(NOLOCK)
+   WHERE [M_APIユーザ].[クライアントID] = [M_APIクライアント].[クライアントID])AS クライアント利用ユーザ数
   FROM [M_APIクライアント] WITH(NOLOCK)
- LEFT JOIN [M_APIユーザ] WITH(NOLOCK)
-        ON [M_APIクライアント].[クライアントID] = [M_APIユーザ].[クライアントID]
  WHERE [M_APIクライアント].[クライアントID] = :clientId
  GROUP BY
  [M_APIクライアント].[クライアント名称]
@@ -448,19 +448,18 @@ SQL;
     //region updateメソッドで使用するメソッド群
 
     /**
-     * [M_APIクライアント]の更新チェックと行ロック
-     *
+     * [M_APIクライアント]更新チェックと行ロック
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function validateUpdateDateTime(array $requestData, string $createDateTime): bool
+    public function validateUpdateDateTime_APIClint(array $requestData, string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [更新日付]
+SELECT *
   FROM [M_APIクライアント] WITH(ROWLOCK)
  WHERE [クライアントID] = :clientId
    AND [更新日付] < :createDateTime
@@ -475,7 +474,73 @@ SQL;
     }
 
     /**
-     * [M_APIクライアント]のレコード更新処理。
+     * [M_APIクライアント利用機能]更新チェックと行ロック
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime 作成日時
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function validateUpdateDateTime_APIClientUtilizationFeature(array $requestData, string $createDateTime): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+  FROM [M_APIクライアント利用機能] WITH(ROWLOCK)
+ WHERE [クライアントID] = :clientId
+   AND [更新日付] < :createDateTime
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_APIユーザ]更新チェックと行ロック
+     *
+     * 紐づくデータが無いとき、trueを返す
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $createDateTime 作成日時
+     * @return bool
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function validateUpdateDateTime_APIUser(array $requestData, string $createDateTime): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+  FROM [M_APIユーザ] WITH(NOLOCK)
+ WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+
+        if ($stmt->selectExistData()) {
+            //SQL構築
+            $sql = <<<SQL
+SELECT *
+  FROM [M_APIユーザ] WITH(ROWLOCK)
+ WHERE [クライアントID] = :clientId
+   AND [更新日付] < :createDateTime
+SQL;
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('createDateTime', $createDateTime);
+
+            return $stmt->selectExistData();
+        }
+        return true;
+    }
+
+    /**
+     * [M_APIクライアント]の利用停止フラグ更新処理。
      *
      *
      * @param array  $requestData    画面からのリクエストデータ
@@ -489,46 +554,161 @@ SQL;
         $sql = <<<SQL
 UPDATE [M_APIクライアント]
 SET
- [利用停止フラグ] = 1 - [利用停止フラグ]
+ [利用停止フラグ] = :status
 ,[更新日付] = :updateDateTime
 WHERE クライアントID = :clientId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('status', $requestData['suspend'] == 'true' ? 0 : 1);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('clientId', $requestData['clientId']);
         //更新処理
         return $stmt->executeSql();
     }
+
+    /**
+     * [M_APIクライアント]のクライアントシークレット再生成処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordClientSecret(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_APIクライアント]
+SET
+ [クライアントシークレット] = :clientSecret
+,[更新日付] = :updateDateTime
+WHERE クライアントID = :clientId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientSecret', $this->createClientSecret());
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //更新処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_APIクライアント]のクライアント名称更新処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordClientName(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_APIクライアント]
+SET
+ [クライアント名称] = :clientName
+,[更新日付] = :updateDateTime
+WHERE クライアントID = :clientId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientName', $requestData['clientName']);
+        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //更新処理
+        return $stmt->executeSql();
+    }
+
+    /**
+     * [M_APIクライアント利用機能]の更新処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteInsertRecordUtilizationFeatures(array $requestData, string $updateDateTime)
+    {
+        //DELETE
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_APIクライアント利用機能]
+ WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //SQL実行
+        $stmt->executeSql();
+
+        //INSERT
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [M_APIクライアント利用機能]
+([クライアントID]
+,[利用機能]
+,[ﾕｰｻﾞID]
+,[更新日付]
+)
+ VALUES
+(:clientId
+,:utilizationFeature
+,:logonUserId
+,:updateDateTime
+);
+SQL;
+        //画面で選択した利用機能の回数INSERT
+        foreach ($requestData['utilizationFeatures'] as $utilizationFeature) {
+            if ($utilizationFeature == '') {
+                continue;
+            }
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('utilizationFeature', $utilizationFeature);
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
+
+            //登録処理
+            $stmt->executeSql();
+        }
+    }
     //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+    //region insertメソッドで使用するメソッド群
     /**
      * [M_APIクライアント]存在チェック。
      *
      *
      * @param array $requestData 画面からのリクエストデータ
+     * @param bool  $tableLock   true:テーブルロック有 false:テーブルロック無
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsAPIClient(array $requestData): bool
+    public function selectExistsAPIClient(array $requestData, bool $tableLock): bool
     {
-        //テーブルロック
-        $sql = 'SELECT * FROM [M_APIクライアント] WITH (TABLOCKX)';
-        $stmt = $this->prepare($sql);
-        $stmt->selectExistData();
-
+        if ($tableLock) {
+            //テーブルロック
+            $sql = 'SELECT * FROM [M_APIクライアント] WITH (TABLOCKX)';
+            $stmt = $this->prepare($sql);
+            $stmt->selectExistData();
+        }
         //SQL構築
         $sql = <<<SQL
 SELECT TOP 1 *
  FROM [M_APIクライアント]
 WHERE [クライアント名称] = :clientName
 SQL;
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientName', $requestData['clientName_loadLayerInsert']);
+        $stmt->bindStrValue('clientName', $requestData['clientName']);
 
         return $stmt->selectExistData();
     }
@@ -539,7 +719,7 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [M_APIクライアント].[更新日付]
-     * @return string $clientId    ランダム生成した文字列
+     * @return string ランダム生成した文字列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertRecordApiClient(array $requestData, string $updateDateTime): string
@@ -547,7 +727,7 @@ SQL;
         //クライアントID生成
         $clientId = '';
         for ($xIdx = 0; $clientId == '' && $xIdx < 10; $xIdx++) {
-            $clientId = $this->createRandomString();
+            $clientId = $this->createClientId();
 
             //SQL構築
             $sql = <<<SQL
@@ -582,9 +762,9 @@ SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
             $stmt->bindStrValue('clientId', $clientId);
-            $stmt->bindStrValue('clientName', $requestData['clientName_loadLayerInsert']);
-            $stmt->bindStrValue('clientSecret', $this->createRandomString());
-            $stmt->bindStrValue('userType', $requestData['userType_loadLayerInsert']);
+            $stmt->bindStrValue('clientName', $requestData['clientName']);
+            $stmt->bindStrValue('clientSecret', $this->createClientSecret());
+            $stmt->bindStrValue('userType', $requestData['userType']);
             $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
@@ -609,10 +789,11 @@ SQL;
      *
      *
      * @param array  $requestData    画面からのリクエストデータ
+     * @param string $clientId       クライアントID
      * @param string $updateDateTime [M_APIクライアント].[更新日付]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecordApiClientUtilizationFeatures(array $requestData, string $updateDateTime)
+    public function insertRecordApiClientUtilizationFeatures(array $requestData, string $clientId, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -636,7 +817,7 @@ SQL;
             }
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('clientId', $clientId);
             $stmt->bindStrValue('utilizationFeature', $utilizationFeature);
             $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -650,36 +831,41 @@ SQL;
      * 登録結果表示用 [M_APIクライアント]
      *
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param string $clientId クライアントID
      * @return array
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectAPIClient(array $requestData): array
+    public function selectAPIClient(string $clientId): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT *
+SELECT
+ [クライアント名称]
+,[利用者区分]
+,[クライアントID]
+,[クライアントシークレット]
+
  FROM [M_APIクライアント] WITH (NOLOCK)
 WHERE [クライアントID] = :clientId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('clientId', $clientId);
 
         return $stmt->selectFirstRow();
     }
 
     /**
-     * 登録結果表示用 [M_APIクライアント]
+     * 登録結果表示用 [M_APIクライアント利用機能]
      *
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param string $clientId クライアントID
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUtilizationFeature(array $requestData): array
+    public function selectUtilizationFeature(string $clientId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -692,11 +878,57 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('clientId', $clientId);
 
         return $stmt->selectFirstCol();
     }
 
+    //endregion
+
+    //region deleteメソッドで使用するメソッド群
+    /**
+     * 削除処理
+     *
+     * [M_APIユーザ]、[M_APIクライアント利用機能]、[M_APIクライアント]の順番で削除
+     *
+     * @param array $requestData 検索条件（画面からのリクエストデータ）
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteTable(array $requestData)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_APIユーザ]
+ WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //SQL実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_APIクライアント利用機能]
+ WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //SQL実行
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_APIクライアント]
+ WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        //SQL実行
+        $stmt->executeSql();
+    }
     //endregion
 
     //region previewメソッドでの利用を想定したサンプルメソッド
@@ -1504,18 +1736,37 @@ SQL;
     }
     //endregion
 
+    //region その他メソッド
     /**
-     * ランダム文字列生成 (英数字)。
+     * ランダム文字列生成 (クライアントID)。
      *
      * @return string ランダム文字列
      */
-    private function createRandomString(): string
+    private function createClientId(): string
     {
         $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
         $r_str = null;
-        for ($i = 0; $i < 30; $i++) {
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
             $r_str .= $str[rand(0, count($str) - 1)];
         }
         return $r_str;
     }
+
+    /**
+     * ランダム文字列生成 (クライアントシークレット)。
+     *
+     * @return string ランダム文字列
+     */
+    private function createClientSecret(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
+    //endregion
 }

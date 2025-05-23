@@ -41,7 +41,7 @@ use App\Controller\Food\Master\Dao\Tmfm80Dao;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 class Tmfm80Controller extends BaseAspitMasterController
 {
@@ -99,6 +99,7 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tmfm80', 'loadLayerDetail');
             $this->addJsUrlParameter('URL_INSERT_RECORD', 'tmfm80', 'insertRecord');
             $this->addJsUrlParameter('URL_UPDATE_RECORD_STATUS', 'tmfm80', 'updateRecordStatus');
+            $this->addJsUrlParameter('URL_UPDATE_RECORD_CLIENT_SECRET', 'tmfm80', 'updateRecordClientSecret');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'tmfm80', 'updateRecord');
             $this->addJsUrlParameter('URL_DELETE_RECORD', 'tmfm80', 'deleteRecord');
 
@@ -178,21 +179,10 @@ class Tmfm80Controller extends BaseAspitMasterController
         $this->logger->operation('新規登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm80Controller->loadLayerInsert：新規登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理
-        $dao = new Tmfm80Dao($this);
-        $settingList = [];
-
-        try {
-            $settingList = $dao->selectSettingList();
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfm80Controller->loadLayerInsert：新規登録レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
+        $resultCode = CODE_SUCCESSFUL;
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode'));
     }
 
     /**
@@ -211,6 +201,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         $settingList = [];
 
         try {
+            //TODO 変数名変更
             $settingList = $dao->selectDetailList($requestData);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -235,31 +226,31 @@ class Tmfm80Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         //nullの可能性があるcheckboxはデフォルト値設定
-        $requestData += ['useSales_loadLayerInsert' => ''];
+        $requestData += ['useSales' => ''];
         // 利用機能を1つの配列にまとめる　※今後利用機能が増えたら、ここに追加すると画面でチェックした項目はすべてINSERTされる
-        $requestData += ['utilizationFeatures' => [$requestData['useSales_loadLayerInsert']]];
+        $requestData += ['utilizationFeatures' => [$requestData['useSales']]];
         $resultData = [];
         $dao = new Tmfm80Dao($this);
 
         //・登録処理
         try {
             //・トランザクションテーブルへの登録
-            $requestData = $this->transaction(function () use ($dao, $requestData) {
+            $clientId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 // M_APIクライアント.クライアント名称 重複チェック(テーブルロック有)
-                if ($dao->selectExistsAPIClient($requestData)) {
+                if ($dao->selectExistsAPIClient($requestData, true)) {
                     throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
                 }
                 // M_APIクライアント INSERT実行
-                $requestData += ['clientId' => $dao->insertRecordApiClient($requestData, $updateDateTime)];
+                $clientId = $dao->insertRecordApiClient($requestData, $updateDateTime);
                 // M_APIクライアント利用機能 INSERT実行
-                $dao->insertRecordApiClientUtilizationFeatures($requestData, $updateDateTime);
-                return $requestData;
+                $dao->insertRecordApiClientUtilizationFeatures($requestData, $clientId, $updateDateTime);
+                return $clientId;
             });
             $this->logger->debug('Tmfm80Controller->insertRecord：登録処理成功');
             //画面表示用データ取得
-            $resultData = $dao->selectAPIClient($requestData);
-            $resultData['利用機能'] = implode(",", $dao->selectUtilizationFeature($requestData));
+            $resultData = $dao->selectAPIClient($clientId);
+            $resultData['利用機能'] = implode(",", $dao->selectUtilizationFeature($clientId));
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
         } catch (AspitException $e) {
@@ -273,14 +264,14 @@ class Tmfm80Controller extends BaseAspitMasterController
     }
 
     /**
-     * 更新処理。
+     * 利用停止フラグ更新処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm80/updateRecordStatus で呼ばれる。
      */
     public function updateRecordStatus()
     {
-        $this->logger->operation('更新処理');
-        $this->logger->debug('Tmfm80Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->operation('利用停止フラグ更新処理');
+        $this->logger->debug('Tmfm80Controller->updateRecordStatus：利用停止フラグ更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -293,7 +284,7 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime($requestData, $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIClint($requestData, $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
                 //更新
@@ -304,10 +295,60 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
 
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、" . ($requestData['suspend'] == "true" ? "利用再開" : "利用停止") . "が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = "「他のユーザによりデータが削除または変更されているため、利用停止が行えませんでした。」";
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * クライアントシークレット再生成処理処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfm80/updateRecordClientSecret で呼ばれる。
+     */
+    public function updateRecordClientSecret()
+    {
+        $this->logger->operation('クライアントシークレット再生成処理');
+        $this->logger->debug('Tmfm80Controller->updateRecordStatus：クライアントシークレット再生成処理処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmfm80Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIClint($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //更新
+                return $dao->updateRecordClientSecret($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Tmfm80Controller->updateRecord：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "「他のユーザによりデータが削除または変更されているため、クライアントシークレットの再生成が行えませんでした。」";
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
         }
 
         //・JSON形式で結果返却
@@ -321,40 +362,49 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function updateRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Tmfm80Controller->updateRecord：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
+        //nullの可能性があるcheckboxはデフォルト値設定
+        $requestData += ['useSales' => ''];
+        // 利用機能を1つの配列にまとめる　※今後利用機能が増えたら、ここに追加すると画面でチェックした項目はすべてupdateされる
+        $requestData += ['utilizationFeatures' => [$requestData['useSales']]];
         $dao = new Tmfm80Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfm80Controller->updateRecord：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                // M_APIクライアント.クライアント名称 重複チェック(テーブルロック無)
+                if ($dao->selectExistsAPIClient($requestData, false)) {
+                    throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
+                }
+                //M_APIクライアント 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIClint($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //M_APIクライアント利用機能 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIClientUtilizationFeature($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                // M_APIクライアント UPDATE実行
+                $clientId = $dao->updateRecordClientName($requestData, $updateDateTime);
+                // M_APIクライアント利用機能 UPDATE実行
+                $dao->deleteInsertRecordUtilizationFeatures($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfm80Controller->updateRecord：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfm80Controller->updateRecord：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmfm80Controller->updateRecord：更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、更新が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -372,25 +422,39 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function deleteRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Tmfm80Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $createDateTime = $requestData['createDateTime'];
         $dao = new Tmfm80Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //更新チェックと行ロックの取得
+                //M_APIクライアント 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIClint($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //M_APIクライアント利用機能 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIClientUtilizationFeature($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //M_APIユーザ 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIUser($requestData, $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                return $dao->deleteTable($requestData);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
