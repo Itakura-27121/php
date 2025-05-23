@@ -37,7 +37,6 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUpdateRecord" class="text-button command-button command-important display-none">更新</li>
 
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>

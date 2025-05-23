@@ -7,6 +7,7 @@
 /*global URL_LOAD_LAYER_INSERT: false */
 /*global URL_LOAD_LAYER_DETAIL: false */
 /*global URL_INSERT_RECORD: false */
+/*global URL_UPDATE_RECORD_STATUS: false */
 /*global URL_UPDATE_RECORD: false */
 /*global URL_DELETE_RECORD: false */
 /*global layerForm_loadLayerInsert: false */
@@ -65,19 +66,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //レイヤ表示（コマンドリスト）
                 asOnClick_loadLayerInsert();
                 break;
-            case "commandUpdateRecord":
-                //更新（コマンドリスト）
-                asOnClick_updateRecord();
-                break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
@@ -100,12 +88,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case "loadMeisai_preview":
-                //データ出力（明細部）
-                //TODO: 明細部の帳票出力実装時、以下のような感じのメソッドで呼ぶこと
-                //asOnClick_meisaiPreview();
-                asShowMainMessage("データ出力を使う場合、asOnClick_meisaiPreview()のようなメソッドを呼ぶように要修正");
-                break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "first");
@@ -122,13 +104,9 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case "loadMeisai_toggleOn":
-                //ページ内全選択（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", true);
-                break;
-            case "loadMeisai_toggleOff":
-                //ページ内全選択解除（明細部）
-                $(meisaiForm).find("input.delete").prop("checked", false);
+            case"actionUpdateStatus_loadLayerDetail":
+                //利用停止/再開(loadLayerDetail)
+                asOnClick_updateRecordStatus($(this).data("client-id"));
                 break;
 
         }
@@ -200,6 +178,11 @@ function afOnloadOnce() { // jshint ignore:line
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
         isModified_meisaiForm = true;
+    });
+
+    //明細部：リンク押下
+    $(document).on("click", "#detailTable_loadMeisai span.link-text", (event) => {
+        asOnClick_loadLayerDetail($(event.currentTarget).data("client-id"));
     });
 
     /*--------------------
@@ -747,14 +730,6 @@ function asOnClick_loadLayerInsert() {
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
     as_loadLayerInsert(aspit.getFormData(null, null, null));
 }
@@ -782,7 +757,17 @@ function afValidate_loadLayerInsert() {
     }
 
     //利用機能：必須チェック
-
+    $obj = document.getElementsByClassName("utilizationFeature");
+    let isChecked = false;
+    for (let i = 0; i < $obj.length; i++) {
+        if ($obj[i].checked) {
+            isChecked = true;
+        }
+    }
+    if (!isChecked) {
+        alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "利用機能"));
+        return false;
+    }
     //チェックOK
     return true;
 }
@@ -837,21 +822,14 @@ function as_loadLayerInsert(vData) {
 /**
  * loadLayerDetailボタン押下時処理。
  */
-function asOnClick_loadLayerDetail() {
+function asOnClick_loadLayerDetail(clientId) {
     asHideMainMessage();
     //一番上にスクロールさせる
     aspit.scrollTop();
 
-    //TODO: 必要ならば、確認メッセージ表示
-    //if (isModified_meisaiForm) {
-    //    if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-    //        return;
-    //    }
-    //}
-    //isModified_meisaiForm = false;
-
     //レイヤ表示
-    as_loadLayerDetail(aspit.getFormData(null, null, null));
+    const xMergeData = [{"name": "clientId", "value": clientId}];
+    as_loadLayerDetail(aspit.getFormData(meisaiForm, xMergeData));
 }
 
 /**
@@ -993,11 +971,10 @@ function afValidate_insertRecord() {
 function as_insertRecord(vData) {
     //処理待ち画像表示
     aspit.openLoadingWait();
-    $("#commandUpdate").addClass("display-none");
     //明細Div・メッセージを非表示
     $("#detailArea_loadLayerInsert").empty().hide();
     //メッセージを非表示
-    asHideLayerMessage();
+    asHideLayerMessageInsertLayer();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertRecord"
@@ -1008,18 +985,122 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowLayerMessage(json.resultMessage);
-            $("#detailAreaResult_loadLayerInsert").removeClass("display-none");
+            //メッセージ表示
+            asShowLayerMessageInsertLayer(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                $("#result_clientName_loadLayerInsert").html(aspit.lfToBr(json.resultData["クライアント名称"]));
+                $("#result_userType_loadLayerInsert").html(aspit.lfToBr(json.resultData["利用者区分"]));
+                $("#result_utilizationFeature_loadLayerInsert").html(aspit.lfToBr(json.resultData["利用機能"]));
+                $("#result_clientId_loadLayerInsert").html(aspit.lfToBr(json.resultData["クライアントID"]));
+                $("#result_clientSecret_loadLayerInsert").html(aspit.lfToBr(json.resultData["クライアントシークレット"]));
+                $("#result_detailArea_loadLayerInsert").removeClass("display-none");
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowLayerMessage(getAspitMessage(CODE_DB_ERROR));
+            //メッセージ表示
+            asShowLayerMessageInsertLayer(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessageInsertLayer(vMessage) {
+    $("#messageText_loadLayerInsert").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerInsert").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessageInsertLayer() {
+    $("#messageText_loadLayerInsert").empty();
+    $("#messageContainer_loadLayerInsert").addClass("display-none");
+}
+
+//endregion
+
+//region updateRecordStatus用の関数（更新処理）
+
+/**
+ * updateRecordStatusボタン押下時処理。
+ */
+function asOnClick_updateRecordStatus(clientId) {
+    asHideMainMessage();
+    //一番上にスクロールさせる
+    aspit.scrollTop();
+
+    if (!confirm(getAspitMessage(CODE_CONFIRM_UPDATE))) {
+        return;
+    }
+    isModified_meisaiForm = false;
+
+    //更新実行
+    const xMergeData = [{"name": "clientId", "value": clientId}];
+    as_updateRecordStatus(aspit.getFormData(meisaiForm, xMergeData));
+}
+
+/**
+ * 更新実行処理。
+ *
+ * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
+ */
+function as_updateRecordStatus(vData) {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#detailArea_loadLayerDetail").empty().hide();
+    //メッセージを非表示
+    asHideLayerMessageInsertLayer();
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "as_updateRecordStatus"
+        , url: URL_UPDATE_RECORD_STATUS
+        , data: vData
+        , success: json => { // 正常系処理
+            /**
+             * @typedef {Object} json
+             * @property {string} resultMessage
+             */
+            //メッセージ表示
+            asShowLayerMessageUpdateLayer(json.resultMessage);
+        }
+        , error: () => { // Ajaxエラー時処理
+            //Ajaxエラー
+            //メッセージ表示
+            asShowLayerMessageUpdateLayer(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: () => { // 共通後処理
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessageUpdateLayer(vMessage) {
+    $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerDetail").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessageUpdateLayer() {
+    $("#messageText_loadLayerDetail").empty();
+    $("#messageContainer_loadLayerDetail").addClass("display-none");
 }
 
 //endregion
@@ -1167,22 +1248,5 @@ function as_deleteRecord(vData) {
 //endregion
 //region
 
-/**
- * メッセージ表示ブロックに指定メッセージを表示する。
- *
- * @param vMessage 指定メッセージ
- */
-function asShowLayerMessage(vMessage) {
-    $("#messageText_loadLayerInsert").html(aspit.lfToBr(vMessage));
-    $("#messageContainer_loadLayerInsert").removeClass("display-none");
-}
-
-/**
- * メッセージ表示ブロックを非表示にする。
- */
-function asHideLayerMessage() {
-    $("#messageText_loadLayerInsert").empty();
-    $("#messageContainer_loadLayerInsert").addClass("display-none");
-}
 
 //endregion

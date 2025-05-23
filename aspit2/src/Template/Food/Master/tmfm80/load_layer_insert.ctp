@@ -44,7 +44,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('clientName_loadLayerInsert', 30, ['id' => 'clientName_loadLayerInsert']); ?>
+                        <?= $this->AspitFood->text('clientName_loadLayerInsert', 50, ['id' => 'clientName_loadLayerInsert']); ?>
                         (全角50文字以内)
                     </td>
                 </tr>
@@ -70,7 +70,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <label>
-                            <?= $this->AspitFood->checkbox('useSales_loadLayerInsert', ["value" => "sales"]); ?>
+                            <?= $this->AspitFood->checkbox('useSales_loadLayerInsert', ["value" => "sales", "class" => "utilizationFeature"]); ?>
                             売上管理
                         </label>
                     </td>
@@ -83,51 +83,46 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
-        <div id="detailAreaResult_loadLayerInsert" class="display-none">
+        <div id="result_detailArea_loadLayerInsert" class="display-none">
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">
                         クライアント名称
                     </td>
-                    <td>
-
-                    </td>
+                    <td id="result_clientName_loadLayerInsert"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         利用者区分
                     </td>
-                    <td>
-
-                    </td>
+                    <td id="result_userType_loadLayerInsert"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         利用機能
                     </td>
-                    <td>
-
-                    </td>
+                    <td id="result_utilizationFeature_loadLayerInsert"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         クライアントID
                     </td>
-                    <td>
-
-                    </td>
+                    <td id="result_clientId_loadLayerInsert"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         クライアントシークレット
                     </td>
-                    <td>
-
-                    </td>
+                    <td id="result_clientSecret_loadLayerInsert"></td>
                 </tr>
                 </tbody>
             </table>
+            <div class="flexbox-center">
+                <div class="text-button command-button" id="actionOpen_popupUserMaster_loadLayerInsert">
+                    利用ユーザ設定
+                </div>
+            </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>

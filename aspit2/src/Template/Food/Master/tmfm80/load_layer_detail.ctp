@@ -13,7 +13,6 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerDetail">
@@ -77,25 +76,25 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">クライアントID</td>
                     <td>
-                        <span>ABCDEFGHIJKLMNOPQRSTUVWXYZabcd</span>
+                        <span><?= h($settingList['クライアントID']) ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">クライアントシークレット</td>
                     <td>
-                        <span>ABCDEFGHIJKLMNOPQRSTUVWXYZabcd</span>
+                        <span><?= h($settingList['クライアントシークレット']) ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">利用状況</td>
                     <td>
-                        <span>利用中</span>
+                        <span><?= h($settingList['利用停止フラグ'] == 0 ? "利用中" : "利用停止中") ?></span>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">APIコール最終日時</td>
                     <td>
-                        <span>2025/04/01 12:00:00</span>
+                        <span><?= h($settingList['APIコール最終日時']) ?></span>
                     </td>
                 </tr>
                 <tr>
@@ -106,7 +105,7 @@ use App\View\AspitFoodView;
                         </div>
                     </td>
                     <td>
-                        <span>999</span>
+                        <span><?= h($settingList['クライアント利用ユーザ数']) ?></span>
                     </td>
                 </tr>
                 </tbody>
@@ -118,12 +117,21 @@ use App\View\AspitFoodView;
                     </li>
                 </ul>
                 <ul class="flexbox-flex-end">
-                    <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail">
-                        利用再開
-                    </li>
-                    <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail">
-                        削除
-                    </li>
+                    <?php if ($settingList['利用停止フラグ'] == 0): ?>
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail"
+                            data-client-id="<?= $settingList['クライアントID'] ?>">
+                            利用停止
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($settingList['利用停止フラグ'] == 1): ?>
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail"
+                            data-client-id="<?= $settingList['クライアントID'] ?>">
+                            利用再開
+                        </li>
+                        <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail">
+                            削除
+                        </li>
+                    <?php endif; ?>
                     <li class="text-button command-important command-button" id="actionUpdate_loadLayerDetail">
                         更新
                     </li>
