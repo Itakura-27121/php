@@ -11,7 +11,6 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
  * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -36,6 +35,11 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
+            <div class="flexbox-space-between">
+                <div id="actionResetCriteria_loadLayer" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
             <table id="criteriaTable_loadLayerInsert" class="criteria-table">
                 <tbody>
                 <tr>
@@ -44,7 +48,7 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <?= $this->AspitFood->text('clientName_loadLayerInsert', 50, ['id' => 'clientName_loadLayerInsert']); ?>
+                        <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer']); ?>
                         (全角50文字以内)
                     </td>
                 </tr>
@@ -59,7 +63,7 @@ use App\View\AspitFoodView;
                             UserType::HONBU => '企業',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('userType_loadLayerInsert', $userTypeList, ['val' => UserType::HONBU]); ?>
+                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU, 'id' => 'userType_loadLayer']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -70,7 +74,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <label>
-                            <?= $this->AspitFood->checkbox('useSales_loadLayerInsert', ["value" => "sales", "class" => "utilizationFeature"]); ?>
+                            <?= $this->AspitFood->checkbox('useSales', ["value" => "sales", "class" => "utilizationFeature_loadLayer"]); ?>
                             売上管理
                         </label>
                     </td>
@@ -90,36 +94,48 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">
                         クライアント名称
                     </td>
-                    <td id="result_clientName_loadLayerInsert"></td>
+                    <td id="result_clientName_loadLayer"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         利用者区分
                     </td>
-                    <td id="result_userType_loadLayerInsert"></td>
+                    <td id="result_userType_loadLayer"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         利用機能
                     </td>
-                    <td id="result_utilizationFeature_loadLayerInsert"></td>
+                    <td id="result_utilizationFeature_loadLayer"></td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         クライアントID
                     </td>
-                    <td id="result_clientId_loadLayerInsert"></td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_clientId_loadLayer"></span>
+                            <span id="copyTextClientId" class="copyText text-button command-button"
+                                  data-client-id="">コピー</span>
+                        </div>
+                    </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
                         クライアントシークレット
                     </td>
-                    <td id="result_clientSecret_loadLayerInsert"></td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_clientSecret_loadLayer"></span>
+                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                                  data-client-secret="">コピー</span>
+                        </div>
+                    </td>
                 </tr>
                 </tbody>
             </table>
             <div class="flexbox-center">
-                <div class="text-button command-button" id="actionOpen_popupUserMaster_loadLayerInsert">
+                <div class="text-button command-button" id="actionOpen_popupUserMaster_loadLayer">
                     利用ユーザ設定
                 </div>
             </div>

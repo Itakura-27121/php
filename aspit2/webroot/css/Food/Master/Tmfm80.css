@@ -112,11 +112,15 @@
 }
 
 /*利用ユーザ設定*/
-#actionOpen_popupUserMaster_loadLayerInsert {
+#result_detailArea_loadLayerInsert #actionOpen_popupUserMaster_loadLayer {
     width: 140px;
     height: 25px;
     margin-top: 15px;
     border-color: #ea5c52;
+}
+
+#detailArea_loadLayerInsert #actionResetCriteria_loadLayer {
+    margin-bottom: 5px;
 }
 
 /*endregion*/
@@ -129,7 +133,7 @@
 }
 
 /*レイヤ内の各種ボタン*/
-#actionOpen_popupUserMaster {
+#layerContainer_loadLayerDetail #actionOpen_popupUserMaster_loadLayer {
     width: 120px;
     height: 15px;
     border-color: #ea5c52;
@@ -141,7 +145,8 @@
 
 #actionUpdate_loadLayerDetail,
 #actionDelete_loadLayerDetail,
-#actionUpdateStatus_loadLayerDetail {
+#actionUpdateStatus_suspend_loadLayerDetail,
+#actionUpdateStatus_resume_loadLayerDetail {
     width: 75px;
     height: 40px;
     margin-top: 15px;
@@ -156,7 +161,29 @@
 
 #criteriaTable_loadLayerDetail span {
     display: inline-block;
-    margin: 5px 0;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#detailArea_loadLayerDetail #actionResetCriteria_loadLayer {
+    margin-bottom: 5px;
+}
+
+/*endregion*/
+
+/*region その他 */
+.copyText {
+    height: 15px;
+    width: 50px;
+    min-width: 50px;
+    margin-right: 20px;
+    border: 1px solid #ea5c52;
+}
+
+.copyTextContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 /*endregion*/

@@ -24,11 +24,6 @@ use App\View\AspitFoodView;
             </div>
         </div>
     </div>
-    <div class="flexbox-space-between">
-        <div id="actionResetCriteria" class="reset-criteria-button text-button">
-            <?= $this->AspitFood->resetIcon(); ?>入力リセット
-        </div>
-    </div>
     <?php /*▼▼▼ メッセージ表示ブロック ▼▼▼*/ ?>
     <div id="messageContainer_loadLayerDetail" class="display-none">
         <div class="flexbox-center">
@@ -39,6 +34,11 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetail', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerDetail">
+            <div class="flexbox-space-between">
+                <div id="actionResetCriteria_loadLayer" class="reset-criteria-button text-button">
+                    <?= $this->AspitFood->resetIcon(); ?>入力リセット
+                </div>
+            </div>
             <table id="criteriaTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
@@ -46,7 +46,7 @@ use App\View\AspitFoodView;
                         <span>クライアント名称</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     <td>
-                        <?= $this->AspitFood->text('clientName', 30, ['id' => 'clientName_loadLayerInsert']); ?>
+                        <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer']); ?>
                         (全角50文字以内)
                     </td>
                 </tr>
@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                             UserType::HONBU => '企業',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU]); ?>
+                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU, 'id' => 'userType_loadLayer']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -68,7 +68,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td>
                         <label>
-                            <?= $this->AspitFood->checkbox('useSales'); ?>
+                            <?= $this->AspitFood->checkbox('useSales', ["value" => "sales", "class" => "utilizationFeature_loadLayer"]); ?>
                             売上管理
                         </label>
                     </td>
@@ -76,13 +76,22 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label">クライアントID</td>
                     <td>
-                        <span><?= h($settingList['クライアントID']) ?></span>
+                        <div class="copyTextContainer">
+                            <span id="clientId_loadLayer"><?= h($settingList['クライアントID']) ?></span>
+                            <span id="copyTextClientId" class="copyText text-button command-button"
+                                  data-client-id="<?= $settingList['クライアントID'] ?>">コピー</span>
+                        </div>
+
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">クライアントシークレット</td>
                     <td>
-                        <span><?= h($settingList['クライアントシークレット']) ?></span>
+                        <div class="copyTextContainer">
+                            <span id="clientSecret_loadLayer"><?= h($settingList['クライアントシークレット']) ?></span>
+                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                                  data-client-secret="<?= $settingList['クライアントシークレット'] ?>">コピー</span>
+                        </div>
                     </td>
                 </tr>
                 <tr>
@@ -101,7 +110,7 @@ use App\View\AspitFoodView;
                     <td class="criteria-cell-label">
                         <div>
                             クライアント利用ユーザ数
-                            <span class="text-button command-button" id="actionOpen_popupUserMaster">利用ユーザ設定</span>
+                            <span class="text-button command-button" id="actionOpen_popupUserMaster_loadLayer">利用ユーザ設定</span>
                         </div>
                     </td>
                     <td>
@@ -112,23 +121,25 @@ use App\View\AspitFoodView;
             </table>
             <div class="flexbox-space-between">
                 <ul class="flexbox-flex-start">
-                    <li class="text-button command-important command-button" id="actionUpdateClientSecret_loadLayerDetail">
+                    <li class="text-button command-important command-button" id="actionUpdateClientSecret_loadLayerDetail"
+                        data-client-id="<?= $settingList['クライアントID'] ?>">
                         クライアントシークレット<br>再生成
                     </li>
                 </ul>
                 <ul class="flexbox-flex-end">
                     <?php if ($settingList['利用停止フラグ'] == 0): ?>
-                        <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail"
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_suspend_loadLayerDetail"
                             data-client-id="<?= $settingList['クライアントID'] ?>">
                             利用停止
                         </li>
                     <?php endif; ?>
                     <?php if ($settingList['利用停止フラグ'] == 1): ?>
-                        <li class="text-button command-important command-button" id="actionUpdateStatus_loadLayerDetail"
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_resume_loadLayerDetail"
                             data-client-id="<?= $settingList['クライアントID'] ?>">
                             利用再開
                         </li>
-                        <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail">
+                        <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail"
+                            data-client-id="<?= $settingList['クライアントID'] ?>">
                             削除
                         </li>
                     <?php endif; ?>
@@ -142,3 +153,10 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerDetail" value="<?= h($resultCode) ?>"/>
+
+<?php /*▼▼▼ Tmfm81遷移画面用フォーム ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(null, ['id' => 'tmfm81Form', 'type' => 'post', 'target' => 'windowTmfm81', 'url' => $this->Url->build(['controller' => 'tmfm81', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="clientId" value="<?= $settingList['クライアントID'] ?>">
+<?= $this->AspitFood->formEnd(); ?>
+<?php /*▲▲▲ Tmfm81遷移画面用フォーム ▲▲▲*/ ?>
