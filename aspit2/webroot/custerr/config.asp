@@ -41,7 +41,6 @@
 	'TOHOSV
 	CONST DB_CONNECTSTRING_ARPT = "Provider=SQLOLEDB;Persist Security Info=False;User ID=sa;Data Source=aspitdbdev2008;password=sa;Database=aspit"
 	DIM RPT_OUTPUT_PATH	'ＲＤＦ出力フォルダ
-'	RPT_OUTPUT_PATH = server.MapPath("/aspit/food") & "\rdf"
 	RPT_OUTPUT_PATH = server.MapPath("/temprdf")
 	CONST RDF_DIR = "D:\ASPIT\FOOD\rdf\"	'絶対パス 
 	Dim RPX_PATH	
@@ -52,17 +51,12 @@
 'アップロード、ダウンロード情報
 	'TOHOSV
 	CONST LOAD_DRIVE = "M:"
-''	CONST LOAD_NETWORKPATH = "\\tohosv\ftpdata"
 	CONST LOAD_NETWORKPATH = "\\aspitfsdev2008\ftpdata_Kaihatsu"
 	CONST LOAD_USER = "aspitfsdev2008\Administrator"				
 	CONST LOAD_PASSWORD = "aspit2006"
 	CONST LOAD_MAPPATH = "/aspit"
 	CONST LOAD_MAPPATH_2 = "/aspit2"
 	CONST ASPIT_TYPE = "1"					'01/12/27 miyagi
-''	CONST LOAD_USER = "aaa\f410"
-''	CONST LOAD_PASSWORD = ""
-''	CONST LOAD_MAPPATH = "/aspit"
-''	CONST ASPIT_TYPE = "1"					'01/12/27 miyagi
 
     CONST G_CON_SERVER_BUFFER_SIZE = 3900000 'DL時のバッファサイズ（Byte） ※IIS設定のASP/制限プロパティにある『応答バッファー処理の制限』の値を超えないこと
 
@@ -72,14 +66,11 @@
 
 'サーバー起動のVB実行ファイル先パス
 	'TOHOSV
-'	CONST SERVER_EXEPATH = "D:\tohowork\vb\execute_server\"
-'	CONST SERVER_EXEPATH = "C:\execute\"
 	CONST SERVER_EXEPATH = "C:\SRC\"
 	CONST SERVER_EXEPATH_ORDER = "C:\src\ORDER\"
 	CONST SERVER_EXEPATH_FDB = "FDB\" 'SERVER_EXEPATH以降のフォルダ
 
 	CONST PG_KANSHI = "ON"			'操作監視履歴書込みＯＮ
-'	CONST PG_KANSHI = "OFF"			'操作監視履歴書込みＯＦＦ
 
 	'Rev 9.4.16 メールサーバーIPアドレス
 	CONST MAIL_SV_ADDRESS = "192.168.99.246"
@@ -128,8 +119,5 @@
 	'**************************************************************
 '共通グローバル変数宣言2   環境により変更あり
 '**************************************************************
-
-'タイムアウト設定
-'	session.Timeout = 120
 
 %>
