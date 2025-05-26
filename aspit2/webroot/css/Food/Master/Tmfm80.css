@@ -93,7 +93,7 @@
     margin-left: 15px;
 }
 
-#clientName_loadLayerInsert {
+#clientName_loadLayer {
     width: calc(70% - 5px);
 }
 
@@ -119,7 +119,7 @@
     border-color: #ea5c52;
 }
 
-#detailArea_loadLayerInsert #actionResetCriteria_loadLayer {
+#detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {
     margin-bottom: 5px;
 }
 
@@ -165,7 +165,7 @@
     margin-bottom: 5px;
 }
 
-#detailArea_loadLayerDetail #actionResetCriteria_loadLayer {
+#detailArea_loadLayerDetail #actionResetCriteria_loadLayerDetail {
     margin-bottom: 5px;
 }
 

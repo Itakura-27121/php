@@ -12,6 +12,7 @@
 /*global URL_UPDATE_RECORD: false */
 /*global URL_DELETE_RECORD: false */
 /*global layerForm_loadLayerInsert: false */
+/*global layerForm_loadLayerDetail: false */
 /*global URL_BLANK: false */
 
 
@@ -87,15 +88,15 @@ function afOnloadOnce() { // jshint ignore:line
                 }
                 break;
             case "actionResetCriteria_loadLayerInsert":
-                //入力リセット（抽出条件コンテンツ）
+                //入力リセット（登録レイヤ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
+                    asInitialize_loadLayerInsert(true);
                 }
                 break;
-            case "actionResetCriteria_LoadLayerDetail":
-                //入力リセット（抽出条件コンテンツ）
+            case "actionResetCriteria_loadLayerDetail":
+                //入力リセット（詳細レイヤ）
                 if (confirm(getAspitMessage(CODE_CONFIRM_RESET))) {
-                    asInitialize(true);
+                    asInitialize_loadLayerDetail(true);
                 }
                 break;
             case "actionSearch":
@@ -124,7 +125,7 @@ function afOnloadOnce() { // jshint ignore:line
                 break;
             case"actionUpdate_loadLayerDetail":
                 //更新処理(loadLayerDetail)
-                asOnClick_updateRecord();
+                asOnClick_updateRecord($(this).data("create-date-time"));
                 break;
             case"actionUpdateStatus_suspend_loadLayerDetail":
                 //利用停止(loadLayerDetail)
@@ -266,6 +267,47 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerInsert,#commandDummy").removeClass("display-none");
     }
+
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 表示初期処理(登録レイヤ)。
+ *
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerInsert(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerInsert.reset();
+    }
+    //表示制御
+    asToggleSearchBlock(true);
+    asChangeProtoCodeMethod();
+
+    aspit.closeLoadingWait();
+}
+
+/**
+ * 表示初期処理(詳細レイヤ)。
+ *
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerDetail(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerDetail.reset();
+    }
+    //表示制御
+    asToggleSearchBlock(true);
+    asChangeProtoCodeMethod();
+
     aspit.closeLoadingWait();
 }
 
@@ -510,41 +552,6 @@ function asStartPagination_loadMeisai(vObj, vPaginatorName) {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidateMeisai_loadMeisai() {
-    let $obj;
-    const detailCount = $("#detailCount").val() - 0;
-    let xIdx;
-    for (xIdx = 0; xIdx < detailCount; xIdx++) {
-        //名称：最大長チェック(最大30桁)
-        $obj = $("#name_" + xIdx);
-        if (!aspit.validateMaxLength($obj, "名称", 30)) {
-            return false;
-        }
-
-        //数量：数値チェック(整数8桁・最小値・最大値)
-        $obj = $("#amount_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "数量")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "数量", 8, 0, minAmount, maxAmount)) {
-            return false;
-        }
-
-        //倍率：数値チェック(整数4桁,小数3桁)
-        $obj = $("#rate_" + xIdx);
-        if (!aspit.validateNotEmpty($obj, "倍率")) {
-            return false;
-        }
-        if (!aspit.validateNumeric($obj, "倍率", 4, 3)) {
-            return false;
-        }
-
-        //ファイル名：最大長チェック(最大100桁)
-        $obj = $("#fileName_" + xIdx);
-        if (!aspit.validateFileName($obj, "ファイル名", 100)) {
-            return false;
-        }
-    }
-
     //チェックOK
     return true;
 }
@@ -761,13 +768,7 @@ function afValidate_loadLayerInsert() {
     }
 
     //利用機能：必須チェック
-    $obj = document.getElementsByClassName("utilizationFeature_loadLayer");
-    let isChecked = false;
-    for (let i = 0; i < $obj.length; i++) {
-        if ($obj[i].checked) {
-            isChecked = true;
-        }
-    }
+    const isChecked = $(".utilizationFeature_loadLayer").filter(":checked").length > 0;
     if (!isChecked) {
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "利用機能"));
         return false;
@@ -854,13 +855,7 @@ function afValidate_loadLayerDetail() {
     }
 
     //利用機能：必須チェック
-    $obj = document.getElementsByClassName("utilizationFeature_loadLayer");
-    let isChecked = false;
-    for (let i = 0; i < $obj.length; i++) {
-        if ($obj[i].checked) {
-            isChecked = true;
-        }
-    }
+    const isChecked = $(".utilizationFeature_loadLayer").filter(":checked").length > 0;
     if (!isChecked) {
         alert(getAspitMessage(CODE_VALIDATE_INPUT_REQUIRED, "利用機能"));
         return false;
@@ -879,10 +874,6 @@ function as_loadLayerDetail(vData) {
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -895,6 +886,7 @@ function as_loadLayerDetail(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerDetail").val();
             if (resultCode === CODE_SUCCESSFUL) {
+
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -975,13 +967,13 @@ function as_insertRecord(vData) {
             //メッセージ表示
             asShowLayerMessageInsertLayer(json.resultMessage);
             if (json.resultCode === CODE_SUCCESSFUL) {
-                $("#result_clientName_loadLayer").text(json.resultData["クライアント名称"]);
-                $("#result_userType_loadLayer").text(json.resultData["利用者区分"]);
-                $("#result_utilizationFeature_loadLayer").text(json.resultData["利用機能"]);
-                $("#result_clientId_loadLayer").text(json.resultData["クライアントID"]);
-                document.getElementById("copyTextClientId").dataset.clientId = json.resultData["クライアントID"];
-                $("#result_clientSecret_loadLayer").text(json.resultData["クライアントシークレット"]);
-                document.getElementById("copyTextClientSecret").dataset.clientId = json.resultData["クライアントシークレット"];
+                $("#result_clientName_loadLayer").text(json.resultData["clientName"]);
+                $("#result_userType_loadLayer").text(json.resultData["userType"]);
+                $("#result_utilizationFeature_loadLayer").text(json.resultData["UtilizationFeature"]);
+                $("#result_clientId_loadLayer").text(json.resultData["clientId"]);
+                $("#copyTextClientId").data("clientId", json.resultData["clientId"]);
+                $("#result_clientSecret_loadLayer").text(json.resultData["clientSecret"]);
+                $("#copyTextClientSecret").data("copyTextClientSecret", json.resultData["clientSecret"]);
                 $("#result_detailArea_loadLayerInsert").removeClass("display-none");
             }
         }
@@ -1089,8 +1081,9 @@ function asOnClick_updateRecordClientSecret(vClientId) {
 
 /**
  * updateRecordボタン押下時処理。
+ * @param vClientId クライアントID
  */
-function asOnClick_updateRecord() {
+function asOnClick_updateRecord(vClientId) {
     asHideMainMessage();
 
     //一番上にスクロールさせる
@@ -1106,7 +1099,8 @@ function asOnClick_updateRecord() {
     isModified_meisaiForm = false;
 
     //更新実行
-    as_updateOrDeleteRecord(aspit.getFormData(layerForm_loadLayerDetail, null, null), URL_UPDATE_RECORD);
+    const xMergeData = [{"name": "clientId", "value": vClientId}];
+    as_updateOrDeleteRecord(aspit.getFormData(layerForm_loadLayerDetail, xMergeData), URL_UPDATE_RECORD);
 }
 
 /**
@@ -1150,6 +1144,7 @@ function as_updateOrDeleteRecord(vData, vUrl) {
              */
             //メッセージ表示
             asShowLayerMessageUpdateLayer(json.resultMessage);
+            asOnClick_loadMeisai();
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
