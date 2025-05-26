@@ -38,27 +38,31 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => []];
+        $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => [], 'base_date' => date_create_immutable()->format('Y/m/d')];
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
         $dao = new StoreDao($this);
         try {
-            $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
+//            $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
+            $list = $dao->selectStoreData($requestData, $requestData['base_date']);
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
-            $listData = array_map(function ($value) {
-                return [
-                    "company_code"            => $value['company_code'],
-                    "store_code"              => $value['store_code'],
-                    "store_name"              => $value['store_name'],
-                    "store_name_katakana"     => $value['store_name_katakana'],
-                    "business_category_code"  => $value['business_category_code'],
-                    "district_code"           => $value['district_code'],
-                    "store_type"              => $value['store_type'],
-                    "fc_owner_company_code"   => $value['fc_owner_company_code'],
-                    "franchisor_company_code" => $value['franchisor_company_code']
-                ];
-            }, $list);
-            $data = ["list" => $listData];
+
+            $data = [
+                "list" => array_map(function ($value) {
+                    return [
+                        "company_code"            => $value['company_code'],
+                        "store_code"              => $value['store_code'],
+                        "store_name"              => $value['store_name'],
+                        "store_name_katakana"     => $value['store_name_katakana'],
+                        "business_category_code"  => $value['business_category_code'],
+                        "district_code"           => $value['district_code'],
+                        "store_type"              => $value['store_type'],
+                        "fc_owner_company_code"   => $value['fc_owner_company_code'],
+                        "franchisor_company_code" => $value['franchisor_company_code']
+                    ];
+                }, $list)
+            ];
+
         } catch (AspitDatabaseException $e) {
             //TODO: エラー処理は後から実装する
         }
