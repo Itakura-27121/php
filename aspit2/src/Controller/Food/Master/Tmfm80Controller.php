@@ -198,11 +198,13 @@ class Tmfm80Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm80Dao($this);
-        $settingList = [];
+        $data = [];
 
         try {
-            //TODO 変数名変更
-            $settingList = $dao->selectDetailList($requestData);
+            $data = $dao->selectDetailList($requestData);
+            $utilizationFeatures = $dao->selectUtilizationFeature_detailTable($requestData['clientId']);
+            $data += ['useSales' => in_array('sales', $utilizationFeatures) ? "1" : "0"];
+            $data += ['createDateTime' => $requestData['createDateTime']];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm80Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
@@ -210,7 +212,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'data'));
     }
 
     /**
@@ -250,7 +252,13 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfm80Controller->insertRecord：登録処理成功');
             //画面表示用データ取得
             $resultData = $dao->selectAPIClient($clientId);
-            $resultData['利用機能'] = implode(",", $dao->selectUtilizationFeature($clientId));
+            //利用者区分成形 企業（本部）の（本部）を削除
+            $index = mb_strpos($resultData['userType'], '（');
+            if ($index) {
+                $resultData['userType'] = mb_substr($resultData['userType'], 0, $index);
+            }
+            //利用機能成形
+            $resultData['UtilizationFeature'] = implode(",", $dao->selectUtilizationFeature($clientId));
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
         } catch (AspitException $e) {
@@ -392,7 +400,7 @@ class Tmfm80Controller extends BaseAspitMasterController
                     throw new AspitNoRecordException();
                 }
                 // M_APIクライアント UPDATE実行
-                $clientId = $dao->updateRecordClientName($requestData, $updateDateTime);
+                $dao->updateRecordClientName($requestData, $updateDateTime);
                 // M_APIクライアント利用機能 UPDATE実行
                 $dao->deleteInsertRecordUtilizationFeatures($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
@@ -444,7 +452,7 @@ class Tmfm80Controller extends BaseAspitMasterController
                 }
                 //M_APIユーザ 更新チェックと行ロックの取得
                 if (!$dao->validateUpdateDateTime_APIUser($requestData, $createDateTime)) {
-                    throw new AspitNoRecordException();
+                    throw new AspitException('有効なAPIユーザが紐づいているため削除できませんでした。');
                 }
                 return $dao->deleteTable($requestData);
             }, $dao->getConnectionNo());

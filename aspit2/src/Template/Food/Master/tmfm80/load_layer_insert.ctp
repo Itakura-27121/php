@@ -36,7 +36,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
             <div class="flexbox-space-between">
-                <div id="actionResetCriteria_loadLayer" class="reset-criteria-button text-button">
+                <div id="actionResetCriteria_loadLayerInsert" class="reset-criteria-button text-button">
                     <?= $this->AspitFood->resetIcon(); ?>入力リセット
                 </div>
             </div>

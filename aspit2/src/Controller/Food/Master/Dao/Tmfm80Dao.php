@@ -361,6 +361,30 @@ SQL;
         }
     }
 
+    /**
+     * 詳細レイヤ表示用 [M_APIクライアント利用機能]
+     *
+     *
+     * @param string $clientId クライアントID
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUtilizationFeature_detailTable(string $clientId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [M_APIクライアント利用機能].[利用機能]
+ FROM [M_APIクライアント利用機能] WITH (NOLOCK)
+WHERE [クライアントID] = :clientId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+
+        return $stmt->selectFirstCol();
+    }
+
     //endregion
 
     //region kickExeCreateWorkメソッドでの利用を想定したサンプルメソッド
@@ -460,7 +484,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT *
-  FROM [M_APIクライアント] WITH(ROWLOCK)
+  FROM [M_APIクライアント] WITH(ROWLOCK,UPDLOCK)
  WHERE [クライアントID] = :clientId
    AND [更新日付] < :createDateTime
 SQL;
@@ -486,7 +510,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT *
-  FROM [M_APIクライアント利用機能] WITH(ROWLOCK)
+  FROM [M_APIクライアント利用機能] WITH(ROWLOCK,UPDLOCK)
  WHERE [クライアントID] = :clientId
    AND [更新日付] < :createDateTime
 SQL;
@@ -525,14 +549,22 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 SELECT *
-  FROM [M_APIユーザ] WITH(ROWLOCK)
- WHERE [クライアントID] = :clientId
+  FROM [M_APIユーザ] WITH(ROWLOCK,UPDLOCK)
+ WHERE [クライアントID] = :clientId_1
    AND [更新日付] < :createDateTime
+   AND NOT EXISTS(
+       SELECT *
+         FROM [M_APIユーザ]
+        WHERE [クライアントID] = :clientId_2
+          AND [利用停止フラグ] = :status
+   )
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
-            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('clientId_1', $requestData['clientId']);
+            $stmt->bindStrValue('clientId_2', $requestData['clientId']);
             $stmt->bindStrValue('createDateTime', $createDateTime);
+            $stmt->bindIntValue('status', 1);
 
             return $stmt->selectExistData();
         }
@@ -841,12 +873,13 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 SELECT
- [クライアント名称]
-,[利用者区分]
-,[クライアントID]
-,[クライアントシークレット]
-
+ [クライアント名称] AS clientName
+,[M_利用者区分].[利用者名称] AS userType
+,[クライアントID] AS clientId
+,[クライアントシークレット] AS clientSecret
  FROM [M_APIクライアント] WITH (NOLOCK)
+ LEFT JOIN [M_利用者区分]
+        ON [M_利用者区分].[利用者区分] = [M_APIクライアント].[利用者区分]
 WHERE [クライアントID] = :clientId
 SQL;
 
@@ -1760,7 +1793,8 @@ SQL;
      */
     private function createClientSecret(): string
     {
-        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $symbols = ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']'];
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), $symbols);
         $r_str = null;
         $textLength = 30;
         for ($i = 0; $i < $textLength; $i++) {
