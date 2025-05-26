@@ -125,7 +125,7 @@ SQL;
         //--------------------
         // クライアント名称
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
+        if ($this->notEmpty($criteria['clientName'])) {
             $conditionList[] = '[クライアント名称] LIKE :clientName';
             $parameterInfoList->addStrValue('clientName', $this->formatToFuzzySearch($criteria['clientName']));
         }
