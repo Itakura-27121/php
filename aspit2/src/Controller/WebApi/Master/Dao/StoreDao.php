@@ -19,7 +19,7 @@ use App\Controller\WebApi\Dao\BaseWebApiDao;
  */
 class StoreDao extends BaseWebApiDao
 {
-    //region 店舗マスタ情報の取得メソッド TODO: これ自体はいずれ削除する事
+    //region 店舗マスタ情報の取得メソッド
     /**
      * 店舗マスタ情報の取得メソッド。
      *
@@ -49,7 +49,6 @@ SQL;
         $parameterInfoList = new ParameterInfoList();
         //条件リスト
         $conditionList = [];
-
         //標準絞り込み
         $conditionList[] = $this->getStandardCondition('[M_店舗]', 'prefix', $baseDate);
         $this->addStandardConditionParam($parameterInfoList, 'prefix', $baseDate);
@@ -57,43 +56,46 @@ SQL;
         //企業CD絞り込み
         if ($requestData['company_code'] != '') {
             $conditionList[] = '[企業CD] = :companyCode';
-            $parameterInfoList->addStrValue('companyCode', $requestData['company_code']);
+            $parameterInfoList->addIntValue('companyCode', $requestData['company_code']);
         }
 
-        //業態CD絞り込み
+        // 業態CD絞り込み
         if (!empty($requestData['business_category_code']) && is_array($requestData['business_category_code'])) {
             $businessCategoryCodes = $requestData['business_category_code'];
             $paramList = [];
             for ($i = 0; $i < count($businessCategoryCodes); $i++) {
                 $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramList[] = ":business_category_code_" . $paddedIndex;
-                $parameterInfoList->addStrValue('business_category_code_' . $paddedIndex, $businessCategoryCodes[$i]);
+                $paramName = 'business_category_code_' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
             }
-            $conditionList[] = '業態CD IN (' . implode(', ', $paramList) . ')';
+            $conditionList[] = '[M_店舗].[業態CD] IN (' . implode(', ', $paramList) . ')';
         }
 
-        //地区CD絞り込み
+        // 地区CD絞り込み
         if (!empty($requestData['district_code']) && is_array($requestData['district_code'])) {
             $districtCodes = $requestData['district_code'];
             $paramList = [];
             for ($i = 0; $i < count($districtCodes); $i++) {
                 $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramList[] = ":district_code_" . $paddedIndex;
-                $parameterInfoList->addStrValue('district_code_' . $paddedIndex, $districtCodes[$i]);
+                $paramName = 'district_code_' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addIntValue($paramName, $districtCodes[$i]);
             }
-            $conditionList[] = '地区CD IN (' . implode(', ', $paramList) . ')';
+            $conditionList[] = '[M_店舗].[地区CD] IN (' . implode(', ', $paramList) . ')';
         }
 
-        //店舗CD絞り込み
+        // 店舗CD絞り込み
         if (!empty($requestData['store_code']) && is_array($requestData['store_code'])) {
             $storeCodes = $requestData['store_code'];
             $paramList = [];
             for ($i = 0; $i < count($storeCodes); $i++) {
                 $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramList[] = ":store_code_" . $paddedIndex;
-                $parameterInfoList->addStrValue('store_code_' . $paddedIndex, $storeCodes[$i]);
+                $paramName = 'store_code_' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addIntValue($paramName, $storeCodes[$i]);
             }
-            $conditionList[] = '店舗CD IN (' . implode(', ', $paramList) . ')';
+            $conditionList[] = '[M_店舗].[店舗CD] IN (' . implode(', ', $paramList) . ')';
         }
 
         //店舗名称絞り込み
@@ -103,9 +105,30 @@ SQL;
         }
 
         //分析グループCD絞り込み
-
-        //閉店起点日絞り込み
-
+        if (!empty($requestData['analysis_group_code'])) {
+            $codes = is_array($requestData['analysis_group_code'])
+                ? $requestData['analysis_group_code']
+                : [$requestData['analysis_group_code']];
+            // プレースホルダを動的に作成
+            $placeholders = [];
+            foreach ($codes as $index => $code) {
+                $key = "analysis_group_code_$index";
+                $placeholders[] = ":$key";
+                $parameterInfoList->addIntValue($key, $code);
+            }
+            // SQL条件に追加
+            $conditionList[] = "
+        [M_店舗].[企業CD] IN (
+            SELECT [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD]
+            FROM [MT_分析ｸﾞﾙｰﾌﾟ設定]
+            INNER JOIN [MT_分析ｸﾞﾙｰﾌﾟ]
+                ON [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD] = [MT_分析ｸﾞﾙｰﾌﾟ].[企業CD]
+               AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD] = [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD]
+            WHERE [MT_分析ｸﾞﾙｰﾌﾟ設定].[店舗CD] = [M_店舗].[店舗CD]
+              AND [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD] IN (" . implode(', ', $placeholders) . ")
+        )
+    ";
+        }
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
 
