@@ -16,30 +16,39 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#criteriaTable tr td:nth-child(3) {
     width: 100px;
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(4) {
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
+#kigyoRepresentative,
+#shiiresakiRepresentative {
     width: calc(100% - 50px);
+}
+
+#regularClientCode,
+#productCode {
+    width: 100px;
+    margin-right: 20px;
+}
+
+#regularClientName,
+#productName {
+    width: 300px;
+}
+
+#applicationNo {
+    width: 100px;
+}
+
+input[type="checkbox"] {
+    margin-left: 7px;
 }
 
 #requestAdditionFlexContainer {
@@ -61,7 +70,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
