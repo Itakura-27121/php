@@ -69,12 +69,48 @@ input[type="checkbox"] {
     width: 1000px;
 }
 
-#loadMeisai_preview {
-    width: 70px;
+
+div.cell-background-color {
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+div.cell-background-color > div {
+    margin-top: 5px;
+}
+
+div.cell-background-color > div > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div.cell-background-color > div > label.background-color-blue:before {
+    content: "\003000\003000\003000";
+    background-color: #00affe;
+}
+
+div.cell-background-color > div > label.background-color-red:before {
+    content: "\003000\003000\003000";
+    background-color: #ea5c52;
+}
+
+#bulkSetAnswer {
+    margin-left: 20px;
+}
+
+#bulkSetAnswerType {
+    margin-left: 5px;
+}
+
+#loadMeisai_bulkSetAnswerTypeBtn {
+    width: 150px;
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 100%;
     /*table.detail-table 指定*/
 }
 
@@ -82,32 +118,8 @@ input[type="checkbox"] {
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
+#detailTable_loadMeisai tbody tr td.answer-type {
     width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 /*endregion*/
