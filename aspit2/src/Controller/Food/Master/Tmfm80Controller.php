@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDuplicateException;
@@ -25,21 +26,6 @@ use App\Controller\Food\Master\Dao\Tmfm80Dao;
  * URL:/ASPIT_BASE/food/master/tmfm80/ と対応。
  *
  *
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
@@ -52,8 +38,6 @@ class Tmfm80Controller extends BaseAspitMasterController
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -84,16 +68,13 @@ class Tmfm80Controller extends BaseAspitMasterController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = 'APIクライアントマスタ';
+            parent::initializeForIndexPage(13092, 0);
 
             //・変数初期化処理
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm80', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_LAYER_INSERT', 'tmfm80', 'loadLayerInsert');
             $this->addJsUrlParameter('URL_LOAD_LAYER_DETAIL', 'tmfm80', 'loadLayerDetail');
@@ -102,9 +83,6 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_UPDATE_RECORD_CLIENT_SECRET', 'tmfm80', 'updateRecordClientSecret');
             $this->addJsUrlParameter('URL_UPDATE_RECORD', 'tmfm80', 'updateRecord');
             $this->addJsUrlParameter('URL_DELETE_RECORD', 'tmfm80', 'deleteRecord');
-
-            //TODO: 注）以下の定数は共通側で準備されます
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
             $this->set(compact('pageLimit'));
@@ -483,14 +461,7 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -501,7 +472,6 @@ class Tmfm80Controller extends BaseAspitMasterController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -515,14 +485,6 @@ class Tmfm80Controller extends BaseAspitMasterController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

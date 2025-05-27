@@ -21,8 +21,6 @@ function truncateText(string $text): string
 {
     return mb_strlen($text) <= 10 ? $text : mb_substr($text, 0, 10) . '...';
 }
-
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>
