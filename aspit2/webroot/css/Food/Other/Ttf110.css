@@ -126,15 +126,24 @@ div.cell-background-color > div > label.background-color-red:before {
 
 /*region loadLayerDetails用 */
 #layerContainer_loadLayerDetails {
-    width: 600px;
+    width: 1000px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetails {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+#criteriaTable_loadLayerDetails_header {
+    width: 500px;
+    margin-bottom: 10px;
+}
+
+/*ラベル列*/
+#criteriaTable_loadLayerDetails_header tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出列*/
+#criteriaTable_loadLayerDetails_header tr td:nth-child(2) {
+    width: 400px;
 }
 
 /*endregion*/
