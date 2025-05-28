@@ -26,10 +26,10 @@
  * @property {Object} pageLimit
  */
 
-//DateObj
 //編集フラグ
 let isModified_meisaiForm;
-//セレクトボックス用のDeferredインタフェース
+// ポップアップウィンドウ
+var windowTmfm81;
 
 //region 共通定義の上書き関数
 
@@ -697,6 +697,7 @@ function as_insertRecord(vData) {
                 $("#result_utilizationFeature_loadLayer").text(json.resultData["UtilizationFeature"]);
                 $("#result_clientId_loadLayer").text(json.resultData["clientId"]);
                 $("#copyTextClientId").data("clientId", json.resultData["clientId"]);
+                $("input[name=clientId]").val(json.resultData["clientId"]);
                 $("#result_clientSecret_loadLayer").text(json.resultData["clientSecret"]);
                 $("#copyTextClientSecret").data("clientSecret", json.resultData["clientSecret"]);
                 $("#result_detailArea_loadLayerInsert").removeClass("display-none");
@@ -911,8 +912,8 @@ function asHideLayerMessageUpdateLayer() {
 function asOnClick_gotoTmfm81() {
     if (afConfirmForPageClosing()) {
         //ポップアップ表示
-        windowTjf060 = aspit.openWindow(URL_BLANK, "windowTmfm81", 1250, 750);
-        $("#tjf060Form").submit();
+        windowTmfm81 = aspit.openWindow(URL_BLANK, "windowTmfm81", 1250, 750);
+        $("#tmfm81Form").submit();
     }
 }
 

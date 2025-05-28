@@ -100,7 +100,7 @@ use App\View\AspitFoodView;
                 $useFilterList = [
                     EnableFilter::ALL     => '全て',
                     EnableFilter::ENABLE  => '利用中',
-                    EnableFilter::DISABLE => '利用停止',
+                    EnableFilter::DISABLE => '利用停止中',
                 ];
                 ?>
                 <?= $this->AspitFood->radio('status', $useFilterList, ['val' => EnableFilter::ALL]); ?>

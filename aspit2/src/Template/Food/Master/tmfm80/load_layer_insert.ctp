@@ -144,3 +144,10 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerInsert" value="<?= h($resultCode) ?>"/>
+
+<?php /*▼▼▼ Tmfm81遷移画面用フォーム ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(null, ['id' => 'tmfm81Form', 'type' => 'post', 'target' => 'windowTmfm81', 'url' => $this->Url->build(['controller' => 'tmfm81', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="clientId" value="">
+<?= $this->AspitFood->formEnd(); ?>
+<?php /*▲▲▲ Tmfm81遷移画面用フォーム ▲▲▲*/ ?>
