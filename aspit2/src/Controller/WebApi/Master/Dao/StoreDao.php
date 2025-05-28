@@ -19,17 +19,15 @@ use App\Controller\WebApi\Dao\BaseWebApiDao;
  */
 class StoreDao extends BaseWebApiDao
 {
-    //region 店舗マスタ情報の取得メソッド
+    //region 店舗マスタ情報のリスト取得メソッド
     /**
-     * 店舗マスタ情報の取得メソッド。
+     * 店舗マスタ情報のリスト取得メソッド。
      *
-     * @param string $storeName   店舗名称
-     * @param string $companyCode 企業CD
-     * @param string $baseDate    閉店起点日
+     * @param string $baseDate 閉店起点日
      * @return array 結果データリスト
      * @throws AspitDatabaseException DBエラー
      */
-    public function selectStoreData(array $requestData, string $baseDate): array
+    public function selectStoreList(array $requestData, string $baseDate): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -37,12 +35,12 @@ SELECT
  [企業CD] AS company_code
 ,[店舗CD] AS store_code
 ,[店舗名称] AS store_name
-,[店舗カナ名称] AS store_name_katakana
+,[店舗ｶﾅ名称] AS store_name_katakana
 ,[業態CD] AS business_category_code
 ,[地区CD] AS district_code
 ,[店舗区分] AS store_type
-,[FCオーナー企業CD] AS fc_owner_company_code
-,[FCザー企業CD] AS franchisor_company_code
+,[FCｵｰﾅｰ企業CD] AS fc_owner_company_code
+,[FCｻﾞｰ企業CD] AS franchisor_company_code
   FROM [M_店舗] WITH(NOLOCK)
 SQL;
         //パラメータ情報
@@ -118,16 +116,17 @@ SQL;
             }
             // SQL条件に追加
             $conditionList[] = "
-        [M_店舗].[企業CD] IN (
-            SELECT [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD]
-            FROM [MT_分析ｸﾞﾙｰﾌﾟ設定]
-            INNER JOIN [MT_分析ｸﾞﾙｰﾌﾟ]
-                ON [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD] = [MT_分析ｸﾞﾙｰﾌﾟ].[企業CD]
-               AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD] = [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD]
-            WHERE [MT_分析ｸﾞﾙｰﾌﾟ設定].[店舗CD] = [M_店舗].[店舗CD]
-              AND [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD] IN (" . implode(', ', $placeholders) . ")
-        )
-    ";
+        EXISTS
+          (SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ設定] WITH(NOLOCK)
+             WHERE [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD] = [M_店舗].[企業CD]
+             AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[店舗CD] = [M_店舗].[店舗CD]
+             AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD] IN (" . implode(', ', $placeholders) . ")
+             AND EXISTS
+                (SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ] WITH(NOLOCK)
+                          WHERE [MT_分析ｸﾞﾙｰﾌﾟ].[企業CD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD]
+                          AND [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD]
+                 )
+          )";
         }
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
