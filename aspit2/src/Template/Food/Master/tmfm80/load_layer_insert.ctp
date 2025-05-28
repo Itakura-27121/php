@@ -13,7 +13,6 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
@@ -67,7 +66,6 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <?php /*TODO ここはDBの値取得? MNT_API利用機能*/ ?>
                     <td class="criteria-cell-label">
                         <span>利用機能</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
