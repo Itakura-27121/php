@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -10,15 +9,14 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $data
  * @version  Rev 25.5.27  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerDetail">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerDetail）</div>
+        <div class="title-main">APIユーザ詳細</div>
         <div>
             <div id="actionCloseLayer_loadLayerDetail" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -38,49 +36,102 @@ use App\View\AspitFoodView;
             <table id="criteriaTable_loadLayerDetail" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">クライアント</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerDetail', 'class' => 'numeric-8']); ?>
+                        <span><?= h($data['クライアント名称']) ?></span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">クライアントID</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerDetail', 'class' => 'width-full']); ?>
+                        <div class="copyTextContainer">
+                            <span><?= h($data['クライアントID']) ?></span>
+                            <span id="copyTextClientId" class="copyText text-button command-button"
+                                  data-client-id="<?= $data['クライアントID'] ?>">コピー</span>
+                        </div>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">クライアントシークレット</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        <div class="copyTextContainer">
+                            <span><?= h($data['クライアントシークレット']) ?></span>
+                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                                  data-client-secret="<?= $data['クライアントシークレット'] ?>">コピー</span>
+                        </div>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">企業名</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerDetail', 'class' => 'numeric-8', 'val' => '0']); ?>
+                        <span><?= h($data['企業略称']) ?></span>
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">倍率</td>
+                    <td class="criteria-cell-label">企業種別</td>
                     <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerDetail', 'class' => 'numeric-8', 'val' => '1.000']); ?>
+                        通常
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
+                    <td class="criteria-cell-label">ユーザID</td>
                     <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerDetail', 'class' => 'width-full']); ?>
+                        <div class="copyTextContainer">
+                            <span><?= h($data['APIユーザID']) ?></span>
+                            <span id="copyTextUserId" class="copyText text-button command-button"
+                                  data-user-id="<?= $data['APIユーザID'] ?>">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">パスワード</td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span><?= h($data['APIユーザパスワード']) ?></span>
+                            <span id="copyTextPassword" class="copyText text-button command-button"
+                                  data-password="<?= $data['APIユーザパスワード'] ?>">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">利用状況</td>
+                    <td>
+                        <span><?= h($data['利用停止フラグ'] == 0 ? "利用中" : "利用停止中") ?></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">APIコール最終日時</td>
+                    <td>
+                        <span><?= h($data['APIコール最終日時']) ?></span>
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerDetail">
-                    登録
-                </div>
+            <div class="flexbox-space-between">
+                <ul class="flexbox-flex-start">
+                    <li class="text-button command-important command-button" id="actionUpdatePassword_loadLayerDetail"
+                        data-client-id="<?= $data['APIユーザID'] ?>">
+                        パスワード再生成
+                    </li>
+                </ul>
+                <ul class="flexbox-flex-end">
+                    <?php if ($data['利用停止フラグ'] == 0): ?>
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_suspend_loadLayerDetail"
+                            data-client-id="<?= $data['APIユーザID'] ?>">
+                            利用停止
+                        </li>
+                    <?php endif; ?>
+                    <?php if ($data['利用停止フラグ'] == 1): ?>
+                        <li class="text-button command-important command-button" id="actionUpdateStatus_resume_loadLayerDetail"
+                            data-client-id="<?= $data['APIユーザID'] ?>">
+                            利用再開
+                        </li>
+                        <li class="text-button command-important command-button" id="actionDelete_loadLayerDetail"
+                            data-client-id="<?= $data['APIユーザID'] ?>">
+                            削除
+                        </li>
+                    <?php endif; ?>
+                </ul>
             </div>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
