@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
@@ -113,15 +114,12 @@ class Tmfm81Controller extends BaseAspitMasterController
 
             //・変数初期化処理
             //TODO 引数無し(URL直打ち)もしくは削除された場合(settingListの取得項目無し)のエラー表示
-            $requestData = $this->request->getData();
-            $requestData += [
-                'clientId' => '',
-            ];
+            $requestData = $this->request->getData() + ['clientId' => ''];
             $dao = new Tmfm81Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList($requestData);
+            //・クライアント名称/IDの取得
+            $dataList = $dao->selectClientNameByClientIdList($requestData['clientId']);
 
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'tmfm81', 'loadMeisai');
@@ -134,7 +132,7 @@ class Tmfm81Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_DELETE_RECORD', 'tmfm81', 'deleteRecord');
 
             //・画面固有View変数の初期化
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('dataList', 'pageLimit'));
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -209,10 +207,10 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
-        $settingList = [];
+        $dataList = '';
 
         try {
-            $settingList = $dao->selectSettingList($requestData);
+            $dataList = $dao->selectClientNameByClientIdList($requestData['clientId']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -221,7 +219,7 @@ class Tmfm81Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'dataList'));
     }
 
     /**
@@ -237,10 +235,10 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
-        $data = [];
+        $dataList = [];
 
         try {
-            $data = $dao->selectDetailList($requestData);
+            $dataList = $dao->selectDetailList($requestData['userId']);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -249,7 +247,7 @@ class Tmfm81Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'data'));
+        $this->set(compact('resultCode', 'dataList'));
     }
 
     /**
@@ -293,48 +291,90 @@ class Tmfm81Controller extends BaseAspitMasterController
     }
 
     /**
+     * 利用停止フラグ更新処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfm81/updateRecordStatus で呼ばれる。
+     */
+    public function updateRecordStatus()
+    {
+        $this->logger->operation('利用停止フラグ更新処理');
+        $this->logger->debug('Tmfm81Controller->updateRecordStatus：利用停止フラグ更新処理' . var_export($this->request->getData(), TRUE));
+
+        //・変数初期化処理
+        $requestData = $this->request->getData();
+        $dao = new Tmfm81Dao($this);
+        $createDateTime = $requestData['createDateTime'];
+
+        //・更新処理
+        try {
+            //・トランザクションテーブルの更新
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
+                //更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //更新
+                return $dao->updateRecordStatus($requestData, $updateDateTime);
+            }, $dao->getConnectionNo());
+
+            $this->logger->debug('Tmfm81Controller->updateRecord：利用停止フラグ更新処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm81Controller->updateRecord：利用停止フラグ更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、" . ($requestData['suspend'] == "true" ? "利用再開" : "利用停止") . "が行えませんでした。";
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfm81Controller->updateRecord：利用停止フラグ更新処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
+        }
+
+        //・JSON形式で結果返却
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+
+    /**
      * パスワード再生成処理。
      *
      * URL:/ASPIT_BASE/food/master/tmfm81/updateRecordPassword で呼ばれる。
      */
     public function updateRecordPassword()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('パスワード再生成処理');
-        $this->logger->debug('Tmfm81Controller->updateRecord：パスワード再生成処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //・ワークデータ更新
-            $this->logger->debug('Tmfm81Controller->updateRecord：[WZ_PHPプロトタイプ用]ワークデータ更新');
-            $dao->updateWorkByRequestData($createDateTime, $requestData);
-
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                //更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                //更新
+                return $dao->updateRecordPassword($requestData['userId'], $updateDateTime);
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Tmfm81Controller->updateRecord：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } else {
-                $this->logger->debug('Tmfm81Controller->updateRecord：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm81Controller->updateRecordPassword：パスワード再生成処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "「他のユーザによりデータが削除または変更されているため、パスワードの再生成が行えませんでした。」";
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm81Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm81Controller->updateRecordPassword：パスワード再生成処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -350,29 +390,34 @@ class Tmfm81Controller extends BaseAspitMasterController
      */
     public function deleteRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('削除処理');
         $this->logger->debug('Tmfm81Controller->deleteRecord：削除処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: $this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
+        $createDateTime = $requestData['createDateTime'];
         $dao = new Tmfm81Dao($this);
 
         //・削除処理
-        //TODO: 業務要件に応じて実装してください。
         try {
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao) {
-                return $dao->delete();
+            $this->transaction(function () use ($dao, $requestData, $createDateTime) {
+                //M_APIユーザ 更新チェックと行ロックの取得
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                    throw new AspitNoRecordException();
+                }
+                return $dao->deleteTable($requestData['userId']);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm81Controller->deleteRecord：削除処理エラー', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
         } catch (AspitException $e) {
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
-            $this->logger->error('Tmfm81Controller->deleteRecord：削除処理', $e);
+            $this->logger->error('Tmfm81Controller->deleteRecord：削除処理エラー', $e);
         }
 
         //・JSON形式で結果返却
