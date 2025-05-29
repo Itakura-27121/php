@@ -11,6 +11,8 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $userType
+ * @var array         $dataList
  * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 ?>
@@ -62,7 +64,7 @@ use App\View\AspitFoodView;
                             UserType::HONBU => '企業',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU, 'id' => 'userType_loadLayer']); ?>
+                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => $userType, 'id' => 'userType_loadLayer']); ?>
                     </td>
                 </tr>
                 <tr>
@@ -71,10 +73,12 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     </td>
                     <td>
-                        <label>
-                            <?= $this->AspitFood->checkbox('useSales', ["value" => "sales", "class" => "utilizationFeature_loadLayer"]); ?>
-                            売上管理
-                        </label>
+                        <?php foreach ($dataList as $key => $row): ?>
+                            <label>
+                                <?= $this->AspitFood->checkbox('use' . ucfirst($row['利用機能']), ["value" => $row['利用機能'], "class" => "utilizationFeature_loadLayer"]); ?>
+                                <?= $row['機能名称'] ?>
+                            </label>
+                        <?php endforeach; ?>
                     </td>
                 </tr>
                 </tbody>

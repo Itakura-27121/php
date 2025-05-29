@@ -250,6 +250,34 @@ SQL;
     }
     //endregion
 
+    //region load_layer_insertで使用するメソッド群
+    /**
+     * 登録レイヤ画面表示用データ取得処理。
+     *
+     *
+     * @param string $userType 利用者区分
+     * @return array
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectUtilizationFeature_insertTable(string $userType): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [利用機能]
+,[機能名称]
+ FROM [MNT_API利用機能] WITH (NOLOCK)
+WHERE [利用者区分] = :userType
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userType', $userType);
+
+        //複数項目取得
+        return $stmt->selectArrayData();
+    }
+    //endregion
+
     //region load_layer_detailで使用するメソッド群
     /**
      * 画面表示用データ取得処理。
@@ -296,27 +324,39 @@ SQL;
     }
 
     /**
-     * 詳細レイヤ表示用 [M_APIクライアント利用機能]
+     * 詳細レイヤ表示用
      *
      *
      * @param string $clientId クライアントID
+     * @param string $userType 利用者区分
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUtilizationFeature_detailTable(string $clientId): array
+    public function selectUtilizationFeature_detailTable(string $clientId, string $userType): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [M_APIクライアント利用機能].[利用機能]
- FROM [M_APIクライアント利用機能] WITH (NOLOCK)
-WHERE [クライアントID] = :clientId
+SELECT
+[利用機能]
+,[機能名称]
+,CASE WHEN EXISTS
+    (SELECT *
+     FROM [M_APIクライアント利用機能]
+     WHERE
+         [M_APIクライアント利用機能].[クライアントID] = :clientId
+         AND [M_APIクライアント利用機能].[利用機能] = [MNT_API利用機能].[利用機能]
+     ) THEN 1 ELSE 0 END AS [利用フラグ]
+ FROM [MNT_API利用機能] WITH (NOLOCK)
+WHERE [利用者区分] = :userType
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('userType', $userType);
 
-        return $stmt->selectFirstCol();
+        //複数項目取得
+        return $stmt->selectArrayData();
     }
 
     //endregion

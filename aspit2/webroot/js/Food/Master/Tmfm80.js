@@ -106,27 +106,27 @@ function afOnloadOnce() { // jshint ignore:line
                 //ページネーション処理（明細部）
                 asStartPagination_loadMeisai(this, "last");
                 break;
-            case"actionInsert_loadLayerInsert":
+            case "actionInsert_loadLayerInsert":
                 //登録処理(loadLayerInsert)
                 asOnClick_insertRecord();
                 break;
-            case"actionUpdate_loadLayerDetail":
+            case "actionUpdate_loadLayerDetail":
                 //更新処理(loadLayerDetail)
                 asOnClick_updateRecord($(this).data("create-date-time"));
                 break;
-            case"actionUpdateStatus_suspend_loadLayerDetail":
+            case "actionUpdateStatus_suspend_loadLayerDetail":
                 //利用停止(loadLayerDetail)
                 asOnClick_updateRecordStatus($(this).data("client-id"), false);
                 break;
-            case"actionUpdateStatus_resume_loadLayerDetail":
+            case "actionUpdateStatus_resume_loadLayerDetail":
                 //利用再開(loadLayerDetail)
                 asOnClick_updateRecordStatus($(this).data("client-id"), true);
                 break;
-            case"actionUpdateClientSecret_loadLayerDetail":
+            case "actionUpdateClientSecret_loadLayerDetail":
                 //クライアントシークレット再生成(loadLayerDetail)
                 asOnClick_updateRecordClientSecret($(this).data("client-id"));
                 break;
-            case"actionDelete_loadLayerDetail":
+            case "actionDelete_loadLayerDetail":
                 //削除処理(loadLayerDetail)
                 asOnClick_deleteRecord($(this).data("client-id"));
                 break;
