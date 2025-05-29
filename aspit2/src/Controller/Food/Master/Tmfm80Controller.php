@@ -150,6 +150,8 @@ class Tmfm80Controller extends BaseAspitMasterController
     /**
      * 新規登録レイヤHTML読み込み処理。
      *
+     * 利用者区分が増えたらradio変更時に再度呼び出し
+     *
      * URL:/ASPIT_BASE/food/master/tmfm80/loadLayerInsert で呼ばれる。
      */
     public function loadLayerInsert()
@@ -157,10 +159,22 @@ class Tmfm80Controller extends BaseAspitMasterController
         $this->logger->operation('新規登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfm80Controller->loadLayerInsert：新規登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        $resultCode = CODE_SUCCESSFUL;
+        //・変数初期化処理
+        $requestData = $this->request->getData() + ['userType' => '3'];
+        $dao = new Tmfm80Dao($this);
+        $userType = $requestData['userType'];
+        $dataList = [];
+
+        try {
+            $dataList = $dao->selectUtilizationFeature_insertTable($requestData['userType']);
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfm80Controller->loadLayerDetail：新規登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode'));
+        $this->set(compact('resultCode', 'dataList', 'userType'));
     }
 
     /**
@@ -176,13 +190,13 @@ class Tmfm80Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm80Dao($this);
-        $data = [];
+        $dataList = [];
+        $utilizationFeatures = [];
 
         try {
-            $data = $dao->selectDetailList($requestData);
-            $utilizationFeatures = $dao->selectUtilizationFeature_detailTable($requestData['clientId']);
-            $data += ['useSales' => in_array('sales', $utilizationFeatures) ? "1" : "0"];
-            $data += ['createDateTime' => $requestData['createDateTime']];
+            $dataList = $dao->selectDetailList($requestData);
+            $utilizationFeatures = $dao->selectUtilizationFeature_detailTable($requestData['clientId'], $dataList['利用者区分']);
+            $dataList += ['createDateTime' => $requestData['createDateTime']];
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm80Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
@@ -190,7 +204,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'data'));
+        $this->set(compact('resultCode', 'dataList','utilizationFeatures'));
     }
 
     /**
@@ -277,16 +291,16 @@ class Tmfm80Controller extends BaseAspitMasterController
                 return $dao->updateRecordStatus($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tmfm80Controller->updateRecord：更新処理成功');
+            $this->logger->debug('Tmfm80Controller->updateRecordStatus：利用停止フラグ更新処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
 
         } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm80Controller->updateRecordStatus：利用停止フラグ更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = "他のユーザによりデータが削除または変更されているため、" . ($requestData['suspend'] == "true" ? "利用再開" : "利用停止") . "が行えませんでした。";
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm80Controller->updateRecordStatus：利用停止フラグ更新処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -303,7 +317,7 @@ class Tmfm80Controller extends BaseAspitMasterController
     public function updateRecordClientSecret()
     {
         $this->logger->operation('クライアントシークレット再生成処理');
-        $this->logger->debug('Tmfm80Controller->updateRecordStatus：クライアントシークレット再生成処理処理' . var_export($this->request->getData(), TRUE));
+        $this->logger->debug('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
         $requestData = $this->request->getData();
@@ -323,16 +337,16 @@ class Tmfm80Controller extends BaseAspitMasterController
                 return $dao->updateRecordClientSecret($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
-            $this->logger->debug('Tmfm80Controller->updateRecord：更新処理成功');
+            $this->logger->debug('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理成功');
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
 
         } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = "「他のユーザによりデータが削除または変更されているため、クライアントシークレットの再生成が行えませんでした。」";
         } catch (AspitException $e) {
-            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = $e->getMessage();
         }
@@ -438,7 +452,7 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = $this->getMessage(CODE_DELETE_SUCCESSFUL);
         } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
+            $this->logger->error('Tmfm80Controller->deleteRecord：削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
         } catch (AspitException $e) {
