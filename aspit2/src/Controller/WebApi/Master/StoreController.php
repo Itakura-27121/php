@@ -14,7 +14,7 @@ use Cake\Http\Response;
 /**
  * WebAPI（店舗マスタ情報）のコントローラー。
  *
- * URL:/ASPIT_BASE/webapi/master/store と対応。
+ *  URL:/ASPIT_BASE/webapi/master/store と対応。
  *
  * @category Controller
  * @version  Rev 25.5.16  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 川﨑
@@ -34,6 +34,8 @@ class StoreController extends BaseMasterController
      *
      * @return Response
      */
+
+
     public function index(): Response
     {
         $this->request->allowMethod(['get']);
@@ -41,32 +43,53 @@ class StoreController extends BaseMasterController
         $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => [], 'base_date' => date_create_immutable()->format('Y/m/d')];
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
+        // バリデーション
+        $errors = [];
+        if ($requestData['company_code'] !== '') {
+            if (!ctype_digit((string)$requestData['company_code']) || (int)$requestData['company_code'] < 1 || (int)$requestData['company_code'] > 99999999) {
+                $errors[] = 'company_codeは1〜99999999の値を入力してください';
+            }
+        }
+        $arrayParams = [
+            'business_category_code' => 'business_category_codeは1〜9999の整数値で入力してください',
+            'district_code'          => 'district_codeは1〜9999の整数値で入力してください',
+            'store_code'             => 'store_codeは1〜9999の整数値で入力してください',
+            'analysis_group_code'    => 'analysis_group_codeは1〜9999の整数値で入力してください',
+        ];
+
+        foreach ($arrayParams as $key => $errorMessage) {
+            if (isset($requestData[$key]) && is_array($requestData[$key])) {
+                foreach ($requestData[$key] as $val) {
+                    if ($val !== '' && (!ctype_digit((string)$val) || (int)$val < 1 || (int)$val > 9999)) {
+                        $errors[] = $errorMessage;
+                        break;
+                    }
+                }
+            }
+        }
+        if (!empty($errors)) {
+            return $this->response
+                ->withStatus(400)
+                ->withType('application/json')
+                ->withStringBody(json_encode(['errors' => $errors], JSON_UNESCAPED_UNICODE));
+        }
+        // 正常処理
         $dao = new StoreDao($this);
         try {
-//            $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
-            $list = $dao->selectStoreData($requestData, $requestData['base_date']);
+            $list = $dao->selectStoreList($requestData, $requestData['base_date']);
             $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
-
-            $data = [
-                "list" => array_map(function ($value) {
-                    return [
-                        "company_code"            => $value['company_code'],
-                        "store_code"              => $value['store_code'],
-                        "store_name"              => $value['store_name'],
-                        "store_name_katakana"     => $value['store_name_katakana'],
-                        "business_category_code"  => $value['business_category_code'],
-                        "district_code"           => $value['district_code'],
-                        "store_type"              => $value['store_type'],
-                        "fc_owner_company_code"   => $value['fc_owner_company_code'],
-                        "franchisor_company_code" => $value['franchisor_company_code']
-                    ];
-                }, $list)
-            ];
-
+            $data = compact('list');
         } catch (AspitDatabaseException $e) {
-            //TODO: エラー処理は後から実装する
+            // データベースエラーが発生した場合の処理
+            $this->logger->error('Database Exception: ' . $e->getMessage() . ' Trace: ' . $e->getTraceAsString());
+            $this->autoRender = false;
+            $responseBody = ['message' => 'データベース処理中にエラーが発生しました。'];
+            $this->response = $this->response
+                ->withType('application/json')
+                ->withStatus(500) // Internal Server Error
+                ->withStringBody(json_encode($responseBody, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+            return $this->response;
         }
-        //JSONで結果返却
         $this->autoRender = false;
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
