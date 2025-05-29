@@ -10,8 +10,6 @@
 
 /*region index用 */
 #criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
@@ -23,23 +21,6 @@
 /*抽出条件列*/
 #criteriaTable tr td:nth-child(2) {
     width: 750px;
-}
-
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
-    width: calc(100% - 50px);
 }
 
 #requestAdditionFlexContainer {
@@ -61,7 +42,8 @@
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
 
 #detailTable_loadMeisai {
     width: 1000px;
@@ -72,32 +54,30 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
+#detailTable_loadMeisai tbody tr td.kigyoCode {
+    width: 80px;
     text-align: right;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.kigyoName {
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.FCMode {
+    width: 90px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.userId {
+    width: 150px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.LastAPICall {
+    width: 150px;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.status {
+    width: 140px;
 }
 
 /*endregion*/
@@ -115,11 +95,15 @@
     margin: 15px;
 }
 
+#detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {
+    margin-bottom: 5px;
+}
+
 /*endregion*/
 
 /*region loadLayerDetail用 */
 #layerContainer_loadLayerDetail {
-    width: 600px;
+    width: 750px;
     height: auto;
     padding: 10px;
 }
@@ -128,6 +112,53 @@
     width: 80px;
     height: 25px;
     margin: 15px;
+}
+
+#criteriaTable_loadLayerDetail {
+    margin-top: 10px;
+}
+
+#criteriaTable_loadLayerDetail tr td:first-child {
+    width: 200px;
+}
+
+/*レイヤ内の各種ボタン*/
+#layerContainer_loadLayerDetail #actionOpen_popupUserMaster_loadLayer {
+    width: 120px;
+    height: 15px;
+    border-color: #ea5c52;
+}
+
+#actionDelete_loadLayerDetail,
+#actionUpdateStatus_suspend_loadLayerDetail,
+#actionUpdateStatus_resume_loadLayerDetail {
+    width: 75px;
+    height: 40px;
+    margin-top: 15px;
+    margin-left: 15px;
+}
+
+#actionUpdatePassword_loadLayerDetail {
+    width: 160px;
+    height: 40px;
+    margin-top: 15px;
+}
+
+/*endregion*/
+
+/*region その他 */
+.copyText {
+    height: 15px;
+    width: 50px;
+    min-width: 50px;
+    margin-right: 20px;
+    border: 1px solid #ea5c52;
+}
+
+.copyTextContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 /*endregion*/
