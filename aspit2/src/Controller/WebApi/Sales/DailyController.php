@@ -124,7 +124,7 @@ class DailyController extends BaseSalesController
             new NumericValidator('fiscal_year_to', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new FiscalMonthStringValidator('fiscal_month_from', false),
             new FiscalMonthStringValidator('fiscal_month_to', false),
-            new DateStringValidator('date_fromdate_from', false),
+            new DateStringValidator('date_from', false),
             new DateStringValidator('date_to', false),
         ];
         if (!$isCount) {
@@ -143,7 +143,8 @@ class DailyController extends BaseSalesController
         } else {
             //リスト取得処理
             $count = intval($requestData['count']);
-            $list = $dao->selectList($requestData, $count + 1);
+            $offset = intval($requestData['offset']);
+            $list = $dao->selectList($requestData, $offset, $count + 1);
             if (count($list) > $count) {
                 $hasNext = true;
                 array_pop($list);
