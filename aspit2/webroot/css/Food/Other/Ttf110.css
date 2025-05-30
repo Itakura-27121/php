@@ -16,30 +16,39 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#criteriaTable tr td:nth-child(3) {
     width: 100px;
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(4) {
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
-}
-
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
+#kigyoRepresentative,
+#shiiresakiRepresentative {
     width: calc(100% - 50px);
+}
+
+#regularClientCode,
+#productCode {
+    width: 100px;
+    margin-right: 20px;
+}
+
+#regularClientName,
+#productName {
+    width: 300px;
+}
+
+#applicationNo {
+    width: 100px;
+}
+
+input[type="checkbox"] {
+    margin-left: 7px;
 }
 
 #requestAdditionFlexContainer {
@@ -60,11 +69,48 @@
     width: 1000px;
 }
 
-#loadMeisai_preview {
-    width: 70px;}
+
+div.cell-background-color {
+    width: 100%;
+    height: auto;
+    margin-top: 10px;
+    padding: 10px;
+}
+
+div.cell-background-color > div {
+    margin-top: 5px;
+}
+
+div.cell-background-color > div > label {
+    margin-right: 5px;
+    color: black;
+    border: 1px #bbbbbb solid;
+}
+
+div.cell-background-color > div > label.background-color-blue:before {
+    content: "\003000\003000\003000";
+    background-color: #00affe;
+}
+
+div.cell-background-color > div > label.background-color-red:before {
+    content: "\003000\003000\003000";
+    background-color: #ea5c52;
+}
+
+#bulkSetAnswer {
+    margin-left: 20px;
+}
+
+#bulkSetAnswerType {
+    margin-left: 5px;
+}
+
+#loadMeisai_bulkSetAnswerTypeBtn {
+    width: 150px;
+}
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 100%;
     /*table.detail-table 指定*/
 }
 
@@ -72,47 +118,32 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
+#detailTable_loadMeisai tbody tr td.answer-type {
     width: 54px;
-    text-align: right;
-}
-
-#detailTable_loadMeisai tbody tr td.name {
-}
-
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
-}
-
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
 }
 
 /*endregion*/
 
 /*region loadLayerDetails用 */
 #layerContainer_loadLayerDetails {
-    width: 600px;
+    width: 1000px;
     height: auto;
     padding: 10px;
 }
 
-#actionInsert_loadLayerDetails {
-    width: 80px;
-    height: 25px;
-    margin: 15px;
+#criteriaTable_loadLayerDetails_header {
+    width: 500px;
+    margin-bottom: 10px;
+}
+
+/*ラベル列*/
+#criteriaTable_loadLayerDetails_header tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出列*/
+#criteriaTable_loadLayerDetails_header tr td:nth-child(2) {
+    width: 400px;
 }
 
 /*endregion*/

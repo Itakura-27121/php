@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -20,50 +19,71 @@ use App\View\AspitFoodView;
 
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
+    <div class="cell-background-color">
+        <div>
+            <label class="background-color-blue"></label><span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます</span>
         </div>
+        <div>
+            <label class="background-color-red"></label><span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります</span>
+        </div>
+        <div>
+            ※状態 = 「未確認」は、当画面の一覧に表示されたタイミングで、状態が「確認中」へ遷移します。
+        </div>
+    </div>
+    <div id="checkButtonArea_loadMeisai" class="flexbox-flex-start">
+        <?= $this->AspitPaginator->toggle_checkbox_on('ページ内', 'loadMeisai_'); ?>
+        <?= $this->AspitPaginator->toggle_checkbox_off('ページ内', 'loadMeisai_'); ?>
+
+        <div id="bulkSetAnswer" style="display: flex; align-items: center;">
+            回答区分一括設定
+            <?php //TODO:controllerに記載。後で消す
+            $answerType = [
+                0 => '',
+                1 => '否認',
+                2 => '承認',
+                3 => '変更',
+            ]
+            ?>
+            <?= $this->AspitFood->select('bulkSetAnswerType', $answerType) ?>
+            <div id="loadMeisai_bulkSetAnswerTypeBtn" class="pagination-button text-button">ページ内一括設定</div>
+        </div>
+    </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <?php
+                //TODO: 画面内容が確定したら作成
+                ?>
+                <td class="answer-type" rowspan="1">回答区分<br>一括設定</td>
+                <td class="application-no" colspan="2">申請No</td>
+                <td class="regular-client-name" colspan="4">得意先名</td>
+                <td class="product-name" colspan="4">商品名</td>
+                <td class="kigyo-name">企業名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="answer-type">
+                        <?= $this->AspitFood->checkbox('answerType_' . $key, ['checked' => $row['回答区分']]); ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="application-no" colspan="2">
+                        <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
+                            <?= $row['申請No'] ?>
+                        </span>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="regular-client-name" colspan="4">
+                        <?= $row['得意先名'] ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="product-name" colspan="4">
+                        <?= $row['商品名'] ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
-                    </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="kigyo-name">
+                        <?= $row['企業名'] ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -84,7 +104,7 @@ use App\View\AspitFoodView;
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['answerType_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

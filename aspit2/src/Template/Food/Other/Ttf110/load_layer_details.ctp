@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\View\AspitFoodView;
 
 /**
@@ -18,7 +17,7 @@ use App\View\AspitFoodView;
 
 <div id="layerContainer_loadLayerDetails">
     <div class="flexbox-space-between">
-        <div class="title-main">レイヤのサンプル（loadLayerDetails）</div>
+        <div class="title-main">得意先特別条件履歴画面</div>
         <div>
             <div id="actionCloseLayer_loadLayerDetails" class="layer-closer-1 layer-close-button text-button">
                 閉じる
@@ -35,53 +34,76 @@ use App\View\AspitFoodView;
         <?php /*▼▼▼ フォーム要素本体ブロック ▼▼▼*/ ?>
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerDetails', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerDetails">
-            <table id="criteriaTable_loadLayerDetails" class="criteria-table">
+            <table id="criteriaTable_loadLayerDetails_header" class="criteria-table">
                 <tbody>
                 <tr>
-                    <td class="criteria-cell-label">コード</td>
+                    <td class="criteria-cell-label">申請No</td>
                     <td>
-                        <?= $this->AspitFood->text('code', 8, ['id' => 'code_loadLayerDetails', 'class' => 'numeric-8']); ?>
+                        申請No
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">名称</td>
+                    <td class="criteria-cell-label">企業名</td>
                     <td>
-                        <?= $this->AspitFood->text('name', 30, ['id' => 'name_loadLayerDetails', 'class' => 'width-full']); ?>
+                        企業名
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label">区分</td>
+                    <td class="criteria-cell-label">得意先</td>
                     <td>
-                        <?= $this->AspitFood->radio('kubun', ExistsFilter::getList(), ['class' => 'kubun', 'val' => ExistsFilter::NOT_EXISTS]); ?>
+                        得意先
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label description">数量
-                        <input type="hidden" class="id" value="description_amount">
-                    </td>
+                    <td class="criteria-cell-label">商品</td>
                     <td>
-                        <?= $this->AspitFood->text('amount', 8, ['id' => 'amount_loadLayerDetails', 'class' => 'numeric-8', 'val' => '0']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">倍率</td>
-                    <td>
-                        <?= $this->AspitFood->text('rate', 8, ['id' => 'rate_loadLayerDetails', 'class' => 'numeric-8', 'val' => '1.000']); ?>
-                    </td>
-                </tr>
-                <tr>
-                    <td class="criteria-cell-label">ファイル名</td>
-                    <td>
-                        <?= $this->AspitFood->text('fileName', 100, ['id' => 'fileName_loadLayerDetails', 'class' => 'width-full']); ?>
+                        商品
                     </td>
                 </tr>
                 </tbody>
             </table>
-            <div class="flexbox-flex-end">
-                <div class="text-button command-important command-button" id="actionInsert_loadLayerDetails">
-                    登録
+            <div class="cell-background-color">
+                <div>
+                    <label
+                        class="background-color-blue"></label><span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます</span>
+                </div>
+                <div>
+                    <label class="background-color-red"></label><span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります</span>
                 </div>
             </div>
+            <table id="criteriaTable_loadLayerDetails" class="detail-table">
+                <thead>
+                <tr>
+                    <?php
+                    //TODO: 画面内容が確定したら作成。
+                    ?>
+                    <td class="application-no" colspan="2">申請No</td>
+                    <td class="regular-client-name" colspan="4">得意先名</td>
+                    <td class="product-name" colspan="4">商品名</td>
+                    <td class="kigyo-name">企業名</td>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($settingList->data as $key => $row): ?>
+                    <tr>
+                        <td class="application-no" colspan="2">
+                        <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
+                            <?= $row['申請No'] ?>
+                        </span>
+                        </td>
+                        <td class="regular-client-name" colspan="4">
+                            <?= $row['得意先名'] ?>
+                        </td>
+                        <td class="product-name" colspan="4">
+                            <?= $row['商品名'] ?>
+                        </td>
+                        <td class="kigyo-name">
+                            <?= $row['企業名'] ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
         </div>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
