@@ -27,6 +27,14 @@
     width: 750px;
 }
 
+#requestedDateFromTo,
+#responseDateFromTo,
+#beginDateFromTo,
+#endDateFromTo {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
 #kigyoRepresentative,
 #shiiresakiRepresentative {
     width: calc(100% - 50px);
@@ -81,18 +89,18 @@ div.cell-background-color > div {
     margin-top: 5px;
 }
 
-div.cell-background-color > div > label {
+div.cell-background-color > div > span {
     margin-right: 5px;
     color: black;
     border: 1px #bbbbbb solid;
 }
 
-div.cell-background-color > div > label.background-color-blue:before {
+div.cell-background-color > div > span.background-color-blue:before {
     content: "\003000\003000\003000";
     background-color: #00affe;
 }
 
-div.cell-background-color > div > label.background-color-red:before {
+div.cell-background-color > div > span.background-color-red:before {
     content: "\003000\003000\003000";
     background-color: #ea5c52;
 }

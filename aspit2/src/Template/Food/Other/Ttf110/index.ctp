@@ -107,6 +107,7 @@ $defaultDate = '';
                 依頼日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowRequestedDate', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="requestedDateFromTo">
                     <?= $this->AspitFood->nengappi('requestedDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
@@ -121,6 +122,7 @@ $defaultDate = '';
                 回答希望日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowResponseDate', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="responseDateFromTo">
                     <?= $this->AspitFood->nengappi('responseDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
@@ -135,11 +137,12 @@ $defaultDate = '';
                 開始日
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <div id="startDateFromTo">
-                    <?= $this->AspitFood->nengappi('startDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
+                <?= $this->AspitFood->radio('isShowBeginDate', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
+                <div id="beginDateFromTo">
+                    <?= $this->AspitFood->nengappi('beginDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
-                    <span id="startDateTo">
-                        <?= $this->AspitFood->nengappi('startDateTo', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
+                    <span id="beginDateTo">
+                        <?= $this->AspitFood->nengappi('beginDateTo', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     </span>
                 </div>
             </td>
@@ -149,6 +152,7 @@ $defaultDate = '';
                 終了日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowEndDate', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="endDateFromTo">
                     <?= $this->AspitFood->nengappi('endDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
