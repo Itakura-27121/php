@@ -313,13 +313,13 @@ SELECT
 ,CASE WHEN ([S_仕入伝票HF].[伝票区分] = 1) THEN -1 ELSE 1
        END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+       END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
  CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異税抜金額
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+       END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
 CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE '' END AS 仕入先企業伝票番号
 FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
@@ -550,13 +550,13 @@ SELECT
 ,CASE WHEN ([S_仕入伝票HF].[伝票区分] = 1) THEN -1 ELSE 1
        END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 買掛消費税
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+       END * (ISNULL([S_売上伝票HF].$denpyoKingaku,0) - ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
  CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異税抜金額
+       END * (ISNULL([S_仕入伝票HF].$denpyoKingaku,0) - ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異税抜金額
 ,CASE WHEN [S_売上伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * ((ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
+       END * (ISNULL([S_売上伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_売上伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) -
 CASE WHEN [S_仕入伝票HF].[伝票区分] = 1 THEN -1 ELSE 1
-       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0))) AS 差異消費税
+       END * (ISNULL([S_仕入伝票HF].$denpyoSotozeiTax,0) + ISNULL([S_仕入伝票ｻﾌﾞHF].$denpyoUchizeiTax,0)) AS 差異消費税
 ,CASE WHEN ([S_売上伝票HF].[発注日]='' OR [S_売上伝票HF].[発注日] IS NULL) AND [S_売上伝票HF].[仕入先企業伝票番号]<>0
       THEN convert(varchar,[S_売上伝票HF].[仕入先企業伝票番号]) ELSE '' END AS 仕入先企業伝票番号
 FROM (SELECT 0 AS 企業CD,0 AS 店舗CD) AS 抽出店舗
