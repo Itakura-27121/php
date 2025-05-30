@@ -65,7 +65,7 @@ class NumericValidator extends WebApiValidator
         }
 
         // 数値妥当性検査
-        if (is_numeric($value)) {
+        if (!is_numeric($value)) {
             return getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, $this->name);
         }
 

@@ -72,7 +72,7 @@ class DateStringValidator extends WebApiValidator
         }
 
         //最小年・最大年チェック
-        $year = $date->format('y');
+        $year = $date->format('Y');
         if ($year < $this->minYear || $year > $this->maxYear) {
             return getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, $this->name, $this->minYear, $this->maxYear);
         }
