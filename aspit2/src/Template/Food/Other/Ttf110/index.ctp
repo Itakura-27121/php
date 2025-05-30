@@ -32,7 +32,7 @@ use App\View\AspitFoodView;
 $isShiiresaki = true;
 $minYear = 2000;
 $maxYear = 2050;
-$defaultDate = '';
+$defaultDate = '2025/05/30';
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -107,6 +107,7 @@ $defaultDate = '';
                 依頼日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowRequestedDateMethod', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="requestedDateFromTo">
                     <?= $this->AspitFood->nengappi('requestedDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
@@ -121,6 +122,7 @@ $defaultDate = '';
                 回答希望日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowResponseDateMethod', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="responseDateFromTo">
                     <?= $this->AspitFood->nengappi('responseDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
@@ -135,11 +137,12 @@ $defaultDate = '';
                 開始日
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <div id="startDateFromTo">
-                    <?= $this->AspitFood->nengappi('startDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
+                <?= $this->AspitFood->radio('isShowBeginDateMethod', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
+                <div id="beginDateFromTo">
+                    <?= $this->AspitFood->nengappi('beginDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
-                    <span id="startDateTo">
-                        <?= $this->AspitFood->nengappi('startDateTo', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
+                    <span id="beginDateTo">
+                        <?= $this->AspitFood->nengappi('beginDateTo', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     </span>
                 </div>
             </td>
@@ -149,6 +152,7 @@ $defaultDate = '';
                 終了日
             </td>
             <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->radio('isShowEndDateMethod', [0 => '指定なし', 1 => '日付範囲指定'], ['val' => 0]); ?>
                 <div id="endDateFromTo">
                     <?= $this->AspitFood->nengappi('endDateFrom', $minYear, $maxYear, $defaultDate, ['unlimitedYear' => $isAspit]); ?>
                     ～
@@ -256,7 +260,7 @@ $defaultDate = '';
                 状態
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->radio('isCompleted', [0 => '完了以外', 1 => '完了'], ['val' => 0]); ?>
+                <?= $this->AspitFood->radio('isCompletedMethod', [0 => '完了以外', 1 => '完了'], ['val' => 0]); ?>
             </td>
         </tr>
         <tr>
