@@ -45,8 +45,10 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span>クライアント名称</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>クライアント名称</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer']); ?>
@@ -55,8 +57,10 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span>利用者区分</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>利用者区分</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
                         <?php
@@ -69,8 +73,10 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span>利用機能</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>利用機能</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
                         <?php foreach ($dataList as $key => $row): ?>
