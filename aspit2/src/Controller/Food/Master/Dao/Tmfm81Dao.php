@@ -17,12 +17,10 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
-use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use DateTimeImmutable;
 
 
@@ -53,45 +51,28 @@ class Tmfm81Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region indexで利用するメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * クライアント名称/ID取得処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
-     * @return bool
-     * @throws AspitException DBエラー発生時
-     */
-    public function selectExistTenpoList(array $criteria): bool
-    {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
-    }
-
-    /**
-     * 設定リストの取得処理。
-     *
-     *
-     * @return array 設定リスト
+     * @param string $clientId クライアントID
+     * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList($criteria): array
+    public function selectClientNameByClientIdList(string $clientId): array
     {
         //SQL構築
         $sql = <<<SQL
 SELECT
  [クライアント名称]
 ,[クライアントID]
-,[クライアントシークレット]
   FROM [M_APIクライアント] WITH(NOLOCK)
  WHERE [クライアントID] = :clientId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $criteria['clientId']);
+        $stmt->bindStrValue('clientId', $clientId);
 
         try {
             return $stmt->selectFirstRow();
@@ -103,14 +84,14 @@ SQL;
 
     //region load_layer_detailで使用するメソッド群
     /**
-     * 画面表示用データ取得処理。
+     * 詳細レイヤ画面表示用データ取得処理。
      *
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
-     * @return array 設定リスト
+     * @param string $userId APIユーザID
+     * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDetailList(array $criteria): array
+    public function selectDetailList(string $userId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -134,7 +115,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $criteria['userId']);
+        $stmt->bindStrValue('userId', $userId);
 
         try {
             return $stmt->selectFirstRow();
@@ -173,13 +154,12 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region loadMeisaiで使用するメソッド群
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WM_APIユーザマスタ].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -531,111 +511,87 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
-
+    //region updateで利用するメソッド群
     /**
-     * [Z_プロトタイプ設定]のレコード更新処理。
+     * [M_APIユーザ]更新チェックと行ロック
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ設定].[更新日付]
-     * @return int
+     * @param string $userId         APIユーザID
+     * @param string $createDateTime 作成日時
+     * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecord(array $requestData, string $updateDateTime): int
+    public function validateUpdateDateTime_APIUser(string $userId, string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [Z_プロトタイプ設定] SET
- [名称検索可否] = :enableSearchName
-,[数量最小値] = :minAmount
-,[数量最大値] = :maxAmount
-,[ﾕｰｻﾞID] = :logonUserId
-,[更新日付] = :updateDateTime
- WHERE [ID] = 1
+SELECT *
+  FROM [M_APIユーザ] WITH(ROWLOCK,UPDLOCK)
+ WHERE [APIユーザID] = :userId
+   AND [更新日付] < :createDateTime
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindBoolValue('enableSearchName', $requestData['enableSearchName'] === EnableFilter::ENABLE);
-        $stmt->bindIntValue('minAmount', $requestData['minAmount']);
-        $stmt->bindIntValue('maxAmount', $requestData['maxAmount']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_APIクライアント]の利用停止フラグ更新処理。
+     *
+     *
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime 更新日付
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateRecordStatus(array $requestData, string $updateDateTime): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [M_APIユーザ]
+SET
+ [利用停止フラグ] = :status
+,[更新日付] = :updateDateTime
+WHERE [APIユーザID] = :userId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('status', $requestData['suspend'] == 'true' ? 0 : 1);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //更新処理
         return $stmt->executeSql();
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [M_APIユーザ]のパスワード再生成処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param string $userId         APIユーザID
+     * @param string $updateDateTime 更新日付
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function updateRecordPassword(string $userId, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
+UPDATE [M_APIユーザ]
+SET
+ [APIユーザパスワード] = :password
+,[更新日付] = :updateDateTime
+WHERE [APIユーザID] = :userId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        $stmt->bindStrValue('password', $this->createPassword());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('userId', $userId);
         //更新処理
         return $stmt->executeSql();
     }
@@ -1495,6 +1451,66 @@ SQL;
         $fileName = 'err_' . $fileInfo['ファイル名'];
         $filePath = $fileInfo['エラーファイルパス'];
         return [$fileName, $filePath];
+    }
+    //endregion
+
+    //region deleteで使用するメソッド
+    /**
+     * 削除処理
+     *
+     * [M_APIユーザ]のレコード削除
+     *
+     * @param string $userId APIユーザID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteTable(string $userId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [M_APIユーザ]
+ WHERE [APIユーザID] = :userId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('userId', $userId);
+        //SQL実行
+        $stmt->executeSql();
+    }
+    //endregion
+
+    //region その他メソッド
+    /**
+     * ランダム文字列生成 (APIユーザID)。
+     *
+     * @return string ランダム文字列
+     */
+    private
+    function createUserId(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
+
+    /**
+     * ランダム文字列生成 (パスワード)。
+     *
+     * @return string ランダム文字列
+     */
+    private
+    function createPassword(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']']);
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
     }
     //endregion
 }

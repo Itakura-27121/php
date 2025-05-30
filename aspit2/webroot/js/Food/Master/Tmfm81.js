@@ -32,6 +32,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+let dfd_kigyo;
 
 //region 共通定義の上書き関数
 
@@ -87,25 +88,25 @@ function afOnloadOnce() { // jshint ignore:line
                 //検索（要求部その他）
                 asOnClick_loadMeisai();
                 break;
-            case"actionInsert_loadLayerInsert":
+            case "actionInsert_loadLayerInsert":
                 //登録処理(loadLayerInsert)
                 asOnClick_insertRecord();
                 break;
-            case"actionUpdateStatus_suspend_loadLayerDetail":
+            case "actionUpdateStatus_suspend_loadLayerDetail":
                 //利用停止(loadLayerDetail)
                 asOnClick_updateRecordStatus($(this).data("user-id"), false);
                 break;
-            case"actionUpdateStatus_resume_loadLayerDetail":
+            case "actionUpdateStatus_resume_loadLayerDetail":
                 //利用再開(loadLayerDetail)
                 asOnClick_updateRecordStatus($(this).data("user-id"), true);
                 break;
-            case"actionUpdatePassword_loadLayerDetail":
+            case "actionUpdatePassword_loadLayerDetail":
                 //パスワード再生成(loadLayerDetail)
                 asOnClick_updateRecordPassword($(this).data("user-id"));
                 break;
-            case"actionDelete_loadLayerDetail":
+            case "actionDelete_loadLayerDetail":
                 //削除処理(loadLayerDetail)
-                asOnClick_deleteRecord($(this).data("client-id"));
+                asOnClick_deleteRecord($(this).data("user-id"));
                 break;
             case "loadMeisai_first":
                 //ページネーション処理（明細部）
@@ -161,17 +162,23 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    const kigyoCriteriaFactory = () => {
+        return {
+            "fixOnly": false
+        };
+    };
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全ての企業"
+    }]);
+
     /*--------------------
      * 検索レイヤ表示用
      */
-
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyo", "code", "name", kigyoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
-    //検索フォーム：コード・指定方法
-    $(document).on("change", "#searchForm input[name=protoCodeMethod]", asChangeProtoCodeMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -223,37 +230,34 @@ function asInitialize(vResetFlg) {
         //コマンドボタンの表示制御
         $("#commandLoadLayerInsert,#commandDummy").removeClass("display-none");
     }
-    //セレクトボックス初期化処理
-    //TODO: 下記の例のように、aspit.closeLoadingWait()が初期処理の最後にどこかで呼び出されるように実装する必要があります。
-    //TODO: 例１）セレクトボックスがある場合(通常)
-    //TODO:       →下記のように.then()でメソッドチェーン。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:         })
-    //TODO:         .always(aspit.closeLoadingWait);
-    //TODO: 例２）セレクトボックス初期化後に検索処理を走らせる場合
-    //TODO:       →done()で検索処理を呼び、そっちで待ち合わせ画像を非表示化。
-    //TODO:     dfd_kigyo()
-    //TODO:         .then(dfd_tenpo)
-    //TODO:         .then(dfd_bumon)
-    //TODO:         .done(function () {
-    //TODO:             if (INITIALIZE_SEARCH_FLAG && !vResetFlg) {
-    //TODO:                 asInitialize_loadMeisai();
-    //TODO:             } else {
-    //TODO:                 aspit.closeLoadingWait();
-    //TODO:             }
-    //TODO:         })
-    //TODO:         .fail(function () {
-    //TODO:             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-    //TODO:             aspit.closeLoadingWait();
-    //TODO:         });
-    //TODO: 例３）セレクトボックスが無い場合
-    //TODO:       →セレクトボックス初期化は無いので、直で待ち合わせ画像非表示化
-    //TODO:     aspit.closeLoadingWait();
+
     aspit.closeLoadingWait();
+}
+
+/**
+ * 登録レイヤ入力リセット処理。
+ *
+ *
+ * @param vResetFlg リセット時のみtrue
+ */
+function asInitialize_loadLayerInsert(vResetFlg) {
+    if (vResetFlg) {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        //フォームコンポーネントの初期化
+        layerForm_loadLayerInsert.reset();
+    }
+    //クッキー値の適用
+    $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    //表示制御
+    asToggleSearchBlock(true);
+
+    //セレクトボックス初期化処理
+    dfd_kigyo()
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
 }
 
 /**
@@ -686,6 +690,8 @@ function as_loadLayerInsert(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerInsert").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                //企業セレクトボックス初期化
+                asInitialize_loadLayerInsert(true);
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {

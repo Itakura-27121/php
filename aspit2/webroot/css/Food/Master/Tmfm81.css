@@ -84,15 +84,29 @@
 
 /*region loadLayerInsert用 */
 #layerContainer_loadLayerInsert {
-    width: 600px;
+    width: 750px;
     height: auto;
     padding: 10px;
+}
+
+/*必須アイコン*/
+.required-icon {
+    float: right;
 }
 
 #actionInsert_loadLayerInsert {
     width: 80px;
     height: 25px;
     margin: 15px;
+}
+
+#criteriaTable_loadLayerInsert span {
+    display: inline-block;
+    margin: 5px;
+}
+
+#detailArea_loadLayerInsert #criteriaTable_loadLayerInsert tr td:first-child {
+    width: 30%;
 }
 
 #detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {

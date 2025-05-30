@@ -22,7 +22,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
+ * @var array         $dataList
  * @var int           $pageLimit
  * @version  Rev 25.5.27  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
             <td class="criteria-cell-label">
                 クライアント
             <td>
-                <?= h($settingList['クライアント名称']) ?>
+                <?= h($dataList['クライアント名称']) ?>
             </td>
         </tr>
         <tr>
@@ -105,9 +105,11 @@ use App\View\AspitFoodView;
                 ];
                 ?>
                 <?= $this->AspitFood->radio('status', $useFilterList, ['val' => EnableFilter::ALL]); ?>
+            </td>
+        </tr>
     </table>
 </div>
-<input type="hidden" name="clientId" value="<?= $settingList['クライアントID'] ?>">
+<input type="hidden" name="clientId" value="<?= $dataList['クライアントID'] ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
