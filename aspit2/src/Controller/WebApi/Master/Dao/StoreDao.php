@@ -22,8 +22,8 @@ class StoreDao extends BaseWebApiDao
     //region 店舗マスタ情報のリスト取得メソッド
     /**
      * 店舗マスタ情報のリスト取得メソッド。
-     *
-     * @param string $baseDate 閉店起点日
+     * @param array  $requestData 検索条件を格納した連想配列(企業CD,業態CD,地区CD,店舗CD店舗名称,分析グループCD)
+     * @param string $baseDate    閉店起点日
      * @return array 結果データリスト
      * @throws AspitDatabaseException DBエラー
      */
@@ -103,13 +103,10 @@ SQL;
         }
 
         //分析グループCD絞り込み
-        if (!empty($requestData['analysis_group_code'])) {
-            $codes = is_array($requestData['analysis_group_code'])
-                ? $requestData['analysis_group_code']
-                : [$requestData['analysis_group_code']];
-            // プレースホルダを動的に作成
+        if (!empty($requestData['analysis_group_code']) && is_array($requestData['analysis_group_code'])) {
+            $analysisGroupCodes = $requestData['analysis_group_code'];
             $placeholders = [];
-            foreach ($codes as $index => $code) {
+            foreach ($analysisGroupCodes as $index => $code) {
                 $key = "analysis_group_code_$index";
                 $placeholders[] = ":$key";
                 $parameterInfoList->addIntValue($key, $code);
