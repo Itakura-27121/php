@@ -10,6 +10,7 @@ namespace App\Controller\WebApi\Master;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Master\Dao\StoreDao;
+use App\Controller\WebApi\Validator\DateStringValidator;
 use App\Controller\WebApi\Validator\NumericValidator;
 use App\Controller\WebApi\Validator\WebApiValidator;
 use Cake\Http\Response;
@@ -46,7 +47,7 @@ class StoreController extends BaseMasterController
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
         try {
-            //店舗マスタ情報の取得メイン
+            // 店舗マスタから情報をリスト取得
             $data = $this->listLogicMain($requestData);
             //正常終了
             $statusCode = 200;
@@ -84,6 +85,7 @@ class StoreController extends BaseMasterController
             new NumericValidator('district_code', false, 0, 1, 9999),
             new NumericValidator('store_code', false, 0, 1, 9999),
             new NumericValidator('analysis_group_code', false, 0, 1, 9999),
+            new DateStringValidator('base_date', true)
         ];
         WebApiValidator::validateAll($requestData, $validators, $this->logger, 'StoreController->listLogicMain : ');
 

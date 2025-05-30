@@ -22,7 +22,7 @@ class StoreDao extends BaseWebApiDao
     //region 店舗マスタ情報のリスト取得メソッド
     /**
      * 店舗マスタ情報のリスト取得メソッド。
-     * @param array  $requestData 検索条件を格納した連想配列(企業CD,業態CD,地区CD,店舗CD店舗名称,分析グループCD)
+     * @param array  $requestData リクエストデータ
      * @param string $baseDate    閉店起点日
      * @return array 結果データリスト
      * @throws AspitDatabaseException DBエラー
