@@ -287,7 +287,7 @@ SQL;
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDetailList(array $criteria): array
+    public function selectClientDetail(array $criteria): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -303,13 +303,6 @@ SELECT
    WHERE [M_APIユーザ].[クライアントID] = [M_APIクライアント].[クライアントID])AS クライアント利用ユーザ数
   FROM [M_APIクライアント] WITH(NOLOCK)
  WHERE [M_APIクライアント].[クライアントID] = :clientId
- GROUP BY
- [M_APIクライアント].[クライアント名称]
-,[M_APIクライアント].[利用者区分]
-,[M_APIクライアント].[クライアントID]
-,[M_APIクライアント].[クライアントシークレット]
-,[M_APIクライアント].[利用停止フラグ]
-,[M_APIクライアント].[APIコール最終日時]
 SQL;
 
         //プリペアドステートメント
@@ -332,7 +325,7 @@ SQL;
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUtilizationFeature_detailTable(string $clientId, string $userType): array
+    public function selectClientUtilizationFeatureList(string $clientId, string $userType): array
     {
         //SQL構築
         $sql = <<<SQL

@@ -29,7 +29,7 @@
 //編集フラグ
 let isModified_meisaiForm;
 // ポップアップウィンドウ
-var windowTmfm81;
+let windowTmfm81;
 
 //region 共通定義の上書き関数
 

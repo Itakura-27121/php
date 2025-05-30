@@ -192,11 +192,11 @@ class Tmfm80Controller extends BaseAspitMasterController
         $dao = new Tmfm80Dao($this);
         $dataList = [];
         $utilizationFeatures = [];
+        $createDateTime = $requestData['createDateTime'];
 
         try {
-            $dataList = $dao->selectDetailList($requestData);
-            $utilizationFeatures = $dao->selectUtilizationFeature_detailTable($requestData['clientId'], $dataList['利用者区分']);
-            $dataList += ['createDateTime' => $requestData['createDateTime']];
+            $dataList = $dao->selectClientDetail($requestData);
+            $utilizationFeatures = $dao->selectClientUtilizationFeatureList($requestData['clientId'], $dataList['利用者区分']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm80Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
@@ -204,7 +204,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'dataList','utilizationFeatures'));
+        $this->set(compact('resultCode', 'dataList', 'utilizationFeatures', 'createDateTime'));
     }
 
     /**
