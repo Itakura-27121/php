@@ -113,10 +113,16 @@ class Tmfm81Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13092, 1);
 
             //・変数初期化処理
-            //TODO 引数無し(URL直打ち)もしくは削除された場合(settingListの取得項目無し)のエラー表示
-            $requestData = $this->request->getData() + ['clientId' => ''];
+            $requestData = $this->request->getData();
             $dao = new Tmfm81Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            if (empty($requestData['clientId'])) {
+                //必須のclientIdが無い時エラー画面表示
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', '引継ぎ情報が正しく取得できませんでした。');
+                return;
+            }
 
             //・クライアント名称/IDの取得
             $dataList = $dao->selectClientNameByClientIdList($requestData['clientId']);
@@ -235,19 +241,20 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
-        $dataList = [];
+        $detailList = [];
+        $resultMessage = "";
 
         try {
-            $dataList = $dao->selectDetailList($requestData['userId']);
-
+            $detailList = $dao->selectDetailList($requestData['userId']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm81Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
+            $resultMessage = "クライアントIDが存在しませんでした。";
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'dataList'));
+        $this->set(compact('resultCode', 'resultMessage', 'detailList'));
     }
 
     /**
@@ -257,29 +264,31 @@ class Tmfm81Controller extends BaseAspitMasterController
      */
     public function insertRecord()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('登録処理');
         $this->logger->debug('Tmfm81Controller->insertRecord：登録処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
+        $apiUserId = $this->createUserId();
+        $resultData = [];
 
         //・登録処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・トランザクションテーブルへの登録
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
-            $this->transaction(function () use ($dao, $requestData) {
+            $this->transaction(function () use ($dao, $requestData, $apiUserId) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->insertRecord($requestData, $updateDateTime);
+                // M_APIユーザ存在チェック 企業重複NG(テーブルロック有)
+                if ($dao->selectExistsAPIClient($requestData)) {
+                    throw new AspitException("データが重複するため登録ができませんでした。");
+                }
+                $dao->insertRecordApiUser($requestData, $updateDateTime, $apiUserId, $this->createPassword());
             }, $dao->getConnectionNo());
-
             $this->logger->debug('Tmfm81Controller->insertRecord：登録処理成功');
+            //画面表示用データ取得
+            $resultData = $dao->selectAPIUser($apiUserId);
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = $this->getMessage(CODE_INSERT_SUCCESSFUL);
+            $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->insertRecord：登録処理エラー', $e);
             $resultCode = $e->getCode();
@@ -287,7 +296,7 @@ class Tmfm81Controller extends BaseAspitMasterController
         }
 
         //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage'));
+        $this->set(compact('resultCode', 'resultMessage', 'resultData'));
     }
 
     /**
@@ -362,7 +371,7 @@ class Tmfm81Controller extends BaseAspitMasterController
                     throw new AspitNoRecordException();
                 }
                 //更新
-                return $dao->updateRecordPassword($requestData['userId'], $updateDateTime);
+                $dao->updateRecordPassword($requestData['userId'], $this->createPassword(), $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
@@ -443,6 +452,43 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
+
+    //region その他メソッド
+
+    /**
+     * ランダム文字列生成 (APIユーザID)。
+     *
+     * @return string ランダム文字列
+     */
+    private
+    function createUserId(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
+
+    /**
+     * ランダム文字列生成 (パスワード)。
+     *
+     * @return string ランダム文字列
+     */
+    private
+    function createPassword(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']']);
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
+    //endregion
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 

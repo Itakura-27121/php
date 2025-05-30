@@ -132,13 +132,13 @@ function afOnloadOnce() { // jshint ignore:line
                 //クライアントシークレットコピー
                 copyToClipboard($(this).data("client-secret"));
                 break;
-            case "copyTextUserId":
+            case "copyTextApiUserId":
                 //ユーザIDコピー
-                copyToClipboard($(this).data("user-id"));
+                copyToClipboard($(this).data("api-user-id"));
                 break;
-            case "copyTextPassword":
+            case "copyTextApiUserPassword":
                 //パスワードコピー
-                copyToClipboard($(this).data("password"));
+                copyToClipboard($(this).data("api-user-password"));
                 break;
         }
         window.setTimeout(() => {
@@ -164,10 +164,10 @@ function afOnloadOnce() { // jshint ignore:line
      */
     const kigyoCriteriaFactory = () => {
         return {
-            "fixOnly": false
+            "fixOnly": true
         };
     };
-    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+    dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての企業"
     }]);
@@ -175,7 +175,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
-    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyo", "code", "name", kigyoCriteriaFactory);
+    //企業検索レイヤ
+    aspit.addSearchLayer("kigyo", "#idKigyoSearch", 2, "#kigyoCode", "code", "name", kigyoCriteriaFactory);
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -222,9 +223,9 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
+    $("input[name=status]").val([aspit.loadCookie("status", 9)]);
     //表示制御
     asToggleSearchBlock(true);
-    asChangeProtoCodeMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -249,8 +250,6 @@ function asInitialize_loadLayerInsert(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
-    //表示制御
-    asToggleSearchBlock(true);
 
     //セレクトボックス初期化処理
     dfd_kigyo()
@@ -394,6 +393,7 @@ function asOnClick_loadMeisai() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("status", $("input[name=status]:checked").val());
 
     //検索実行
     as_loadMeisai(aspit.getFormData(searchForm, null, null));
@@ -670,14 +670,9 @@ function afValidate_loadLayerInsert() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadLayerInsert(vData) {
-    //TODO: 以下はレイヤレベル１の場合
     const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
-    //TODO: 必要ならば、コマンドボタンを非表示
-    //$("#commandUpdate").addClass("display-none");
-    //TODO: 必要ならば、明細Divをクリア・非表示
-    //$("#resultContainer").empty().hide();
     //メッセージを非表示・レイヤラッパーをクリア
     asHideMainMessage();
     $("#layerLevel1Container").empty();
@@ -795,16 +790,21 @@ function as_loadLayerDetail(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerDetail").val();
+            const resultMessage = $("#resultMessage_loadLayerDetail").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                asShowLayerMessageDetailLayer((resultMessage));
             }
         }
         , error: () => {
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            //レイヤを初期化して表示
+            aspit.openLayer(xLayerLevel);
+            asShowLayerMessageDetailLayer(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => {
             //処理待ち画像非表示化
@@ -856,11 +856,12 @@ function afValidate_insertRecord() {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_insertRecord(vData) {
-    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
+    //明細Div・メッセージを非表示
+    $("#detailArea_loadLayerInsert").empty().hide();
     //メッセージを非表示
-    asHideMainMessage();
+    asHideLayerMessageInsertLayer();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_insertRecord"
@@ -871,20 +872,49 @@ function as_insertRecord(vData) {
              * @typedef {Object} json
              * @property {string} resultMessage
              */
-            asShowMainMessage(json.resultMessage);
-            aspit.closeLayer(xLayerLevel);
+            asShowLayerMessageInsertLayer(json.resultMessage);
+            if (json.resultCode === CODE_SUCCESSFUL) {
+                $("#result_clientName_loadLayer").text(json.resultData["clientName"]);
+                $("#result_clientId_loadLayer").text(json.resultData["clientId"]);
+                $("#copyTextClientId").data("clientId", json.resultData["clientId"]);
+                $("#result_clientSecret_loadLayer").text(json.resultData["clientSecret"]);
+                $("#copyTextClientSecret").data("clientSecret", json.resultData["clientSecret"]);
+                $("#result_kigyoName_loadLayer").text(json.resultData["kigyoName"]);
+                $("#result_fcMode_loadLayer").text(json.resultData["fcMode"]);
+                $("#result_apiUserId_loadLayer").text(json.resultData["apiUserId"]);
+                $("#copyTextApiUserId").data("apiUserId", json.resultData["apiUserId"]);
+                $("#result_apiUserPassword_loadLayer").text(json.resultData["apiUserPassword"]);
+                $("#copyTextApiUserPassword").data("apiUserPassword", json.resultData["apiUserPassword"]);
+                $("#result_detailArea_loadLayerInsert").removeClass("display-none");
+            }
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessageInsertLayer(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
-            //検索条件入力部非表示化
-            asToggleSearchBlock(false);
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }
     });
+}
+
+/**
+ * メッセージ表示ブロックに指定メッセージを表示する。
+ *
+ * @param vMessage 指定メッセージ
+ */
+function asShowLayerMessageInsertLayer(vMessage) {
+    $("#messageText_loadLayerInsert").html(aspit.lfToBr(vMessage));
+    $("#messageContainer_loadLayerInsert").removeClass("display-none");
+}
+
+/**
+ * メッセージ表示ブロックを非表示にする。
+ */
+function asHideLayerMessageInsertLayer() {
+    $("#messageText_loadLayerInsert").empty();
+    $("#messageContainer_loadLayerInsert").addClass("display-none");
 }
 
 //endregion
@@ -970,7 +1000,7 @@ function as_updateOrDeleteRecord(vData, vUrl) {
     //明細Div・メッセージを非表示
     $("#detailArea_loadLayerDetail").empty().hide();
     //メッセージを非表示
-    asHideLayerMessageUpdateLayer();
+    asHideLayerMessageDetailLayer();
     //Ajax呼び出し
     aspit.ajaxJSON({
         name: "as_updateRecordStatus"
@@ -982,13 +1012,13 @@ function as_updateOrDeleteRecord(vData, vUrl) {
              * @property {string} resultMessage
              */
             //メッセージ表示
-            asShowLayerMessageUpdateLayer(json.resultMessage);
+            asShowLayerMessageDetailLayer(json.resultMessage);
             asOnClick_loadMeisai();
         }
         , error: () => { // Ajaxエラー時処理
             //Ajaxエラー
             //メッセージ表示
-            asShowLayerMessageUpdateLayer(getAspitMessage(CODE_DB_ERROR));
+            asShowLayerMessageDetailLayer(getAspitMessage(CODE_DB_ERROR));
         }
         , complete: () => { // 共通後処理
             //処理待ち画像非表示化
@@ -1002,7 +1032,7 @@ function as_updateOrDeleteRecord(vData, vUrl) {
  *
  * @param vMessage 指定メッセージ
  */
-function asShowLayerMessageUpdateLayer(vMessage) {
+function asShowLayerMessageDetailLayer(vMessage) {
     $("#messageText_loadLayerDetail").html(aspit.lfToBr(vMessage));
     $("#messageContainer_loadLayerDetail").removeClass("display-none");
 }
@@ -1010,7 +1040,7 @@ function asShowLayerMessageUpdateLayer(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  */
-function asHideLayerMessageUpdateLayer() {
+function asHideLayerMessageDetailLayer() {
     $("#messageText_loadLayerDetail").empty();
     $("#messageContainer_loadLayerDetail").addClass("display-none");
 }
