@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 23.11.15.094522
+     * @version 25.4.28.180903
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -216,6 +216,12 @@ if (!function_exists('getAspitMessage')) {
             case 2052:
                 $message = "明細金額の制限を越えています。";
                 break;
+            case 2053:
+                $message = "認証エラーです。";
+                break;
+            case 2054:
+                $message = "認可エラーです。";
+                break;
             case 2998:
                 $message = "未実装です。";
                 break;
@@ -311,6 +317,9 @@ if (!function_exists('getAspitMessage')) {
                 break;
             case 4025:
                 $message = "人件費計算処理中のため承認できません。\nしばらく経ってから再度承認してください。";
+                break;
+            case 4026:
+                $message = "選択した部門で該当の発注分類は選択できません。\n発注条件設定からやり直してください。";
                 break;
             case 5001:
                 $message = "認証エラーです。";

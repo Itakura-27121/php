@@ -27,6 +27,7 @@
  * @version Rev 18.11.21 No.17_088 勤怠大改修PJ_2次 新規作成 by 益田
  * @version  Rev 19.10.21 No.19_015 サーバーOSバージョンアップ(2019) (従業員アイコンが一部条件時に動作しない不具合修正) by 藤本
  * @version  Rev 20.3.10  No.73 iOS12,iOS13,iPadOS,Android9対応のための改修（s-1031） by 川村
+ * @version  Rev 25.4.16  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 
 //DateObj
@@ -282,6 +283,9 @@ function asInitialize(vResetFlg) {
 
     //セレクトボックス全部クリア
     $("#kigyoCode, #tenpoPkey").empty();
+
+    //従業員名の表示クリア
+    $("#displayEmployeeName").empty();
 
     // ﾀｲﾑﾚｺｰﾀﾞｰからの呼び出しの場合の変数設定
     if (isFromTimeRecorder && vResetFlg !== true) {

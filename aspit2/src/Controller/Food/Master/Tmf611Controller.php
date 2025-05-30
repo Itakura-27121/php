@@ -53,11 +53,12 @@ use Cake\Http\Response;
  * @version  Rev 24.1.30  V2A9-276 有休管理新機能の追加（s-1106） by 吉村
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
+ * @version  Rev 25.4.4   V2A9-1100 所属店舗変更時の注意喚起対応（s-1356） by 山下
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.3.27';
+    const REVISION = '25.4.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -113,7 +114,7 @@ class Tmf611Controller extends BaseAspitMasterController
     const KIGYO_SETTING_KUBUN_PA = '3';
 
     //警告メッセージ
-    const WARNING_MESSAGE = '従業員区分・給与区分を変更する場合は、勤怠入力で対象従業員の強制更新を実施して人件費の再計算を行ってください。';
+    const WARNING_MESSAGE = '従業員区分・店舗・給与区分を変更する場合は、勤怠入力で対象従業員の強制更新を実施して人件費の再計算を行ってください。';
 
     /**
      * 共通で呼び出される初期処理。

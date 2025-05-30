@@ -19,11 +19,12 @@ use App\Common\Exception\AspitException;
  * @category Controller
  * @version  Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
  * @version  Rev 24.2.8   V2A9-965 食の安心情報サービス　メーカー無償化に伴うASPIT利用開始時の規約表示機能（s-1292） by 森口
+ * @version  Rev 25.5.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by メーダーヴィ
  */
 class TermOfServiceController extends BaseAspitController
 {
     /** Revision。 */
-    const REVISION = '24.2.8';
+    const REVISION = '25.5.14';
 
     /**
      * 初期処理

@@ -42,11 +42,12 @@ use Cake\Core\Configure;
  * @version  Rev 24.7.31  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version  Rev 25.4.28  V2A9-1105_スマートフォン_タブレットのandroid14対応（s-1366） by メーダーヴィ
  */
 class Tbf010Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.26';
+    const REVISION = '25.4.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */

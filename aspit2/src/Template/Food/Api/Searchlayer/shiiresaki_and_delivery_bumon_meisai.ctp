@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $requestData
  * @var PagingItem    $pagingData
  * @var string[]      $currentSelected
+ * @version Rev 25.5.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by 川崎
  */
 $this->loadHelper('AspitFood');
 $this->loadHelper('AspitPaginator');
@@ -17,7 +18,7 @@ $formUrl = $this->Url->build(['controller' => 'searchlayer', 'action' => 'loadLa
 ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->Form->create(NULL, ['id' => 'searchShiiresakiAndDeliveryBumon_meisaiForm', 'type' => 'post', 'url' => $formUrl]); ?>
-    <div id="searchShiiresakiAndDeliveryBumon_paginationArea" class="flexbox-space-between" style="white-space: nowrap;">
+    <div id="searchShiiresakiAndDeliveryBumon_paginationArea" class="flexbox-space-between">
         <?= $this->AspitPaginator->createMini($pagingData, 'searchShiiresakiAndDeliveryBumon_meisai_'); ?>
     </div>
     <table class="search-layer-detail-table search-layer-detail-table-<?= ($requestData['multiple'] ? 'multiple' : 'single') ?>">

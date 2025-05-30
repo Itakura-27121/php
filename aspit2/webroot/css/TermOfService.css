@@ -3,7 +3,7 @@
  * 「アスピット利用規約画面」用レイアウト調整用スタイルシート
  *
  * @version Rev 23.6.5   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by 吉村
- * TODO 実装者が記載すること @version  Rev ??.?.?   V2A9-488 トーホー様買掛システム（1次フェーズ）（s-1190） by ？？
+ * @version Rev 25.5.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by メーダーヴィ
  */
 
 /*region 主にリセット */
@@ -78,8 +78,9 @@ div, iframe {
     overflow-y: scroll;
     border: 1px solid;
     padding: 10px;
-    margin-top: 10px;
+    margin: 10px 5% auto;
     background-color: white;
+    word-break: break-all
 }
 
 /* 「利用規約に同意する」チェックボックスの外枠 */
@@ -128,6 +129,27 @@ div, iframe {
 #gotoPortal.disabled {
     color: #333333;
     background-color: #c0c0c0;
+}
+
+/* ログオン処理前で共通のデバイス判定が使用できないため、メディアクエリでスマートフォン版レイアウトを調整 */
+@media (orientation: portrait) and (max-device-width: 480px) {
+    #detailText {
+        font-size: 25px;
+        word-break: auto-phrase;
+        text-align: center;
+    }
+
+    #agreeContainer {
+        width: 330px;
+        font-size: 30px;
+        word-break: keep-all;
+    }
+
+    #gotoPortal {
+        width: 330px;
+        font-size: 25px;
+        text-align: center;
+    }
 }
 
 /*endregion*/

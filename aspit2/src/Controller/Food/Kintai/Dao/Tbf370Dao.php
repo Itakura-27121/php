@@ -34,6 +34,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 23.11.15 V2A9-512 時間外計算機能の機能向上（s-1216）・help-9399 勤怠承認が反映しない件 の対応 by 吉村
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  * @version  Rev 24.6.17  V2A9-1012 休暇申請承認時の勤怠データ更新仕様改修（s-1311） by 白水
+ * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
  */
 class Tbf370Dao extends BaseKintaiDao
 {
@@ -641,6 +642,7 @@ SQL;
     public function selectSearchMeisaiRow(string $createDateTime, string $rowNumber): array
     {
         //SQL構築(表示用リスト取得)
+        /* @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT
  [WTB_勤怠承認].[企業CD]
@@ -836,6 +838,9 @@ SQL;
     /**
      * [B_応援実績F]取得処理
      *
+     * [B_応援実績F].[応援開始時間] = '99:99'は応援開始時間としては未入力と同じように扱う
+     * ※『help-12140 勤怠承認がエラーになり承認できない』の対応
+     *
      * @param string $kigyoCode    企業CD
      * @param string $targetDate   年月日
      * @param string $employeeCode 社員CD
@@ -853,7 +858,7 @@ SELECT
 ,[M_店舗].[店舗名称]
 ,[B_応援実績F].[部署CD]
 ,[M_部署].[部署名称]
-,[B_応援実績F].[応援開始時間] AS 出勤時間
+,CASE WHEN [B_応援実績F].[応援開始時間] = '99:99' THEN '' ELSE [B_応援実績F].[応援開始時間] END AS 出勤時間
 ,[B_応援実績F].[応援終了時間] AS 退勤時間
 ,'' AS 休憩1開始時間
 ,'' AS 休憩1終了時間
@@ -872,8 +877,8 @@ SELECT
  AND [B_応援実績F].[年月日] = :targetDate
  AND [B_応援実績F].[社員CD] = :employeeCode
  ORDER BY
- CASE WHEN [B_応援実績F].[応援開始時間] < :workTimeF THEN 1 ELSE 0 END
-,[B_応援実績F].[応援開始時間]
+ CASE WHEN (CASE WHEN [B_応援実績F].[応援開始時間] = '' OR [B_応援実績F].[応援開始時間] = '99:99' THEN [B_応援実績F].[応援終了時間] ELSE [B_応援実績F].[応援開始時間] END) < :workTimeF THEN 1 ELSE 0 END
+,CASE WHEN [B_応援実績F].[応援開始時間] = '' OR [B_応援実績F].[応援開始時間] = '99:99' THEN [B_応援実績F].[応援終了時間] ELSE [B_応援実績F].[応援開始時間] END
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -987,9 +992,12 @@ SQL;
         foreach ($ouenDataList as $ouenData) {
             $applyData = $ouenData + ['cellClass' => ['name', 'name', 'time', 'time', 'time', 'time', 'time', 'time', 'time', 'time']];
             $actualResult = null;
-            if ($ouenData['実績応援開始時間']) {
+            if ($ouenData['実績応援店舗CD'] || $ouenData['実績応援開始時間'] || $ouenData['実績応援終了時間']) {
                 for ($index = 0; $index < $actualResultCount; $index++) {
-                    if ($ouenData['実績応援開始時間'] == $actualResultList[$index]['出勤時間'] && !in_array($index, $usedIndexList)) {
+                    if ($ouenData['実績応援店舗CD'] == $actualResultList[$index]['店舗CD'] &&
+                        $ouenData['実績応援開始時間'] == $actualResultList[$index]['出勤時間'] &&
+                        $ouenData['実績応援終了時間'] == $actualResultList[$index]['退勤時間'] &&
+                        !in_array($index, $usedIndexList)) {
                         $actualResult = $actualResultList[$index];
                         $usedIndexList[] = $index;
                         break;
@@ -1127,7 +1135,9 @@ SELECT
 ,'' AS 休憩2終了時間
 ,'' AS 休憩3開始時間
 ,'' AS 休憩3終了時間
+,[B_応援実績申請F].[実績応援店舗CD]
 ,[B_応援実績申請F].[実績応援開始時間]
+,[B_応援実績申請F].[実績応援終了時間]
  FROM [B_応援実績申請F] WITH(NOLOCK)
  LEFT JOIN [M_店舗] WITH(NOLOCK)
  ON [M_店舗].[企業CD] = [B_応援実績申請F].[企業CD]
@@ -1168,6 +1178,7 @@ SQL;
     public function isEnabledTenpoApprove(string $kigyoCode, string $employeeCode): bool
     {
         //SQL構築
+        /* @noinspection SqlResolve シノニムの警告回避のため */
         $sql = <<<SQL
 SELECT * FROM [M_勤怠申請承認設定] WITH(NOLOCK)
  WHERE [企業CD] = :kigyoCode
@@ -1197,6 +1208,8 @@ SQL;
         $array = $dao->selectTmpKintaiMaster($kigyoCode, [$tenpoCode]);
         $kintaiMaster = $array[$tenpoCode];
 
+        /* @noinspection SqlResolve シノニムの警告回避のため */
+        /* @noinspection SqlConstantExpression [B_勤怠実績締F].[締年月度PA]はNOT NULLのため「AND [B_勤怠実績締F].[締年月度PA] IS NOT NULL」は削除できるが保留 */
         $sql = <<<'SQL'
 SELECT
  [B_勤怠実績締F].[締年月度PA]
@@ -1291,6 +1304,7 @@ SQL;
      */
     public function selectExistAllApplyOuenSource(array $summary): bool
     {
+        /* @noinspection SqlResolve シノニムの警告回避のため */
         //SQL構築
         $sql = <<<SQL
 SELECT * FROM [B_勤怠実績申請F]
@@ -1303,7 +1317,7 @@ SELECT * FROM [B_勤怠実績申請F]
  AND [B_勤怠実績申請F].[年月日] = :targetDate
  AND [B_勤怠実績申請F].[社員CD] = :employeeCode
  AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
- AND [B_応援実績申請F].[実績応援開始時間] > ''
+ AND ([B_応援実績申請F].[実績応援開始時間] > '' OR [B_応援実績申請F].[実績応援終了時間] > '')
  AND EXISTS (
 SELECT * FROM [B_勤怠実績F] WITH(NOLOCK)
  WHERE [B_勤怠実績F].[企業CD] = [B_勤怠実績申請F].[企業CD]
@@ -1315,8 +1329,9 @@ SELECT * FROM [B_応援実績F]
  WHERE [B_応援実績F].[企業CD] = [B_応援実績申請F].[企業CD]
  AND [B_応援実績F].[年月日] = [B_応援実績申請F].[年月日]
  AND [B_応援実績F].[社員CD] = [B_応援実績申請F].[社員CD]
- AND [B_応援実績F].[店舗CD] = [B_応援実績申請F].[店舗CD]
+ AND [B_応援実績F].[店舗CD] = [B_応援実績申請F].[実績応援店舗CD]
  AND [B_応援実績F].[応援開始時間] = [B_応援実績申請F].[実績応援開始時間]
+ AND [B_応援実績F].[応援終了時間] = [B_応援実績申請F].[実績応援終了時間]
 )
 SQL;
         //プリペアドステートメント
@@ -1530,6 +1545,7 @@ SQL;
     private function insertWBKintaiUpdateTableFromApplyKintai(array $summary, string $updateKintaiDateTime): void
     {
         /* @noinspection SqlResolve シノニムの警告回避のため */
+        /* @noinspection SqlConstantExpression おそらく誤検知が含まれるため抑制 */
         //SQL構築（[B_勤怠実績申請F]を元に登録）
         $sql = <<<SQL
 INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
@@ -1826,6 +1842,7 @@ SQL;
     private function insertWBKintaiUpdateTableFromApplyOuen(array $summary, string $updateKintaiDateTime): void
     {
         /* @noinspection SqlResolve シノニムの警告回避のため */
+        /* @noinspection SqlConstantExpression おそらく誤検知が含まれるため抑制 */
         //SQL構築（[B_応援実績申請F]を元に登録）
         $sql = <<<SQL
 INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
@@ -2031,7 +2048,9 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  ON [B_応援実績F].[企業CD] = [B_応援実績申請F].[企業CD]
  AND [B_応援実績F].[年月日] = [B_応援実績申請F].[年月日]
  AND [B_応援実績F].[社員CD] = [B_応援実績申請F].[社員CD]
+ AND [B_応援実績F].[店舗CD] = [B_応援実績申請F].[実績応援店舗CD]
  AND [B_応援実績F].[応援開始時間] = [B_応援実績申請F].[実績応援開始時間]
+ AND [B_応援実績F].[応援終了時間] = [B_応援実績申請F].[実績応援終了時間]
  LEFT JOIN [B_勤怠実績締F] AS 勤怠実績締F_企業 WITH(NOLOCK)
  ON 勤怠実績締F_企業.[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND 勤怠実績締F_企業.[店舗CD] = 0

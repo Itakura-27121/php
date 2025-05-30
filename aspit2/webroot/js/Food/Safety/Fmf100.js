@@ -1681,12 +1681,19 @@ function as_loadMeisaiDlPattern(vData) {
  * @param jqXHR jQuery XHRオブジェクト
  */
 function as_loadMeisaiDlPattern_success(responseText, textStatus, jqXHR) {
+    /**
+     *  明細Divを表示する。
+     */
+    const xShowResultContainer = () => $("#resultContainer").show();
+
     switch ($("#resultCode_loadMeisaiDlPattern").val() - 0) {
         case CODE_SUCCESSFUL:
             //明細Divを表示
-            $("#resultContainer").show();
+            xShowResultContainer();
             break;
         case CODE_NO_RECORD:
+            //明細件数０件だがASPIT標準パターンを表示するため、例外的に明細Divを表示
+            xShowResultContainer();
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
             break;
         case CODE_SQL_TIMEOUT:

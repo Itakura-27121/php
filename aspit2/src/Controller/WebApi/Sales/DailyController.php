@@ -1,0 +1,179 @@
+<?php
+/**
+ * Aspit
+ */
+declare(strict_types=1);
+
+namespace App\Controller\WebApi\Sales;
+
+//インポート
+use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitWebApiException;
+use App\Common\Utility\DateTimeUtility;
+use App\Controller\WebApi\Sales\Dao\DailyDao;
+use App\Controller\WebApi\Validator\DateStringValidator;
+use App\Controller\WebApi\Validator\FiscalMonthStringValidator;
+use App\Controller\WebApi\Validator\NumericValidator;
+use App\Controller\WebApi\Validator\WebApiValidator;
+use Cake\Http\Response;
+use Throwable;
+
+/**
+ * WebAPI（日報データ）のコントローラー。
+ *
+ * URL:/ASPIT_BASE/webapi/sales/daily と対応。
+ *
+ * @category Controller
+ * @version  Rev 25.5.26  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
+ */
+class DailyController extends BaseSalesController
+{
+    //region 定数
+    /** 実験用API『version』が返却する定数。リビジョンと課題キーの数字を組み合わせている */
+    private const VERSION = '250526.1036';
+    //endregion
+
+    //region WebAPIのメソッド
+    /**
+     * 日報データの取得用API。
+     *
+     * URL:/ASPIT_BASE/webapi/sales/daily と対応。
+     *
+     * @return Response
+     */
+    public function index(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $requestData = $this->getRequest()->getQuery();
+        $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
+
+        try {
+            //日報データの取得メイン
+            $data = $this->listLogicMain($requestData);
+            //正常終了
+            $statusCode = 200;
+            $stringBody = json_encode($data, JSON_UNESCAPED_UNICODE);
+        } catch (AspitWebApiException $e) {
+            //リクエストパラメータ検証結果NG時
+            $statusCode = 400;
+            $stringBody = $e->getStringBody();
+        } catch (Throwable $e) {
+            //DBエラー等
+            $statusCode = 500;
+            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+        }
+
+        //JSONで結果返却
+        $this->disableAutoRender();
+        $this->response = $this->response->withType('application/json')->withStatus($statusCode)->withStringBody($stringBody);
+        return $this->response;
+    }
+
+    /**
+     * 日報データの件数の取得用API。
+     *
+     * URL:/ASPIT_BASE/webapi/sales/daily/count と対応。
+     *
+     * @return Response
+     */
+    public function count(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $requestData = $this->getRequest()->getQuery();
+        $this->logger->debug('DailyController->count : GET DATA＝' . var_export($requestData, true));
+
+        try {
+            //日報データの件数取得メイン
+            $data = $this->listLogicMain($requestData, true);
+            //正常終了
+            $statusCode = 200;
+            $stringBody = json_encode($data, JSON_UNESCAPED_UNICODE);
+        } catch (AspitWebApiException $e) {
+            //リクエストパラメータ検証結果NG時
+            $statusCode = 400;
+            $stringBody = $e->getStringBody();
+        } catch (Throwable $e) {
+            //DBエラー等
+            $statusCode = 500;
+            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+        }
+
+        //JSONで結果返却
+        $this->disableAutoRender();
+        $this->response = $this->response->withType('application/json')->withStatus($statusCode)->withStringBody($stringBody);
+        return $this->response;
+    }
+
+    /**
+     * 日報データの取得処理メイン。
+     *
+     * @param array $requestData リクエストデータ
+     * @param bool  $isCount     件数取得の場合true
+     * @return array 取得結果データ
+     * @throws AspitWebApiException リクエストパラメータ検証結果NG時
+     * @throws AspitDatabaseException データベースエラー時
+     */
+    private function listLogicMain(array $requestData, bool $isCount = false): array
+    {
+        //リクエストパラメータ検証
+        $validators = [
+            new NumericValidator('company_code', false, 0, 1, 99999999),
+            new NumericValidator('store_code', false, 0, 1, 9999),
+            new NumericValidator('company_store_code', false, 0, 1, 999999999999),
+            new NumericValidator('fiscal_year_from', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
+            new NumericValidator('fiscal_year_to', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
+            new FiscalMonthStringValidator('fiscal_month_from', false),
+            new FiscalMonthStringValidator('fiscal_month_to', false),
+            new DateStringValidator('date_from', false),
+            new DateStringValidator('date_to', false),
+        ];
+        if (!$isCount) {
+            $requestData += ['offset' => '1', 'count' => '20'];
+            $validators[] = new NumericValidator('offset', true, 0, 1, PHP_INT_MAX);
+            $validators[] = new NumericValidator('count', true, 0, 1, 100);
+        }
+        WebApiValidator::validateAll($requestData, $validators, $this->logger, 'DailyController->listLogicMain : ');
+
+        //テーブルの値を参照
+        $dao = new DailyDao($this);
+        if ($isCount) {
+            //件数取得処理
+            $count = $dao->selectCount($requestData);
+            return compact('count');
+        } else {
+            //リスト取得処理
+            $count = intval($requestData['count']);
+            $offset = intval($requestData['offset']);
+            $list = $dao->selectList($requestData, $offset, $count + 1);
+            if (count($list) > $count) {
+                $hasNext = true;
+                array_pop($list);
+            } else {
+                $hasNext = false;
+            }
+            return compact('list', 'hasNext');
+        }
+    }
+
+
+    /**
+     * WebAPIの動作確認用API。
+     *
+     * URL:/ASPIT_BASE/webapi/sales/daily/version と対応。
+     *
+     * @return Response
+     */
+    public function version(): Response
+    {
+        $this->request->allowMethod(['get']);
+        $this->logger->debug('StoreController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
+
+        $data = ['version' => self::VERSION];
+
+        //JSONで結果返却
+        $this->autoRender = false;
+        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        return $this->response;
+    }
+    //endregion
+}

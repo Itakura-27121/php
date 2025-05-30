@@ -40,6 +40,9 @@ let dfd_tenpo;
 let seisanShiireGetsudo;
 let seisanShiireDayFrom;
 let seisanShiireDayTo;
+//FCモード定数
+let FC_SEE = 1;
+let FC_SER = 2;
 
 //region 共通定義の上書き関数
 
@@ -215,12 +218,13 @@ function afOnloadOnce() { // jshint ignore:line
     let tenpoCriteriaFactory;
     if ($tenpo.length) {
         tenpoCriteriaFactory = function () {
-            const fixOnly = ($kigyo.val() === "0") || ($shiiresaki.val() === "0");
+            const shiiresakiFilter = ($shiiresaki.val() === "0") ? 0 : 1;
+            const fixOnly = ((FC_MODE === FC_SER && $kigyo.val() === "0") || (FC_MODE === FC_SEE && ($shiiresaki.val() === "0")));
             return {
                 "fcmode": FC_MODE,
                 "kigyoCode": $kigyo.val(),
                 "shiiresakiCode": $shiiresaki.val(),
-                "shiiresakiFilter": 1,
+                "shiiresakiFilter": shiiresakiFilter,
                 "checkTrueFcKubun": 0,
                 "fixOnly": fixOnly,
             };

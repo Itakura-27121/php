@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $meisaiFormData
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 ?>
 
@@ -66,9 +67,10 @@ use App\View\AspitFoodView;
                                 <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                             <?php else: ?>
                                 <?php /*その他*/ ?>
-                                <?= $meisaiFormData['outputItemName_' . $i] ?>
-                                ：【<?= $meisaiFormData['itemName_' . $i] ?>
-                                】<?= $meisaiFormData['suffix_' . $i] ?>
+                                <?= $meisaiFormData['outputItemName_' . $i] ?
+                                    $meisaiFormData['outputItemName_' . $i] . '：【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i] :
+                                    '【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i]
+                                ?>
                             <?php endif; ?>
                         </div>
                     <?php endfor; ?>
@@ -102,9 +104,10 @@ use App\View\AspitFoodView;
                                 <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                             <?php else: ?>
                                 <?php /*その他*/ ?>
-                                <?= $meisaiFormData['outputItemName_' . $i] ?>
-                                ：【<?= $meisaiFormData['itemName_' . $i] ?>
-                                】<?= $meisaiFormData['suffix_' . $i] ?>
+                                <?= $meisaiFormData['outputItemName_' . $i] ?
+                                    $meisaiFormData['outputItemName_' . $i] . '：【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i] :
+                                    '【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i]
+                                ?>
                             <?php endif; ?>
                         </div>
                     <?php endfor; ?>
@@ -137,9 +140,10 @@ use App\View\AspitFoodView;
                             <?= ($meisaiFormData['outputItemName_' . $i] ?: '<br>') ?>
                         <?php else: ?>
                             <?php /*その他*/ ?>
-                            <?= $meisaiFormData['outputItemName_' . $i] ?>
-                            ：【<?= $meisaiFormData['itemName_' . $i] ?>
-                            】<?= $meisaiFormData['suffix_' . $i] ?>
+                            <?= $meisaiFormData['outputItemName_' . $i] ?
+                                $meisaiFormData['outputItemName_' . $i] . '：【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i] :
+                                '【' . $meisaiFormData['itemName_' . $i] . '】' . $meisaiFormData['suffix_' . $i]
+                            ?>
                         <?php endif; ?>
                     </div>
                 <?php endfor; ?>

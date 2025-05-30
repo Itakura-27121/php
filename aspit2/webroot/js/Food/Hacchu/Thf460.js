@@ -58,6 +58,7 @@
  * @version Rev 18.4.23  No.18_011  棚卸数の原価への反映と食材管理マスタの改修(s-833) 同一発注日・複数納品日に対応 by 吉村
  * @version Rev 22.5.17  V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  * @version Rev 23.2.28  V2A9-419 iOS16・Android12対応（s-1161） by メーダーヴィ
+ * @version  Rev 25.4.3   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
  */
 
 //DateObj
@@ -178,18 +179,14 @@ function afOnloadOnce() { // jshint ignore:line
     //Ajaxにてサーバー時刻を取得しセットする
     (function () {
         aspit.ajaxJSON({
-            name: "asGetDBServerTimeAjax",
-            url: URL_GET_DB_TIME,
-            data: aspit.getFormData(null, null, null),
-            success: function (json) {
+            name: "asGetDBServerTimeAjax", url: URL_GET_DB_TIME, data: aspit.getFormData(null, null, null), success: function (json) {
                 var xMoment = moment(json["databaseTime"]);
                 // 現在時刻カウント処理(1秒ごと)
                 setInterval(function () {
                     xMoment.add(1, "seconds");
                     $("#nowDateDisplayArea").text(xMoment.format("HH:mm"));
                 }, 1000);
-            },
-            error: function () {
+            }, error: function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             }
         });
@@ -1491,6 +1488,12 @@ function asSearchMeisai_success(vFirstSearchFlg) {
             case CODE_FOOD_HACCHU_DATE_OVER:
                 asShowMainMessage("入力した発注日を過ぎました。発注条件設定からやり直してください。");
                 break;
+            case CODE_VALIDATE_SELECTION_REQUIRED:
+                asShowMainMessage(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "部門"));
+                break;
+            case CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI:
+                asShowMainMessage(getAspitMessage(CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI));
+                break;
             default: //CODE_DB_ERROR
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 break;
@@ -1661,19 +1664,13 @@ function asOpenView03Layer(vData) {
     $("#layerLevel1Container").empty();
     //Ajax呼び出し
     aspit.load({
-        selector: "#layerLevel1Container",
-        name: "asOpenView03Layer",
-        url: URL_LOAD_VIEW03,
-        data: vData,
-        success: function () {
+        selector: "#layerLevel1Container", name: "asOpenView03Layer", url: URL_LOAD_VIEW03, data: vData, success: function () {
             asInitialize_View03();
             aspit.openLayer(xLayerLevel);
-        },
-        error: function () {
+        }, error: function () {
             //Ajaxエラー
             asShowView03Message(getAspitMessage(CODE_DB_ERROR));
-        },
-        complete: function () {
+        }, complete: function () {
             //処理待ち画像非表示化
             aspit.closeLoadingWait();
         }

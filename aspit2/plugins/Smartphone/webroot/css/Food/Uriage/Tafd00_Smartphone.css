@@ -3,6 +3,7 @@
  * 「販売チャネル別利益管理」スマートフォン向け画面用レイアウト調整用スタイルシート
  *
  * @version Rev 22.8.26  No.293 販売チャネル別利益管理機能の作成について（s-1135） 新規作成 by 白水
+ * @version  Rev 25.4.15  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 
 /*region index用 */
@@ -128,6 +129,11 @@
 
 .comment-loadMeisai {
     font-size: 7pt;
+}
+
+#description_operating_income,
+#description_marginal_profit {
+    width: 310px;
 }
 
 /*endregion*/

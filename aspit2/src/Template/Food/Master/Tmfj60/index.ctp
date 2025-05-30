@@ -16,13 +16,13 @@ use App\View\AspitFoodView;
  * @var array         $patternList
  * @var string        $shoriMode
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandGotoTmfj60" class="text-button command-button display-none">パターン<br>設定</li>
-<li id="commandGotoTmfj61" class="text-button command-button display-none">変換表<br>設定</li>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -157,9 +157,28 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div class="description-text">
-        ■店舗単位<br>売上データを店舗単位で出力します<br>
-        <br>
-        ■企業単位<br>全店舗分の売上データを集計して出力します
+        出力単位によって出力可能項目・形式が異なります。<br>
+        &emsp;<br>
+        ■店舗単位<br>
+        &emsp;売上データを店舗単位で7項目まで出力できます<br>
+        &emsp;例）<br>
+        &emsp;-------<br>
+        &emsp;・店舗A<br>
+        &emsp;総売上：999,999<br>
+        &emsp;予算：999,999<br>
+        &emsp;-------<br>
+        &emsp;・店舗B<br>
+        &emsp;総売上：999,999<br>
+        &emsp;予算：999,999<br>
+        &emsp;-------<br>
+        &emsp;<br>
+        ■企業単位<br>
+        &emsp;全店舗分の売上データを集計して出力できます<br>
+        &emsp;例）<br>
+        &emsp;-------<br>
+        &emsp;全店売上：999,999<br>
+        &emsp;全店売上月累計：999,999<br>
+        &emsp;全店売上前年対比：999,999
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>

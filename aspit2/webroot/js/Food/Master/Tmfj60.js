@@ -20,6 +20,7 @@
  * 「パターン設定」画面用JavaScriptファイル
  *
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 
 /**
@@ -76,11 +77,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //パターン設定（コマンドリスト）
                 $xShoriMode.val("");
                 asOnClick_gotoTmfj60();
-                break;
-            case "commandGotoTmfj61":
-                //変換表設定（コマンドリスト）
-                $xShoriMode.val("");
-                asOnClick_gotoTmfj61();
                 break;
             case "commandUpdatePattern":
                 //更新（コマンドリスト）
@@ -320,7 +316,7 @@ function asInitialize() { // jshint ignore:line
     //表示制御
 
     //コマンドボタンの表示制御
-    $("#commandGotoTmfj60,#commandGotoTmfj61").removeClass("display-none");
+    $("#commandGotoTmfj60").removeClass("display-none");
 
     aspit.closeLoadingWait();
 }

@@ -253,84 +253,130 @@ table td.order input {
     padding-bottom: 30px;
 }
 
+/*テーブル全体*/
+#detailTable_loadMeisaiDlPattern,
+#defaultPatternTable_loadMeisaiDlPattern {
+    max-width: 1500px;
+}
+
 /*セル：パターン名*/
-#detailTable_loadMeisaiDlPattern td.patternName {
-    min-width: 140px;
+#detailTable_loadMeisaiDlPattern td.patternName,
+#defaultPatternTable_loadMeisaiDlPattern td.patternName {
+    min-width: 168px;
 }
 
 /*セル：操作*/
-#detailTable_loadMeisaiDlPattern td.control {
+#detailTable_loadMeisaiDlPattern td.control,
+#defaultPatternTable_loadMeisaiDlPattern td.control {
     min-width: 164px;
     max-width: 164px;
 }
 
 /*セル：ファイル形式*/
-#detailTable_loadMeisaiDlPattern td.fileType {
+#detailTable_loadMeisaiDlPattern td.fileType,
+#defaultPatternTable_loadMeisaiDlPattern td.fileType {
     min-width: 52px;
     max-width: 52px;
 }
 
 /*セル：出力形式*/
-#detailTable_loadMeisaiDlPattern td.outputType {
+#detailTable_loadMeisaiDlPattern td.outputType,
+#defaultPatternTable_loadMeisaiDlPattern td.outputType {
     min-width: 32px;
     max-width: 32px;
 }
 
 /*セル：項目名出力*/
-#detailTable_loadMeisaiDlPattern td.itemName {
+#detailTable_loadMeisaiDlPattern td.itemName,
+#defaultPatternTable_loadMeisaiDlPattern td.itemName {
     min-width: 48px;
     max-width: 48px;
 }
 
 /*セル：商品情報*/
-#detailTable_loadMeisaiDlPattern td.shohin {
+#detailTable_loadMeisaiDlPattern td.shohin,
+#defaultPatternTable_loadMeisaiDlPattern td.shohin {
     width: 150px;
 }
 
 /*セル：ITF情報*/
-#detailTable_loadMeisaiDlPattern td.itf {
+#detailTable_loadMeisaiDlPattern td.itf,
+#defaultPatternTable_loadMeisaiDlPattern td.itf {
     width: 150px;
 }
 
 /*セル：内訳情報*/
-#detailTable_loadMeisaiDlPattern td.uchiwake {
+#detailTable_loadMeisaiDlPattern td.uchiwake,
+#defaultPatternTable_loadMeisaiDlPattern td.uchiwake {
     width: 150px;
 }
 
 /*セル：画像添付ファイル情報*/
-#detailTable_loadMeisaiDlPattern td.image {
+#detailTable_loadMeisaiDlPattern td.image,
+#defaultPatternTable_loadMeisaiDlPattern td.image {
     width: 150px;
 }
 
 /*セル：画像ファイル名出力パターン*/
-#detailTable_loadMeisaiDlPattern td.imageOutputPattern {
+#detailTable_loadMeisaiDlPattern td.imageOutputPattern,
+#defaultPatternTable_loadMeisaiDlPattern td.imageOutputPattern {
     min-width: 120px;
     max-width: 120px;
 }
 
 /*セル：食材情報*/
-#detailTable_loadMeisaiDlPattern td.shokuzai {
+#detailTable_loadMeisaiDlPattern td.shokuzai,
+#defaultPatternTable_loadMeisaiDlPattern td.shokuzai {
     width: 150px;
 }
 
 /*セル：UL可能*/
-#detailTable_loadMeisaiDlPattern td.enabledUpload {
+#detailTable_loadMeisaiDlPattern td.enabledUpload,
+#defaultPatternTable_loadMeisaiDlPattern td.enabledUpload {
     min-width: 52px;
     max-width: 52px;
 }
 
 /*セル全体*/
-#detailArea_loadMeisaiDlPattern tbody td {
+#detailTable_loadMeisaiDlPattern tbody td,
+#defaultPatternTable_loadMeisaiDlPattern tbody td {
     word-break: break-all;
 }
 
 /*操作ボタン*/
-#detailTable_loadMeisaiDlPattern tbody td.control .button-container {
+#detailTable_loadMeisaiDlPattern tbody td.control .button-container,
+#defaultPatternTable_loadMeisaiDlPattern tbody td.control .button-container {
     display: flex;
 }
 
-#detailTable_loadMeisaiDlPattern tbody td.control .text-button {
+#detailTable_loadMeisaiDlPattern tbody td.control .text-button,
+#defaultPatternTable_loadMeisaiDlPattern tbody td.control .text-button {
     padding: 3px 10px;
+}
+
+/*endregion*/
+
+/*region loadMeisaiDlPattern用 - ASPIT標準パターン固有 */
+#defaultPatternArea_loadMeisaiDlPattern {
+    padding-bottom: 30px;
+}
+
+/*ヘッダ*/
+#defaultPatternTable_loadMeisaiDlPattern thead tr td {
+    color: #333333;
+    background-color: #ffbcbc; /*　Safety.css > .light-color 参照  */
+    text-align: left;
+}
+
+/*ボーダー削除*/
+#defaultPatternTable_loadMeisaiDlPattern thead tr td:nth-child(n+2):nth-child(-n+12),
+#defaultPatternTable_loadMeisaiDlPattern tbody tr td:nth-child(n+4):nth-child(-n+12) {
+    border-left: none;
+}
+
+#defaultPatternTable_loadMeisaiDlPattern thead tr td:nth-child(n+1):nth-child(-n+11),
+#defaultPatternTable_loadMeisaiDlPattern tbody tr td:nth-child(n+3):nth-child(-n+11) {
+    border-right: none;
 }
 
 /*endregion*/

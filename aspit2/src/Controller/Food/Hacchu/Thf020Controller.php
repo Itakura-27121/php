@@ -54,11 +54,13 @@ use App\Controller\Food\Hacchu\Item\Thf020ItemForLogger;
  * @version  Rev 23.10.31  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208） by 阿部
  * @version  Rev 24.8.7   V2A9-856 iOS17・Android13対応 by 高柳
  * @version  Rev 24.8.21  V2A9-856 iOS17・Android13対応 by 堺
+ * @version  Rev 25.4.2   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
+ * @version  Rev 25.4.14   V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366） by メーダーヴィ
  */
 class Thf020Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.8.21';
+    const REVISION = '25.4.14';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -598,15 +600,28 @@ class Thf020Controller extends BaseAspitHacchuController
                 }
 
                 // 部門毎に発注分類表示する 設定時、検索条件で選択した部門-発注分類の設定が存在しない（発注分類セレクト連動失敗時）場合はＮＧ
-                // ※発注分類選択なし OR 発注分類未登録食材選択 OR 発注分類全登録食材選択の場合はチェックスルー
-                if ($this->loadSessionCache('発注分類表示制御使用ﾌﾗｸﾞ_部門') === '1' && $meisaiFormData['bumonCode'] !== '0'
-                    && $meisaiFormData['hacchuBunruiCode'] !== '0'
-                    && $meisaiFormData['hacchuBunruiCode'] !== '99998' && $meisaiFormData['hacchuBunruiCode'] !== '99999') {
-                    if (!$thf020Dao->checkExistsBumonHacchuBunrui($meisaiFormData)) {
-                        $this->logger->error('選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
-                        $resultMessage = "選択した部門で該当の発注分類は選択できません。\n発注条件設定からやり直してください。";
-                        $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
-                        return;
+                if ($meisaiFormData['hidZenBumonFlag'] === '0') {
+                    if ($meisaiFormData['bumonCode'] == '0') {
+                        //店舗の部門存在判定検証処理
+                        if ($thf020Dao->validateExistsBumon($meisaiFormData)) {
+                            $this->logger->error("Thf020Controller->loadView02：部門の指定は必須です。");
+                            $resultMessage = $this->getMessage(CODE_VALIDATE_SELECTION_REQUIRED, '部門');
+                            $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                            return;
+                        }
+                    } else {
+                        // ※発注分類選択なし OR 発注分類未登録食材選択 OR 発注分類全登録食材選択の場合はチェックスルー
+                        if ($meisaiFormData['hacchuBunruiCode'] !== '0'
+                            && $meisaiFormData['hacchuBunruiCode'] !== '99998'
+                            && $meisaiFormData['hacchuBunruiCode'] !== '99999') {
+                            //部門CDと発注分類CDとの妥当性検証処理
+                            if (!$thf020Dao->validateBumonHacchuBunrui($meisaiFormData)) {
+                                $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
+                                $resultMessage = $this->getMessage(CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI);
+                                $this->set(compact('pagingData', 'resultCode', 'resultMessage'));
+                                return;
+                            }
+                        }
                     }
                 }
             }

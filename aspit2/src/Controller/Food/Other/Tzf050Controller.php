@@ -12,6 +12,7 @@ use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
@@ -33,12 +34,13 @@ use Exception;
  * @category Controller
  * @version  Rev 24.10.8  V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) 新規作成 by 横尾
  * @version  Rev 24.03.10 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 廣瀬
+ * @version  Rev 25.4.8 V2A9-1052 ASPIT使用状況測定データのダウンロード機能 (s-1331) リリース後修正 by 高柳
  */
 class Tzf050Controller extends BaseAspitOtherController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.10.8';
+    const REVISION = '25.4.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ﾊﾟﾀｰﾝCD。 */
@@ -295,18 +297,24 @@ class Tzf050Controller extends BaseAspitOtherController
         $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードレイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $requestData = $this->request->getData();
+        $requestData += [
+            'shoriId' => '',
+        ];
+        $shoriId = $requestData['shoriId'];
         $dao = new Tzf050Dao($this);
-        $keepDays = 1;
         $settingList = [];
         $downloadLog = [];
 
         try {
             //・ダウンロードログテーブルのレコード取得
             $this->logger->debug('Tzf050Controller->loadLayerDownload：ダウンロードログテーブルのレコード取得');
-            $downloadLog = $dao->selectDownloadLog($this->getFCMode(), $keepDays);
+            $downloadLog['処理ｽﾃｰﾀｽ'] = $dao->selectDownloadStatus($shoriId);
+            $downloadLog['ﾌｧｲﾙ名'] = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId())[0];
+            $downloadLog['処理ID'] = $shoriId;
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitDatabaseException $e) {
+        } catch (AspitDatabaseException|AspitNoRecordException $e) {
             $this->logger->error('Tzf050Controller->loadLayerDownload：ダウンロードレイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
@@ -337,6 +345,7 @@ class Tzf050Controller extends BaseAspitOtherController
         $sourceType = $requestData['sourceType'];
         $shoriId = $requestData['shoriId'];
         $dao = new Tzf050Dao($this);
+
 
         try {
             //・処理IDをもとにファイル名・保存先ファイルパスを取得

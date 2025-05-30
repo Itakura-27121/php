@@ -41,11 +41,13 @@ use Cake\Event\Event;
  * @version  Rev 24.06.17 V2A9-856 iOS17・Android13対応 by メーダーヴィ
  * @version  Rev 24.8.22  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
+ * @version  Rev 25.4.3   V2A9-1201 不正発注データの制御の件 (s-1409) by 山下
+ * @version  Rev 25.4.25  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 class Thf460Controller extends BaseAspitHacchuController
 {
     /** 画面Revision。 */
-    const REVISION = '24.10.31';
+    const REVISION = '25.4.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -285,6 +287,31 @@ class Thf460Controller extends BaseAspitHacchuController
                 $resultCode = CODE_FOOD_HACCHU_DATE_OVER;
                 $this->set(compact('pagingData', 'resultCode'));
                 return;
+            }
+
+            // 部門毎に発注分類表示する 設定時、検索条件で選択した部門-発注分類の設定が存在しない（発注分類セレクト連動失敗時）場合はＮＧ
+            if ($meisaiFormData['bumonCode'] == '0') {
+                //店舗の部門存在判定検証処理
+                if ($dao->validateExistsBumon($meisaiFormData)) {
+                    $this->logger->error("Thf020Controller->loadView02：部門の指定は必須です。");
+                    $resultCode = CODE_VALIDATE_SELECTION_REQUIRED;
+                    $this->set(compact('pagingData', 'resultCode'));
+                    return;
+                }
+            } else {
+                $meisaiFormData += ['hacchuBunruiCode' => substr($meisaiFormData['hacchuBunrui'], 2),];
+                // ※発注分類選択なし OR 発注分類未登録食材選択 OR 発注分類全登録食材選択の場合はチェックスルー
+                if ($meisaiFormData['hacchuBunruiCode'] !== '0'
+                    && $meisaiFormData['hacchuBunruiCode'] !== '99998'
+                    && $meisaiFormData['hacchuBunruiCode'] !== '99999') {
+                    //部門CDと発注分類CDとの妥当性検証処理
+                    if (!$dao->validateBumonHacchuBunrui($meisaiFormData)) {
+                        $this->logger->error('Thf020Controller->loadView02：選択した部門-発注分類の設定が存在しません。部門CD:' . $meisaiFormData['bumonCode'] . '、発注分類CD:' . $meisaiFormData['hacchuBunruiCode']);
+                        $resultCode = CODE_FOOD_VALIDATE_COMBINATION_OF_BUMON_AND_HACCHU_BUNRUI;
+                        $this->set(compact('pagingData', 'resultCode'));
+                        return;
+                    }
+                }
             }
 
             $nouhinDateLabel = $dao->selectNouhinDateLabel();

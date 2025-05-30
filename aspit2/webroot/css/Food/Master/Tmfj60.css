@@ -3,6 +3,7 @@
  * 「パターン設定」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 中間
  */
 
 
@@ -89,7 +90,7 @@ table.pattern-select-table thead tr td:nth-child(4) {
 
 /* テキストボタン(6文字用) */
 .forwardToStep3, .forwardToStep4, .calculationConfig, .sampleConfig, .forwardToStep5 {
-    width: 90px;
+    width: auto;
 }
 
 

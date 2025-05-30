@@ -29,6 +29,7 @@
 /*global FULLSTAR_USER_NAME: false */
 /*global FULLSTAR_USER_EMAIL: false */
 /*global FULLSTAR_PLAN_NAME: false */
+/*global FULLSTAR_TAG: false */
 /*global ul_widget: false */
 /*global fs: false */
 // noinspection JSPotentiallyInvalidConstructorUsage
@@ -528,7 +529,7 @@ if (typeof (window.Aspit) === "undefined") {
                     user_name: FULLSTAR_USER_NAME,
                     user_email: FULLSTAR_USER_EMAIL,
                     plan_name: FULLSTAR_PLAN_NAME,
-                    tags: ""
+                    tags: FULLSTAR_TAG
                 });
                 fs.tracking();
                 fs.survey();

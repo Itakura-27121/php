@@ -1,0 +1,184 @@
+@charset "utf-8";
+/**
+ * 「APIクライアントマスタ」画面用レイアウト調整用スタイルシート
+ *
+ * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ */
+
+
+/*region index用 */
+#criteriaTable {
+    width: calc(100% - 5px);
+}
+
+/*抽出条件ラベル列*/
+#criteriaTable tr td:nth-child(1) {
+    width: 100px;
+}
+
+/*抽出条件列*/
+#criteriaTable tr td:nth-child(2) {
+    width: 750px;
+}
+
+#clientName {
+    width: calc(100% - 20px);
+}
+
+#requestAdditionFlexContainer {
+    margin-top: 20px;
+}
+
+#requestAdditionFlexLeft,
+#requestAdditionFlexRight {
+    width: calc(50% - 150px);
+}
+
+/*endregion*/
+
+/*region loadMeisai用 */
+
+#paginationArea_loadMeisai {
+    width: 1300px;
+}
+
+#loadMeisai_preview {
+    width: 70px;
+}
+
+#detailTable_loadMeisai {
+    width: 1300px;
+}
+
+#detailTable_loadMeisai tbody td {
+    text-align: center;
+}
+
+#detailTable_loadMeisai tbody tr td.clientName {
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.clientId {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.LastAPICall {
+    width: 180px;
+}
+
+#detailTable_loadMeisai tbody tr td.status {
+    width: 140px;
+}
+
+/*endregion*/
+
+/*region loadLayerInsert用 */
+#layerContainer_loadLayerInsert {
+    width: 750px;
+    height: auto;
+    padding: 10px;
+}
+
+/*レイヤ内の登録ボタン*/
+#actionInsert_loadLayerInsert {
+    width: 75px;
+    height: 40px;
+    margin-top: 15px;
+    margin-left: 15px;
+}
+
+#clientName_loadLayer {
+    width: calc(70% - 5px);
+}
+
+#criteriaTable_loadLayerInsert span {
+    display: inline-block;
+    margin: 5px;
+}
+
+#result_detailArea_loadLayerInsert #criteriaTable_loadLayerInsert tr td:first-child {
+    width: 30%;
+}
+
+/*利用ユーザ設定*/
+#result_detailArea_loadLayerInsert #actionOpen_popupUserMaster_loadLayer {
+    width: 140px;
+    height: 25px;
+    margin-top: 15px;
+    border-color: #ea5c52;
+}
+
+#detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {
+    margin-bottom: 5px;
+}
+
+/*endregion*/
+
+/*region loadLayerDetail用 */
+#layerContainer_loadLayerDetail {
+    width: 750px;
+    height: auto;
+    padding: 10px;
+}
+
+/*レイヤ内の各種ボタン*/
+#layerContainer_loadLayerDetail #actionOpen_popupUserMaster_loadLayer {
+    width: 120px;
+    height: 15px;
+    border-color: #ea5c52;
+}
+
+#criteriaTable_loadLayerDetail tr td:first-child {
+    width: 300px;
+}
+
+#actionUpdate_loadLayerDetail,
+#actionDelete_loadLayerDetail,
+#actionUpdateStatus_suspend_loadLayerDetail,
+#actionUpdateStatus_resume_loadLayerDetail {
+    width: 75px;
+    height: 40px;
+    margin-top: 15px;
+    margin-left: 15px;
+}
+
+#actionUpdateClientSecret_loadLayerDetail {
+    width: 200px;
+    height: 40px;
+    margin-top: 15px;
+}
+
+#criteriaTable_loadLayerDetail span {
+    display: inline-block;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+#detailArea_loadLayerDetail #actionResetCriteria_loadLayerDetail {
+    margin-bottom: 5px;
+}
+
+/*endregion*/
+
+/*region その他 */
+.copyText {
+    height: 15px;
+    width: 50px;
+    min-width: 50px;
+    margin-right: 20px;
+    border: 1px solid #ea5c52;
+}
+
+.copyTextContainer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.requiredTextContainer {
+    display: flex;
+    justify-content: space-between;
+}
+
+/*endregion*/

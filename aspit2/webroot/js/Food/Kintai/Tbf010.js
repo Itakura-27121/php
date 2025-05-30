@@ -38,6 +38,7 @@
  * @version Rev 20.5.12  No.112 テストデータ作成自動化 by 松尾
  * @version Rev 22.7.7  V2A9-301 iOS15・iPadOS15対応(s-1139) by中間
  * @version Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version Rev 25.4.28  V2A9-1105_スマートフォン_タブレットのandroid14対応（s-1366） by メーダーヴィ
  */
 
 //DateObj
@@ -1145,8 +1146,10 @@ function asCreateBushoList(vIdx) {
     var dfd_busho = aspit.createSelectboxDeferred("busho", "#ouenSakiBusho_" + vIdx, "code", "name", bushoCriteriaFactory, bushoCode, false, []);
 
     if ($("#device").val() === "tablet") {
-        //タブレットの場合のみ、数値入力レイヤ作成
-        asCreateInputNumberLayer(vIdx);
+        if ($("input[name=displayOuenTrafficCost_" + vIdx + "]").val() !== undefined) {
+            //タブレットかつ入力項目が存在する場合（＝勤怠締前）のみ、数値入力レイヤ作成
+            asCreateInputNumberLayer(vIdx);
+        }
     }
 
     dfd_busho().always(function () {

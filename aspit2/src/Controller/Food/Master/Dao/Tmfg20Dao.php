@@ -30,6 +30,8 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @category DataAccessObject
  * @version  Rev 24.5.24  V2A9-984 店舗価格マスタの機能追加（s-1291） 新規作成 by 川上
  * @version  Rev 24.12.25  help-13032 店舗価格マスタ複写のタイムアウト, help-13047 店舗価格マスタ検索エラー by 中間
+ * @version  Rev 25.4.4  help-13615 （調査依頼）店舗価格マスタのタイムアウトエラー by 中間
+ * @version  Rev 25.4.16  help-13682 店舗価格マスタ　アクセス集中エラー by 川上
  */
 class Tmfg20Dao extends BaseAspitFoodDao
 {
@@ -659,6 +661,1047 @@ class Tmfg20Dao extends BaseAspitFoodDao
         }
 
         return $pagingData;
+    }
+
+    /**
+     * ウオクニ様専用の明細データ取得処理（ページネーションあり）。
+     *
+     * @param PagingItem $pagingData     ページネーション用
+     * @param array      $requestData    リクエストデータ
+     * @param string     $createDateTime 作成日時
+     * @return PagingItem 検索結果
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectSearchMeisai_UokuniOnly(PagingItem $pagingData, array $requestData, string $createDateTime): PagingItem
+    {
+        $priceSettingTaniFlg = 0;
+        //価格設定単位
+        define("PRICE_SETTING_TANI_1", 1);  //--- FC
+        define("PRICE_SETTING_TANI_2", 2);  //--- 店舗
+        define("PRICE_SETTING_TANI_3", 3);  //--- FC＋仕入先
+        define("PRICE_SETTING_TANI_4", 4); //--- 店舗＋仕入先
+        define("PRICE_SETTING_TANI_5", 5);  //--- FC＋大分類
+        define("PRICE_SETTING_TANI_6", 6);  //--- 店舗＋大分類
+        define("PRICE_SETTING_TANI_7", 7);  //--- FC＋食材
+        define("PRICE_SETTING_TANI_8", 8);  //--- 店舗＋食材
+        define("PRICE_SETTING_TANI_9", 9);  //--- FC＋仕入先＋大分類
+        define("PRICE_SETTING_TANI_10", 10); //--- 店舗＋仕入先＋大分類
+        define("PRICE_SETTING_TANI_11", 11); //--- FC＋仕入先＋食材
+        define("PRICE_SETTING_TANI_12", 12); //--- 店舗＋仕入先＋食材
+        define("PRICE_SETTING_TANI_13", 13); //--- FC＋大分類＋食材
+        define("PRICE_SETTING_TANI_14", 14); //--- 店舗＋大分類＋食材
+        define("PRICE_SETTING_TANI_15", 15); //--- FC＋仕入先＋大分類＋食材
+        define("PRICE_SETTING_TANI_16", 16); //--- 店舗＋仕入先＋大分類＋食材
+
+        //■価格設定単位の判断
+        switch ($requestData['priceSettingTani']) {
+            case 1;
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_1;        //--- FC
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_5;        //--- FC＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_7;        //--- FC＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_13;      //--- FC＋大分類＋食材
+                }
+                break;
+            case 2;
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_3;        //--- FC＋仕入先
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_9;        //--- FC＋仕入先＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_11;       //--- FC＋仕入先＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_15;       //--- FC＋仕入先＋大分類＋食材
+                }
+                break;
+            case 3;
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_2;        //--- 店舗
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_6;        //--- 店舗＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_8;        //--- 店舗＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_14;       //--- 店舗＋大分類＋食材
+                }
+                break;
+            case 4;
+                if ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_4;        //--- 店舗＋仕入先
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '0') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_10;       //--- 店舗＋仕入先＋大分類
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '0' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_12;       //--- 店舗＋仕入先＋食材
+                } elseif ($requestData['kensakuDisplay_daibunrui'] === '1' && $requestData['kensakuDisplay_shokuzai'] === '1') {
+                    $priceSettingTaniFlg = PRICE_SETTING_TANI_16;       //--- 店舗＋仕入先＋大分類＋食材
+                }
+                break;
+        }
+
+        // 明細レコード取得用SQLの構築
+        $meisai_select = "";
+        $params = [];
+        $orderByList = [];
+
+        switch ($priceSettingTaniFlg) {
+            case 1;                                 // FC
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD'];
+                break;
+            case 2;                                // 店舗
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $orderByList = ['企業CD', '店舗CD'];
+                break;
+            case 3;                                 // FC＋仕入先
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '仕入先CD'];
+                break;
+            case 4;                              // 店舗＋仕入先
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $orderByList = ['企業CD', '店舗CD', '仕入先CD'];
+                break;
+            case 5;     // FC＋大分類
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '大分類CD'];
+                break;
+            case 6;                                 // 店舗＋大分類
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $orderByList = ['企業CD', '店舗CD', '大分類CD'];
+                break;
+            case 7;                                  // FC＋食材
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '企業食材CD'];
+                break;
+            case 8;                                  // 店舗＋食材
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', '店舗CD', '企業食材CD'];
+                break;
+            case 9;                                 // FC＋仕入先＋大分類
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '仕入先CD', '大分類CD'];
+                break;
+            case 10;                                 // 店舗＋仕入先＋大分類
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $orderByList = ['企業CD', '店舗CD', '仕入先CD', '大分類CD'];
+                break;
+            case 11;                                 // FC＋仕入先＋食材
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '仕入先CD', '企業食材CD'];
+                break;
+            case 12;                                 // 店舗＋仕入先＋食材
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', '店舗CD', '仕入先CD', '企業食材CD'];
+                break;
+            case 13;                                // FC＋大分類＋食材
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '大分類CD', '企業食材CD'];
+                break;
+            case 14;                                 // 店舗＋大分類＋食材
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', '店舗CD', '大分類CD', '企業食材CD'];
+                break;
+            case 15;                                // FC＋仕入先＋大分類＋食材
+                $result = $this->createSqlMeisai_FCOwner($requestData);
+                $sql_FC = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_FC;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', 'FCｵｰﾅｰ企業CD', '仕入先CD', '大分類CD', '企業食材CD'];
+                break;
+            case 16;                                 // 店舗＋仕入先＋大分類＋食材
+                $result = $this->createSqlMeisai_Tenpo($requestData);
+                $sql_Tenpo = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shiiresaki($requestData);
+                $sql_Shiiresaki = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Daibunrui($requestData);
+                $sql_Daibunrui = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $result = $this->createSqlMeisai_Shokuzai_UokuniOnly($requestData, $createDateTime);
+                $sql_Shokuzai = $result['sql'];
+                $params = array_merge($params, $result['params']);
+
+                $meisai_select .= $sql_Tenpo;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shiiresaki;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Daibunrui;
+
+                $meisai_select .= ' UNION ALL ';
+
+                $meisai_select .= $sql_Shokuzai;
+
+                $orderByList = ['企業CD', '店舗CD', '仕入先CD', '大分類CD', '企業食材CD'];
+
+                break;
+        }
+        //SQL構築
+        $sql = ' SELECT ';
+        $sql .= '     単位NO';
+        $sql .= '     ,企業CD';
+        if ($requestData['priceSettingTani'] < 3) {
+            $sql .= '     ,FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     ,店舗CD';
+        }
+        $sql .= '     ,仕入先CD';
+        $sql .= '     ,大分類CD';
+        $sql .= '     ,企業食材CD';
+        $sql .= '     ,名称';
+        $sql .= '     ,規格';
+        $sql .= '     ,マスタ単価';
+        $sql .= '     ,新単価開始日';
+        $sql .= '     ,新マスタ単価';
+        $sql .= '     ,取扱開始日';
+        $sql .= '     ,現_UP率';
+        $sql .= '     ,現_UP額';
+        $sql .= '     ,現_適用後単価';
+        $sql .= '     ,新_開始日';
+        $sql .= '     ,新_UP率';
+        $sql .= '     ,新_UP額';
+        $sql .= '     ,新_適用後単価';
+        $sql .= '     ,FC_店舗名';
+        $sql .= '     ,仕入先略称';
+        $sql .= '     ,大分類名称';
+        $sql .= ' FROM ( ' . $meisai_select . ' ) AS WK_Meisai';
+        $sql .= ' ORDER BY ' . implode(',', $orderByList);
+
+        $priceSettingTaniFlg_FCOwner = [1, 3, 5, 7, 9, 11, 13, 15];
+
+        //プリペアドステートメント（※タイムアウトを180秒に指定）
+        $stmt = $this->prepare($sql, 180);
+
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+
+        if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
+            //createSqlMeisai_FCOwnerの分
+            $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
+        }
+
+        $pagingData = $stmt->selectPageData($pagingData);
+
+        if ($pagingData->total === 0) {
+            return $pagingData;
+        } elseif ($pagingData->total > 1000) {
+            return $pagingData;
+        }
+
+        //表示用データ
+        $sql = ' SELECT ';
+        $sql .= '     単位NO';
+        $sql .= '     ,企業CD';
+        if ($requestData['priceSettingTani'] < 3) {
+            $sql .= '     ,FCｵｰﾅｰ企業CD';
+        } else {
+            $sql .= '     ,店舗CD';
+        }
+        $sql .= '     ,仕入先CD';
+        $sql .= '     ,大分類CD';
+        $sql .= '     ,企業食材CD';
+        $sql .= '     ,名称';
+        $sql .= '     ,規格';
+        $sql .= '     ,マスタ単価';
+        $sql .= '     ,新単価開始日';
+        $sql .= '     ,新マスタ単価';
+        $sql .= '     ,取扱開始日';
+        $sql .= '     ,現_UP率';
+        $sql .= '     ,現_UP額';
+        $sql .= '     ,現_適用後単価';
+        $sql .= '     ,新_開始日';
+        $sql .= '     ,新_UP率';
+        $sql .= '     ,新_UP額';
+        $sql .= '     ,新_適用後単価';
+        $sql .= '     ,FC_店舗名';
+        $sql .= '     ,仕入先略称';
+        $sql .= '     ,大分類名称';
+        $sql .= ' FROM ( ' . $meisai_select . ' ) AS WK_Meisai';
+        $sql .= " WHERE '__TENPO_FC__'";
+        $sql .= " OR '__SHIIRESAKI__'";
+        $sql .= " OR '__DAIBUNRUI__'";
+        $sql .= ' ORDER BY ' . implode(',', $orderByList);
+
+
+        // ページングデータの先頭行が店舗でもFCｵｰﾅｰでもない場合に上位情報取得
+        if (!($pagingData->data[0]['単位NO'] === '1' or $pagingData->data[0]['単位NO'] === '2')) {
+
+            $priceSettingTaniFlg_Shiiresaki = [3, 4, 9, 10, 11, 12, 15, 16];
+            $priceSettingTaniFlg_Daibunrui = [5, 6, 9, 10, 13, 14, 15, 16];
+
+            if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
+                //FCｵｰﾅｰ情報取得条件
+                $sql = str_replace("WHERE '__TENPO_FC__'", "WHERE (単位NO = 1 AND FCｵｰﾅｰ企業CD = :headerFcOwner_00)", $sql);
+                $params['headerFcOwner_00'] = ['type' => 'int', 'value' => $pagingData->data[0]['FCｵｰﾅｰ企業CD']];
+            } else {
+                //店舗情報取得条件
+                $sql = str_replace("WHERE '__TENPO_FC__'", "WHERE (単位NO = 2 AND 店舗CD = :headerTenpo_00)", $sql);
+                $params['headerTenpo_00'] = ['type' => 'int', 'value' => $pagingData->data[0]['店舗CD']];
+            }
+
+            if ($pagingData->data[0]['単位NO'] > '3' && in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Shiiresaki)) {
+                //仕入先情報取得条件
+                if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
+                    $params['headerTenpo_01'] = ['type' => 'int', 'value' => $pagingData->data[0]['FCｵｰﾅｰ企業CD']];
+                    $sql = str_replace("OR '__SHIIRESAKI__'", "OR (単位NO = 3 AND FCｵｰﾅｰ企業CD = :headerTenpo_01 AND 仕入先CD = :headerShiire_00)", $sql);
+                } else {
+                    $sql = str_replace("OR '__SHIIRESAKI__'", "OR (単位NO = 3 AND 店舗CD = :headerTenpo_01 AND 仕入先CD = :headerShiire_00)", $sql);
+                    $params['headerTenpo_01'] = ['type' => 'int', 'value' => $pagingData->data[0]['店舗CD']];
+                }
+                $params['headerShiire_00'] = ['type' => 'int', 'value' => $pagingData->data[0]['仕入先CD']];
+            } else {
+                $sql = str_replace("OR '__SHIIRESAKI__'", "", $sql);
+            }
+
+            if ($pagingData->data[0]['単位NO'] > '4' && in_array($priceSettingTaniFlg, $priceSettingTaniFlg_Daibunrui)) {
+                //大分類取得条件
+                if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
+                    $sql = str_replace("OR '__DAIBUNRUI__'", "OR (単位NO = 4 AND FCｵｰﾅｰ企業CD = :headerTenpo_02 AND 大分類CD = :hDaibunrui_00)", $sql);
+                    $params['headerTenpo_02'] = ['type' => 'int', 'value' => $pagingData->data[0]['FCｵｰﾅｰ企業CD']];
+                } else {
+                    $sql = str_replace("OR '__DAIBUNRUI__'", "OR (単位NO = 4 AND 店舗CD = :headerTenpo_02 AND 大分類CD = :hDaibunrui_00)", $sql);
+                    $params['headerTenpo_02'] = ['type' => 'int', 'value' => $pagingData->data[0]['店舗CD']];
+                }
+                $params['hDaibunrui_00'] = ['type' => 'int', 'value' => $pagingData->data[0]['大分類CD']];
+            } else {
+                $sql = str_replace("OR '__DAIBUNRUI__'", "", $sql);
+            }
+
+            //プリペアドステートメント（※タイムアウトを180秒に指定）
+            $stmt = $this->prepare($sql, 180);
+
+            foreach ($params as $key => $value) {
+                if ($value['type'] === 'int') {
+                    $stmt->bindIntValue($key, $value['value']);
+                } elseif ($value['type'] === 'like') {
+                    $value['value'] = $this->formatToFuzzySearch($value['value']);
+                    $stmt->bindStrValue($key, $value['value']);
+                } else {
+                    $stmt->bindStrValue($key, $value['value']);
+                }
+            }
+
+            if (in_array($priceSettingTaniFlg, $priceSettingTaniFlg_FCOwner)) {
+                //createSqlMeisai_FCOwnerの分
+                $this->bindSelectedTenpoValue($stmt, $requestData['fcmode'], TenpoKubun::TENPO, $requestData['baseDate'], 'prefix');
+            }
+            //ページングデータ先頭行の上位情報をマージ
+            $pagingData->data = array_merge($stmt->selectArrayData(), $pagingData->data);
+        }
+
+        return $pagingData;
+    }
+
+    /**
+     * ウオクニ専用テーブルのデータをクリア
+     *
+     * @param string $createDateTime [作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteWorkShokuzaiData_UokuniOnly(string $createDateTime): void
+    {
+        $sql = <<<SQL
+DELETE FROM WK_店舗価格マスタ_ウオクニ専用
+ WHERE [作成日時] = :createDateTime
+ AND [AspitID] = :aspitId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        //SQL実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 食材データをウオクニ専用テーブルに格納する
+     *
+     * @param array  $criteria       検索条件
+     * @param string $createDateTime 作成日時
+     * @return int 登録件数
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertWorkShokuzaiData_UokuniOnly(array $criteria, string $createDateTime): int
+    {
+        $params = [];
+        //SQL構築
+        $sql_Shokuzai = ' INSERT ';
+        $sql_Shokuzai .= ' INTO WK_店舗価格マスタ_ウオクニ専用';
+        $sql_Shokuzai .= '(作成日時, AspitID, 企業CD, FCｵｰﾅｰ企業CD, 店舗CD, FC_店舗名, 仕入先CD, 大分類CD, 大分類名, 企業食材CD, 企業食材名称, 規格, UP率_現, UP額_現, 開始日_新, UP率_新, UP額_新, 基準日, 新単価開始日, 本部旧売価, 店舗旧売価, 本部新売価, 店舗新売価, 店舗単価適用ﾌﾗｸﾞ, 取扱開始日, 端数処理区分, 端数桁数) ';
+        $sql_Shokuzai .= ' SELECT TOP 1001 :createDateTime AS 作成日時';
+        $sql_Shokuzai .= '  , :aspitId AS AspitID';
+        $sql_Shokuzai .= '  ,  WK_マスタ.企業CD';
+        $sql_Shokuzai .= '             , WK_マスタ.FCｵｰﾅｰ企業CD';
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '             , 0 AS 店舗CD';
+            $sql_Shokuzai .= '             , M_企業.企業略称 AS FC_店舗名';
+        } else {
+            $sql_Shokuzai .= '             , WK_マスタ.店舗CD';
+            $sql_Shokuzai .= '             , WK_マスタ.店舗名称 AS FC_店舗名';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '             , WK_マスタ.仕入先CD';
+        } else {
+            $sql_Shokuzai .= '             , 0 AS 仕入先CD';
+        }
+        //--- 大分類も単位指定の場合
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '             , WK_マスタ.大分類CD';
+            $sql_Shokuzai .= '             , M_大分類.大分類名称 AS 大分類名';
+        } else {
+            $sql_Shokuzai .= '             , 0 AS 大分類CD';
+            $sql_Shokuzai .= "             , '' AS 大分類名";
+        }
+        $sql_Shokuzai .= '             , WK_マスタ.企業食材CD';
+        $sql_Shokuzai .= '             , WK_マスタ.企業食材名称';
+        $sql_Shokuzai .= '             , WK_マスタ.規格';
+        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_現.UP率 AS UP率_現';
+        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_現.UP額 AS UP額_現';
+        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.開始日 AS 開始日_新';
+        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP率 AS UP率_新';
+        $sql_Shokuzai .= '             , WK_店舗仕入単価設定_食材_新.UP額 AS UP額_新';
+        $sql_Shokuzai .= '             , :sysShokuzaiDate_00 AS 基準日';
+        $params['sysShokuzaiDate_00'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+        $sql_Shokuzai .= '             , WK_マスタ.新単価開始日';
+        $sql_Shokuzai .= '             , WK_マスタ.本部旧売価';
+        $sql_Shokuzai .= '             , WK_マスタ.店舗旧売価';
+        $sql_Shokuzai .= '             , WK_マスタ.本部新売価';
+        $sql_Shokuzai .= '             , WK_マスタ.店舗新売価';
+        $sql_Shokuzai .= '             , WK_マスタ.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '             , WK_マスタ.取扱開始日';
+        $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数処理区分, M_店舗仕入単価端数設定_企業.端数処理区分) As 端数処理区分';
+        $sql_Shokuzai .= '             , IsNull(M_店舗仕入単価端数設定_FC.端数桁数, M_店舗仕入単価端数設定_企業.端数桁数) As 端数桁数';
+
+        //***** FROM *****
+        $sql_Shokuzai .= '          FROM (SELECT TOP 1001 VM_店舗使用食材一覧.企業CD';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
+        if ($criteria['priceSettingTani'] >= 3) {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
+        }
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
+        }
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
+        }
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材名称';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.規格';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.新単価開始日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部旧売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗旧売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部新売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗新売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
+        $sql_Shokuzai .= '                  FROM VM_店舗使用食材一覧 WITH(NOLOCK)';
+        $sql_Shokuzai .= '                 WHERE VM_店舗使用食材一覧.企業CD = :shokuzaiKigyoCode_00';
+        $params['shokuzaiKigyoCode_00'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        $sql_Shokuzai .= '                   AND 店舗単価適用ﾌﾗｸﾞ = 1';
+        $sql_Shokuzai .= '                   AND 半製品区分 = 0';
+        //--- 仕入先単位が含まれず、食材ﾁｪｯｸありで仕入先ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の仕入先で絞込み
+        if (($criteria['priceSettingTani'] % 2) <> 0 && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shiiresaki'] <> '0') {
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_00';
+            $params['shiire_Shokuzai_00'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+        }
+        //大分類ﾁｪｯｸなし、食材ﾁｪｯｸありで大分類ｾﾚｸﾄ選択時、VM_店舗使用食材一覧の大分類で絞込み
+        if ($criteria['kensakuDisplay_daibunrui'] === '0' && $criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['daibunrui'] <> '0') {
+            $sql_Shokuzai .= '                   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_0';
+            $params['daibunrui_Shokuzai_0'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+        }
+        //仕入先の単位指定ではない場合 ⇒ システム日時点の仕入先を選択
+        if (($criteria['priceSettingTani'] % 2) <> 0) {
+            $sql_Shokuzai .= '                     AND VM_店舗使用食材一覧.開始日 <= :sysShokuzaiDate_01';
+            $sql_Shokuzai .= '                     AND VM_店舗使用食材一覧.終了日 > :sysShokuzaiDate_02';
+            $params['sysShokuzaiDate_01'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+            $params['sysShokuzaiDate_02'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+        }
+
+        // 店舗の存在チェック
+        $sql_Shokuzai .= ' AND EXISTS (SELECT * FROM M_店舗 WITH(NOLOCK) WHERE M_店舗.企業CD = VM_店舗使用食材一覧.企業CD AND VM_店舗使用食材一覧.店舗CD = M_店舗.店舗CD AND M_店舗.FC区分 = 1 AND M_店舗.店舗区分 <> 2';
+        if ($criteria['priceSettingTani'] < 3) {
+            //--- FCｵｰﾅｰ選択
+            $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD > 0';
+            if ($criteria['fcOwner'][0] <> '0') {
+                $parameterList = [];
+                $i = 0;
+                foreach ($criteria['fcOwner'] as $item) {
+                    $suffix = sprintf('%04d', $i);
+                    $parameterList[] = ':fc_Shokuzai_' . $suffix;
+                    $params['fc_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $i++;
+                }
+                $sql_Shokuzai .= '   AND M_店舗.FCｵｰﾅｰ企業CD IN (' . implode(',', $parameterList) . ')';
+            }
+        } else {
+            //--- 店舗選択
+            if ($criteria['tenpo'][0] <> '0') {
+                $parameterList = [];
+                $i = 0;
+                foreach ($criteria['tenpo'] as $item) {
+                    $suffix = sprintf('%04d', $i);
+                    $parameterList[] = ':tenpo_Shokuzai_' . $suffix;
+                    $params['tenpo_Shokuzai_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+                    $i++;
+                }
+                $sql_Shokuzai .= '   AND M_店舗.店舗CD IN (' . implode(',', $parameterList) . ')';
+            }
+        }
+
+        // EXISTSを閉じる
+        $sql_Shokuzai .= ')';
+
+        //--- 仕入先選択
+        if ($criteria['shiiresaki'] <> '0' && ($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.仕入先CD = :shiire_Shokuzai_01';
+            $params['shiire_Shokuzai_01'] = ['type' => 'int', 'value' => $criteria['shiiresaki']];
+        }
+        //--- 大分類選択
+        if ($criteria['kensakuDisplay_daibunrui'] === '1' && $criteria['daibunrui'] <> '0') {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.大分類CD = :daibunrui_Shokuzai_1';
+            $params['daibunrui_Shokuzai_1'] = ['type' => 'int', 'value' => $criteria['daibunrui']];
+        }
+        //--- 食材ｺｰﾄﾞ（From）
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeFrom'] <> '') {
+            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD >= :shokuzaiCodeFrom)';
+            $params['shokuzaiCodeFrom'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeFrom']];
+        }
+        //--- 食材ｺｰﾄﾞ（To）
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiCodeTo'] <> '') {
+            $sql_Shokuzai .= '   AND (VM_店舗使用食材一覧.企業食材CD <= :shokuzaiCodeTo)';
+            $params['shokuzaiCodeTo'] = ['type' => 'string', 'value' => $criteria['shokuzaiCodeTo']];
+        }
+        //--- 食材名称
+        if ($criteria['kensakuDisplay_shokuzai'] === '1' && $criteria['shokuzaiName'] <> '') {
+            $sql_Shokuzai .= '   AND VM_店舗使用食材一覧.企業食材名称 like :shokuzaiName ';
+            $params['shokuzaiName'] = ['type' => 'string', 'value' => $this->formatToFuzzySearch($criteria['shokuzaiName'])];
+        }
+
+        $sql_Shokuzai .= '                 GROUP BY';
+        $sql_Shokuzai .= '                       VM_店舗使用食材一覧.企業CD';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.FCｵｰﾅｰ企業CD';
+        if ($criteria['priceSettingTani'] >= 3) {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗CD';
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗名称';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.仕入先CD';
+        }
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.大分類CD';
+        }
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材CD';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.企業食材名称';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.規格';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.新単価開始日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部旧売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗旧売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.本部新売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗新売価';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.開始日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.終了日';
+        $sql_Shokuzai .= '                     , VM_店舗使用食材一覧.取扱開始日';
+        //--- 検索条件「取扱終了」　含まない場合の条件
+        if ($criteria['handingEnd'] <> 1) {
+            $sql_Shokuzai .= '                HAVING (    MIN(VM_店舗使用食材一覧.取扱終了日) >= :sysShokuzaiDate_03)';
+            $params['sysShokuzaiDate_03'] = ['type' => 'string', 'value' => $criteria['baseDate']];
+        }
+        $sql_Shokuzai .= '               ) WK_マスタ';
+        //****** 現情報JOIN ******
+        $sql_Shokuzai .= '          LEFT JOIN';
+        $sql_Shokuzai .= '               (SELECT *';
+        $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
+        } else {
+            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD = 0';
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD <> 0';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD <> 0';
+        } else {
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD = 0';
+        }
+        $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.大分類CD = 0';
+        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.企業食材CD <> '' ";
+        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.開始日 = '0000/00/00'";
+        $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_現';
+        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_現.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_現.FCｵｰﾅｰ企業CD';
+        } else {
+            $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_現.店舗CD';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD = WK_店舗仕入単価設定_食材_現.仕入先CD';
+        }
+        $sql_Shokuzai .= '           AND WK_マスタ.企業食材CD = WK_店舗仕入単価設定_食材_現.企業食材CD';
+        //****** 新情報JOIN ******
+        $sql_Shokuzai .= '          LEFT JOIN';
+        $sql_Shokuzai .= '               (SELECT *';
+        $sql_Shokuzai .= '                  FROM M_店舗仕入単価設定 WITH(NOLOCK)';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD <> 0';
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD = 0';
+        } else {
+            $sql_Shokuzai .= '                 WHERE M_店舗仕入単価設定.FCｵｰﾅｰ企業CD = 0';
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.店舗CD <> 0';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD <> 0';
+        } else {
+            $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.仕入先CD = 0';
+        }
+        $sql_Shokuzai .= '                   AND M_店舗仕入単価設定.大分類CD = 0';
+        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.企業食材CD <> ''";
+        $sql_Shokuzai .= "                   AND M_店舗仕入単価設定.開始日 <> '0000/00/00'";
+        $sql_Shokuzai .= '               ) WK_店舗仕入単価設定_食材_新';
+        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = WK_店舗仕入単価設定_食材_新.企業CD';
+        //--- FC/店舗
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = WK_店舗仕入単価設定_食材_新.FCｵｰﾅｰ企業CD';
+        } else {
+            $sql_Shokuzai .= '           AND WK_マスタ.店舗CD = WK_店舗仕入単価設定_食材_新.店舗CD';
+        }
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '           AND WK_マスタ.仕入先CD = WK_店舗仕入単価設定_食材_新.仕入先CD';
+        }
+        $sql_Shokuzai .= '           AND WK_マスタ.企業食材CD = WK_店舗仕入単価設定_食材_新.企業食材CD';
+        //****** その他JOIN ******
+        //--- FC
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '          LEFT JOIN';
+            $sql_Shokuzai .= '               M_企業 WITH(NOLOCK)';
+            $sql_Shokuzai .= '            ON WK_マスタ.FCｵｰﾅｰ企業CD = M_企業.企業CD';
+        }
+        //--- 大分類も単位指定の場合
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '          LEFT JOIN';
+            $sql_Shokuzai .= '               M_大分類 WITH(NOLOCK)';
+            $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_大分類.企業CD';
+            $sql_Shokuzai .= '           AND WK_マスタ.大分類CD = M_大分類.大分類CD';
+        }
+        $sql_Shokuzai .= '          LEFT JOIN';
+        $sql_Shokuzai .= '               M_店舗仕入単価端数設定 M_店舗仕入単価端数設定_FC WITH(NOLOCK)';
+        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_店舗仕入単価端数設定_FC.企業CD';
+        $sql_Shokuzai .= '           AND WK_マスタ.FCｵｰﾅｰ企業CD = M_店舗仕入単価端数設定_FC.FCｵｰﾅｰ企業CD';
+        $sql_Shokuzai .= '           AND M_店舗仕入単価端数設定_FC.FCｵｰﾅｰ企業CD <> 0';
+        $sql_Shokuzai .= '          LEFT JOIN';
+        $sql_Shokuzai .= '               M_店舗仕入単価端数設定 M_店舗仕入単価端数設定_企業 WITH(NOLOCK)';
+        $sql_Shokuzai .= '            ON WK_マスタ.企業CD = M_店舗仕入単価端数設定_企業.企業CD';
+        $sql_Shokuzai .= '           AND M_店舗仕入単価端数設定_企業.FCｵｰﾅｰ企業CD = 0';
+        //--- 価格設定
+        switch ($criteria['priceSettingExists']) {
+            case '9';  //--- 全て
+                break;
+            case '0';  //--- 未設定
+                $sql_Shokuzai .= '         WHERE WK_店舗仕入単価設定_食材_現.企業CD Is Null';
+                break;
+            case '1'; //--- 設定済
+                $sql_Shokuzai .= '         WHERE WK_店舗仕入単価設定_食材_現.企業CD Is Not Null';
+                break;
+        }
+
+        // プリペアドステートメント（タイムアウト180秒）
+        $stmt = $this->prepare($sql_Shokuzai, 180);
+
+        // パラメータバインド
+        foreach ($params as $key => $value) {
+            if ($value['type'] === 'int') {
+                $stmt->bindIntValue($key, $value['value']);
+            } elseif ($value['type'] === 'like') {
+                $value['value'] = $this->formatToFuzzySearch($value['value']);
+                $stmt->bindStrValue($key, $value['value']);
+            } else {
+                $stmt->bindStrValue($key, $value['value']);
+            }
+        }
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+
+
+        // SQL実行
+        return $stmt->executeSql();
+    }
+
+    /**
+     * ウオクニ専用：明細取得用SQL作成(価格設定) ◆食材単位◆
+     *
+     * @param array  $criteria
+     * @param string $createDateTime 作成日時
+     * @return array 明細取得用SQL,パラメーター
+     */
+    private function createSqlMeisai_Shokuzai_UokuniOnly(array $criteria, string $createDateTime): array
+    {
+        $params = [];
+
+        $sql_Shokuzai = 'SELECT TOP 1001';
+        $sql_Shokuzai .= '       5 AS 単位NO';
+        $sql_Shokuzai .= '     , WK_食材.企業CD';
+        if ($criteria['priceSettingTani'] < 3) {
+            $sql_Shokuzai .= '     , WK_食材.FCｵｰﾅｰ企業CD';
+        } else {
+            $sql_Shokuzai .= '     , WK_食材.店舗CD';
+        }
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '     , WK_食材.仕入先CD';
+        } else {
+            $sql_Shokuzai .= '     , Null AS 仕入先CD';
+        }
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '     , WK_食材.大分類CD';
+        } else {
+            $sql_Shokuzai .= '     , Null AS 大分類CD';
+        }
+        $sql_Shokuzai .= '     , WK_食材.企業食材CD';
+        $sql_Shokuzai .= '     , WK_食材.企業食材名称';
+        $sql_Shokuzai .= "     , IsNull( WK_食材.規格 , '' ) AS 規格";
+        //--- マスタ情報
+        $sql_Shokuzai .= '     , WK_食材.本部旧売価 AS マスタ単価';
+        $sql_Shokuzai .= '     , WK_食材.新単価開始日 AS 新単価開始日';
+        $sql_Shokuzai .= '     , WK_食材.本部新売価 AS 新マスタ単価';
+        $sql_Shokuzai .= '     , WK_食材.取扱開始日 AS 取扱開始日';
+        //--- 現情報
+        $sql_Shokuzai .= '     , WK_食材.UP率_現';
+        $sql_Shokuzai .= '     , WK_食材.UP額_現';
+        $sql_Shokuzai .= "     , CASE WHEN WK_食材.基準日 < IsNull( WK_食材.新単価開始日 , '9999/99/99' )";
+        $sql_Shokuzai .= '            THEN dbo.fn_GetTenpoShiireTanka';
+        $sql_Shokuzai .= '                       (WK_食材.本部旧売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗旧売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                        , WK_食材.UP率_現';
+        $sql_Shokuzai .= '                        , WK_食材.UP額_現';
+        $sql_Shokuzai .= '                        , WK_食材.端数処理区分';
+        $sql_Shokuzai .= '                        , WK_食材.端数桁数';
+        $sql_Shokuzai .= '                       )';
+        $sql_Shokuzai .= '            ELSE dbo.fn_GetTenpoShiireTanka';
+        $sql_Shokuzai .= '                       (WK_食材.本部新売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗新売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                        , WK_食材.UP率_現';
+        $sql_Shokuzai .= '                        , WK_食材.UP額_現';
+        $sql_Shokuzai .= '                        , WK_食材.端数処理区分';
+        $sql_Shokuzai .= '                        , WK_食材.端数桁数';
+        $sql_Shokuzai .= '                       )';
+        $sql_Shokuzai .= '        END AS 店舗売価_現';
+        //--- 新情報
+        $sql_Shokuzai .= '     , WK_食材.開始日_新';
+        $sql_Shokuzai .= '     , WK_食材.UP率_新';
+        $sql_Shokuzai .= '     , WK_食材.UP額_新';
+        $sql_Shokuzai .= "     , CASE WHEN WK_食材.基準日 < IsNull( WK_食材.新単価開始日 , '9999/99/99' ) AND WK_食材.開始日_新 < IsNull( WK_食材.新単価開始日 , '9999/99/99' )";
+        $sql_Shokuzai .= '            THEN dbo.fn_GetTenpoShiireTanka';
+        $sql_Shokuzai .= '                       (WK_食材.本部旧売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗旧売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                        , WK_食材.UP率_新';
+        $sql_Shokuzai .= '                        , WK_食材.UP額_新';
+        $sql_Shokuzai .= '                        , WK_食材.端数処理区分';
+        $sql_Shokuzai .= '                        , WK_食材.端数桁数';
+        $sql_Shokuzai .= '                       )';
+        $sql_Shokuzai .= '            ELSE dbo.fn_GetTenpoShiireTanka';
+        $sql_Shokuzai .= '                       (WK_食材.本部新売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗新売価';
+        $sql_Shokuzai .= '                        , WK_食材.店舗単価適用ﾌﾗｸﾞ';
+        $sql_Shokuzai .= '                        , WK_食材.UP率_新';
+        $sql_Shokuzai .= '                        , WK_食材.UP額_新';
+        $sql_Shokuzai .= '                        , WK_食材.端数処理区分';
+        $sql_Shokuzai .= '                        , WK_食材.端数桁数';
+        $sql_Shokuzai .= '                       )';
+        $sql_Shokuzai .= '        END AS 店舗売価_新';
+        $sql_Shokuzai .= '     , WK_食材.FC_店舗名';
+        //--- 仕入先も単位指定の場合
+        if (($criteria['priceSettingTani'] % 2) === 0) {
+            $sql_Shokuzai .= '     , M_企業仕入先.仕入先略称 AS 仕入先略称';
+        } else {
+            $sql_Shokuzai .= "     , '' AS 仕入先略称";
+        }
+        //--- 大分類も単位指定の場合
+        if ($criteria['kensakuDisplay_daibunrui'] === '1') {
+            $sql_Shokuzai .= '     , WK_食材.大分類名 AS 大分類名称';
+        } else {
+            $sql_Shokuzai .= "     , '' AS 大分類名称";
+        }
+        //■FROM
+        $sql_Shokuzai .= '  FROM (SELECT * FROM WK_店舗価格マスタ_ウオクニ専用 WHERE 作成日時 = :createDateTime AND AspitID = :aspitId';
+        $sql_Shokuzai .= '       ) WK_食材';
+        $sql_Shokuzai .= '  LEFT JOIN M_企業仕入先 ON WK_食材.企業CD = M_企業仕入先.企業CD AND WK_食材.仕入先CD = M_企業仕入先.仕入先CD';
+        $sql_Shokuzai .= ' WHERE WK_食材.企業CD = :shokuzaiKigyoCode_01';
+        $params['createDateTime'] = ['type' => 'string', 'value' => $createDateTime];
+        $params['aspitId'] = ['type' => 'string', 'value' => $this->getAspitID()];
+        $params['shokuzaiKigyoCode_01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+
+        return ['sql' => $sql_Shokuzai, 'params' => $params];
     }
 
     /**
@@ -2291,7 +3334,9 @@ SQL;
         if ($criteria['copySettingTani'] === '1') {
             $result = $this->createSqlMeisaiCopy_FC($criteria);
         } else {
-            $result = $this->createSqlMeisaiCopy_tenpo($criteria);
+            //[MT_店舗選択表示].[表示順]　取得
+            $tenpoCopyList = $this->getTenpoCopyList($criteria);
+            $result = $this->createSqlMeisaiCopy_tenpo($criteria, $tenpoCopyList);
         }
         $meisai_select = $result['sql'];
         $params = array_merge($params, $result['params']);
@@ -2666,12 +3711,58 @@ SQL;
     }
 
     /**
-     * 複写先件数データ取得処理(店舗用)
+     *　[MT_店舗選択表示] から 表示順を取得
      *
      * @param array $requestData 画面からのリクエストデータ
+     * @return array 表示順
+     * @throws AspitDatabaseException DBエラー発生時
+     *
+     */
+    public function getTenpoCopyList(array $requestData): array
+    {
+        $sql = <<<SQL
+SELECT 表示順
+  FROM MT_店舗選択表示 WITH(NOLOCK)
+ WHERE 表示企業CD = :kigyoCode
+ AND 表示店舗CD IN (:tenpoCode);
+SQL;
+
+        $tenpoCodeMap = [];
+        $parameterList = [];
+        if ($requestData['tenpoCopy'][0] <> '0') {
+            foreach ($requestData['tenpoCopy'] as $idx => $tenpoCode) {
+                $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoCodeMap[$parameterKey] = $tenpoCode;
+                $parameterList[] = ':' . $parameterKey;
+            }
+        } else {
+            //「全ての店舗」が選択されている場合
+            foreach ($requestData['selectList'] as $idx => $tenpoCode) {
+                $parameterKey = 'tenpoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $tenpoCodeMap[$parameterKey] = $tenpoCode;
+                $parameterList[] = ':' . $parameterKey;
+            }
+        }
+        $sql = str_replace(':tenpoCode', implode(',', $parameterList), $sql);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('kigyoCode', $this->getAspitSession()->workComCode());
+        foreach ($tenpoCodeMap as $key => $value) {
+            $stmt->bindIntValue($key, $value);
+        }
+        //SQL実行
+        return $stmt->selectFirstCol();
+    }
+
+    /**
+     * 複写先件数データ取得処理(店舗用)
+     *
+     * @param array $requestData   画面からのリクエストデータ
+     * @param array $tenpoCopyList 選択店舗（[MT_店舗選択表示].[表示順]）
      * @return array 明細取得用SQL,パラメーター
      */
-    public function createSqlMeisaiCopy_tenpo(array $requestData): array
+    public function createSqlMeisaiCopy_tenpo(array $requestData, array $tenpoCopyList): array
     {
         // 明細レコード取得用SQLの構築
         $params = [];
@@ -2695,22 +3786,13 @@ SQL;
         $params['kigyoCode01'] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
         $parameterList = [];
         $i = 0;
-        if ($requestData['tenpoCopy'][0] <> '0') {
-            foreach ($requestData['tenpoCopy'] as $item) {
-                $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':tenpo_' . $suffix;
-                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                $i++;
-            }
-        } else {
-            foreach ($requestData['selectList'] as $item) {
-                $suffix = sprintf('%04d', $i);
-                $parameterList[] = ':tenpo_' . $suffix;
-                $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
-                $i++;
-            }
+        foreach ($tenpoCopyList as $item) {
+            $suffix = sprintf('%04d', $i);
+            $parameterList[] = ':tenpo_' . $suffix;
+            $params['tenpo_' . $suffix] = ['type' => 'int', 'value' => (int)$item];
+            $i++;
         }
-        $meisai_select .= '  AND MT_店舗選択表示.表示店舗CD IN (' . implode(',', $parameterList) . ')';
+        $meisai_select .= '  AND MT_店舗選択表示.表示順 IN (' . implode(',', $parameterList) . ')';
         $meisai_select .= ' ) AS TMP';
         $meisai_select .= ' LEFT JOIN';
         $meisai_select .= " (SELECT 企業CD,店舗CD,COUNT('X') 現行仕入先登録件数 FROM M_店舗仕入単価設定 WITH(NOLOCK)";

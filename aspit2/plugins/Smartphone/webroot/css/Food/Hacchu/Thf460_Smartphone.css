@@ -4,6 +4,7 @@
  *
  * @version Rev 22.5.17　V2A9-291 売上予測発注のスマホ・タブレット対応（s-1132） by 横尾
  * @version Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
+ * @version Rev 25.4.25  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
  */
 
 /*region index用 */
@@ -15,6 +16,10 @@
 /*抽出条件ラベル列*/
 #criteriaTable tr td:nth-child(1) {
     min-width: 90px;
+}
+
+#criteriaTable tr td:nth-child(2) {
+    background-color: white;
 }
 
 /*発注必要数レイヤー*/
@@ -327,6 +332,10 @@ div.denpyo-number-container {
 
 table.view04Table {
     min-width: 0px;
+}
+
+#requestContainer {
+    min-width: 370px;
 }
 
 /*endregion*/

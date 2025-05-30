@@ -860,7 +860,7 @@ class Tjf060RequestData
      */
     public function showCommandGotoTjf060_DifferDenpyo(): bool
     {
-        return $this->isModify() && !$this->isReturnOrDiffer() && $this->editKubun() !== self::EDIT_KUBUN_ERROR;
+        return $this->isModify() && !$this->isReturnOrDiffer() && $this->denpyoType() !== DenpyoShubetsu::REBATE && $this->editKubun() !== self::EDIT_KUBUN_ERROR;
     }
 
     /**
@@ -1109,6 +1109,7 @@ class Tjf060RequestData
      *
      * ・仕入先CD - 本部ログオン時
      * ・伝票区分
+     * ・伝票種別
      *
      * @param array $headerData ヘッダ情報
      */
@@ -1121,6 +1122,7 @@ class Tjf060RequestData
             //差分・返品伝票登録時はリクエストデータ（コンストラクタ時にセット済み）
             $this->denpyoKubun = $headerData['伝票区分'];
         }
+        $this->denpyoType = $headerData['伝票種別'];
     }
 
     /**

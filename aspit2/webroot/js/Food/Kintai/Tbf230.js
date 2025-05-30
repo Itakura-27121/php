@@ -1892,7 +1892,10 @@ function asUpdateDakokuData(vData, vRetryCount, vStep) {
                             xRetryCount = 1;
                             xNextStep = resultStep;
                         }
-                        asUpdateDakokuData(vData, xRetryCount, xNextStep);
+                        //500ミリ秒後リトライ
+                        setTimeout(() => {
+                            asUpdateDakokuData(vData, xRetryCount, xNextStep);
+                        }, 500);
                     } else {
                         //エラー・リトライ不可
                         //画面リセット

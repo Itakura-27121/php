@@ -11,6 +11,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var array         $meisaiData
+ * @var array         $defaultPatternData
  * @version  Rev 23.9.26  V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 25.3.12  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  */
@@ -128,4 +129,56 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formEnd(); ?>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisaiDlPattern" value="<?= h($resultCode) ?>"/>
+
+<?php /* ▼▼▼ ASPIT標準パターン ▼▼▼ */ ?>
+<?php if (count($defaultPatternData) > 0): ?>
+    <?php /* 明細件数０件でも表示する。テーブルのレイアウトは明細テーブルに倣う。 */ ?>
+    <div id="defaultPatternArea_loadMeisaiDlPattern">
+        <table id="defaultPatternTable_loadMeisaiDlPattern" class="detail-table">
+            <thead>
+            <tr>
+                <td class="patternName table-cell-left">ASPIT標準パターン</td>
+                <td class="control"></td>
+                <td class="fileType"></td>
+                <td class="outputType"></td>
+                <td class="itemName"></td>
+                <td class="shohin"></td>
+                <td class="itf"></td>
+                <td class="uchiwake"></td>
+                <td class="image"></td>
+                <td class="imageOutputPattern"></td>
+                <td class="shokuzai"></td>
+                <td class="enabledUpload"></td>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($defaultPatternData as $key => $row): ?>
+                <tr>
+                    <td class="patternName">
+                        <span><?= h($row['パターン名']) ?></span>
+                    </td>
+                    <td class="control table-cell-center">
+                        <div class="button-container">
+                            <div class="text-button normal-button duplicatePattern" data-id="<?= h($row['パターンID']) ?>" data-action="duplicate">
+                                複写
+                            </div>
+                        </div>
+                    </td>
+                    <td class="fileType"></td>
+                    <td class="outputType"></td>
+                    <td class="itemName"></td>
+                    <td class="shohin"></td>
+                    <td class="itf"></td>
+                    <td class="uchiwake"></td>
+                    <td class="image"></td>
+                    <td class="imageOutputPattern"></td>
+                    <td class="shokuzai"></td>
+                    <td class="enabledUpload"></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+<?php /* ▲▲▲ ASPIT標準パターン ▲▲▲ */ ?>
 
