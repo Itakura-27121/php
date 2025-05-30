@@ -623,7 +623,7 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('kigyoCode', '82940000');
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
 
         return $stmt->selectExistData();
     }
@@ -666,7 +666,7 @@ SQL;
         $stmt->bindStrValue('clientId', $requestData['clientId']);
         $stmt->bindStrValue('apiUserId', $apiUserId);
         $stmt->bindStrValue('apiUserPassword', $apiUserPassword);
-        $stmt->bindStrValue('kigyoCode', '82940000');
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
         $stmt->bindStrValue('fcMode', $requestData['fcMode']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
