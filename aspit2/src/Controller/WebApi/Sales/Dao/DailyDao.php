@@ -25,7 +25,7 @@ class DailyDao extends BaseWebApiDao
      * 日報データのリスト取得処理。
      *
      * @param array $requestData リクエストデータ
-     * @param int   $offset      オフセット（※）
+     * @param int   $offset      オフセット（※0の時、1件目から取得）
      * @param int   $count       最大取得件数
      * @return array 日報データのリスト
      * @throws AspitDatabaseException データベースエラー時
@@ -605,93 +605,10 @@ SELECT
  AND [A_日別ｺﾒﾝﾄF].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別ｺﾒﾝﾄF].[売上日] = [A_日別売上F].[売上日]
 SQL;
-        //パラメータ情報
-        $parameterInfoList = new ParameterInfoList();
-        //条件リスト
-        $conditionList = [];
-        //標準絞り込み
-        $conditionList[] = $this->getStandardCondition('[A_日別売上F]', 'prefix');
-        $this->addStandardConditionParam($parameterInfoList, 'prefix');
-
-        //企業CD絞り込み
-        if ($this->notEmpty($requestData['company_code'])) {
-            $conditionList[] = '[A_日別売上F].[企業CD] = :companyCode';
-            $parameterInfoList->addIntValue('companyCode', $requestData['company_code']);
-        }
-
-        //店舗CD絞り込み
-        if ($this->notEmpty($requestData['store_code'])) {
-            $list = $requestData['store_code'];
-            $parameterList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameter = 'storeCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterList[] = ':' . $parameter;
-                $parameterInfoList->addIntValue($parameter, $list[$idx]);
-            }
-            $conditionList[] = '[A_日別売上F].[店舗CD] IN (' . implode(',', $parameterList) . ')';
-        }
-
-        //企業CD/店舗CD絞り込み
-        if ($this->notEmpty($requestData['company_store_code'])) {
-            $list = $requestData['company_store_code'];
-            $companyStoreList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameterC = 'companyStoreCodeC_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterS = 'companyStoreCodeS_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $companyStoreList[] = "([A_日別売上F].[企業CD] = :$parameterC AND [A_日別売上F].[店舗CD] = :$parameterS)";
-                $parameterInfoList->addIntValue($parameterC, (int)substr($list[$idx], 0, 8));
-                $parameterInfoList->addIntValue($parameterS, (int)substr($list[$idx], 8, 4));
-            }
-            $conditionList[] = '(' . implode(' OR ', $companyStoreList) . ')';
-        }
-
-        //[A_日別売上F].[売上日]の絞り込み
-        $dataFrom = '0000/00/00';
-        $dataTo = '9999/99/99';
-        if ($this->notEmpty($requestData['fiscal_year_from']) ||
-            $this->notEmpty($requestData['fiscal_year_to']) ||
-            $this->notEmpty($requestData['fiscal_month_from']) ||
-            $this->notEmpty($requestData['fiscal_month_to'])) {
-            $kigyoCode = $this->getAspitWebApiAccessData()->comCode();
-            list($shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag) = $this->selectNendoGetsudoParams($kigyoCode);
-            if ($this->notEmpty($requestData['fiscal_year_from'])) {
-                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_from'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
-                if ($dataFrom < $nendoDate['from']) {
-                    $dataFrom = $nendoDate['from'];
-                }
-            }
-            if ($this->notEmpty($requestData['fiscal_year_to'])) {
-                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_to'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
-                if ($dataTo > $nendoDate['to']) {
-                    $dataTo = $nendoDate['to'];
-                }
-            }
-            if ($this->notEmpty($requestData['fiscal_month_from'])) {
-                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_from'], $shimeDay, $getsudoFlag);
-                if ($dataFrom < $getsudoDate['from']) {
-                    $dataFrom = $getsudoDate['from'];
-                }
-            }
-            if ($this->notEmpty($requestData['fiscal_month_to'])) {
-                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_to'], $shimeDay, $getsudoFlag);
-                if ($dataTo > $getsudoDate['to']) {
-                    $dataTo = $getsudoDate['to'];
-                }
-            }
-        }
-        if ($this->notEmpty($requestData['date_from'])) {
-            if ($dataFrom < $requestData['date_from']) {
-                $dataFrom = $requestData['date_from'];
-            }
-        }
-        if ($this->notEmpty($requestData['date_to'])) {
-            if ($dataTo > $requestData['date_to']) {
-                $dataTo = $requestData['date_to'];
-            }
-        }
-        $conditionList[] = '[A_日別売上F].[売上日] BETWEEN :dateFrom AND :dateTo';
-        $parameterInfoList->addStrValue('dateFrom', $dataFrom);
-        $parameterInfoList->addStrValue('dateTo', $dataTo);
+        //パラメータ情報と条件リストの取得
+        /** @var ParameterInfoList $parameterInfoList */
+        /** @var string[] $conditionList */
+        list($parameterInfoList, $conditionList) = $this->getParameterAndConditionList($requestData);
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
         $sql .= ' ORDER BY [A_日別売上F].[企業CD],[A_日別売上F].[店舗CD],[A_日別売上F].[売上日]';
@@ -718,6 +635,33 @@ SQL;
         $sql = <<<SQL
 SELECT COUNT(*) FROM [A_日別売上F] WITH(NOLOCK)
 SQL;
+        //パラメータ情報と条件リストの取得
+        /** @var ParameterInfoList $parameterInfoList */
+        /** @var string[] $conditionList */
+        list($parameterInfoList, $conditionList) = $this->getParameterAndConditionList($requestData);
+
+        $sql .= ' WHERE ' . implode(' AND ', $conditionList);
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindParameterInfoList($parameterInfoList);
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst();
+        } catch (AspitNoRecordException $e) {
+            return 0;
+        }
+    }
+
+    /**
+     * selectList()とselectCount()のパラメータ情報と条件リストの取得処理
+     *
+     * @param array $requestData リクエストデータ
+     * @return array [パラメータ情報, 条件リスト]
+     * @throws AspitDatabaseException データベースエラー時
+     */
+    public function getParameterAndConditionList(array $requestData): array
+    {
         //パラメータ情報
         $parameterInfoList = new ParameterInfoList();
         //条件リスト
@@ -725,7 +669,6 @@ SQL;
         //標準絞り込み
         $conditionList[] = $this->getStandardCondition('[A_日別売上F]', 'prefix');
         $this->addStandardConditionParam($parameterInfoList, 'prefix');
-
 
         //企業CD絞り込み
         if ($this->notEmpty($requestData['company_code'])) {
@@ -806,17 +749,6 @@ SQL;
         $conditionList[] = '[A_日別売上F].[売上日] BETWEEN :dateFrom AND :dateTo';
         $parameterInfoList->addStrValue('dateFrom', $dataFrom);
         $parameterInfoList->addStrValue('dateTo', $dataTo);
-
-        $sql .= ' WHERE ' . implode(' AND ', $conditionList);
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindParameterInfoList($parameterInfoList);
-        try {
-            //数値型単一項目取得
-            return $stmt->selectCaluculateFirst();
-        } catch (AspitNoRecordException $e) {
-            return 0;
-        }
+        return [$parameterInfoList, $conditionList];
     }
 }
