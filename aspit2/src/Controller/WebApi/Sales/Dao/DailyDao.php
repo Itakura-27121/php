@@ -25,7 +25,7 @@ class DailyDao extends BaseWebApiDao
      * 日報データのリスト取得処理。
      *
      * @param array $requestData リクエストデータ
-     * @param int   $offset      オフセット
+     * @param int   $offset      オフセット（※）
      * @param int   $count       最大取得件数
      * @return array 日報データのリスト
      * @throws AspitDatabaseException データベースエラー時
@@ -639,8 +639,8 @@ SQL;
                 $parameterC = 'companyStoreCodeC_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 $parameterS = 'companyStoreCodeS_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 $companyStoreList[] = "([A_日別売上F].[企業CD] = :$parameterC AND [A_日別売上F].[店舗CD] = :$parameterS)";
-                $parameterInfoList->addIntValue($parameterC, intdiv($list[$idx], 10000));
-                $parameterInfoList->addIntValue($parameterS, $list[$idx] % 10000);
+                $parameterInfoList->addIntValue($parameterC, (int)substr($list[$idx], 0, 8));
+                $parameterInfoList->addIntValue($parameterS, (int)substr($list[$idx], 8, 4));
             }
             $conditionList[] = '(' . implode(' OR ', $companyStoreList) . ')';
         }
@@ -648,10 +648,37 @@ SQL;
         //[A_日別売上F].[売上日]の絞り込み
         $dataFrom = '0000/00/00';
         $dataTo = '9999/99/99';
-        //TODO: 実装する ： fiscal_year_from
-        //TODO: 実装する ： fiscal_year_to
-        //TODO: 実装する ： fiscal_month_from
-        //TODO: 実装する ： fiscal_month_to
+        if ($this->notEmpty($requestData['fiscal_year_from']) ||
+            $this->notEmpty($requestData['fiscal_year_to']) ||
+            $this->notEmpty($requestData['fiscal_month_from']) ||
+            $this->notEmpty($requestData['fiscal_month_to'])) {
+            $kigyoCode = $this->getAspitWebApiAccessData()->comCode();
+            list($shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag) = $this->selectNendoGetsudoParams($kigyoCode);
+            if ($this->notEmpty($requestData['fiscal_year_from'])) {
+                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_from'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
+                if ($dataFrom < $nendoDate['from']) {
+                    $dataFrom = $nendoDate['from'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_year_to'])) {
+                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_to'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
+                if ($dataTo > $nendoDate['to']) {
+                    $dataTo = $nendoDate['to'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_month_from'])) {
+                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_from'], $shimeDay, $getsudoFlag);
+                if ($dataFrom < $getsudoDate['from']) {
+                    $dataFrom = $getsudoDate['from'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_month_to'])) {
+                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_to'], $shimeDay, $getsudoFlag);
+                if ($dataTo > $getsudoDate['to']) {
+                    $dataTo = $getsudoDate['to'];
+                }
+            }
+        }
         if ($this->notEmpty($requestData['date_from'])) {
             if ($dataFrom < $requestData['date_from']) {
                 $dataFrom = $requestData['date_from'];
@@ -726,8 +753,8 @@ SQL;
                 $parameterC = 'companyStoreCodeC_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 $parameterS = 'companyStoreCodeS_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
                 $companyStoreList[] = "([A_日別売上F].[企業CD] = :$parameterC AND [A_日別売上F].[店舗CD] = :$parameterS)";
-                $parameterInfoList->addIntValue($parameterC, intdiv($list[$idx], 10000));
-                $parameterInfoList->addIntValue($parameterS, $list[$idx] % 10000);
+                $parameterInfoList->addIntValue($parameterC, (int)substr($list[$idx], 0, 8));
+                $parameterInfoList->addIntValue($parameterS, (int)substr($list[$idx], 8, 4));
             }
             $conditionList[] = '(' . implode(' OR ', $companyStoreList) . ')';
         }
@@ -735,10 +762,37 @@ SQL;
         //[A_日別売上F].[売上日]の絞り込み
         $dataFrom = '0000/00/00';
         $dataTo = '9999/99/99';
-        //TODO: 実装する ： fiscal_year_from
-        //TODO: 実装する ： fiscal_year_to
-        //TODO: 実装する ： fiscal_month_from
-        //TODO: 実装する ： fiscal_month_to
+        if ($this->notEmpty($requestData['fiscal_year_from']) ||
+            $this->notEmpty($requestData['fiscal_year_to']) ||
+            $this->notEmpty($requestData['fiscal_month_from']) ||
+            $this->notEmpty($requestData['fiscal_month_to'])) {
+            $kigyoCode = $this->getAspitWebApiAccessData()->comCode();
+            list($shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag) = $this->selectNendoGetsudoParams($kigyoCode);
+            if ($this->notEmpty($requestData['fiscal_year_from'])) {
+                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_from'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
+                if ($dataFrom < $nendoDate['from']) {
+                    $dataFrom = $nendoDate['from'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_year_to'])) {
+                $nendoDate = $this->getNendoDateByNendo($requestData['fiscal_year_to'], $shimeMonth, $shimeDay, $nendoFlag, $getsudoFlag);
+                if ($dataTo > $nendoDate['to']) {
+                    $dataTo = $nendoDate['to'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_month_from'])) {
+                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_from'], $shimeDay, $getsudoFlag);
+                if ($dataFrom < $getsudoDate['from']) {
+                    $dataFrom = $getsudoDate['from'];
+                }
+            }
+            if ($this->notEmpty($requestData['fiscal_month_to'])) {
+                $getsudoDate = $this->getGetsudoDate($requestData['fiscal_month_to'], $shimeDay, $getsudoFlag);
+                if ($dataTo > $getsudoDate['to']) {
+                    $dataTo = $getsudoDate['to'];
+                }
+            }
+        }
         if ($this->notEmpty($requestData['date_from'])) {
             if ($dataFrom < $requestData['date_from']) {
                 $dataFrom = $requestData['date_from'];

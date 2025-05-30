@@ -55,10 +55,12 @@ class DailyController extends BaseSalesController
             $stringBody = json_encode($data, JSON_UNESCAPED_UNICODE);
         } catch (AspitWebApiException $e) {
             //リクエストパラメータ検証結果NG時
+            $this->logger->debug($e->getTraceAsString());
             $statusCode = 400;
             $stringBody = $e->getStringBody();
         } catch (Throwable $e) {
             //DBエラー等
+            $this->logger->error('DailyController->index：サーバ処理エラー', $e);
             $statusCode = 500;
             $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
         }
@@ -90,10 +92,12 @@ class DailyController extends BaseSalesController
             $stringBody = json_encode($data, JSON_UNESCAPED_UNICODE);
         } catch (AspitWebApiException $e) {
             //リクエストパラメータ検証結果NG時
+            $this->logger->debug($e->getTraceAsString());
             $statusCode = 400;
             $stringBody = $e->getStringBody();
         } catch (Throwable $e) {
             //DBエラー等
+            $this->logger->error('DailyController->count：サーバ処理エラー', $e);
             $statusCode = 500;
             $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
         }
@@ -128,8 +132,8 @@ class DailyController extends BaseSalesController
             new DateStringValidator('date_to', false),
         ];
         if (!$isCount) {
-            $requestData += ['offset' => '1', 'count' => '20'];
-            $validators[] = new NumericValidator('offset', true, 0, 1, PHP_INT_MAX);
+            $requestData += ['offset' => '0', 'count' => '20'];
+            $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
         }
         WebApiValidator::validateAll($requestData, $validators, $this->logger, 'DailyController->listLogicMain : ');
