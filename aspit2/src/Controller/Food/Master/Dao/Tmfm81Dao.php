@@ -544,10 +544,9 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordStatus(array $requestData, string $updateDateTime): int
+    public function updateRecordStatus(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -564,7 +563,7 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('userId', $requestData['userId']);
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**

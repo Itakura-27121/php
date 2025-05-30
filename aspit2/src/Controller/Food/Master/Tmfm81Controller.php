@@ -324,7 +324,7 @@ class Tmfm81Controller extends BaseAspitMasterController
                     throw new AspitNoRecordException();
                 }
                 //更新
-                return $dao->updateRecordStatus($requestData, $updateDateTime);
+                $dao->updateRecordStatus($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecord：利用停止フラグ更新処理成功');
