@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
+ * @var string        $createDateTime
  * @var array         $dataList
  * @var array         $utilizationFeatures
  * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
@@ -47,7 +48,7 @@ use App\View\AspitFoodView;
                         <span>クライアント名称</span>
                         <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                     <td>
-                        <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer']); ?>
+                        <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer', 'value' => $dataList['クライアント名称']]); ?>
                         (全角50文字以内)
                     </td>
                 </tr>
@@ -153,7 +154,7 @@ use App\View\AspitFoodView;
                 </ul>
             </div>
         </div>
-        <input type="hidden" name="createDateTime" value="<?= h($dataList['createDateTime']) ?>"/>
+        <input type="hidden" name="createDateTime" value="<?= h($createDateTime) ?>"/>
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
