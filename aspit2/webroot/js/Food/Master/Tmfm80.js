@@ -16,7 +16,7 @@
 /**
  * 「APIクライアントマスタ」画面用JavaScriptファイル
  *
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 
 /**
@@ -615,7 +615,13 @@ function as_loadLayerDetail(vData) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                if (resultCode === CODE_NO_RECORD) {
+                    asShowLayerMessageUpdateLayer("クライアントIDが存在しませんでした。");
+                } else {
+                    asShowLayerMessageUpdateLayer(getAspitMessage(resultCode));
+                }
             }
         }
         , error: () => {
