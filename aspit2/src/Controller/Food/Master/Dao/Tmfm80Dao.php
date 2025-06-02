@@ -281,12 +281,12 @@ SQL;
      * 画面表示用データ取得処理。
      *
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param string $clientId クライアントID
      * @return array 設定リスト
      * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectClientDetail(array $criteria): array
+    public function selectClientDetail(string $clientId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -306,7 +306,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $criteria['clientId']);
+        $stmt->bindStrValue('clientId', $clientId);
 
         return $stmt->selectFirstRow();
     }
