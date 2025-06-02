@@ -164,12 +164,12 @@ function afOnloadOnce() { // jshint ignore:line
      */
     const kigyoCriteriaFactory = () => {
         return {
-            "fixOnly": true
+            "uriageModuleFilter": 1,
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoCode", "code", "name", kigyoCriteriaFactory, "0", false, [{
         value: "0",
-        text: "全ての企業"
+        text: ""
     }]);
 
     /*--------------------
@@ -660,6 +660,15 @@ function asOnClick_loadLayerInsert() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadLayerInsert() {
+    let $obj;
+    //企業:必須チェック
+    $obj = $("#kigyoCode");
+    if ($obj.val() === "0") {
+        alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業"));
+        aspit.setFocus($obj);
+        return false;
+    }
+
     //チェックOK
     return true;
 }
@@ -790,14 +799,17 @@ function as_loadLayerDetail(vData) {
         , data: vData
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerDetail").val();
-            const resultMessage = $("#resultMessage_loadLayerDetail").val();
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
-                asShowLayerMessageDetailLayer((resultMessage));
+                if (resultCode === CODE_NO_RECORD) {
+                    asShowLayerMessageDetailLayer("ユーザIDが存在しませんでした。");
+                } else {
+                    asShowLayerMessageDetailLayer(getAspitMessage(resultCode));
+                }
             }
         }
         , error: () => {
@@ -879,7 +891,7 @@ function as_insertRecord(vData) {
                 $("#copyTextClientId").data("clientId", json.resultData["clientId"]);
                 $("#result_clientSecret_loadLayer").text(json.resultData["clientSecret"]);
                 $("#copyTextClientSecret").data("clientSecret", json.resultData["clientSecret"]);
-                $("#result_kigyoName_loadLayer").text(json.resultData["kigyoName"]);
+                $("#result_kigyoName_loadLayer").text(json.resultData["comName"]);
                 $("#result_fcMode_loadLayer").text(json.resultData["fcMode"]);
                 $("#result_apiUserId_loadLayer").text(json.resultData["apiUserId"]);
                 $("#copyTextApiUserId").data("apiUserId", json.resultData["apiUserId"]);

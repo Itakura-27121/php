@@ -151,4 +151,3 @@ switch ($detailList['FcMode']) {
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerDetail" value="<?= h($resultCode) ?>"/>
-<input type="hidden" id="resultMessage_loadLayerDetail" value="<?= h($resultMessage) ?>"/>
