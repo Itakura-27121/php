@@ -195,7 +195,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         $createDateTime = $requestData['createDateTime'];
 
         try {
-            $clientDetail = $dao->selectClientDetail($requestData);
+            $clientDetail = $dao->selectClientDetail($requestData['clientId']);
             $utilizationFeatures = $dao->selectClientUtilizationFeatureList($requestData['clientId'], $clientDetail['利用者区分']);
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitNoRecordException $e) {
