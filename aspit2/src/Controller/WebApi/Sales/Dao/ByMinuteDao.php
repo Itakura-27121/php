@@ -80,7 +80,7 @@ SQL;
         list($parameterInfoList, $conditionList) = $this->getParameterAndConditionList($requestData);
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
-        $sql .= ' ORDER BY [A_日別時間売上F].[企業CD],[A_日別時間売上F].[店舗CD],[A_日別時間売上F].[売上日]';
+        $sql .= ' ORDER BY [A_日別時間売上F].[企業CD],[A_日別時間売上F].[店舗CD],[A_日別時間売上F].[売上日],[A_日別時間売上F].[時間],[A_日別時間売上F].[分]';
         $sql .= " OFFSET $offset ROWS";
         $sql .= " FETCH NEXT $count ROWS ONLY";
 
