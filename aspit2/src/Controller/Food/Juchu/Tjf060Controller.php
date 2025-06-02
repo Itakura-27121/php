@@ -226,7 +226,7 @@ class Tjf060Controller extends BaseAspitJuchuController
                 }
             }
 
-            //帳合先モードの場合、受注営業所名を取得
+            //帳合先モードの場合、受注営業所名称を取得
             if ($this->isChoai()) {
                 $juchuEigyosho = $dao->selectJuchuEigyosho($headerData['企業CD'], $headerData['店舗CD'], $headerData['仕入先CD']);
                 $headerData['受注営業所名称'] = $juchuEigyosho['juchuEigyoshoName'];
