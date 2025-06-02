@@ -89,11 +89,6 @@
     padding: 10px;
 }
 
-/*必須アイコン*/
-.required-icon {
-    float: right;
-}
-
 #actionInsert_loadLayerInsert {
     width: 80px;
     height: 25px;
@@ -111,6 +106,11 @@
 
 #detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {
     margin-bottom: 5px;
+}
+
+.requiredTextContainer {
+    display: flex;
+    justify-content: space-between;
 }
 
 /*endregion*/

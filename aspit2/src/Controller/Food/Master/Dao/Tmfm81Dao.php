@@ -57,7 +57,7 @@ class Tmfm81Dao extends BaseAspitFoodDao
      * クライアント名称/ID取得処理。
      *
      * @param string $clientId クライアントID
-     * @return array
+     * @return array 検索画面表示用の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectClientNameByClientIdList(string $clientId): array
@@ -88,7 +88,7 @@ SQL;
      *
      *
      * @param string $userId APIユーザID
-     * @return array
+     * @return array 詳細レイヤ表示用の配列
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDetailList(string $userId): array
@@ -544,10 +544,9 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordStatus(array $requestData, string $updateDateTime): int
+    public function updateRecordStatus(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -564,88 +563,151 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('userId', $requestData['userId']);
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
      * [M_APIユーザ]のパスワード再生成処理。
      *
      *
-     * @param string $userId         APIユーザID
-     * @param string $updateDateTime 更新日付
-     * @return int
+     * @param string $userId          APIユーザID
+     * @param string $apiUserPassword APIパスワード
+     * @param string $updateDateTime  更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordPassword(string $userId, string $updateDateTime): int
+    public function updateRecordPassword(string $userId, string $apiUserPassword, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
 UPDATE [M_APIユーザ]
 SET
- [APIユーザパスワード] = :password
+ [APIユーザパスワード] = :apiUserPassword
 ,[更新日付] = :updateDateTime
 WHERE [APIユーザID] = :userId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('password', $this->createPassword());
+        $stmt->bindStrValue('apiUserPassword', $apiUserPassword);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('userId', $userId);
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
     //endregion
 
-    //region insertメソッドでの利用を想定したサンプルメソッド
+    //region insertで利用するメソッド群
     /**
-     * [Z_プロトタイプ用]のレコード登録処理。
+     * [M_APIユーザ]存在チェック。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param array  $requestData    画面からのリクエストデータ
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
-     * @return int
+     * @param array $requestData 画面からのリクエストデータ
+     * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecord(array $requestData, string $updateDateTime): int
+    public function selectExistsAPIClient(array $requestData): bool
+    {
+        //テーブルロック
+        $sql = 'SELECT * FROM [M_APIユーザ] WITH (TABLOCKX)';
+        $stmt = $this->prepare($sql);
+        $stmt->selectExistData();
+
+        //SQL構築
+        $sql = <<<SQL
+SELECT TOP 1 *
+ FROM [M_APIユーザ]
+WHERE [クライアントID] = :clientId
+  AND [ComCode] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [M_APIクライアント]のレコード登録処理。
+     *
+     *
+     * @param array  $requestData     画面からのリクエストデータ
+     * @param string $updateDateTime  [M_APIクライアント].[更新日付]
+     * @param string $apiUserId       ランダム生成した文字列
+     * @param string $apiUserPassword ランダム生成した文字列
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function insertRecordApiUser(array $requestData, string $updateDateTime, string $apiUserId, string $apiUserPassword)
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [Z_プロトタイプ用]
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
+INSERT INTO [M_APIユーザ]
+([クライアントID]
+,[APIユーザID]
+,[APIユーザパスワード]
+,[ComCode]
+,[FcMode]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
-)
- VALUES
-(:prototypeCode
-,:prototypeName
-,:prototypeKubun
-,:prototypeAmount
-,:prototypeRate
-,:prototypeFileName
+) VALUES
+(:clientId
+,:apiUserId
+,:apiUserPassword
+,:kigyoCode
+,:fcMode
 ,:logonUserId
 ,:updateDateTime
-);
+)
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('prototypeCode', $requestData['code']);
-        $stmt->bindStrValue('prototypeName', $requestData['name']);
-        $stmt->bindIntValue('prototypeKubun', $requestData['kubun']);
-        $stmt->bindIntValue('prototypeAmount', $requestData['amount']);
-        $stmt->bindDecValue('prototypeRate', $requestData['rate']);
-        $stmt->bindStrValue('prototypeFileName', $requestData['fileName']);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+        $stmt->bindStrValue('apiUserPassword', $apiUserPassword);
+        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindStrValue('fcMode', $requestData['fcMode']);
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        //登録処理
-        return $stmt->executeSql();
+
+        //INSERT実行
+        $stmt->executeSql();
+    }
+
+    /**
+     * 登録結果表示用
+     *
+     *
+     * @param string $apiUserId APIユーザID
+     * @return array 画面表示用のデータ
+     * @throws AspitNoRecordException レコードなし時
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectAPIUser(string $apiUserId): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_APIクライアント].[クライアント名称] AS clientName
+,[M_APIクライアント].[クライアントID] AS clientId
+,[M_APIクライアント].[クライアントシークレット] AS clientSecret
+,[M_企業].[企業略称] AS kigyoName
+,[M_APIユーザ].[FcMode] AS fcMode
+,[M_APIユーザ].[APIユーザID] AS apiUserId
+,[M_APIユーザ].[APIユーザパスワード] AS apiUserPassword
+ FROM [M_APIクライアント] WITH (NOLOCK)
+ LEFT JOIN [M_APIユーザ] WITH (NOLOCK)
+        ON [M_APIユーザ].[クライアントID] = [M_APIクライアント].[クライアントID]
+ LEFT JOIN [M_企業] WITH (NOLOCK)
+        ON [M_企業].[企業CD] = [M_APIユーザ].[ComCode]
+WHERE [M_APIユーザ].[APIユーザID] = :apiUserId
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+
+        return $stmt->selectFirstRow();
     }
     //endregion
 
@@ -1478,39 +1540,4 @@ SQL;
     }
     //endregion
 
-    //region その他メソッド
-    /**
-     * ランダム文字列生成 (APIユーザID)。
-     *
-     * @return string ランダム文字列
-     */
-    private
-    function createUserId(): string
-    {
-        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
-        $r_str = null;
-        $textLength = 30;
-        for ($i = 0; $i < $textLength; $i++) {
-            $r_str .= $str[rand(0, count($str) - 1)];
-        }
-        return $r_str;
-    }
-
-    /**
-     * ランダム文字列生成 (パスワード)。
-     *
-     * @return string ランダム文字列
-     */
-    private
-    function createPassword(): string
-    {
-        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']']);
-        $r_str = null;
-        $textLength = 30;
-        for ($i = 0; $i < $textLength; $i++) {
-            $r_str .= $str[rand(0, count($str) - 1)];
-        }
-        return $r_str;
-    }
-    //endregion
 }

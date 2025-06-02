@@ -50,13 +50,14 @@ use App\View\AspitFoodView;
                     </td>
                 </tr>
                 <tr>
-                    <td class="criteria-cell-label" id="idKigyoSearch">
-                        <span>企業名</span>
-                        <?= $this->AspitFood->loupeIcon(); ?>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                    <td class="criteria-cell-label-search" id="idKigyoSearch">
+                        <div class="requiredTextContainer">
+                            <span>企業名<?= $this->AspitFood->loupeIcon(); ?></span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
-                        <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
+                        <?= $this->AspitFood->select('kigyoCode', [], ['class' => 'width-full']) ?>
                     </td>
                 </tr>
                 <tr>
@@ -82,6 +83,79 @@ use App\View\AspitFoodView;
                 </div>
             </div>
         </div>
+        <div id="result_detailArea_loadLayerInsert" class="display-none">
+            <table id="criteriaTable_loadLayerInsert" class="criteria-table">
+                <tbody>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアント
+                    </td>
+                    <td id="result_clientName_loadLayer"></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアントID
+                    </td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_clientId_loadLayer"></span>
+                            <span id="copyTextClientId" class="copyText text-button command-button"
+                                  data-client-id="">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        クライアントシークレット
+                    </td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_clientSecret_loadLayer"></span>
+                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                                  data-client-secret="">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        企業名
+                    </td>
+                    <td id="result_kigyoName_loadLayer"></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        企業種別
+                    </td>
+                    <td id="result_fcMode_loadLayer"></td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        ユーザID
+                    </td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_apiUserId_loadLayer"></span>
+                            <span id="copyTextApiUserId" class="copyText text-button command-button"
+                                  data-api-user-id="">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="criteria-cell-label">
+                        パスワード
+                    </td>
+                    <td>
+                        <div class="copyTextContainer">
+                            <span id="result_apiUserPassword_loadLayer"></span>
+                            <span id="copyTextApiUserPassword" class="copyText text-button command-button"
+                                  data-api-user-password="">コピー</span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <input type="hidden" name="clientId" value="<?= $dataList['クライアントID'] ?>">
         <?= $this->AspitFood->formEnd(); ?>
     <?php endif; ?>
 </div>
