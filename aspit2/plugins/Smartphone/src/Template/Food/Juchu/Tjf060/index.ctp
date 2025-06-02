@@ -335,7 +335,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->hidden('juchuEigyosho', ['val' => $headerData['仕入先営業所CD']]); ?>
                         <?php else: ?>
                             <?= $this->AspitFood->select('juchuEigyosho', [], ['class' => 'width-full']); ?>
-                            <span id="juchuEigyoshoName"></span>
+                            <span id="juchuEigyoshoName" class="display-none"><?= $headerData['受注営業所名称'] ?></span>
                         <?php endif; ?>
                     </td>
                 </tr>
