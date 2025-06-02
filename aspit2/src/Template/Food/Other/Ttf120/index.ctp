@@ -96,7 +96,7 @@ $defaultDate = '2025/05/30';
                     2 => '申請No',
                     3 => '担当者',
                 ]; ?>
-                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => 0]); ?>
+                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => '0']); ?>
             </td>
         </tr>
         <tr>
@@ -193,7 +193,7 @@ $defaultDate = '2025/05/30';
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <label>
-                    <?= $this->AspitFood->checkbox('noAssignee', []); ?>
+                    <?= $this->AspitFood->checkbox('noAssignee', ['checked' => true]); ?>
                     未割当
                 </label>
                 <label>

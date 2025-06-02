@@ -16,13 +16,18 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-
+<?php //TODO:コントローラーに記載
+$shiiresakiRepresentative = [
+    0 => '',
+    1 => 'Bさん',
+    2 => 'Cさん'
+] ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="bulkSetShiiresakiRepresentative" class="flexbox-flex-start" style="display: flex; align-items: center;">
+    <div id="bulkSetShiiresakiRepresentative" class="flexbox-flex-start">
         <span>仕入先担当者一括設定</span>
-        <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', []); ?>
-        <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">ページ内一括設定</div>
+        <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', $shiiresakiRepresentative); ?>
+        <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">一括設定</div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
@@ -100,7 +105,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td class="changed-shiiresaki-representative" rowspan="2">
                         <?php //TODO:空白 + 得意先特別条件のモジュールと紐ついてるユーザをセレクトボックスに表示 ?>
-                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai', []); ?>
+                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai' . $key, $shiiresakiRepresentative, ['class' => 'shiiresakiRepresentativeLoadMeisai']); ?>
                     </td>
                     <td class="regular-client" colspan="3">
                         （12345678）得意先名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>

@@ -80,6 +80,10 @@ input[type="checkbox"] {
     width: 70px;
 }
 
+#bulkSetShiiresakiRepresentative {
+    align-items: center;
+}
+
 #bulkSetShiiresakiRepresentative span {
     width: 140px;
 }
@@ -89,7 +93,7 @@ input[type="checkbox"] {
 }
 
 #loadMeisai_bulkSetShiiresakiRepresentativeBtn {
-    width: 120px;
+    width: 80px;
 }
 
 #detailTable_loadMeisai {
@@ -117,7 +121,7 @@ input[type="checkbox"] {
     width: 450px;
 }
 
-#shiiresakiRepresentativeLoadMeisai {
+.shiiresakiRepresentativeLoadMeisai {
     width: 400px;
 }
 
