@@ -642,6 +642,7 @@ PARTS;
             $replace = '';
         }
         $sql = str_replace($search, $replace, $sql);
+        $sql .= ' ORDER BY [M_企業].[企業CD]';
 
         // プリペアドステートメント
         $stmt = $this->prepare($sql);

@@ -3015,9 +3015,6 @@ if (typeof (window.Aspit) === "undefined") {
             if (!("tenpoKubun" in xData)) {
                 xData["tenpoKubun"] = TENPO_KUBUN;
             }
-            if (!("uriageModuleFilter" in xData)) {
-                xData["uriageModuleFilter"] = xData["uriageModuleFilter"];
-            }
             xData["type"] = vType;
             xData["_csrfToken"] = formSelectbox._csrfToken.value;
             if (!("programid" in xData)) {
