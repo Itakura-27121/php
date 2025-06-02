@@ -22,7 +22,7 @@ use App\Common\Item\PagingItem;
  *
  *
  * @category DataAccessObject
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 class Tmfm80Dao extends BaseAspitFoodDao
 {
@@ -99,7 +99,6 @@ INSERT INTO [WM_APIクライアントマスタ]
 ,[AspitID]
 ,[クライアントID]
 ,[クライアント名称]
-,[クライアントシークレット]
 ,[利用者区分]
 ,[利用停止フラグ]
 ,[APIコール最終日時]
@@ -109,7 +108,6 @@ SELECT
 ,:aspitId AS [AspitID]
 ,[クライアントID]
 ,[クライアント名称]
-,[クライアントシークレット]
 ,[利用者区分]
 ,[利用停止フラグ]
 ,[APIコール最終日時]
@@ -285,6 +283,7 @@ SQL;
      *
      * @param array $criteria 検索条件（画面からのリクエストデータ）
      * @return array 設定リスト
+     * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectClientDetail(array $criteria): array
@@ -309,11 +308,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $criteria['clientId']);
 
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        return $stmt->selectFirstRow();
     }
 
     /**

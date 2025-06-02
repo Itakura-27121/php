@@ -198,6 +198,9 @@ class Tmfm80Controller extends BaseAspitMasterController
             $clientDetail = $dao->selectClientDetail($requestData);
             $utilizationFeatures = $dao->selectClientUtilizationFeatureList($requestData['clientId'], $clientDetail['利用者区分']);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm81Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->getCode();
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm80Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
