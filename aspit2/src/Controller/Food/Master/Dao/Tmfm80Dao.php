@@ -615,10 +615,12 @@ SQL;
 SELECT TOP 1 *
  FROM [M_APIクライアント]
 WHERE [クライアント名称] = :clientName
+  AND NOT [クライアントID] = :clientId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientName', $requestData['clientName']);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
 
         return $stmt->selectExistData();
     }
