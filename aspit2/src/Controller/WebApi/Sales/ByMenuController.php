@@ -22,7 +22,7 @@ use Throwable;
 /**
  * WebAPI（商品別集計データ）のコントローラー。
  *
- * URL:/ASPIT_BASE/webapi/sales/daily と対応。
+ * URL:/ASPIT_BASE/webapi/sales/by-menu と対応。
  *
  * @category Controller
  * @version  Rev 25.5.30  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 川﨑
@@ -38,7 +38,7 @@ class ByMenuController extends BaseSalesController
     /**
      * 商品別集計データの取得用API。
      *
-     * URL:/ASPIT_BASE/webapi/sales/daily と対応。
+     * URL:/ASPIT_BASE/webapi/sales/by-menu と対応。
      *
      * @return Response
      */
@@ -46,7 +46,7 @@ class ByMenuController extends BaseSalesController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
+        $this->logger->debug('ByMenuController->index : GET DATA＝' . var_export($requestData, true));
 
         try {
             //商品別集計データの取得メイン
@@ -61,7 +61,7 @@ class ByMenuController extends BaseSalesController
             $stringBody = $e->getStringBody();
         } catch (Throwable $e) {
             //DBエラー等
-            $this->logger->error('DailyController->index：サーバ処理エラー', $e);
+            $this->logger->error('ByMenuController->index：サーバ処理エラー', $e);
             $statusCode = 500;
             $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
         }
@@ -83,7 +83,7 @@ class ByMenuController extends BaseSalesController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $this->logger->debug('DailyController->count : GET DATA＝' . var_export($requestData, true));
+        $this->logger->debug('ByMenuController->count : GET DATA＝' . var_export($requestData, true));
 
         try {
             //商品別集計データの件数取得メイン
@@ -98,7 +98,7 @@ class ByMenuController extends BaseSalesController
             $stringBody = $e->getStringBody();
         } catch (Throwable $e) {
             //DBエラー等
-            $this->logger->error('DailyController->count：サーバ処理エラー', $e);
+            $this->logger->error('ByMenuController->count：サーバ処理エラー', $e);
             $statusCode = 500;
             $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
         }
@@ -135,28 +135,50 @@ class ByMenuController extends BaseSalesController
             new NumericValidator('menu_department_code', false, 0, 1, 9999),
             new NumericValidator('menu_classification_1_code', false, 0, 1, 9999),
             new NumericValidator('menu_classification_2_code', false, 0, 1, 9999),
-            new NumericValidator('menu_code', false, 0, 1, 9999),
-            new NStringValidator('menu_code_forward_match', false, 10, function (string $value): string {
+            new NStringValidator('menu_code', false, 20, function (string $value): string {
                 if ($value === '') {
                     return '';
                 }
-                if (!preg_match('/^[0-9]/', $value)) {
+                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                    return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code');
+                }
+                return '';
+            }),
+            new NStringValidator('menu_code_forward_match', false, 20, function (string $value): string {
+                if ($value === '') {
+                    return '';
+                }
+                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_forward_match');
                 }
                 return '';
-            }
-            ),
-            new NumericValidator('menu_code_from', false, 0, 1, 9999),
-            new NumericValidator('menu_code_to', false, 0, 1, 9999),
+            }),
+            new NStringValidator('menu_code_from', false, 20, function (string $value): string {
+                if ($value === '') {
+                    return '';
+                }
+                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                    return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_from');
+                }
+                return '';
+            }),
+            new NStringValidator('menu_code_to', false, 20, function (string $value): string {
+                if ($value === '') {
+                    return '';
+                }
+                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                    return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_to');
+                }
+                return '';
+            }),
             new NumericValidator('with_classification', false, 0, 0, 1),
-
         ];
         if (!$isCount) {
             $requestData += ['offset' => '0', 'count' => '20'];
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
         }
-        WebApiValidator::validateAll($requestData, $validators, $this->logger, 'DailyController->listLogicMain : ');
+        WebApiValidator::validateAll($requestData, $validators, $this->logger, 'ByMenuController->listLogicMain : ');
 
         //テーブルの値を参照
         $dao = new ByMenuDao($this);
