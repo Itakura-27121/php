@@ -531,6 +531,11 @@ function as_loadLayerInsert(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                if (navigator.clipboard) {
+                    //クリップボード機能有効なのでコピーボタン表示
+                    $("#copyTextClientId").removeClass("display-none");
+                    $("#copyTextClientSecret").removeClass("display-none");
+                }
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -614,6 +619,11 @@ function as_loadLayerDetail(vData) {
 
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                if (navigator.clipboard) {
+                    //クリップボード機能有効なのでコピーボタン表示
+                    $("#copyTextClientId").removeClass("display-none");
+                    $("#copyTextClientSecret").removeClass("display-none");
+                }
             } else {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);

@@ -347,7 +347,7 @@ class Tmfm80Controller extends BaseAspitMasterController
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = "「他のユーザによりデータが削除または変更されているため、クライアントシークレットの再生成が行えませんでした。」";
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、クライアントシークレットの再生成が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理エラー', $e);
             $resultCode = $e->getCode();
