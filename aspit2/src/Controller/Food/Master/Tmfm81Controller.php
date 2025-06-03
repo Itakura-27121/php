@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDuplicateException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
@@ -113,7 +115,7 @@ class Tmfm81Controller extends BaseAspitMasterController
             parent::initializeForIndexPage(13092, 1);
 
             //・変数初期化処理
-            $requestData = $this->request->getData();
+            $requestData = $this->request->getData() + ['clientId' => ''];
             $dao = new Tmfm81Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
@@ -242,19 +244,20 @@ class Tmfm81Controller extends BaseAspitMasterController
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
         $detailList = [];
-        $resultMessage = "";
 
         try {
             $detailList = $dao->selectDetailList($requestData['userId']);
             $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfm81Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->getCode();
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm81Controller->loadLayerDetail：詳細レイヤHTML読み込み処理エラー', $e);
-            $resultMessage = "クライアントIDが存在しませんでした。";
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'detailList'));
+        $this->set(compact('resultCode', 'detailList'));
     }
 
     /**
@@ -270,23 +273,33 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Tmfm81Dao($this);
-        $apiUserId = $this->createUserId();
         $resultData = [];
 
         //・登録処理
         try {
             //・トランザクションテーブルへの登録
-            $this->transaction(function () use ($dao, $requestData, $apiUserId) {
+            $apiUserId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 // M_APIユーザ存在チェック 企業重複NG(テーブルロック有)
                 if ($dao->selectExistsAPIClient($requestData)) {
-                    throw new AspitException("データが重複するため登録ができませんでした。");
+                    throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
                 }
-                $dao->insertRecordApiUser($requestData, $updateDateTime, $apiUserId, $this->createPassword());
+                return $dao->insertRecordApiUser($requestData, $updateDateTime);
             }, $dao->getConnectionNo());
             $this->logger->debug('Tmfm81Controller->insertRecord：登録処理成功');
             //画面表示用データ取得
             $resultData = $dao->selectAPIUser($apiUserId);
+            switch ($resultData['fcMode']) {
+                case FcMode::NORMAL;
+                    $resultData['fcMode'] = '通常';
+                    break;
+                case FcMode::FC_SEE;
+                    $resultData['fcMode'] = 'FCジー';
+                    break;
+                case FcMode::FC_SER;
+                    $resultData['fcMode'] = 'FCザー';
+                    break;
+            }
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
         } catch (AspitException $e) {
@@ -371,7 +384,7 @@ class Tmfm81Controller extends BaseAspitMasterController
                     throw new AspitNoRecordException();
                 }
                 //更新
-                $dao->updateRecordPassword($requestData['userId'], $this->createPassword(), $updateDateTime);
+                $dao->updateRecordPassword($requestData['userId'], $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
@@ -452,43 +465,6 @@ class Tmfm81Controller extends BaseAspitMasterController
         //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
-
-    //region その他メソッド
-
-    /**
-     * ランダム文字列生成 (APIユーザID)。
-     *
-     * @return string ランダム文字列
-     */
-    private
-    function createUserId(): string
-    {
-        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
-        $r_str = null;
-        $textLength = 30;
-        for ($i = 0; $i < $textLength; $i++) {
-            $r_str .= $str[rand(0, count($str) - 1)];
-        }
-        return $r_str;
-    }
-
-    /**
-     * ランダム文字列生成 (パスワード)。
-     *
-     * @return string ランダム文字列
-     */
-    private
-    function createPassword(): string
-    {
-        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']']);
-        $r_str = null;
-        $textLength = 30;
-        for ($i = 0; $i < $textLength; $i++) {
-            $r_str .= $str[rand(0, count($str) - 1)];
-        }
-        return $r_str;
-    }
-    //endregion
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 

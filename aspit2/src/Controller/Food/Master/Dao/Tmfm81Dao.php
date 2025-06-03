@@ -89,6 +89,7 @@ SQL;
      *
      * @param string $userId APIユーザID
      * @return array 詳細レイヤ表示用の配列
+     * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function selectDetailList(string $userId): array
@@ -117,11 +118,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('userId', $userId);
 
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        return $stmt->selectFirstRow();
     }
     //endregion
 
@@ -570,12 +567,11 @@ SQL;
      * [M_APIユーザ]のパスワード再生成処理。
      *
      *
-     * @param string $userId          APIユーザID
-     * @param string $apiUserPassword APIパスワード
-     * @param string $updateDateTime  更新日付
+     * @param string $userId         APIユーザID
+     * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordPassword(string $userId, string $apiUserPassword, string $updateDateTime)
+    public function updateRecordPassword(string $userId, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -588,7 +584,7 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('apiUserPassword', $apiUserPassword);
+        $stmt->bindStrValue('apiUserPassword', $this->createPassword());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('userId', $userId);
         //更新処理
@@ -617,12 +613,12 @@ SQL;
 SELECT TOP 1 *
  FROM [M_APIユーザ]
 WHERE [クライアントID] = :clientId
-  AND [ComCode] = :kigyoCode
+  AND [ComCode] = :comCode
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
+        $stmt->bindStrValue('comCode', $requestData['kigyoCode']);
 
         return $stmt->selectExistData();
     }
@@ -631,17 +627,33 @@ SQL;
      * [M_APIクライアント]のレコード登録処理。
      *
      *
-     * @param array  $requestData     画面からのリクエストデータ
-     * @param string $updateDateTime  [M_APIクライアント].[更新日付]
-     * @param string $apiUserId       ランダム生成した文字列
-     * @param string $apiUserPassword ランダム生成した文字列
+     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $updateDateTime [M_APIクライアント].[更新日付]
+     * @return String                APIユーザID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertRecordApiUser(array $requestData, string $updateDateTime, string $apiUserId, string $apiUserPassword)
+    public function insertRecordApiUser(array $requestData, string $updateDateTime): string
     {
-        //SQL構築
-        $sql = <<<SQL
-INSERT INTO [M_APIユーザ]
+        //ユーザID生成
+        $apiUserId = '';
+        for ($xIdx = 0; $apiUserId == '' && $xIdx < 10; $xIdx++) {
+            $apiUserId = $this->createUserId();
+
+            //SQL構築
+            $sql = <<<SQL
+MERGE INTO [M_APIユーザ] USING
+(SELECT
+:clientId AS [クライアントID]
+,:apiUserId AS [APIユーザID]
+,:apiUserPassword AS [APIユーザパスワード]
+,:comCode AS [ComCode]
+,:fcMode AS [FcMode]
+,:logonUserId AS [ﾕｰｻﾞID]
+,:updateDateTime AS [更新日付]
+) AS TMP
+ ON TMP.[APIユーザID]= [M_APIユーザ].[APIユーザID]
+ WHEN NOT MATCHED THEN
+ INSERT
 ([クライアントID]
 ,[APIユーザID]
 ,[APIユーザパスワード]
@@ -650,28 +662,40 @@ INSERT INTO [M_APIユーザ]
 ,[ﾕｰｻﾞID]
 ,[更新日付]
 ) VALUES
-(:clientId
-,:apiUserId
-,:apiUserPassword
-,:kigyoCode
-,:fcMode
-,:logonUserId
-,:updateDateTime
-)
+(TMP.[クライアントID]
+,TMP.[APIユーザID]
+,TMP.[APIユーザパスワード]
+,TMP.[ComCode]
+,TMP.[FcMode]
+,TMP.[ﾕｰｻﾞID]
+,TMP.[更新日付]
+);
 SQL;
 
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('apiUserId', $apiUserId);
-        $stmt->bindStrValue('apiUserPassword', $apiUserPassword);
-        $stmt->bindStrValue('kigyoCode', $requestData['kigyoCode']);
-        $stmt->bindStrValue('fcMode', $requestData['fcMode']);
-        $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
-        $stmt->bindStrValue('updateDateTime', $updateDateTime);
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+            $stmt->bindStrValue('apiUserId', $apiUserId);
+            $stmt->bindStrValue('apiUserPassword', $this->createPassword());
+            $stmt->bindStrValue('comCode', $requestData['kigyoCode']);
+            $stmt->bindStrValue('fcMode', $requestData['fcMode']);
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            $stmt->bindStrValue('updateDateTime', $updateDateTime);
 
-        //INSERT実行
-        $stmt->executeSql();
+            //INSERT実行
+            $rowCount = $stmt->executeSql();
+            $stmt = NULL;
+            if ($rowCount === 0) {
+                //衝突？ユーザID生成からリトライ
+                $apiUserId = '';
+            }
+        }
+        if ($apiUserId == '') {
+            //リトライオーバー
+            throw new AspitDatabaseException('ユーザID生成に失敗しました。');
+        }
+
+        return $apiUserId;
     }
 
     /**
@@ -691,7 +715,7 @@ SELECT
  [M_APIクライアント].[クライアント名称] AS clientName
 ,[M_APIクライアント].[クライアントID] AS clientId
 ,[M_APIクライアント].[クライアントシークレット] AS clientSecret
-,[M_企業].[企業略称] AS kigyoName
+,[M_企業].[企業略称] AS comName
 ,[M_APIユーザ].[FcMode] AS fcMode
 ,[M_APIユーザ].[APIユーザID] AS apiUserId
 ,[M_APIユーザ].[APIユーザパスワード] AS apiUserPassword
@@ -1537,6 +1561,41 @@ SQL;
         $stmt->bindStrValue('userId', $userId);
         //SQL実行
         $stmt->executeSql();
+    }
+    //endregion
+
+    //region その他メソッド
+
+    /**
+     * ランダム文字列生成 (APIユーザID)。
+     *
+     * @return string ランダム文字列
+     */
+    private function createUserId(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'));
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
+    }
+
+    /**
+     * ランダム文字列生成 (パスワード)。
+     *
+     * @return string ランダム文字列
+     */
+    private function createPassword(): string
+    {
+        $str = array_merge(range('a', 'z'), range('0', '9'), range('A', 'Z'), ['!', '@', '#', '$', '%', '^', '*', '_', '-', '+', '=', '.', '?', ':', ';', '{', '}', '|', '~', '[', ']']);
+        $r_str = null;
+        $textLength = 30;
+        for ($i = 0; $i < $textLength; $i++) {
+            $r_str .= $str[rand(0, count($str) - 1)];
+        }
+        return $r_str;
     }
     //endregion
 

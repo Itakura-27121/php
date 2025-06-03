@@ -131,3 +131,6 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
+
+<?php /* レイヤ用 */ ?>
+<?php $this->addSearchLayerList('kigyo'); ?>
