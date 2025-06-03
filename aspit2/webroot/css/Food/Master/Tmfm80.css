@@ -93,7 +93,6 @@
 }
 
 #criteriaTable_loadLayerInsert span {
-    display: inline-block;
     margin: 5px;
 }
 
@@ -150,7 +149,6 @@
 }
 
 #criteriaTable_loadLayerDetail span {
-    display: inline-block;
     margin-top: 5px;
     margin-bottom: 5px;
 }

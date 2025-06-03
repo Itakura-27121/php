@@ -86,7 +86,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="clientId_loadLayer"><?= h($clientDetail['クライアントID']) ?></span>
-                            <span id="copyTextClientId" class="copyText text-button command-button"
+                            <span id="copyTextClientId" class="copyText text-button command-button display-none"
                                   data-client-id="<?= $clientDetail['クライアントID'] ?>">コピー</span>
                         </div>
 
@@ -97,7 +97,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="clientSecret_loadLayer"><?= h($clientDetail['クライアントシークレット']) ?></span>
-                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                            <span id="copyTextClientSecret" class="copyText text-button command-button display-none"
                                   data-client-secret="<?= $clientDetail['クライアントシークレット'] ?>">コピー</span>
                         </div>
                     </td>
