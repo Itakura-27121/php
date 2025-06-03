@@ -3,7 +3,7 @@
 /**
  * メッセージ定義JavaScriptファイル。
  *
- * @version 25.4.28.180903
+ * @version 25.6.3.181353
  */
 
 var CODE_SUCCESSFUL = 0;
@@ -76,6 +76,7 @@ var CODE_EXECUTE_TARGET_LIMIT_OVER = 2051;
 var CODE_MEISAI_KINGAKU_LIMIT_OVER = 2052;
 var CODE_AUTHENTICATION_ERROR = 2053;
 var CODE_AUTHORIZATION_ERROR = 2054;
+var CODE_TOO_MANY_REQUESTS = 2055;
 var CODE_UNIMPLEMENTED_ERROR = 2998;
 var CODE_UNEXPECTED_ERROR = 2999;
 var CODE_FOOD_CONFIRM_CLEAR_TRAFFIC_COST = 3001;
@@ -338,6 +339,9 @@ function getAspitMessage(code)
         break;
     case 2054:
         message = "認可エラーです。";
+        break;
+    case 2055:
+        message = "リクエストでレート制限を超過したため、一時的にリクエストを制限しています。";
         break;
     case 2998:
         message = "未実装です。";

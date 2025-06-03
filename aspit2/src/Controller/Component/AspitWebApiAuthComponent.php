@@ -84,8 +84,18 @@ class AspitWebApiAuthComponent extends Component
                 }
             }
 
+            //APIコール回数上限チェック
+            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数上限'])) {
+                //上限超過
+                $controller->disableAutoRender();
+                $controller->response = $controller->response->withType('application/json')
+                    ->withStatus(429)
+                    ->withStringBody(json_encode(['messages' => [getAspitMessage(CODE_TOO_MANY_REQUESTS)]], JSON_UNESCAPED_UNICODE));
+                return $controller->response;
+            }
+
             //APIコール最終日時の更新
-            $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);
+            $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID'], $controller->getRequest()->getRequestTarget());
             // 正常終了
             return null;
         } catch (Throwable $e) {
