@@ -629,7 +629,7 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [M_APIクライアント].[更新日付]
-     * @return String                ランダム生成された文字列
+     * @return String                APIユーザID
      * @throws AspitDatabaseException DBエラー発生時
      */
     public function insertRecordApiUser(array $requestData, string $updateDateTime): string
