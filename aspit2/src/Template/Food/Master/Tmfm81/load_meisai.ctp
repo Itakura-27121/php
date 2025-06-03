@@ -13,7 +13,6 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var bool          $isDisplayDeleteRelease
  * @var PagingItem    $pagingData
- * @var String        $clientId
  * @version  Rev 25.5.27  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 ?>
