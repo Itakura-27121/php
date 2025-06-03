@@ -6,7 +6,7 @@ if (!function_exists('getAspitMessage')) {
      * @param int   $code       メッセージのコード。
      * @param mixed $parameters 置換用のパラメータ。
      * @return string 取得メッセージ。
-     * @version 25.4.28.180903
+     * @version 25.6.3.181353
      */
     function getAspitMessage(int $code, ...$parameters): string
     {
@@ -221,6 +221,9 @@ if (!function_exists('getAspitMessage')) {
                 break;
             case 2054:
                 $message = "認可エラーです。";
+                break;
+            case 2055:
+                $message = "リクエストでレート制限を超過したため、一時的にリクエストを制限しています。";
                 break;
             case 2998:
                 $message = "未実装です。";
