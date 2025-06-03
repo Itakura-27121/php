@@ -633,10 +633,21 @@ SQL;
         $search = " AND '__uriageModuleFilter__'";
         if ($criteria['uriageModuleFilter'] == '1') {
             $replace = <<<PARTS
- AND EXISTS
- (SELECT * FROM [A_日別売上F] WITH(NOLOCK)
-  WHERE [A_日別売上F].[企業CD] = [M_企業].[企業CD]
- )
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾕｰｻﾞ] WITH(NOLOCK)
+      INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      ON [M_ﾒﾆｭｰ管理].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
+      AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ﾕｰｻﾞ].[ﾕｰｻﾞID]
+      AND EXISTS (
+          SELECT *
+          FROM [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+          WHERE [ｼｽﾃﾑID] = 1
+          AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
+      )
+      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (3,4)
+      AND [M_ﾕｰｻﾞ].[企業CD] = [M_企業].[企業CD]
+  )
 PARTS;
         } else {
             $replace = '';
