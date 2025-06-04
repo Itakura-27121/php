@@ -522,6 +522,13 @@ function as_loadLayerInsert(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //企業セレクトボックス初期化
                 asInitialize_loadLayerInsert(true);
+                if (!navigator.clipboard) {
+                    //クリップボード機能無効なのでコピーボタン非表示
+                    $("#copyTextClientId").addClass("display-none");
+                    $("#copyTextClientSecret").addClass("display-none");
+                    $("#copyTextApiUserId").addClass("display-none");
+                    $("#copyTextApiUserPassword").addClass("display-none");
+                }
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {
@@ -576,6 +583,13 @@ function as_loadLayerDetail(vData) {
         , success: () => {
             const resultCode = +$("#resultCode_loadLayerDetail").val();
             if (resultCode === CODE_SUCCESSFUL) {
+                if (!navigator.clipboard) {
+                    //クリップボード機能無効なのでコピーボタン非表示
+                    $("#copyTextClientId").addClass("display-none");
+                    $("#copyTextClientSecret").addClass("display-none");
+                    $("#copyTextApiUserId").addClass("display-none");
+                    $("#copyTextApiUserPassword").addClass("display-none");
+                }
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
             } else {

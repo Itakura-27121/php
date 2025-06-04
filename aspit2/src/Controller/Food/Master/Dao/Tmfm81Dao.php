@@ -328,24 +328,26 @@ SQL;
     /**
      * [M_APIユーザ]更新チェックと行ロック
      *
-     * @param string $userId         APIユーザID
+     * @param array  $requestData    画面からのリクエストデータ
      * @param string $createDateTime 作成日時
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function validateUpdateDateTime_APIUser(string $userId, string $createDateTime): bool
+    public function validateUpdateDateTime_APIUser(array $requestData, string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT *
   FROM [M_APIユーザ] WITH(ROWLOCK,UPDLOCK)
- WHERE [APIユーザID] = :userId
+ WHERE [クライアントID] = :clientId
+   AND [APIユーザID] = :userId
    AND [更新日付] < :createDateTime
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         $stmt->bindStrValue('createDateTime', $createDateTime);
 
         return $stmt->selectExistData();
@@ -367,13 +369,15 @@ UPDATE [M_APIユーザ]
 SET
  [利用停止フラグ] = :status
 ,[更新日付] = :updateDateTime
-WHERE [APIユーザID] = :userId
+WHERE [クライアントID] = :clientId
+  AND [APIユーザID] = :userId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('status', $requestData['suspend'] == 'true' ? 0 : 1);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
         $stmt->bindStrValue('userId', $requestData['userId']);
         //更新処理
         $stmt->executeSql();
@@ -383,11 +387,11 @@ SQL;
      * [M_APIユーザ]のパスワード再生成処理。
      *
      *
-     * @param string $userId         APIユーザID
+     * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordPassword(string $userId, string $updateDateTime)
+    public function updateRecordPassword(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -395,14 +399,16 @@ UPDATE [M_APIユーザ]
 SET
  [APIユーザパスワード] = :apiUserPassword
 ,[更新日付] = :updateDateTime
-WHERE [APIユーザID] = :userId
+WHERE [クライアントID] = :clientId
+  AND [APIユーザID] = :userId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('apiUserPassword', $this->createPassword());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //更新処理
         $stmt->executeSql();
     }
@@ -442,6 +448,7 @@ SQL;
     /**
      * [M_APIクライアント]のレコード登録処理。
      *
+     * キー衝突時はINSERTしないようにMERGE文で登録する
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [M_APIクライアント].[更新日付]
@@ -467,7 +474,8 @@ MERGE INTO [M_APIユーザ] USING
 ,:logonUserId AS [ﾕｰｻﾞID]
 ,:updateDateTime AS [更新日付]
 ) AS TMP
- ON TMP.[APIユーザID]= [M_APIユーザ].[APIユーザID]
+ ON TMP.[クライアントID] = [M_APIユーザ].[クライアントID]
+ AND TMP.[APIユーザID] = [M_APIユーザ].[APIユーザID]
  WHEN NOT MATCHED THEN
  INSERT
 ([クライアントID]
@@ -518,12 +526,13 @@ SQL;
      * 登録結果表示用
      *
      *
+     * @param string $clientId  クライアントID
      * @param string $apiUserId APIユーザID
      * @return array 画面表示用のデータ
      * @throws AspitNoRecordException レコードなし時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectAPIUser(string $apiUserId): array
+    public function selectAPIUser(string $clientId, string $apiUserId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -540,11 +549,13 @@ SELECT
         ON [M_APIユーザ].[クライアントID] = [M_APIクライアント].[クライアントID]
  LEFT JOIN [M_企業] WITH (NOLOCK)
         ON [M_企業].[企業CD] = [M_APIユーザ].[ComCode]
-WHERE [M_APIユーザ].[APIユーザID] = :apiUserId
+WHERE [M_APIユーザ].[クライアントID] = :clientId
+  AND [M_APIユーザ].[APIユーザID] = :apiUserId
 SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
         $stmt->bindStrValue('apiUserId', $apiUserId);
 
         return $stmt->selectFirstRow();
@@ -557,19 +568,21 @@ SQL;
      *
      * [M_APIユーザ]のレコード削除
      *
-     * @param string $userId APIユーザID
+     * @param array $requestData 画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(string $userId)
+    public function deleteTable(array $requestData)
     {
         //SQL構築
         $sql = <<<SQL
 DELETE FROM [M_APIユーザ]
- WHERE [APIユーザID] = :userId
+ WHERE [クライアントID] = :clientId
+   AND [APIユーザID] = :userId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('userId', $userId);
+        $stmt->bindStrValue('clientId', $requestData['clientId']);
+        $stmt->bindStrValue('userId', $requestData['userId']);
         //SQL実行
         $stmt->executeSql();
     }
