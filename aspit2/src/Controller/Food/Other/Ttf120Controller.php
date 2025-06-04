@@ -118,12 +118,11 @@ class Ttf120Controller extends BaseAspitOtherController
             //・必須マスタ存在チェック
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             //-->企業仕入先マスタの存在チェック
-            //TODO:Dao製造後にコメントアウト外す
-//            if (!$dao->selectExistKigyoShiiresaki()) {
-//                $this->viewBuilder()->setTemplate('error');
-//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
-//                return;
-//            }
+            if (!$dao->selectExistKigyoShiiresaki()) {
+                $this->viewBuilder()->setTemplate('error');
+                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
+                return;
+            }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて

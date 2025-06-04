@@ -206,9 +206,11 @@ function afOnloadOnce() { // jshint ignore:line
         $(document).on("change", "#kigyo", function () {
             //処理待ち画像表示
             aspit.openLoadingWait();
-            return jQuery.when(dfd_tenpo()).fail(function () {
-                asShowMainMessage(CODE_DB_ERROR);
-            }).always(aspit.closeLoadingWait);
+            return dfd_tenpo()
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
         });
     }
 
@@ -484,10 +486,10 @@ function afValidate_loadMeisai() {
         }
     }
 
-    //企業担当者：最大長チェック(最大127文字)
+    //企業担当者：最大長チェック(最大126文字)
     const $kigyoRepresentative = $("#kigyoRepresentative");
     if ($kigyoRepresentative.length) {
-        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 127)) {
+        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 126)) {
             return false;
         }
     }
