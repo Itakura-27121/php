@@ -49,18 +49,20 @@ SELECT
 ,[A_日別ﾒﾆｭｰF].[売上日] AS sales_date
 ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] AS menu_group_code
 ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] AS menu_department_code
-,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門名称] AS menu_code
-,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ名称] AS menu_group_name
+,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AS menu_code
+,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟ名称] AS menu_group_name
+,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門名称] AS menu_department_name
+,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ名称] AS menu_name
 -- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類設定区分] AS number_of_discounts
 -- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類1CD] AS amount_of_discounts
 -- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類1名称] AS number_of_price_reduction
 -- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類2CD] AS amount_of_price_reduction
 -- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類2名称] AS number_of_promotional_coupons
-,[A_日別ﾒﾆｭｰF].[数量] AS sales_amount_subject_to_tax_excluded
-,[A_日別ﾒﾆｭｰF].[売価] AS sales_amount_subject_to_tax_excluded_standard
-,[A_日別ﾒﾆｭｰF].[原価] AS sales_amount_subject_to_tax_excluded_reduced
-,[A_日別ﾒﾆｭｰF].[売価金額] AS sales_amount_subject_to_tax_included
-,[A_日別ﾒﾆｭｰF].[原価金額] AS sales_amount_subject_to_tax_included_standard
+,[A_日別ﾒﾆｭｰF].[数量] AS quantity
+,[A_日別ﾒﾆｭｰF].[売価] AS selling_price
+,[A_日別ﾒﾆｭｰF].[原価] AS cost
+,[A_日別ﾒﾆｭｰF].[売価金額] AS selling_price_amount
+,[A_日別ﾒﾆｭｰF].[原価金額] AS cost_amount
 ,ISNULL([Z_年月日].[曜日区分], 0) AS day_of_week
 ,ISNULL([Z_年月日].[休日区分], 0) AS holiday_type
 ,ISNULL([Z_年月日].[休日前区分], 0) AS pre_holiday_type
@@ -231,6 +233,81 @@ SQL;
         $conditionList[] = '[A_日別ﾒﾆｭｰF].[売上日] BETWEEN :dateFrom AND :dateTo';
         $parameterInfoList->addStrValue('dateFrom', $dataFrom);
         $parameterInfoList->addStrValue('dateTo', $dataTo);
+
+        //メニューグループCD絞り込み
+        if (!empty($requestData['menu_group_code']) && is_array($requestData['menu_group_code'])) {
+            $businessCategoryCodes = $requestData['menu_group_code'];
+            $paramList = [];
+            for ($i = 0; $i < count($businessCategoryCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramName = 'menu_group_code' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
+            }
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューグループCD] IN (' . implode(', ', $paramList) . ')';
+        }
+        //メニュー部門CD絞り込み
+        if (!empty($requestData['menu_department_code']) && is_array($requestData['menu_department_code'])) {
+            $businessCategoryCodes = $requestData['menu_department_code'];
+            $paramList = [];
+            for ($i = 0; $i < count($businessCategoryCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramName = 'menu_department_code' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
+            }
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニュー部門CD] IN (' . implode(', ', $paramList) . ')';
+        }
+        //TODO メニュー分類1CD絞り込み
+        //TODO メニュー分類2CD絞り込み
+
+        //メニューCD絞り込み
+        if (!empty($requestData['menu_code']) && is_array($requestData['menu_code'])) {
+            $menuCodes = $requestData['menu_code'];
+            $paramList = [];
+
+            for ($i = 0; $i < count($menuCodes); $i++) {
+                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                $paramName = 'menu_code' . $paddedIndex;
+                $paramList[] = ':' . $paramName;
+                $parameterInfoList->addStrValue($paramName, $menuCodes[$i]);
+            }
+
+            if (!empty($paramList)) {
+                $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] IN (' . implode(', ', $paramList) . ')';
+            }
+        }
+
+        //メニューCD（前方一致）絞り込み
+        if (!empty($requestData['menu_code_forward_match'])) {
+            $paramName = 'menu_code_forward_match';
+            $parameterInfoList->addStrValue($paramName, $requestData['menu_code_forward_match'] . '%');
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
+        }
+
+        //メニューCD（開始）絞り込み
+        if (!empty($requestData['menu_code_from'])) {
+            $paramName = 'menu_code_from';
+            $parameterInfoList->addStrValue($paramName, $requestData['menu_code_from'] . '%');
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
+        }
+
+        //メニューCD（終了）絞り込み
+        if (!empty($requestData['menu_code_to'])) {
+            $paramName = 'menu_code_to';
+            $parameterInfoList->addStrValue($paramName, '%' . $requestData['menu_code_to']);
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
+        }
+
+        //メニュー名称絞り込み
+        if ($requestData['menu_name'] != '') {
+            $conditionList[] = '[メニュー名称] LIKE :menuNameLike';
+            $parameterInfoList->addStrValue('menuNameLike', $this->formatToFuzzySearch($requestData['menu_name']));
+        }
+        //TODO メニュー分類不可するか否か絞り込み
+
         return [$parameterInfoList, $conditionList];
     }
+
+
 }
