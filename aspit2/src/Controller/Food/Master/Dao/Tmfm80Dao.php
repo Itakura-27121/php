@@ -597,12 +597,13 @@ SQL;
      * [M_APIクライアント]存在チェック。
      *
      *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param bool  $tableLock   true:テーブルロック有 false:テーブルロック無
+     * @param array $requestData    画面からのリクエストデータ
+     * @param bool  $tableLock      true:テーブルロック有 false:テーブルロック無
+     * @param bool  $clientIdFilter true:絞り込み条件にクライアントID追加
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsAPIClient(array $requestData, bool $tableLock): bool
+    public function selectExistsAPIClient(array $requestData, bool $tableLock, bool $clientIdFilter): bool
     {
         if ($tableLock) {
             //テーブルロック
@@ -615,13 +616,18 @@ SQL;
 SELECT TOP 1 *
  FROM [M_APIクライアント]
 WHERE [クライアント名称] = :clientName
-  AND [クライアントID] <> :clientId
 SQL;
-        //プリペアドステートメント
+        if ($clientIdFilter) {
+            $sql .= <<<SQL_PARTS
+ AND [クライアントID] <> :clientId
+SQL_PARTS;
+        }
         $stmt = $this->prepare($sql);
+        //プリペアドステートメント
         $stmt->bindStrValue('clientName', $requestData['clientName']);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-
+        if ($clientIdFilter) {
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+        }
         return $stmt->selectExistData();
     }
 

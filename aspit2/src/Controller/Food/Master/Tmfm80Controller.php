@@ -235,7 +235,7 @@ class Tmfm80Controller extends BaseAspitMasterController
             $clientId = $this->transaction(function () use ($dao, $requestData) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 // M_APIクライアント.クライアント名称 重複チェック(テーブルロック有)
-                if ($dao->selectExistsAPIClient($requestData, true)) {
+                if ($dao->selectExistsAPIClient($requestData, true, false)) {
                     throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
                 }
                 // M_APIクライアント INSERT実行
@@ -383,7 +383,7 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 // M_APIクライアント.クライアント名称 重複チェック(テーブルロック無)
-                if ($dao->selectExistsAPIClient($requestData, false)) {
+                if ($dao->selectExistsAPIClient($requestData, false, true)) {
                     throw new AspitDuplicateException("データが重複するため登録ができませんでした。");
                 }
                 //M_APIクライアント 更新チェックと行ロックの取得
