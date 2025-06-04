@@ -452,7 +452,7 @@ SQL;
     /**
      * [M_APIクライアント]のレコード登録処理。
      *
-     * キー衝突時はINSERTしないようにMERGE文で登録する
+     * キー衝突を例外以外で検知するためにMERGEを利用
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime [M_APIクライアント].[更新日付]
