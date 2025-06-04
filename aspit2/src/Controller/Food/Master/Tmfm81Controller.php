@@ -246,7 +246,7 @@ class Tmfm81Controller extends BaseAspitMasterController
             }, $dao->getConnectionNo());
             $this->logger->debug('Tmfm81Controller->insertRecord：登録処理成功');
             //画面表示用データ取得
-            $resultData = $dao->selectAPIUser($apiUserId);
+            $resultData = $dao->selectAPIUser($requestData['clientId'], $apiUserId);
             switch ($resultData['fcMode']) {
                 case FcMode::NORMAL;
                     $resultData['fcMode'] = '通常';
@@ -291,11 +291,11 @@ class Tmfm81Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
                 //更新
-                $dao->updateRecordStatus($requestData, $updateDateTime);
+                $dao->updateRecordStatus($requestData['clientId'], $requestData['userId'], $requestData['isSuspend'], $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecord：利用停止フラグ更新処理成功');
@@ -338,11 +338,11 @@ class Tmfm81Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
                 //更新
-                $dao->updateRecordPassword($requestData['userId'], $updateDateTime);
+                $dao->updateRecordPassword($requestData['clientId'], $requestData['userId'], $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
@@ -352,7 +352,7 @@ class Tmfm81Controller extends BaseAspitMasterController
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfm81Controller->updateRecordPassword：パスワード再生成処理エラー', $e);
             $resultCode = $e->getCode();
-            $resultMessage = "「他のユーザによりデータが削除または変更されているため、パスワードの再生成が行えませんでした。」";
+            $resultMessage = "他のユーザによりデータが削除または変更されているため、パスワードの再生成が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->updateRecordPassword：パスワード再生成処理エラー', $e);
             $resultCode = $e->getCode();
@@ -382,10 +382,10 @@ class Tmfm81Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //M_APIユーザ 更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData['userId'], $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
-                return $dao->deleteTable($requestData['userId']);
+                return $dao->deleteTable($requestData['clientId'], $requestData['userId']);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
