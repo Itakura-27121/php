@@ -328,12 +328,13 @@ SQL;
     /**
      * [M_APIユーザ]更新チェックと行ロック
      *
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $clientId       クライアントID
+     * @param string $userId         APIユーザID
      * @param string $createDateTime 作成日時
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function validateUpdateDateTime_APIUser(array $requestData, string $createDateTime): bool
+    public function validateUpdateDateTime_APIUser(string $clientId, string $userId, string $createDateTime): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -346,8 +347,8 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('userId', $userId);
         $stmt->bindStrValue('createDateTime', $createDateTime);
 
         return $stmt->selectExistData();
@@ -357,11 +358,13 @@ SQL;
      * [M_APIクライアント]の利用停止フラグ更新処理。
      *
      *
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $clientId       クライアントID
+     * @param string $userId         APIユーザID
+     * @param string $isSuspend      true:利用停止中 false:利用中
      * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordStatus(array $requestData, string $updateDateTime)
+    public function updateRecordStatus(string $clientId, string $userId, string $isSuspend, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -375,10 +378,10 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('status', $requestData['suspend'] == 'true' ? 0 : 1);
+        $stmt->bindIntValue('status', $isSuspend == 'true' ? 0 : 1);
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('userId', $userId);
         //更新処理
         $stmt->executeSql();
     }
@@ -387,11 +390,12 @@ SQL;
      * [M_APIユーザ]のパスワード再生成処理。
      *
      *
-     * @param array  $requestData    画面からのリクエストデータ
+     * @param string $clientId       クライアントID
+     * @param string $userId         APIユーザID
      * @param string $updateDateTime 更新日付
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordPassword(array $requestData, string $updateDateTime)
+    public function updateRecordPassword(string $clientId, string $userId, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -407,8 +411,8 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('apiUserPassword', $this->createPassword());
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('userId', $userId);
         //更新処理
         $stmt->executeSql();
     }
@@ -568,10 +572,11 @@ SQL;
      *
      * [M_APIユーザ]のレコード削除
      *
-     * @param array $requestData 画面からのリクエストデータ
+     * @param string $clientId クライアントID
+     * @param string $userId   APIユーザID
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function deleteTable(array $requestData)
+    public function deleteTable(string $clientId, string $userId)
     {
         //SQL構築
         $sql = <<<SQL
@@ -581,8 +586,8 @@ DELETE FROM [M_APIユーザ]
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $requestData['clientId']);
-        $stmt->bindStrValue('userId', $requestData['userId']);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('userId', $userId);
         //SQL実行
         $stmt->executeSql();
     }

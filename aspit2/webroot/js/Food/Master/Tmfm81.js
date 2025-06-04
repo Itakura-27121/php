@@ -738,7 +738,7 @@ function asOnClick_updateRecordStatus(vUserId, isSuspend) {
     isModified_meisaiForm = false;
 
     //更新実行
-    const xMergeData = [{"name": "userId", "value": vUserId}, {"name": "suspend", "value": isSuspend}];
+    const xMergeData = [{"name": "userId", "value": vUserId}, {"name": "isSuspend", "value": isSuspend}];
     as_updateOrDeleteRecord(aspit.getFormData(meisaiForm, xMergeData), URL_UPDATE_RECORD_STATUS);
 }
 

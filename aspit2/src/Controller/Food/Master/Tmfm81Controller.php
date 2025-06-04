@@ -291,11 +291,11 @@ class Tmfm81Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData, $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
                 //更新
-                $dao->updateRecordStatus($requestData, $updateDateTime);
+                $dao->updateRecordStatus($requestData['clientId'], $requestData['userId'], $requestData['isSuspend'], $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecord：利用停止フラグ更新処理成功');
@@ -338,11 +338,11 @@ class Tmfm81Controller extends BaseAspitMasterController
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 //更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData, $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
                 //更新
-                $dao->updateRecordPassword($requestData, $updateDateTime);
+                $dao->updateRecordPassword($requestData['clientId'], $requestData['userId'], $updateDateTime);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
@@ -382,10 +382,10 @@ class Tmfm81Controller extends BaseAspitMasterController
         try {
             $this->transaction(function () use ($dao, $requestData, $createDateTime) {
                 //M_APIユーザ 更新チェックと行ロックの取得
-                if (!$dao->validateUpdateDateTime_APIUser($requestData, $createDateTime)) {
+                if (!$dao->validateUpdateDateTime_APIUser($requestData['clientId'], $requestData['userId'], $createDateTime)) {
                     throw new AspitNoRecordException();
                 }
-                return $dao->deleteTable($requestData);
+                return $dao->deleteTable($requestData['clientId'], $requestData['userId']);
             }, $dao->getConnectionNo());
             //削除成功
             $resultCode = CODE_SUCCESSFUL;
