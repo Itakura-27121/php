@@ -646,7 +646,6 @@ function asOnClick_bulkSetShiiresakiRepresentativeBtn() {
     // 一括設定のセレクトボックスの値を取得
     const bulkValue = $("#bulkSetShiiresakiRepresentativeSelect").val();
 
-    //$(meisaiForm).find("#detailTable_loadMeisai tbody .shiiresakiRepresentativeLoadMeisai").val(bulkValue);
     // 各セレクトボックスに一括設定の値を設定
     $("#detailTable_loadMeisai tbody .shiiresakiRepresentativeLoadMeisai").val(bulkValue);
 }
