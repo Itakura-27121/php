@@ -89,13 +89,14 @@ LEFT JOIN [Z_年月日] WITH(NOLOCK)
  ON [Z_年月日].[年月日] = [A_日別ﾒﾆｭｰF].[売上日]
 
 SQL;
+        //TODO: with_classification=1の場合の処理は後で対応
         //パラメータ情報と条件リストの取得
         /** @var ParameterInfoList $parameterInfoList */
         /** @var string[] $conditionList */
         list($parameterInfoList, $conditionList) = $this->getParameterAndConditionList($requestData);
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
-        $sql .= ' ORDER BY [A_日別ﾒﾆｭｰF].[企業CD],[A_日別ﾒﾆｭｰF].[店舗CD],[A_日別ﾒﾆｭｰF].[売上日]';
+        $sql .= ' ORDER BY [A_日別ﾒﾆｭｰF].[企業CD],[A_日別ﾒﾆｭｰF].[店舗CD],[A_日別ﾒﾆｭｰF].[売上日],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟ名称],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門名称],[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ名称],[A_日別ﾒﾆｭｰF].[売価],[A_日別ﾒﾆｭｰF].[原価]';
         $sql .= " OFFSET $offset ROWS";
         $sql .= " FETCH NEXT $count ROWS ONLY";
 
@@ -244,7 +245,7 @@ SQL;
                 $paramList[] = ':' . $paramName;
                 $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
             }
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューグループCD] IN (' . implode(', ', $paramList) . ')';
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (' . implode(', ', $paramList) . ')';
         }
         //メニュー部門CD絞り込み
         if (!empty($requestData['menu_department_code']) && is_array($requestData['menu_department_code'])) {
@@ -256,10 +257,55 @@ SQL;
                 $paramList[] = ':' . $paramName;
                 $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
             }
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニュー部門CD] IN (' . implode(', ', $paramList) . ')';
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] IN (' . implode(', ', $paramList) . ')';
         }
-        //TODO メニュー分類1CD絞り込み
-        //TODO メニュー分類2CD絞り込み
+        //メニュー分類1CD絞り込み
+        if (!empty($requestData['menu_classification_1_code']) && is_array($requestData['menu_classification_1_code'])) {
+            $analysisGroupCodes = $requestData['menu_classification_1_code'];
+            $placeholders = [];
+            foreach ($analysisGroupCodes as $index => $code) {
+                $key = "menu_classification_1_code_$index";
+                $placeholders[] = ":$key";
+                $parameterInfoList->addIntValue($key, $code);
+            }
+            $conditionList[] = "
+        EXISTS (
+            SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
+            WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD]
+              AND (
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒﾆｭｰF].[業態CD])
+                OR
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒﾆｭｰF].[店舗CD])
+              )
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD]
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (" . implode(', ', $placeholders) . ")
+        )";
+        }
+
+        //メニュー分類2CD絞り込み
+        if (!empty($requestData['menu_classification_2_code']) && is_array($requestData['menu_classification_2_code'])) {
+            $analysisGroupCodes = $requestData['menu_classification_2_code'];
+            $placeholders = [];
+            foreach ($analysisGroupCodes as $index => $code) {
+                $key = "menu_classification_2_code_$index";
+                $placeholders[] = ":$key";
+                $parameterInfoList->addIntValue($key, $code);
+            }
+            $conditionList[] = "
+        EXISTS (
+            SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
+            WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD]
+              AND (
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒﾆｭｰF].[業態CD])
+                OR
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒﾆｭｰF].[店舗CD])
+              )
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD]
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2
+              AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (" . implode(', ', $placeholders) . ")
+        )";
+        }
 
         //メニューCD絞り込み
         if (!empty($requestData['menu_code']) && is_array($requestData['menu_code'])) {
@@ -274,39 +320,51 @@ SQL;
             }
 
             if (!empty($paramList)) {
-                $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] IN (' . implode(', ', $paramList) . ')';
+                $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] IN (' . implode(', ', $paramList) . ')';
             }
         }
 
-        //メニューCD（前方一致）絞り込み
+        // メニューCD（前方一致）絞り込み
         if (!empty($requestData['menu_code_forward_match'])) {
             $paramName = 'menu_code_forward_match';
-            $parameterInfoList->addStrValue($paramName, $requestData['menu_code_forward_match'] . '%');
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
+            $parameterInfoList->addStrValue($paramName, formatToForwardMatch($requestData['menu_code_forward_match']));
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] LIKE :' . $paramName;
         }
 
-        //メニューCD（開始）絞り込み
-        if (!empty($requestData['menu_code_from'])) {
-            $paramName = 'menu_code_from';
-            $parameterInfoList->addStrValue($paramName, $requestData['menu_code_from'] . '%');
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
+        // 『メニューCD（開始）』≦ [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD]≦『メニューCD（終了）』絞り込み
+        if (!empty($requestData['menu_code_from']) && !empty($requestData['menu_code_to'])) {
+            $paramNameFrom = 'menu_code_from';
+            $paramNameTo = 'menu_code_to';
+            // パラメータ登録
+            $parameterInfoList->addStrValue($paramNameFrom, $requestData['menu_code_from']);
+            $parameterInfoList->addStrValue($paramNameTo, $requestData['menu_code_to']);
+            // 範囲条件追加
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] >= :' . $paramNameFrom;
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] <= :' . $paramNameTo;
         }
 
-        //メニューCD（終了）絞り込み
-        if (!empty($requestData['menu_code_to'])) {
-            $paramName = 'menu_code_to';
-            $parameterInfoList->addStrValue($paramName, '%' . $requestData['menu_code_to']);
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[メニューCD] LIKE :' . $paramName;
-        }
 
         //メニュー名称絞り込み
         if ($requestData['menu_name'] != '') {
-            $conditionList[] = '[メニュー名称] LIKE :menuNameLike';
+            $conditionList[] = '[ﾒﾆｭｰ名称] LIKE :menuNameLike';
             $parameterInfoList->addStrValue('menuNameLike', $this->formatToFuzzySearch($requestData['menu_name']));
         }
-        //TODO メニュー分類不可するか否か絞り込み
+
+        //TODOメニュー分類付加するか否か
+
 
         return [$parameterInfoList, $conditionList];
+
+        /**
+         * 前方一致検索用に文字列を整形する（末尾に % を付ける）
+         *
+         * @param string $value
+         * @return string
+         */
+        function formatToForwardMatch(string $value): string
+        {
+            return $value . '%';
+        }
     }
 
 
