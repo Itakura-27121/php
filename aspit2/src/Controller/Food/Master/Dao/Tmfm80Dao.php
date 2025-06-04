@@ -615,7 +615,7 @@ SQL;
 SELECT TOP 1 *
  FROM [M_APIクライアント]
 WHERE [クライアント名称] = :clientName
-  AND NOT [クライアントID] = :clientId
+  AND [クライアントID] <> :clientId
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
