@@ -85,7 +85,7 @@ class AspitWebApiAuthComponent extends Component
             }
 
             //APIコール回数上限チェック
-            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数上限'])) {
+            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数単位分数'], $accessData['APIコール回数上限'])) {
                 //上限超過
                 $controller->disableAutoRender();
                 $controller->response = $controller->response->withType('application/json')
