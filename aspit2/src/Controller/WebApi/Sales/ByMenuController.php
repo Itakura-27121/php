@@ -13,8 +13,8 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\ByMenuDao;
 use App\Controller\WebApi\Validator\DateStringValidator;
 use App\Controller\WebApi\Validator\FiscalMonthStringValidator;
-use App\Controller\WebApi\Validator\NStringValidator;
 use App\Controller\WebApi\Validator\NumericValidator;
+use App\Controller\WebApi\Validator\StringValidator;
 use App\Controller\WebApi\Validator\WebApiValidator;
 use Cake\Http\Response;
 use Throwable;
@@ -135,38 +135,38 @@ class ByMenuController extends BaseSalesController
             new NumericValidator('menu_department_code', false, 0, 1, 9999),
             new NumericValidator('menu_classification_1_code', false, 0, 1, 9999),
             new NumericValidator('menu_classification_2_code', false, 0, 1, 9999),
-            new NStringValidator('menu_code', false, 20, function (string $value): string {
+            new StringValidator('menu_code', false, 20, function (string $value): string {
                 if ($value === '') {
                     return '';
                 }
-                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                if (!preg_match('/^[A-Za-z0-9]+$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code');
                 }
                 return '';
             }),
-            new NStringValidator('menu_code_forward_match', false, 20, function (string $value): string {
+            new StringValidator('menu_code_forward_match', false, 20, function (string $value): string {
                 if ($value === '') {
                     return '';
                 }
-                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                if (!preg_match('/^[A-Za-z0-9]+$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_forward_match');
                 }
                 return '';
             }),
-            new NStringValidator('menu_code_from', false, 20, function (string $value): string {
+            new StringValidator('menu_code_from', false, 20, function (string $value): string {
                 if ($value === '') {
                     return '';
                 }
-                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                if (!preg_match('/^[A-Za-z0-9]+$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_from');
                 }
                 return '';
             }),
-            new NStringValidator('menu_code_to', false, 20, function (string $value): string {
+            new StringValidator('menu_code_to', false, 20, function (string $value): string {
                 if ($value === '') {
-                    return '';
+                    return ''; // 任意項目なので空文字はOK
                 }
-                if (!preg_match('/^[A-Za-z0-9]{1,20}$/', $value)) {
+                if (!preg_match('/^[A-Za-z0-9]+$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_to');
                 }
                 return '';
@@ -201,7 +201,6 @@ class ByMenuController extends BaseSalesController
         }
     }
 
-
     /**
      * WebAPIの動作確認用API。
      *
@@ -221,7 +220,5 @@ class ByMenuController extends BaseSalesController
         $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
         return $this->response;
     }
-
-
     //endregion
 }
