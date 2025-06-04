@@ -27,7 +27,7 @@ $shiiresakiRepresentative = [
     <div id="bulkSetShiiresakiRepresentative" class="flexbox-flex-start">
         <span>仕入先担当者一括設定</span>
         <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', $shiiresakiRepresentative); ?>
-        <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">一括設定</div>
+        <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">ページ内一括設定</div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
         <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
@@ -88,6 +88,8 @@ $shiiresakiRepresentative = [
                     <td class="application-no">
                         12345678-1<?php //TODO:後で消す ?>
                         <?= h($row['申請No']) ?>
+                        <?= $this->AspitFood->hidden('applicationNo_' . $key, ['val' => $row['申請No']]); ?>
+                        <?= $this->AspitFood->hidden('subNo_' . $key, ['val' => $row['枝番']]); ?>
                     </td>
                     <td class="requested-date">
                         2025年05月01日<?php //TODO:後で消す ?>
@@ -105,7 +107,7 @@ $shiiresakiRepresentative = [
                     </td>
                     <td class="changed-shiiresaki-representative" rowspan="2">
                         <?php //TODO:空白 + 得意先特別条件のモジュールと紐ついてるユーザをセレクトボックスに表示 ?>
-                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai' . $key, $shiiresakiRepresentative, ['class' => 'shiiresakiRepresentativeLoadMeisai']); ?>
+                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentative, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
                     </td>
                     <td class="regular-client" colspan="3">
                         （12345678）得意先名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
@@ -122,6 +124,7 @@ $shiiresakiRepresentative = [
                         <?= h($row['商品名']) ?>
                     </td>
                 </tr>
+                <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
             <?php endforeach; ?>
             </tbody>
         </table>

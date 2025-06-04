@@ -7,21 +7,18 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other;
 
 //インポート
-use App\Common\Enum\Food\LStatusCode;
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
-use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitOtherController;
 use App\Controller\Food\Other\Dao\Ttf120Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
-use Exception;
 
 
 /**
@@ -67,17 +64,6 @@ class Ttf120Controller extends BaseAspitOtherController
     const REVISION = '25.5.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
-    /** ダウンロード履歴表示日数　直近3日 */
-    const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
     //TODO: 使わない定数は削除すること
     //endregion
 
@@ -95,18 +81,9 @@ class Ttf120Controller extends BaseAspitOtherController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        //タブレット・スマートフォン対応不可
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -124,50 +101,47 @@ class Ttf120Controller extends BaseAspitOtherController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '得意先特別条件　承認担当者変更画面';
+            parent::initializeForIndexPage(23002, 0);
 
             //・変数初期化処理
-            //TODO: 必要に応じて、$this->request からの入力受け取りなど
-            $dao = new Ttf120Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
+            $defaultDate = date_create()->format(DateTimeUtility::DATE);
+            if ($this->isAspit()) {
+                $minYear = DateTimeUtility::MIN_YEAR;
+                $maxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
+                $minYear = date_create('-2 year')->format('Y');
+                $maxYear = date_create('+2 year')->format('Y');
             }
+            $dao = new Ttf120Dao($this);
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
             //・必須マスタ存在チェック
-            //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
+            //-->企業仕入先マスタの存在チェック
+            //TODO:Dao製造後にコメントアウト外す
+//            if (!$dao->selectExistKigyoShiiresaki()) {
+//                $this->viewBuilder()->setTemplate('error');
+//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
+//                return;
+//            }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
+            //TODO：ここで、仕入先担当者セレクトボックスの中身を取得しておくべきか？（仕様確定後、考える）
             $settingList = $dao->selectSettingList();
 
             //・画面JavaScriptの変数初期化用配列への追加
-            //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'ttf120', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'ttf120', 'loadMeisaiForAppend');
             $this->addJsUrlParameter('URL_UPDATE_RECORDS', 'ttf120', 'updateRecords');
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            //TODO: 注）以下の定数は共通側で準備されます
+            //TODO: 注）以下の定数は共通側で準備されます(メモとして残す。最後消す)
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
-            //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'minYear', 'maxYear', 'defaultDate'));
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -187,12 +161,9 @@ class Ttf120Controller extends BaseAspitOtherController
         $this->logger->debug('Ttf120Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
         ];
         $dao = new Ttf120Dao($this);
         $pagingData = new PagingItem();
@@ -204,7 +175,7 @@ class Ttf120Controller extends BaseAspitOtherController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Ttf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
+                $this->logger->debug('Ttf120Controller->loadMeisai：[WTM_得意先特別条件承認担当者変更]ワークデータ登録');
                 $dao->insertWorkTable($createDateTime, $requestData);
 
                 //・初回は１ページ目を表示
@@ -212,7 +183,7 @@ class Ttf120Controller extends BaseAspitOtherController
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Ttf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Ttf120Controller->loadMeisai：[WTM_得意先特別条件承認担当者変更]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -221,7 +192,7 @@ class Ttf120Controller extends BaseAspitOtherController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Ttf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Ttf120Controller->loadMeisai：[WTM_得意先特別条件承認担当者変更]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -234,58 +205,7 @@ class Ttf120Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'requestData', 'pagingData'));
-    }
-
-    /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/other/ttf120/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Ttf120Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Ttf120Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Ttf120Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Ttf120Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
     }
 
     /**
@@ -300,7 +220,6 @@ class Ttf120Controller extends BaseAspitOtherController
         $this->logger->debug('Ttf120Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
         $requestData = $this->request->getData();
         $dao = new Ttf120Dao($this);
         $createDateTime = $requestData['createDateTime'];
@@ -309,12 +228,10 @@ class Ttf120Controller extends BaseAspitOtherController
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Ttf120Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Ttf120Controller->updateRecords：[WTM_得意先特別条件承認担当者変更]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            //TODO: transaction()内がトランザクション処理となり、正常時は自動的にコミットされます。AspitException時はロールバックされます。
-            //TODO: transaction()に渡すfunction()に渡した引数は値渡しなので、結果がほしい場合はreturnしてください。
             $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
                 return $dao->updateRecords($createDateTime, $updateDateTime);
@@ -348,32 +265,23 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_企業仕入先を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
+    }
 
     /**
      * FCModeの返却。
@@ -383,14 +291,7 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -401,7 +302,6 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -415,14 +315,6 @@ class Ttf120Controller extends BaseAspitOtherController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }

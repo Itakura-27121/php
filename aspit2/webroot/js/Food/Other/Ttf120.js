@@ -3,6 +3,9 @@
 /*global meisaiForm: false */
 /*global URL_LOAD_MEISAI: false */
 /*global URL_UPDATE_RECORDS: false */
+/*global MIN_YEAR: false */
+/*global MAX_YEAR: false */
+/*global KIGYO_TENPO: false */
 
 
 //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
@@ -75,15 +78,6 @@ function afOnloadOnce() { // jshint ignore:line
                 //更新（コマンドリスト）
                 asOnClick_updateRecords();
                 break;
-
-            case "commandDummy":
-                //ダミー（コマンドリスト）
-                alert("コマンド部のダミーです");
-                break;
-            case "commandUpdate":
-                //更新ダミー（コマンドリスト）
-                alert("コマンド部の更新ダミーです");
-                break;
             case "commandToggleCriteria":
                 //条件表示（コマンドリスト）
                 asToggleSearchBlock(true);
@@ -154,38 +148,31 @@ function afOnloadOnce() { // jshint ignore:line
         }, 100);
     });
 
-    /*--------------------
-     * TODO: 動作確認のためのダミーボタン用・後で消してください
-     */
-    $("#dummy_loadMeisai").click(function () {
-        asOnClick_loadMeisai();
-    });
-
 
     /*--------------------
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    aspit.setStandardMinYear("2023");
-    aspit.setStandardMaxYear("2027");
-    // aspit.setStandardMinYear(MIN_YEAR);
-    // aspit.setStandardMaxYear(MAX_YEAR);
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     //依頼日
     requestedDateFrom = aspit.getDateObj("requestedDateFrom", "依頼日", "");
     requestedDateTo = aspit.getDateObj("requestedDateTo", "依頼日", "");
     //回答希望日
     responseDateFrom = aspit.getDateObj("responseDateFrom", "回答希望日", "");
     responseDateTo = aspit.getDateObj("responseDateTo", "回答希望日", "");
-    aspit.setCalenderCallChangeEvent();
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
-    dfd_shiiresaki = aspit.createDummyDeferred();
     const $kigyo = $("#kigyo");
+    const $eigyosho = $("#eigyosho");
     //企業セレクトボックス
     const kigyoCriteriaFactory = function () {
         return {
-            "checkTrueFcKubun": 0
+            "kigyoTenpo": KIGYO_TENPO,
+            "eigyoshoCode": $eigyosho.val(),
+            "fixOnly": ($eigyosho.val() === "9999"),
+            "excludeUnavailable": "1"
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
@@ -200,13 +187,31 @@ function afOnloadOnce() { // jshint ignore:line
         }
         return {
             "kigyoCode": kigyoCode,
+            "fixOnly": (kigyoCode === "0"),
+            "eigyoshoCode": $eigyosho.val(),
+            "excludeUnavailable": 1
         };
     };
-    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "pkey", "name", tenpoCriteriaFactory, "0", false, [{
+    dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての店舗"
     }]);
     //TODO:仕入先担当者セレクトボックスは内容未定のため未実装（コントローラーで取得する方がいいのか？）
+
+    /*--------------------
+     * セレクトボックス連動設定
+     */
+    if ($kigyo.length) {
+        //企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            return jQuery.when(dfd_tenpo()).fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            }).always(aspit.closeLoadingWait);
+        });
+    }
+
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -261,7 +266,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 10));
-    $(searchForm.displayOrder).prop("checked", aspit.loadCookie("displayOrder", 0));
+    $(searchForm.displayOrder).val([aspit.loadCookie("displayOrder", 1)]);
     //表示制御
     asToggleSearchBlock(true);
     asChangeIsShowRequestedDateMethod();
@@ -479,23 +484,23 @@ function afValidate_loadMeisai() {
         }
     }
 
-    //企業担当者：最大長チェック(最大255桁)
+    //企業担当者：最大長チェック(最大127文字)
     const $kigyoRepresentative = $("#kigyoRepresentative");
     if ($kigyoRepresentative.length) {
-        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 255)) {
+        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 127)) {
             return false;
         }
     }
 
-    //得意先(コード)：半角変換処理
+    //得意先(コード)：半角変換処理・最大桁数チェック(最大8桁)
     const $regularClientCode = $("#regularClientCode");
-    aspit.modifyZenkakuToHankaku($regularClientCode);
-    //得意先(コード)：最大桁数チェック(最大8桁)
     if ($regularClientCode.length) {
+        aspit.modifyZenkakuToHankaku($regularClientCode);
         if (!aspit.validateNumeric($regularClientCode, "得意先", 8, 0)) {
             return false;
         }
     }
+
     //得意先(名称)：最大長チェック(最大50桁)
     const $regularClientName = $("#regularClientName");
     if ($regularClientName.length) {
@@ -504,11 +509,10 @@ function afValidate_loadMeisai() {
         }
     }
 
-    //商品名(コード)：半角変換処理
+    //商品名(コード)：半角変換処理・最大桁数チェック(最大8桁)
     const $productCode = $("#productCode");
-    aspit.modifyZenkakuToHankaku($productCode);
-    //商品名(コード)：最大桁数チェック(最大8桁)
     if ($productCode.length) {
+        aspit.modifyZenkakuToHankaku($productCode);
         if (!aspit.validateNumeric($productCode, "商品名", 8, 0)) {
             return false;
         }
@@ -532,8 +536,7 @@ function afValidate_loadMeisai() {
     }
 
     //状態：1つ以上チェックがついている事
-    const checkboxes = document.querySelectorAll("input[type='checkbox']:checked");
-    if (checkboxes.length === 0) {
+    if ($("#statusArea").find("input.status-check:checked").length === 0) {
         alert("状態は1つ以上選択してください。");
         return false;
     }
@@ -641,13 +644,11 @@ function asOnClick_bulkSetShiiresakiRepresentativeBtn() {
     isModified_meisaiForm = true;
 
     // 一括設定のセレクトボックスの値を取得
-    const $selectShiiresakiRepresentative = $("#bulkSetShiiresakiRepresentativeSelect");
-    const bulkValue = $selectShiiresakiRepresentative.val();
+    const bulkValue = $("#bulkSetShiiresakiRepresentativeSelect").val();
 
+    //$(meisaiForm).find("#detailTable_loadMeisai tbody .shiiresakiRepresentativeLoadMeisai").val(bulkValue);
     // 各セレクトボックスに一括設定の値を設定
-    $("#detailTable_loadMeisai tbody .shiiresakiRepresentativeLoadMeisai").each(function () {
-        $(this).val(bulkValue);
-    });
+    $("#detailTable_loadMeisai tbody .shiiresakiRepresentativeLoadMeisai").val(bulkValue);
 }
 
 //endregion
