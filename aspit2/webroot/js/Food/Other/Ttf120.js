@@ -486,10 +486,10 @@ function afValidate_loadMeisai() {
         }
     }
 
-    //企業担当者：最大長チェック(最大126文字)
+    //企業担当者：最大長チェック(最大255文字)
     const $kigyoRepresentative = $("#kigyoRepresentative");
     if ($kigyoRepresentative.length) {
-        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 126)) {
+        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 500)) {
             return false;
         }
     }
