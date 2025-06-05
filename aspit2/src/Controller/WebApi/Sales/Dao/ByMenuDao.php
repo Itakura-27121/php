@@ -8,6 +8,7 @@ namespace App\Controller\WebApi\Sales\Dao;
 
 //インポート
 use App\Common\Dao\ParameterInfoList;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Controller\WebApi\Dao\BaseWebApiDao;
@@ -53,11 +54,7 @@ SELECT
 ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟ名称] AS menu_group_name
 ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門名称] AS menu_department_name
 ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ名称] AS menu_name
--- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類設定区分] AS number_of_discounts
--- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類1CD] AS amount_of_discounts
--- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類1名称] AS number_of_price_reduction
--- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類2CD] AS amount_of_price_reduction
--- ,[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ分類2名称] AS number_of_promotional_coupons
+,0 AS menu_classification_key_type
 ,[A_日別ﾒﾆｭｰF].[数量] AS quantity
 ,[A_日別ﾒﾆｭｰF].[売価] AS selling_price
 ,[A_日別ﾒﾆｭｰF].[原価] AS cost
@@ -89,7 +86,15 @@ LEFT JOIN [Z_年月日] WITH(NOLOCK)
  ON [Z_年月日].[年月日] = [A_日別ﾒﾆｭｰF].[売上日]
 
 SQL;
-        //TODO: with_classification=1の場合の処理は後で対応
+        //with_classification=1の場合のみ取得
+        if ($requestData['with_classification'] === '1') {
+            //menu_classification_key_typeを取得する
+            $sql = str_replace("0 AS menu_classification_key_type", 'CASE WHEN EXISTS (SELECT * FROM [M_店舗ﾒﾆｭｰ] WITH(NOLOCK) WHERE [M_店舗ﾒﾆｭｰ].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD] AND [M_店舗ﾒﾆｭｰ].[店舗CD] = [A_日別ﾒﾆｭｰF].[店舗CD] AND [M_店舗ﾒﾆｭｰ].[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD]) THEN CASE WHEN EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK) WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD] AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [M_店舗].[業態CD] AND [M_ﾒﾆｭｰ分類選択].[Key区分] = 2 AND NOT EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] AS TMP WITH(NOLOCK) WHERE TMP.[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD] AND TMP.[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AND TMP.[KeyCD] = [A_日別ﾒﾆｭｰF].[店舗CD] AND TMP.[Key区分] = 1 ) ) THEN 2 ELSE 0 END ELSE CASE WHEN EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK) WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD] AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AND [M_ﾒﾆｭｰ分類選択].[Key区分] = 2 AND NOT EXISTS (SELECT * FROM [M_ﾒﾆｭｰ分類選択] AS TMP WITH(NOLOCK) WHERE TMP.[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD] AND TMP.[ﾒﾆｭｰCD] = [A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AND TMP.[Key区分] = 0 ) ) THEN 2 ELSE 1 END END AS menu_classification_key_type', $sql);
+        } else {
+            //menu_classification_key_typeを取得しない
+            $sql = str_replace(",0 AS menu_classification_key_type", '', $sql);
+        }
+
         //パラメータ情報と条件リストの取得
         /** @var ParameterInfoList $parameterInfoList */
         /** @var string[] $conditionList */
@@ -260,7 +265,7 @@ SQL;
             }
             $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] IN (' . implode(', ', $paramList) . ')';
         }
-        
+
         //メニュー分類1CD絞り込み
         if (!empty($requestData['menu_classification_1_code']) && is_array($requestData['menu_classification_1_code'])) {
             $codeList = $requestData['menu_classification_1_code'];
@@ -328,22 +333,20 @@ SQL;
 
         // メニューCD（前方一致）絞り込み
         if ($requestData['menu_code_forward_match'] != '') {
-            $conditionList[] = '[ﾒﾆｭｰCD] LIKE :menuCodeForwardMatchLike';
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] LIKE :menuCodeForwardMatchLike';
             $parameterInfoList->addStrValue('menuCodeForwardMatchLike', $this->formatToFuzzySearch($requestData['menu_code_forward_match']));
         }
 
         // メニューCD（開始）絞り込み
         if (!empty($requestData['menu_code_from'])) {
-            $paramNameFrom = 'menu_code_from';
-            $parameterInfoList->addStrValue($paramNameFrom, $requestData['menu_code_from']);
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] >= :' . $paramNameFrom;
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] >= :menu_code_from';
+            $parameterInfoList->addStrValue('menu_code_from', $requestData['menu_code_from']);
         }
 
         // メニューCD（終了）絞り込み
         if (!empty($requestData['menu_code_to'])) {
-            $paramNameTo = 'menu_code_to';
-            $parameterInfoList->addStrValue($paramNameTo, $requestData['menu_code_to']);
-            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] <= :' . $paramNameTo;
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] <= :menu_code_to';
+            $parameterInfoList->addStrValue('menu_code_to', $requestData['menu_code_to']);
         }
 
         //メニュー名称絞り込み
@@ -352,9 +355,60 @@ SQL;
             $parameterInfoList->addStrValue('menuNameLike', $this->formatToFuzzySearch($requestData['menu_name']));
         }
 
-        //TODOメニュー分類付加するか否か
-
-
         return [$parameterInfoList, $conditionList];
+    }
+
+    function selectAppendMenuClassifications(array $list): array
+    {
+        foreach ($list as $row) {
+            foreach ([1, 2] as $index) {
+                $sql = <<<SQL
+SELECT
+[ﾒﾆｭｰ分類CD] AS menu_classification_1_code_{$index}_code,
+,[ﾒﾆｭｰ分類名称] AS menu_classification_1_name_{$index}_name
+FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
+WHERE [企業CD] = :companyCode
+AND [ﾒﾆｭｰ分類区分] = $index
+AND EXISTS
+(SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
+WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [M_ﾒﾆｭｰ分類].[企業CD]
+AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類CD]
+AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = [M_ﾒﾆｭｰ分類].[ﾒﾆｭｰ分類区分]
+AND (([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = :businessCategoryCode) OR ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = :storeCode))
+AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = :menuCode
+)
+SQL;
+                //プリペアドステートメント
+                $stmt = null;
+                try {
+                    $stmt = $this->prepare($sql);
+                } catch (AspitDatabaseException $e) {
+
+                }
+                try {
+                    $stmt->bindIntValue('companyCode', $row['company_code']);
+                } catch (AspitDatabaseArgumentException $e) {
+
+                }
+                try {
+                    $stmt->bindIntValue('businessCategoryCode', $row['business_category_code']);
+                } catch (AspitDatabaseArgumentException $e) {
+
+                }
+                try {
+                    $stmt->bindIntValue('storeCode', $row['store_code']);
+                } catch (AspitDatabaseArgumentException $e) {
+
+                }
+                $stmt->bindStrValue('menuCode', $row['menu_code']);
+
+                try {
+                    $row["menu_classification_$index"] = $stmt->selectArrayData();
+                } catch (AspitDatabaseException $e) {
+
+                }
+            }
+        }
+        return $list;
     }
 }
