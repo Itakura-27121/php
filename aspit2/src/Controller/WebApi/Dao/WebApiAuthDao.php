@@ -263,7 +263,7 @@ SELECT [APIユーザID] FROM [Z_APIリフレッシュトークン]
  WHERE [クライアントID] = :clientId
  AND [リフレッシュトークン] = :refreshToken
  AND [有効期限日時] >= GETDATE()
- AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[利用停止フラグ] = 0)
+ AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[APIユーザID] = [Z_APIリフレッシュトークン].[APIユーザID] AND [M_APIユーザ].[利用停止フラグ] = 0)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

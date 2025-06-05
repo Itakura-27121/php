@@ -54,7 +54,7 @@ class AspitWebApiAuthComponent extends Component
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
         if (strpos($authorization, 'Bearer ') !== 0) {
             //認証失敗
-            return $this->createErrorResponse($controller, CODE_AUTHORIZATION_ERROR, 'Bearer error="invalid_token"');
+            return $this->createErrorResponse($controller, CODE_AUTHENTICATION_ERROR, 'Bearer error="invalid_token"');
         }
 
         try {
