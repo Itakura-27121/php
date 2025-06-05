@@ -197,6 +197,10 @@ class ByMenuController extends BaseSalesController
             } else {
                 $hasNext = false;
             }
+            if ($requestData['with_classification'] === '1') {
+                //メニュー分類の取得
+                $list = $dao->selectAppendMenuClassifications($list);
+            }
             return compact('list', 'hasNext');
         }
     }
