@@ -8,7 +8,6 @@ namespace App\Controller\WebApi\Sales\Dao;
 
 //インポート
 use App\Common\Dao\ParameterInfoList;
-use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Controller\WebApi\Dao\BaseWebApiDao;
@@ -358,14 +357,24 @@ SQL;
         return [$parameterInfoList, $conditionList];
     }
 
+    /**
+     *
+     * 各データに対して、メニュー分類区分（1 および 2）に該当するメニュー分類情報をデータベースから取得し、
+     * それぞれ 'menu_classification_1' および 'menu_classification_2' として追加する処理
+     *
+     * @param array $list 商品別集計データの配列（各要素は連想配列）
+     *                    必須キー: company_code, business_category_code, store_code, menu_code
+     * @return array メニュー分類情報が追加された配列
+     * @throws AspitDatabaseException データベースエラー時
+     */
     function selectAppendMenuClassifications(array $list): array
     {
         foreach ($list as $row) {
             foreach ([1, 2] as $index) {
                 $sql = <<<SQL
 SELECT
-[ﾒﾆｭｰ分類CD] AS menu_classification_1_code_{$index}_code,
-,[ﾒﾆｭｰ分類名称] AS menu_classification_1_name_{$index}_name
+[ﾒﾆｭｰ分類CD] AS code,
+,[ﾒﾆｭｰ分類名称] AS name
 FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
 WHERE [企業CD] = :companyCode
 AND [ﾒﾆｭｰ分類区分] = $index
@@ -379,34 +388,13 @@ AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰCD] = :menuCode
 )
 SQL;
                 //プリペアドステートメント
-                $stmt = null;
-                try {
-                    $stmt = $this->prepare($sql);
-                } catch (AspitDatabaseException $e) {
-
-                }
-                try {
-                    $stmt->bindIntValue('companyCode', $row['company_code']);
-                } catch (AspitDatabaseArgumentException $e) {
-
-                }
-                try {
-                    $stmt->bindIntValue('businessCategoryCode', $row['business_category_code']);
-                } catch (AspitDatabaseArgumentException $e) {
-
-                }
-                try {
-                    $stmt->bindIntValue('storeCode', $row['store_code']);
-                } catch (AspitDatabaseArgumentException $e) {
-
-                }
+                $stmt = $this->prepare($sql);
+                $stmt->bindIntValue('companyCode', $row['company_code']);
+                $stmt->bindIntValue('businessCategoryCode', $row['business_category_code']);
+                $stmt->bindIntValue('storeCode', $row['store_code']);
                 $stmt->bindStrValue('menuCode', $row['menu_code']);
 
-                try {
-                    $row["menu_classification_$index"] = $stmt->selectArrayData();
-                } catch (AspitDatabaseException $e) {
-
-                }
+                $row["menu_classification_$index"] = $stmt->selectArrayData();
             }
         }
         return $list;
