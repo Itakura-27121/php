@@ -368,33 +368,13 @@ SQL;
         // 状態
         // 1：未割当、2：未確認、3：確認中、4：承認待ち、5：完了
         //--------------------
-        $sqlPartsList = [];
-        if ($criteria['noAssignee'] === '1') {
-            //未割当選択
-            $sqlPartsList[] = ":noAssignee";
-            $parameterInfoList->addIntValue("noAssignee", 1);
-        }
-        if ($criteria['notChecked'] === '1') {
-            //未確認選択
-            $sqlPartsList[] = ":notChecked";
-            $parameterInfoList->addIntValue("notChecked", 2);
-        }
-        if ($criteria['checking'] === '1') {
-            //確認中選択
-            $sqlPartsList[] = ":checking";
-            $parameterInfoList->addIntValue("checking", 3);
-        }
-        if ($criteria['waitingApproval'] === '1') {
-            //承認待ち選択
-            $sqlPartsList[] = ":waitingApproval";
-            $parameterInfoList->addIntValue("waitingApproval", 4);
-        }
-        if ($criteria['complete'] === '1') {
-            //完了選択
-            $sqlPartsList[] = ":complete";
-            $parameterInfoList->addIntValue("complete", 5);
-        }
-        $sql .= ' AND [T_WF].[ステータスCD] IN (' . implode(', ', $sqlPartsList) . ')';
+        $statusCodeList = [];
+        if ($criteria['noAssignee'] === '1') $statusCodeList[] = 1; //1:未割当
+        if ($criteria['notChecked'] === '1') $statusCodeList[] = 2; //2:未確認
+        if ($criteria['checking'] === '1') $statusCodeList[] = 3; //3:確認中
+        if ($criteria['waitingApproval'] === '1') $statusCodeList[] = 4; //4:承認待ち
+        if ($criteria['complete'] === '1') $statusCodeList[] = 5; //5:完了
+        $sql .= ' AND [T_WF].[ステータスCD] IN (' . implode(', ', $statusCodeList) . ')';
 
 
         //プリペアドステートメント
@@ -416,7 +396,7 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [WTM_得意先特別条件承認担当者変更] SET
- [変更後仕入先担当者CD] = :shiiresakiRepresentativeLoadMeisai
+ [変更後仕入先担当者CD] = :personCode
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [申請No] = :applicationNo
@@ -437,7 +417,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('shiiresakiRepresentativeLoadMeisai', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
+                $stmt->bindIntValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
                 $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
                 $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
                 //更新処理
@@ -488,6 +468,7 @@ SELECT
 ,[店舗名]
 ,[企業担当者名]
 ,[仕入先担当者]
+,[変更後仕入先担当者CD]
 ,[申請No]
 ,[枝番]
 ,[依頼日]
