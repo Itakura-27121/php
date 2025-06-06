@@ -677,28 +677,32 @@ SQL;
         }
 
         //店舗CD絞り込み
-        if ($this->notEmpty($requestData['store_code'])) {
-            $list = $requestData['store_code'];
-            $parameterList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameter = 'storeCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+        $list = $requestData['store_code'];
+        $parameterList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'storeCode_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
                 $parameterList[] = ':' . $parameter;
-                $parameterInfoList->addIntValue($parameter, $list[$idx]);
+                $parameterInfoList->addIntValue($parameter, $item);
             }
+        }
+        if ($parameterList) {
             $conditionList[] = '[A_日別売上F].[店舗CD] IN (' . implode(',', $parameterList) . ')';
         }
 
         //企業CD/店舗CD絞り込み
-        if ($this->notEmpty($requestData['company_store_code'])) {
-            $list = $requestData['company_store_code'];
-            $companyStoreList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameterC = 'companyStoreCodeC_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterS = 'companyStoreCodeS_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+        $list = $requestData['company_store_code'];
+        $companyStoreList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameterC = 'companyStoreCodeC_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterS = 'companyStoreCodeS_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
                 $companyStoreList[] = "([A_日別売上F].[企業CD] = :$parameterC AND [A_日別売上F].[店舗CD] = :$parameterS)";
-                $parameterInfoList->addIntValue($parameterC, (int)substr($list[$idx], 0, 8));
-                $parameterInfoList->addIntValue($parameterS, (int)substr($list[$idx], 8, 4));
+                $parameterInfoList->addIntValue($parameterC, (int)substr($item, 0, 8));
+                $parameterInfoList->addIntValue($parameterS, (int)substr($item, 8, 4));
             }
+        }
+        if ($companyStoreList) {
             $conditionList[] = '(' . implode(' OR ', $companyStoreList) . ')';
         }
 
