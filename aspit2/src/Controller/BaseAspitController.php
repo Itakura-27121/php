@@ -214,7 +214,7 @@ abstract class BaseAspitController extends Controller implements AspitItem
                     if (!is_int($code)) {
                         $code = CODE_UNEXPECTED_ERROR;
                     }
-                    throw new AspitException($e->getMessage(), $code, $e);
+                    throw new AspitException(getAspitMessage(CODE_UNEXPECTED_ERROR), $code, $e);
                 }
             }
         }
@@ -430,7 +430,6 @@ SQL;
 
         return $this->response = $response;
     }
-
 
 
     /**
