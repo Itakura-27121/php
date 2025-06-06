@@ -43,7 +43,7 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => [], 'base_date' => date_create_immutable()->format('Y/m/d')];
+        $requestData += ['company_code' => '', 'business_category_code' => [], 'district_code' => [], 'store_code' => [], 'store_name' => '', 'analysis_group_code' => [], 'base_date' => date_create_immutable()->format('Y/m/d')];
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
         try {
