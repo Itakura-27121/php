@@ -171,12 +171,12 @@ class ByMenuController extends BaseSalesController
                 }
                 return '';
             }),
-            new NumericValidator('with_classification', false, 0, 0, 1),
         ];
         if (!$isCount) {
             $requestData += ['offset' => '0', 'count' => '20'];
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
+            $validators[] = new NumericValidator('with_classification', false, 0, 0, 1);
         }
         WebApiValidator::validateAll($requestData, $validators, $this->logger, 'ByMenuController->listLogicMain : ');
 
