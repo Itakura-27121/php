@@ -484,10 +484,9 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordClientSecret(array $requestData, string $updateDateTime): int
+    public function updateRecordClientSecret(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -504,7 +503,37 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('clientId', $requestData['clientId']);
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
+    }
+
+    /**
+     * [Z_APIアクセストークン],[Z_APIリフレッシュトークン]の削除処理。
+     *
+     *
+     * @param string $clientId クライアントID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteAccessTokenAndRefreshToken(string $clientId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIアクセストークン] WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIリフレッシュトークン] WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        //更新処理
+        $stmt->executeSql();
     }
 
     /**

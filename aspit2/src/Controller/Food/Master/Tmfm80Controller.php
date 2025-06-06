@@ -337,7 +337,9 @@ class Tmfm80Controller extends BaseAspitMasterController
                     throw new AspitNoRecordException();
                 }
                 //更新
-                return $dao->updateRecordClientSecret($requestData, $updateDateTime);
+                $dao->updateRecordClientSecret($requestData, $updateDateTime);
+                //クライアントシークレット再発行前のアクセストークン・リフレッシュトークンを無効化
+                $dao->deleteAccessTokenAndRefreshToken($requestData['clientId']);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理成功');

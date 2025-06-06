@@ -416,6 +416,40 @@ SQL;
         //更新処理
         $stmt->executeSql();
     }
+
+    /**
+     * [Z_APIアクセストークン],[Z_APIリフレッシュトークン]の削除処理。
+     *
+     *
+     * @param string $clientId  クライアントID
+     * @param string $apiUserId APIユーザID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteAccessTokenAndRefreshToken(string $clientId, string $apiUserId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIアクセストークン] WHERE [クライアントID] = :clientId AND [APIユーザID] = :apiUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIリフレッシュトークン] WHERE [クライアントID] = :clientId AND [APIユーザID] = :apiUserId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+        //更新処理
+        $stmt->executeSql();
+    }
+
     //endregion
 
     //region insertで利用するメソッド群
