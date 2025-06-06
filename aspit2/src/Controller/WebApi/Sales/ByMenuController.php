@@ -75,7 +75,7 @@ class ByMenuController extends BaseSalesController
     /**
      * 商品別集計データの件数の取得用API。
      *
-     * URL:/ASPIT_BASE/webapi/sales/daily/count と対応。
+     * URL:/ASPIT_BASE/webapi/sales/by-menu/count と対応。
      *
      * @return Response
      */
