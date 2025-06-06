@@ -343,6 +343,8 @@ class Tmfm81Controller extends BaseAspitMasterController
                 }
                 //更新
                 $dao->updateRecordPassword($requestData['clientId'], $requestData['userId'], $updateDateTime);
+                //APIユーザパスワード再発行前のアクセストークン・リフレッシュトークンを無効化
+                $dao->deleteAccessTokenAndRefreshToken($requestData['clientId'], $requestData['userId']);
             }, $dao->getConnectionNo());
 
             $this->logger->debug('Tmfm81Controller->updateRecordPassword：パスワード再生成処理成功');
