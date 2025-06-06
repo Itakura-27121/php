@@ -60,40 +60,55 @@ SQL;
         // 業態CD絞り込み
         if (!empty($requestData['business_category_code']) && is_array($requestData['business_category_code'])) {
             $businessCategoryCodes = $requestData['business_category_code'];
+            $list = $requestData['business_category_code'];
             $paramList = [];
-            for ($i = 0; $i < count($businessCategoryCodes); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'business_category_code_' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
+            for ($i = 0; $i < count($list); $i++) {
+                if ($list[$i] > '') {
+                    $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                    $paramName = 'business_category_code_' . $paddedIndex;
+                    $paramList[] = ':' . $paramName;
+                    $parameterInfoList->addIntValue($paramName, $businessCategoryCodes[$i]);
+                }
             }
-            $conditionList[] = '[M_店舗].[業態CD] IN (' . implode(', ', $paramList) . ')';
+            if (!empty($paramList)) {
+                $conditionList[] = '[M_店舗].[業態CD] IN (' . implode(', ', $paramList) . ')';
+            }
         }
 
         // 地区CD絞り込み
         if (!empty($requestData['district_code']) && is_array($requestData['district_code'])) {
             $districtCodes = $requestData['district_code'];
+            $list = $requestData['district_code'];
             $paramList = [];
-            for ($i = 0; $i < count($districtCodes); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'district_code_' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addIntValue($paramName, $districtCodes[$i]);
+            for ($i = 0; $i < count($list); $i++) {
+                if ($list[$i] > '') {
+                    $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                    $paramName = 'district_code_' . $paddedIndex;
+                    $paramList[] = ':' . $paramName;
+                    $parameterInfoList->addIntValue($paramName, $districtCodes[$i]);
+                }
             }
-            $conditionList[] = '[M_店舗].[地区CD] IN (' . implode(', ', $paramList) . ')';
+            if (!empty($paramList)) {
+                $conditionList[] = '[M_店舗].[地区CD] IN (' . implode(', ', $paramList) . ')';
+            }
         }
 
         // 店舗CD絞り込み
         if (!empty($requestData['store_code']) && is_array($requestData['store_code'])) {
             $storeCodes = $requestData['store_code'];
+            $list = $requestData['store_code'];
             $paramList = [];
-            for ($i = 0; $i < count($storeCodes); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'store_code_' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addIntValue($paramName, $storeCodes[$i]);
+            for ($i = 0; $i < count($list); $i++) {
+                if ($list[$i] > '') {
+                    $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                    $paramName = 'store_code_' . $paddedIndex;
+                    $paramList[] = ':' . $paramName;
+                    $parameterInfoList->addIntValue($paramName, $storeCodes[$i]);
+                }
             }
-            $conditionList[] = '[M_店舗].[店舗CD] IN (' . implode(', ', $paramList) . ')';
+            if (!empty($paramList)) {
+                $conditionList[] = '[M_店舗].[店舗CD] IN (' . implode(', ', $paramList) . ')';
+            }
         }
 
         //店舗名称絞り込み
@@ -102,28 +117,31 @@ SQL;
             $parameterInfoList->addStrValue('storeNameLike', $this->formatToFuzzySearch($requestData['store_name']));
         }
 
-        //分析グループCD絞り込み
+        // 分析グループCD絞り込み
         if (!empty($requestData['analysis_group_code']) && is_array($requestData['analysis_group_code'])) {
-            $analysisGroupCodes = $requestData['analysis_group_code'];
+            $list = $requestData['analysis_group_code'];
             $placeholders = [];
-            foreach ($analysisGroupCodes as $index => $code) {
-                $key = "analysis_group_code_$index";
-                $placeholders[] = ":$key";
-                $parameterInfoList->addIntValue($key, $code);
+            for ($i = 0; $i < count($list); $i++) {
+                if ($list[$i] > '') {
+                    $paramName = "analysis_group_code_" . str_pad((string)$i, 4, '0', STR_PAD_LEFT);
+                    $placeholders[] = ":$paramName";
+                    $parameterInfoList->addIntValue($paramName, $list[$i]);
+                }
             }
-            // SQL条件に追加
-            $conditionList[] = "
-        EXISTS
-          (SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ設定] WITH(NOLOCK)
-             WHERE [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD] = [M_店舗].[企業CD]
-             AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[店舗CD] = [M_店舗].[店舗CD]
-             AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD] IN (" . implode(', ', $placeholders) . ")
-             AND EXISTS
-                (SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ] WITH(NOLOCK)
-                          WHERE [MT_分析ｸﾞﾙｰﾌﾟ].[企業CD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD]
-                          AND [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD]
-                 )
-          )";
+            if (!empty($placeholders)) {
+                $conditionList[] = "
+        EXISTS (
+            SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ設定] WITH(NOLOCK)
+            WHERE [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD] = [M_店舗].[企業CD]
+              AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[店舗CD] = [M_店舗].[店舗CD]
+              AND [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD] IN (" . implode(', ', $placeholders) . ")
+              AND EXISTS (
+                  SELECT * FROM [MT_分析ｸﾞﾙｰﾌﾟ] WITH(NOLOCK)
+                  WHERE [MT_分析ｸﾞﾙｰﾌﾟ].[企業CD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[企業CD]
+                    AND [MT_分析ｸﾞﾙｰﾌﾟ].[分析ｸﾞﾙｰﾌﾟCD] = [MT_分析ｸﾞﾙｰﾌﾟ設定].[分析ｸﾞﾙｰﾌﾟCD]
+              )
+        )";
+            }
         }
 
         $sql .= ' WHERE ' . implode(' AND ', $conditionList);
