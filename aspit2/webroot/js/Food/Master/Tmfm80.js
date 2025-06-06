@@ -348,10 +348,6 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
-    let $obj;
-    //クライアント名称 クォート除去
-    $obj = $("#clientName");
-    $obj.val(aspit.removeQuote($obj.val()));
     //チェックOK
     return true;
 }
