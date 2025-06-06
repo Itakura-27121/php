@@ -8,6 +8,7 @@ namespace App\Controller\WebApi;
 
 //インポート
 use App\Common\Enum\ConnectionNo;
+use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\AspitSession;
@@ -174,18 +175,125 @@ abstract class BaseWebApiController extends Controller implements AspitItem
             $return = $callback();
             $pdo->commit();
             return $return;
-        } catch (AspitException $e) {
-            $pdo->rollBack();
-            throw $e;
         } catch (Throwable $e) {
             $pdo->rollBack();
-            $code = $e->getCode();
-            if (!is_int($code)) {
-                $code = CODE_UNEXPECTED_ERROR;
+            if ($e instanceof AspitDatabaseException) {
+                throw $e;
+            } else {
+                $this->insertLErrorInfoF($e);
+                if ($e instanceof AspitException) {
+                    throw $e;
+                } else {
+                    $code = $e->getCode();
+                    if (!is_int($code)) {
+                        $code = CODE_UNEXPECTED_ERROR;
+                    }
+                    throw new AspitException($e->getMessage(), $code, $e);
+                }
             }
-            throw new AspitException($e->getMessage(), $code, $e);
         }
     }
+
+    /**
+     * [L_エラー情報F]へのエラー情報登録処理。
+     *
+     * ※別トランザクションとするため、自前でPDOオブジェクトを再度生成して登録する。
+     *
+     * @param Throwable $e 発生例外。
+     */
+    private function insertLErrorInfoF(Throwable $e)
+    {
+        $backtrace = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 3);
+        $place = basename($backtrace[1]['file']) . ':' . $backtrace[1]['line'];
+        //SQL構築
+        $sql = <<<SQL
+INSERT INTO [L_エラー情報F]
+([エラー区分]
+,[エラーコード]
+,[エラー詳細]
+,[エラーソース]
+,[発生個所]
+,[サーバー名]
+,[ログオン企業CD]
+,[ログオンユーザID]
+,[ログオン利用者区分]
+,[管理者ユーザID]
+,[クライアントIP]
+,[SESSIONID]
+,[プログラムID]
+,[利用者区分]
+,[企業CD]
+,[店舗CD]
+) VALUES
+(2
+,CONVERT(NUMERIC, :errorCode)
+,CONVERT(VARCHAR(400), :errorDetail)
+,CONVERT(VARCHAR(100), :errorSource)
+,CONVERT(VARCHAR(100), :place)
+,CONVERT(VARCHAR(20), :serverName)
+,CONVERT(NUMERIC, :AspitComCode)
+,CONVERT(VARCHAR(8), :AspitUserId)
+,CONVERT(NUMERIC, :AspitUserType)
+,CONVERT(VARCHAR(8), :AdminUserId)
+,CONVERT(VARCHAR(20), :ClientIp)
+,CONVERT(VARCHAR(20), :AspitID)
+,CONVERT(VARCHAR(8), :ProgramId)
+,CONVERT(NUMERIC, :WorkUserType)
+,CONVERT(NUMERIC, :WorkComCode)
+,CONVERT(NUMERIC, :WorkBrcCode)
+)
+SQL;
+        $aspitWebApiAccessData = $this->getAspitWebApiAccessData();
+        $errorCode = $e->getCode();
+        $errorDetail = $e->getMessage();
+        if (!ctype_digit($errorCode)) {
+            $errorDetail = $errorCode . ':' . $errorDetail;
+            $errorCode = 0;
+        }
+        $parameters = [
+            ':errorCode'     => $errorCode,
+            ':errorDetail'   => $errorDetail,
+            ':errorSource'   => get_class($e),
+            ':place'         => $place,
+            ':serverName'    => gethostname(),
+            ':AspitComCode'  => $aspitWebApiAccessData->logonComCode(),
+            ':AspitUserId'   => $aspitWebApiAccessData->logonUserId(),
+            ':AspitUserType' => $aspitWebApiAccessData->logonUserType(),
+            ':AdminUserId'   => $aspitWebApiAccessData->adminUserId(),
+            ':ClientIp'      => env('REMOTE_ADDR'),
+            ':AspitID'       => $aspitWebApiAccessData->aspitId(),
+            ':ProgramId'     => $this->getProgramId(),
+            ':WorkUserType'  => $aspitWebApiAccessData->workUserType(),
+            ':WorkComCode'   => $aspitWebApiAccessData->workComCode(),
+            ':WorkBrcCode'   => $aspitWebApiAccessData->workBrcCode(),
+        ];
+        if ($parameters[':AspitComCode'] === '') $parameters[':AspitComCode'] = 0;
+        if ($parameters[':AspitUserType'] === '') $parameters[':AspitUserType'] = 0;
+        if ($parameters[':WorkUserType'] === '') $parameters[':WorkUserType'] = 0;
+        if ($parameters[':WorkComCode'] === '') $parameters[':WorkComCode'] = 0;
+        if ($parameters[':WorkBrcCode'] === '') $parameters[':WorkBrcCode'] = 0;
+        $traceParameters = array_map(function ($value) {
+            return "'" . str_replace("'", "''", $value) . "'";
+        }, $parameters);
+
+        //SQL発行
+        try {
+            $info = ConnectionNo::getConnectionInformation(ConnectionNo::STANDARD);
+            $pdo = new PDO($info['dsn'], $info['user'], $info['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT]);
+            $stmt = $pdo->prepare($sql);
+            if ($stmt->execute($parameters)) {
+                $this->logger->sqlTrace($sql, $traceParameters);
+            } else {
+                $this->logger->sqlError($sql, $traceParameters);
+            }
+            $stmt = NULL;
+            $pdo = NULL;
+        } catch (Exception $e) {
+            //ignore
+        }
+    }
+
+
     //endregion
 
     //region AspitItemとして実装が必要なメソッド群
