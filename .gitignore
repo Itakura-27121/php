@@ -34,4 +34,6 @@ Thumbs.db
 
 # その他の管理外
 /aspit2/webroot/js/lib/*.map
+/aspit2/webroot/phpinfo.php
+/aspit2/webroot/wincache.php
 /aspit2/doc/app_api/package-lock.json
