@@ -256,10 +256,18 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultData['UtilizationFeature'] = implode(",", $dao->selectUtilizationFeature($clientId));
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = "登録が完了しました。内容は以下の通りとなります。";
+        } catch (AspitDuplicateException $e) {
+            $this->logger->error('Tmfm80Controller->insertRecord：登録処理エラー', $e);
+            $resultCode = CODE_SQL_DUPLICATE_KEY;
+            $resultMessage = $e->getMessage();
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfm80Controller->insertRecord：登録処理エラー', $e);
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $e->getMessage();
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->insertRecord：登録処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
         //・JSON形式で結果返却
@@ -304,8 +312,8 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、" . ($requestData['suspend'] == "true" ? "利用再開" : "利用停止") . "が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecordStatus：利用停止フラグ更新処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
         //・JSON形式で結果返却
@@ -352,8 +360,8 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、クライアントシークレットの再生成が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecordClientSecret：クライアントシークレット再生成処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
         //・JSON形式で結果返却
@@ -412,8 +420,8 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、更新が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm80Controller->updateRecord：更新処理エラー', $e);
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
         //・JSON形式で結果返却
@@ -461,9 +469,9 @@ class Tmfm80Controller extends BaseAspitMasterController
             $resultCode = $e->getCode();
             $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
         } catch (AspitException $e) {
-            $resultCode = $e->getCode();
-            $resultMessage = $e->getMessage();
             $this->logger->error('Tmfm80Controller->deleteRecord：削除処理', $e);
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage(CODE_DB_ERROR);
         }
 
         //・JSON形式で結果返却
