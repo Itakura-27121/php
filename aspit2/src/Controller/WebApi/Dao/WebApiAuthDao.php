@@ -43,6 +43,7 @@ SELECT
 ,[M_APIユーザ].[APIユーザID]
 ,[M_APIユーザ].[ComCode]
 ,[M_APIユーザ].[FcMode]
+,[M_APIユーザ].[APIコール回数単位分数]
 ,[M_APIユーザ].[APIコール回数上限]
  FROM [Z_APIアクセストークン] WITH(NOLOCK)
  INNER JOIN [M_APIクライアント] WITH(NOLOCK)
@@ -97,23 +98,25 @@ SQL;
      *
      * @param string $clientId  クライアントID
      * @param string $apiUserId APIユーザID
+     * @param string $minute    [M_APIユーザ].[APIコール回数単位分数]
      * @param string $limit     [M_APIユーザ].[APIコール回数上限]
      * @return bool OK（上限未満）の場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectValidateAPICallCount(string $clientId, string $apiUserId, string $limit): bool
+    public function selectValidateAPICallCount(string $clientId, string $apiUserId, string $minute, string $limit): bool
     {
         //SQL構築
         $sql = <<<SQL
 SELECT COUNT(*) FROM [L_WebAPIユーザ使用履歴] WITH(NOLOCK)
  WHERE [クライアントID] = :clientId
  AND [APIユーザID] = :apiUserId
- AND [APIコール日時] > DATEADD(HOUR, -1, GETDATE())
+ AND [APIコール日時] > DATEADD(MINUTE, -1 * :minute, GETDATE())
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('clientId', $clientId);
         $stmt->bindStrValue('apiUserId', $apiUserId);
+        $stmt->bindIntValue('minute', $minute);
         try {
             //数値型単一項目取得
             return $stmt->selectCaluculateFirst() < (int)$limit;
@@ -260,7 +263,7 @@ SELECT [APIユーザID] FROM [Z_APIリフレッシュトークン]
  WHERE [クライアントID] = :clientId
  AND [リフレッシュトークン] = :refreshToken
  AND [有効期限日時] >= GETDATE()
- AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[利用停止フラグ] = 0)
+ AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[APIユーザID] = [Z_APIリフレッシュトークン].[APIユーザID] AND [M_APIユーザ].[利用停止フラグ] = 0)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

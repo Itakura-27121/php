@@ -54,7 +54,7 @@ class AspitWebApiAuthComponent extends Component
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
         if (strpos($authorization, 'Bearer ') !== 0) {
             //認証失敗
-            return $this->createErrorResponse($controller, CODE_AUTHORIZATION_ERROR, 'Bearer error="invalid_token"');
+            return $this->createErrorResponse($controller, CODE_AUTHENTICATION_ERROR, 'Bearer error="invalid_token"');
         }
 
         try {
@@ -85,7 +85,7 @@ class AspitWebApiAuthComponent extends Component
             }
 
             //APIコール回数上限チェック
-            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数上限'])) {
+            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数単位分数'], $accessData['APIコール回数上限'])) {
                 //上限超過
                 $controller->disableAutoRender();
                 $controller->response = $controller->response->withType('application/json')
