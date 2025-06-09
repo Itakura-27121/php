@@ -13,6 +13,7 @@ namespace App\Controller\WebApi\Validator;
  *
  * @category Validator
  * @version  Rev 25.4.25  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 吉村
+ * @version  Rev 25.6.9  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 川﨑
  */
 class FiscalMonthStringValidator extends WebApiValidator
 {
@@ -67,7 +68,7 @@ class FiscalMonthStringValidator extends WebApiValidator
 
         //日付妥当性検査（※yyyy/MMフォーマット固定）
         $date = date_create_immutable($value . '/01');
-        if ($value !== $date->format('Y/m')) {
+        if ($date === false || $value !== $date->format('Y/m')) {
             return getAspitMessage(CODE_VALIDATE_NOT_A_DATE, $this->name);
         }
 

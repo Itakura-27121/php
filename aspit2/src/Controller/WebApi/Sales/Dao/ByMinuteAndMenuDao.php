@@ -171,28 +171,32 @@ SQL;
         }
 
         //店舗CD絞り込み
-        if ($this->notEmpty($requestData['store_code'])) {
-            $list = $requestData['store_code'];
-            $parameterList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameter = 'storeCode_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+        $list = $requestData['store_code'];
+        $parameterList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'storeCode_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
                 $parameterList[] = ':' . $parameter;
-                $parameterInfoList->addIntValue($parameter, $list[$idx]);
+                $parameterInfoList->addIntValue($parameter, $item);
             }
+        }
+        if ($parameterList) {
             $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[店舗CD] IN (' . implode(',', $parameterList) . ')';
         }
 
         //企業CD/店舗CD絞り込み
-        if ($this->notEmpty($requestData['company_store_code'])) {
-            $list = $requestData['company_store_code'];
-            $companyStoreList = [];
-            for ($idx = 0; $idx < count($list); $idx++) {
-                $parameterC = 'companyStoreCodeC_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
-                $parameterS = 'companyStoreCodeS_' . str_pad((string)$idx, 4, '0', STR_PAD_LEFT);
+        $list = $requestData['company_store_code'];
+        $companyStoreList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameterC = 'companyStoreCodeC_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterS = 'companyStoreCodeS_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
                 $companyStoreList[] = "([A_日別時間別ﾒﾆｭｰF].[企業CD] = :$parameterC AND [A_日別時間別ﾒﾆｭｰF].[店舗CD] = :$parameterS)";
-                $parameterInfoList->addIntValue($parameterC, (int)substr($list[$idx], 0, 8));
-                $parameterInfoList->addIntValue($parameterS, (int)substr($list[$idx], 8, 4));
+                $parameterInfoList->addIntValue($parameterC, (int)substr($item, 0, 8));
+                $parameterInfoList->addIntValue($parameterS, (int)substr($item, 8, 4));
             }
+        }
+        if ($companyStoreList) {
             $conditionList[] = '(' . implode(' OR ', $companyStoreList) . ')';
         }
 
@@ -244,47 +248,51 @@ SQL;
         $parameterInfoList->addStrValue('dateFrom', $dataFrom);
         $parameterInfoList->addStrValue('dateTo', $dataTo);
 
-        //メニューグループCD絞り込み
-        if (!empty($requestData['menu_group_code']) && is_array($requestData['menu_group_code'])) {
-            $codeList = $requestData['menu_group_code'];
-            $paramList = [];
-            for ($i = 0; $i < count($codeList); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'menu_group_code' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addIntValue($paramName, $codeList [$i]);
+        // メニューグループCD絞り込み
+        $list = $requestData['menu_group_code'];
+        $parameterList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'menu_group_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $item);
             }
-            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (' . implode(', ', $paramList) . ')';
+        }
+        if ($parameterList) {
+            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰｸﾞﾙｰﾌﾟCD] IN (' . implode(', ', $parameterList) . ')';
         }
 
-        //メニュー部門CD絞り込み
-        if (!empty($requestData['menu_department_code']) && is_array($requestData['menu_department_code'])) {
-            $codeList = $requestData['menu_department_code'];
-            $paramList = [];
-            for ($i = 0; $i < count($codeList); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'menu_department_code' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addIntValue($paramName, $codeList [$i]);
+        // メニュー部門CD絞り込み
+        $list = $requestData['menu_department_code'];
+        $parameterList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'menu_department_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $item);
             }
-            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] IN (' . implode(', ', $paramList) . ')';
+        }
+        if ($parameterList) {
+            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] IN (' . implode(', ', $parameterList) . ')';
         }
 
-        //メニュー分類1CD絞り込み
-        if (!empty($requestData['menu_classification_1_code']) && is_array($requestData['menu_classification_1_code'])) {
-            $codeList = $requestData['menu_classification_1_code'];
-            $placeholders = [];
-            foreach ($codeList as $index => $code) {
-                $key = "menu_classification_1_code_$index";
-                $placeholders[] = ":$key";
-                $parameterInfoList->addIntValue($key, $code);
+        // メニュー分類1CD絞り込み
+        $list = $requestData['menu_classification_1_code'];
+        $placeholders = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'menu_classification_1_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $placeholders[] = ":$parameter";
+                $parameterInfoList->addIntValue($parameter, $item);
             }
+        }
+        if ($placeholders) {
             $conditionList[] = "
         EXISTS (
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
             WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
               AND (
-                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別時間別ﾒﾆｭｰF].[業態CD])
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒA_日別時間別ﾒﾆｭｰFﾆｭｰF].[業態CD])
                 OR
                 ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD])
               )
@@ -294,15 +302,17 @@ SQL;
         )";
         }
 
-        //メニュー分類2CD絞り込み
-        if (!empty($requestData['menu_classification_2_code']) && is_array($requestData['menu_classification_2_code'])) {
-            $codeList = $requestData['menu_classification_2_code'];
-            $placeholders = [];
-            foreach ($codeList as $index => $code) {
-                $key = "menu_classification_2_code_$index";
-                $placeholders[] = ":$key";
-                $parameterInfoList->addIntValue($key, $code);
+        // メニュー分類2CD絞り込み
+        $list = $requestData['menu_classification_2_code'];
+        $placeholders = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'menu_classification_2_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $placeholders[] = ":$parameter";
+                $parameterInfoList->addIntValue($parameter, $item);
             }
+        }
+        if ($placeholders) {
             $conditionList[] = "
         EXISTS (
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
@@ -319,21 +329,19 @@ SQL;
         }
 
         //メニューCD絞り込み
-        if (!empty($requestData['menu_code']) && is_array($requestData['menu_code'])) {
-            $menuCodes = $requestData['menu_code'];
-            $paramList = [];
-
-            for ($i = 0; $i < count($menuCodes); $i++) {
-                $paddedIndex = str_pad((string)$i, 4, '0', STR_PAD_LEFT);
-                $paramName = 'menu_code' . $paddedIndex;
-                $paramList[] = ':' . $paramName;
-                $parameterInfoList->addStrValue($paramName, $menuCodes[$i]);
-            }
-
-            if (!empty($paramList)) {
-                $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰCD] IN (' . implode(', ', $paramList) . ')';
+        $list = $requestData['menu_code'];
+        $parameterList = [];
+        foreach ($list as $key => $item) {
+            if ($item > '') {
+                $parameter = 'menu_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
+                $parameterList[] = ':' . $parameter;
+                $parameterInfoList->addIntValue($parameter, $item);
             }
         }
+        if ($parameterList) {
+            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰCD] IN (' . implode(', ', $parameterList) . ')';
+        }
+
 
         // メニューCD（前方一致）絞り込み
         if ($requestData['menu_code_forward_match'] != '') {
