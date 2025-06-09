@@ -8,6 +8,7 @@ namespace App\Controller\WebApi\Sales;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitWebApiException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\ByMenuDao;
@@ -63,7 +64,12 @@ class ByMenuController extends BaseSalesController
             //DBエラー等
             $this->logger->error('ByMenuController->index：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却
@@ -100,7 +106,12 @@ class ByMenuController extends BaseSalesController
             //DBエラー等
             $this->logger->error('ByMenuController->count：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却
@@ -164,7 +175,7 @@ class ByMenuController extends BaseSalesController
             }),
             new StringValidator('menu_code_to', false, 20, function (string $value): string {
                 if ($value === '') {
-                    return ''; // 任意項目なので空文字はOK
+                    return '';
                 }
                 if (!preg_match('/^[A-Za-z0-9]+$/', $value)) {
                     return getAspitMessage(CODE_VALIDATE_INVALID_FORMAT, 'menu_code_to');
@@ -172,9 +183,9 @@ class ByMenuController extends BaseSalesController
                 return '';
             }),
         ];
-        $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => '', 'menu_group_code' => [], 'menu_department_code' => [], 'menu_classification_1_code' => [], 'menu_classification_2_code' => [], 'menu_code' => [], 'menu_code_forward_match' => '', 'menu_code_from' => '', 'menu_code_to' => '', 'menu_name' => '', 'with_classification' => ''];
+        $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => '', 'menu_group_code' => [], 'menu_department_code' => [], 'menu_classification_1_code' => [], 'menu_classification_2_code' => [], 'menu_code' => [], 'menu_code_forward_match' => '', 'menu_code_from' => '', 'menu_code_to' => '', 'menu_name' => ''];
         if (!$isCount) {
-            $requestData += ['offset' => '0', 'count' => '20'];
+            $requestData += ['offset' => '0', 'count' => '20', 'with_classification' => '0'];
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
             $validators[] = new NumericValidator('with_classification', false, 0, 0, 1);

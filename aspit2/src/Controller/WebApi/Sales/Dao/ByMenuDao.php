@@ -271,7 +271,6 @@ SQL;
             $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD] IN (' . implode(', ', $parameterList) . ')';
         }
 
-
         // メニュー分類1CD絞り込み
         $list = $requestData['menu_classification_1_code'];
         $placeholders = [];
@@ -281,8 +280,9 @@ SQL;
                 $placeholders[] = ":$parameter";
                 $parameterInfoList->addIntValue($parameter, $item);
             }
-            if ($placeholders) {
-                $conditionList[] = "
+        }
+        if ($placeholders) {
+            $conditionList[] = "
         EXISTS (
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
             WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD]
@@ -295,7 +295,6 @@ SQL;
               AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 1
               AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (" . implode(', ', $placeholders) . ")
         )";
-            }
         }
 
         // メニュー分類2CD絞り込み
@@ -307,8 +306,9 @@ SQL;
                 $placeholders[] = ":$parameter";
                 $parameterInfoList->addIntValue($parameter, $item);
             }
-            if ($placeholders) {
-                $conditionList[] = "
+        }
+        if ($placeholders) {
+            $conditionList[] = "
         EXISTS (
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
             WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別ﾒﾆｭｰF].[企業CD]
@@ -321,7 +321,6 @@ SQL;
               AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類区分] = 2
               AND [M_ﾒﾆｭｰ分類選択].[ﾒﾆｭｰ分類CD] IN (" . implode(', ', $placeholders) . ")
         )";
-            }
         }
 
         //メニューCD絞り込み
