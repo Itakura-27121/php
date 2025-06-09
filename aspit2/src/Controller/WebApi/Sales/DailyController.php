@@ -8,6 +8,7 @@ namespace App\Controller\WebApi\Sales;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitWebApiException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\DailyDao;
@@ -62,7 +63,12 @@ class DailyController extends BaseSalesController
             //DBエラー等
             $this->logger->error('DailyController->index：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却
@@ -99,7 +105,12 @@ class DailyController extends BaseSalesController
             //DBエラー等
             $this->logger->error('DailyController->count：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却

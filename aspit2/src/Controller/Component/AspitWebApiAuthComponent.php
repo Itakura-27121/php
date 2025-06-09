@@ -8,6 +8,7 @@ namespace App\Controller\Component;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Controller\WebApi\BaseWebApiController;
 use App\Controller\WebApi\Dao\WebApiAuthDao;
 use Cake\Controller\Component;
@@ -101,10 +102,15 @@ class AspitWebApiAuthComponent extends Component
         } catch (Throwable $e) {
             //DBエラー等
             $logger->error('アクセストークン認証エラー', $e);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
             $controller->disableAutoRender();
             $controller->response = $controller->response->withType('application/json')
                 ->withStatus(500)
-                ->withStringBody(json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE));
+                ->withStringBody(json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE));
             return $controller->response;
         }
     }
