@@ -2,7 +2,7 @@
 /**
  * 「APIクライアントマスタ」画面用レイアウト調整用スタイルシート
  *
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 
 
@@ -93,7 +93,6 @@
 }
 
 #criteriaTable_loadLayerInsert span {
-    display: inline-block;
     margin: 5px;
 }
 
@@ -150,13 +149,16 @@
 }
 
 #criteriaTable_loadLayerDetail span {
-    display: inline-block;
     margin-top: 5px;
     margin-bottom: 5px;
 }
 
 #detailArea_loadLayerDetail #actionResetCriteria_loadLayerDetail {
     margin-bottom: 5px;
+}
+
+#detailArea_loadLayerDetail #actionOpen_popupUserMaster_loadLayer {
+    display: inline-block;
 }
 
 /*endregion*/

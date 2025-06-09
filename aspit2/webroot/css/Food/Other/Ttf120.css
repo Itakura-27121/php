@@ -16,30 +16,45 @@
 }
 
 /*抽出条件ラベル列*/
-#criteriaTable tr td:nth-child(1) {
+#criteriaTable tr td:nth-child(1),
+#criteriaTable tr td:nth-child(3) {
     width: 100px;
 }
 
 /*抽出条件列*/
-#criteriaTable tr td:nth-child(2) {
+#criteriaTable tr td:nth-child(2),
+#criteriaTable tr td:nth-child(4) {
     width: 750px;
 }
 
-#protoCodeRangeArea {
-    width: 180px;
+
+#requestedDateFromTo,
+#responseDateFromTo {
+    margin-top: 5px;
+    margin-bottom: 5px;
 }
 
-#protoCodeListArea {
-    width: 180px;
-}
-
-#protoCodeList {
-    width: 85px;
-    height: 75px;
-}
-
-#protoName {
+#kigyoRepresentative {
     width: calc(100% - 50px);
+}
+
+#regularClientCode,
+#productCode {
+    width: 100px;
+    margin-right: 20px;
+}
+
+#regularClientName,
+#productName {
+    width: 300px;
+}
+
+#applicationNo {
+    width: 100px;
+}
+
+input[type="checkbox"] {
+    margin-left: 7px;
 }
 
 #requestAdditionFlexContainer {
@@ -56,15 +71,33 @@
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 1000px;
+#paginationArea_loadMeisai,
+#paginationArea_loadMeisai_bottom {
+    width: 1500px;
 }
 
 #loadMeisai_preview {
-    width: 70px;}
+    width: 70px;
+}
+
+#bulkSetShiiresakiRepresentative {
+    align-items: center;
+}
+
+#bulkSetShiiresakiRepresentative span {
+    width: 140px;
+}
+
+#bulkSetShiiresakiRepresentativeSelect {
+    width: 200px;
+}
+
+#loadMeisai_bulkSetShiiresakiRepresentativeBtn {
+    width: 120px;
+}
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1500px;
     /*table.detail-table 指定*/
 }
 
@@ -72,32 +105,36 @@
     text-align: center;
 }
 
-#detailTable_loadMeisai tbody tr td.code {
-    width: 54px;
-    text-align: right;
+#detailTable_loadMeisai tbody tr td.condition {
+    width: 80px;
 }
 
-#detailTable_loadMeisai tbody tr td.name {
+#detailTable_loadMeisai tbody tr td.kigyo-name,
+#detailTable_loadMeisai tbody tr td.tenpo-name,
+#detailTable_loadMeisai tbody tr td.kigyo-representative-name {
+    width: 450px;
+    text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.kubun {
-    width: 180px;
+#detailTable_loadMeisai tbody tr td.shiiresaki-representative-name,
+#detailTable_loadMeisai tbody tr td.changed-shiiresaki-representative {
+    width: 450px;
 }
 
-#detailTable_loadMeisai tbody tr td.amount {
-    width: 70px;
+.shiiresakiRepresentativeLoadMeisai {
+    width: 400px;
 }
 
-#detailTable_loadMeisai tbody tr td.rate {
-    width: 70px;
+#detailTable_loadMeisai tbody tr td.application-no,
+#detailTable_loadMeisai tbody tr td.requested-date,
+#detailTable_loadMeisai tbody tr td.response-date {
+    width: 150px;
 }
 
-#detailTable_loadMeisai tbody tr td.file {
-    width: 180px;
-}
-
-#detailTable_loadMeisai tbody tr td.delete {
-    width: 40px;
+#detailTable_loadMeisai tbody tr td.regular-client,
+#detailTable_loadMeisai tbody tr td.product-client {
+    width: 450px;
+    text-align: left;
 }
 
 /*endregion*/

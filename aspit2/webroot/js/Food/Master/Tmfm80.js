@@ -16,7 +16,7 @@
 /**
  * 「APIクライアントマスタ」画面用JavaScriptファイル
  *
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 
 /**
@@ -348,6 +348,10 @@ function asOnClick_loadMeisai() {
  * @returns {boolean} true:チェックOK、false:チェックNG
  */
 function afValidate_loadMeisai() {
+    let $obj;
+    //クライアント名称 クォート除去
+    $obj = $("#clientName");
+    $obj.val(aspit.removeQuote($obj.val()));
     //チェックOK
     return true;
 }
@@ -531,6 +535,11 @@ function as_loadLayerInsert(vData) {
             if (resultCode === CODE_SUCCESSFUL) {
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                if (navigator.clipboard) {
+                    //クリップボード機能有効なのでコピーボタン表示
+                    $("#copyTextClientId").removeClass("display-none");
+                    $("#copyTextClientSecret").removeClass("display-none");
+                }
             } else {
                 asShowMainMessage(getAspitMessage(resultCode));
             }
@@ -614,8 +623,19 @@ function as_loadLayerDetail(vData) {
 
                 //レイヤを初期化して表示
                 aspit.openLayer(xLayerLevel);
+                if (navigator.clipboard) {
+                    //クリップボード機能有効なのでコピーボタン表示
+                    $("#copyTextClientId").removeClass("display-none");
+                    $("#copyTextClientSecret").removeClass("display-none");
+                }
             } else {
-                asShowMainMessage(getAspitMessage(resultCode));
+                //レイヤを初期化して表示
+                aspit.openLayer(xLayerLevel);
+                if (resultCode === CODE_NO_RECORD) {
+                    asShowLayerMessageUpdateLayer("クライアントIDが存在しませんでした。");
+                } else {
+                    asShowLayerMessageUpdateLayer(getAspitMessage(resultCode));
+                }
             }
         }
         , error: () => {

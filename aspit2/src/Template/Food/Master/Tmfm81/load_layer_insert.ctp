@@ -99,7 +99,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientId_loadLayer"></span>
-                            <span id="copyTextClientId" class="copyText text-button command-button"
+                            <span id="copyTextClientId" class="copyText text-button command-button display-none"
                                   data-client-id="">コピー</span>
                         </div>
                     </td>
@@ -111,7 +111,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientSecret_loadLayer"></span>
-                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                            <span id="copyTextClientSecret" class="copyText text-button command-button display-none"
                                   data-client-secret="">コピー</span>
                         </div>
                     </td>
@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_apiUserId_loadLayer"></span>
-                            <span id="copyTextApiUserId" class="copyText text-button command-button"
+                            <span id="copyTextApiUserId" class="copyText text-button command-button display-none"
                                   data-api-user-id="">コピー</span>
                         </div>
                     </td>
@@ -147,7 +147,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_apiUserPassword_loadLayer"></span>
-                            <span id="copyTextApiUserPassword" class="copyText text-button command-button"
+                            <span id="copyTextApiUserPassword" class="copyText text-button command-button display-none"
                                   data-api-user-password="">コピー</span>
                         </div>
                     </td>

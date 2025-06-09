@@ -8,6 +8,7 @@ namespace App\Controller\Component;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Controller\WebApi\BaseWebApiController;
 use App\Controller\WebApi\Dao\WebApiAuthDao;
 use Cake\Controller\Component;
@@ -54,7 +55,7 @@ class AspitWebApiAuthComponent extends Component
         $authorization = $controller->getRequest()->getHeaderLine('Authorization');
         if (strpos($authorization, 'Bearer ') !== 0) {
             //認証失敗
-            return $this->createErrorResponse($controller, CODE_AUTHORIZATION_ERROR, 'Bearer error="invalid_token"');
+            return $this->createErrorResponse($controller, CODE_AUTHENTICATION_ERROR, 'Bearer error="invalid_token"');
         }
 
         try {
@@ -84,17 +85,32 @@ class AspitWebApiAuthComponent extends Component
                 }
             }
 
+            //APIコール回数上限チェック
+            if (!$dao->selectValidateAPICallCount($accessData['クライアントID'], $accessData['APIユーザID'], $accessData['APIコール回数単位分数'], $accessData['APIコール回数上限'])) {
+                //上限超過
+                $controller->disableAutoRender();
+                $controller->response = $controller->response->withType('application/json')
+                    ->withStatus(429)
+                    ->withStringBody(json_encode(['messages' => [getAspitMessage(CODE_TOO_MANY_REQUESTS)]], JSON_UNESCAPED_UNICODE));
+                return $controller->response;
+            }
+
             //APIコール最終日時の更新
-            $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID']);
+            $dao->updateLastAccessTime($accessData['クライアントID'], $accessData['APIユーザID'], $controller->getRequest()->getRequestTarget());
             // 正常終了
             return null;
         } catch (Throwable $e) {
             //DBエラー等
             $logger->error('アクセストークン認証エラー', $e);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
             $controller->disableAutoRender();
             $controller->response = $controller->response->withType('application/json')
                 ->withStatus(500)
-                ->withStringBody(json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE));
+                ->withStringBody(json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE));
             return $controller->response;
         }
     }

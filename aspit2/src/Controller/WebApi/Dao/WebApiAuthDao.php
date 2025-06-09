@@ -9,6 +9,7 @@ namespace App\Controller\WebApi\Dao;
 //インポート
 use App\Common\Dao\BaseAspitDao;
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 
@@ -42,6 +43,8 @@ SELECT
 ,[M_APIユーザ].[APIユーザID]
 ,[M_APIユーザ].[ComCode]
 ,[M_APIユーザ].[FcMode]
+,[M_APIユーザ].[APIコール回数単位分数]
+,[M_APIユーザ].[APIコール回数上限]
  FROM [Z_APIアクセストークン] WITH(NOLOCK)
  INNER JOIN [M_APIクライアント] WITH(NOLOCK)
  ON [M_APIクライアント].[クライアントID] = [Z_APIアクセストークン].[クライアントID]
@@ -91,14 +94,61 @@ SQL;
     }
 
     /**
-     * [M_APIユーザ].[APIコール最終日時]と[M_APIクライアント].[APIコール最終日時]の更新処理。
+     * APIコール回数上限チェック処理。
      *
      * @param string $clientId  クライアントID
      * @param string $apiUserId APIユーザID
+     * @param string $minute    [M_APIユーザ].[APIコール回数単位分数]
+     * @param string $limit     [M_APIユーザ].[APIコール回数上限]
+     * @return bool OK（上限未満）の場合true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateLastAccessTime(string $clientId, string $apiUserId)
+    public function selectValidateAPICallCount(string $clientId, string $apiUserId, string $minute, string $limit): bool
     {
+        //SQL構築
+        $sql = <<<SQL
+SELECT COUNT(*) FROM [L_WebAPIユーザ使用履歴] WITH(NOLOCK)
+ WHERE [クライアントID] = :clientId
+ AND [APIユーザID] = :apiUserId
+ AND [APIコール日時] > DATEADD(MINUTE, -1 * :minute, GETDATE())
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+        $stmt->bindIntValue('minute', $minute);
+        try {
+            //数値型単一項目取得
+            return $stmt->selectCaluculateFirst() < (int)$limit;
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
+    }
+
+    /**
+     * [L_WebAPIユーザ使用履歴]の登録と[M_APIユーザ].[APIコール最終日時]と[M_APIクライアント].[APIコール最終日時]の更新処理。
+     *
+     * @param string $clientId      クライアントID
+     * @param string $apiUserId     APIユーザID
+     * @param string $requestTarget リクエストターゲット
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function updateLastAccessTime(string $clientId, string $apiUserId, string $requestTarget)
+    {
+        //[L_WebAPIユーザ使用履歴]の登録
+        $sql = <<<SQL
+INSERT INTO [L_WebAPIユーザ使用履歴]
+    ([クライアントID],[APIユーザID],[REMOTE_ADDR],[RequestTarget])
+VALUES
+    (:clientId, :apiUserId, :remoteAddr, CONVERT(varchar(200), :requestTarget))
+SQL;
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        $stmt->bindStrValue('apiUserId', $apiUserId);
+        $stmt->bindStrValue('remoteAddr', env('REMOTE_ADDR'));
+        $stmt->bindStrValue('requestTarget', $requestTarget);
+        $stmt->executeSql();
+
         //[M_APIユーザ].[APIコール最終日時]の更新
         $sql = 'UPDATE [M_APIユーザ] SET [APIコール最終日時] = GETDATE() WHERE [クライアントID] = :clientId AND [APIユーザID] = :apiUserId';
         $stmt = $this->prepare($sql);
@@ -213,7 +263,7 @@ SELECT [APIユーザID] FROM [Z_APIリフレッシュトークン]
  WHERE [クライアントID] = :clientId
  AND [リフレッシュトークン] = :refreshToken
  AND [有効期限日時] >= GETDATE()
- AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[利用停止フラグ] = 0)
+ AND EXISTS (SELECT * FROM [M_APIユーザ] WHERE [M_APIユーザ].[クライアントID] = [Z_APIリフレッシュトークン].[クライアントID] AND [M_APIユーザ].[APIユーザID] = [Z_APIリフレッシュトークン].[APIユーザID] AND [M_APIユーザ].[利用停止フラグ] = 0)
 SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

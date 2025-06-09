@@ -22,7 +22,7 @@ use App\Common\Item\PagingItem;
  *
  *
  * @category DataAccessObject
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 class Tmfm80Dao extends BaseAspitFoodDao
 {
@@ -99,7 +99,6 @@ INSERT INTO [WM_APIクライアントマスタ]
 ,[AspitID]
 ,[クライアントID]
 ,[クライアント名称]
-,[クライアントシークレット]
 ,[利用者区分]
 ,[利用停止フラグ]
 ,[APIコール最終日時]
@@ -109,7 +108,6 @@ SELECT
 ,:aspitId AS [AspitID]
 ,[クライアントID]
 ,[クライアント名称]
-,[クライアントシークレット]
 ,[利用者区分]
 ,[利用停止フラグ]
 ,[APIコール最終日時]
@@ -283,11 +281,12 @@ SQL;
      * 画面表示用データ取得処理。
      *
      *
-     * @param array $criteria 検索条件（画面からのリクエストデータ）
+     * @param string $clientId クライアントID
      * @return array 設定リスト
+     * @throws AspitNoRecordException データ無し時
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectClientDetail(array $criteria): array
+    public function selectClientDetail(string $clientId): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -307,13 +306,9 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('clientId', $criteria['clientId']);
+        $stmt->bindStrValue('clientId', $clientId);
 
-        try {
-            return $stmt->selectFirstRow();
-        } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
-        }
+        return $stmt->selectFirstRow();
     }
 
     /**
@@ -489,10 +484,9 @@ SQL;
      *
      * @param array  $requestData    画面からのリクエストデータ
      * @param string $updateDateTime 更新日付
-     * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateRecordClientSecret(array $requestData, string $updateDateTime): int
+    public function updateRecordClientSecret(array $requestData, string $updateDateTime)
     {
         //SQL構築
         $sql = <<<SQL
@@ -509,7 +503,37 @@ SQL;
         $stmt->bindStrValue('updateDateTime', $updateDateTime);
         $stmt->bindStrValue('clientId', $requestData['clientId']);
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
+    }
+
+    /**
+     * [Z_APIアクセストークン],[Z_APIリフレッシュトークン]の削除処理。
+     *
+     *
+     * @param string $clientId クライアントID
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function deleteAccessTokenAndRefreshToken(string $clientId)
+    {
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIアクセストークン] WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        //更新処理
+        $stmt->executeSql();
+
+        //SQL構築
+        $sql = <<<SQL
+DELETE FROM [Z_APIリフレッシュトークン] WHERE [クライアントID] = :clientId
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('clientId', $clientId);
+        //更新処理
+        $stmt->executeSql();
     }
 
     /**
@@ -602,12 +626,13 @@ SQL;
      * [M_APIクライアント]存在チェック。
      *
      *
-     * @param array $requestData 画面からのリクエストデータ
-     * @param bool  $tableLock   true:テーブルロック有 false:テーブルロック無
+     * @param array $requestData    画面からのリクエストデータ
+     * @param bool  $tableLock      true:テーブルロック有 false:テーブルロック無
+     * @param bool  $clientIdFilter true:絞り込み条件にクライアントID追加
      * @return bool
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsAPIClient(array $requestData, bool $tableLock): bool
+    public function selectExistsAPIClient(array $requestData, bool $tableLock, bool $clientIdFilter): bool
     {
         if ($tableLock) {
             //テーブルロック
@@ -621,10 +646,17 @@ SELECT TOP 1 *
  FROM [M_APIクライアント]
 WHERE [クライアント名称] = :clientName
 SQL;
-        //プリペアドステートメント
+        if ($clientIdFilter) {
+            $sql .= <<<SQL_PARTS
+ AND [クライアントID] <> :clientId
+SQL_PARTS;
+        }
         $stmt = $this->prepare($sql);
+        //プリペアドステートメント
         $stmt->bindStrValue('clientName', $requestData['clientName']);
-
+        if ($clientIdFilter) {
+            $stmt->bindStrValue('clientId', $requestData['clientId']);
+        }
         return $stmt->selectExistData();
     }
 

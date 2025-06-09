@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var string        $userType
  * @var array         $dataList
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 ?>
 
@@ -123,7 +123,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientId_loadLayer"></span>
-                            <span id="copyTextClientId" class="copyText text-button command-button"
+                            <span id="copyTextClientId" class="copyText text-button command-button display-none"
                                   data-client-id="">コピー</span>
                         </div>
                     </td>
@@ -135,7 +135,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientSecret_loadLayer"></span>
-                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                            <span id="copyTextClientSecret" class="copyText text-button command-button display-none"
                                   data-client-secret="">コピー</span>
                         </div>
                     </td>

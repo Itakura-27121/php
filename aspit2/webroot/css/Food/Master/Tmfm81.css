@@ -5,8 +5,6 @@
  * @version  Rev 25.5.27  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -47,7 +45,6 @@
 
 #detailTable_loadMeisai {
     width: 1000px;
-    /*table.detail-table 指定*/
 }
 
 #detailTable_loadMeisai tbody td {
@@ -96,7 +93,6 @@
 }
 
 #criteriaTable_loadLayerInsert span {
-    display: inline-block;
     margin: 5px;
 }
 

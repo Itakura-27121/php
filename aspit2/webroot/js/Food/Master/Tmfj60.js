@@ -519,7 +519,12 @@ function afValidate_itemSelectForm() {
         if ($("#hidMeisaiDeletedFlg_" + xIdx).val() === "1") {
             continue;
         }
-        if (!aspit.validateNumericCode0($("#itemOrder_" + xIdx), "項目順", 4)) {
+        let $itemOrder = $("#itemOrder_" + xIdx);
+        // 削除された行のインデックスをスキップ
+        if ($itemOrder.length === 0) {
+            continue;
+        }
+        if (!aspit.validateNumericCode0($itemOrder, "項目順", 4)) {
             return false;
         }
     }

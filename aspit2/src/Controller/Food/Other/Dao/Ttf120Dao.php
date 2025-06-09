@@ -22,8 +22,6 @@ use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\ConfigurePdfDao;
-use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-use DateTimeImmutable;
 
 
 /**
@@ -56,25 +54,32 @@ class Ttf120Dao extends BaseAspitFoodDao
     //region index等での利用を想定したサンプルメソッド群
 
     /**
-     * 店舗リストの存在チェック処理。
+     * 企業仕入先マスタの存在チェック処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param array $criteria 検索条件
      * @return bool
      * @throws AspitException DBエラー発生時
      */
-    public function selectExistTenpoList(array $criteria): bool
+    public function selectExistKigyoShiiresaki(): bool
     {
-        //TODO: このサンプルのようにＤＡＯから他のＤＡＯのメソッドを呼んでもよい。
-        $dao = new SelectboxTenpoDao($this->info);
-        return $dao->selectExistList($criteria);
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ *
+  FROM [M_企業仕入先] WITH(NOLOCK)
+ WHERE [仕入先CD] = :shiiresakiCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        return $stmt->selectExistData();
     }
 
     /**
      * 設定リストの取得処理。
      *
      * TODO: 使用しない場合サンプルメソッドは削除すること
+     * TODO: 仕入先担当者セレクトボックスように使用するかもしれないため、残しておく
      *
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
@@ -131,42 +136,11 @@ SQL;
     }
     //endregion
 
-    //region getメソッドでの利用を想定したサンプルメソッド
-    /**
-     * DBシステム日時の取得処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @return DateTimeImmutable DBシステム日時
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    public function selectDatabaseTime(): DateTimeImmutable
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- FORMAT(GETDATE(), 'yyyy/MM/dd HH:mm:ss.fff') AS currentDateTime
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-
-        try {
-            //単一項目取得
-            return date_create_immutable($stmt->selectFirstData());
-        } catch (AspitNoRecordException $e) {
-            //TODO: あり得ないパターンのAspitNoRecordExceptionはAspitDatabaseUnexpectedExceptionを投げるようにするとよい
-            throw new AspitDatabaseUnexpectedException();
-        }
-    }
-    //endregion
-
     //region ワークテーブルの操作関連のサンプルメソッド群
     /**
      * ワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -176,25 +150,21 @@ SQL;
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $rowCount = $this->insertWorkByCriteria($createDateTime, $criteria);
-        //行番号の更新
-        $this->updateWorkRowNumber($createDateTime);
-        return $rowCount;
+        return $this->insertWorkByCriteria($createDateTime, $criteria);
     }
 
     /**
      * ワークテーブル事前削除
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function deleteWorkTable(string $createDateTime)
     {
         //SQL構築
         $sql = <<<SQL
-DELETE FROM [WZ_PHPプロトタイプ用]
+DELETE FROM [WTM_得意先特別条件承認担当者変更]
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
 SQL;
@@ -209,9 +179,8 @@ SQL;
     /**
      * 検索条件指定によるワークテーブル登録処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
      * @throws AspitDatabaseException DBエラー発生時
@@ -220,36 +189,57 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-INSERT INTO [WZ_PHPプロトタイプ用]
+INSERT INTO [WTM_得意先特別条件承認担当者変更]
 ([作成日時]
 ,[AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+,[行番号]
+,[ステータスCD]
+,[企業名]
+,[店舗名]
+,[企業担当者名]
+,[仕入先担当者]
+,[変更後仕入先担当者CD]
+,[申請No]
+,[枝番]
+,[依頼日]
+,[回答希望日]
+,[得意先名]
+,[商品名]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
-,[プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
- FROM [Z_プロトタイプ用] WITH(NOLOCK)
- WHERE [プロトタイプCD] > 0
+,ROW_NUMBER() OVER(ORDER BY [回答希望日]) AS [行番号]
+,[ステータスCD]
+,[M_企業].[企業名称]
+,[M_店舗].[店舗名称]
+,[企業担当者] AS [企業担当者名]
+,[M_ユーザ].[ﾕｰｻﾞ名] AS [仕入先担当者]
+,0 AS [変更後仕入先担当者CD]
+,[申請No]
+,[枝番]
+,[依頼日]
+,[回答希望日]
+,[得意先名]
+,[商品名]
+ FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
+ INNER JOIN [M_企業] WITH(NOLOCK)
+ ON  [M_企業].企業CD = [T_WF].企業CD
+ INNER JOIN [M_店舗] WITH(NOLOCK)
+ ON  [M_店舗].企業CD = [T_WF].企業CD
+ AND [M_店舗].店舗CD = [T_WF].店舗CD
+ LEFT JOIN [M_ユーザ] WITH(NOLOCK)
+ ON  [M_ユーザ].企業CD = [T_WF].仕入先CD
+ AND [M_ユーザ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
+ WHERE [仕入先CD] = :shiiresakiCode
 SQL;
         //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
+        $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+
+        //TODO: 行番号見直し必須・M_ユーザの紐づき確認
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -257,59 +247,135 @@ SQL;
         //---------------------------------------------------------
 
         //--------------------
-        // コード
+        // 表示順
         //--------------------
-        $protoCodeList = [];
-        switch ($criteria['protoCodeMethod']) {
-            case CodeMethod::VALUE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] = :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
+        switch ($criteria['displayOrder']) {
+            case '2':
+                $replace = 'ORDER BY [依頼日]';
                 break;
-            case CodeMethod::MULTIPLE:
-                if ($this->notEmpty($criteria['protoCodeList'])) {
-                    $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
-                }
-                if ($protoCodeList) {
-                    $parameterList = [];
-                    for ($idx = 0; $idx < count($protoCodeList); $idx++) {
-                        $parameter = 'protoCode_' . str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
-                        $parameterList[] = ':' . $parameter;
-                        $parameterInfoList->addIntValue($parameter, $protoCodeList[$idx]);
-                    }
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] IN (' . implode(',', $parameterList) . ')';
-                }
+            case '3':
+                $replace = 'ORDER BY [申請No]';
                 break;
-            case CodeMethod::FORWARD_MATCH:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] LIKE :protoCodeLike';
-                    //TODO: 前方一致検索では formatToForwardMatch() を使うこと
-                    $protoCodeLike = $this->formatToForwardMatch($criteria['protoCodeFrom']);
-                    $parameterInfoList->addStrValue('protoCodeLike', $protoCodeLike);
-                }
+            case '4':
+                //TODO:担当者＝仕入先担当者であっているか確認する
+                $replace = 'ORDER BY [仕入先担当者]';
                 break;
-            case CodeMethod::RANGE:
-                if ($this->notEmpty($criteria['protoCodeFrom'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] >= :protoCodeFrom';
-                    $parameterInfoList->addIntValue('protoCodeFrom', $criteria['protoCodeFrom']);
-                }
-                if ($this->notEmpty($criteria['protoCodeTo'])) {
-                    $sql .= ' AND [Z_プロトタイプ用].[プロトタイプCD] <= :protoCodeTo';
-                    $parameterInfoList->addIntValue('protoCodeTo', $criteria['protoCodeTo']);
-                }
+            default:
+                $replace = 'ORDER BY [回答希望日]';
                 break;
+        }
+        $sql = str_replace('ORDER BY [回答希望日]', $replace, $sql);
+
+        //--------------------
+        // 依頼日
+        //--------------------
+        if ($criteria['isShowRequestedDateMethod'] === '1') {
+            $sql .= ' AND [T_WF].[依頼日] BETWEEN :requestedDateFrom AND :requestedDateTo';
+            $parameterInfoList->addStrValue('requestedDateFrom', $criteria['requestedDateFrom']);
+            $parameterInfoList->addStrValue('requestedDateTo', $criteria['requestedDateTo']);
         }
 
         //--------------------
-        // 名称
+        // 回答希望日
         //--------------------
-        if ($this->notEmpty($criteria['protoName'])) {
-            $sql .= ' AND [Z_プロトタイプ用].[プロトタイプ名称] like :protoName';
-            //TODO: あいまい検索では formatToFuzzySearch() を使うこと
-            $protoNameLike = $this->formatToFuzzySearch($criteria['protoName']);
-            $parameterInfoList->addStrValue('protoName', $protoNameLike);
+        if ($criteria['isShowResponseDateMethod'] === '1') {
+            $sql .= ' AND [T_WF].[回答希望日] BETWEEN :responseDateFrom AND :responseDateTo';
+            $parameterInfoList->addStrValue('responseDateFrom', $criteria['responseDateFrom']);
+            $parameterInfoList->addStrValue('responseDateTo', $criteria['responseDateTo']);
         }
+
+        //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo'] !== '0') {
+            //企業名指定あり時
+            $sql .= ' AND [T_WF].[企業CD] = :kigyoCode';
+            $parameterInfoList->addIntValue('kigyoCode', $criteria['kigyo']);
+        }
+
+        //--------------------
+        // 店舗名
+        //--------------------
+        $tenpoList = $criteria['tenpo'];
+        if ($tenpoList && !in_array('0', $tenpoList)) {
+            //店舗指定あり時
+            $sqlPartsList = [];
+            for ($idx = 0; $idx < count($tenpoList); $idx++) {
+                $suffix = str_pad((string)$idx, 3, '0', STR_PAD_LEFT);
+                $sqlPartsList[] = ":tenpoCode_$suffix";
+                $parameterInfoList->addIntValue("tenpoCode_$suffix", $tenpoList[$idx]);
+            }
+            $sql .= ' AND [T_WF].[店舗CD] IN (' . implode(', ', $sqlPartsList) . ')';
+        }
+
+        //--------------------
+        // 企業担当者
+        //--------------------
+        if ($this->notEmpty($criteria['kigyoRepresentative'])) {
+            //企業担当者入力あり時
+            $sql .= ' AND [T_WF].[企業担当者] Like :kigyoRepresentative';
+            $parameterInfoList->addStrValue('kigyoRepresentative', $this->formatToFuzzySearch($criteria['kigyoRepresentative']));
+        }
+
+        //--------------------
+        // 仕入先担当者
+        //--------------------
+        // TODO:仕様確定後コメントアウト外す
+//        if ($criteria['shiiresakiRepresentative'] !== '0') {
+//            //仕入先担当者指定あり時
+//            $sql .= ' AND [T_WF].[仕入先担当者CD] = :shiiresakiRepresentative';
+//            $parameterInfoList->addIntValue('shiiresakiRepresentative', $criteria['shiiresakiRepresentative']);
+//        }
+
+        //--------------------
+        // 得意先
+        //--------------------
+        if ($this->notEmpty($criteria['regularClientCode'])) {
+            //得意先CD入力あり時
+            $sql .= ' AND [T_WF].[得意先コード] = :regularClientCode';
+            $parameterInfoList->addIntValue('regularClientCode', $criteria['regularClientCode']);
+        }
+        if ($this->notEmpty($criteria['regularClientName'])) {
+            //得意先名入力あり時
+            $sql .= ' AND [T_WF].[得意先名] Like :regularClientName';
+            $parameterInfoList->addStrValue('regularClientName', $this->formatToFuzzySearch($criteria['regularClientName']));
+        }
+
+        //--------------------
+        // 商品
+        //--------------------
+        if ($this->notEmpty($criteria['productCode'])) {
+            //商品CD入力あり時
+            $sql .= ' AND [T_WF].[商品コード] = :productCode';
+            $parameterInfoList->addIntValue('productCode', $criteria['productCode']);
+        }
+        if ($this->notEmpty($criteria['productName'])) {
+            //商品名入力あり時
+            $sql .= ' AND [T_WF].[商品名] Like :productName';
+            $parameterInfoList->addStrValue('productName', $this->formatToFuzzySearch($criteria['productName']));
+        }
+
+        //--------------------
+        // 申請No
+        //--------------------
+        if ($this->notEmpty($criteria['applicationNo'])) {
+            //商品CD入力あり時
+            $sql .= ' AND [T_WF].[申請No] = :applicationNo';
+            $parameterInfoList->addIntValue('applicationNo', $criteria['applicationNo']);
+        }
+
+        //--------------------
+        // 状態
+        // 1：未割当、2：未確認、3：確認中、4：承認待ち、5：完了
+        //--------------------
+        $statusCodeList = [];
+        if ($criteria['noAssignee'] === '1') $statusCodeList[] = 1; //1:未割当
+        if ($criteria['notChecked'] === '1') $statusCodeList[] = 2; //2:未確認
+        if ($criteria['checking'] === '1') $statusCodeList[] = 3; //3:確認中
+        if ($criteria['waitingApproval'] === '1') $statusCodeList[] = 4; //4:承認待ち
+        if ($criteria['complete'] === '1') $statusCodeList[] = 5; //5:完了
+        $sql .= ' AND [T_WF].[ステータスCD] IN (' . implode(', ', $statusCodeList) . ')';
+
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
@@ -318,49 +384,10 @@ SQL;
     }
 
     /**
-     * ワークテーブルの行番号更新処理。
-     *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: 並び替えを動的に変更する場合、このメソッドに引数を増やして対応することを想定
-     *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function updateWorkRowNumber(string $createDateTime)
-    {
-        //SQL構築
-        $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [行番号] = TMP.行番号
- FROM
-(SELECT
- [WZ_PHPプロトタイプ用].[作成日時]
-,[WZ_PHPプロトタイプ用].[AspitID]
-,[WZ_PHPプロトタイプ用].[プロトタイプCD]
-,ROW_NUMBER() OVER (ORDER BY [WZ_PHPプロトタイプ用].[プロトタイプCD]) AS 行番号
- FROM [WZ_PHPプロトタイプ用]
- WHERE [WZ_PHPプロトタイプ用].[作成日時] = :createDateTime
- AND [WZ_PHPプロトタイプ用].[AspitID] = :aspitId
-) AS TMP
- WHERE TMP.[作成日時] = [WZ_PHPプロトタイプ用].[作成日時]
- AND TMP.[AspitID] = [WZ_PHPプロトタイプ用].[AspitID]
- AND TMP.[プロトタイプCD] = [WZ_PHPプロトタイプ用].[プロトタイプCD]
-SQL;
-
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $createDateTime);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        //更新処理
-        $stmt->executeSql();
-    }
-
-    /**
      * ページ遷移や更新要求のリクエストによるワークテーブル更新処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param array  $requestData    画面からのリクエストデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -368,16 +395,12 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-UPDATE [WZ_PHPプロトタイプ用] SET
- [プロトタイプ名称] = :name
-,[プロトタイプ区分] = :kubun
-,[プロトタイプ数量] = :amount
-,[プロトタイプ倍率] = :rate
-,[プロトタイプファイル名] = :fileName
-,[削除フラグ] = :deleteFlag
+UPDATE [WTM_得意先特別条件承認担当者変更] SET
+ [変更後仕入先担当者CD] = :personCode
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
- AND [プロトタイプCD] = :code
+ AND [申請No] = :applicationNo
+ AND [枝番] = :subNo
 SQL;
         if (array_key_exists('key', $requestData)) {
             $maxKey = (int)$requestData['key'];
@@ -385,40 +408,29 @@ SQL;
                 //行番号の情報があるレコードを１行ずつ更新する
                 //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'code_' . $key       => '',
-                    'name_' . $key       => '',
-                    'kubun_' . $key      => 0,
-                    'amount_' . $key     => 0,
-                    'rate_' . $key       => 0,
-                    'fileName_' . $key   => '',
-                    'deleteFlag_' . $key => 0,
+                    'shiiresakiRepresentativeLoadMeisai_' . $key => '0',
+                    'applicationNo_' . $key                      => '0',
+                    'subNo_' . $key                              => '0',
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
-                    //プリペアドステートメント
-                    $stmt = $this->prepare($sql);
-                    $stmt->bindStrValue('createDateTime', $createDateTime);
-                    $stmt->bindStrValue('aspitId', $this->getAspitID());
-                    $stmt->bindIntValue('code', $requestData['code_' . $key]);
-                    $stmt->bindStrValue('name', $requestData['name_' . $key]);
-                    $stmt->bindIntValue('kubun', $requestData['kubun_' . $key]);
-                    $stmt->bindIntValue('amount', $requestData['amount_' . $key]);
-                    $stmt->bindDecValue('rate', $requestData['rate_' . $key]);
-                    $stmt->bindStrValue('fileName', $requestData['fileName_' . $key]);
-                    $stmt->bindBoolValue('deleteFlag', ($requestData['deleteFlag_' . $key] === '1'));
-                    //更新処理
-                    $stmt->executeSql();
-                }
+                //プリペアドステートメント
+                $stmt = $this->prepare($sql);
+                $stmt->bindStrValue('createDateTime', $createDateTime);
+                $stmt->bindStrValue('aspitId', $this->getAspitID());
+                $stmt->bindIntValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
+                $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
+                $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
+                //更新処理
+                $stmt->executeSql();
             }
         }
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]レコード取得処理（ページネーションあり）。
+     * [WTM_得意先特別条件承認担当者変更]レコード取得処理（ページネーションあり）。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
      *
-     * @param string     $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
+     * @param string     $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param PagingItem $pagingData     ページネーション用
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
@@ -429,7 +441,7 @@ SQL;
         $sql = <<<SQL
 SELECT
  COUNT(*) AS 件数
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WTM_得意先特別条件承認担当者変更] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] > 0
@@ -451,17 +463,20 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
+ [ステータスCD]
+,[企業名]
+,[店舗名]
+,[企業担当者名]
+,[仕入先担当者]
+,[変更後仕入先担当者CD]
+,[申請No]
+,[枝番]
+,[依頼日]
+,[回答希望日]
+,[得意先名]
+,[商品名]
 ,[行番号]
-,[削除フラグ]
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
+ FROM [WTM_得意先特別条件承認担当者変更] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [行番号] BETWEEN :rowNumberFrom AND :rowNumberTo
@@ -605,13 +620,11 @@ SQL;
     }
 
     /**
-     * [WZ_PHPプロトタイプ用]による[Z_プロトタイプ用]のレコード更新・削除処理。
+     * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新・削除処理。
      *
-     * TODO: 使用しない場合サンプルメソッドは削除すること
-     * TODO: ※MERGE文のサンプルとしてINSERTも書いておく。
      *
-     * @param string $createDateTime [WZ_PHPプロトタイプ用].[作成日時]
-     * @param string $updateDateTime [Z_プロトタイプ用].[更新日付]
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
+     * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -619,52 +632,16 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-MERGE INTO [Z_プロトタイプ用] USING
-(SELECT
- [プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[削除フラグ]
-,:logonUserId AS ﾕｰｻﾞID
-,:updateDateTime AS 更新日付
- FROM [WZ_PHPプロトタイプ用] WITH(NOLOCK)
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
-) AS TMP
- ON TMP.[プロトタイプCD] = [Z_プロトタイプ用].[プロトタイプCD]
- WHEN MATCHED AND [削除フラグ] = 1 THEN
- DELETE
- WHEN MATCHED AND [削除フラグ] = 0 THEN
- UPDATE SET
- [プロトタイプ名称] = TMP.[プロトタイプ名称]
-,[プロトタイプ区分] = TMP.[プロトタイプ区分]
-,[プロトタイプ数量] = TMP.[プロトタイプ数量]
-,[プロトタイプ倍率] = TMP.[プロトタイプ倍率]
-,[プロトタイプファイル名] = TMP.[プロトタイプファイル名]
- WHEN NOT MATCHED THEN
- INSERT
-([プロトタイプCD]
-,[プロトタイプ名称]
-,[プロトタイプ区分]
-,[プロトタイプ数量]
-,[プロトタイプ倍率]
-,[プロトタイプファイル名]
-,[ﾕｰｻﾞID]
-,[更新日付]
-)
- VALUES
-(TMP.[プロトタイプCD]
-,TMP.[プロトタイプ名称]
-,TMP.[プロトタイプ区分]
-,TMP.[プロトタイプ数量]
-,TMP.[プロトタイプ倍率]
-,TMP.[プロトタイプファイル名]
-,TMP.[ﾕｰｻﾞID]
-,TMP.[更新日付]
-);
+UPDATE [T_WF_得意先特別条件情報]
+   SET  [ステータスCD] = CASE WHEN [変更後仕入先担当者CD] = 0 THEN WT.ステータスCD ELSE 2 END
+       ,[仕入先担当者CD] = [変更後仕入先担当者CD]
+       ,[ﾕｰｻﾞID] = :logonUserId
+       ,[更新日付] = :updateDateTime
+  FROM [WTM_得意先特別条件承認担当者変更] AS WT
+ WHERE WT.作成日時 = :createDateTime
+   AND WT.AspitID = :aspitId
+   AND [T_WF_得意先特別条件情報].申請No = WT.申請No
+   AND [T_WF_得意先特別条件情報].枝番 = WT.枝番
 SQL;
 
         //プリペアドステートメント
@@ -903,7 +880,7 @@ SQL;
         }
     }
     //endregion
-    
+
     //region kickExePreviewメソッドでの利用を想定したサンプルメソッド
     /**
      * [L_プレビューログF]・[L_プレビュー検索条件F] への登録処理。

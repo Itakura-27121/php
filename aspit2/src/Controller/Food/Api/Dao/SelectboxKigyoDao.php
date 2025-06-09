@@ -36,6 +36,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.10.18 V2A9-98 食の安心情報サービス リニューアル(s-1162) 検索条件に「useSafety」を追加 by 村山
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
  * @version  Rev 24.7.8  V2A9-984 店舗価格マスタの機能追加（s-1291） 検索条件に「fcOwner」「tankaKubunFilter」を追加。 by 中間
+ * @version  Rev 25.5.30  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 高柳
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -250,6 +251,13 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
      *                        ]
+     *                        管理者ユーザログオン時
+     *                        [
+     *                        'codeFrom'                   =>'企業CD(From)',
+     *                        'codeTo'                     =>'企業CD(To)',
+     *                        'name'                       =>'企業名称',
+     *                        'uriageModuleFilter'         =>'0 or 1 (売上モジュール利用企業で絞り込みの場合1)',
+     *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
      * @throws AspitDatabaseException DBエラー発生時
@@ -277,6 +285,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'excludeUnavailable'         => 0,
             'fcOwner'                    => 0,
             'tankaKubunFilter'           => 9,
+            'uriageModuleFilter'         => 0,
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -293,6 +302,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             case UserType::TENPO:
             case UserType::SVR:
                 //OK（Rev 17.7.20に実装）
+            case UserType::ASPIT:
                 break;
             case UserType::SHIIRE:
                 //OK（Rev 18.7.10に実装）
@@ -304,7 +314,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
                 }
                 break;
             default:
-                //他（管理者・メーカー）はサポート無し
+                //他（メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
 
@@ -318,6 +328,11 @@ class SelectboxKigyoDao extends BaseSelectboxDao
         if ($criteria['fcOwner'] === '1') {
             //FCオーナー企業の抽出時は「抽出企業」の部分が邪魔なので別のSQLをベースにする
             return $this->createStatement_fcOwner($criteria);
+        }
+
+        if ($aspitSession->workUserType() === UserType::ASPIT) {
+            //管理者の場合、別のSQLベース
+            return $this->createStatement_administrator($criteria);
         }
 
         //SQL構築
@@ -579,6 +594,75 @@ PARTS;
 
         if ($criteria['baseDate'] !== '') {
             $stmt->bindStrValue('baseDate', $criteria['baseDate']);
+        }
+
+        return $stmt;
+    }
+
+    /**
+     * プリペアドステートメントの作成処理（管理者で企業の抽出時）。
+     *
+     *
+     * @param array $criteria 検索条件
+     *                        [
+     *                        'codeFrom'            =>'企業CD(From)',
+     *                        'codeTo'              =>'企業CD(To)',
+     *                        'name'                =>'企業名称',
+     *                        'uriageModuleFilter'  =>'売上モジュール利用企業で絞りこみ',
+     *                        ]
+     * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function createStatement_administrator(array $criteria): AspitStatement
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_企業].[企業CD]
+,[M_企業].[企業略称]
+,[M_企業].[企業名称]
+ FROM [M_企業] WITH(NOLOCK)
+ WHERE [M_企業].[企業CD] BETWEEN :codeFrom AND :codeTo
+ AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)
+ AND '__uriageModuleFilter__'
+SQL;
+        if ($criteria['name'] === '') {
+            $sql = str_replace(' AND ([M_企業].[企業名称] LIKE :nameLike_01 OR [M_企業].[企業略称] LIKE :nameLike_02)', '', $sql);
+        }
+        // 売上モジュール
+        $search = " AND '__uriageModuleFilter__'";
+        if ($criteria['uriageModuleFilter'] == '1') {
+            $replace = <<<PARTS
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾕｰｻﾞ] WITH(NOLOCK)
+      INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      ON [M_ﾒﾆｭｰ管理].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
+      AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ﾕｰｻﾞ].[ﾕｰｻﾞID]
+      AND EXISTS (
+          SELECT *
+          FROM [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
+          WHERE [ｼｽﾃﾑID] = 1
+          AND [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号] = [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]
+      )
+      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (3,4)
+      AND [M_ﾕｰｻﾞ].[企業CD] = [M_企業].[企業CD]
+  )
+PARTS;
+        } else {
+            $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+        $sql .= ' ORDER BY [M_企業].[企業CD]';
+
+        // プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('codeFrom', $criteria['codeFrom']);
+        $stmt->bindIntValue('codeTo', $criteria['codeTo']);
+        if ($criteria['name'] !== '') {
+            $nameLike = $this->formatToFuzzySearch($criteria['name']);
+            $stmt->bindStrValue('nameLike_01', $nameLike);
+            $stmt->bindStrValue('nameLike_02', $nameLike);
         }
 
         return $stmt;

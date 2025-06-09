@@ -8,6 +8,7 @@ namespace App\Controller\WebApi\Sales;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitWebApiException;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\DailyDao;
@@ -45,7 +46,7 @@ class DailyController extends BaseSalesController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
+        $this->logger->debug('DailyController->index : GET DATA＝' . var_export($requestData, true));
 
         try {
             //日報データの取得メイン
@@ -62,7 +63,12 @@ class DailyController extends BaseSalesController
             //DBエラー等
             $this->logger->error('DailyController->index：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却
@@ -99,7 +105,12 @@ class DailyController extends BaseSalesController
             //DBエラー等
             $this->logger->error('DailyController->count：サーバ処理エラー', $e);
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却
@@ -123,7 +134,7 @@ class DailyController extends BaseSalesController
         $validators = [
             new NumericValidator('company_code', false, 0, 1, 99999999),
             new NumericValidator('store_code', false, 0, 1, 9999),
-            new NumericValidator('company_store_code', false, 0, 1, 999999999999),
+            new NumericValidator('company_store_code', false, 0, 10001, 999999999999),
             new NumericValidator('fiscal_year_from', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new NumericValidator('fiscal_year_to', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new FiscalMonthStringValidator('fiscal_month_from', false),
@@ -131,6 +142,7 @@ class DailyController extends BaseSalesController
             new DateStringValidator('date_from', false),
             new DateStringValidator('date_to', false),
         ];
+        $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => ''];
         if (!$isCount) {
             $requestData += ['offset' => '0', 'count' => '20'];
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
@@ -170,7 +182,7 @@ class DailyController extends BaseSalesController
     public function version(): Response
     {
         $this->request->allowMethod(['get']);
-        $this->logger->debug('StoreController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
+        $this->logger->debug('DailyController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
 
         $data = ['version' => self::VERSION];
 

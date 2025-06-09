@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Item\PagingItem;
 use App\View\AspitFoodView;
 
@@ -17,55 +16,115 @@ use App\View\AspitFoodView;
  */
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-
+<?php //TODO:コントローラーに記載
+$shiiresakiRepresentative = [
+    0 => '',
+    1 => 'Bさん',
+    2 => 'Cさん'
+] ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
-    <div id="paginationArea_loadMeisai" class="flexbox-flex-start">
-        <div id="loadMeisai_preview" class="pagination-button text-button">データ出力</div>
-        <div class="flexbox-space-between width-full">
-            <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_', 'ページ内'); ?>
-        </div>
+    <div id="bulkSetShiiresakiRepresentative" class="flexbox-flex-start">
+        <span>仕入先担当者一括設定</span>
+        <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', $shiiresakiRepresentative); ?>
+        <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">ページ内一括設定</div>
+    </div>
+    <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_'); ?>
     </div>
     <div id="detailArea_loadMeisai">
         <table id="detailTable_loadMeisai" class="detail-table">
             <thead>
             <tr>
-                <td class="code">コード</td>
-                <td class="name">名称</td>
-                <td class="kubun">区分</td>
-                <td class="amount description">数量<input type="hidden" class="id" value="description_amount"></td>
-                <td class="rate">倍率</td>
-                <td class="file">ファイル名</td>
-                <td class="delete">削除</td>
+                <td class="condition" rowspan="3">状態</td>
+                <td class="kigyo-name">企業名称</td>
+                <td class="shiiresaki-representative-name">仕入先担当者</td>
+                <td class="application-no">申請No</td>
+                <td class="requested-date">依頼日</td>
+                <td class="response-date">回答希望日</td>
+            </tr>
+            <tr>
+                <td class="tenpo-name">店舗名</td>
+                <td class="changed-shiiresaki-representative" rowspan="2">変更後仕入先担当者</td>
+                <td class="regular-client" colspan="3">得意先名</td>
+            </tr>
+            <tr>
+                <td class="kigyo-representative-name">企業担当者名</td>
+                <td class="product-client" colspan="3">商品名</td>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="code">
-                        <span><?= h($row['プロトタイプCD']) ?></span>
-                        <input type="hidden" name="key" value="<?= h($key) ?>"/>
-                        <?= $this->AspitFood->hidden('code_' . $key, ['val' => $row['プロトタイプCD']]); ?>
+                    <td class="condition" rowspan="3">
+                        承認待ち<?php //TODO:後で消す ?>
+                        <?php switch ($row['ステータスCD']) {
+                            case '1': ?>
+                                未割当
+                                <?php break;
+                            case '2': ?>
+                                未確認
+                                <?php break;
+                            case '3': ?>
+                                確認中
+                                <?php break;
+                            case '4': ?>
+                                承認待ち
+                                <?php break;
+                            case '5': ?>
+                                完了
+                                <?php break;
+                        }
+                        ?>
                     </td>
-                    <td class="name">
-                        <?= $this->AspitFood->text('name_' . $key, 30, ['class' => 'width-full', 'val' => $row['プロトタイプ名称']]); ?>
+                    <td class="kigyo-name">
+                        企業名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['企業名']) ?>
                     </td>
-                    <td class="kubun">
-                        <?= $this->AspitFood->radio('kubun_' . $key, ExistsFilter::getList(), ['val' => $row['プロトタイプ区分']]); ?>
+                    <td class="shiiresaki-representative-name">
+                        仕入先担当者（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['仕入先担当者']) ?>
                     </td>
-                    <td class="amount">
-                        <?= $this->AspitFood->text('amount_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ数量']]); ?>
+                    <td class="application-no">
+                        12345678-1<?php //TODO:後で消す ?>
+                        <?= h($row['申請No']) ?>
+                        <?= $this->AspitFood->hidden('applicationNo_' . $key, ['val' => $row['申請No']]); ?>
+                        <?= $this->AspitFood->hidden('subNo_' . $key, ['val' => $row['枝番']]); ?>
                     </td>
-                    <td class="rate">
-                        <?= $this->AspitFood->text('rate_' . $key, 8, ['class' => 'numeric-8', 'val' => $row['プロトタイプ倍率']]); ?>
+                    <td class="requested-date">
+                        2025年05月01日<?php //TODO:後で消す ?>
+                        <?= h($row['依頼日']) ?>
                     </td>
-                    <td class="file">
-                        <?= $this->AspitFood->text('fileName_' . $key, 100, ['class' => 'width-full', 'val' => $row['プロトタイプファイル名']]); ?>
-                    </td>
-                    <td class="delete">
-                        <?= $this->AspitFood->checkbox('deleteFlag_' . $key, ['class' => 'delete', 'checked' => $row['削除フラグ']]); ?>
+                    <td class="response-date">
+                        2025年05月01日<?php //TODO:後で消す ?>
+                        <?= h($row['回答希望日']) ?>
                     </td>
                 </tr>
+                <tr>
+                    <td class="tenpo-name">
+                        店舗名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['店舗名']) ?>
+                    </td>
+                    <td class="changed-shiiresaki-representative" rowspan="2">
+                        <?php //TODO:空白 + 得意先特別条件のモジュールと紐ついてるユーザをセレクトボックスに表示 ?>
+                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentative, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
+                    </td>
+                    <td class="regular-client" colspan="3">
+                        （12345678）得意先名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['得意先名']) ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="kigyo-representative-name">
+                        企業担当者名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['企業担当者名']) ?>
+                    </td>
+                    <td class="product-client" colspan="3">
+                        （12345678）商品名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
+                        <?= h($row['商品名']) ?>
+                    </td>
+                </tr>
+                <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
             <?php endforeach; ?>
             </tbody>
         </table>
@@ -102,6 +161,9 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 
