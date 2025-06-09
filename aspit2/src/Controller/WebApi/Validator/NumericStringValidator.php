@@ -64,7 +64,7 @@ class NumericStringValidator extends WebApiValidator
         if ($this->maxLength > 0) {
             // 最大長検査
             if (strlen($value) > $this->maxLength) {
-                return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, $this->name, "半角{$this->maxLength}文字");
+                return getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, $this->name, "半角数字{$this->maxLength}文字");
             }
         }
 
