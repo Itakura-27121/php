@@ -124,7 +124,7 @@ class ByMenuController extends BaseSalesController
         $validators = [
             new NumericValidator('company_code', false, 0, 1, 99999999),
             new NumericValidator('store_code', false, 0, 1, 9999),
-            new NumericValidator('company_store_code', false, 0, 1, 999999999999),
+            new NumericValidator('company_store_code', false, 0, 10001, 999999999999),
             new NumericValidator('fiscal_year_from', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new NumericValidator('fiscal_year_to', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new FiscalMonthStringValidator('fiscal_month_from', false),
@@ -172,6 +172,7 @@ class ByMenuController extends BaseSalesController
                 return '';
             }),
         ];
+        $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => '', 'menu_group_code' => [], 'menu_department_code' => [], 'menu_classification_1_code' => [], 'menu_classification_2_code' => [], 'menu_code' => [], 'menu_code_forward_match' => '', 'menu_code_from' => '', 'menu_code_to' => '', 'menu_name' => '', 'with_classification' => ''];
         if (!$isCount) {
             $requestData += ['offset' => '0', 'count' => '20'];
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
@@ -208,14 +209,14 @@ class ByMenuController extends BaseSalesController
     /**
      * WebAPIの動作確認用API。
      *
-     * URL:/ASPIT_BASE/webapi/sales/daily/version と対応。
+     * URL:/ASPIT_BASE/webapi/sales/by-menu/version と対応。
      *
      * @return Response
      */
     public function version(): Response
     {
         $this->request->allowMethod(['get']);
-        $this->logger->debug('StoreController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
+        $this->logger->debug('ByMenuController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
 
         $data = ['version' => self::VERSION];
 
