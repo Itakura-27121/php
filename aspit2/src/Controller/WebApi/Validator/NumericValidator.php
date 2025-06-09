@@ -22,7 +22,7 @@ class NumericValidator extends WebApiValidator
     private $decDigit;
     /** @var int 最小値 */
     private $minValue;
-    /** @var int 最大長 */
+    /** @var int 最大値 */
     private $maxValue;
 
     /**
