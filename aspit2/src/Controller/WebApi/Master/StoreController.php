@@ -8,6 +8,7 @@ namespace App\Controller\WebApi\Master;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Master\Dao\StoreDao;
 use App\Controller\WebApi\Validator\DateStringValidator;
@@ -64,7 +65,12 @@ class StoreController extends BaseMasterController
         } catch (Throwable $e) {
             //DBエラー
             $statusCode = 500;
-            $stringBody = json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
 
         //JSONで結果返却

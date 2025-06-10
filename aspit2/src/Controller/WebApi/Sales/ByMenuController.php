@@ -14,6 +14,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\ByMenuDao;
 use App\Controller\WebApi\Validator\DateStringValidator;
 use App\Controller\WebApi\Validator\FiscalMonthStringValidator;
+use App\Controller\WebApi\Validator\NumericStringValidator;
 use App\Controller\WebApi\Validator\NumericValidator;
 use App\Controller\WebApi\Validator\StringValidator;
 use App\Controller\WebApi\Validator\WebApiValidator;
@@ -135,7 +136,7 @@ class ByMenuController extends BaseSalesController
         $validators = [
             new NumericValidator('company_code', false, 0, 1, 99999999),
             new NumericValidator('store_code', false, 0, 1, 9999),
-            new NumericValidator('company_store_code', false, 0, 10001, 999999999999),
+            new NumericStringValidator('company_store_code', false, 12),
             new NumericValidator('fiscal_year_from', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new NumericValidator('fiscal_year_to', false, 0, intval(DateTimeUtility::MIN_YEAR), intval(DateTimeUtility::MAX_YEAR)),
             new FiscalMonthStringValidator('fiscal_month_from', false),
