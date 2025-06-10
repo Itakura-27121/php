@@ -67,7 +67,7 @@ class DateStringValidator extends WebApiValidator
 
         //日付妥当性検査（※yyyy/MM/ddフォーマット固定）
         $date = date_create_immutable($value);
-        if ($value !== $date->format('Y/m/d')) {
+        if ($date === false || $value !== $date->format('Y/m/d')) {
             return getAspitMessage(CODE_VALIDATE_NOT_A_DATE, $this->name);
         }
 
