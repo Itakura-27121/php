@@ -292,7 +292,7 @@ SQL;
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
             WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
               AND (
-                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別ﾒA_日別時間別ﾒﾆｭｰFﾆｭｰF].[業態CD])
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = (SELECT T_SUB.[業態CD] FROM [M_店舗] AS T_SUB WITH(NOLOCK) WHERE T_SUB.[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD] AND T_SUB.[店舗CD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD]))
                 OR
                 ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD])
               )
@@ -318,7 +318,7 @@ SQL;
             SELECT * FROM [M_ﾒﾆｭｰ分類選択] WITH(NOLOCK)
             WHERE [M_ﾒﾆｭｰ分類選択].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
               AND (
-                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別時間別ﾒﾆｭｰF].[業態CD])
+                ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 2) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = (SELECT T_SUB.[業態CD] FROM [M_店舗] AS T_SUB WITH(NOLOCK) WHERE T_SUB.[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD] AND T_SUB.[店舗CD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD]))
                 OR
                 ([M_ﾒﾆｭｰ分類選択].[Key区分] IN (0, 1) AND [M_ﾒﾆｭｰ分類選択].[KeyCD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD])
               )
@@ -387,7 +387,7 @@ SQL;
             foreach ([1, 2] as $index) {
                 $sql = <<<SQL
 SELECT
-[ﾒﾆｭｰ分類CD] AS code,
+[ﾒﾆｭｰ分類CD] AS code
 ,[ﾒﾆｭｰ分類名称] AS name
 FROM [M_ﾒﾆｭｰ分類] WITH(NOLOCK)
 WHERE [企業CD] = :companyCode
