@@ -21,14 +21,14 @@ use App\Common\Item\PagingItem;
  * 「ユーザ」検索レイヤ用のDAOクラス。
  *
  * このクラスの修正時は以下ファイルも更新すること！！
- * ・doc\テキスト型の検索レイヤについて\user.md
+ * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\user.md
  *
- * ★「ユーザ」の注意事項：セレクトボックスはサポート無し。当面は本部ユーザのみの利用。
  *
  * @category DataAccessObject
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
+ * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
@@ -58,14 +58,38 @@ class SelectboxUserDao extends BaseSelectboxDao
     /**
      * 「ユーザ」セレクトボックス用リストデータ取得処理。
      *
-     * @param array $criteria 検索条件
+     * @param array $criteria  検索条件
+     *                         [
+     *                         'searchUserType'        => '検索利用者区分・1:管理者、2:仕入先、3:本部、4:店舗、5:SVR、6:メーカー',
+     *                         'searchUser_userId'     => 'ユーザID',
+     *                         'searchUser_userName'   => 'ユーザ名',
+     *                         'searchUser_belongName' => '本部・店舗・営業所名',
+     *                         'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
+     *                         'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
+     *                         ]
      * @return array
      * @throws AspitException DBエラー発生時
      */
     public function selectList(array $criteria): array
     {
-        //サポート無し
-        throw new AspitUnimplementedException();
+        //プリペアドステートメント
+        $stmt = $this->createStatement($criteria);
+
+        //複数項目取得
+        $rows = $stmt->selectArrayData();
+        $stmt = NULL;
+
+        //結果データ作成
+        $data = [];
+        foreach ($rows as $row) {
+            $item = [
+                'pkey' => $row['ﾕｰｻﾞID'],
+                'code' => $row['ﾕｰｻﾞID'],
+                'name' => $row['ﾕｰｻﾞ名'],
+            ];
+            $data[] = $item;
+        }
+        return $data;
     }
 
     /**
@@ -128,8 +152,8 @@ class SelectboxUserDao extends BaseSelectboxDao
             'searchUser_userId'     => '',
             'searchUser_userName'   => '',
             'searchUser_belongName' => '',
-            'requireSafetyModule' => '0',
-            'requireMailAddress'  => '0',
+            'requireSafetyModule'   => '0',
+            'requireMailAddress'    => '0',
         ];
 
         $searchUserTypeList = explode(',', $criteria['searchUserType']);
