@@ -48,6 +48,7 @@ SELECT
 ,[A_日別時間別客層2017F].[時間] AS sales_hour
 ,[A_日別時間別客層2017F].[分] AS sales_minute
 ,[A_日別時間別客層2017F].[客層CD] AS customer_base_code
+,[M_客層].[客層名称] AS customer_base_name
 ,[A_日別時間別客層2017F].[O組数] AS number_of_pairs_o
 ,[A_日別時間別客層2017F].[O客数] AS number_of_customers_o
 ,[A_日別時間別客層2017F].[O金額] AS amount_of_money_o
@@ -74,6 +75,9 @@ SELECT
  AND [M_店舗詳細].[店舗CD] = [A_日別時間別客層2017F].[店舗CD]
  LEFT JOIN [Z_年月日] WITH(NOLOCK)
  ON [Z_年月日].[年月日] = [A_日別時間別客層2017F].[売上日]
+LEFT JOIN [M_客層] WITH(NOLOCK)
+ ON [M_客層].[企業CD] = [A_日別時間別客層2017F].[企業CD]
+ AND [M_客層].[客層CD] = [A_日別時間別客層2017F].[客層CD]
 SQL;
         //パラメータ情報と条件リストの取得
         /** @var ParameterInfoList $parameterInfoList */
