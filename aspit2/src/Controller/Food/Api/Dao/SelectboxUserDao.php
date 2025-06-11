@@ -182,6 +182,7 @@ WHERE [M_仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
@@ -206,6 +207,7 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
@@ -249,6 +251,7 @@ WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
@@ -280,7 +283,13 @@ SQL;
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
 PARTS;
-        } elseif ($criteria["requireTohoRebateModule"] === "1") {
+        } else {
+            $replace = "";
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = "  AND '__tohoRebateFilter__'";
+        if ($criteria["requireTohoRebateModule"] === "1") {
             //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
             $replace = <<<PARTS
   AND EXISTS (
