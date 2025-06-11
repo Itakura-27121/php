@@ -335,7 +335,7 @@ SQL;
             if ($item > '') {
                 $parameter = 'menu_code_' . str_pad((string)$key, 4, '0', STR_PAD_LEFT);
                 $parameterList[] = ':' . $parameter;
-                $parameterInfoList->addIntValue($parameter, $item);
+                $parameterInfoList->addStrValue($parameter, $item);
             }
         }
         if ($parameterList) {
