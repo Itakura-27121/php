@@ -21,7 +21,7 @@ use App\Common\Item\PagingItem;
  * 「ユーザ」検索レイヤ用のDAOクラス。
  *
  * このクラスの修正時は以下ファイルも更新すること！！
- * ・doc\セレクトボックス・検索レイヤ共通部品の個別パラメータ\user.md
+ * ★「ユーザ」の注意事項：基本はテキスト型の検索レイヤだが、特別にシングルセレクトのみサポート。マルチセレクトはサポート無し。
  *
  *
  * @category DataAccessObject
@@ -57,15 +57,11 @@ class SelectboxUserDao extends BaseSelectboxDao
 
     /**
      * 「ユーザ」セレクトボックス用リストデータ取得処理。
+     * マルチセレクトをサポート無し
      *
      * @param array $criteria  検索条件
      *                         [
-     *                         'searchUserType'        => '検索利用者区分・1:管理者、2:仕入先、3:本部、4:店舗、5:SVR、6:メーカー',
-     *                         'searchUser_userId'     => 'ユーザID',
-     *                         'searchUser_userName'   => 'ユーザ名',
-     *                         'searchUser_belongName' => '本部・店舗・営業所名',
-     *                         'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
-     *                         'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
+     *                         'requireTohoRebateModule'   => '得意先特別条件モジュール使用判定条件 0:無、1:有',
      *                         ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -82,8 +78,8 @@ class SelectboxUserDao extends BaseSelectboxDao
         //結果データ作成
         $data = [];
         foreach ($rows as $row) {
+            //'pkey'には対応しない
             $item = [
-                'pkey' => $row['ﾕｰｻﾞID'],
                 'code' => $row['ﾕｰｻﾞID'],
                 'name' => $row['ﾕｰｻﾞ名'],
             ];
@@ -138,6 +134,7 @@ class SelectboxUserDao extends BaseSelectboxDao
      *                        'searchUser_belongName' => '本部・店舗・営業所名',
      *                        'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
      *                        'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
+     *                        'requireTohoRebateModule'   => '得意先特別条件モジュール使用判定条件 0:無、1:有',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -148,12 +145,13 @@ class SelectboxUserDao extends BaseSelectboxDao
         $aspitSession = $this->getAspitSession();
         //条件のデフォルト値をマージ
         $criteria += [
-            'searchUserType'        => $aspitSession->workUserType(),
-            'searchUser_userId'     => '',
-            'searchUser_userName'   => '',
-            'searchUser_belongName' => '',
-            'requireSafetyModule'   => '0',
-            'requireMailAddress'    => '0',
+            'searchUserType'          => $aspitSession->workUserType(),
+            'searchUser_userId'       => '',
+            'searchUser_userName'     => '',
+            'searchUser_belongName'   => '',
+            'requireSafetyModule'     => '0',
+            'requireMailAddress'      => '0',
+            'requireTohoRebateModule' => '0',
         ];
 
         $searchUserTypeList = explode(',', $criteria['searchUserType']);
@@ -276,6 +274,17 @@ SQL;
       LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
         ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
       WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
+PARTS;
+        } elseif ($criteria["requireTohoRebateModule"] === "1") {
+            //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
+            $replace = <<<PARTS
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      WHERE [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
