@@ -270,8 +270,8 @@ class Tmfm81Controller extends BaseAspitMasterController
             $resultMessage = $e->getMessage();
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->insertRecord：登録処理エラー', $e);
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
@@ -316,8 +316,8 @@ class Tmfm81Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、" . ($requestData['suspend'] == "true" ? "利用再開" : "利用停止") . "が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->updateRecord：利用停止フラグ更新処理エラー', $e);
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
@@ -365,8 +365,8 @@ class Tmfm81Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、パスワードの再生成が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->updateRecordPassword：パスワード再生成処理エラー', $e);
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
@@ -406,8 +406,8 @@ class Tmfm81Controller extends BaseAspitMasterController
             $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
         } catch (AspitException $e) {
             $this->logger->error('Tmfm81Controller->deleteRecord：削除処理エラー', $e);
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = $this->getMessage(CODE_DB_ERROR);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
         }
 
         //・JSON形式で結果返却
