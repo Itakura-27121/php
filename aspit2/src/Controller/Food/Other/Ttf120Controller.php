@@ -10,7 +10,6 @@ namespace App\Controller\Food\Other;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\TenpoKubun;
-use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -199,7 +198,7 @@ class Ttf120Controller extends BaseAspitOtherController
                 $shiiresakiRepresentativeList[strval($item['code'])] = $item['name'];
             }
 
-        } catch (AspitDatabaseException|AspitException $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
