@@ -21,7 +21,6 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var int           $pageLimit
  * @var int           $minYear
  * @var int           $maxYear
@@ -159,6 +158,7 @@ use App\View\AspitFoodView;
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->select('shiiresakiRepresentative', [], ['class' => 'width-full']); ?>
+                <span id="displayUser" class="display-none"></span>
             </td>
         </tr>
         <tr>

@@ -124,11 +124,6 @@ class Ttf120Controller extends BaseAspitOtherController
                 return;
             }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            //TODO：ここで、仕入先担当者セレクトボックスの中身を取得しておくべきか？（仕様確定後、考える）
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'ttf120', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'ttf120', 'loadMeisaiForAppend');
@@ -140,7 +135,7 @@ class Ttf120Controller extends BaseAspitOtherController
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
-            $this->set(compact('settingList', 'pageLimit', 'minYear', 'maxYear', 'defaultDate'));
+            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultDate'));
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -167,6 +162,7 @@ class Ttf120Controller extends BaseAspitOtherController
         $dao = new Ttf120Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $shiiresakiRepresentativeList = [0 => ''];
 
         try {
             if ($createDateTime === '') {
@@ -198,13 +194,18 @@ class Ttf120Controller extends BaseAspitOtherController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
-        } catch (AspitDatabaseException $e) {
+            //・仕入先担当者リスト取得
+            foreach ($dao->selectShiiresakiRepresentativeList() as $item) {
+                $shiiresakiRepresentativeList[strval($item['code'])] = $item['name'];
+            }
+
+        } catch (AspitDatabaseException|AspitException $e) {
             $this->logger->error('Ttf120Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'shiiresakiRepresentativeList'));
     }
 
     /**

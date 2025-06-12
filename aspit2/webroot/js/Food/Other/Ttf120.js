@@ -49,6 +49,7 @@ let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
 let dfd_tenpo;
+let dfd_user;
 
 //region 共通定義の上書き関数
 
@@ -196,7 +197,16 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0",
         text: "全ての店舗"
     }]);
-    //TODO:仕入先担当者セレクトボックスは内容未定のため未実装（コントローラーで取得する方がいいのか？）
+    //ユーザセレクトボックス
+    const userCriteriaFactory = function () {
+        return {
+            "requireTohoRebateModule": "1",
+        };
+    };
+    dfd_user = aspit.createSelectboxDeferred("user", "#shiiresakiRepresentative", "code", "name", userCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全てのユーザ"
+    }]);
 
     /*--------------------
      * セレクトボックス連動設定
@@ -219,7 +229,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    //TODO:仕入先担当者セレクトボックスの検索レイヤは内容未定のため未実装
+    //TODO:確認（Cannot read properties of undefined (reading 'initialize')エラーになる）
+    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#shiiresakiRepresentative", "#displayUser", userCriteriaFactory);
+
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
     //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
@@ -281,6 +293,11 @@ function asInitialize(vResetFlg) {
     //セレクトボックス初期化処理
     dfd_kigyo()
         .then(dfd_tenpo)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
+        .always(aspit.closeLoadingWait);
+    dfd_user()
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
