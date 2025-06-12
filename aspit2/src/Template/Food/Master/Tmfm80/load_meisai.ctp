@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var bool          $isDisplayDeleteRelease
  * @var PagingItem    $pagingData
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
 ?>
 <?php
@@ -21,8 +21,6 @@ function truncateText(string $text): string
 {
     return mb_strlen($text) <= 10 ? $text : mb_substr($text, 0, 10) . '...';
 }
-
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <?php if ($pagingData->total > 0): ?>

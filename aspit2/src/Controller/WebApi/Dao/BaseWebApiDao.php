@@ -12,9 +12,13 @@ use App\Common\Dao\BaseAspitDao;
 use App\Common\Dao\ParameterInfoList;
 use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\UserType;
+use App\Common\Exception\AspitDatabaseArgumentException;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitWebApiAccessData;
+use App\Common\Utility\Food\GetsudoTrait;
+use App\Common\Utility\Food\NendoTrait;
 use App\Controller\WebApi\BaseWebApiController;
 
 /**
@@ -87,6 +91,33 @@ abstract class BaseWebApiDao extends BaseAspitDao
     //endregion
 
     //region protectedメソッド
+    /**
+     * 年度計算・月度計算のための決算月・決算日・年度フラグ・月度フラグ取得処理。
+     *
+     * @param string $kigyoCode 企業CD
+     * @return string[] [決算月・決算日・年度フラグ・月度フラグ]
+     * @throws AspitDatabaseException エラー発生時
+     */
+    protected function selectNendoGetsudoParams(string $kigyoCode): array
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT [決算月],[決算日],[年度ﾌﾗｸﾞ],[月度ﾌﾗｸﾞ] FROM [M_企業] WITH(NOLOCK)
+ WHERE [企業CD] = :kigyoCode
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+
+        try {
+            //１行の全項目取得
+            $data = $stmt->selectFirstRow();
+            return [$data['決算月'], $data['決算日'], $data['年度ﾌﾗｸﾞ'], $data['月度ﾌﾗｸﾞ']];
+        } catch (AspitNoRecordException $e) {
+            throw new AspitDatabaseArgumentException($kigyoCode);
+        }
+    }
+
     /**
      * AspitWebApiAccessDataの返却
      *
@@ -245,4 +276,9 @@ PARTS;
         return ($dateString === date('Y/m/d', strtotime($dateString)));
     }
     //endregion
+
+
+    //トレイトの追加
+    use GetsudoTrait;
+    use NendoTrait;
 }

@@ -50,7 +50,7 @@ use Cake\Http\Response;
 class Tjf060Controller extends BaseAspitJuchuController
 {
     /** 画面Revision。 */
-    const REVISION = '25.3.4a';
+    const REVISION = '25.3.4b';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -225,6 +225,15 @@ class Tjf060Controller extends BaseAspitJuchuController
                     $meisaiDataList = $dao->selectMeisaiDataByRequestMode($requestMode, $headerData['店舗CD']);
                 }
             }
+
+            //帳合先モードの場合、受注営業所名称を取得
+            if ($this->isChoai()) {
+                $juchuEigyosho = $dao->selectJuchuEigyosho($headerData['企業CD'], $headerData['店舗CD'], $headerData['仕入先CD']);
+                $headerData['受注営業所名称'] = $juchuEigyosho['juchuEigyoshoName'];
+            } else {
+                $headerData['受注営業所名称'] = '';
+            }
+
             //直送先名リストの初期化
             $directDeliveryList = [];
             if ($headerData['店舗CD'] > 0) {

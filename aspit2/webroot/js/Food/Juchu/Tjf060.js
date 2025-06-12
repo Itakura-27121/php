@@ -1047,7 +1047,6 @@ function asInitialize(vResetFlg) {
             )
             .then(dfd_useHacchuGroup)
             .then(() => jQuery.when(dfd_eigyoshoCell(), dfd_juchuEigyoshoCell()))
-            .then(() => asGet_settingListByKigyoAndShiiresakiAndTenpo($("#kigyo").get(0))) //企業セレクトを渡して企業セレクト変更時と見なす
             .fail(() => {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })

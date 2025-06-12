@@ -119,10 +119,16 @@ class Oauth2Controller extends BaseWebApiController
                 ->withStringBody($e->getStringBody());
         } catch (Throwable $e) {
             //DBエラー等
+            $this->logger->error('アクセストークンリクエストエラー', $e);
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
             $this->disableAutoRender();
             $this->response = $this->response->withType('application/json')
                 ->withStatus(500)
-                ->withStringBody(json_encode(['messages' => [$e->getMessage()]], JSON_UNESCAPED_UNICODE));
+                ->withStringBody(json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE));
 
         }
         return $this->response;

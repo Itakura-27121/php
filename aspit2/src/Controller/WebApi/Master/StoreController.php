@@ -8,8 +8,14 @@ namespace App\Controller\WebApi\Master;
 
 //インポート
 use App\Common\Exception\AspitDatabaseException;
+use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Master\Dao\StoreDao;
+use App\Controller\WebApi\Validator\DateStringValidator;
+use App\Controller\WebApi\Validator\NumericValidator;
+use App\Controller\WebApi\Validator\WebApiValidator;
 use Cake\Http\Response;
+use Throwable;
 
 /**
  * WebAPI（店舗マスタ情報）のコントローラー。
@@ -38,38 +44,66 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $requestData = $this->getRequest()->getQuery();
-        $requestData += ['company_code' => '', 'business_category_code[]' => [], 'district_code[]' => [], 'store_code[]' => [], 'store_name' => '', 'analysis_group_code[]' => [], 'base_date' => date_create_immutable()->format('Y/m/d')];
+        $requestData += ['company_code' => '', 'business_category_code' => [], 'district_code' => [], 'store_code' => [], 'store_name' => '', 'analysis_group_code' => [], 'base_date' => ''];
+        // base_date が空ならシステム日付を設定
+        if (empty($requestData['base_date'])) {
+            $requestData['base_date'] = date_create_immutable()->format('Y/m/d');
+        }
+
         $this->logger->debug('StoreController->index : GET DATA＝' . var_export($requestData, true));
 
-        $dao = new StoreDao($this);
         try {
-//            $list = $dao->selectStoreData($requestData, date_create_immutable()->format('Y/m/d'));
-            $list = $dao->selectStoreData($requestData, $requestData['base_date']);
-            $this->logger->debug('StoreController->index : $list＝' . var_export($list, true));
-
-            $data = [
-                "list" => array_map(function ($value) {
-                    return [
-                        "company_code"            => $value['company_code'],
-                        "store_code"              => $value['store_code'],
-                        "store_name"              => $value['store_name'],
-                        "store_name_katakana"     => $value['store_name_katakana'],
-                        "business_category_code"  => $value['business_category_code'],
-                        "district_code"           => $value['district_code'],
-                        "store_type"              => $value['store_type'],
-                        "fc_owner_company_code"   => $value['fc_owner_company_code'],
-                        "franchisor_company_code" => $value['franchisor_company_code']
-                    ];
-                }, $list)
-            ];
-
-        } catch (AspitDatabaseException $e) {
-            //TODO: エラー処理は後から実装する
+            // 店舗マスタから情報をリスト取得
+            $data = $this->listLogicMain($requestData);
+            //正常終了
+            $statusCode = 200;
+            $stringBody = json_encode($data, JSON_UNESCAPED_UNICODE);
+        } catch (AspitWebApiException $e) {
+            //リクエストパラメータ検証結果NG時
+            $statusCode = 400;
+            $stringBody = $e->getStringBody();
+        } catch (Throwable $e) {
+            //DBエラー
+            $statusCode = 500;
+            if ($e instanceof AspitException) {
+                $message = $e->getMessage();
+            } else {
+                $message = getAspitMessage(CODE_UNEXPECTED_ERROR);
+            }
+            $stringBody = json_encode(['messages' => [$message]], JSON_UNESCAPED_UNICODE);
         }
+
         //JSONで結果返却
-        $this->autoRender = false;
-        $this->response = $this->response->withType('application/json')->withStringBody(json_encode($data, JSON_UNESCAPED_UNICODE));
+        $this->disableAutoRender();
+        $this->response = $this->response->withType('application/json')->withStatus($statusCode)->withStringBody($stringBody);
         return $this->response;
+    }
+
+    /**
+     * 店舗マスタ取得の取得処理メイン
+     *
+     * @param array $requestData リクエストデータ
+     * @return array 取得結果データ
+     * @throws AspitWebApiException リクエストパラメータ検証結果NG時
+     * @throws AspitDatabaseException データベースエラー時
+     */
+    private function listLogicMain(array $requestData): array
+    {
+        //リクエストパラメータ検証
+        $validators = [
+            new NumericValidator('company_code', false, 0, 1, 99999999),
+            new NumericValidator('business_category_code', false, 0, 1, 9999),
+            new NumericValidator('district_code', false, 0, 1, 9999),
+            new NumericValidator('store_code', false, 0, 1, 9999),
+            new NumericValidator('analysis_group_code', false, 0, 1, 9999),
+            new DateStringValidator('base_date', true)
+        ];
+        WebApiValidator::validateAll($requestData, $validators, $this->logger, 'StoreController->listLogicMain : ');
+
+        // --- バリデーション通過後のDAO処理 ---
+        $dao = new StoreDao($this);
+        $list = $dao->selectStoreList($requestData, $requestData['base_date']);
+        return ['list' => $list];
     }
 
     /**
@@ -83,7 +117,6 @@ class StoreController extends BaseMasterController
     {
         $this->request->allowMethod(['get']);
         $this->logger->debug('StoreController->version : GET DATA＝' . var_export($this->getRequest()->getQuery(), true));
-
         $data = ['version' => self::VERSION];
 
         //JSONで結果返却
@@ -92,5 +125,4 @@ class StoreController extends BaseMasterController
         return $this->response;
     }
     //endregion
-
 }

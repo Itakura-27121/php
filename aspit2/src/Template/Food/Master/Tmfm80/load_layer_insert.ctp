@@ -11,9 +11,10 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @var string        $userType
+ * @var array         $dataList
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
 <div id="layerContainer_loadLayerInsert">
@@ -36,7 +37,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->formCreate(NULL, ['id' => 'layerForm_loadLayerInsert', 'type' => 'post']); ?>
         <div id="detailArea_loadLayerInsert">
             <div class="flexbox-space-between">
-                <div id="actionResetCriteria_loadLayer" class="reset-criteria-button text-button">
+                <div id="actionResetCriteria_loadLayerInsert" class="reset-criteria-button text-button">
                     <?= $this->AspitFood->resetIcon(); ?>入力リセット
                 </div>
             </div>
@@ -44,8 +45,10 @@ use App\View\AspitFoodView;
                 <tbody>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span>クライアント名称</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>クライアント名称</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
                         <?= $this->AspitFood->text('clientName', 50, ['id' => 'clientName_loadLayer']); ?>
@@ -54,8 +57,10 @@ use App\View\AspitFoodView;
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <span>利用者区分</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>利用者区分</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
                         <?php
@@ -63,20 +68,23 @@ use App\View\AspitFoodView;
                             UserType::HONBU => '企業',
                         ];
                         ?>
-                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => UserType::HONBU, 'id' => 'userType_loadLayer']); ?>
+                        <?= $this->AspitFood->radio('userType', $userTypeList, ['val' => $userType, 'id' => 'userType_loadLayer']); ?>
                     </td>
                 </tr>
                 <tr>
-                    <?php /*TODO ここはDBの値取得? MNT_API利用機能*/ ?>
                     <td class="criteria-cell-label">
-                        <span>利用機能</span>
-                        <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        <div class="requiredTextContainer">
+                            <span>利用機能</span>
+                            <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
+                        </div>
                     </td>
                     <td>
-                        <label>
-                            <?= $this->AspitFood->checkbox('useSales', ["value" => "sales", "class" => "utilizationFeature_loadLayer"]); ?>
-                            売上管理
-                        </label>
+                        <?php foreach ($dataList as $key => $row): ?>
+                            <label>
+                                <?= $this->AspitFood->checkbox('use' . ucfirst($row['利用機能']), ["value" => $row['利用機能'], "class" => "utilizationFeature_loadLayer"]); ?>
+                                <?= $row['機能名称'] ?>
+                            </label>
+                        <?php endforeach; ?>
                     </td>
                 </tr>
                 </tbody>
@@ -115,7 +123,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientId_loadLayer"></span>
-                            <span id="copyTextClientId" class="copyText text-button command-button"
+                            <span id="copyTextClientId" class="copyText text-button command-button display-none"
                                   data-client-id="">コピー</span>
                         </div>
                     </td>
@@ -127,7 +135,7 @@ use App\View\AspitFoodView;
                     <td>
                         <div class="copyTextContainer">
                             <span id="result_clientSecret_loadLayer"></span>
-                            <span id="copyTextClientSecret" class="copyText text-button command-button"
+                            <span id="copyTextClientSecret" class="copyText text-button command-button display-none"
                                   data-client-secret="">コピー</span>
                         </div>
                     </td>
@@ -144,3 +152,10 @@ use App\View\AspitFoodView;
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadLayerInsert" value="<?= h($resultCode) ?>"/>
+
+<?php /*▼▼▼ Tmfm81遷移画面用フォーム ▼▼▼*/ ?>
+<?= $this->AspitFood->formCreate(null, ['id' => 'tmfm81Form', 'type' => 'post', 'target' => 'windowTmfm81', 'url' => $this->Url->build(['controller' => 'tmfm81', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="clientId" value="">
+<?= $this->AspitFood->formEnd(); ?>
+<?php /*▲▲▲ Tmfm81遷移画面用フォーム ▲▲▲*/ ?>

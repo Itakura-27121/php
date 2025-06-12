@@ -67,12 +67,12 @@ class DateStringValidator extends WebApiValidator
 
         //日付妥当性検査（※yyyy/MM/ddフォーマット固定）
         $date = date_create_immutable($value);
-        if ($value !== $date->format('Y/m/d')) {
+        if ($date === false || $value !== $date->format('Y/m/d')) {
             return getAspitMessage(CODE_VALIDATE_NOT_A_DATE, $this->name);
         }
 
         //最小年・最大年チェック
-        $year = $date->format('y');
+        $year = $date->format('Y');
         if ($year < $this->minYear || $year > $this->maxYear) {
             return getAspitMessage(CODE_VALIDATE_OUT_OF_YEAR_RANGE, $this->name, $this->minYear, $this->maxYear);
         }

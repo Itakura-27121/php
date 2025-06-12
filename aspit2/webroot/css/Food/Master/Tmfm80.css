@@ -2,16 +2,12 @@
 /**
  * 「APIクライアントマスタ」画面用レイアウト調整用スタイルシート
  *
- * @version  Rev 2025.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
+ * @version  Rev 25.5.16 V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） 新規作成 by 高柳
  */
-
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
 
 
 /*region index用 */
 #criteriaTable {
-    width: 99%; /*iOS～5.1、Android～4.3*/
-    width: -webkit-calc(100% - 5px); /*iOS6～6.1*/
     width: calc(100% - 5px);
 }
 
@@ -52,7 +48,6 @@
 
 #detailTable_loadMeisai {
     width: 1300px;
-    /*table.detail-table 指定*/
 }
 
 #detailTable_loadMeisai tbody td {
@@ -93,17 +88,11 @@
     margin-left: 15px;
 }
 
-#clientName_loadLayerInsert {
+#clientName_loadLayer {
     width: calc(70% - 5px);
 }
 
-/*必須アイコン*/
-.required-icon {
-    float: right;
-}
-
 #criteriaTable_loadLayerInsert span {
-    display: inline-block;
     margin: 5px;
 }
 
@@ -119,7 +108,7 @@
     border-color: #ea5c52;
 }
 
-#detailArea_loadLayerInsert #actionResetCriteria_loadLayer {
+#detailArea_loadLayerInsert #actionResetCriteria_loadLayerInsert {
     margin-bottom: 5px;
 }
 
@@ -160,13 +149,16 @@
 }
 
 #criteriaTable_loadLayerDetail span {
-    display: inline-block;
     margin-top: 5px;
     margin-bottom: 5px;
 }
 
-#detailArea_loadLayerDetail #actionResetCriteria_loadLayer {
+#detailArea_loadLayerDetail #actionResetCriteria_loadLayerDetail {
     margin-bottom: 5px;
+}
+
+#detailArea_loadLayerDetail #actionOpen_popupUserMaster_loadLayer {
+    display: inline-block;
 }
 
 /*endregion*/
@@ -184,6 +176,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.requiredTextContainer {
+    display: flex;
+    justify-content: space-between;
 }
 
 /*endregion*/

@@ -24,6 +24,7 @@
 '*              : Rev 17.2.20  DL時のバッファサイズを追加 by 末永
 '*              : Rev 17.3.10  No.16_059 レシピPJ(調理工程表) 「G_CON_FILE_UPLOAD_FOLDER」を追加 by 吉村
 '*              : Rev 17.11.27 No.17_034 PHPログオン対応 「LOAD_MAPPATH_2」を追加 by 吉村
+'*              : Rev 25.5.26 V2A9-886 アスピット刷新 by 伊藤
 '**************************************************************
 
 '**************************** TOHOSV 専用 **************************************
@@ -40,7 +41,6 @@
 	'TOHOSV
 	CONST DB_CONNECTSTRING_ARPT = "Provider=SQLOLEDB;Persist Security Info=False;User ID=sa;Data Source=aspitdbdev2008;password=sa;Database=aspit"
 	DIM RPT_OUTPUT_PATH	'ＲＤＦ出力フォルダ
-'	RPT_OUTPUT_PATH = server.MapPath("/aspit/food") & "\rdf"
 	RPT_OUTPUT_PATH = server.MapPath("/temprdf")
 	CONST RDF_DIR = "D:\ASPIT\FOOD\rdf\"	'絶対パス 
 	Dim RPX_PATH	
@@ -51,17 +51,12 @@
 'アップロード、ダウンロード情報
 	'TOHOSV
 	CONST LOAD_DRIVE = "M:"
-''	CONST LOAD_NETWORKPATH = "\\tohosv\ftpdata"
 	CONST LOAD_NETWORKPATH = "\\aspitfsdev2008\ftpdata_Kaihatsu"
 	CONST LOAD_USER = "aspitfsdev2008\Administrator"				
 	CONST LOAD_PASSWORD = "aspit2006"
-	CONST LOAD_MAPPATH = "/aspit"			'本番サーバ(aspit)
+	CONST LOAD_MAPPATH = "/aspit"
 	CONST LOAD_MAPPATH_2 = "/aspit2"
-	CONST ASPIT_TYPE = "1"					'本番	01/12/27 miyagi
-''	CONST LOAD_USER = "aaa\f410"
-''	CONST LOAD_PASSWORD = ""
-''	CONST LOAD_MAPPATH = "/aspit"			'本番サーバ(aspit)
-''	CONST ASPIT_TYPE = "1"					'本番	01/12/27 miyagi
+	CONST ASPIT_TYPE = "1"					'01/12/27 miyagi
 
     CONST G_CON_SERVER_BUFFER_SIZE = 3900000 'DL時のバッファサイズ（Byte） ※IIS設定のASP/制限プロパティにある『応答バッファー処理の制限』の値を超えないこと
 
@@ -71,14 +66,11 @@
 
 'サーバー起動のVB実行ファイル先パス
 	'TOHOSV
-'	CONST SERVER_EXEPATH = "D:\tohowork\vb\execute_server\"
-'	CONST SERVER_EXEPATH = "C:\execute\"
 	CONST SERVER_EXEPATH = "C:\SRC\"
 	CONST SERVER_EXEPATH_ORDER = "C:\src\ORDER\"
 	CONST SERVER_EXEPATH_FDB = "FDB\" 'SERVER_EXEPATH以降のフォルダ
 
 	CONST PG_KANSHI = "ON"			'操作監視履歴書込みＯＮ
-'	CONST PG_KANSHI = "OFF"			'操作監視履歴書込みＯＦＦ
 
 	'Rev 9.4.16 メールサーバーIPアドレス
 	CONST MAIL_SV_ADDRESS = "192.168.99.246"
@@ -127,72 +119,5 @@
 	'**************************************************************
 '共通グローバル変数宣言2   環境により変更あり
 '**************************************************************
-
-'タイムアウト設定
-'	session.Timeout = 120
-
-''**************************** ASPIT本番 専用 **************************************
-''Session情報
-'	Const DB_CONNECTSTRING_MSSQL = "User ID=sa;Password=sa;Database=aspit;Server=ASPITDB"
-'	
-''アクティブレポート情報	
-'	CONST DB_CONNECTSTRING_ARPT = "Provider=SQLOLEDB.1;Persist Security Info=False;User ID=sa;Data Source=ASPITDB;password=sa;Database=aspit"
-'	DIM RPT_OUTPUT_PATH	'ＲＤＦ出力フォルダ
-'	RPT_OUTPUT_PATH = server.MapPath("/aspit/food") & "\rdf"
-'	
-''アップロード、ダウンロード情報
-'	CONST LOAD_DRIVE = "W:"
-'	CONST LOAD_NETWORKPATH = "\\fs1\ftpdata"
-'	CONST LOAD_USER = "f-aspit\administrator"
-'	CONST LOAD_PASSWORD = "aspitadmin"
-'	CONST LOAD_MAPPATH = "/aspit"			'本番サーバ(aspit)
-'	CONST ASPIT_TYPE = "1"					'本番	01/12/27 miyagi
-''サーバー起動のVB実行ファイル先パス
-'	CONST SERVER_EXEPATH = "C:\src\"     
-'
-
-
-	
-''**************************** ASPITデモ 専用 **************************************
-''Session情報
-'	Const DB_CONNECTSTRING_MSSQL = "User ID=sa;Password=sa;Database=aspit_demo;Server=ASPITDB"
-'	
-''アクティブレポート情報	
-'	CONST DB_CONNECTSTRING_ARPT = "Provider=SQLOLEDB.1;Persist Security Info=False;User ID=sa;Data Source=ASPITDB;password=sa;Database=aspit_demo"
-'	DIM RPT_OUTPUT_PATH	'ＲＤＦ出力フォルダ
-'	RPT_OUTPUT_PATH = server.MapPath("/aspit_demo/food") & "\rdf"
-'	
-''アップロード、ダウンロード情報
-'	CONST LOAD_DRIVE = "W:"
-'	CONST LOAD_NETWORKPATH = "\\fs1\ftpdata"
-'	CONST LOAD_USER = "f-aspit\administrator"
-'	CONST LOAD_PASSWORD = "aspitadmin"
-'	CONST LOAD_MAPPATH = "/aspit_demo"		'デモサーバ(aspit_demo)
-'	CONST ASPIT_TYPE = "2"					'デモ	01/12/27 miyagi
-''サーバー起動のVB実行ファイル先パス
-'	CONST SERVER_EXEPATH = "C:\src\" 
-
-
-
-''**************************** ASPITテスト 専用 **************************************
-'02/09/03 "サーバー起動のVB実行ファイル先パス" ＆ "RPT_OUTPUT_PATH" を本番ﾃｽﾄ環境に合わせました。
-''Session情報
-'	Const DB_CONNECTSTRING_MSSQL = "User ID=sa;Password=sa;Database=aspit_test;Server=ASPITDB"
-'	
-''アクティブレポート情報	
-'	CONST DB_CONNECTSTRING_ARPT = "Provider=SQLOLEDB.1;Persist Security Info=False;User ID=sa;Data Source=ASPITDB;password=sa;Database=aspit_test"
-'	DIM RPT_OUTPUT_PATH	'ＲＤＦ出力フォルダ
-'	RPT_OUTPUT_PATH = server.MapPath("/temprdf")
-'	
-''アップロード、ダウンロード情報
-'	CONST LOAD_DRIVE = "W:"
-'	CONST LOAD_NETWORKPATH = "\\fs1\ftpdata"
-'	CONST LOAD_USER = "f-aspit\administrator"
-'	CONST LOAD_PASSWORD = "aspitadmin"
-'	CONST LOAD_MAPPATH = "/aspit_test"		'テストサーバ(aspit_test)
-'	CONST ASPIT_TYPE = "3"					'テスト	01/12/27 miyagi
-''サーバー起動のVB実行ファイル先パス
-'	CONST SERVER_EXEPATH = "C:\src_test\"
-
 
 %>

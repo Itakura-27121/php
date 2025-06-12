@@ -22,7 +22,7 @@ class NumericValidator extends WebApiValidator
     private $decDigit;
     /** @var int 最小値 */
     private $minValue;
-    /** @var int 最大長 */
+    /** @var int 最大値 */
     private $maxValue;
 
     /**
@@ -65,7 +65,7 @@ class NumericValidator extends WebApiValidator
         }
 
         // 数値妥当性検査
-        if (is_numeric($value)) {
+        if (!is_numeric($value)) {
             return getAspitMessage(CODE_VALIDATE_NOT_A_NUMBER, $this->name);
         }
 
