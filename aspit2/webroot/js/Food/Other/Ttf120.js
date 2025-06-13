@@ -8,7 +8,6 @@
 /*global KIGYO_TENPO: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
 /**
  * 「得意先特別条件　承認担当者変更画面」画面用JavaScriptファイル
  *
@@ -198,7 +197,7 @@ function afOnloadOnce() { // jshint ignore:line
             "requireTohoRebateModule": "1",
         };
     };
-    dfd_user = aspit.createSelectboxDeferred("user", "#user", "code", "name", userCriteriaFactory, "0", false, [{
+    dfd_user = aspit.createSelectboxDeferred("user", "#shiiresakiRepresentative", "code", "name", userCriteriaFactory, "0", false, [{
         value: "0",
         text: "全てのユーザ"
     }]);
@@ -224,7 +223,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#user", "#displayUser", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#shiiresakiRepresentative", "#displayUser", userCriteriaFactory);
 
 
     /*--------------------
