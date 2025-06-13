@@ -5,8 +5,6 @@
  * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
 
-/* TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。必要な実装だけにしてください。 */
-
 
 /*region index用 */
 #criteriaTable {
@@ -99,6 +97,18 @@ input[type="checkbox"] {
 #detailTable_loadMeisai {
     width: 1500px;
     /*table.detail-table 指定*/
+}
+
+/* 偶数行(3行ごと) */
+table.detail-table tbody tr.row-group-even td {
+    background-color: #f5f9fc;
+    color: #333333;
+}
+
+/* 奇数行(3行ごと) */
+table.detail-table tbody tr.row-group-odd td {
+    background-color: #ffffff;
+    color: #333333;
 }
 
 #detailTable_loadMeisai tbody td {

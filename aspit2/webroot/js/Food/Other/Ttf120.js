@@ -8,9 +8,6 @@
 /*global KIGYO_TENPO: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
-
 /**
  * 「得意先特別条件　承認担当者変更画面」画面用JavaScriptファイル
  *
@@ -63,7 +60,6 @@ let dfd_user;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -72,8 +68,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandUpdateRecords":
                 //更新（コマンドリスト）
@@ -229,12 +223,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    //TODO:確認（Cannot read properties of undefined (reading 'initialize')エラーになる）
     aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#shiiresakiRepresentative", "#displayUser", userCriteriaFactory);
 
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -291,13 +282,12 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_kigyo()
-        .then(dfd_tenpo)
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
-    dfd_user()
+    //->(企業セレクト->店舗セレクト)、ユーザセレクト
+    //->処理待ち画像非表示化
+    jQuery.when(
+        dfd_kigyo().then(dfd_tenpo),
+        dfd_user()
+    )
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
