@@ -194,10 +194,8 @@ class Ttf120Controller extends BaseAspitOtherController
                 $resultCode = CODE_SUCCESSFUL;
             }
             //・仕入先担当者リスト取得
-            foreach ($dao->selectShiiresakiRepresentativeList() as $item) {
-                $shiiresakiRepresentativeList[strval($item['code'])] = $item['name'];
-            }
-
+            $shiiresakiRepresentativeList = [0 => ''] + $dao->selectShiiresakiRepresentativeList();
+            
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

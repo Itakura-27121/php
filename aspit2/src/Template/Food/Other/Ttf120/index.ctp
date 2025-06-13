@@ -154,10 +154,10 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label-search" id="idShiiresakiRepresentativeSearch">
                 仕入先担当者<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('shiiresakiRepresentative'); ?>
+                <?php $this->addSearchLayerList('user'); ?>
             </td>
             <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->select('shiiresakiRepresentative', [], ['class' => 'width-full']); ?>
+                <?= $this->AspitFood->select('user', [], ['class' => 'width-full']); ?>
                 <span id="displayUser" class="display-none"></span>
             </td>
         </tr>

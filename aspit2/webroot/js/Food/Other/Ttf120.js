@@ -203,7 +203,7 @@ function afOnloadOnce() { // jshint ignore:line
             "requireTohoRebateModule": "1",
         };
     };
-    dfd_user = aspit.createSelectboxDeferred("user", "#shiiresakiRepresentative", "code", "name", userCriteriaFactory, "0", false, [{
+    dfd_user = aspit.createSelectboxDeferred("user", "#user", "code", "name", userCriteriaFactory, "0", false, [{
         value: "0",
         text: "全てのユーザ"
     }]);
@@ -229,8 +229,7 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    //TODO:確認（Cannot read properties of undefined (reading 'initialize')エラーになる）
-    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#shiiresakiRepresentative", "#displayUser", userCriteriaFactory);
+    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#user", "#displayUser", userCriteriaFactory);
 
 
     //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
@@ -291,13 +290,12 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_kigyo()
-        .then(dfd_tenpo)
-        .fail(function () {
-            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-        })
-        .always(aspit.closeLoadingWait);
-    dfd_user()
+    //->(企業セレクト->店舗セレクト)、ユーザセレクト
+    //->処理待ち画像非表示化
+    jQuery.when(
+        dfd_kigyo().then(dfd_tenpo),
+        dfd_user()
+    )
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })
