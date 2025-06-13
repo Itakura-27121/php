@@ -25,34 +25,6 @@ use Cake\Http\Response;
  *
  * URL:/ASPIT_BASE/food/other/ttf120/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
- * TODO: 次にやるべきこと
- * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
- * TODO: ２．Ttf120Controller->initialize() の整備（詳細設計を確認してください）
- * TODO: ３．ＵＲＬアクセスによる画面表示確認（レイアウトはまだ修正しないでください）
- *
- * TODO: 以降は、以下の手順での作業を「推奨」します
- * TODO: ・「CTPファイル＆CSSファイル」だけを修正し、CTPファイルに書いたダミー値で見た目だけ作成 → コミット
- * TODO: ・「CTPファイル＆CSSファイル＆JSファイル」だけを修正し、見た目の動きを作成＆修正 → コミット
- * TODO: ・「CTPファイル＆Controller」だけを修正し、CTPファイルに書いたダミー値をController側へ引っ越し＆簡単なController処理を実装 → コミット
- * TODO: ・「JSファイル＆Controller」だけを修正し、JSファイルとControllerの入出力を定義 → コミット
- * TODO: ・「Controller＆Dao」だけを修正し、ＤＢ呼び出しの入出力を作成（※ＳＱＬはまだ書かずダミー処理とする） → コミット
- * TODO: ・「Dao」だけを修正し、ＳＱＬを実装 → コミット
- * TODO: ・何かしら実装漏れやミスがあるはずなので修正 → コミット
- * TODO: ※プログラム内の画面数が多い場合は、一度に実装せずに上記の流れを複数回繰り返すこと
- * TODO: ※PHPエラーや警告が無い状態であれば、画面が完成していなくてもマージしても良い。
- * TODO: ※コミットが重なると差分が大きくなるため、適切な頻度でプッシュ～マージを心がける。
- *
- * TODO: 製造に取り掛かる前に…
- * TODO: ・以下のURLから、ソースコードやコメントなどのルールを確認しておくこと
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239299 - コーディング規約/PHP
- * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
- *
  * @category Controller
  * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
@@ -63,11 +35,8 @@ class Ttf120Controller extends BaseAspitOtherController
     const REVISION = '25.5.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    //TODO: 使わない定数は削除すること
     //endregion
 
-    /** @var string FCMode。 */
-    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -114,8 +83,15 @@ class Ttf120Controller extends BaseAspitOtherController
             $dao = new Ttf120Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
 
+            //表示順
+            $displayOrderVal = [
+                '1' => '回答希望日',
+                '2' => '依頼日',
+                '3' => '申請No',
+                '4' => '担当者',
+            ];
+
             //・必須マスタ存在チェック
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             //-->企業仕入先マスタの存在チェック
             if (!$dao->selectExistKigyoShiiresaki()) {
                 $this->viewBuilder()->setTemplate('error');
@@ -130,11 +106,9 @@ class Ttf120Controller extends BaseAspitOtherController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
-            //TODO: 注）以下の定数は共通側で準備されます(メモとして残す。最後消す)
-            //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
 
             //・画面固有View変数の初期化
-            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultDate'));
+            $this->set(compact('pageLimit', 'minYear', 'maxYear', 'defaultDate', 'displayOrderVal'));
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -149,7 +123,6 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function loadMeisai()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('明細画面HTML読み込み処理');
         $this->logger->debug('Ttf120Controller->loadMeisai：明細画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -161,7 +134,7 @@ class Ttf120Controller extends BaseAspitOtherController
         $dao = new Ttf120Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
-        $shiiresakiRepresentativeList = [0 => ''];
+        $shiiresakiRepresentativeList = [];
 
         try {
             if ($createDateTime === '') {
@@ -195,7 +168,7 @@ class Ttf120Controller extends BaseAspitOtherController
             }
             //・仕入先担当者リスト取得
             $shiiresakiRepresentativeList = [0 => ''] + $dao->selectShiiresakiRepresentativeList();
-            
+
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -212,7 +185,6 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function updateRecords()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('更新処理');
         $this->logger->debug('Ttf120Controller->updateRecords：更新処理' . var_export($this->request->getData(), TRUE));
 
@@ -222,7 +194,6 @@ class Ttf120Controller extends BaseAspitOtherController
         $createDateTime = $requestData['createDateTime'];
 
         //・更新処理
-        //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
             $this->logger->debug('Ttf120Controller->updateRecords：[WTM_得意先特別条件承認担当者変更]ワークデータ更新');
