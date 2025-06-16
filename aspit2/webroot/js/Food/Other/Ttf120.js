@@ -167,7 +167,8 @@ function afOnloadOnce() { // jshint ignore:line
             "kigyoTenpo": KIGYO_TENPO,
             "eigyoshoCode": $eigyosho.val(),
             "fixOnly": ($eigyosho.val() === "9999"),
-            "excludeUnavailable": "1"
+            "excludeUnavailable": "1",
+            "requireTohoRebateModule": "1"
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
