@@ -445,7 +445,7 @@ PARTS;
         }
         $sql = str_replace($search, $replace, $sql);
 
-        $search = "  AND '__tohoRebateFilter__'";
+        $search = " AND '__tohoRebateFilter__'";
         if ($criteria["requireTohoRebateModule"] === "1") {
             //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
             $replace = <<<PARTS
