@@ -37,6 +37,7 @@ use App\Common\Item\PagingItem;
  * @version  Rev 23.12.4  V2A9-861 トーホー様買掛システム（2次フェーズ）（s-1263） 検索条件に「isChoai」「excludeUnavailable」を追加 by 廣瀬
  * @version  Rev 24.7.8  V2A9-984 店舗価格マスタの機能追加（s-1291） 検索条件に「fcOwner」「tankaKubunFilter」を追加。 by 中間
  * @version  Rev 25.5.30  V2A9-1036 「ASPIT」売上管理システム　データ出力用API公開の件（s-1325） by 高柳
+ * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
 class SelectboxKigyoDao extends BaseSelectboxDao
 {
@@ -77,6 +78,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -117,6 +119,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -181,6 +184,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                               'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                               'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                               'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
+     *                               'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -250,6 +254,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      *                        管理者ユーザログオン時
      *                        [
@@ -286,6 +291,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
             'fcOwner'                    => 0,
             'tankaKubunFilter'           => 9,
             'uriageModuleFilter'         => 0,
+            'requireTohoRebateModule'    => 0,
         ];
         $option = [
             'checkTrueFcKubun'   => $criteria['checkTrueFcKubun'],
@@ -351,6 +357,7 @@ SELECT
  AND '__hasAuthorityInsertShokuzai__'
  AND '__excludeSoftMerit__'
  AND '__useSafety__'
+ AND '__tohoRebateFilter__'
  ORDER BY
  抽出企業.[ソート用企業]
 SQL;
@@ -435,6 +442,25 @@ PARTS;
 PARTS;
         } else {
             $replace = '';
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = "  AND '__tohoRebateFilter__'";
+        if ($criteria["requireTohoRebateModule"] === "1") {
+            //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
+            $replace = <<<PARTS
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾕｰｻﾞ] WITH(NOLOCK)
+      INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      ON [M_ﾒﾆｭｰ管理].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
+      AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ﾕｰｻﾞ].[ﾕｰｻﾞID]
+      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (2)
+      AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
+  )
+PARTS;
+        } else {
+            $replace = "";
         }
         $sql = str_replace($search, $replace, $sql);
 
