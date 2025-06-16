@@ -168,7 +168,7 @@ function afOnloadOnce() { // jshint ignore:line
             "eigyoshoCode": $eigyosho.val(),
             "fixOnly": ($eigyosho.val() === "9999"),
             "excludeUnavailable": "1",
-            "requireTohoRebateModule": "1",
+            "requireTohoRebateModule": "1"
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
