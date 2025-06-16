@@ -78,7 +78,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
-     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールからの呼出の場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      * @return bool
      * @throws AspitException DBエラー発生時
@@ -119,7 +119,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
-     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールからの呼出の場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      * @return array
      * @throws AspitException DBエラー発生時
@@ -184,7 +184,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                               'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                               'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                               'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
-     *                               'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールからの呼出の場合1）',
+     *                               'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                               ]
      * @param PagingItem $pagingData ページネーション用
      * @return PagingItem
@@ -254,7 +254,7 @@ class SelectboxKigyoDao extends BaseSelectboxDao
      *                        'useSafety'                  =>'0:絞り込み無し 1:「[M_企業修正].[食の安心情報ｻｰﾋﾞｽ使用区分] = 1(使用する)」の企業のみ抽出',
      *                        'isChoai'                    =>'0 or 1（帳合先用モジュールからの呼出の場合1）',
      *                        'excludeUnavailable'         =>'0 or 1（参照不可店舗を省く場合1）',
-     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールからの呼出の場合1）',
+     *                        'requireTohoRebateModule'    =>'0 or 1（得意先特別条件モジュールを使う企業に絞り込む場合1）',
      *                        ]
      *                        管理者ユーザログオン時
      *                        [
