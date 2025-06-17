@@ -93,13 +93,13 @@ $defaultDate = '2025/05/30';
             <td class="cell-criteria-field">
                 <?php //TODO:controllerに記載。後で消す
                 $displayOrderVal = [
-                    0 => '回答希望日',
-                    1 => '開始日',
-                    2 => '依頼日',
-                    3 => '依頼番号',
-                    4 => $isShiiresaki ? '企業担当者' : '仕入先担当者',
+                    '0' => '回答希望日',
+                    '1' => '開始日',
+                    '2' => '依頼日',
+                    '3' => '依頼番号',
+                    '4' => $isShiiresaki ? '企業担当者' : '仕入先担当者',
                 ]; ?>
-                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => 0]); ?>
+                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => '1']); ?>
             </td>
         </tr>
         <tr>
@@ -244,13 +244,13 @@ $defaultDate = '2025/05/30';
             <td class="criteria-cell-label">
                 継続区分
             </td>
-            <td class="cell-criteria-field" colspan="3">
+            <td id="categoryArea" class="cell-criteria-field" colspan="3">
                 <label>
-                    <?= $this->AspitFood->checkbox('continueCategory', []); ?>
+                    <?= $this->AspitFood->checkbox('continueCategory', ['class' => 'category-check', 'checked' => true]); ?>
                     自動継続
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('spotCategory', []); ?>
+                    <?= $this->AspitFood->checkbox('spotCategory', ['class' => 'category-check', 'checked' => true]); ?>
                     スポット
                 </label>
             </td>
@@ -264,22 +264,22 @@ $defaultDate = '2025/05/30';
             </td>
         </tr>
         <tr>
-            <td class="cell-criteria-field" colspan="3">
+            <td id="statusArea" class="cell-criteria-field" colspan="3">
                 <label>
-                    <?= $this->AspitFood->checkbox('notChecked', []); ?>
+                    <?= $this->AspitFood->checkbox('notChecked', ['class' => 'status-check', 'checked' => true]); ?>
                     未確認
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('checking', []); ?>
+                    <?= $this->AspitFood->checkbox('checking', ['class' => 'status-check', 'checked' => true]); ?>
                     確認中
                 </label>
                 <label>
-                    <?= $this->AspitFood->checkbox('waitingApproval', []); ?>
+                    <?= $this->AspitFood->checkbox('waitingApproval', ['class' => 'status-check']); ?>
                     承認待ち
                 </label>
                 <?php if (!$isShiiresaki): ?>
                     <label>
-                        <?= $this->AspitFood->checkbox('noAssignee', []); ?>
+                        <?= $this->AspitFood->checkbox('noAssignee', ['class' => 'status-check']); ?>
                         担当者未設定
                     </label>
                 <?php endif; ?>
