@@ -163,16 +163,20 @@ div.cell-background-color > div > span.background-color-red:before {
     width: 400px;
 }
 
-/* 偶数行(2行ごと) */
-#criteriaTable_loadLayerDetails tbody tr.row-group-even td {
-    background-color: #f5f9fc;
+#criteriaTable_loadLayerDetails > tbody > tr > td {
     color: #333333;
 }
 
-/* 奇数行(2行ごと) */
-#criteriaTable_loadLayerDetails tbody tr.row-group-odd td {
+/* 奇数行 */
+#criteriaTable_loadLayerDetails > tbody > tr:nth-child(4n+1) > td,
+#criteriaTable_loadLayerDetails > tbody > tr:nth-child(4n+2) > td {
     background-color: #ffffff;
-    color: #333333;
+}
+
+/* 偶数行 */
+#criteriaTable_loadLayerDetails > tbody > tr:nth-child(4n+3) > td,
+#criteriaTable_loadLayerDetails > tbody > tr:nth-child(4n) > td {
+    background-color: #f5f9fc;
 }
 
 #criteriaTable_loadLayerDetails tbody tr td.difference-item {
