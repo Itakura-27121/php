@@ -102,7 +102,7 @@ div.cell-background-color > div > span.background-color-blue:before {
 
 div.cell-background-color > div > span.background-color-red:before {
     content: "\003000\003000\003000";
-    background-color: #ea5c52;
+    background-color: #ffc1c3;
 }
 
 #bulkSetAnswer {
@@ -134,7 +134,7 @@ div.cell-background-color > div > span.background-color-red:before {
 
 /*region loadLayerDetails用 */
 #layerContainer_loadLayerDetails {
-    width: 1000px;
+    width: 1200px;
     height: auto;
     padding: 10px;
 }
@@ -149,10 +149,84 @@ div.cell-background-color > div > span.background-color-red:before {
     width: 100px;
 }
 
+#criteriaTable_loadLayerDetails thead tr td.normal-net,
+#criteriaTable_loadLayerDetails thead tr td.condition-amount,
+#criteriaTable_loadLayerDetails thead tr td.final-net,
+#criteriaTable_loadLayerDetails thead tr td.begin-date,
+#criteriaTable_loadLayerDetails thead tr td.end-date,
+#criteriaTable_loadLayerDetails thead tr td.comment {
+    background-color: #00affe;
+}
+
 /*抽出列*/
 #criteriaTable_loadLayerDetails_header tr td:nth-child(2) {
     width: 400px;
 }
+
+/* 偶数行(2行ごと) */
+#criteriaTable_loadLayerDetails tbody tr.row-group-even td {
+    background-color: #f5f9fc;
+    color: #333333;
+}
+
+/* 奇数行(2行ごと) */
+#criteriaTable_loadLayerDetails tbody tr.row-group-odd td {
+    background-color: #ffffff;
+    color: #333333;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.difference-item {
+    background-color: #ffc1c3;
+}
+
+#criteriaTable_loadLayerDetails tbody td {
+    text-align: center;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.application-no {
+    width: 180px;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.status {
+    width: 70px;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.update-date {
+    width: 110px;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.irisu,
+#criteriaTable_loadLayerDetails tbody tr td.normal-net,
+#criteriaTable_loadLayerDetails tbody tr td.condition-amount,
+#criteriaTable_loadLayerDetails tbody tr td.final-net,
+#criteriaTable_loadLayerDetails tbody tr td.shiiresaki-normal-net,
+#criteriaTable_loadLayerDetails tbody tr td.shiiresaki-condition-amount,
+#criteriaTable_loadLayerDetails tbody tr td.shiiresaki-final-net,
+#criteriaTable_loadLayerDetails tbody tr td.period-months {
+    width: 60px;
+    text-align: right;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.continuation-distinction {
+    width: 80px;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.begin-date,
+#criteriaTable_loadLayerDetails tbody tr td.end-date,
+#criteriaTable_loadLayerDetails tbody tr td.shiiresaki-begin-date,
+#criteriaTable_loadLayerDetails tbody tr td.shiiresaki-end-date {
+    width: 100px;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.comment {
+    width: 200px;
+    text-align: left;
+}
+
+#criteriaTable_loadLayerDetails tbody tr td.representative {
+    width: 150px;
+}
+
 
 /*endregion*/
 
