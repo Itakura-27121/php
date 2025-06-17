@@ -64,11 +64,10 @@ use App\View\AspitFoodView;
             </table>
             <div class="cell-background-color">
                 <div>
-                    <label
-                        class="background-color-blue"></label><span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます</span>
+                    <span class="background-color-blue"></span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます
                 </div>
                 <div>
-                    <label class="background-color-red"></label><span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります</span>
+                    <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で内容が異なる場合、背景色が変わります
                 </div>
             </div>
             <table id="criteriaTable_loadLayerDetails" class="detail-table">
@@ -78,27 +77,116 @@ use App\View\AspitFoodView;
                     //TODO: 画面内容が確定したら作成。
                     ?>
                     <td class="application-no" colspan="2">申請No</td>
-                    <td class="regular-client-name" colspan="4">得意先名</td>
-                    <td class="product-name" colspan="4">商品名</td>
-                    <td class="kigyo-name">企業名</td>
+                    <td class="irisu" rowspan="2">入数</td>
+                    <td class="normal-net" rowspan="2">通常NET</td>
+                    <td class="condition-amount" rowspan="2">条件額</td>
+                    <td class="final-net" rowspan="2">最終NET</td>
+                    <td class="continuation-distinction">継続区分</td>
+                    <td class="begin-date" rowspan="2">開始日</td>
+                    <td class="end-date" rowspan="2">終了日</td>
+                    <td class="comment" rowspan="2">コメント</td>
+                    <td class="representative" rowspan="2">担当者</td>
+                </tr>
+                <tr>
+                    <td class="status">状態</td>
+                    <td class="update-date">更新日時</td>
+                    <td class="period-months">期間(月)</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($settingList->data as $key => $row): ?>
-                    <tr>
+                    <?php $rowGroupClass = ($key % 2 === 0) ? 'row-group-even' : 'row-group-odd'; ?>
+                    <tr class="<?= $rowGroupClass ?>">
                         <td class="application-no" colspan="2">
-                        <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
-                            <?= $row['申請No'] ?>
-                        </span>
+                            123456789-1
+                            <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
                         </td>
-                        <td class="regular-client-name" colspan="4">
-                            <?= $row['得意先名'] ?>
+                        <td class="irisu" rowspan="2">
+                            123456.123
+                            <?= $row['入数'] ?>
                         </td>
-                        <td class="product-name" colspan="4">
-                            <?= $row['商品名'] ?>
+                        <td class="normal-net difference-item"><?php //TODO:difference-itemは例。JS値を見比べてでつける？controllerで渡しておく？ ?>
+                            123456.123
+                            <?= $row['通常NET'] ?>
                         </td>
-                        <td class="kigyo-name">
-                            <?= $row['企業名'] ?>
+                        <td class="condition-amount">
+                            123456.123
+                            <?= $row['条件額'] ?>
+                        </td>
+                        <td class="final-net">
+                            123456.123
+                            <?= $row['最終NET'] ?>
+                        </td>
+                        <td class="continuation-distinction">
+
+                            <?= h($row['継続区分'] === '0' ? 'スポット' : '自動継続') ?>
+                        </td>
+                        <td class="begin-date">
+                            2025年10月10日
+                            <?= $row['開始日'] ?>
+                        </td>
+                        <td class="end-date">
+                            2025年10月10日
+                            <?= $row['終了日'] ?>
+                        </td>
+                        <td class="comment">
+                            コメントーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
+                            <?= $row['コメント'] ?>
+                        </td>
+                        <td class="representative">
+                            担当者ーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
+                            <?= $row['担当者'] ?>
+                        </td>
+                    </tr>
+                    <tr class="<?= $rowGroupClass ?>">
+                        <td class="status">
+                            承認待ち
+                            <?php switch ($row['ステータスCD']) {
+                                case '1': ?>
+                                    未割当
+                                    <?php break;
+                                case '2': ?>
+                                    未確認
+                                    <?php break;
+                                case '3': ?>
+                                    確認中
+                                    <?php break;
+                                case '4': ?>
+                                    承認待ち
+                                    <?php break;
+                                case '5': ?>
+                                    完了
+                                    <?php break;
+                            }
+                            ?>
+                        </td>
+                        <td class="update-date">
+                            2025/06/17 17:00
+                            <?= $row['更新日時'] ?>
+                        </td>
+                        <td class="shiiresaki-normal-net">
+                            <?= $row['仕入先_通常NET'] ?>
+                        </td>
+                        <td class="shiiresaki-condition-amount">
+                            <?= $row['仕入先_条件額'] ?>
+                        </td>
+                        <td class="shiiresaki-final-net">
+                            <?= $row['仕入先_最終NET'] ?>
+                        </td>
+                        <td class="period-months">
+                            <?= $row['期間(月)'] ?>
+                        </td>
+                        <td class="shiiresaki-begin-date">
+                            <?= $row['仕入先_開始日'] ?>
+                        </td>
+                        <td class="shiiresaki-end-date">
+                            <?= $row['仕入先_終了日'] ?>
+                        </td>
+                        <td class="shiiresaki-comment">
+                            <?= $row['仕入先_コメント'] ?>
+                        </td>
+                        <td class="shiiresaki-representative">
+                            <?= $row['仕入先担当者'] ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

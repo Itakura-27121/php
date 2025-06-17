@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
             <span class="background-color-blue"></span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます
         </div>
         <div>
-            <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります
+            <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で内容が異なる場合、背景色が変わります
         </div>
         <div>
             ※状態 = 「未確認」は、当画面の一覧に表示されたタイミングで、状態が「確認中」へ遷移します。
