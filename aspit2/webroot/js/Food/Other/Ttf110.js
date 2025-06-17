@@ -1101,8 +1101,13 @@ function as_updateRecords(vData) {
 function asOnClick_loadLayerDetails(vApplicationNo, vSubNo) {
     asHideMainMessage();
 
+    const xMergeData = [
+        {"name": "applicationNo", "value": vApplicationNo},
+        {"name": "subNo", "value": vSubNo}
+    ];
+
     //レイヤ表示
-    as_loadLayerDetails(aspit.getFormData(null, null, null));
+    as_loadLayerDetails(aspit.getFormData(null, xMergeData, null));
 }
 
 /**
