@@ -7,8 +7,11 @@ declare(strict_types=1);
 namespace App\Controller\Food\Other;
 
 //インポート
+use App\Common\Enum\Food\FcMode;
+use App\Common\Enum\Food\KigyoTenpoSelection;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
+use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
@@ -67,17 +70,10 @@ class Ttf110Controller extends BaseAspitOtherController
     const REVISION = 'YY.M.D';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-    /** 初期ロード件数。TODO:スマートフォンの無限スクロールが無ければ不要。画面デザインに合わせて要調整 */
-    const FIRST_LOAD_COUNT = 50;
-    //TODO: 不要な場合は削除してください
     /** ダウンロード履歴表示日数　直近3日 */
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
-    //TODO: 不要な場合は削除してください
-    /** アップロード履歴表示件数　直近100件 */
-    const UPLOAD_HISTORY_LIMIT_COUNT = 100;
-    //TODO: 不要な場合は削除してください
-    /** 帳票履歴表示日数　直近7日 */
-    const PREVIEW_HISTORY_KEEP_DAYS = 7;
+    /** 帳票履歴表示日数　直近3日 */
+    const PREVIEW_HISTORY_KEEP_DAYS = 3;
     //TODO: 使わない定数は削除すること
     //endregion
 
@@ -95,18 +91,9 @@ class Ttf110Controller extends BaseAspitOtherController
         parent::initialize();
         //画面Revisionの設定
         $this->revision = self::REVISION;
-        //TODO: 対応不可端末がある場合、以下のうち必要な行を有効にしてそれ以外を削除すること。 そうでない場合、この行と以下の行をコメントごと削除すること。
-        //$this->AspitAuth->disablePc();
-        //$this->AspitAuth->disableTablet();
-        //$this->AspitAuth->disableSmartphone();
-        //TODO: 通常のプログラムは、メニュー定義にプログラムを登録して、この行と次の行をコメントごと削除すること。
-        //$this->AspitAuth->disableAuthorizeValidator();
-        //TODO: ポップアップ画面の場合、$this->setIsPopup()を呼び出すこと。
-        //TODO: 常にポップアップ画面の場合、判定無しで$this->setIsPopup()を呼び出すこと。
-        //TODO: ポップアップになりえない場合は、まるごと削除すること。
-        if ($this->isPopupRequest()) {
-            $this->setIsPopup();
-        }
+        //タブレット・スマートフォン対応不可
+        $this->AspitAuth->disableTablet();
+        $this->AspitAuth->disableSmartphone();
     }
 
 
@@ -124,31 +111,42 @@ class Ttf110Controller extends BaseAspitOtherController
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
-            parent::initializeForIndexPage(99999, 1);
-            //TODO: mainTitleは[MNT_ｻﾌﾞﾀｲﾄﾙ管理].[ﾌﾟﾛｸﾞﾗﾑ名]でなければならないので、通常は上記の引数を修正後に以下を削除すること
-            $this->mainTitle = '得意先特別条件承認・確認画面';
+            parent::initializeForIndexPage(23001, 0);
 
             //・変数初期化処理
             //TODO: 必要に応じて、$this->request からの入力受け取りなど
-            $dao = new Ttf110Dao($this);
-            //TODO: スマートフォンの無限スクロールがない場合、PAGE_LIMIT_DEFAULTに固定で良い。
-            if ($this->isSmartphone()) {
-                $pageLimit = self::FIRST_LOAD_COUNT;
+            $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
+            $defaultDate = date_create()->format(DateTimeUtility::DATE);
+            if ($this->isAspit()) {
+                $minYear = DateTimeUtility::MIN_YEAR;
+                $maxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $pageLimit = self::PAGE_LIMIT_DEFAULT;
+                $minYear = date_create('-2 year')->format('Y');
+                $maxYear = date_create('+2 year')->format('Y');
             }
+            $dao = new Ttf110Dao($this);
+            $pageLimit = self::PAGE_LIMIT_DEFAULT;
+
+            //表示順
+            $displayOrderVal = [
+                '1' => '回答希望日',
+                '2' => '開始日',
+                '3' => '依頼日',
+                '4' => '依頼番号',
+                '5' => $isShiiresaki ? '企業担当者' : '仕入先担当者',
+            ];
 
             //・必須マスタ存在チェック
             //TODO: 店舗セレクトがある場合に店舗リストの存在チェックなど
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            if (!$this->isTenpo()) {
-                //-->店舗リストの存在チェック
-                if (!$dao->selectExistTenpoList($criteria)) {
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗'));
-                    return;
-                }
-            }
+
+            //TODO:Dao製造後、コメントアウト外す
+            //-->企業仕入先マスタの存在チェック
+//            if (!$dao->selectExistKigyoShiiresaki()) {
+//                $this->viewBuilder()->setTemplate('error');
+//                $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
+//                return;
+//            }
 
             //・設定リストの取得
             //TODO: 画面表示に必要な情報の取得など必要に応じて
@@ -165,15 +163,16 @@ class Ttf110Controller extends BaseAspitOtherController
             $this->addJsUrlParameter('URL_KICK_EXE_DOWNLOAD', 'ttf110', 'kickExeDownload');
             $this->addJsUrlParameter('URL_WAIT_PREVIEW', 'ttf110', 'waitPreview');
             $this->addJsUrlParameter('URL_WAIT_DOWNLOAD', 'ttf110', 'waitDownload');
+            $this->addJsBoolParameter('isShiiresaki', $isShiiresaki);
+            $this->addJsNumberParameter('MIN_YEAR', $minYear);
+            $this->addJsNumberParameter('MAX_YEAR', $maxYear);
 
             //TODO: 注）以下の定数は共通側で準備されます
             //TODO: ・PROGRAMID、BASE_DATE、FC_MODE、KIGYO_TENPO、TENPO_KUBUN、isAspit、isTenpo、isDebug
-            $this->addJsNumberParameter('minAmount', $settingList['数量最小値']);
-            $this->addJsNumberParameter('maxAmount', $settingList['数量最大値']);
 
             //・画面固有View変数の初期化
             //TODO: index.ctpに渡す値を指定
-            $this->set(compact('settingList', 'pageLimit'));
+            $this->set(compact('settingList', 'pageLimit', 'isShiiresaki', 'minYear', 'maxYear', 'defaultDate', 'displayOrderVal'));
         } catch (AspitException $e) {
             $this->logger->error('Ttf110Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -184,6 +183,7 @@ class Ttf110Controller extends BaseAspitOtherController
     /**
      * 明細画面HTML読み込み処理。
      *
+     * TODO:仕様確定待ち。
      * URL:/ASPIT_BASE/food/other/ttf110/loadMeisai で呼ばれる。
      */
     public function loadMeisai()
@@ -195,6 +195,7 @@ class Ttf110Controller extends BaseAspitOtherController
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
@@ -210,15 +211,15 @@ class Ttf110Controller extends BaseAspitOtherController
                 $requestData['createDateTime'] = $createDateTime;
 
                 //・ワークデータを登録
-                $this->logger->debug('Ttf110Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
+                $this->logger->debug('Ttf110Controller->loadMeisai：[WTM_得意先特別条件承認確認]ワークデータ登録');
+                $dao->insertWorkTable($createDateTime, $requestData, $isShiiresaki);
 
                 //・初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
             } else {
                 //・ワークデータ更新
-                $this->logger->debug('Ttf110Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータ更新');
+                $this->logger->debug('Ttf110Controller->loadMeisai：[WTM_得意先特別条件承認確認]ワークデータ更新');
                 $dao->updateWorkByRequestData($createDateTime, $requestData);
 
                 //・指定ページへのページネーション
@@ -227,7 +228,7 @@ class Ttf110Controller extends BaseAspitOtherController
             }
 
             //・ワークデータのレコードを取得
-            $this->logger->debug('Ttf110Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
+            $this->logger->debug('Ttf110Controller->loadMeisai：[WTM_得意先特別条件承認確認]ワークデータのレコードを取得');
             $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
             if ($pagingData->total === 0) {
                 $resultCode = CODE_NO_RECORD;
@@ -245,58 +246,9 @@ class Ttf110Controller extends BaseAspitOtherController
     }
 
     /**
-     * 明細画面追加HTML読み込み処理（スマートフォン用）。
-     *
-     * スマートフォンの場合にページ遷移の代わりに無限スクロール機能として利用。
-     * TODO: スマートフォン画面の無限スクロール機能なしの場合は削除してください。
-     *
-     * URL:/ASPIT_BASE/food/other/ttf110/loadMeisaiForAppend で呼ばれる。
-     */
-    public function loadMeisaiForAppend()
-    {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-        $this->logger->operation('明細画面追加HTML読み込み処理');
-        $this->logger->debug('Ttf110Controller->loadMeisaiForAppend：明細画面追加HTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'limit'          => '',
-            'page'           => '',
-        ];
-        $dao = new Ttf110Dao($this);
-        $pagingData = new PagingItem();
-        $createDateTime = $requestData['createDateTime'];
-
-        try {
-            $pagingData->limit = (int)$requestData['limit'];
-            $pagingData->page = (int)$requestData['page'];
-
-            //・ワークデータのレコードを取得
-            $this->logger->debug('Ttf110Controller->loadMeisai：[WZ_PHPプロトタイプ用]ワークデータのレコードを取得');
-            $pagingData = $dao->selectSearchMeisai($createDateTime, $pagingData);
-            if (count($pagingData->data) === 0) {
-                // 結果0件
-                $resultCode = CODE_NO_RECORD;
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Ttf110Controller->loadMeisaiForAppend：ワーク操作処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('requestData', 'resultCode', 'pagingData'));
-    }
-
-    /**
      * 更新処理。
      *
+     * TODO:仕様確定待ち。
      * URL:/ASPIT_BASE/food/other/ttf110/updateRecords で呼ばれる。
      */
     public function updateRecords()
@@ -315,7 +267,7 @@ class Ttf110Controller extends BaseAspitOtherController
         //TODO: 業務要件に応じて実装してください。
         try {
             //・ワークデータ更新
-            $this->logger->debug('Ttf110Controller->updateRecords：[WZ_PHPプロトタイプ用]ワークデータ更新');
+            $this->logger->debug('Ttf110Controller->updateRecords：[WTM_得意先特別条件承認確認]ワークデータ更新');
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
@@ -357,12 +309,12 @@ class Ttf110Controller extends BaseAspitOtherController
         $this->logger->debug('Ttf110Controller->loadLayerDetails：詳細レイヤ画面HTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
+        $requestData = $this->request->getData();
         $dao = new Ttf110Dao($this);
         $settingList = [];
 
         try {
-            //TODO: 画面表示に必要な情報の取得
+            //[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]の取得
             $settingList = $dao->selectSettingList();
 
             $resultCode = CODE_SUCCESSFUL;
@@ -392,11 +344,9 @@ class Ttf110Controller extends BaseAspitOtherController
         $dao = new Ttf110Dao($this);
         $downloadLogList = [];
         $downloadCriteriaList = [];
-        $uploadLogList = [];
         $previewLogList = [];
         $previewCriteriaList = [];
         $downloadKeepDays = Ttf110Controller::DOWNLOAD_HISTORY_KEEP_DAYS;
-        $limitCount = Ttf110Controller::UPLOAD_HISTORY_LIMIT_COUNT;
         $previewKeepDays = Ttf110Controller::PREVIEW_HISTORY_KEEP_DAYS;
         $openTimestamp = date_create_immutable()->getTimestamp();
         $existsProcessing = false;
@@ -409,10 +359,6 @@ class Ttf110Controller extends BaseAspitOtherController
                 $this->logger->debug('Ttf110Controller->loadHistoryLayer：ダウンロード検索条件テーブルのレコード取得');
                 $downloadCriteriaList = $dao->selectDownloadCriteria($this->getFCMode(), $downloadKeepDays);
             }
-
-            //・アップロードログテーブルのレコード取得
-            $this->logger->debug('Ttf110Controller->loadHistoryLayer：アップロードログテーブルのレコード取得');
-            $uploadLogList = $dao->selectUploadHistory($limitCount);
 
             //・プレビューログテーブルのレコード取得
             $this->logger->debug('Ttf110Controller->loadHistoryLayer：プレビューログテーブルのレコード取得');
@@ -428,14 +374,6 @@ class Ttf110Controller extends BaseAspitOtherController
                 if ($downloadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($downloadLog['作成日時'])) {
                     $existsProcessing = true;
                     break;
-                }
-            }
-            if (!$existsProcessing) {
-                foreach ($uploadLogList as $uploadLog) {
-                    if ($uploadLog['処理ｽﾃｰﾀｽ'] < LStatusCode::SUCCESSFUL && $borderTimestamp < strtotime($uploadLog['実行日時'])) {
-                        $existsProcessing = true;
-                        break;
-                    }
                 }
             }
             if (!$existsProcessing) {
@@ -457,76 +395,19 @@ class Ttf110Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'uploadLogList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'limitCount', 'previewKeepDays'));
+        $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'previewKeepDays'));
     }
 
     /**
      * 帳票生成処理。
      *
-     * TODO: このサンプルでは、サンプルバッチSPL060/SPL060.exe により帳票生成を行うようにリクエストします。
-     *
      * URL:/ASPIT_BASE/food/other/ttf110/kickExePreview で呼ばれる。
      */
     public function kickExePreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成処理');
         $this->logger->debug('Ttf110Controller->kickExePreview：帳票生成処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData() +
-            [
-                'createDateTime' => '',
-                'batchId'        => '',
-            ];
-        $dao = new Ttf110Dao($this);
-        $shoriId = '';
-        $batchId = '';
-
-        //TODO: 業務要件に応じて実装してください。
-        try {
-            if ($requestData['createDateTime']) {
-                //ワーク作成済：出力のみ
-                $execKubun = '2';
-            } else {
-                //プレビュー：ワーク作成と出力
-                $execKubun = '3';
-                $requestData['createDateTime'] = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-            }
-
-            //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData) {
-                //・ワークに抽出条件を登録
-                //TODO: 抽出条件をワークに登録する代わりに、PHP側でワーク登録することも可能
-                $this->logger->debug('Ttf110Controller->kickExePreview：[W_抽出条件]へワークデータ登録');
-                $dao->insertWConditionByCriteria($requestData['createDateTime'], $requestData, true);
-                //・プレビューログテーブルに保存
-                return $dao->insertPreviewLogTables($requestData['createDateTime'], $requestData, $this->getProgramId());
-            }, $dao->getConnectionNo());
-
-            //・プレビュー用サンプルバッチを起動： SPL060/SPL060.exe 実行区分（2:出力のみ、3:プレビュー） バッチ処理ID プレビューログID ワーク作成日時 AspitId
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL060' . DS . 'SPL060.exe ' . $execKubun . ' {batchId} ' . $shoriId . ' "' . $requestData['createDateTime'] . '" "' . $this->getAspitSession()->aspitId() . '"';
-            $this->logger->debug('Ttf110Controller->kickExePreview：バッチ起動：' . $command);
-            $result = $this->requestBatchCommand($command);
-            $batchId = $result['batchId'];
-            if ($batchId === '') {
-                $resultCode = $result['resultCode'];
-            } else {
-                $resultCode = CODE_SUCCESSFUL;
-            }
-            if ($resultCode !== CODE_SUCCESSFUL) {
-                //・バッチエラー時、ログから削除
-                $dao->deletePreviewLogTables($shoriId);
-            }
-        } catch (AspitException $e) {
-            $this->logger->error('Ttf110Controller->kickExePreview：帳票生成処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'batchId', 'shoriId'));
+        $this->kickExePreviewOrDownload(true);
     }
 
     /**
@@ -536,41 +417,46 @@ class Ttf110Controller extends BaseAspitOtherController
      */
     public function kickExeDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード開始処理');
         $this->logger->debug('Ttf110Controller->kickExeDownload：ダウンロード開始処理' . var_export($this->request->getData(), TRUE));
+        $this->kickExePreviewOrDownload(false);
+    }
 
+    /**
+     * 帳票生成/ダウンロードexe用。
+     *
+     * @param bool $isPreview True:帳票出力処理、False:ダウンロード処理
+     */
+    private function kickExePreviewOrDownload(bool $isPreview)
+    {
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
+        $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         $requestData = $this->request->getData();
-        $requestData += [
-            'protoName' => '',
-        ];
         $dao = new Ttf110Dao($this);
         $shoriId = '';
         $batchId = '';
 
         //TODO: 業務要件に応じて実装してください。
         try {
-            //・設定リストの取得
-            $settingList = $dao->selectSettingList();
-
             //・トランザクション処理
-            $shoriId = $this->transaction(function () use ($dao, $requestData, $settingList) {
+            $shoriId = $this->transaction(function () use ($dao, $requestData, $isPreview, $isShiiresaki) {
                 $createDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
 
                 //・ワークデータを登録
-                //TODO: 抽出条件を[W_バッチ連携抽出条件]等に登録してexe側でワーク登録するパターンもよくあるので要件に合わせて実装
-                $this->logger->debug('Spl020Controller->kickExeDownload：[WZ_PHPプロトタイプ用]ワークデータ登録');
-                $dao->insertWorkTable($createDateTime, $requestData);
-                //・ダウンロードログテーブルに保存
-                return $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $this->logger->debug('Ttf110Controller->kickExePreviewOrDownload：[W_バッチ連携抽出条件][W_バッチ連携抽出条件_選択店舗]ワークデータ登録');
+                //TODO:Dao製造後コメントアウト外す
+//                $dao->insertWConditionByCriteria($createDateTime, $requestData);
+//                //・ログテーブルに保存
+//                return $dao->insertLogTables($createDateTime, $requestData, $isPreview, $isShiiresaki, $this->getProgramId());
+                //TODO:Dao製造後、削除
+                return 1;
             }, $dao->getConnectionNo());
 
-            //・ダウンロード用サンプルバッチを起動： SPL070/SPL070.exe 処理ID
-            $command = AspitPath::getPathOfBatchDotNet() . DS . 'SPL070' . DS . 'SPL070.exe ' . $shoriId;
-            $this->logger->debug('Ttf110Controller->kickExeDownload：バッチ起動：' . $command);
+            //・帳票生成/ダウンロード用バッチを起動： TTP110/TTP110.exe 処理ID
+            $command = AspitPath::getPathOfBatchDotNet() . DS . 'TTP110' . DS . 'TTP110.exe ' . $shoriId;
+            $this->logger->debug('Ttf110Controller->kickExePreviewOrDownload：バッチ起動：' . $command);
             $result = $this->requestBatchCommand($command);
             $batchId = $result['batchId'];
             if ($batchId === '') {
@@ -580,10 +466,10 @@ class Ttf110Controller extends BaseAspitOtherController
             }
             if ($resultCode !== CODE_SUCCESSFUL) {
                 //・バッチエラー時、ログから削除
-                $dao->deleteDownloadLogTables($shoriId);
+                $dao->deleteLogTables($shoriId);
             }
         } catch (AspitException $e) {
-            $this->logger->error('Ttf110Controller->kickExeDownload：ダウンロード開始処理エラー', $e);
+            $this->logger->error('Ttf110Controller->kickExePreviewOrDownload：帳票生成/ダウンロード開始処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
@@ -594,72 +480,34 @@ class Ttf110Controller extends BaseAspitOtherController
     /**
      * 帳票生成待ち合わせ処理。
      *
-     * TODO: 帳票生成待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/other/ttf110/waitPreview で呼ばれる。
      */
     public function waitPreview()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('帳票生成待ち合わせ処理');
         $this->logger->debug('Ttf110Controller->waitPreview：帳票生成待ち合わせ処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        //TODO: 必要に応じて、$this->request からの入力受け取りなど
-        //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
-        $requestData = $this->request->getData();
-        $requestData += [
-            'batchId' => '',
-            'shoriId' => '',
-        ];
-        $batchId = $requestData['batchId'];
-        $shoriId = $requestData['shoriId'];
-        $dao = new Ttf110Dao($this);
-
-        //・バッチ
-        $batchStatus = $this->selectBatchStatus($batchId);
-        $resultCode = $batchStatus['resultCode'];
-        $resultMessage = $batchStatus['resultMessage'];
-
-        try {
-            switch ($resultCode) {
-                case CODE_SUCCESSFUL:
-                case CODE_PROCESSING:
-                    //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectPreviewStatus($shoriId);
-                    break;
-                default:
-                    //・バッチ起動時に異常終了
-                    $status = LStatusCode::NG;
-                    //・プレビューログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
-                    $dao->updatePreviewLogStatus_ProcessingToFailed($shoriId);
-                    break;
-            }
-
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Ttf110Controller->waitPreview：帳票生成待ち合わせ処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-            $status = LStatusCode::NG;
-        }
-
-        //・JSON形式で結果返却
-        $this->set(compact('resultCode', 'resultMessage', 'batchId', 'shoriId', 'status'));
+        $this->waitPreviewOrDownload(true);
     }
 
     /**
      * ダウンロード待ち合わせ処理。
      *
-     * TODO: ダウンロード待ち合わせでは、'batchId' と 'shoriId' が必須です。
-     *
      * URL:/ASPIT_BASE/food/other/ttf110/waitDownload で呼ばれる。
      */
     public function waitDownload()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('ダウンロード待ち合わせ処理');
         $this->logger->debug('Ttf110Controller->waitDownload：ダウンロード待ち合わせ処理' . var_export($this->request->getData(), TRUE));
+        $this->waitPreviewOrDownload(false);
+    }
 
+    /**
+     * 帳票生成帳票生成/ダウンロード待ち合わせ処理。
+     *
+     * @param bool $isPreview True:帳票出力処理、False:ダウンロード処理
+     */
+    public function waitPreviewOrDownload(bool $isPreview)
+    {
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
@@ -682,18 +530,21 @@ class Ttf110Controller extends BaseAspitOtherController
                 case CODE_SUCCESSFUL:
                 case CODE_PROCESSING:
                     //・処理IDをもとに処理ステータスを取得
-                    $status = $dao->selectDownloadStatus($shoriId);
+                    //TODO:Dao製造後、コメントアウト外す
+//                    $status = $dao->selectDownloadStatus($shoriId);
+                    //TODO:Dao製造後、削除
+                    $status = LStatusCode::SUCCESSFUL;
                     break;
                 default:
                     //・バッチ起動時に異常終了
                     $status = LStatusCode::NG;
-                    //・ダウンロードログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
+                    //・ログテーブルの[処理ｽﾃｰﾀｽ]を999(異常終了)に更新
                     $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
 
         } catch (AspitDatabaseException $e) {
-            $this->logger->error('Ttf110Controller->waitDownload：ダウンロード待ち合わせ処理エラー', $e);
+            $this->logger->error('Ttf110Controller->waitDownload：帳票生成帳票生成/ダウンロード待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
             $status = LStatusCode::NG;
@@ -731,13 +582,11 @@ class Ttf110Controller extends BaseAspitOtherController
             //・処理IDをもとにファイル名・保存先ファイルパスを取得
             switch ($sourceType) {
                 case 'download':
-                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
-                    break;
-                case 'upload':
-                    list($fileName, $filePath) = $dao->selectUploadFileInfo($shoriId);
-                    break;
-                case 'uploadError':
-                    list($fileName, $filePath) = $dao->selectUploadErrorFileInfo($shoriId);
+
+                    //TODO:Dao製造後、コメントアウト外す
+//                    list($fileName, $filePath) = $dao->selectDownloadFileInfo($shoriId, $this->getFCMode(), $this->getProgramId());
+                    //TODO:Dao製造後、削除
+                    list($fileName, $filePath) = ['ファイル名', 'ファイルパス'];
                     break;
                 default:
                     throw new AspitUnexpectedException();
@@ -776,32 +625,23 @@ class Ttf110Controller extends BaseAspitOtherController
      */
     public function beforeRender(Event $event): ?Response
     {
-        //・テーマを指定 TODO: 不要な場合は削除してください
-        //if ($this->isSmartphone()) {
-        //    $this->viewTheme = 'Smartphone';
-        //}
-        //if ($this->isTablet()) {
-        //    $this->viewTheme = 'Tablet';
-        //}
-        //・BaseAspitFoodController.phpの処理を呼ぶ
         return parent::beforeRender($event);
     }
 
     //region 画面の仕様に合わせて実装が必要な３～４メソッド
 
-//TODO: 仕入先ログオンの場合に必要。そうでない場合は削除してください。
-//    /**
-//     * 企業店舗選択の返却。
-//     *
-//     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
-//     *
-//     * @return string 企業店舗選択。
-//     * @see BaseAspitFoodController
-//     */
-//    public function getKigyoTenpo(): string
-//    {
-//        return KigyoTenpoSelection::TENPO_SHIIRE_SELECTION_SHIIRE_EIGYOSHO;
-//    }
+    /**
+     * 企業店舗選択の返却。
+     *
+     * ※M_店舗仕入先選択とM_仕入先営業所設定を参照。
+     *
+     * @return string 企業店舗選択。
+     * @see BaseAspitFoodController
+     */
+    public function getKigyoTenpo(): string
+    {
+        return KigyoTenpoSelection::KIGYO_SHIIRESAKI;
+    }
 
     /**
      * FCModeの返却。
@@ -811,14 +651,7 @@ class Ttf110Controller extends BaseAspitOtherController
      */
     public function getFCMode(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-        if ($this->fcMode === NULL) {
-            //TODO: 引数依存の場合
-            $this->fcMode = $this->getFCModeByRequest();
-        }
-        return $this->fcMode;
-        //TODO: FCModeの指定がない場合（仕入先用画面の場合など）は以下のような固定記述で良い
-        //TODO: return FcMode::NORMAL;
+        return FcMode::NORMAL;
     }
 
     /**
@@ -829,7 +662,6 @@ class Ttf110Controller extends BaseAspitOtherController
      */
     public function getTenpoKubun(): string
     {
-        //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
         return TenpoKubun::ALL;
     }
 
@@ -843,14 +675,6 @@ class Ttf110Controller extends BaseAspitOtherController
     {
         if ($this->baseDate === NULL) {
             $this->baseDate = date_create_immutable()->format(DateTimeUtility::DATE);
-            //TODO: 詳細設計書に合わせて実装してください（詳細設計に記載がない場合、設計担当者に質問してください）
-            //TODO: 企業ユーザログオンの場合、決算日を元に閉店基点日を求める以下のような実装も定番
-            //$dao = new MKigyoDao($this);
-            //try {
-            //    $this->baseDate = $dao->selectBaseDateByKessanDay($this->getFCMode(), $this->getTenpoKubun());
-            //} catch (AspitException $e) {
-            //    $this->baseDate = '';
-            //}
         }
         return $this->baseDate;
     }
