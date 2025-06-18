@@ -135,11 +135,11 @@ function getDifferenceClass(string $data1, string $data2): string
                         </td>
                         <td class="begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先_開始日']) ?>">
                             2025年10月10日
-                            <?= h(date_create($row['開始日'])->format('Y年M月d日')) ?>
+                            <?= date_create($row['開始日'])->format('Y年M月d日') ?>
                         </td>
                         <td class="end-date <?= getDifferenceClass($row['終了日'], $row['仕入先_終了日']) ?>">
                             2025年10月10日
-                            <?= h(date_create($row['終了日'])->format('Y年m月d日')) ?>
+                            <?= date_create($row['終了日'])->format('Y年m月d日') ?>
                         </td>
                         <td class="comment">
                             コメントーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
@@ -193,10 +193,10 @@ function getDifferenceClass(string $data1, string $data2): string
                             <?= h($row['期間(月)']) ?>
                         </td>
                         <td class="shiiresaki-begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先_開始日']) ?>">
-                            <?= h(date_create($row['仕入先_開始日'])->format('Y年M月d日')) ?>
+                            <?= date_create($row['仕入先_開始日'])->format('Y年M月d日') ?>
                         </td>
                         <td class="shiiresaki-end-date <?= getDifferenceClass($row['終了日'], $row['仕入先_終了日']) ?>">
-                            <?= h(date_create($row['仕入先_終了日'])->format('Y年m月d日')) ?>
+                            <?= date_create($row['仕入先_終了日'])->format('Y年m月d日') ?>
                         </td>
                         <td class="shiiresaki-comment">
                             <?= h($row['仕入先_コメント']) ?>
