@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $fractionDigit
  * @var array         $fractionKubun
  * @version  Rev 25.2.5   V2A9-1011 売上報告メールの機能追加（s-1302） 新規作成 by 川上
+ * @version  Rev 25.4.25   V2A9-1011 売上報告メールの機能追加（s-1302） by 中間
  */
 ?>
 <div id="detailArea_loadDetailSetting">
@@ -121,7 +122,8 @@ use App\View\AspitFoodView;
             <td>項目順</td>
             <td>出力項目名</td>
             <td>項目名</td>
-            <td>変換区分</td>
+            <?php /* 変換区分はプログラムに実装されているが、現在有効な項目が存在しないため非表示とする */ ?>
+            <td class="display-none">変換区分</td>
             <?php if ($pattern['出力形式'] === "1"): ?>
                 <?php //出力形式：メール本文の場合のみ ?>
                 <td>接尾語</td>
@@ -157,7 +159,7 @@ use App\View\AspitFoodView;
                     <?php endif; ?>
                     <?= $this->AspitFood->hidden('itemName_' . $key, ['val' => $row['項目名']]); ?>
                 </td>
-                <td>
+                <td class="display-none">
                     <?php if ($row['項目型'] < "2"): ?>
                         <?= $this->AspitFood->select('convertKubun_' . $key, $convertListForSelect, ['class' => 'width-full', 'val' => h($row['変換区分'])]); ?>
                     <?php else: ?>
