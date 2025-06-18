@@ -37,12 +37,13 @@ use Exception;
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
+ * @version  Rev 25.6.13  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 伊藤
  */
 class Fmf050Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.9.19';
+    const REVISION = '25.6.13';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ダウンロード履歴表示日数　直近3日 */
@@ -94,6 +95,35 @@ class Fmf050Controller extends BaseAspitSafetyController
 
             // 利用者区分を取得
             $workUserType = $this->getAspitSession()->workUserType();
+
+            //・変数初期化処理
+            $requestData = $this->request->getData();
+            $requestData += [
+                'type'        => '0',
+                'owner'       => '0',
+                'auto_search' => '0',
+            ];
+            // 自動検索時に必要な変数の初期化
+            $lastUpdateDateTo = '';
+            $requiredItemCondition = '0';
+
+            // パラメータを取得
+            $paramType = $requestData['type'];
+            $paramOwner = $requestData['owner'];
+            $paramAutoSearch = $requestData['auto_search'];
+
+            // ・自動検索時に必要な検索条件を設定
+            // 商品関連有無 更新依頼または必須項目登録依頼の場合true
+            $shohinConnection = $paramType === '1' || $paramType === '2';
+
+            if ($paramType === '1' && ($paramOwner === UserType::HONBU || $paramOwner === UserType::SHIIRE || $paramOwner === UserType::MAKER)) {
+                // 最終更新日付、最終確認日付Toにセットする日付を取得
+                $lastUpdateDateTo = $dao->selectShohinInfoNotification($this->getSettingKubun($paramOwner));
+            }
+            if ($paramType === '2') {
+                $lastUpdateDateTo = '';
+                $requiredItemCondition = '2';
+            }
 
             // 食の安心機能の使用区分チェック
             if (!$dao->selectFDBKubun()) {
@@ -200,6 +230,12 @@ class Fmf050Controller extends BaseAspitSafetyController
             // 最終更新日付と最終確認日付で使用
             $this->addJsNumberParameter('MIN_YEAR_LAST_UPDATE_DATE', DateTimeUtility::MIN_YEAR);
             $this->addJsNumberParameter('MAX_YEAR_LAST_UPDATE_DATE', $currentYear);
+            // 自動検索時に使用
+            $this->addJsStringParameter('LAST_UPDATE_DATE_TO', $lastUpdateDateTo);
+            $this->addJsBoolParameter('SHOHIN_CONNECTION', $shohinConnection);
+            $this->addJsNumberParameter('REQUIRED_ITEM', $requiredItemCondition);
+            $this->addJsNumberParameter('REGISTERED_BY', $paramOwner);
+            $this->addJsNumberParameter('AUTO_SEARCH', $paramAutoSearch);
 
             //検索初期値
             $searchFormData = [
@@ -1129,4 +1165,19 @@ class Fmf050Controller extends BaseAspitSafetyController
         ];
     }
 
+    /**
+     * 設定区分を返却する。
+     *
+     * @param string $owner 商品登録元
+     * @return int 設定区分。
+     */
+    public function getSettingKubun(string $owner): int
+    {
+        $array = [
+            UserType::HONBU  => 1,
+            UserType::SHIIRE => 2,
+            UserType::MAKER  => 3,
+        ];
+        return $array[$owner];
+    }
 }
