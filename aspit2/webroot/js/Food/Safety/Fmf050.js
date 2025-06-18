@@ -833,7 +833,7 @@ function asInitialize(vResetFlg) {
                 });
             break;
         case USER_TYPE_MAKER:
-            if (!vResetFlg && AUTO_SEARCH) {
+            if (AUTO_SEARCH && !vResetFlg) {
                 asAutoSearchCriteria();
                 $("#kensakuFlg").val("0");
                 asOnClick_kickExeLoadMeisai();

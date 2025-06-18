@@ -96,25 +96,21 @@ class Fmf050Controller extends BaseAspitSafetyController
             // 利用者区分を取得
             $workUserType = $this->getAspitSession()->workUserType();
 
+            //・変数初期化処理
+            $requestData = $this->request->getData();
+            $requestData += [
+                'type'        => '0',
+                'owner'       => '0',
+                'auto_search' => false,
+            ];
             // 自動検索時に必要な変数の初期化
-            $paramType = '0';
-            $paramOwner = '0';
-            $paramAutoSearch = false;
             $lastUpdateDateTo = '';
-            $requiredItem = '0';
+            $requiredItemCondition = '0';
 
             // パラメータを取得
-            // TODO:postかget未確定のため確定次第修正
-            if ($this->request->is('get')) {
-                $paramType = $this->request->getQuery('type') ? $this->request->getQuery('type') : '0';
-                $paramOwner = $this->request->getQuery('owner') ? $this->request->getQuery('owner') : '0';
-                $paramAutoSearch = (bool)filter_var($this->request->getQuery('auto_search'), FILTER_VALIDATE_BOOLEAN);
-            }
-            if ($this->request->is('post')) {
-                $paramType = $this->request->getData('type');
-                $paramOwner = $this->request->getData('owner');
-                $paramAutoSearch = $this->request->getData('auto_search');
-            }
+            $paramType = $requestData['type'];
+            $paramOwner = $requestData['owner'];
+            $paramAutoSearch = (bool)filter_var($requestData['auto_search'], FILTER_VALIDATE_BOOLEAN);
 
             // ・自動検索時に必要な検索条件を設定
             // 商品関連有無 更新依頼または必須項目登録依頼の場合true
@@ -126,7 +122,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             }
             if ($paramType === '2') {
                 $lastUpdateDateTo = '';
-                $requiredItem = '2';
+                $requiredItemCondition = '2';
             }
 
             // 食の安心機能の使用区分チェック
@@ -237,7 +233,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             // 自動検索時に使用
             $this->addJsStringParameter('LAST_UPDATE_DATE_TO', $lastUpdateDateTo);
             $this->addJsBoolParameter('SHOHIN_CONNECTION', $shohinConnection);
-            $this->addJsNumberParameter('REQUIRED_ITEM', $requiredItem);
+            $this->addJsNumberParameter('REQUIRED_ITEM', $requiredItemCondition);
             $this->addJsNumberParameter('REGISTERED_BY', $paramOwner);
             $this->addJsBoolParameter('AUTO_SEARCH', $paramAutoSearch);
 
