@@ -101,7 +101,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             $requestData += [
                 'type'        => '0',
                 'owner'       => '0',
-                'auto_search' => false,
+                'auto_search' => '0',
             ];
             // 自動検索時に必要な変数の初期化
             $lastUpdateDateTo = '';
@@ -110,7 +110,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             // パラメータを取得
             $paramType = $requestData['type'];
             $paramOwner = $requestData['owner'];
-            $paramAutoSearch = (bool)filter_var($requestData['auto_search'], FILTER_VALIDATE_BOOLEAN);
+            $paramAutoSearch = $requestData['auto_search'];
 
             // ・自動検索時に必要な検索条件を設定
             // 商品関連有無 更新依頼または必須項目登録依頼の場合true
@@ -235,7 +235,7 @@ class Fmf050Controller extends BaseAspitSafetyController
             $this->addJsBoolParameter('SHOHIN_CONNECTION', $shohinConnection);
             $this->addJsNumberParameter('REQUIRED_ITEM', $requiredItemCondition);
             $this->addJsNumberParameter('REGISTERED_BY', $paramOwner);
-            $this->addJsBoolParameter('AUTO_SEARCH', $paramAutoSearch);
+            $this->addJsNumberParameter('AUTO_SEARCH', $paramAutoSearch);
 
             //検索初期値
             $searchFormData = [
