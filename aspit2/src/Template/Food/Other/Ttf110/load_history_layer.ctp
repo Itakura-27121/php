@@ -13,14 +13,11 @@ use App\View\AspitFoodView;
  * @var string        $resultMessage
  * @var array         $downloadLogList
  * @var array         $downloadCriteriaList
- * //TODO:削除
- * @var array         $uploadLogList
  * @var array         $previewLogList
  * @var array         $previewCriteriaList
  * @var bool          $existsProcessing
  * @var array         $openTimestamp
  * @var int           $downloadKeepDays
- * @var int           $limitCount
  * @var int           $previewKeepDays
  * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
