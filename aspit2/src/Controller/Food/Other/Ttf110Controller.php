@@ -148,10 +148,6 @@ class Ttf110Controller extends BaseAspitOtherController
 //                return;
 //            }
 
-            //・設定リストの取得
-            //TODO: 画面表示に必要な情報の取得など必要に応じて
-            $settingList = $dao->selectSettingList();
-
             //・画面JavaScriptの変数初期化用配列への追加
             //TODO: URL以外に文字列や数値など必要に応じて
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'ttf110', 'loadMeisai');
@@ -312,10 +308,12 @@ class Ttf110Controller extends BaseAspitOtherController
         $requestData = $this->request->getData();
         $dao = new Ttf110Dao($this);
         $settingList = [];
+        $requestData['applicationNo'] = '12';
+        $requestData['subNo'] = '1';
 
         try {
             //[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]の取得
-            $settingList = $dao->selectSettingList();
+            $settingList = $dao->selectSettingList($requestData);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitDatabaseException $e) {
@@ -506,7 +504,7 @@ class Ttf110Controller extends BaseAspitOtherController
      *
      * @param bool $isPreview True:帳票出力処理、False:ダウンロード処理
      */
-    public function waitPreviewOrDownload(bool $isPreview)
+    private function waitPreviewOrDownload(bool $isPreview)
     {
         //・変数初期化処理
         //TODO: 必要に応じて、$this->request からの入力受け取りなど

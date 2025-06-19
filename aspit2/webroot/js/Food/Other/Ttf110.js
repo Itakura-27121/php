@@ -1,12 +1,10 @@
 /*以下、グローバル変数定義 */
-/*global isTenpo: false */
+/*global isShiiresaki: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global searchForm: false */
 /*global meisaiForm: false */
-/*global scrollForm: false */
 /*global URL_LOAD_MEISAI: false */
-/*global URL_LOAD_MEISAI_FOR_APPEND: false */
 /*global URL_UPDATE_RECORDS: false */
 /*global URL_LOAD_LAYER_DETAILS: false */
 /*global URL_LOAD_HISTORY_LAYER: false */
@@ -78,8 +76,6 @@ let beginDateFrom;
 let beginDateTo;
 let endDateFrom;
 let endDateTo;
-//TODO:後で消す
-const isShiiresaki = true;
 //編集フラグ
 let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
@@ -272,10 +268,8 @@ function afOnloadOnce() { // jshint ignore:line
      * DateObj取得
      */
     aspit.setCalenderCallChangeEvent();
-    aspit.setStandardMinYear("2023");
-    aspit.setStandardMaxYear("2027");
-    // aspit.setStandardMinYear(MIN_YEAR);
-    // aspit.setStandardMaxYear(MAX_YEAR);
+    aspit.setStandardMinYear(MIN_YEAR);
+    aspit.setStandardMaxYear(MAX_YEAR);
     //依頼日
     requestedDateFrom = aspit.getDateObj("requestedDateFrom", "依頼日", "");
     requestedDateTo = aspit.getDateObj("requestedDateTo", "依頼日", "");
