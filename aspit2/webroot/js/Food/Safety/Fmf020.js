@@ -61,7 +61,8 @@
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
- * @version  Rev 25.2.27 V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
+ * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
+ * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  */
 
 /**
@@ -4148,10 +4149,15 @@ function asInitialize_loadImageLayer() {
             , processData: false
             , contentType: false
             , success: function (json) {
+                /**
+                 * @typedef {Object} json
+                 * @property {Object} primaryKeys
+                 * @property {string} registerDate
+                 */
                 aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     //・画像を更新
-                    as_showFdbImage(xNumberKey, !!xSelectedFile, json.primaryKeys);
+                    as_showFdbImage(xNumberKey, !!xSelectedFile, json.primaryKeys, json.registerDate);
 
                     xModifyFlag = false;
                     aspit.closeLayer(xLayerLevel);
@@ -4286,14 +4292,16 @@ function asInitialize_loadImageLayer() {
  * @param {string} vNumberKey ﾏｽﾀ識別CD_ｶﾃｺﾞﾘｰCD_項目連番
  * @param {boolean} vShow 表示判定
  * @param {Object} vPrimaryKeys キー項目リスト
+ * @param {string} vRegisterDate 画像登録更新日
  */
-function as_showFdbImage(vNumberKey, vShow, vPrimaryKeys) {
+function as_showFdbImage(vNumberKey, vShow, vPrimaryKeys, vRegisterDate) {
     const $image = $(".fdb-image-" + vNumberKey);
     const $content = $(".fdb-image-content-" + vNumberKey);
-    let xUrl;
+    const xMasterKeyCode = vNumberKey.split("_")[0];
+    const xCategoryCode = vNumberKey.split("_")[1];
 
     if (vShow) {
-        xUrl = $image.data("baseUrl");
+        let xUrl = $image.data("baseUrl");
         xUrl += "?createDate=" + $(inputForm.createDateTime).val();
         xUrl += "&gyoshaCode=" + vPrimaryKeys["gyoshaCode"];
         xUrl += "&makerCode=" + vPrimaryKeys["makerCode"];
@@ -4306,6 +4314,12 @@ function as_showFdbImage(vNumberKey, vShow, vPrimaryKeys) {
     } else {
         $image.removeAttr("src");
         $content.addClass("display-none");
+    }
+
+    if (xMasterKeyCode === MASTER_KEY_CODE_IMAGE) {
+        //画像登録更新日
+        let xRegisterDate = vShow ? vRegisterDate : "";
+        as_setFdbInput(`${xMasterKeyCode}_${xCategoryCode}_27`, xRegisterDate, xRegisterDate);
     }
 }
 
