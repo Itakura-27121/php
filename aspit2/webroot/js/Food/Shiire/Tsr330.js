@@ -2523,6 +2523,19 @@ function asChangeSubtotalChikuCheckBox_k() {
  *
  */
 function asChangeSubtotalEigyoushoCheckBox_k() {
+    if ($(searchForm.subtotalEigyoushoCheckBox_k).filter(":checked").val()) {
+        $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalChikuCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalBumonCheckBox_k).prop("disabled", true);
+        $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", true);
+    } else {
+        $(searchForm.subtotalGyotaiCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalChikuCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalTenpoCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalBumonCheckBox_k).prop("disabled", false);
+        $(searchForm.subtotalKamokuCheckBox_k).prop("disabled", false);
+    }
     asChangeMeisaiOutputContentsEigyoushoCheckBox_k();
 }
 
