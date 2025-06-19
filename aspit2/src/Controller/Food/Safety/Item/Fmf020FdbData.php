@@ -11,6 +11,7 @@ use App\Common\Utility\DateTimeUtility;
  * @category Item
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 伊藤
+ * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  */
 class Fmf020FdbData
 {
@@ -893,6 +894,7 @@ HTML;
             'G11' => 'G11　ケース外観画像',
             'G12' => 'G12　調理済み外観画像',
             'G13' => 'G13　原型バラ画像',
+            'G14' => 'G14　包材画像',
             'G99' => 'その他添付ファイル',
         ];
     }
