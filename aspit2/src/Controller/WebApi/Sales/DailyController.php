@@ -144,12 +144,12 @@ class DailyController extends BaseSalesController
         ];
         $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => ''];
         if (!$isCount) {
-            if (!isset($requestData['count']) || $requestData['count'] === '') {
-                $requestData['count'] = '20';
-            }
-
-            if (!isset($requestData['offset']) || $requestData['offset'] === '') {
+            $requestData += ['offset' => '0', 'count' => '20'];
+            if ($requestData['offset'] === '') {
                 $requestData['offset'] = '0';
+            }
+            if ($requestData['count'] === '') {
+                $requestData['count'] = '20';
             }
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
