@@ -187,6 +187,12 @@ class ByMinuteAndMenuController extends BaseSalesController
         $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => '', 'menu_group_code' => [], 'menu_department_code' => [], 'menu_classification_1_code' => [], 'menu_classification_2_code' => [], 'menu_code' => [], 'menu_code_forward_match' => '', 'menu_code_from' => '', 'menu_code_to' => '', 'menu_name' => ''];
         if (!$isCount) {
             $requestData += ['offset' => '0', 'count' => '20', 'with_classification' => '0'];
+            if ($requestData['offset'] === '') {
+                $requestData['offset'] = '0';
+            }
+            if ($requestData['count'] === '') {
+                $requestData['count'] = '20';
+            }
             $validators[] = new NumericValidator('offset', true, 0, 0, PHP_INT_MAX);
             $validators[] = new NumericValidator('count', true, 0, 1, 100);
             $validators[] = new NumericValidator('with_classification', false, 0, 0, 1);

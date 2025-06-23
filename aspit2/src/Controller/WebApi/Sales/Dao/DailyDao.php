@@ -509,8 +509,8 @@ SELECT
 ,[A_日別売上F2].[会計前一括取消金額] AS amount_of_pre_accounting_bulk_cancelations
 ,[A_日別売上F].[戻し件数] AS number_of_post_accounting_bulk_cancelations
 ,[A_日別売上F].[戻し金額] AS amount_of_post_accounting_bulk_cancelations
-,[A_日別ｺﾒﾝﾄF].[本部ｺﾒﾝﾄ] AS headquarters_comment
-,[A_日別ｺﾒﾝﾄF].[店舗ｺﾒﾝﾄ] AS store_comment
+,ISNULL([A_日別ｺﾒﾝﾄF].[本部ｺﾒﾝﾄ], '') AS headquarters_comment
+,ISNULL([A_日別ｺﾒﾝﾄF].[店舗ｺﾒﾝﾄ], '') AS store_comment
 ,ISNULL([Z_年月日].[休日前区分], 0) AS pre_holiday_type
 ,[A_日別売上F2].[売上種別１セパレート前客数] AS nec_sales_type_1_number_of_customers_before_seperate
 ,[A_日別売上F2].[売上種別１セパレート後客数] AS nec_sales_type_1_number_of_customers_after_seperate
@@ -539,7 +539,7 @@ SELECT
  + ISNULL([A_日別売上F].[金種50], 0) * 50
  + ISNULL([A_日別売上F].[金種10], 0) * 10
  + ISNULL([A_日別売上F].[金種5], 0) * 5
- + ISNULL([A_日別売上F].[金種1], 0) AS [金種合計]
+ + ISNULL([A_日別売上F].[金種1], 0) AS total_denomination
 ,[A_日別売上F2].[店内飲食合計内税抜] AS total_of_eat_in_consumption_tax_included_minus_consumption_tax
 ,[A_日別売上F2].[店内飲食合計内税込] AS total_of_eat_in_consumption_tax_included
 ,[A_日別売上F2].[店内飲食外税対象] AS eat_in_tax_excluded
