@@ -96,21 +96,13 @@ class Fmf050Controller extends BaseAspitSafetyController
             // 利用者区分を取得
             $workUserType = $this->getAspitSession()->workUserType();
 
-            //・変数初期化処理
-            $requestData = $this->request->getData();
-            $requestData += [
-                'type'        => '0',
-                'owner'       => '0',
-                'auto_search' => '0',
-            ];
+            // パラメータを取得
+            $paramType = $this->request->getQuery('type') ? $this->request->getQuery('type') : '0';
+            $paramOwner = $this->request->getQuery('owner') ? $this->request->getQuery('owner') : '0';
+            $paramAutoSearch = $this->request->getQuery('auto_search') ? $this->request->getQuery('auto_search') : '0';
             // 自動検索時に必要な変数の初期化
             $lastUpdateDateTo = '';
             $requiredItemCondition = '0';
-
-            // パラメータを取得
-            $paramType = $requestData['type'];
-            $paramOwner = $requestData['owner'];
-            $paramAutoSearch = $requestData['auto_search'];
 
             // ・自動検索時に必要な検索条件を設定
             // 商品関連有無 更新依頼または必須項目登録依頼の場合true

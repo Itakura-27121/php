@@ -786,7 +786,7 @@ function asInitialize(vResetFlg) {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 }).always(aspit.closeLoadingWait)
                 .then(function () {
-                    if (AUTO_SEARCH && !vResetFlg) {
+                    if (AUTO_SEARCH === 1 && !vResetFlg) {
                         asAutoSearchCriteria();
                         $("#kensakuFlg").val("0");
                         asOnClick_kickExeLoadMeisai();
@@ -805,7 +805,7 @@ function asInitialize(vResetFlg) {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
                 }).always(aspit.closeLoadingWait)
                 .then(function () {
-                    if (AUTO_SEARCH && !vResetFlg) {
+                    if (AUTO_SEARCH === 1 && !vResetFlg) {
                         asAutoSearchCriteria();
                         $("#kensakuFlg").val("0");
                         asOnClick_kickExeLoadMeisai();
@@ -821,7 +821,7 @@ function asInitialize(vResetFlg) {
             $("#kigyo, #kigyo-requiredItem").empty();
             jQuery.when(dfd_kigyo()).done(asSetKigyoSelectBox).always(aspit.closeLoadingWait)
                 .then(function () {
-                    if (AUTO_SEARCH && !vResetFlg) {
+                    if (AUTO_SEARCH === 1 && !vResetFlg) {
                         asAutoSearchCriteria();
                         $("#kensakuFlg").val("0");
                         asOnClick_kickExeLoadMeisai();
@@ -833,7 +833,7 @@ function asInitialize(vResetFlg) {
                 });
             break;
         case USER_TYPE_MAKER:
-            if (AUTO_SEARCH && !vResetFlg) {
+            if (AUTO_SEARCH === 1 && !vResetFlg) {
                 asAutoSearchCriteria();
                 $("#kensakuFlg").val("0");
                 asOnClick_kickExeLoadMeisai();
