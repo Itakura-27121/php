@@ -30,12 +30,14 @@
  *                               pagination: ページ遷移,
  *                               back:       戻る
  *                             )
+ * @property {Object} retireeDisplay
  */
 /**
  * 「研修者一覧」画面用JavaScriptファイル
  *
  * @version Rev 18.8.22  No.17_088 勤怠大改修PJ_2次（s-682） 新規作成 by 吉村み
  *          Rev 18.11.1  No.17_088 勤怠大改修PJ_2次（s-682） by 川村
+ * @version Rev 25.5.20  V2A9-1176 研修者一覧の検索条件追加改修（s-1397） by 松本
  */
 
 //DateObj
@@ -176,8 +178,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //従業員更新時
-    $(document).on("change","#employeeCode", function(){
-       $("#employeeName").empty();
+    $(document).on("change", "#employeeCode", function () {
+        $("#employeeName").empty();
     });
 
     //氏名押下時
@@ -330,6 +332,7 @@ function asInitialize(vResetFlg) {
     }
     //クッキー値の適用
     $(searchForm.pageLimit).val(aspit.loadCookie("pageLimit", 20));
+    $(searchForm.retireeDisplay).val([aspit.loadCookie("retireeDisplay", "0")]);
     //表示制御
     asToggleSearchBlock(true);
     dateTrainingEndDateFrom.setWeekName();
@@ -459,6 +462,7 @@ function asOnClickSearchExecute() {
 
     //クッキー値保存
     aspit.saveCookie("pageLimit", $(searchForm.pageLimit).val());
+    aspit.saveCookie("retireeDisplay", $(searchForm.retireeDisplay).filter(":checked").val());
 
     //ワーク登録
     asSearchMeisai(aspit.getFormData(searchForm, xMergeData, null));
