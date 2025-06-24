@@ -438,20 +438,17 @@ SQL;
 
     //region updateメソッドでの利用を想定したメソッド
     /**
-     * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新・削除処理。
-     *
+     * [T_WF_得意先特別条件情報]の排他チェック。
      *
      * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
-     * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
-     * @return int
-     * @throws AspitNoRecordException レコードなし時。null時。
+     * @return bool レコード有無。
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    public function selectExistsOtherUserUpdate(string $createDateTime): bool
     {
         //T_WF_得意先特別条件情報の排他チェック
         $sql = <<<SQL
-SELECT COUNT(*) AS 排他チェック件数
+SELECT *
   FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
  WHERE EXISTS(
      SELECT *
@@ -467,13 +464,21 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
-        // 排他チェック件数取得処理
-        if ($stmt->selectCaluculateFirst() > 0) {
-            //他ユーザに夜更新があるため処理中断
-            return -1;
-        }
+        // 排他チェック処理
+        return $stmt->selectExistData();
+    }
 
-
+    /**
+     * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新処理。
+     *
+     *
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
+     * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
+     * @return int
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function updateRecords(string $createDateTime, string $updateDateTime): int
+    {
         //SQL構築
         $sql = <<<SQL
 UPDATE [T_WF_得意先特別条件情報]

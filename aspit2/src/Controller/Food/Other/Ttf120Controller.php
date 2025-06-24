@@ -199,24 +199,24 @@ class Ttf120Controller extends BaseAspitOtherController
             $dao->updateWorkByRequestData($createDateTime, $requestData);
 
             //・トランザクションテーブルの更新
-            $rowCount = $this->transaction(function () use ($dao, $createDateTime) {
+            $resultCode = $this->transaction(function () use ($dao, $createDateTime) {
                 $updateDateTime = date_create_immutable()->format(DateTimeUtility::DATE_TIME);
-                return $dao->updateRecords($createDateTime, $updateDateTime);
+                if ($dao->selectExistsOtherUserUpdate($createDateTime)) {
+                    $this->logger->debug('Ttf120Controller->updateRecords：排他処理エラー');
+                    return CODE_UPDATED;
+                } else {
+                    if ($dao->updateRecords($createDateTime, $updateDateTime) > 0) {
+                        $this->logger->debug('Ttf120Controller->updateRecords：更新処理成功');
+                        return CODE_SUCCESSFUL;
+                    } else {
+                        $this->logger->debug('Ttf120Controller->updateRecords：更新対象データ無し');
+                        return CODE_UPDATE_NO_RECORD;
+                    }
+                }
             }, $dao->getConnectionNo());
 
-            if ($rowCount > 0) {
-                $this->logger->debug('Ttf120Controller->updateRecords：更新処理成功');
-                $resultCode = CODE_SUCCESSFUL;
-                $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
-            } elseif (-1) {
-                $this->logger->debug('Ttf120Controller->updateRecords：排他処理エラー');
-                $resultCode = CODE_UPDATED;
-                $resultMessage = $this->getMessage(CODE_UPDATED);
-            } else {
-                $this->logger->debug('Ttf120Controller->updateRecords：更新対象データ無し');
-                $resultCode = CODE_UPDATE_NO_RECORD;
-                $resultMessage = $this->getMessage(CODE_UPDATE_NO_RECORD);
-            }
+            $resultMessage = $this->getMessage($resultCode);
+
         } catch (AspitException $e) {
             $this->logger->error('Ttf120Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
