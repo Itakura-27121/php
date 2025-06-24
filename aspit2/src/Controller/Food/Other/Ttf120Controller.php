@@ -62,7 +62,6 @@ class Ttf120Controller extends BaseAspitOtherController
      */
     public function index()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Ttf120Controller->index：検索条件画面初期表示');
 
@@ -209,6 +208,10 @@ class Ttf120Controller extends BaseAspitOtherController
                 $this->logger->debug('Ttf120Controller->updateRecords：更新処理成功');
                 $resultCode = CODE_SUCCESSFUL;
                 $resultMessage = $this->getMessage(CODE_UPDATE_SUCCESSFUL);
+            } elseif (-1) {
+                $this->logger->debug('Ttf120Controller->updateRecords：排他処理エラー');
+                $resultCode = CODE_UPDATED;
+                $resultMessage = $this->getMessage(CODE_UPDATED);
             } else {
                 $this->logger->debug('Ttf120Controller->updateRecords：更新対象データ無し');
                 $resultCode = CODE_UPDATE_NO_RECORD;
