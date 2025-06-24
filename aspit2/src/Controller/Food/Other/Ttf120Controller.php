@@ -207,7 +207,7 @@ class Ttf120Controller extends BaseAspitOtherController
                 } else {
                     if ($dao->updateRecords($createDateTime, $updateDateTime) > 0) {
                         $this->logger->debug('Ttf120Controller->updateRecords：更新処理成功');
-                        return CODE_SUCCESSFUL;
+                        return CODE_UPDATE_SUCCESSFUL;
                     } else {
                         $this->logger->debug('Ttf120Controller->updateRecords：更新対象データ無し');
                         return CODE_UPDATE_NO_RECORD;
