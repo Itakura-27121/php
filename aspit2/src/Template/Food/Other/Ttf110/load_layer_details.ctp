@@ -117,15 +117,15 @@ function getDifferenceClass(string $data1, string $data2): string
                             123456.123
                             <?= number_format($row['入数'], 3) ?>
                         </td>
-                        <td class="normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先_通常NET']) ?>">
+                        <td class="normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
                             123456.123
                             <?= number_format($row['通常NET'], 3) ?>
                         </td>
-                        <td class="condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先_条件額']) ?>">
+                        <td class="condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
                             123456.123
                             <?= number_format($row['条件額'], 3) ?>
                         </td>
-                        <td class="final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先_最終NET']) ?>">
+                        <td class="final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
                             123456.123
                             <?= number_format($row['最終NET'], 3) ?>
                         </td>
@@ -133,11 +133,11 @@ function getDifferenceClass(string $data1, string $data2): string
 
                             <?= h($row['継続区分'] === '0' ? 'スポット' : '自動継続') ?>
                         </td>
-                        <td class="begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先_開始日']) ?>">
+                        <td class="begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
                             2025年10月10日
                             <?= date_create($row['開始日'])->format('Y年M月d日') ?>
                         </td>
-                        <td class="end-date <?= getDifferenceClass($row['終了日'], $row['仕入先_終了日']) ?>">
+                        <td class="end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
                             2025年10月10日
                             <?= date_create($row['終了日'])->format('Y年m月d日') ?>
                         </td>
@@ -180,26 +180,26 @@ function getDifferenceClass(string $data1, string $data2): string
                             2025/06/17 17:00
                             <?= h(date_create($row['更新日時'])->format('Y/M/d H:i')) ?>
                         </td>
-                        <td class="shiiresaki-normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先_通常NET']) ?>">
-                            <?= number_format($row['仕入先_通常NET']) ?>
+                        <td class="shiiresaki-normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
+                            <?= number_format($row['仕入先提示_通常NET']) ?>
                         </td>
-                        <td class="shiiresaki-condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先_条件額']) ?>">
-                            <?= number_format($row['仕入先_条件額']) ?>
+                        <td class="shiiresaki-condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
+                            <?= number_format($row['仕入先提示_条件額']) ?>
                         </td>
-                        <td class="shiiresaki-final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先_最終NET']) ?>">
-                            <?= number_format($row['仕入先_最終NET']) ?>
+                        <td class="shiiresaki-final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
+                            <?= number_format($row['仕入先提示_最終NET']) ?>
                         </td>
                         <td class="period-months">
                             <?= h($row['期間(月)']) ?>
                         </td>
-                        <td class="shiiresaki-begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先_開始日']) ?>">
-                            <?= date_create($row['仕入先_開始日'])->format('Y年M月d日') ?>
+                        <td class="shiiresaki-begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
+                            <?= date_create($row['仕入先提示_開始日'])->format('Y年M月d日') ?>
                         </td>
-                        <td class="shiiresaki-end-date <?= getDifferenceClass($row['終了日'], $row['仕入先_終了日']) ?>">
-                            <?= date_create($row['仕入先_終了日'])->format('Y年m月d日') ?>
+                        <td class="shiiresaki-end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
+                            <?= date_create($row['仕入先提示_終了日'])->format('Y年m月d日') ?>
                         </td>
                         <td class="shiiresaki-comment">
-                            <?= h($row['仕入先_コメント']) ?>
+                            <?= h($row['仕入先提示_コメント']) ?>
                         </td>
                         <td class="shiiresaki-representative">
                             <?= h($row['仕入先担当者']) ?>
