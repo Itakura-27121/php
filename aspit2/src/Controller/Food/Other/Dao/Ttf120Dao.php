@@ -37,7 +37,7 @@ class Ttf120Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 企業仕入先マスタの存在チェック処理。
@@ -62,7 +62,7 @@ SQL;
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -244,10 +244,10 @@ SQL;
         //--------------------
         // 仕入先担当者
         //--------------------
-        if ($criteria['user'] !== '0') {
+        if ($criteria['shiiresakiRepresentative'] !== '0') {
             //仕入先担当者指定あり時
             $sql .= ' AND [T_WF].[仕入先担当者CD] = :user';
-            $parameterInfoList->addIntValue('user', $criteria['user']);
+            $parameterInfoList->addIntValue('user', $criteria['shiiresakiRepresentative']);
         }
 
         //--------------------
@@ -436,15 +436,46 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region updateメソッドでの利用を想定したメソッド
     /**
-     * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新・削除処理。
+     * [T_WF_得意先特別条件情報]の排他チェック。
+     *
+     * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
+     * @return bool レコード有無。
+     * @throws AspitDatabaseException DBエラー発生時。
+     */
+    public function selectExistsOtherUserUpdate(string $createDateTime): bool
+    {
+        //T_WF_得意先特別条件情報の排他チェック
+        $sql = <<<SQL
+SELECT *
+  FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
+ WHERE EXISTS(
+     SELECT *
+       FROM [WTM_得意先特別条件承認担当者変更] AS WT
+      WHERE WT.作成日時 = :createDateTime
+        AND WT.AspitID = :aspitId
+        AND T_WF.申請No = WT.申請No
+        AND T_WF.枝番 = WT.枝番
+        AND T_WF.更新日付 > WT.作成日時
+ )
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        // 排他チェック処理
+        return $stmt->selectExistData();
+    }
+
+    /**
+     * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新処理。
      *
      *
      * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
      * @return int
-     * @throws AspitDatabaseException DBエラー発生時
+     * @throws AspitDatabaseException DBエラー発生時。
      */
     public function updateRecords(string $createDateTime, string $updateDateTime): int
     {
