@@ -44,8 +44,8 @@ SELECT
 ,[A_日別時間別ﾒﾆｭｰF].[店舗CD] AS store_code
 ,CASE WHEN [M_店舗詳細].[自社管理店舗CD] = 0 THEN [A_日別時間別ﾒﾆｭｰF].[店舗CD] ELSE [M_店舗詳細].[自社管理店舗CD] END AS original_store_code
 ,[M_店舗].[店舗名称] AS store_name
-,ISNULL([M_部門].[部門CD],0) AS department_code
-,ISNULL([M_部門].[部門名称],0) AS department_name
+,ISNULL([M_部門別売上設定].[部門CD], 0) AS department_code
+,ISNULL([M_部門].[部門名称], '') AS department_name
 ,[A_日別時間別ﾒﾆｭｰF].[売上日] AS sales_date
 ,[A_日別時間別ﾒﾆｭｰF].[売上時] AS sales_hour
 ,[A_日別時間別ﾒﾆｭｰF].[売上分] AS sales_minute
@@ -82,6 +82,9 @@ SELECT
  LEFT JOIN [M_店舗詳細] WITH(NOLOCK)
  ON [M_店舗詳細].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
  AND [M_店舗詳細].[店舗CD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD]
+LEFT JOIN [M_部門別売上設定] WITH(NOLOCK)
+  ON [M_部門別売上設定].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
+  AND [M_部門別売上設定].[ﾒﾆｭｰ部門CD] = [A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD]
 LEFT JOIN [M_部門] WITH(NOLOCK)
   ON [M_部門].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
   AND [M_部門].[店舗CD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD]
@@ -382,7 +385,7 @@ SQL;
      */
     function selectAppendMenuClassifications(array $list): array
     {
-        foreach ($list as $row) {
+        foreach ($list as &$row) {
             foreach ([1, 2] as $index) {
                 $sql = <<<SQL
 SELECT
