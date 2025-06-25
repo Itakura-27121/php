@@ -377,7 +377,7 @@ SQL;
      */
     function selectAppendMenuClassifications(array $list): array
     {
-        foreach ($list as $row) {
+        foreach ($list as &$row) {
             foreach ([1, 2] as $index) {
                 $sql = <<<SQL
 SELECT
