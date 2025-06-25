@@ -14,6 +14,7 @@ use App\Common\Utility\DateTimeUtility;
 use App\Controller\WebApi\Sales\Dao\ByMinuteAndMenuDao;
 use App\Controller\WebApi\Validator\DateStringValidator;
 use App\Controller\WebApi\Validator\FiscalMonthStringValidator;
+use App\Controller\WebApi\Validator\NStringValidator;
 use App\Controller\WebApi\Validator\NumericStringValidator;
 use App\Controller\WebApi\Validator\NumericValidator;
 use App\Controller\WebApi\Validator\StringValidator;
@@ -183,6 +184,7 @@ class ByMinuteAndMenuController extends BaseSalesController
                 }
                 return '';
             }),
+            new NStringValidator('menu_name', false, 50)
         ];
         $requestData += ['company_code' => '', 'store_code' => [], 'company_store_code' => [], 'fiscal_year_from' => '', 'fiscal_year_to' => '', 'fiscal_month_from' => '', 'fiscal_month_to' => '', 'date_from' => '', 'date_to' => '', 'menu_group_code' => [], 'menu_department_code' => [], 'menu_classification_1_code' => [], 'menu_classification_2_code' => [], 'menu_code' => [], 'menu_code_forward_match' => '', 'menu_code_from' => '', 'menu_code_to' => '', 'menu_name' => ''];
         if (!$isCount) {

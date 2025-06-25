@@ -340,7 +340,7 @@ SQL;
         // メニューCD（前方一致）絞り込み
         if ($requestData['menu_code_forward_match'] != '') {
             $conditionList[] = '[A_日別ﾒﾆｭｰﾌﾘｰ集計F].[ﾒﾆｭｰCD] LIKE :menuCodeForwardMatchLike';
-            $parameterInfoList->addStrValue('menuCodeForwardMatchLike', $this->formatToFuzzySearch($requestData['menu_code_forward_match']));
+            $parameterInfoList->addStrValue('menuCodeForwardMatchLike', $this->formatToForwardMatch($requestData['menu_code_forward_match']));
         }
 
         // メニューCD（開始）絞り込み

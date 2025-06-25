@@ -12,6 +12,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitWebApiException;
 use App\Controller\WebApi\Master\Dao\StoreDao;
 use App\Controller\WebApi\Validator\DateStringValidator;
+use App\Controller\WebApi\Validator\NStringValidator;
 use App\Controller\WebApi\Validator\NumericValidator;
 use App\Controller\WebApi\Validator\WebApiValidator;
 use Cake\Http\Response;
@@ -95,6 +96,7 @@ class StoreController extends BaseMasterController
             new NumericValidator('business_category_code', false, 0, 1, 9999),
             new NumericValidator('district_code', false, 0, 1, 9999),
             new NumericValidator('store_code', false, 0, 1, 9999),
+            new NStringValidator('store_name', false, 50),
             new NumericValidator('analysis_group_code', false, 0, 1, 9999),
             new DateStringValidator('base_date', true)
         ];
