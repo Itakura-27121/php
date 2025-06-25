@@ -19,7 +19,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
-use App\Controller\Food\Api\Dao\ConfigurePdfDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 
 
@@ -62,14 +61,10 @@ class Ttf110Dao extends BaseAspitFoodDao
     public function selectExistKigyoShiiresaki(bool $isShiiresaki): bool
     {
         //SQL構築
-        $sql = <<<SQL
-SELECT
- *
-  FROM [M_企業仕入先] WITH(NOLOCK)
- WHERE [企業CD] = :workComCode
-SQL;
         if ($isShiiresaki) {
-            $sql = str_replace('[企業CD] = :workComCode', '[仕入先CD] = :workComCode', $sql);
+            $sql = 'SELECT * FROM [M_企業仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode';
+        } else {
+            $sql = 'SELECT * FROM [M_企業仕入先] WITH(NOLOCK) WHERE [企業CD] = :workComCode';
         }
 
         //プリペアドステートメント
@@ -594,14 +589,17 @@ SELECT
 ,[T_WF].[通常NET]
 ,[T_WF].[条件額]
 ,[T_WF].[最終NET]
-,[T_WF].[開始日]
-,[T_WF].[終了日]
+,[T_WF].[通常NET入力可否フラグ]
+,[T_WF].[条件額入力可否フラグ]
+,[T_WF].[最終NET入力可否フラグ]
+,ISNULL([T_WF].[開始日],'') AS 開始日
+,ISNULL([T_WF].[終了日],'') AS 終了日
 ,[T_WF].[継続区分]
 ,[T_WF].[仕入先提示_通常NET]
 ,[T_WF].[仕入先提示_条件額]
 ,[T_WF].[仕入先提示_最終NET]
-,[T_WF].[仕入先提示_開始日]
-,[T_WF].[仕入先提示_終了日]
+,ISNULL([T_WF].[仕入先提示_開始日],'') AS 仕入先提示_開始日
+,ISNULL([T_WF].[仕入先提示_終了日],'') AS 仕入先提示_終了日
 ,[T_WF].[コメント]
 ,[T_WF].[仕入先提示_コメント]
 ,[M_ユーザ].[ﾕｰｻﾞ名] AS [仕入先担当者]
@@ -612,7 +610,7 @@ SELECT
    AND [T_WF].[仕入先CD] = [M_ユーザ].[企業CD]
  WHERE [T_WF].[申請No] = :applicationNo_01
    AND [T_WF].[枝番] = :subNo_01
-UNION
+UNION ALL
  SELECT
  [T_WF].[申請No]
 ,[T_WF].[枝番]
@@ -627,14 +625,17 @@ UNION
 ,[T_WF].[通常NET]
 ,[T_WF].[条件額]
 ,[T_WF].[最終NET]
-,[T_WF].[開始日]
-,[T_WF].[終了日]
+,[T_WF].[通常NET入力可否フラグ]
+,[T_WF].[条件額入力可否フラグ]
+,[T_WF].[最終NET入力可否フラグ]
+,ISNULL([T_WF].[開始日],'') AS 開始日
+,ISNULL([T_WF].[終了日],'') AS 終了日
 ,[T_WF].[継続区分]
 ,[T_WF].[仕入先提示_通常NET]
 ,[T_WF].[仕入先提示_条件額]
 ,[T_WF].[仕入先提示_最終NET]
-,[T_WF].[仕入先提示_開始日]
-,[T_WF].[仕入先提示_終了日]
+,ISNULL([T_WF].[仕入先提示_開始日],'') AS 仕入先提示_開始日
+,ISNULL([T_WF].[仕入先提示_終了日],'') AS 仕入先提示_終了日
 ,[T_WF].[コメント]
 ,[T_WF].[仕入先提示_コメント]
 ,[M_ユーザ].[ﾕｰｻﾞ名] AS [仕入先担当者]
@@ -663,13 +664,12 @@ SQL;
     /**
      * 検索条件指定による[W_抽出条件][W_バッチ連携抽出条件_選択店舗]登録処理。
      *
-     * //TODO:未実装
-     *
      * @param string $createDateTime [W_バッチ連携抽出条件].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
+     * @param bool   $isShiiresaki   True:仕入先ログオン、False:企業ログオン
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isPreview = false)
+    public function insertWConditionByCriteria(string $createDateTime, array $criteria, bool $isShiiresaki, bool $isPreview = false)
     {
         $aspitSession = $this->getAspitSession();
         //事前削除
@@ -677,33 +677,60 @@ SQL;
 
         $dao = new WBatchCriteriaDao($this->info);
 
-        //$optionCriteriaを組み立て
-        if ($this->notEmpty($criteria['protoCodeList'])) {
-            $protoCodeList = explode("\n", str_replace("\r\n", "\n", $criteria['protoCodeList']));
+
+        //--------------------
+        // 継続区分
+        // 0：スポット、1：自動継続
+        //--------------------
+        $categoryList = [];
+        if ($criteria['spotCategory'] === '1') $categoryList[] = 0; //0：スポット
+        if ($criteria['continueCategory'] === '1') $categoryList[] = 1; //1:自動継続
+
+        //--------------------
+        // 状態
+        //   完了以外
+        //     2：未確認、3：確認中、4：承認待ち
+        //   完了
+        //     5：完了
+        //--------------------
+        $statusCodeList = [];
+        if ($criteria['isCompletedMethod'] === '0') {
+            if ($criteria['notChecked'] === '1') $statusCodeList[] = 2; //2:未確認
+            if ($criteria['checking'] === '1') $statusCodeList[] = 3; //3:確認中
+            if ($criteria['waitingApproval'] === '1') $statusCodeList[] = 4; //4:承認待ち
         } else {
-            $protoCodeList = [];
+            if ($criteria['complete'] === '1') $statusCodeList[] = 5; //5:完了
         }
+
+        //$optionCriteriaを組み立て
         $optionCriteria = [
-            'protoCodeMethod' => $criteria['protoCodeMethod'],
-            'protoCodeFrom'   => $criteria['protoCodeFrom'] ?: '',
-            'protoCodeTo'     => $criteria['protoCodeTo'] ?: '',
-            'protoCodeList'   => implode(',', $protoCodeList),
-            'protoName'       => $criteria['protoName'] ?: '',
+            'isShiiresaki'             => $isShiiresaki,
+            'displayOrder'             => $criteria['displayOrder'],
+            'requestedDateFrom'        => $criteria['isShowRequestedDateMethod'] === '1' ? $criteria['requestedDateFrom'] : '',
+            'requestedDateTo'          => $criteria['isShowRequestedDateMethod'] === '1' ? $criteria['requestedDateTo'] : '',
+            'responseDateFrom'         => $criteria['isShowResponseDateMethod'] === '1' ? $criteria['responseDateFrom'] : '',
+            'responseDateTo'           => $criteria['isShowResponseDateMethod'] === '1' ? $criteria['responseDateTo'] : '',
+            'beginDateFrom'            => $criteria['isShowBeginDateMethod'] === '1' ? $criteria['beginDateFrom'] : '',
+            'beginDateTo'              => $criteria['isShowBeginDateMethod'] === '1' ? $criteria['beginDateTo'] : '',
+            'endDateFrom'              => $criteria['isShowEndDateMethod'] === '1' ? $criteria['endDateFrom'] : '',
+            'endDateTo'                => $criteria['isShowEndDateMethod'] === '1' ? $criteria['endDateTo'] : '',
+            'kigyoCode'                => $isShiiresaki ? $criteria['kigyo'] : $aspitSession->workComCode(),
+            'shiiresakiCode'           => $isShiiresaki ? $aspitSession->workComCode() : $criteria['shiiresaki'],
+            'kigyoRepresentative'      => $criteria['kigyoRepresentative'] ?: '',
+            'shiiresakiRepresentative' => $criteria['shiiresakiRepresentative'] ?: '',
+            'regularClientCode'        => $criteria['regularClientCode'] ?: '',
+            'regularClientName'        => $criteria['regularClientName'] ?: '',
+            'productCode'              => $criteria['productCode'] ?: '',
+            'productName'              => $criteria['productName'] ?: '',
+            'applicationNo'            => $criteria['applicationNo'] ?: '',
+            'continuationCategory'     => implode(', ', $categoryList),
+            'state'                    => implode(', ', $statusCodeList),
         ];
-        if ($isPreview) {
-            $configurePdfData = $this->selectConfigurePdfData();
-            $optionCriteria += [
-                'userId'     => $aspitSession->logonUserId(),
-                'formatPage' => $configurePdfData['formatPage'],
-                'formatDate' => $configurePdfData['formatDate'],
-                'formatTime' => $configurePdfData['formatTime'],
-            ];
-        }
         //[W_バッチ連携抽出条件]への登録
         $dao->insertCriteria($createDateTime, '', '', $optionCriteria);
 
         //[W_バッチ連携抽出条件_選択店舗]への登録
-        $tenpoPkeyList = explode(',', $criteria['tenpo']);
+        $tenpoPkeyList = explode(",", implode(",", $criteria['tenpo']));
         $dao->insertCriteria_Tenpo($createDateTime, $criteria['fcmode'], $criteria['tenpoKubun'], '', $tenpoPkeyList, $criteria['kigyo']);
 
     }
@@ -723,21 +750,6 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         //SQL実行
         $stmt->executeSql();
-    }
-
-    /**
-     * [M_ユーザ別画面別帳票表示設定]のレコード取得処理。
-     *
-     * TODO: いるのか確認をとる
-     *
-     * @return array [出力形式(ページ番号), 出力形式(出力日付), 出力形式(出力時間)]
-     * @throws AspitDatabaseException
-     */
-    private function selectConfigurePdfData(): array
-    {
-        $dao = new ConfigurePdfDao($this->info);
-        $result = $dao->selectData($this->getAspitSession()->workComCode(), $this->getAspitSession()->logonUserId(), $this->programId);
-        return [$result['formatPage'], $result['formatDate'], $result['formatTime']];
     }
 
     /**
@@ -777,7 +789,6 @@ SQL;
         $criteriaList[] = ['name' => '表示順', 'value' => $criteria];
 
         //依頼日
-        //TODO:動作確認して問題なければ、日付項目作る
         if ($requestData['isShowRequestedDateMethod'] === '0') {
             $criteria = '指定無し';
         } else {
@@ -785,14 +796,36 @@ SQL;
         }
         $criteriaList[] = ['name' => '依頼日', 'value' => $criteria];
 
-        //TODO:未実装
-        if ($isShiiresaki) {
-            //企業セレクトボックス
-            $criteriaList[] = ['name' => '選択企業', 'value' => $criteria];
-
+        //回答希望日
+        if ($requestData['isShowResponseDateMethod'] === '0') {
+            $criteria = '指定無し';
         } else {
-            //仕入先セレクトボックス
-            $criteriaList[] = ['name' => '選択仕入先', 'value' => $criteria];
+            $criteria = $requestData['responseDateFrom'] . ' ~ ' . $requestData['responseDateTo'];
+        }
+        $criteriaList[] = ['name' => '回答希望日', 'value' => $criteria];
+
+        //開始日
+        if ($requestData['isShowBeginDateMethod'] === '0') {
+            $criteria = '指定無し';
+        } else {
+            $criteria = $requestData['beginDateFrom'] . ' ~ ' . $requestData['beginDateTo'];
+        }
+        $criteriaList[] = ['name' => '開始日', 'value' => $criteria];
+
+        //終了日
+        if ($requestData['isShowEndDateMethod'] === '0') {
+            $criteria = '指定無し';
+        } else {
+            $criteria = $requestData['endDateFrom'] . ' ~ ' . $requestData['endDateTo'];
+        }
+        $criteriaList[] = ['name' => '終了日', 'value' => $criteria];
+
+        if ($isShiiresaki) {
+            //企業
+            $criteriaList[] = ['name' => '選択企業', 'value' => $requestData['kigyoName']];
+        } else {
+            //仕入先
+            $criteriaList[] = ['name' => '選択仕入先', 'value' => $requestData['shiiresakiName']];
 
             //仕入先担当者
             if ($this->notEmpty($requestData['shiiresakiRepresentative'])) {
@@ -803,8 +836,20 @@ SQL;
             $criteriaList[] = ['name' => '仕入先担当者', 'value' => $criteria];
         }
 
-        //店舗セレクトボックス
-        $criteriaList[] = ['name' => '選択店舗', 'value' => $criteria];
+        //店舗
+        $tenpoList = $requestData['tenpo'];
+        if (in_array('0', $tenpoList)) {
+            $tenpoOutputText = '全ての店舗';
+        } else {
+            $dataCount = count($tenpoList);
+            if ($dataCount === 1) {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'];
+            } else {
+                $tenpoOutputText = $requestData['tenpoFirstSelected'] . ' 他' . ($dataCount - 1) . '店舗';
+            }
+        }
+        $criteriaList[] = ['name' => '選択店舗', 'value' => $tenpoOutputText];
+
 
         //担当者・企業担当者
         if ($this->notEmpty($requestData['kigyoRepresentative'])) {
@@ -991,9 +1036,9 @@ SQL;
         foreach ($criteriaList as $index => $criteria) {
             $suffix = str_pad((string)$index, 2, '0', STR_PAD_LEFT);
             $suffixList[$index] = $suffix;
-            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}), :createDateTime_{$suffix})";
+            $sqlValueList[] = "(:shoriId_{$suffix}, :orderNumber_{$suffix}, CONVERT(varchar(20), :criteriaName_{$suffix}), CONVERT(varchar(100), :criteriaValue_{$suffix}))";
         }
-        $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue, :createDateTime)', implode(',', $sqlValueList), $sql);
+        $sql = str_replace('(:shoriId, :orderNumber, :criteriaName, :criteriaValue)', implode(',', $sqlValueList), $sql);
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);

@@ -161,15 +161,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <?= $this->AspitFood->select('kigyo', [], ['class' => 'width-full']) ?>
-                </td>
-            </tr>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('tenpo'); ?>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                    <?= $this->AspitFood->hidden('kigyoName', ['val' => '', 'id' => 'kigyoName']); ?>
                 </td>
             </tr>
         <?php else: ?>
@@ -180,6 +172,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <?= $this->AspitFood->select('shiiresaki', [], ['class' => 'width-full']) ?>
+                    <?= $this->AspitFood->hidden('shiiresakiName', ['val' => '', 'id' => 'shiiresakiName']); ?>
                 </td>
             </tr>
             <tr>
@@ -190,16 +183,17 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->text('shiiresakiRepresentative', 255); ?>
                 </td>
             </tr>
-            <tr>
-                <td class="criteria-cell-label-search" id="idTenpoSearch">
-                    店舗名<?= $this->AspitFood->loupeIcon(); ?>
-                    <?php $this->addSearchLayerList('tenpo'); ?>
-                </td>
-                <td class="cell-criteria-field" colspan="3">
-                    <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => false]); ?>
-                </td>
-            </tr>
         <?php endif; ?>
+        <tr>
+            <td class="criteria-cell-label-search" id="idTenpoSearch">
+                店舗名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('tenpo'); ?>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->select('tenpo', [], ['class' => 'width-full', 'multiple' => true, 'size' => 5]); ?>
+                <?= $this->AspitFood->hidden('tenpoFirstSelected', ['val' => '', 'id' => 'tenpoFirstSelected']); ?>
+            </td>
+        </tr>
         <tr>
             <td class="criteria-cell-label">
                 <?= $isShiiresaki ? '企業担当者' : '担当者' ?>

@@ -348,6 +348,35 @@ function afOnloadOnce() { // jshint ignore:line
     dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, [{
         value: "0", text: "全ての店舗"
     }]);
+
+    /*--------------------
+     * セレクトボックス連動設定
+     */
+    if ($kigyo.length) {
+        //企業セレクトの変更イベント
+        $(document).on("change", "#kigyo", function () {
+            //処理待ち画像表示
+            aspit.openLoadingWait();
+            return dfd_tenpo()
+                .fail(function () {
+                    asShowMainMessage(CODE_DB_ERROR);
+                })
+                .always(aspit.closeLoadingWait);
+        });
+    }
+
+    //仕入先セレクトの変更イベント
+    $(document).on("change", "#shiiresaki", function () {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        return dfd_tenpo()
+            .fail(function () {
+                asShowMainMessage(CODE_DB_ERROR);
+            })
+            .always(aspit.closeLoadingWait);
+    });
+
+    
     /*--------------------
      * 検索レイヤ表示用
      */
@@ -388,7 +417,7 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     //明細部：申請Noリンク押下時イベント
-    $(document).on("click", ".link-text", function () {
+    $(document).on("click", ".show-layer-detail", function () {
         const applicationNo = $(this).data("applicationNo");
         const subNo = $(this).data("subNo");
         asOnClick_loadLayerDetails(applicationNo, subNo);
@@ -1313,6 +1342,11 @@ function asOnClick_kickExePreview() {
 
     //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
 
+    //セレクトボックスの選択値のテキストを取得しhidden値のセット
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
+    $("#shiiresakiName").val($("#shiiresaki").find("option:selected").text());
+    $("#tenpoFirstSelected").val($("#tenpo").find("option:selected:first").text());
+
     //プレビュー用Exe起動処理要求
     as_kickExePreview(aspit.getFormData(searchForm));
 }
@@ -1384,6 +1418,11 @@ function asOnClick_kickExeDownload() {
     }
 
     //TODO: 必要な場合は検索条件の名称を<input type="hidden">に埋め込むと良い
+
+    //セレクトボックスの選択値のテキストを取得しhidden値のセット
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
+    $("#shiiresakiName").val($("#shiiresaki").find("option:selected").text());
+    $("#tenpoFirstSelected").val($("#tenpo").find("option:selected:first").text());
 
     //ダウンロード用Exe起動処理要求
     as_kickExeDownload(aspit.getFormData(searchForm, null, null));

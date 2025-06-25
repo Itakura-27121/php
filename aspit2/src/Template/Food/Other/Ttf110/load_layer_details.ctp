@@ -18,11 +18,12 @@ use App\View\AspitFoodView;
  *
  * @param string $data1 企業(上段)の値
  * @param string $data2 仕入先(下段)の値
+ * @param int    $flag  入力可否フラグ(開始日・終了日のフラグは常に1)
  * @return string 背景色変更classまたは空文字
  */
-function getDifferenceClass(string $data1, string $data2): string
+function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
 {
-    return ($data1 == $data2) ? '' : 'difference-item';
+    return $flag === 1 ? ($data1 == $data2) ? '' : 'difference-item' : '';
 }
 
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
@@ -52,25 +53,25 @@ function getDifferenceClass(string $data1, string $data2): string
                 <tr>
                     <td class="criteria-cell-label">申請No</td>
                     <td>
-                        申請No
+                        <?= h($settingList[0]['申請No']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">企業名</td>
                     <td>
-                        企業名
+                        <?= h($settingList[0]['企業名']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">得意先</td>
                     <td>
-                        得意先
+                        <?= h($settingList[0]['得意先']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">商品</td>
                     <td>
-                        商品
+                        <?= h($settingList[0]['商品']) ?>
                     </td>
                 </tr>
                 </tbody>
@@ -107,46 +108,37 @@ function getDifferenceClass(string $data1, string $data2): string
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($settingList->data as $key => $row): ?>
+                <?php foreach ($settingList as $key => $row): ?>
                     <tr>
                         <td class="application-no" colspan="2">
-                            123456789-1
                             <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
                         </td>
                         <td class="irisu" rowspan="2">
-                            123456.123
                             <?= number_format($row['入数'], 3) ?>
                         </td>
-                        <td class="normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
-                            123456.123
-                            <?= number_format($row['通常NET'], 3) ?>
+                        <td class="normal-net <?= getDifferenceClass((string)$row['通常NET'], (string)$row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
+                            <?= $row['通常NET入力可否フラグ'] ? number_format($row['通常NET'], 3) : '' ?>
                         </td>
-                        <td class="condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
-                            123456.123
-                            <?= number_format($row['条件額'], 3) ?>
+                        <td class="condition-amount <?= getDifferenceClass((string)$row['条件額'], (string)$row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
+                            <?= $row['条件額入力可否フラグ'] ? number_format($row['条件額'], 3) : '' ?>
                         </td>
-                        <td class="final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
-                            123456.123
-                            <?= number_format($row['最終NET'], 3) ?>
+                        <td class="final-net <?= getDifferenceClass((string)$row['最終NET'], (string)$row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
+                            <?= $row['最終NET入力可否フラグ'] ? number_format($row['最終NET'], 3) : '' ?>
                         </td>
                         <td class="continuation-distinction">
 
                             <?= h($row['継続区分'] === '0' ? 'スポット' : '自動継続') ?>
                         </td>
                         <td class="begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
-                            2025年10月10日
-                            <?= date_create($row['開始日'])->format('Y年M月d日') ?>
+                            <?= !empty($row['開始日']) ? date_create($row['開始日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
-                            2025年10月10日
-                            <?= date_create($row['終了日'])->format('Y年m月d日') ?>
+                            <?= !empty($row['終了日']) ? date_create($row['終了日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="comment">
-                            コメントーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
                             <?= h($row['コメント']) ?>
                         </td>
                         <td class="representative">
-                            担当者ーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
                             <?= h($row['担当者']) ?>
                         </td>
                     </tr>
@@ -177,26 +169,27 @@ function getDifferenceClass(string $data1, string $data2): string
                             <?= $statusName ?>
                         </td>
                         <td class="update-date">
-                            2025/06/17 17:00
-                            <?= h(date_create($row['更新日時'])->format('Y/M/d H:i')) ?>
+                            <?= h(date_create($row['更新日時'])->format('Y/m/d H:i')) ?>
                         </td>
-                        <td class="shiiresaki-normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
-                            <?= number_format($row['仕入先提示_通常NET']) ?>
+                        <td class="shiiresaki-normal-net <?= getDifferenceClass((string)$row['通常NET'], (string)$row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
+                            <?= $row['通常NET入力可否フラグ'] ? number_format($row['仕入先提示_通常NET'], 3) : '' ?>
                         </td>
-                        <td class="shiiresaki-condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
-                            <?= number_format($row['仕入先提示_条件額']) ?>
+                        <td class="shiiresaki-condition-amount <?= getDifferenceClass((string)$row['条件額'], (string)$row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
+                            <?= $row['条件額入力可否フラグ'] ? number_format($row['仕入先提示_条件額'], 3) : '' ?>
                         </td>
-                        <td class="shiiresaki-final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
-                            <?= number_format($row['仕入先提示_最終NET']) ?>
+                        <td class="shiiresaki-final-net <?= getDifferenceClass((string)$row['最終NET'], (string)$row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
+                            <?= $row['最終NET入力可否フラグ'] ? number_format($row['仕入先提示_最終NET'], 3) : '' ?>
                         </td>
                         <td class="period-months">
-                            <?= h($row['期間(月)']) ?>
+                            <?= (!empty($row['開始日']) && !empty($row['終了日'])) ?
+                                (date_create($row['開始日'])->diff(date_create($row['終了日']))->y * 12 +
+                                    date_create($row['開始日'])->diff(date_create($row['終了日']))->m) : '' ?>
                         </td>
                         <td class="shiiresaki-begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
-                            <?= date_create($row['仕入先提示_開始日'])->format('Y年M月d日') ?>
+                            <?= !empty($row['仕入先提示_開始日']) ? date_create($row['仕入先提示_開始日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="shiiresaki-end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
-                            <?= date_create($row['仕入先提示_終了日'])->format('Y年m月d日') ?>
+                            <?= !empty($row['仕入先提示_終了日']) ? date_create($row['仕入先提示_終了日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="shiiresaki-comment">
                             <?= h($row['仕入先提示_コメント']) ?>
