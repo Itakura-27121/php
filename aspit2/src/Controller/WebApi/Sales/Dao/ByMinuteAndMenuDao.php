@@ -88,7 +88,7 @@ LEFT JOIN [M_部門別売上設定] WITH(NOLOCK)
 LEFT JOIN [M_部門] WITH(NOLOCK)
   ON [M_部門].[企業CD] = [A_日別時間別ﾒﾆｭｰF].[企業CD]
   AND [M_部門].[店舗CD] = [A_日別時間別ﾒﾆｭｰF].[店舗CD]
-  AND [M_部門].[部門CD] = [A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰ部門CD]
+  AND [M_部門].[部門CD] = [M_部門別売上設定].[部門CD]
 LEFT JOIN [Z_年月日] WITH(NOLOCK)
  ON [Z_年月日].[年月日] = [A_日別時間別ﾒﾆｭｰF].[売上日]
 
