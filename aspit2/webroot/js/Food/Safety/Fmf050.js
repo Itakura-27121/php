@@ -21,6 +21,11 @@
 /*global MIN_YEAR_LAST_UPDATE_DATE: false */
 /*global MAX_YEAR_LAST_UPDATE_DATE: false */
 /*global MIN_YEAR_HANDLING_DATE: false */
+/*global LAST_UPDATE_DATE_TO: false */
+/*global SHOHIN_CONNECTION: false */
+/*global REQUIRED_ITEM: false */
+/*global REGISTERED_BY: false */
+/*global AUTO_SEARCH: false */
 
 /**
  * 「商品データ照会」画面用JavaScriptファイル
@@ -28,6 +33,7 @@
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.6.13  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 伊藤
  */
 
 /**
@@ -698,7 +704,7 @@ function afOnloadOnce() { // jshint ignore:line
             const xMergeData = [
                 {"name": "shoriId", "value": $(this).data("number")}
             ];
-            const xData = aspit.getFormData(null, xMergeData, null)
+            const xData = aspit.getFormData(null, xMergeData, null);
             as_deleteDownloadHistory(xData);
         }
     });
@@ -778,7 +784,18 @@ function asInitialize(vResetFlg) {
             jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_gyotai(), dfd_chiku(), dfd_tenpo(), dfd_bumon())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                }).always(aspit.closeLoadingWait);
+                }).always(aspit.closeLoadingWait)
+                .then(function () {
+                    if (AUTO_SEARCH && !vResetFlg) {
+                        asAutoSearchCriteria();
+                        $("#kensakuFlg").val("0");
+                        asOnClick_kickExeLoadMeisai();
+                    }
+                }, function () {
+                    //セレクトボックス初期化エラー時
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    aspit.closeLoadingWait();
+                });
             break;
         case USER_TYPE_TENPO:
             // 店舗ユーザログオン
@@ -786,12 +803,43 @@ function asInitialize(vResetFlg) {
             jQuery.when(dfd_shiiresaki(), dfd_daibunrui(), dfd_bumon())
                 .fail(function () {
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                }).always(aspit.closeLoadingWait);
+                }).always(aspit.closeLoadingWait)
+                .then(function () {
+                    if (AUTO_SEARCH && !vResetFlg) {
+                        asAutoSearchCriteria();
+                        $("#kensakuFlg").val("0");
+                        asOnClick_kickExeLoadMeisai();
+                    }
+                }, function () {
+                    //セレクトボックス初期化エラー時
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    aspit.closeLoadingWait();
+                });
             break;
         case USER_TYPE_SHIIRE:
             // 仕入先ユーザログオン
             $("#kigyo, #kigyo-requiredItem").empty();
-            jQuery.when(dfd_kigyo()).done(asSetKigyoSelectBox).always(aspit.closeLoadingWait);
+            jQuery.when(dfd_kigyo()).done(asSetKigyoSelectBox).always(aspit.closeLoadingWait)
+                .then(function () {
+                    if (AUTO_SEARCH && !vResetFlg) {
+                        asAutoSearchCriteria();
+                        $("#kensakuFlg").val("0");
+                        asOnClick_kickExeLoadMeisai();
+                    }
+                }, function () {
+                    //セレクトボックス初期化エラー時
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    aspit.closeLoadingWait();
+                });
+            break;
+        case USER_TYPE_MAKER:
+            if (AUTO_SEARCH && !vResetFlg) {
+                asAutoSearchCriteria();
+                $("#kensakuFlg").val("0");
+                asOnClick_kickExeLoadMeisai();
+            } else {
+                aspit.closeLoadingWait();
+            }
             break;
         default:
             aspit.closeLoadingWait();
@@ -1099,6 +1147,69 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 自動検索時の検索条件を設定。
+ */
+function asAutoSearchCriteria() {
+    if (SHOHIN_CONNECTION) {
+        // 商品関連有無
+        $("#relationshohinkbn-0").prop("checked", true);
+    }
+
+    if (LAST_UPDATE_DATE_TO) {
+        const dateParts = LAST_UPDATE_DATE_TO.split("/");
+        // 最終更新日付To
+        $("#lastUpdateDateTo_Y").val(dateParts[0]);
+        $("#lastUpdateDateTo_M").val(dateParts[1]);
+        $("#lastUpdateDateTo_D").val(dateParts[2]);
+        $("[name^=lastUpdateDateTo_]").change();
+        // 最終確認日付To
+        $("#lastConfirmDateTo_Y").val(dateParts[0]);
+        $("#lastConfirmDateTo_M").val(dateParts[1]);
+        $("#lastConfirmDateTo_D").val(dateParts[2]);
+        $("[name^=lastConfirmDateTo_]").change();
+    }
+
+    // 必須項目絞込
+    $("#requireditemcondition-" + REQUIRED_ITEM).prop("checked", true);
+    // 必須項目絞込の非活性制御
+    asControlRequiredItemSelect();
+
+    // 商品登録元
+    const $kigyo = $("[name=registeredByKigyo]");
+    const $shiiresaki = $("[name=registeredByShiiresaki]");
+    const $maker = $("[name=registeredByMaker]");
+    switch (WORK_USER_TYPE) {
+        case USER_TYPE_HONBU:
+        case USER_TYPE_TENPO:
+            switch (REGISTERED_BY) {
+                case USER_TYPE_HONBU:
+                    $shiiresaki.prop("checked", false);
+                    $maker.prop("checked", false);
+                    break;
+                case USER_TYPE_SHIIRE:
+                    $kigyo.prop("checked", false);
+                    $maker.prop("checked", false);
+                    break;
+                case USER_TYPE_MAKER:
+                    $kigyo.prop("checked", false);
+                    $shiiresaki.prop("checked", false);
+                    break;
+            }
+            break;
+        case USER_TYPE_SHIIRE:
+            switch (REGISTERED_BY) {
+                case USER_TYPE_SHIIRE:
+                    $maker.prop("checked", false);
+                    break;
+                case USER_TYPE_MAKER:
+                    $shiiresaki.prop("checked", false);
+                    break;
+            }
+            break;
+    }
 }
 
 //endregion

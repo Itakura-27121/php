@@ -18,6 +18,7 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Safety\Fmf050Controller;
 
@@ -27,6 +28,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  * @category DataAccessObject
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
+ * @version  Rev 25.6.13  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 伊藤
  */
 class Fmf050Dao extends BaseAspitFoodDao
 {
@@ -53,6 +55,52 @@ class Fmf050Dao extends BaseAspitFoodDao
     {
         $dao = new SelectboxTenpoDao($this->info);
         return $dao->selectExistList($criteria);
+    }
+
+    /**
+     * システム日付 - 通知期間の取得処理。
+     *
+     * @param int $settingKubun 設定区分
+     * @return string システム日付 - 通知期間
+     * @throws AspitException DBエラー発生時
+     */
+    public function selectShohinInfoNotification(int $settingKubun): string
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+    [未確認商品通知期間]
+    ,[設定区分]
+FROM
+    [M_FDB商品情報通知設定] WITH (NOLOCK)
+WHERE
+    [M_FDB商品情報通知設定].[企業CD] = :kigyoCode
+    AND [M_FDB商品情報通知設定].[利用者区分] = :logonUserType
+    AND [M_FDB商品情報通知設定].[未確認商品通知期間] <> 0
+    AND [M_FDB商品情報通知設定].[設定区分] IN (0, :settingKubun)
+ORDER BY
+    [M_FDB商品情報通知設定].[設定区分]
+SQL;
+        $aspitSession = $this->getAspitSession();
+        $month = '12';
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('settingKubun', $settingKubun);
+        try {
+            $data = $stmt->selectArrayData();
+            if (count($data) > 0 && $aspitSession->logonUserType() !== UserType::MAKER) {
+                $result = array_column($data, '未確認商品通知期間', '設定区分');
+                $notificationPeriod = $result[$settingKubun] ?? $result[0];
+                if ($month > $notificationPeriod) {
+                    return date_create_immutable('today')->modify("-{$notificationPeriod} month")->format(DateTimeUtility::DATE);
+                }
+            }
+            return date_create_immutable('today')->modify("-{$month} month")->format(DateTimeUtility::DATE);
+        } catch (AspitDatabaseException $e) {
+            throw new AspitDatabaseUnexpectedException();
+        }
     }
 
     //region 食の安心機能使用区分の取得処理

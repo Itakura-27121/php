@@ -36,6 +36,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  * @version  Rev 25.5.13  V2A9-1231 商品情報が登録できない(help-13689) by 川村
+ * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -3881,19 +3882,6 @@ SQL;
             'isPreDelete'    => !$this->notEmpty($requestData['masterKeyCode']), //次へ押下時は事前削除
         ];
 
-        if ($masterKeyCode === MasterKeyCode::IMAGE) {
-            //・画像登録更新日を取得
-            $categoryNum = $this->selectImageUpdateDate();
-            $imageUpdateDateList = $this->selectImageWorkTableUpdateDate($requestData);
-            if ($imageUpdateDateList) {
-                foreach ($imageUpdateDateList as $item) {
-                    if ($item['画像区分'] && $item['登録更新日'] <> '') {
-                        $requestData['fdbInput_3_' . $item['画像区分'] . '_' . $categoryNum] = $item['登録更新日'];
-                    }
-                }
-            }
-        }
-
         //・入力値を抽出
         $inputValues = [];
         $imageKubunList = [];
@@ -5317,77 +5305,6 @@ SQL;
         //DELETE実行
         $stmt->executeSql();
     }
-
-    /**
-     * 画像登録更新日の項目連番取得処理。
-     *
-     * @return string 項目連番
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectImageUpdateDate(): string
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT [項目連番]
- FROM [M_FDBﾏｽﾀ項目名管理]
- WHERE [項目名] = '画像登録更新日'
- AND ﾏｽﾀ識別CD = 3
-SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        //１行の全項目取得
-        try {
-            $data = $stmt->selectFirstData();
-        } catch (AspitNoRecordException $e) {
-            //あり得ない
-            throw new AspitDatabaseUnexpectedException();
-        }
-        return $data;
-    }
-
-    /**
-     * 画像登録更新日、画像区分の取得処理
-     *
-     * @return array WM_FDB画像情報のデータリスト
-     * @throws AspitDatabaseException DBエラー発生時
-     */
-    private function selectImageWorkTableUpdateDate(array $requestData): array
-    {
-        //SQL構築
-        $sql = <<<SQL
-SELECT
- ISNULL([画像登録更新日], '') AS 登録更新日
- ,[画像区分]
- FROM [WM_FDB画像情報]
- WHERE [作成日時] = :createDateTime
- AND [AspitID] = :aspitId
- AND [業者CD] = :gyoshaCode
- AND [メーカーコード] = :makerCode
- AND [メーカープライベートコード] = :makerPrivateCode
- AND [共通商品コード] = :commonShohinCode
-SQL;
-        switch ($this->getAspitSession()->workUserType()) {
-            case UserType::SHIIRE:
-                $code = $requestData['gyoshaCode'];
-                break;
-            case UserType::MAKER:
-                $code = '0';
-                break;
-            default:
-                $code = $requestData['kigyoCode'];
-                break;
-        }
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindStrValue('createDateTime', $requestData['createDateTime']);
-        $stmt->bindStrValue('aspitId', $this->getAspitID());
-        $stmt->bindIntValue('gyoshaCode', $code);
-        $stmt->bindStrValue('makerCode', $requestData['makerCode']);
-        $stmt->bindStrValue('makerPrivateCode', $requestData['makerPrivateCode']);
-        $stmt->bindStrValue('commonShohinCode', $requestData['commonShohinCode']);
-        return $stmt->selectArrayData();
-    }
-
     //endregion
 
     //region 登録機能での利用を想定したメソッド
@@ -9406,9 +9323,10 @@ SQL;
      *                               ]
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $primaryKeys    主キー（業者CD, メーカーコード, プライベートコード, 共通商品コード）
+     * @param string $registerDate   画像登録更新日
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData, array $primaryKeys)
+    public function updateFdbFile(string $serverName, array $connectionInfo, array $requestData, array $primaryKeys, string $registerDate)
     {
         //ファイルが空のままアップロードした場合、画像のみ削除
         if (!array_key_exists('file', $requestData)) {
@@ -9509,7 +9427,7 @@ SQL;
 UPDATE [WM_FDB画像情報] SET
  [画像ファイル] = CONVERT(VARBINARY(MAX), ?)
 ,[拡張子] = ?
-,[画像登録更新日] = CONVERT(VARCHAR, GETDATE(), 111)
+,[画像登録更新日] = ?
  WHERE [作成日時] = ?
  AND [AspitID] = ?
  AND [業者CD] = ?
@@ -9521,6 +9439,7 @@ SQL;
                     $params = [
                         $file,
                         $extension,
+                        $registerDate,
                         $requestData['createDateTime'],
                         $this->getAspitID(),
                         $primaryKeys['gyoshaCode'],

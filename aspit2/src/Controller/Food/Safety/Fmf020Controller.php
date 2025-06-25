@@ -42,12 +42,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  * @version  Rev 25.1.20  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 川村
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 伊藤
+ * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  */
 class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.2.27';
+    const REVISION = '25.6.18';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -59,7 +60,7 @@ class Fmf020Controller extends BaseAspitSafetyController
 
     /** 表入力レイヤ：区切り文字 */
     const TABLE_INPUT_DELIMITER = '$';
-    /** 許可拡張子のリスト（G09、G10、G99) */
+    /** 許可拡張子のリスト（G09、G10、G14、G99) */
     const EXTENSION_LIST_OTHER = ['.jpg', '.png', '.gif', '.eps', '.txt', '.doc', '.xls', '.xlsx', '.ppt', '.pdf', '.lzh', '.zip'];
     /** 許可拡張子のリスト */
     const EXTENSION_LIST = ['.jpg'];
@@ -696,7 +697,7 @@ HTML;
                         $messageLastConfirmDate = "";
                     }
                     if ($messageLastConfirmDate <> "") {
-                        $message = $messageLastConfirmDate.$message;
+                        $message = $messageLastConfirmDate . $message;
                     }
                 }
                 return <<<HTML
@@ -1698,7 +1699,7 @@ HTML;
 
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を変更
-        if (in_array($requestData['imageKubun'], ['G09', 'G10', 'G99'])) {
+        if (in_array($requestData['imageKubun'], ['G09', 'G10', 'G14', 'G99'])) {
             $accept = implode(',', self::EXTENSION_LIST_OTHER);
         } else {
             $accept = implode(',', self::EXTENSION_LIST);
@@ -1742,6 +1743,8 @@ HTML;
         ];
 
         $primaryKeys = [];
+        //画像登録更新日
+        $registerDate = date_create_immutable()->format(DateTimeUtility::DATE);
 
         try {
             //・サーバ接続情報を取得
@@ -1751,7 +1754,7 @@ HTML;
             $primaryKeys = $dao->selectWMPrimaryKey($requestData['createDateTime']);
 
             //・ワーク更新
-            $dao->updateFdbFile($serverName, $connectionInfo, $requestData, $primaryKeys);
+            $dao->updateFdbFile($serverName, $connectionInfo, $requestData, $primaryKeys, $registerDate);
 
             $resultCode = CODE_SUCCESSFUL;
         } catch (AspitException $e) {
@@ -1762,7 +1765,7 @@ HTML;
         //返却形式をJSON指定
         $this->response->withType('json');
         //結果返却
-        $this->set(compact('resultCode', 'primaryKeys'));
+        $this->set(compact('resultCode', 'primaryKeys', 'registerDate'));
     }
 
     /**

@@ -12,6 +12,19 @@ use App\View\AspitFoodView;
  * @var array         $settingList
  * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
+
+/**
+ * 企業(上段)と仕入先(下段)で内容が異なる場合、背景色変更classを返すための関数
+ *
+ * @param string $data1 企業(上段)の値
+ * @param string $data2 仕入先(下段)の値
+ * @return string 背景色変更classまたは空文字
+ */
+function getDifferenceClass(string $data1, string $data2): string
+{
+    return ($data1 == $data2) ? '' : 'difference-item';
+}
+
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
@@ -64,11 +77,10 @@ use App\View\AspitFoodView;
             </table>
             <div class="cell-background-color">
                 <div>
-                    <label
-                        class="background-color-blue"></label><span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます</span>
+                    <span class="background-color-blue"></span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます
                 </div>
                 <div>
-                    <label class="background-color-red"></label><span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります</span>
+                    <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で内容が異なる場合、背景色が変わります
                 </div>
             </div>
             <table id="criteriaTable_loadLayerDetails" class="detail-table">
@@ -78,27 +90,119 @@ use App\View\AspitFoodView;
                     //TODO: 画面内容が確定したら作成。
                     ?>
                     <td class="application-no" colspan="2">申請No</td>
-                    <td class="regular-client-name" colspan="4">得意先名</td>
-                    <td class="product-name" colspan="4">商品名</td>
-                    <td class="kigyo-name">企業名</td>
+                    <td class="irisu" rowspan="2">入数</td>
+                    <td class="normal-net" rowspan="2">通常NET</td>
+                    <td class="condition-amount" rowspan="2">条件額</td>
+                    <td class="final-net" rowspan="2">最終NET</td>
+                    <td class="continuation-distinction">継続区分</td>
+                    <td class="begin-date" rowspan="2">開始日</td>
+                    <td class="end-date" rowspan="2">終了日</td>
+                    <td class="comment" rowspan="2">コメント</td>
+                    <td class="representative" rowspan="2">担当者</td>
+                </tr>
+                <tr>
+                    <td class="status">状態</td>
+                    <td class="update-date">更新日時</td>
+                    <td class="period-months">期間(月)</td>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($settingList->data as $key => $row): ?>
                     <tr>
                         <td class="application-no" colspan="2">
-                        <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
-                            <?= $row['申請No'] ?>
-                        </span>
+                            123456789-1
+                            <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
                         </td>
-                        <td class="regular-client-name" colspan="4">
-                            <?= $row['得意先名'] ?>
+                        <td class="irisu" rowspan="2">
+                            123456.123
+                            <?= number_format($row['入数'], 3) ?>
                         </td>
-                        <td class="product-name" colspan="4">
-                            <?= $row['商品名'] ?>
+                        <td class="normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
+                            123456.123
+                            <?= number_format($row['通常NET'], 3) ?>
                         </td>
-                        <td class="kigyo-name">
-                            <?= $row['企業名'] ?>
+                        <td class="condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
+                            123456.123
+                            <?= number_format($row['条件額'], 3) ?>
+                        </td>
+                        <td class="final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
+                            123456.123
+                            <?= number_format($row['最終NET'], 3) ?>
+                        </td>
+                        <td class="continuation-distinction">
+
+                            <?= h($row['継続区分'] === '0' ? 'スポット' : '自動継続') ?>
+                        </td>
+                        <td class="begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
+                            2025年10月10日
+                            <?= date_create($row['開始日'])->format('Y年M月d日') ?>
+                        </td>
+                        <td class="end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
+                            2025年10月10日
+                            <?= date_create($row['終了日'])->format('Y年m月d日') ?>
+                        </td>
+                        <td class="comment">
+                            コメントーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
+                            <?= h($row['コメント']) ?>
+                        </td>
+                        <td class="representative">
+                            担当者ーーーーーーーーーーーーーーーーーーーーーーーーーーーーーーー
+                            <?= h($row['担当者']) ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="status">
+                            <?php
+                            switch ($row['ステータスCD']) {
+                                case '1':
+                                    $statusName = '未割当';
+                                    break;
+                                case '2':
+                                    $statusName = '未確認';
+                                    break;
+                                case '3':
+                                    $statusName = '確認中';
+                                    break;
+                                case '4':
+                                    $statusName = '承認待ち';
+                                    break;
+                                case '5':
+                                    $statusName = '完了';
+                                    break;
+                                default:
+                                    $statusName = '';
+                                    break;
+                            }
+                            ?>
+                            <?= $statusName ?>
+                        </td>
+                        <td class="update-date">
+                            2025/06/17 17:00
+                            <?= h(date_create($row['更新日時'])->format('Y/M/d H:i')) ?>
+                        </td>
+                        <td class="shiiresaki-normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET']) ?>">
+                            <?= number_format($row['仕入先提示_通常NET']) ?>
+                        </td>
+                        <td class="shiiresaki-condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額']) ?>">
+                            <?= number_format($row['仕入先提示_条件額']) ?>
+                        </td>
+                        <td class="shiiresaki-final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET']) ?>">
+                            <?= number_format($row['仕入先提示_最終NET']) ?>
+                        </td>
+                        <td class="period-months">
+                            <?= h($row['期間(月)']) ?>
+                        </td>
+                        <td class="shiiresaki-begin-date <?= getDifferenceClass($row['開始日'], $row['仕入先提示_開始日']) ?>">
+                            <?= date_create($row['仕入先提示_開始日'])->format('Y年M月d日') ?>
+                        </td>
+                        <td class="shiiresaki-end-date <?= getDifferenceClass($row['終了日'], $row['仕入先提示_終了日']) ?>">
+                            <?= date_create($row['仕入先提示_終了日'])->format('Y年m月d日') ?>
+                        </td>
+                        <td class="shiiresaki-comment">
+                            <?= h($row['仕入先提示_コメント']) ?>
+                        </td>
+                        <td class="shiiresaki-representative">
+                            <?= h($row['仕入先担当者']) ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

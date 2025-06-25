@@ -23,12 +23,14 @@ use App\Common\Item\PagingItem;
  * このクラスの修正時は以下ファイルも更新すること！！
  * ・doc\テキスト型の検索レイヤについて\user.md
  *
- * ★「ユーザ」の注意事項：セレクトボックスはサポート無し。当面は本部ユーザのみの利用。
+ * ★「ユーザ」の注意事項：基本はテキスト型の検索レイヤだが、特別にシングルセレクトのみサポート。マルチセレクトはサポート無し。
+ *
  *
  * @category DataAccessObject
  * @version  Rev 18.12.25 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 23.7.11  V2A9-98食の安心情報サービス　リニューアル 仕入先対応 by 徳永
  * @version  Rev 25.3.10  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
+ * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
 class SelectboxUserDao extends BaseSelectboxDao
 {
@@ -57,15 +59,35 @@ class SelectboxUserDao extends BaseSelectboxDao
 
     /**
      * 「ユーザ」セレクトボックス用リストデータ取得処理。
+     * マルチセレクトをサポート無し
      *
-     * @param array $criteria 検索条件
+     * @param array $criteria  検索条件
+     *                         [
+     *                         'requireTohoRebateModule'   => '得意先特別条件モジュール使用判定条件 0:無、1:有',
+     *                         ]
      * @return array
      * @throws AspitException DBエラー発生時
      */
     public function selectList(array $criteria): array
     {
-        //サポート無し
-        throw new AspitUnimplementedException();
+        //プリペアドステートメント
+        $stmt = $this->createStatement($criteria);
+
+        //複数項目取得
+        $rows = $stmt->selectArrayData();
+        $stmt = NULL;
+
+        //結果データ作成
+        $data = [];
+        foreach ($rows as $row) {
+            //'pkey'には対応しない
+            $item = [
+                'code' => $row['ﾕｰｻﾞID'],
+                'name' => $row['ﾕｰｻﾞ名'],
+            ];
+            $data[] = $item;
+        }
+        return $data;
     }
 
     /**
@@ -114,6 +136,7 @@ class SelectboxUserDao extends BaseSelectboxDao
      *                        'searchUser_belongName' => '本部・店舗・営業所名',
      *                        'requireSafetyModule'   => '食の安心モジュール使用判定条件 0:無、1:有',
      *                        'requireMailAddress'    => 'メールアドレス登録判定条件 0:無、1:有',
+     *                        'requireTohoRebateModule'   => '得意先特別条件モジュール使用判定条件 0:無、1:有',
      *                        ]
      * @return AspitStatement プリペアドステートメントクラスのオブジェクト。
      * @throws AspitUnexpectedException 未サポートの呼び出しが実行された場合
@@ -124,12 +147,13 @@ class SelectboxUserDao extends BaseSelectboxDao
         $aspitSession = $this->getAspitSession();
         //条件のデフォルト値をマージ
         $criteria += [
-            'searchUserType'        => $aspitSession->workUserType(),
-            'searchUser_userId'     => '',
-            'searchUser_userName'   => '',
-            'searchUser_belongName' => '',
-            'requireSafetyModule' => '0',
-            'requireMailAddress'  => '0',
+            'searchUserType'          => $aspitSession->workUserType(),
+            'searchUser_userId'       => '',
+            'searchUser_userName'     => '',
+            'searchUser_belongName'   => '',
+            'requireSafetyModule'     => '0',
+            'requireMailAddress'      => '0',
+            'requireTohoRebateModule' => '0',
         ];
 
         $searchUserTypeList = explode(',', $criteria['searchUserType']);
@@ -158,6 +182,7 @@ WHERE [M_仕入先].[仕入先CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
@@ -182,6 +207,7 @@ WHERE [M_店舗].[企業CD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND [M_ユーザ].[店舗名称] LIKE :belongNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
  [M_ユーザ].[ﾕｰｻﾞID]
@@ -225,6 +251,7 @@ WHERE [M_ﾒｰｶｰ].[ASPITﾒｰｶｰCD] = :kigyoCode
   AND [M_ユーザ].[ﾕｰｻﾞID] LIKE :userIdLike
   AND [M_ユーザ].[ﾕｰｻﾞ名] LIKE :userNameLike
   AND '__safetyFilter__'
+  AND '__tohoRebateFilter__'
   AND '__mailAddressFilter__'
 ORDER BY
   [M_ユーザ].[ﾕｰｻﾞID]
@@ -252,6 +279,23 @@ SQL;
       LEFT JOIN [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ] WITH(NOLOCK)
         ON [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ﾒﾆｭｰ番号]
       WHERE [M_ﾓｼﾞｭｰﾙﾒﾆｭｰﾏｽﾀ].[ｼｽﾃﾑID] = 15
+        AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+        AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+  )
+PARTS;
+        } else {
+            $replace = "";
+        }
+        $sql = str_replace($search, $replace, $sql);
+
+        $search = "  AND '__tohoRebateFilter__'";
+        if ($criteria["requireTohoRebateModule"] === "1") {
+            //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
+            $replace = <<<PARTS
+  AND EXISTS (
+      SELECT *
+      FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+      WHERE [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )

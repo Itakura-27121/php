@@ -21,15 +21,13 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var array         $settingList
  * @var int           $pageLimit
  * @var int           $minYear
  * @var int           $maxYear
  * @var string        $defaultDate
+ * @var array         $displayOrderVal
  * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。
-//TODO: 「proto」と言ったサンプルの残骸が残らないようにしてください。
 ?>
 
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
@@ -72,7 +70,6 @@ use App\View\AspitFoodView;
     </div>
 </div>
 <div class="criteria-none-tab">
-    <?php /* TODO: 囲みが必要な場合は、<div class="criteria-group-header">抽出条件</div>のようなヘッダと<div class="criteria-group-content">を追加してください */ ?>
     <table id="criteriaTable" class="criteria-table">
         <tr>
             <td class="criteria-cell-label">
@@ -86,13 +83,6 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?php //TODO:controllerに記載。後で消す
-                $displayOrderVal = [
-                    '1' => '回答希望日',
-                    '2' => '依頼日',
-                    '3' => '申請No',
-                    '4' => '担当者',
-                ]; ?>
                 <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => '1']); ?>
             </td>
         </tr>
@@ -155,10 +145,11 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label-search" id="idShiiresakiRepresentativeSearch">
                 仕入先担当者<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('shiiresakiRepresentative'); ?>
+                <?php $this->addSearchLayerList('user'); ?>
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->select('shiiresakiRepresentative', [], ['class' => 'width-full']); ?>
+                <span id="displayUser" class="display-none"></span>
             </td>
         </tr>
         <tr>
@@ -224,12 +215,6 @@ use App\View\AspitFoodView;
     </div>
     <div id="requestAdditionFlexRight"></div>
 </div>
-<?php /* ▼▼▼ TODO: 動作確認のためのダミーボタン用領域・後で消してください */ ?>
-<div id="dummyButtonArea">
-    アクションメソッド呼び出し用領域
-    <input type="button" id="dummy_loadMeisai" value="loadMeisai">
-
-</div>
 <?php $this->end(); /*▲▲▲ 要求部追加コンテンツの終了 ▲▲▲*/ ?>
 
 <?php /*▼▼▼ 以降はメインコンテンツ部分 ▼▼▼*/ ?>
@@ -240,7 +225,5 @@ use App\View\AspitFoodView;
 </div>
 <div id="resultContainer">
 </div>
-
-<?php /* TODO: 画面遷移やファイルダウンロードのフォームはindex.ctpの最下部に記述してください */ ?>
 
 

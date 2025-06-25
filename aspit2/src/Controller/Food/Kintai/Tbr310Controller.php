@@ -44,7 +44,7 @@ use Cake\Http\Response;
 class Tbr310Controller extends BaseAspitKintaiController
 {
     /** 画面Revision。 */
-    const REVISION = '25.5.20';
+    const REVISION = '25.5.20a';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 20;
 

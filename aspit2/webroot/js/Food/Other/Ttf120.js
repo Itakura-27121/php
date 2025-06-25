@@ -8,9 +8,6 @@
 /*global KIGYO_TENPO: false */
 
 
-//TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
-//TODO: スマートフォン版が無い場合は、スマートフォン専用処理を削除してください。
-
 /**
  * 「得意先特別条件　承認担当者変更画面」画面用JavaScriptファイル
  *
@@ -49,6 +46,7 @@ let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
 let dfd_kigyo;
 let dfd_tenpo;
+let dfd_user;
 
 //region 共通定義の上書き関数
 
@@ -62,7 +60,6 @@ let dfd_tenpo;
  */
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
-        //TODO: エラー画面で必要な処理がある場合ここに実装が必要です。
         return false;
     }
 
@@ -71,8 +68,6 @@ function afOnloadOnce() { // jshint ignore:line
      */
     $(document).on("click", ".text-button, .image-button, .criteria-tab-item-off", function () {
         $(".text-button, .image-button, .criteria-tab-item").prop("disabled", true);
-        //TODO: 上記の「.prop("disabled", true)」ボタン連打対応している
-        //TODO: ボタン押下イベントを独自で追加すると連打対応がされないため、基本的にボタン押下イベントはここに追加する事
         switch (this.id) {
             case "commandUpdateRecords":
                 //更新（コマンドリスト）
@@ -172,7 +167,8 @@ function afOnloadOnce() { // jshint ignore:line
             "kigyoTenpo": KIGYO_TENPO,
             "eigyoshoCode": $eigyosho.val(),
             "fixOnly": ($eigyosho.val() === "9999"),
-            "excludeUnavailable": "1"
+            "excludeUnavailable": "1",
+            "requireTohoRebateModule": "1"
         };
     };
     dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, null, false, [{
@@ -196,7 +192,16 @@ function afOnloadOnce() { // jshint ignore:line
         value: "0",
         text: "全ての店舗"
     }]);
-    //TODO:仕入先担当者セレクトボックスは内容未定のため未実装（コントローラーで取得する方がいいのか？）
+    //ユーザセレクトボックス
+    const userCriteriaFactory = function () {
+        return {
+            "requireTohoRebateModule": "1",
+        };
+    };
+    dfd_user = aspit.createSelectboxDeferred("user", "#shiiresakiRepresentative", "code", "name", userCriteriaFactory, "0", false, [{
+        value: "0",
+        text: "全てのユーザ"
+    }]);
 
     /*--------------------
      * セレクトボックス連動設定
@@ -219,10 +224,9 @@ function afOnloadOnce() { // jshint ignore:line
      */
     aspit.addSearchLayer("kigyo", "#idKigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
     aspit.addSearchLayer("tenpo", "#idTenpoSearch", 1, "#tenpo", "pkey", "name", tenpoCriteriaFactory);
-    //TODO:仕入先担当者セレクトボックスの検索レイヤは内容未定のため未実装
+    aspit.addTextSearchLayer("user", "#idShiiresakiRepresentativeSearch", 1, "#shiiresakiRepresentative", "#displayUser", userCriteriaFactory);
 
-    //TODO この行以降にラジオボタンやセレクトボックスの「change」イベントなどを記載する事
-    //TODO ！！！ ボタン押下については、連打対応が必要なため「テキストボタン・画像ボタンのアクション呼び出し」に記載する事 ！！！
+
     /*--------------------
      * 検索フォームイベント割り当て
      */
@@ -279,8 +283,12 @@ function asInitialize(vResetFlg) {
         $("#commandDummy").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    dfd_kigyo()
-        .then(dfd_tenpo)
+    //->(企業セレクト->店舗セレクト)、ユーザセレクト
+    //->処理待ち画像非表示化
+    jQuery.when(
+        dfd_kigyo().then(dfd_tenpo),
+        dfd_user()
+    )
         .fail(function () {
             asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         })

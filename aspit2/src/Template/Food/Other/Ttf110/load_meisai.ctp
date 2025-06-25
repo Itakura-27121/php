@@ -24,7 +24,7 @@ use App\View\AspitFoodView;
             <span class="background-color-blue"></span>：&nbsp;&nbsp; 上段に企業が設定した内容、下段に仕入先が設定した内容が表示されます
         </div>
         <div>
-            <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で共通項目になります
+            <span class="background-color-red"></span>：&nbsp;&nbsp; 企業と仕入先で内容が異なる場合、背景色が変わります
         </div>
         <div>
             ※状態 = 「未確認」は、当画面の一覧に表示されたタイミングで、状態が「確認中」へ遷移します。
@@ -58,7 +58,7 @@ use App\View\AspitFoodView;
                 <?php
                 //TODO: 画面内容が確定したら作成
                 ?>
-                <td class="answer-type" rowspan="1">回答区分<br>一括設定</td>
+                <td class="answer-type-select" rowspan="1">回答区分<br>一括設定</td>
                 <td class="application-no" colspan="2">申請No</td>
                 <td class="regular-client-name" colspan="4">得意先名</td>
                 <td class="product-name" colspan="4">商品名</td>
@@ -68,8 +68,8 @@ use App\View\AspitFoodView;
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
-                    <td class="answer-type">
-                        <?= $this->AspitFood->checkbox('answerType_' . $key, ['checked' => $row['回答区分']]); ?>
+                    <td class="answer-type-select">
+                        <?= $this->AspitFood->checkbox('answerTypeSelect_' . $key, ['checked' => $row['回答区分'], 'class' => 'answer-type-select']); ?>
                     </td>
                     <td class="application-no" colspan="2">
                         <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
@@ -122,6 +122,9 @@ use App\View\AspitFoodView;
 
     <?= $this->AspitFood->hidden('detailCount', ['val' => count($pagingData->data)]); ?>
     <?= $this->AspitFood->formEnd(); ?>
+    <div id="paginationArea_loadMeisai_bottom" class="flexbox-space-between width-full">
+        <?= $this->AspitPaginator->create($pagingData, 'loadMeisai_bottom_'); ?>
+    </div>
 <?php endif; ?>
 <input type="hidden" id="resultCode_loadMeisai" value="<?= h($resultCode) ?>"/>
 

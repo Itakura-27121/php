@@ -12,21 +12,15 @@ use App\View\AspitFoodView;
  * @var int           $resultCode
  * @var array         $requestData
  * @var PagingItem    $pagingData
+ * @var array         $shiiresakiRepresentativeList
  * @version  Rev 25.5.30  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
-//TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
-<?php //TODO:コントローラーに記載
-$shiiresakiRepresentative = [
-    0 => '',
-    1 => 'Bさん',
-    2 => 'Cさん'
-] ?>
 <?php if ($pagingData->total > 0): ?>
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'meisaiForm', 'type' => 'post']); ?>
     <div id="bulkSetShiiresakiRepresentative" class="flexbox-flex-start">
         <span>仕入先担当者一括設定</span>
-        <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', $shiiresakiRepresentative); ?>
+        <?= $this->AspitFood->select('bulkSetShiiresakiRepresentativeSelect', $shiiresakiRepresentativeList); ?>
         <div id="loadMeisai_bulkSetShiiresakiRepresentativeBtn" class="pagination-button text-button">ページ内一括設定</div>
     </div>
     <div id="paginationArea_loadMeisai" class="flexbox-space-between width-full">
@@ -55,9 +49,9 @@ $shiiresakiRepresentative = [
             </thead>
             <tbody>
             <?php foreach ($pagingData->data as $key => $row): ?>
-                <tr>
+                <?php $rowGroupClass = ($key % 2 === 0) ? 'row-group-even' : 'row-group-odd'; ?>
+                <tr class="<?= $rowGroupClass ?>">
                     <td class="condition" rowspan="3">
-                        承認待ち<?php //TODO:後で消す ?>
                         <?php switch ($row['ステータスCD']) {
                             case '1': ?>
                                 未割当
@@ -78,49 +72,41 @@ $shiiresakiRepresentative = [
                         ?>
                     </td>
                     <td class="kigyo-name">
-                        企業名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['企業名']) ?>
                     </td>
                     <td class="shiiresaki-representative-name">
-                        仕入先担当者（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['仕入先担当者']) ?>
                     </td>
                     <td class="application-no">
-                        12345678-1<?php //TODO:後で消す ?>
-                        <?= h($row['申請No']) ?>
+                        <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
                         <?= $this->AspitFood->hidden('applicationNo_' . $key, ['val' => $row['申請No']]); ?>
                         <?= $this->AspitFood->hidden('subNo_' . $key, ['val' => $row['枝番']]); ?>
                     </td>
                     <td class="requested-date">
-                        2025年05月01日<?php //TODO:後で消す ?>
                         <?= h($row['依頼日']) ?>
                     </td>
                     <td class="response-date">
-                        2025年05月01日<?php //TODO:後で消す ?>
                         <?= h($row['回答希望日']) ?>
                     </td>
                 </tr>
-                <tr>
+                <tr class="<?= $rowGroupClass ?>">
                     <td class="tenpo-name">
-                        店舗名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['店舗名']) ?>
                     </td>
                     <td class="changed-shiiresaki-representative" rowspan="2">
-                        <?php //TODO:空白 + 得意先特別条件のモジュールと紐ついてるユーザをセレクトボックスに表示 ?>
-                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentative, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
+                        <?php if ($row['ステータスCD'] !== '5'): ?>
+                            <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentativeList, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
+                        <?php endif; ?>
                     </td>
                     <td class="regular-client" colspan="3">
-                        （12345678）得意先名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['得意先名']) ?>
                     </td>
                 </tr>
-                <tr>
+                <tr class="<?= $rowGroupClass ?>">
                     <td class="kigyo-representative-name">
-                        企業担当者名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['企業担当者名']) ?>
                     </td>
                     <td class="product-client" colspan="3">
-                        （12345678）商品名（長い名前ーーーーーーーーーーーーーーー）<?php //TODO:後で消す ?>
                         <?= h($row['商品名']) ?>
                     </td>
                 </tr>
@@ -139,11 +125,11 @@ $shiiresakiRepresentative = [
      * @return bool meisaiFormに含まれる名称の場合true
      */
     $includeFormName = function (string $name) {
-        $nameList = ['page', 'limit', 'aspitDummy', 'key', 'detailCount'];
+        $nameList = ['page', 'limit', 'key', 'detailCount'];
         if (in_array($name, $nameList)) {
             return true;
         }
-        $prefixList = ['code_', 'name_', 'kubun_', 'amount_', 'rate_', 'fileName_', 'deleteFlag_'];
+        $prefixList = ['applicationNo_', 'subNo_', 'shiiresakiRepresentativeLoadMeisai_'];
         foreach ($prefixList as $prefix) {
             if (strpos($name, $prefix) === 0) {
                 return true;

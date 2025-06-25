@@ -29,11 +29,12 @@ use Exception;
  * @version  Rev 18.6.1   月度判定不具合対応・初期値を修正 by 吉村
  * @version  Rev 19.7.25  No.18_015 軽減税率対応(s-57) - ③受発注：出力機能 by 村井
  * @version  Rev 25.1.14  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303） by メーダーヴィ
+ * @varsion  Rev 25.6.19  V2A9-1010 仕入先営業所毎の消費税計算対応（s-1303）-テストリリース後対応 by 山下
  */
 class Tsr330Controller extends BaseAspitShiireController
 {
     /** 画面Revision。 */
-    const REVISION = '25.1.14';
+    const REVISION = '25.6.19';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
