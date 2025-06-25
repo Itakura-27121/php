@@ -340,23 +340,18 @@ SQL;
         // メニューCD（前方一致）絞り込み
         if ($requestData['menu_code_forward_match'] != '') {
             $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] LIKE :menuCodeForwardMatchLike';
-            $parameterInfoList->addStrValue(
-                'menuCodeForwardMatchLike',
-                $requestData['menu_code_forward_match'] . '%'
-            );
+            $parameterInfoList->addStrValue('menuCodeForwardMatchLike', $this->formatToForwardMatch($requestData['menu_code_forward_match']));
         }
 
         // メニューCD（開始）絞り込み
         if (!empty($requestData['menu_code_from'])) {
-            // データベース側で[ﾒﾆｭｰCD]カラムを数値に変換(CAST)してから比較する
-            $conditionList[] = 'CAST([A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AS SIGNED) >= :menu_code_from';
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] >= :menu_code_from';
             $parameterInfoList->addStrValue('menu_code_from', $requestData['menu_code_from']);
         }
 
         // メニューCD（終了）絞り込み
         if (!empty($requestData['menu_code_to'])) {
-            // データベース側で[ﾒﾆｭｰCD]カラムを数値に変換(CAST)してから比較する
-            $conditionList[] = 'CAST([A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AS SIGNED) <= :menu_code_to';
+            $conditionList[] = '[A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] <= :menu_code_to';
             $parameterInfoList->addStrValue('menu_code_to', $requestData['menu_code_to']);
         }
 
