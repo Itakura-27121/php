@@ -314,8 +314,8 @@ class Ttf110Controller extends BaseAspitOtherController
         $dao = new Ttf110Dao($this);
         $settingList = [];
         //TODO:明細画面作成完了後、削除する
-        $requestData['applicationNo'] = '12';
-        $requestData['subNo'] = '1';
+        $requestData['applicationNo'] = '11';
+        $requestData['subNo'] = '0';
 
         try {
             //[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]の取得
@@ -328,7 +328,6 @@ class Ttf110Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'settingList'));
     }
 
@@ -339,7 +338,6 @@ class Ttf110Controller extends BaseAspitOtherController
      */
     public function loadHistoryLayer()
     {
-        //TODO: 各プログラムではテンプレートの処理の残骸が残らないようにしてください。
         $this->logger->operation('出力履歴レイヤHTML読み込み処理');
         $this->logger->debug('Ttf110Controller->loadHistoryLayer：出力履歴レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
@@ -397,7 +395,6 @@ class Ttf110Controller extends BaseAspitOtherController
         }
 
         //・画面固有View変数の初期化
-        //TODO: CTPファイルの処理に渡す値を指定
         $this->set(compact('resultCode', 'resultMessage', 'downloadLogList', 'downloadCriteriaList', 'previewLogList', 'previewCriteriaList', 'existsProcessing', 'openTimestamp', 'downloadKeepDays', 'previewKeepDays'));
     }
 
@@ -437,6 +434,14 @@ class Ttf110Controller extends BaseAspitOtherController
         //TODO: リクエストデータにキーが来たり来なかったりすることがある場合は、デフォルト値を追加設定すると良い。
         $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);
         $requestData = $this->request->getData();
+        $requestData += [
+            'fcmode'             => $this->getFCMode(),
+            'tenpoKubun'         => $this->getTenpoKubun(),
+            'kigyo'              => $isShiiresaki ? '' : $this->getAspitSession()->workComCode(),
+            'kigyoName'          => '',
+            'shiiresakiName'     => '',
+            'tenpoFirstSelected' => '',
+        ];
         $dao = new Ttf110Dao($this);
         $shoriId = '';
         $batchId = '';
@@ -449,8 +454,7 @@ class Ttf110Controller extends BaseAspitOtherController
 
                 //・ワークデータを登録
                 $this->logger->debug('Ttf110Controller->kickExePreviewOrDownload：[W_バッチ連携抽出条件][W_バッチ連携抽出条件_選択店舗]ワークデータ登録');
-                //TODO:Dao製造後コメントアウト外す
-//                $dao->insertWConditionByCriteria($createDateTime, $requestData);
+                $dao->insertWConditionByCriteria($createDateTime, $requestData, $isShiiresaki);
                 //・ログテーブルに保存
                 return $dao->insertLogTables($createDateTime, $requestData, $isPreview, $isShiiresaki, $this->getProgramId());
             }, $dao->getConnectionNo());

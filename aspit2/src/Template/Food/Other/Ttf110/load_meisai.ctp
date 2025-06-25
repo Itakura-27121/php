@@ -72,7 +72,8 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->checkbox('answerTypeSelect_' . $key, ['checked' => $row['回答区分'], 'class' => 'answer-type-select']); ?>
                     </td>
                     <td class="application-no" colspan="2">
-                        <span class="link-text" data-application-no="<?= h($row['申請No']); ?>" data-sub-no="<?= h($row['枝番']); ?>">
+                        <span class="show-layer-detail link-text" data-application-no="<?= h($row['申請No']); ?>"
+                              data-sub-no="<?= h($row['枝番']); ?>">
                             <?= $row['申請No'] ?>
                         </span>
                     </td>
