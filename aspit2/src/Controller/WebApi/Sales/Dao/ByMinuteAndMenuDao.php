@@ -44,8 +44,8 @@ SELECT
 ,[A_日別時間別ﾒﾆｭｰF].[店舗CD] AS store_code
 ,CASE WHEN [M_店舗詳細].[自社管理店舗CD] = 0 THEN [A_日別時間別ﾒﾆｭｰF].[店舗CD] ELSE [M_店舗詳細].[自社管理店舗CD] END AS original_store_code
 ,[M_店舗].[店舗名称] AS store_name
-,[M_部門].[部門CD] AS department_code
-,[M_部門].[部門名称] AS department_name
+,ISNULL([M_部門].[部門CD],0) AS department_code
+,ISNULL([M_部門].[部門名称],0) AS department_name
 ,[A_日別時間別ﾒﾆｭｰF].[売上日] AS sales_date
 ,[A_日別時間別ﾒﾆｭｰF].[売上時] AS sales_hour
 ,[A_日別時間別ﾒﾆｭｰF].[売上分] AS sales_minute
@@ -346,18 +346,23 @@ SQL;
         // メニューCD（前方一致）絞り込み
         if ($requestData['menu_code_forward_match'] != '') {
             $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰCD] LIKE :menuCodeForwardMatchLike';
-            $parameterInfoList->addStrValue('menuCodeForwardMatchLike', $this->formatToFuzzySearch($requestData['menu_code_forward_match']));
+            $parameterInfoList->addStrValue(
+                'menuCodeForwardMatchLike',
+                $requestData['menu_code_forward_match'] . '%'
+            );
         }
 
         // メニューCD（開始）絞り込み
         if (!empty($requestData['menu_code_from'])) {
-            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰCD] >= :menu_code_from';
+            // データベース側で[ﾒﾆｭｰCD]カラムを数値に変換(CAST)してから比較する
+            $conditionList[] = 'CAST([A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AS SIGNED) >= :menu_code_from';
             $parameterInfoList->addStrValue('menu_code_from', $requestData['menu_code_from']);
         }
 
         // メニューCD（終了）絞り込み
         if (!empty($requestData['menu_code_to'])) {
-            $conditionList[] = '[A_日別時間別ﾒﾆｭｰF].[ﾒﾆｭｰCD] <= :menu_code_to';
+            // データベース側で[ﾒﾆｭｰCD]カラムを数値に変換(CAST)してから比較する
+            $conditionList[] = 'CAST([A_日別ﾒﾆｭｰF].[ﾒﾆｭｰCD] AS SIGNED) <= :menu_code_to';
             $parameterInfoList->addStrValue('menu_code_to', $requestData['menu_code_to']);
         }
 
