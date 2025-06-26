@@ -563,7 +563,7 @@ SELECT
 ,[A_日別売上F2].[ﾃｲｸｱｳﾄ客数] AS number_of_customers_takeout
 ,[A_日別売上F2].[店内飲食のみ取引客数] AS number_of_customers_eat_only
 ,[A_日別売上F2].[ﾃｲｸｱｳﾄのみ取引客数] AS number_of_customers_takeout_only
- FROM [A_日別売上F] WITH(NOLOCK)
+ FROM [VA_日別売上F_UNION_BK] AS [A_日別売上F] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [A_日別売上F].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
@@ -580,23 +580,23 @@ SELECT
  AND [M_店舗詳細].[店舗CD] = [A_日別売上F].[店舗CD]
  LEFT JOIN [Z_年月日] WITH(NOLOCK)
  ON [Z_年月日].[年月日] = [A_日別売上F].[売上日]
- LEFT JOIN [A_日別売上F2] WITH(NOLOCK)
+ LEFT JOIN [VA_日別売上F2_UNION_BK] AS [A_日別売上F2] WITH(NOLOCK)
  ON [A_日別売上F2].[企業CD] = [A_日別売上F].[企業CD]
  AND [A_日別売上F2].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別売上F2].[売上日] = [A_日別売上F].[売上日]
- LEFT JOIN [A_日別値引明細F] WITH(NOLOCK)
+ LEFT JOIN [VA_日別値引明細F_UNION_BK] AS [A_日別値引明細F] WITH(NOLOCK)
  ON [A_日別値引明細F].[企業CD] = [A_日別売上F].[企業CD]
  AND [A_日別値引明細F].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別値引明細F].[売上日] = [A_日別売上F].[売上日]
- LEFT JOIN [A_日別値引明細F2] WITH(NOLOCK)
+LEFT JOIN [VA_日別値引明細F2_UNION_BK] AS [A_日別値引明細F2] WITH(NOLOCK)
  ON [A_日別値引明細F2].[企業CD] = [A_日別売上F].[企業CD]
  AND [A_日別値引明細F2].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別値引明細F2].[売上日] = [A_日別売上F].[売上日]
- LEFT JOIN [A_日別売上支払明細F] WITH(NOLOCK)
+ LEFT JOIN [VA_日別売上支払明細F_UNION_BK] AS [A_日別売上支払明細F] WITH(NOLOCK)
  ON [A_日別売上支払明細F].[企業CD] = [A_日別売上F].[企業CD]
  AND [A_日別売上支払明細F].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別売上支払明細F].[売上日] = [A_日別売上F].[売上日]
- LEFT JOIN [A_日別売上支払明細F2] WITH(NOLOCK)
+ LEFT JOIN [VA_日別売上支払明細F2_UNION_BK] AS [A_日別売上支払明細F2] WITH(NOLOCK)
  ON [A_日別売上支払明細F2].[企業CD] = [A_日別売上F].[企業CD]
  AND [A_日別売上支払明細F2].[店舗CD] = [A_日別売上F].[店舗CD]
  AND [A_日別売上支払明細F2].[売上日] = [A_日別売上F].[売上日]
@@ -633,7 +633,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT COUNT(*) FROM [A_日別売上F] WITH(NOLOCK)
+SELECT COUNT(*) FROM [VA_日別売上F_UNION_BK] AS [A_日別売上F] WITH(NOLOCK)
 SQL;
         //パラメータ情報と条件リストの取得
         /** @var ParameterInfoList $parameterInfoList */
