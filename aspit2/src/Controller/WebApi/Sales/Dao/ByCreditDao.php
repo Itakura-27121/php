@@ -100,7 +100,7 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT COUNT(*) FROM [A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
+SELECT COUNT(*) FROM [VA_日別ｸﾚｼﾞｯﾄ売上F_UNION_BK] AS [A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
 SQL;
         //パラメータ情報と条件リストの取得
         /** @var ParameterInfoList $parameterInfoList */
