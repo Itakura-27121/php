@@ -54,7 +54,7 @@ SELECT
 ,ISNULL([Z_年月日].[曜日区分], 0) AS day_of_week
 ,ISNULL([Z_年月日].[休日区分], 0) AS holiday_type
 ,ISNULL([Z_年月日].[休日前区分], 0) AS pre_holiday_type
- FROM [A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
+ FROM [VA_日別ｸﾚｼﾞｯﾄ売上F_UNION_BK] AS [A_日別ｸﾚｼﾞｯﾄ売上F] WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
  ON [M_企業].[企業CD] = [A_日別ｸﾚｼﾞｯﾄ売上F].[企業CD]
  INNER JOIN [M_店舗] WITH(NOLOCK)
