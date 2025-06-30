@@ -1156,6 +1156,10 @@ function asAutoSearchCriteria() {
     if (SHOHIN_CONNECTION) {
         // 商品関連有無
         $("#relationshohinkbn-0").prop("checked", true);
+        // 必須項目絞込
+        $("#requireditemcondition-" + REQUIRED_ITEM).prop("checked", true);
+        // 必須項目絞込の非活性制御
+        asControlRequiredItemSelect();
     }
 
     if (LAST_UPDATE_DATE_TO) {
@@ -1171,11 +1175,6 @@ function asAutoSearchCriteria() {
         $("#lastConfirmDateTo_D").val(dateParts[2]);
         $("[name^=lastConfirmDateTo_]").change();
     }
-
-    // 必須項目絞込
-    $("#requireditemcondition-" + REQUIRED_ITEM).prop("checked", true);
-    // 必須項目絞込の非活性制御
-    asControlRequiredItemSelect();
 
     // 商品登録元
     const $kigyo = $("[name=registeredByKigyo]");
