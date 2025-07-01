@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var array         $searchFormData
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
+ * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403） by 高柳
  */
 ?>
 
@@ -32,6 +33,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
+<li id="commandUploadInei" class="text-button command-button">印影<br>アップロード</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -155,13 +157,13 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         <div class="description-text1">
-            請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br/>
-            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を<br/>
+            請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br />
+            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を<br />
             入力してください。
         </div>
-        <br/>
+        <br />
         <div class="description-text2">
-            ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br/>
+            ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br />
             請求書には、請求元情報１・請求元情報２・請求元情報３が優先されて表示されます。
         </div>
     </div>
