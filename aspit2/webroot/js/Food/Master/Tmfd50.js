@@ -194,23 +194,6 @@ function afOnloadOnce() { // jshint ignore:line
     });
 
     /*--------------------
-     * 画像登録ボタンのクラスベースイベント処理
-     */
-    $(document).on("click", ".actionLoadImageLayer", function () {
-        // ボタンのdata属性から企業情報を取得
-        const kigyoCode = $(this).data("kigyo-code");
-        const kigyoName = $(this).data("kigyo-name");
-        
-        // フォームデータを作成
-        const formData = aspit.getFormData(null, null, null);
-        formData.push({name: "selectedKigyoCode", value: kigyoCode});
-        formData.push({name: "selectedKigyoName", value: kigyoName});
-        
-        // 画像登録レイヤ表示
-        as_loadImageLayer(formData);
-    });
-
-    /*--------------------
      * 明細部イベント割り当て
      */
     //明細部：ページ指定・表示件数変更<select>の変更イベント
