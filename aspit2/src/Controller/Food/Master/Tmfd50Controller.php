@@ -14,14 +14,11 @@ use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
-use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfd50Dao;
 use Cake\Event\Event;
-use Cake\Filesystem\File;
 use Cake\Http\Response;
 
 
