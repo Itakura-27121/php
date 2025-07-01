@@ -12,10 +12,9 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
- * @var array         $requestData
  * @var string        $accept
  * @var int           $limitSizeMB
- * @var array         $fileInfo
+ * @var array         $existingImage
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403）新規作成 by 高柳
  */
 $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uploadFiles', 'prefix' => 'food/master', '_base' => false]);
@@ -49,8 +48,6 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
                             src="<?= $existingImage ? h($existingImage['webPath']) : '' ?>"
                             alt=""
                             title="" />
-                        <?php if (!$existingImage): ?>
-                        <?php endif; ?>
                     </div>
                 </td>
             </tr>
@@ -63,15 +60,8 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
                 </td>
             </tr>
         </table>
-        <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
-        <?php foreach ($fileInfo as $name => $value): ?>
-            <input type="hidden" id="fileUpload_<?= h($name) ?>" value="<?= h($value) ?>" />
-        <?php endforeach; ?>
-        <?php foreach ($requestData as $name => $value): ?>
-            <input type="hidden" id="fileUpload_<?= h($name) ?>" name="<?= h($name) ?>" value="<?= h($value) ?>" />
-        <?php endforeach; ?>
         <div class="multiple-lines-text-red">
-            ※社印イメージは、背景投下PNGの形式でアップロードする必要があります
+            ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
         </div>
         <div class="flexbox-center">
             <div id="fileUpload_upload" class="request-layer-action-button text-button">
@@ -84,4 +74,3 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
 </div>
 <input type="hidden" id="resultCode_loadImageLayer" value="<?= h($resultCode) ?>" />
 <input type="hidden" id="resultMessage_loadImageLayer" value="<?= h($resultMessage) ?>" />
-<input type="hidden" id="fileUpload_resultCode" value="<?= h($resultCode) ?>" />

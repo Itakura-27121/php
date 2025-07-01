@@ -13,6 +13,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Exception\AspitUnexpectedException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -658,33 +659,27 @@ class Tmfd50Controller extends BaseAspitMasterController
         //・許可する拡張子を設定
         $accept = implode(',', self::EXTENSION_LIST);
 
-        $fileInfo = [];
         $existingImage = null;
         try {
-            //・画像ファイル情報の取得
-            //$fileInfo = $dao->selectFileInfo($requestData);
+            //・ログオン企業番号を取得
+            $comCode = $this->getAspitSession()->workComCode();
 
-            //・既存の画像ファイルを検索（82940000フォルダ内のPNGファイル）
-            $imageDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS . '82940000' . DS;
-            if (is_dir($imageDir)) {
-                $files = glob($imageDir . '*.png');
-                if (!empty($files)) {
-                    // 最新のファイルを取得（ファイル名でソート）
-                    rsort($files);
-                    $latestFile = $files[0];
-                    $fileName = basename($latestFile);
+            //・既存の画像ファイルを検索（固定ファイル名）
+            $imageDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS . $comCode . DS;
+            $fileName = 'tmfd50_inei.png';
+            $filePath = $imageDir . $fileName;
 
-                    // WebアクセスURL用のパスを生成
-                    $webPath = 'file/tmfd50/82940000/' . $fileName;
+            if (file_exists($filePath)) {
+                // WebアクセスURL用のパスを生成
+                $webPath = 'file/tmfd50/' . $comCode . '/' . $fileName;
 
-                    $existingImage = [
-                        'fileName' => $fileName,
-                        'filePath' => $latestFile,
-                        'webPath' => $webPath
-                    ];
+                $existingImage = [
+                    'fileName' => $fileName,
+                    'filePath' => $filePath,
+                    'webPath' => $webPath
+                ];
 
-                    $this->logger->debug('Tmfd50Controller->loadLayerImage：既存画像ファイル発見：' . $fileName);
-                }
+                $this->logger->debug('Tmfd50Controller->loadLayerImage：既存画像ファイル発見：' . $fileName);
             }
 
             $resultCode = CODE_SUCCESSFUL;
@@ -696,7 +691,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         }
 
         //・View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'requestData', 'accept', 'limitSizeMB', 'fileInfo', 'existingImage'));
+        $this->set(compact('resultCode', 'resultMessage', 'accept', 'limitSizeMB', 'existingImage'));
     }
 
     /**
@@ -712,27 +707,31 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfd50Controller->uploadFiles：処理開始');
 
             // アップロードされたファイルを取得
-            $uploadedFile = $this->request->getUploadedFile('shokuzaiFileUpload_file');
+            $uploadedFile = $this->request->getUploadedFile('fileUpload_file');
             if (!$uploadedFile || $uploadedFile->getError() !== UPLOAD_ERR_OK) {
-                throw new \Exception('ファイルアップロードエラー');
+                throw new AspitNoRecordException('ファイルアップロードエラー');
             }
 
-            // ファイル拡張子チェック
-            $fileName = $uploadedFile->getClientFilename();
-            $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
-            if ($extension !== 'png') {
-                throw new \Exception('PNGファイルのみ許可されています');
-            }
+            //・ログオン企業番号を取得
+            $comCode = $this->getAspitSession()->workComCode();
 
-            // 保存先ディレクトリを設定
-            $uploadDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS;
+            // 保存先ディレクトリを設定（企業CD別）
+            $uploadDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS . $comCode . DS;
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
 
-            // ファイル名を生成（重複回避のためタイムスタンプ付き）
-            $timestamp = date('YmdHis');
-            $newFileName = 'tmfd50_' . $timestamp . '_' . uniqid() . '.png';
+            // 既存のPNGファイルを削除（上書き処理）
+            $existingFiles = glob($uploadDir . '*.png');
+            foreach ($existingFiles as $existingFile) {
+                if (is_file($existingFile)) {
+                    unlink($existingFile);
+                    $this->logger->debug('Tmfd50Controller->uploadFiles：既存ファイル削除：' . basename($existingFile));
+                }
+            }
+
+            // ファイル名を生成（シンプルな固定名）
+            $newFileName = 'tmfd50_inei.png';
             $savePath = $uploadDir . $newFileName;
 
             // ファイルを保存
@@ -741,7 +740,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfd50Controller->uploadFiles：ファイル保存成功：' . $savePath);
 
             $resultCode = CODE_SUCCESSFUL;
-        } catch (\Exception $e) {
+        } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->uploadFiles：エラー：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
         }
@@ -751,10 +750,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->response = $this->response->withType('json');
 
         $data = ['resultCode' => $resultCode];
-        if (isset($newFileName)) {
-            $data['fileName'] = $newFileName;
-            $data['filePath'] = $savePath;
-        }
         $this->response = $this->response->withStringBody(json_encode($data));
 
         return $this->response;

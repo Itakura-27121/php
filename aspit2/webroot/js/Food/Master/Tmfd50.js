@@ -2297,7 +2297,7 @@ function asInitialize_loadImageLayer() {
     const $fileCancel = $("#fileUpload_fileCancel");
     const $file = $("#fileUpload_file");
     const $upload = $("#fileUpload_upload");
-    const $canvas = $("#fileUpload_workCanvas");
+
 
     let xModifyFlag = false;
     let xSelectedFile = null;
@@ -2342,7 +2342,12 @@ function asInitialize_loadImageLayer() {
         _setFileName(vFile.name);
     };
 
-    //・ファイル名の設定処理
+    /**
+     * ファイル名の設定処理。
+     *
+     * @param {string} vFileName ファイル名
+     * @private
+     */
     const _setFileName = function (vFileName) {
         // ファイル名表示は120文字を限界としそれ以上は切捨てて表示する
         const maxStringLength = 120;
@@ -2372,22 +2377,31 @@ function asInitialize_loadImageLayer() {
             $fileCancel.addClass("display-none");
         };
 
-    //・画像の設定処理
+    /**
+     * 画像ロード元URLから$imageへの画像ロード処理。
+     *
+     * @param {string} vUrl   画像ロード元URL
+     * @param {object} $vImage 読み込み先<img>のjQueryオブジェクト
+     */
     const _loadImageByUrl = function (vUrl, $vImage) {
         $vImage.attr("src", vUrl);
         $fileContainer.removeClass("display-none");
     };
 
-    //・ファイル登録処理
+    /**
+     * ファイルアップロード処理。
+     * 
+     * @private
+     */
     const _uploadFile = function () {
         if (!xSelectedFile) {
-            $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
-            $("#shokuzaiFileUpload_messageText").html("画像ファイルが選択されていません。");
+            $("#fileUpload_messageContainer").removeClass("display-none");
+            $("#fileUpload_messageText").html("画像ファイルが選択されていません。");
             return;
         }
 
-        const xFormData = new FormData($("#shokuzaiFileUpload_criteriaForm")[0]);
-        xFormData.append("shokuzaiFileUpload_file", xSelectedFile);
+        const xFormData = new FormData($("#fileUpload_criteriaForm")[0]);
+        xFormData.append("fileUpload_file", xSelectedFile);
 
         aspit.openLoadingWait(); //処理待ち画像表示化
         const xData = {
@@ -2399,29 +2413,30 @@ function asInitialize_loadImageLayer() {
             success: (json) => {
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
-                    aspit.closeLayer(xLayerLevel);
+                    $("#fileUpload_messageContainer").removeClass("display-none");
+                    $("#fileUpload_messageText").html("ファイルの登録が完了しました。");
                 } else {
-                    $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
-                    $("#shokuzaiFileUpload_messageText").html("ファイルの登録に失敗しました。");
+                    $("#fileUpload_messageContainer").removeClass("display-none");
+                    $("#fileUpload_messageText").html("ファイルの登録に失敗しました。");
                 }
             },
             error: (xhr, status, error) => {
-                $("#shokuzaiFileUpload_messageContainer").removeClass("display-none");
-                $("#shokuzaiFileUpload_messageText").html("ファイルの登録に失敗しました。");
+                $("#fileUpload_messageContainer").removeClass("display-none");
+                $("#fileUpload_messageText").html("ファイルの登録に失敗しました。");
             },
             complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
         };
-        $.ajax($("#shokuzaiFileUpload_criteriaForm").attr("action"), xData);
+        $.ajax(URL_UPLOAD_FILES, xData);
     };
 
     //登録済みの画像を表示
-    const xFileUrl = $("#shokuzaiFileUpload_fileIdUrl").val();
+    const xFileUrl = $("#fileUpload_fileIdUrl").val();
     if (xFileUrl) {
-        const xIsImage = $("#shokuzaiFileUpload_fileIdImage").val();
+        const xIsImage = $("#fileUpload_fileIdImage").val();
         if (xIsImage) {
             _loadImageByUrl(xFileUrl, $fileImage);
         }
-        const xFileName = $("#shokuzaiFileUpload_fileIdName").val();
+        const xFileName = $("#fileUpload_fileIdName").val();
         if (xFileName) {
             _setFileName(xFileName);
         }
@@ -2437,7 +2452,7 @@ function asInitialize_loadImageLayer() {
 
     //イベント割り当て
     //・レイヤ内でのドラッグ＆ドロップ時=>デフォルト処理無効
-    $("#shokuzaiFileUpload_container").on("dragenter", function (event) {
+    $("#fileUpload_container").on("dragenter", function (event) {
         event.preventDefault();
     }).on("dragover", function (event) {
         event.preventDefault();
@@ -2452,7 +2467,41 @@ function asInitialize_loadImageLayer() {
         }
     });
 
-    //・ファイル選択ボタン：<input type=file>の押下扱い
+        //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
+    //・ドラッグ要素がドロップ要素中にある間=>デフォルト処理無効
+    //・ドラッグ要素がドロップ要素から出た処理=>領域の色を戻す＆デフォルト処理無効
+    //・ドロップ時=>ファイル選択処理を起動する
+    $("#fileUpload_fileContainer").on("dragenter", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        $(this).addClass("dragover");
+    }).on("dragover", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+    }).on("dragleave", function (event) {
+        event.stopPropagation();
+        event.preventDefault();
+        $(this).addClass("dragover");
+    }).on("drop", (function (selectFile, confirm, vFileUrl) {
+        return function (event) {
+            event.stopPropagation();
+            event.preventDefault();
+            const xData = event.originalEvent.dataTransfer;
+            const xFiles = xData.files;
+            if (xFiles) {
+                if (vFileUrl !== "") {
+                    if (!confirm("ファイルの選択を上書きしてよろしいですか？")) {
+                        return;
+                    }
+                }
+                //ファイル選択処理呼び出し
+                selectFile(xFiles[0]);
+            }
+        };
+    })(_selectFile, confirm, xFileUrl));
+
+
+    //・ファイル選択ボタン押下時=>隠しフォームの<input type="file">の押下時処理を起動する=>ファイル選択処理へ
     $fileSelect.on("click", function () {
         $fileSelect.prop("disabled", true);
         $file.trigger("click");
@@ -2474,21 +2523,37 @@ function asInitialize_loadImageLayer() {
         };
     })(confirm, _clearFileName, xFileUrl));
 
-    //・<input type=file>のファイル選択：ファイル選択処理
+    //・隠しフォームの<input type="file">の変更時=>ファイル選択処理を起動する
     $file.on("change", function () {
         if (this.files && this.files.length > 0) {
             _selectFile(this.files[0]);
         }
     });
 
-    //・登録ボタン：登録処理
+    //・登録ボタン押下時=>アップロード処理起動
     $upload.on("click", function () {
+        if (!confirm("選択したファイルを登録します。\nよろしいですか？")) {
+            return;
+        }
         $upload.prop("disabled", true);
         _uploadFile();
         window.setTimeout(() => {
             $upload.prop("disabled", false);
         }, 100);
     });
+
+        //・レイヤを閉じる場合に確認処理を入れる
+        const xBackupFunction = afConfirmCloseLayer;
+        afConfirmCloseLayer = function (vLayerLevel) { // jshint ignore:line
+            if (xModifyFlag) {
+                //入力内容が破棄されますが、よろしいですか？
+                if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                    return false;
+                }
+            }
+            afConfirmCloseLayer = xBackupFunction; // jshint ignore:line
+            return true;
+        };
 }
 
 //endregion
