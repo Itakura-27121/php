@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\View\AspitFoodView;
+use App\Controller\Food\Master\Tmfd50Controller as Tmfd50Controller;
 
 /**
  * 「FC管理マスタ」の画像登録用レイヤのCTPファイル。
@@ -12,11 +13,11 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @var string        $resultMessage
- * @var string        $accept
- * @var int           $limitSizeMB
  * @var array         $existingImage
+ * @var string        $fileIdUrl
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403）新規作成 by 高柳
  */
+$accept = implode(',', Tmfd50Controller::EXTENSION_LIST);
 $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uploadFiles', 'prefix' => 'food/master', '_base' => false]);
 ?>
 
@@ -40,7 +41,7 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
         <table class="search-layer-file-table">
             <tr>
                 <td class="criteria-cell-label" rowspan="2">
-                    <label>画像ファイル</label>
+                    画像ファイル
                 </td>
                 <td>
                     <div id="fileUpload_fileContainer" class="file-upload-image-container">
@@ -60,6 +61,9 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
                 </td>
             </tr>
         </table>
+        <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
+        <input type="hidden" id="fileUpload_fileIdUrl" value="<?= h($fileIdUrl) ?>" />
+        <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>" />
         <div class="multiple-lines-text-red">
             ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
         </div>
@@ -69,7 +73,7 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
             </div>
         </div>
         <?= $this->Form->end(); ?>
-        <?= $this->AspitFood->hidden("LIMIT_SIZE_MB", ["val" => $limitSizeMB]); ?>
+        <?= $this->AspitFood->hidden("LIMIT_SIZE_MB", ["val" => Tmfd50Controller::LIMIT_SIZE_MB]); ?>
     <?php endif; ?>
 </div>
 <input type="hidden" id="resultCode_loadImageLayer" value="<?= h($resultCode) ?>" />
