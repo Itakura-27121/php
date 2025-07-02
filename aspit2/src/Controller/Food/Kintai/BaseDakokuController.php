@@ -36,6 +36,7 @@ use Exception;
  *
  * @category Controller
  * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
+ * @version  Rev 25.7.2   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） エラーメッセージ変更 by 松本
  */
 abstract class BaseDakokuController extends BaseAspitKintaiController
 {
@@ -549,7 +550,6 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * 以下の不正データを検出する。
      * ・勤怠締済
      * ・勤怠確認済
-     * ・非最新打刻エラー
      * ・不正な出勤打刻
      * ・不正な退勤打刻
      * ・事前打刻のない入店打刻
@@ -559,13 +559,14 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
      * ・休憩時間の重複による入店打刻不可
      * ・休憩回数上限による入店打刻不可
      * ・前回打刻と異なる店舗での休憩
-     * ・休憩時間の重複
      * ・休憩回数上限による休憩打刻不可
      * ・対になる休憩開始打刻無し
+     * ・休憩時間の重複
      * ・前回打刻と異なる店舗での部署移動
-     * ・退店打刻と同一店舗での部署移動
      * ・事前打刻のない部署移動打刻
+     * ・退店打刻と同一店舗での部署移動
      * ・不正な部署移動打刻データ
+     * ・非最新打刻エラー
      * （※「まるめによる不正な退勤打刻データ」は勤怠実績の登録まではさせるので、このメソッドではチェックしない）
      *
      * ※既存では、TimeRecorderDao->executeTimeRecorderCommon()内に不正データチェックが存在したが、分離実装
@@ -667,7 +668,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：事前の打刻がないため、入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_BEFOREHAND;
-                        $errorResultData['resultMessage'] = '退店打刻が無いため、入店打刻できません。';
+                        $errorResultData['resultMessage'] = "退店打刻が無いため、入店打刻が反映されていません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -676,7 +677,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻がないため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_WITHOUT_STORE_OUT;
-                        $errorResultData['resultMessage'] = '退店打刻が無いため、入店打刻できません。';
+                        $errorResultData['resultMessage'] = "退店打刻が無いため、入店打刻が反映されていません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -685,7 +686,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻と入力店舗が同じため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_SAME_STORE;
-                        $errorResultData['resultMessage'] = '退店打刻と同じ店舗には入店打刻できません。';
+                        $errorResultData['resultMessage'] = "退店打刻と同じ店舗には入店打刻できません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -694,7 +695,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：ペア退店打刻の処理ステータスが未処理以外のため入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_BAD_STORE_OUT;
-                        $errorResultData['resultMessage'] = '退店打刻が不正なため、入店打刻できません。';
+                        $errorResultData['resultMessage'] = "退店打刻に不備があるため、入店打刻が反映されていません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -715,7 +716,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                     $this->logger->error("validateDakokuData：休憩時間の重複による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                     $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                     $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_TIME_OVERLAP;
-                                    $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                                    $errorResultData['resultMessage'] = "店舗間の移動時間が休憩時間と重複するため、入店打刻が反映されていません。\n勤怠入力画面を確認してください。";
                                     return [false, $errorResultData];
                                 }
 
@@ -724,7 +725,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                     $this->logger->error("validateDakokuData：休憩回数上限による入店打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                     $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                     $errorResultData['resultCode'] = DakokuResultCode::INVALID_STORE_IN_DAKOKU_REST_COUNT_LIMIT_OVER;
-                                    $errorResultData['resultMessage'] = 'データ不正のため入店打刻できません。';
+                                    $errorResultData['resultMessage'] = "休憩が３回分登録済みのため、入店打刻できません。\n勤怠入力画面を確認してください。";
                                     return [false, $errorResultData];
                                 }
                             }
@@ -748,7 +749,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため休憩打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_DIFFERENT_STORE;
-                        $errorResultData['resultMessage'] = 'この店舗での事前打刻が見つからないため休憩打刻できません。';
+                        $errorResultData['resultMessage'] = "入店打刻が無いため、休憩打刻が反映されていません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -792,7 +793,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：休憩回数上限による休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_REST_COUNT_LIMIT_OVER;
-                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                            $errorResultData['resultMessage'] = "休憩が３回分登録済みのため、休憩打刻できません。\n勤怠入力画面を確認してください。";
                             return [false, $errorResultData];
                         }
 
@@ -807,7 +808,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                         $this->logger->error("validateDakokuData：対になる休憩開始打刻が存在しないため休憩終了データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_WITHOUT_REST_START;
-                                        $errorResultData['resultMessage'] = '休憩開始打刻が見つからないため、休憩終了打刻できません。';
+                                        $errorResultData['resultMessage'] = "休憩開始打刻が無いため、終了打刻が反映されていません。\n勤怠入力画面を確認してください。";
                                         return [false, $errorResultData];
                                     }
 
@@ -827,7 +828,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：休憩時間重複のため休憩データ登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_REST_DAKOKU_TIME_OVERLAP;
-                            $errorResultData['resultMessage'] = 'データ不正のため休憩打刻できません。';
+                            $errorResultData['resultMessage'] = "登録済みの休憩時間と重複するため、休憩打刻が反映されていません。\n勤怠入力画面を確認してください。";
                             return [false, $errorResultData];
                         }
                     }
@@ -851,7 +852,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：直近処理済打刻と入力店舗が異なっているため部署移動不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_DIFFERENT_STORE;
-                            $errorResultData['resultMessage'] = 'この店舗での事前打刻が見つからないため部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = "入店打刻が無いため、部署移動打刻が反映されていません。\n勤怠入力画面を確認してください。";
                             return [false, $errorResultData];
                         }
                     }
@@ -865,7 +866,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                         $this->logger->error("validateDakokuData：事前の打刻がないため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_WITHOUT_BEFOREHAND;
-                        $errorResultData['resultMessage'] = '事前打刻が見つからないため部署移動打刻できません。';
+                        $errorResultData['resultMessage'] = "出勤打刻が無いため、部署移動打刻できません。\n勤怠入力画面を確認してください。";
                         return [false, $errorResultData];
                     }
 
@@ -875,7 +876,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：退店後に店舗が異なっていないため部署移動登録不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_STORE;
-                            $errorResultData['resultMessage'] = '退店打刻と同じ店舗には部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = "退店打刻と同じ店舗には部署移動打刻できません。\n勤怠入力画面を確認してください。";
                             return [false, $errorResultData];
                         }
 
@@ -884,7 +885,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                             $this->logger->error("validateDakokuData：直近の打刻と同じ部署が選択されているため、部署移動打刻不可。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                             $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                             $errorResultData['resultCode'] = DakokuResultCode::INVALID_BUSHO_DAKOKU_SAME_BUSHO;
-                            $errorResultData['resultMessage'] = '同じ部署には部署移動打刻できません。';
+                            $errorResultData['resultMessage'] = "同じ部署には部署移動打刻できません。\n勤怠入力画面を確認してください。";
                             return [false, $errorResultData];
                         }
                     }
@@ -922,7 +923,7 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                         $this->logger->error("validateDakokuData：労働時間が24時間を超える想定。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
                                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
-                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
+                                        $errorResultData['resultMessage'] = "出勤から24時間以上経過しているため打刻できません。\n勤怠入力画面を確認してください。";
                                         return [false, $errorResultData];
                                     }
                                 }
@@ -937,8 +938,15 @@ abstract class BaseDakokuController extends BaseAspitKintaiController
                                     if (DateTimeUtility::compareTime($value, $roundTime, $timeList["出勤時間"]) > 0) {
                                         $this->logger->error("validateDakokuData：{$key}＞まるめ時間。非最新打刻エラー。従業員【{$employeeCode}】企業【{$kigyoCode}】打刻日時【{$dakokuDateTime}】");
                                         $dao->updateBTimeRecorderStatusError($kigyoCode, $employeeCode, $targetDate, $dakokuDateTime);
+                                        //返却メッセージに含めるため休憩時間項目名からは休憩Indexを除去する
+                                        $keyRenamed = $key;
+                                        if (in_array($key, ['休憩1開始時間', '休憩2開始時間', '休憩3開始時間'])) {
+                                            $keyRenamed = '休憩開始時間';
+                                        } else if (in_array($key, ['休憩1終了時間', '休憩2終了時間', '休憩3終了時間'])) {
+                                            $keyRenamed = '休憩終了時間';
+                                        }
                                         $errorResultData['resultCode'] = DakokuResultCode::INVALID_DAKOKU_NOT_LATEST;
-                                        $errorResultData['resultMessage'] = '非最新打刻のため更新できません。';
+                                        $errorResultData['resultMessage'] = "登録済みの{$keyRenamed}より前であるため打刻できません。\n勤怠入力画面を確認してください。";
                                         return [false, $errorResultData];
                                     }
                                 }
