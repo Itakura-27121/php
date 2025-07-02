@@ -15,6 +15,7 @@
 /*global USER_TYPE: false */
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
+/*global AUTO_SEARCH */
 
 /**
  * 「承認情報承認一覧」画面用JavaScriptファイル
@@ -85,6 +86,16 @@ let windowFmf020;
 function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
         return false;
+    }
+    // パラメータで渡された開始日（YYYYMMDD形式）を年・月・日に分けて自動設定
+    if (typeof initialStartDate !== "undefined" && initialStartDate.length === 8) {
+        const yyyy = initialStartDate.substring(0, 4);
+        const mm = initialStartDate.substring(4, 6);
+        const dd = initialStartDate.substring(6, 8);
+
+        $("#dateBaseDateFrom_Y").val(yyyy);
+        $("#dateBaseDateFrom_M").val(mm);
+        $("#dateBaseDateFrom_D").val(dd);
     }
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
@@ -251,8 +262,8 @@ function afOnloadOnce() { // jshint ignore:line
         $("#dateBaseDateTo_Y").change();
     };
     /*--------------------
-     * セレクトボックスDeferredインタフェース作成
-     */
+  * セレクトボックスDeferredインタフェース作成
+  */
     let comCriteriaFactory = function () {
         return {
             "flagRefineOnlyKigyo": "1"
@@ -364,7 +375,6 @@ function afOnloadOnce() { // jshint ignore:line
         }
     });
     // AUTO_SEARCH は Controller 側で埋め込まれる、自動検索フラグ
-    /* global AUTO_SEARCH */
     if (typeof AUTO_SEARCH !== "undefined" && AUTO_SEARCH === 1) {
         asOnClick_loadMeisai();
     }
