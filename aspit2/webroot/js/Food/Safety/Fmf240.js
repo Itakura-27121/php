@@ -22,6 +22,7 @@
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.7.1  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑
  */
 
 /**
@@ -85,7 +86,6 @@ function afOnloadOnce() { // jshint ignore:line
     if (!$("#criteriaTable").length) {
         return false;
     }
-
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */
@@ -363,7 +363,11 @@ function afOnloadOnce() { // jshint ignore:line
             windowFmf020.close();
         }
     });
-
+    // AUTO_SEARCH は Controller 側で埋め込まれる、自動検索フラグ
+    /* global AUTO_SEARCH */
+    if (typeof AUTO_SEARCH !== "undefined" && AUTO_SEARCH === 1) {
+        asOnClick_loadMeisai();
+    }
     return true;
 }
 
