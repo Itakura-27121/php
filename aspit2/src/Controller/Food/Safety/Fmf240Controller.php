@@ -36,12 +36,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.2.13  V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.7.1  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑
  */
 class Fmf240Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.9.19';
+    const REVISION = '25.7.1';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
@@ -89,7 +90,8 @@ class Fmf240Controller extends BaseAspitSafetyController
             $title1 = $subtitleDao->selectTitle(22009, 1);
             $mainTitleHistory = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
-
+            $paramAutoSearch = filter_var($this->request->getQuery('auto_search'), FILTER_VALIDATE_BOOLEAN);
+            $this->addJsNumberParameter('AUTO_SEARCH', $paramAutoSearch ? 1 : 0);
             //・変数初期化処理
             $requestType = "";
             $minYear = date_create()->modify('-2 year')->format('Y');
@@ -140,7 +142,6 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_POST_MAIL', 'fmf240', 'loadLayerPostMail');
             $this->addJsUrlParameter('URL_INSERT_MAIL', 'fmf240', 'insertMail');
-
             //ユーザ区分の受け渡し
             if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
                 $this->addJsStringParameter('USER_TYPE', UserType::HONBU);
@@ -150,7 +151,6 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
-
             // 食の安心機能の使用区分チェック
             if (!($dao->selectExistFDBKubun())) {
                 $this->viewBuilder()->setTemplate('error');
