@@ -77,11 +77,13 @@ class Fmf240Controller extends BaseAspitSafetyController
     {
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Fmf240Controller->index：検索条件画面初期表示');
-
+        //URLのパラメータから'start_date'を取得する (なければnull)
+        $initialStartDate = $this->request->getQuery('start_date');
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
             parent::initializeForIndexPage(22009, 0);
+            $this->set('initialStartDate', $initialStartDate);
             // タイトル・サブタイトルを見出しにより切り替えるため、別途取得する
             $subtitleDao = new MntSubtitleDao($this);
             $title0 = $subtitleDao->selectTitle(22009, 0);
@@ -128,7 +130,6 @@ class Fmf240Controller extends BaseAspitSafetyController
                 'sequence'                => 2,
                 'searchType'              => 0,
             ];
-
             $dao = new Fmf240Dao($this);
 
             //・画面JavaScriptの変数初期化用配列への追加
@@ -189,7 +190,8 @@ class Fmf240Controller extends BaseAspitSafetyController
 
             //・画面固有View変数の初期化
             $this->set(compact('mainTitleShonin', 'subTitleShonin', 'mainTitleHistory', 'subTitleHistory',
-                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'requestType'));
+                'searchFormData', 'minYear', 'maxYear', 'selectShoninUser', 'selectShoninRoute', 'requestType',
+                'initialStartDate'));
         } catch (AspitException $e) {
             $this->logger->error('Fmf240Controller->index：検索条件画面初期表示エラー', $e);
             $this->viewBuilder()->setTemplate('error');
