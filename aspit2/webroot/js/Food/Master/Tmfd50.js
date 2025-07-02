@@ -2367,8 +2367,58 @@ function asInitialize_loadImageLayer() {
      * @param {object} $vImage 読み込み先<img>のjQueryオブジェクト
      */
     const _loadImageByUrl = function (vUrl, $vImage) {
-        $vImage.attr("src", vUrl);
-        $fileContainer.removeClass("display-none");
+        console.log("_loadImageByUrl 開始, URL:", vUrl);
+        const xImage = new Image();
+        xImage.onload = function () {
+            console.log("xImage.onload が発生しました");
+            const xCanvas = $("#fileUpload_workCanvas").get(0);
+            const xMaxWidth = 480;
+            const xMaxHeight = 80;
+            const xContext = xCanvas.getContext("2d");
+            let xWidth, xHeight;
+            try {
+                xContext.clearRect(0, 0, xCanvas.width, xCanvas.height);
+                if (xMaxWidth < xImage.width || xMaxHeight < xImage.height) {
+                    if ((xImage.width / xMaxWidth) > (xImage.height / xMaxHeight)) {
+                        xWidth = xMaxWidth;
+                        xHeight = Math.floor(xImage.height * xMaxWidth / xImage.width);
+                    } else {
+                        xWidth = Math.floor(xImage.width * xMaxHeight / xImage.height);
+                        xHeight = xMaxHeight;
+                    }
+                } else {
+                    xWidth = xImage.width;
+                    xHeight = xImage.height;
+                }
+                xCanvas.width = xWidth;
+                xCanvas.height = xHeight;
+            } catch (e) {
+                aspit.log(e, "_loadImageByUrl");
+            }
+            try {
+                xContext.drawImage(xImage, 0, 0, xWidth, xHeight);
+            } catch (e) {
+                //画像ではないファイルの拡張子偽装
+                aspit.log(e, "_loadImageByUrl");
+                return;
+            }
+            try {
+                $vImage.attr("src", xCanvas.toDataURL());
+            } catch (e) {
+                aspit.log(e, "_loadImageByUrl");
+            }
+        };
+        xImage.onerror = function () {
+            console.log("xImage.onerror が発生しました:", vUrl);
+        };
+        try {
+            xImage.src = vUrl;
+            console.log("xImage.src 設定完了");
+        } catch (e) {
+            console.log("xImage.src 設定エラー:", e);
+            aspit.log(e, "_loadImageByUrl");
+            alert(e);
+        }
     };
 
     /**
@@ -2415,21 +2465,10 @@ function asInitialize_loadImageLayer() {
     //登録済みの画像を表示
     const xFileUrl = $("#fileUpload_fileIdUrl").val();
     if (xFileUrl) {
-        const xIsImage = $("#fileUpload_fileIdImage").val();
-        if (xIsImage) {
-            _loadImageByUrl(xFileUrl, $fileImage);
-        }
+        _loadImageByUrl(xFileUrl, $fileImage);
         const xFileName = $("#fileUpload_fileIdName").val();
         if (xFileName) {
             _setFileName(xFileName);
-        }
-    } else {
-        // 既存画像が初期表示されている場合（src属性に値が設定されている場合）
-        const existingImageSrc = $fileImage.attr("src");
-        if (existingImageSrc && existingImageSrc !== "") {
-            // 画像を表示
-            $fileImage.show();
-            $fileContainer.removeClass("display-none");
         }
     }
 
@@ -2450,7 +2489,7 @@ function asInitialize_loadImageLayer() {
         }
     });
 
-        //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
+    //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
     //・ドラッグ要素がドロップ要素中にある間=>デフォルト処理無効
     //・ドラッグ要素がドロップ要素から出た処理=>領域の色を戻す＆デフォルト処理無効
     //・ドロップ時=>ファイル選択処理を起動する
@@ -2525,18 +2564,18 @@ function asInitialize_loadImageLayer() {
         }, 100);
     });
 
-        //・レイヤを閉じる場合に確認処理を入れる
-        const xBackupFunction = afConfirmCloseLayer;
-        afConfirmCloseLayer = function (vLayerLevel) { // jshint ignore:line
-            if (xModifyFlag) {
-                //入力内容が破棄されますが、よろしいですか？
-                if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
-                    return false;
-                }
+     //・レイヤを閉じる場合に確認処理を入れる
+    const xBackupFunction = afConfirmCloseLayer;
+    afConfirmCloseLayer = function (vLayerLevel) { // jshint ignore:line
+        if (xModifyFlag) {
+            //入力内容が破棄されますが、よろしいですか？
+            if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT))) {
+                return false;
             }
-            afConfirmCloseLayer = xBackupFunction; // jshint ignore:line
-            return true;
-        };
+        }
+        afConfirmCloseLayer = xBackupFunction; // jshint ignore:line
+        return true;
+    };
 }
 
 //endregion

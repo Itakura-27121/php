@@ -20,6 +20,7 @@ use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfd50Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
+use App\Common\Utility\AspitPath;
 
 
 /**
@@ -37,7 +38,7 @@ class Tmfd50Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.4.14';
+    const REVISION = '25.6.30';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 許可拡張子のリスト */
@@ -587,6 +588,126 @@ class Tmfd50Controller extends BaseAspitMasterController
         return parent::beforeRender($event);
     }
 
+    //region 画像アップロード機能
+
+    /**
+     * 画像登録レイヤHTML読み込み処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/load-layer-image で呼ばれる。
+     */
+    public function loadLayerImage()
+    {
+        $this->logger->operation('画像登録レイヤHTML読み込み処理');
+        $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
+
+        $limitSizeMB = self::LIMIT_SIZE_MB;
+        //・許可する拡張子を設定
+        $accept = implode(',', self::EXTENSION_LIST);
+
+        $existingImage = null;
+        try {
+            //・ログオン企業番号を取得
+            $comCode = $this->getAspitSession()->workComCode();
+
+            //・既存の画像ファイルを検索（\img\test\企業番号\tmfd50_inei.png）
+            //TODO パスをファイルサーバに変更
+            $imageDir = WWW_ROOT . 'img' . DS . 'test' . DS . $comCode . DS;
+            $fileName = 'tmfd50_inei.png';
+            $filePath = $imageDir . $fileName;
+
+            if (file_exists($filePath)) {
+                // WebアクセスURL用のパスを生成
+                $webPath = 'img/test/' . $comCode . '/' . $fileName;
+
+                $existingImage = [
+                    'fileName' => $fileName,
+                    'filePath' => $filePath,
+                    'webPath' => $webPath
+                ];
+
+                $this->logger->debug('Tmfd50Controller->loadLayerImage：既存画像ファイル発見：' . $fileName);
+            }
+
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+        } catch (AspitDatabaseException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
+
+        // 既存画像のURLを設定（実際のファイルが存在する場合のみ）
+        $fileIdUrl = "";
+        if ($existingImage) {
+            $fileIdUrl = $this->request->getAttribute('webroot') . $existingImage['webPath'];
+        }
+
+        //・View変数の初期化
+        $this->set(compact('resultCode', 'resultMessage', 'fileIdUrl', 'existingImage'));
+    }
+
+    /**
+     * アップロード処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/upload-files で呼ばれる。
+     */
+    public function uploadFiles()
+    {
+        $this->logger->operation('アップロード処理');
+
+        try {
+            $this->logger->debug('Tmfd50Controller->uploadFiles：処理開始');
+
+            // アップロードされたファイルを取得
+            $uploadedFile = $this->request->getUploadedFile('fileUpload_file');
+            if (!$uploadedFile || $uploadedFile->getError() !== UPLOAD_ERR_OK) {
+                throw new AspitNoRecordException('ファイルアップロードエラー');
+            }
+
+            //・ログオン企業番号を取得
+            $comCode = $this->getAspitSession()->workComCode();
+
+            // 保存先ディレクトリを設定（企業CD別）
+            // TODO パスをファイルサーバに変更
+            $uploadDir = WWW_ROOT . 'img' . DS . 'test' . DS . $comCode . DS;
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            // 既存のPNGファイルを削除（上書き処理）
+            $existingFiles = glob($uploadDir . '*.png');
+            foreach ($existingFiles as $existingFile) {
+                if (is_file($existingFile)) {
+                    unlink($existingFile);
+                    $this->logger->debug('Tmfd50Controller->uploadFiles：既存ファイル削除：' . basename($existingFile));
+                }
+            }
+
+            // ファイル名を生成（シンプルな固定名）
+            $newFileName = 'tmfd50_inei.png';
+            $savePath = $uploadDir . $newFileName;
+
+            // ファイルを保存
+            file_put_contents($savePath, $uploadedFile->getStream()->getContents());
+
+            $this->logger->debug('Tmfd50Controller->uploadFiles：ファイル保存成功：' . $savePath);
+
+            $resultCode = CODE_SUCCESSFUL;
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->uploadFiles：エラー：' . $e->getMessage());
+            $resultCode = CODE_DB_ERROR;
+        }
+
+        // JSON形式でレスポンスを返す
+        $this->autoRender = false; // テンプレートレンダリングを無効化
+        $this->response = $this->response->withType('json');
+
+        $data = ['resultCode' => $resultCode];
+        $this->response = $this->response->withStringBody(json_encode($data));
+        return $this->response;
+    }
+    //endregion
+
     //region 画面の仕様に合わせて実装が必要な３メソッド
 
     /**
@@ -626,130 +747,6 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->baseDate = date_create_immutable('today')->format(DateTimeUtility::DATE);
         }
         return $this->baseDate;
-    }
-
-    //endregion
-
-    //region 画像アップロード機能
-
-    /**
-     * 画像登録レイヤHTML読み込み処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfd50/load-layer-image で呼ばれる。
-     */
-    public function loadLayerImage()
-    {
-        $this->logger->operation('画像登録レイヤHTML読み込み処理');
-        $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
-
-        //・変数初期化処理
-        $dao = new Tmfd50Dao($this);
-        $requestData = $this->request->getData();
-        $requestData += [
-            'createDateTime' => '',
-            'numberKey'      => '',
-            'imageKubun'     => '',
-            'fileCode'       => '',
-        ];
-
-        $limitSizeMB = self::LIMIT_SIZE_MB;
-        //・許可する拡張子を設定
-        $accept = implode(',', self::EXTENSION_LIST);
-
-        $existingImage = null;
-        try {
-            //・ログオン企業番号を取得
-            $comCode = $this->getAspitSession()->workComCode();
-
-            //・既存の画像ファイルを検索（固定ファイル名）
-            $imageDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS . $comCode . DS;
-            $fileName = 'tmfd50_inei.png';
-            $filePath = $imageDir . $fileName;
-
-            if (file_exists($filePath)) {
-                // WebアクセスURL用のパスを生成
-                $webPath = 'file/tmfd50/' . $comCode . '/' . $fileName;
-
-                $existingImage = [
-                    'fileName' => $fileName,
-                    'filePath' => $filePath,
-                    'webPath' => $webPath
-                ];
-
-                $this->logger->debug('Tmfd50Controller->loadLayerImage：既存画像ファイル発見：' . $fileName);
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
-        }
-
-        //・View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'accept', 'limitSizeMB', 'existingImage'));
-    }
-
-    /**
-     * アップロード処理。
-     *
-     * URL:/ASPIT_BASE/food/master/tmfd50/upload-files で呼ばれる。
-     */
-    public function uploadFiles()
-    {
-        $this->logger->operation('アップロード処理');
-
-        try {
-            $this->logger->debug('Tmfd50Controller->uploadFiles：処理開始');
-
-            // アップロードされたファイルを取得
-            $uploadedFile = $this->request->getUploadedFile('fileUpload_file');
-            if (!$uploadedFile || $uploadedFile->getError() !== UPLOAD_ERR_OK) {
-                throw new AspitNoRecordException('ファイルアップロードエラー');
-            }
-
-            //・ログオン企業番号を取得
-            $comCode = $this->getAspitSession()->workComCode();
-
-            // 保存先ディレクトリを設定（企業CD別）
-            $uploadDir = WWW_ROOT . 'file' . DS . 'tmfd50' . DS . $comCode . DS;
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            // 既存のPNGファイルを削除（上書き処理）
-            $existingFiles = glob($uploadDir . '*.png');
-            foreach ($existingFiles as $existingFile) {
-                if (is_file($existingFile)) {
-                    unlink($existingFile);
-                    $this->logger->debug('Tmfd50Controller->uploadFiles：既存ファイル削除：' . basename($existingFile));
-                }
-            }
-
-            // ファイル名を生成（シンプルな固定名）
-            $newFileName = 'tmfd50_inei.png';
-            $savePath = $uploadDir . $newFileName;
-
-            // ファイルを保存
-            $uploadedFile->moveTo($savePath);
-
-            $this->logger->debug('Tmfd50Controller->uploadFiles：ファイル保存成功：' . $savePath);
-
-            $resultCode = CODE_SUCCESSFUL;
-        } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFiles：エラー：' . $e->getMessage());
-            $resultCode = CODE_DB_ERROR;
-        }
-
-        // JSON形式でレスポンスを返す
-        $this->autoRender = false; // テンプレートレンダリングを無効化
-        $this->response = $this->response->withType('json');
-
-        $data = ['resultCode' => $resultCode];
-        $this->response = $this->response->withStringBody(json_encode($data));
-
-        return $this->response;
     }
 
     //endregion
