@@ -1,9 +1,7 @@
 <?php
-
 /**
  * Aspit
  */
-
 declare(strict_types=1);
 
 namespace App\Controller\Food\Master;
@@ -13,14 +11,13 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
-use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
+use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmfd50Dao;
 use Cake\Event\Event;
 use Cake\Http\Response;
-use App\Common\Utility\AspitPath;
 
 
 /**
@@ -97,7 +94,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_CHOICE_SHIIRESAKI', 'tmfd50', 'loadLayerChoiceShiiresaki');
             $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tmfd50', 'getSettingList');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'tmfd50', 'loadLayerImage');
-            $this->addJsUrlParameter('URL_UPLOAD_FILES', 'tmfd50', 'uploadFiles');
+            $this->addJsUrlParameter('URL_UPLOAD_FILE', 'tmfd50', 'uploadFile');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -180,28 +177,28 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-            'seikyuOutputUnit'         => '0',
-            'seikyuMotoInfoCheckbox1'  => '0',
-            'seikyuMotoInfoCheckbox2'  => '0',
-            'seikyuMotoInfoCheckbox3'  => '0',
-            'paymentDayRadio'          => '0',
-            'outputType'               => '1',
-            'taxCalculateMethod'       => '1',
-            'hasuShori'                => '1',
-            'taxCalculateUnit'         => '1',
-            'sumHasuDigit'             => '1',
-            'sumHasuShori'             => '1',
-            'sumOutputUnit_date'       => '0',
-            'sumOutputUnit_shiiresaki' => '0',
-            'sumOutputUnit_tenpo'      => '0',
-            'pageBreak_shiiresaki'     => '0',
-            'pageBreak_tenpo'          => '0',
-            'pageBreak_total'          => '0',
-            'headerDisplay'            => '1',
-            'royaltyUriage'            => '0',
-            'royaltyHasuDigit'         => '1',
-            'royaltyHasuShori'         => '1',
-        ];
+                'seikyuOutputUnit'         => '0',
+                'seikyuMotoInfoCheckbox1'  => '0',
+                'seikyuMotoInfoCheckbox2'  => '0',
+                'seikyuMotoInfoCheckbox3'  => '0',
+                'paymentDayRadio'          => '0',
+                'outputType'               => '1',
+                'taxCalculateMethod'       => '1',
+                'hasuShori'                => '1',
+                'taxCalculateUnit'         => '1',
+                'sumHasuDigit'             => '1',
+                'sumHasuShori'             => '1',
+                'sumOutputUnit_date'       => '0',
+                'sumOutputUnit_shiiresaki' => '0',
+                'sumOutputUnit_tenpo'      => '0',
+                'pageBreak_shiiresaki'     => '0',
+                'pageBreak_tenpo'          => '0',
+                'pageBreak_total'          => '0',
+                'headerDisplay'            => '1',
+                'royaltyUriage'            => '0',
+                'royaltyHasuDigit'         => '1',
+                'royaltyHasuShori'         => '1',
+            ];
         $dao = new Tmfd50Dao($this);
 
         //・更新処理
@@ -250,13 +247,13 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-            'seikyuInfoUseOptions'                                 => '0',
-            'royaltyUseOptions'                                    => '0',
-            'royaltyUriage_loadLayerFcKanriMasterFcTenpoConfig'    => '0',
-            'royaltyHasuDigit_loadLayerFcKanriMasterFcTenpoConfig' => '1',
-            'royaltyHasuShori_loadLayerFcKanriMasterFcTenpoConfig' => '1',
-            'eachSeikyuSettingUseOptions'                          => '0',
-        ];
+                'seikyuInfoUseOptions'                                 => '0',
+                'royaltyUseOptions'                                    => '0',
+                'royaltyUriage_loadLayerFcKanriMasterFcTenpoConfig'    => '0',
+                'royaltyHasuDigit_loadLayerFcKanriMasterFcTenpoConfig' => '1',
+                'royaltyHasuShori_loadLayerFcKanriMasterFcTenpoConfig' => '1',
+                'eachSeikyuSettingUseOptions'                          => '0',
+            ];
         $dao = new Tmfd50Dao($this);
 
         //・更新処理
@@ -349,9 +346,9 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-            'fcSeeKigyoCode' => '0',
-            'fcSeeKigyoName' => '',
-        ];
+                'fcSeeKigyoCode' => '0',
+                'fcSeeKigyoName' => '',
+            ];
         $dao = new Tmfd50Dao($this);
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
         $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
@@ -403,11 +400,11 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-            'page'           => '1',
-            'limit'          => '',
-            'fcSeeKigyoCode' => '0',
-            'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
-        ];
+                'page'           => '1',
+                'limit'          => '',
+                'fcSeeKigyoCode' => '0',
+                'pageLimit'      => self::PAGE_LIMIT_DEFAULT,
+            ];
         $dao = new Tmfd50Dao($this);
         $pagingData = new PagingItem();
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
@@ -483,10 +480,10 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         //・変数初期化処理
         $requestData = $this->request->getData() + [
-            'fcSeeKigyoCode'  => '0',
-            'fcSeeKigyoName'  => '',
-            'currentSelected' => '',
-        ];
+                'fcSeeKigyoCode'  => '0',
+                'fcSeeKigyoName'  => '',
+                'currentSelected' => '',
+            ];
         $dao = new Tmfd50Dao($this);
         $fcSeeKigyoCode = $requestData['fcSeeKigyoCode'];
         $fcSeeKigyoName = $requestData['fcSeeKigyoName'];
@@ -522,9 +519,9 @@ class Tmfd50Controller extends BaseAspitMasterController
         //・変数初期化処理
         $dao = new tmfd50Dao($this);
         $requestData = $this->request->getData() + [
-            'fcSeeKigyoCode'  => '0',
-            'currentSelected' => '',
-        ];
+                'fcSeeKigyoCode'  => '0',
+                'currentSelected' => '',
+            ];
 
         // - 仕入先請求消費税計算方法…[M_企業仕入先].[消費税計算方法区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
         // - 請求消費税端数処理      …[M_企業仕入先].[消費税端数処理区分]が 全て一致する 場合、その値。それ以外の場合、-1とする。
@@ -589,37 +586,31 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->operation('画像登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
+        //・ファイルサイズの上限を設定
         $limitSizeMB = self::LIMIT_SIZE_MB;
         //・許可する拡張子を設定
         $accept = implode(',', self::EXTENSION_LIST);
 
         $existingImage = null;
-        try {
-            //・ログオン企業番号を取得
-            $comCode = $this->getAspitSession()->workComCode();
+        //・ログオン企業番号を取得
+        $comCode = $this->getAspitSession()->workComCode();
 
-            //・既存の画像ファイルを検索
-            //TODO パスをファイルサーバに変更
-            $fileName = 'tmfd50_inei.png';
-            $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'ineiFileUpload' . DS . $comCode . DS . $fileName;
+        //・既存の画像ファイルを検索
+        $fileName = 'sealImpression.png';
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $comCode . DS . $fileName;
 
-            if (file_exists($filePath)) {
-                // WebアクセスURL用のパスを生成
-                $webPath = AspitPath::getBaseUrlOfFileServer() . 'ineiFileUpload/' . $comCode . '/' . $fileName;
+        if (file_exists($filePath)) {
+            // WebアクセスURL用のパスを生成
+            $webPath = AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $comCode . '/' . $fileName;
 
-                $existingImage = [
-                    'fileName' => $fileName,
-                    'webPath' => $webPath
-                ];
-            }
-
-            $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = '';
-        } catch (AspitDatabaseException $e) {
-            $this->logger->error('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理エラー', $e);
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-            $resultMessage = $this->getMessage($resultCode);
+            $existingImage = [
+                'fileName' => $fileName,
+                'webPath'  => $webPath
+            ];
         }
+
+        $resultCode = CODE_SUCCESSFUL;
+        $resultMessage = '';
 
         // 既存画像のURLを設定（実際のファイルが存在する場合のみ）
         $fileIdUrl = "";
@@ -634,9 +625,9 @@ class Tmfd50Controller extends BaseAspitMasterController
     /**
      * アップロード処理。
      *
-     * URL:/ASPIT_BASE/food/master/tmfd50/upload-files で呼ばれる。
+     * URL:/ASPIT_BASE/food/master/tmfd50/upload-file で呼ばれる。
      */
-    public function uploadFiles()
+    public function uploadFile()
     {
         $this->logger->operation('アップロード処理');
 
@@ -646,7 +637,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             // アップロードされたファイルを取得
             $uploadedFile = $this->request->getUploadedFile('fileUpload_file');
             if (!$uploadedFile || $uploadedFile->getError() !== UPLOAD_ERR_OK) {
-                throw new AspitNoRecordException('ファイルアップロードエラー');
+                throw new AspitException('ファイルアップロードエラー');
             }
 
             //・ログオン企業番号を取得
@@ -669,7 +660,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             }
 
             // ファイル名を生成（シンプルな固定名）
-            $newFileName = 'tmfd50_inei.png';
+            $newFileName = 'sealImpression.png';
             $savePath = $uploadDir . $newFileName;
 
             // ファイルを保存
@@ -683,13 +674,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $resultCode = CODE_DB_ERROR;
         }
 
-        // JSON形式でレスポンスを返す
-        $this->autoRender = false; // テンプレートレンダリングを無効化
-        $this->response = $this->response->withType('json');
-
-        $data = ['resultCode' => $resultCode];
-        $this->response = $this->response->withStringBody(json_encode($data));
-        return $this->response;
+        $this->set(compact('resultCode'));
     }
 
     //endregion

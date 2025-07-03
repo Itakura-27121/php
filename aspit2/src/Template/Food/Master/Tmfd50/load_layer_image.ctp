@@ -1,7 +1,7 @@
 <?php
 //インポート
-use App\View\AspitFoodView;
 use App\Controller\Food\Master\Tmfd50Controller as Tmfd50Controller;
+use App\View\AspitFoodView;
 
 /**
  * 「FC管理マスタ」の画像登録用レイヤのCTPファイル。
@@ -46,9 +46,9 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
                 <td>
                     <div id="fileUpload_fileContainer" class="file-upload-image-container">
                         <img id="fileUpload_fileImage"
-                            src="<?= $existingImage ? h($existingImage['webPath']) : '' ?>"
-                            alt=""
-                            title="" />
+                             src="<?= $existingImage ? h($existingImage['webPath']) : '' ?>"
+                             alt=""
+                             title=""/>
                     </div>
                 </td>
             </tr>
@@ -62,7 +62,7 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
             </tr>
         </table>
         <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
-        <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>" />
+        <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>"/>
         <div class="multiple-lines-text-red">
             ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
         </div>
@@ -75,5 +75,5 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
         <?= $this->AspitFood->hidden("LIMIT_SIZE_MB", ["val" => Tmfd50Controller::LIMIT_SIZE_MB]); ?>
     <?php endif; ?>
 </div>
-<input type="hidden" id="resultCode_loadImageLayer" value="<?= h($resultCode) ?>" />
-<input type="hidden" id="resultMessage_loadImageLayer" value="<?= h($resultMessage) ?>" />
+<input type="hidden" id="resultCode_loadImageLayer" value="<?= h($resultCode) ?>"/>
+<input type="hidden" id="resultMessage_loadImageLayer" value="<?= h($resultMessage) ?>"/>
