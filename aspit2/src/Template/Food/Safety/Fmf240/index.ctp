@@ -355,3 +355,7 @@ use App\View\AspitFoodView;
     const initialStartDate = <?= json_encode($initialStartDate ?? '') ?>;
     console.log("initialStartDate:", initialStartDate);
 </script>
+<script type="text/javascript">
+    const initialShoninUser = <?= json_encode($initialShoninUser ?? '') ?>;
+    console.log("initialShoninUser:", initialShoninUser);
+</script>
