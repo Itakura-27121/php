@@ -97,6 +97,25 @@ function afOnloadOnce() { // jshint ignore:line
         $("#dateBaseDateFrom_M").val(mm);
         $("#dateBaseDateFrom_D").val(dd);
     }
+    // パラメータで渡された承認担当（shonin_user）の値に応じてラジオボタンを選択
+    $(window).on("load", function () {
+        if (typeof initialShoninUser !== "undefined") {
+            $("input[name='radioShoninUser']").prop("checked", false);
+
+            switch (String(initialShoninUser)) {
+
+                case "1":
+                    $("#radioShoninUser-1").prop("checked", true);
+                    break;
+                case "2":
+                    $("#radioShoninUser-2").prop("checked", true);
+                    break;
+                default:// "0" または未指定の場合は「全ての商品」を選択
+                    $("#radioShoninUser-0").prop("checked", true);
+                    break;
+            }
+        }
+    });
     /*--------------------
      * テキストボタン・画像ボタンのアクション呼び出し
      */

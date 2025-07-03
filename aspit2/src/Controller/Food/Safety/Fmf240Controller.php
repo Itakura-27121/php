@@ -79,6 +79,9 @@ class Fmf240Controller extends BaseAspitSafetyController
         $this->logger->debug('Fmf240Controller->index：検索条件画面初期表示');
         //URLのパラメータから'start_date'を取得する (なければnull)
         $initialStartDate = $this->request->getQuery('start_date');
+        //URLのパラメータから'shonin_user'を取得する
+        $initialShoninUser = $this->request->getQuery('shonin_user');
+        $this->set('initialShoninUser', $initialShoninUser);
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
@@ -109,7 +112,7 @@ class Fmf240Controller extends BaseAspitSafetyController
                 'shoninWait_4'            => 1,
                 'shoninWait_5'            => 1,
                 'notShonin'               => 0,
-                'radioShoninUser'         => 0,
+                'radioShoninUser'         => is_numeric($initialShoninUser) ? (int)$initialShoninUser : 0,
                 'radioShoninUser_history' => 1,
                 'selectShoninUser'        => 0,
                 'makerPrivateCodeFrom'    => '',
