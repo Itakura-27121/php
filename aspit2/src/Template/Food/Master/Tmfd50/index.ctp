@@ -33,7 +33,7 @@ use App\View\AspitFoodView;
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandUploadInei" class="text-button command-button">印影<br>アップロード</li>
+<li id="commandUploadSealImpression" class="text-button command-button">印影<br>アップロード</li>
 <?php if ($isPopup): ?>
     <li id="commandWindowClose" class="text-button command-button">閉じる</li>
 <?php else: ?>
@@ -157,13 +157,13 @@ use App\View\AspitFoodView;
     </div>
     <div class="description-text">
         <div class="description-text1">
-            請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br />
-            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を<br />
+            請求書には、請求元情報として、所在地１・所在地２・企業名称を表示します。<br/>
+            請求書に、上記以外を表示させたい場合に請求元情報１・請求元情報２・請求元情報３を<br/>
             入力してください。
         </div>
-        <br />
+        <br/>
         <div class="description-text2">
-            ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br />
+            ※　請求元情報１・請求元情報２・請求元情報３のいづれかが入力されている場合、<br/>
             請求書には、請求元情報１・請求元情報２・請求元情報３が優先されて表示されます。
         </div>
     </div>

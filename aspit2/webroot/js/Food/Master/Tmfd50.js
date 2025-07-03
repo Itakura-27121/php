@@ -15,7 +15,7 @@
 /*global URL_LOAD_LAYER_CHOICE_SHIIRESAKI: false */
 /*global URL_GET_SETTING_LIST: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
-/*global URL_UPLOAD_FILES: false */
+/*global URL_UPLOAD_FILE: false */
 
 
 /**
@@ -74,9 +74,9 @@ function afOnloadOnce() { // jshint ignore:line
             /*--------------------
              * index用アクション呼び出し
              */
-            case "commandUploadInei":
+            case "commandUploadSealImpression":
                 //画像登録レイヤ表示
-                asOnClick_loadImageLayer($(this).data());
+                asOnClick_loadImageLayer();
                 break;
             case "actionToggleCriteria":
                 //検索条件の開閉（タイトルコンテンツ）
@@ -2231,7 +2231,7 @@ function asOnClick_loadImageLayer(vObj) {
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
  */
 function as_loadImageLayer(vData) {
-    let xLayerLevel = 1;
+    const xLayerLevel = 1;
     //処理待ち画像表示
     aspit.openLoadingWait();
     //メッセージを非表示・レイヤラッパーをクリア
@@ -2255,11 +2255,11 @@ function as_loadImageLayer(vData) {
             //・レイヤを表示
             aspit.openLayer(xLayerLevel);
         }
-        ,error: function () {
+        , error: function () {
             //メッセージ表示
-            asShowMainMessage(getAspitMessage(CODE_AJAX_ERROR));
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
         }
-        ,complete:()=>aspit.closeLoadingWait() //処理待ち画像非表示化   
+        , complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
     });
 }
 
@@ -2271,9 +2271,7 @@ function as_loadImageLayer(vData) {
  * ・upload時の処理を独自実装するため個別対応
  */
 function asInitialize_loadImageLayer() {
-    const xLayerLevel = 1;
 
-    const $fileContainer = $("#fileUpload_fileContainer");
     const $fileImage = $("#fileUpload_fileImage");
     const $fileName = $("#fileUpload_fileName");
     const $fileSelect = $("#fileUpload_fileSelect");
@@ -2297,8 +2295,8 @@ function asInitialize_loadImageLayer() {
         }
         //ファイル名のファイル拡張子を確認
         const extensionList = $file.attr("accept").replace(/\./g, "").split(",");
-        const extension = vFile.name.split('.').pop().toLowerCase();
-        
+        const extension = vFile.name.split(".").pop().toLowerCase();
+
         if (extensionList.indexOf(extension) === -1) {
             $fileName.html("このファイルは登録できません。（" + vFile.name + "）");
             return false;
@@ -2349,16 +2347,16 @@ function asInitialize_loadImageLayer() {
      * @param {string} vMessage メッセージ
      * @private
      */
-        const _clearFileName = function (vMessage) {
-            //ファイルのクリア、画像のクリア、ファイル名＝vMessage、選択ボタン表示、キャンセルボタン非表示
-            xModifyFlag = true;
-            xSelectedFile = null;
-            $file.val("");
-            $fileImage.attr("src", "");
-            $fileName.text(vMessage);
-            $fileSelect.removeClass("display-none");
-            $fileCancel.addClass("display-none");
-        };
+    const _clearFileName = function (vMessage) {
+        //ファイルのクリア、画像のクリア、ファイル名＝vMessage、選択ボタン表示、キャンセルボタン非表示
+        xModifyFlag = true;
+        xSelectedFile = null;
+        $file.val("");
+        $fileImage.attr("src", "");
+        $fileName.text(vMessage);
+        $fileSelect.removeClass("display-none");
+        $fileCancel.addClass("display-none");
+    };
 
     /**
      * 画像ロード元URLから$imageへの画像ロード処理。
@@ -2418,15 +2416,15 @@ function asInitialize_loadImageLayer() {
 
     /**
      * ファイルアップロード処理。
-     * 
+     *
      * @private
      */
     const _uploadFile = function () {
         if (!xSelectedFile) {
             $("#fileUpload_messageContainer").removeClass("display-none");
-            if($fileImage.attr("src") !== ""){
+            if ($fileImage.attr("src") !== "") {
                 $("#fileUpload_messageText").html("ファイルの登録が完了しました。");
-            }else{
+            } else {
                 $("#fileUpload_messageText").html("ファイルが選択されていません。");
             }
             return;
@@ -2438,7 +2436,7 @@ function asInitialize_loadImageLayer() {
         aspit.openLoadingWait(); //処理待ち画像表示化
         const xData = {
             method: "POST",
-            url: URL_UPLOAD_FILES,
+            url: URL_UPLOAD_FILE,
             data: xFormData,
             processData: false,
             contentType: false,
@@ -2458,17 +2456,13 @@ function asInitialize_loadImageLayer() {
             },
             complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
         };
-        $.ajax(URL_UPLOAD_FILES, xData);
+        $.ajax(URL_UPLOAD_FILE, xData);
     };
 
     //登録済みの画像を表示
-    const xFileUrl = $("#fileUpload_fileIdUrl").val();
-    if (xFileUrl) {
-        _loadImageByUrl(xFileUrl, $fileImage);
-        const xFileName = $("#fileUpload_fileIdName").val();
-        if (xFileName) {
-            _setFileName(xFileName);
-        }
+    const xFileName = $("#fileUpload_fileIdName").val();
+    if (xFileName) {
+        _setFileName(xFileName);
     }
 
     //イベント割り当て
@@ -2515,7 +2509,7 @@ function asInitialize_loadImageLayer() {
                 selectFile(xFiles[0]);
             }
         };
-    })(_selectFile, confirm, xFileUrl));
+    })(_selectFile, confirm));
 
 
     //・ファイル選択ボタン押下時=>隠しフォームの<input type="file">の押下時処理を起動する=>ファイル選択処理へ
@@ -2538,7 +2532,7 @@ function asInitialize_loadImageLayer() {
             //ファイルのクリア、画像のクリア、ファイル名＝「選択されていません」、選択ボタン表示、キャンセルボタン非表示
             clearFileName("選択されていません");
         };
-    })(confirm, _clearFileName, xFileUrl));
+    })(confirm, _clearFileName));
 
     //・隠しフォームの<input type="file">の変更時=>ファイル選択処理を起動する
     $file.on("change", function () {
@@ -2559,7 +2553,7 @@ function asInitialize_loadImageLayer() {
         }, 100);
     });
 
-     //・レイヤを閉じる場合に確認処理を入れる
+    //・レイヤを閉じる場合に確認処理を入れる
     const xBackupFunction = afConfirmCloseLayer;
     afConfirmCloseLayer = function (vLayerLevel) { // jshint ignore:line
         if (xModifyFlag) {
