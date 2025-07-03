@@ -596,7 +596,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         $comCode = $this->getAspitSession()->workComCode();
 
         //・既存の画像ファイルを検索
-        //TODO
         $fileName = 'sealImpression.png';
         $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $comCode . DS . $fileName;
 
