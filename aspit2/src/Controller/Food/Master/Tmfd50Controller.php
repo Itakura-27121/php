@@ -653,7 +653,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $comCode = $this->getAspitSession()->workComCode();
 
             // 保存先ディレクトリを設定（企業CD別）
-            // TODO パスをファイルサーバに変更
+            // TODO ローカルに配置→バッチでファイルサーバに配置
             $uploadDir = WWW_ROOT . 'img' . DS . 'test' . DS . $comCode . DS;
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
