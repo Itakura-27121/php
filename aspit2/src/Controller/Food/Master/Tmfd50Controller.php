@@ -577,17 +577,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->set(compact('resultCode', 'resultMessage', 'isExistSetting', 'calcMethod', 'hasuShori', 'isDenpyoUnit'));
     }
 
-    /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
-     *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
-     */
-    public function beforeRender(Event $event): ?Response
-    {
-        return parent::beforeRender($event);
-    }
-
     //region 画像アップロード機能
 
     /**
@@ -609,23 +598,19 @@ class Tmfd50Controller extends BaseAspitMasterController
             //・ログオン企業番号を取得
             $comCode = $this->getAspitSession()->workComCode();
 
-            //・既存の画像ファイルを検索（\img\test\企業番号\tmfd50_inei.png）
+            //・既存の画像ファイルを検索
             //TODO パスをファイルサーバに変更
-            $imageDir = WWW_ROOT . 'img' . DS . 'test' . DS . $comCode . DS;
             $fileName = 'tmfd50_inei.png';
-            $filePath = $imageDir . $fileName;
+            $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'ineiFileUpload' . DS . $comCode . DS . $fileName;
 
             if (file_exists($filePath)) {
                 // WebアクセスURL用のパスを生成
-                $webPath = 'img/test/' . $comCode . '/' . $fileName;
+                $webPath = AspitPath::getBaseUrlOfFileServer() . 'ineiFileUpload/' . $comCode . '/' . $fileName;
 
                 $existingImage = [
                     'fileName' => $fileName,
-                    'filePath' => $filePath,
                     'webPath' => $webPath
                 ];
-
-                $this->logger->debug('Tmfd50Controller->loadLayerImage：既存画像ファイル発見：' . $fileName);
             }
 
             $resultCode = CODE_SUCCESSFUL;
@@ -706,7 +691,19 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->response = $this->response->withStringBody(json_encode($data));
         return $this->response;
     }
+
     //endregion
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public function beforeRender(Event $event): ?Response
+    {
+        return parent::beforeRender($event);
+    }
 
     //region 画面の仕様に合わせて実装が必要な３メソッド
 

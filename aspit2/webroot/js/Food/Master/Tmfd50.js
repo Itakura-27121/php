@@ -2367,10 +2367,8 @@ function asInitialize_loadImageLayer() {
      * @param {object} $vImage 読み込み先<img>のjQueryオブジェクト
      */
     const _loadImageByUrl = function (vUrl, $vImage) {
-        console.log("_loadImageByUrl 開始, URL:", vUrl);
         const xImage = new Image();
         xImage.onload = function () {
-            console.log("xImage.onload が発生しました");
             const xCanvas = $("#fileUpload_workCanvas").get(0);
             const xMaxWidth = 480;
             const xMaxHeight = 80;
@@ -2409,13 +2407,10 @@ function asInitialize_loadImageLayer() {
             }
         };
         xImage.onerror = function () {
-            console.log("xImage.onerror が発生しました:", vUrl);
         };
         try {
             xImage.src = vUrl;
-            console.log("xImage.src 設定完了");
         } catch (e) {
-            console.log("xImage.src 設定エラー:", e);
             aspit.log(e, "_loadImageByUrl");
             alert(e);
         }
@@ -2429,7 +2424,11 @@ function asInitialize_loadImageLayer() {
     const _uploadFile = function () {
         if (!xSelectedFile) {
             $("#fileUpload_messageContainer").removeClass("display-none");
-            $("#fileUpload_messageText").html("画像ファイルが選択されていません。");
+            if($fileImage.attr("src") !== ""){
+                $("#fileUpload_messageText").html("ファイルの登録が完了しました。");
+            }else{
+                $("#fileUpload_messageText").html("ファイルが選択されていません。");
+            }
             return;
         }
 
@@ -2483,10 +2482,6 @@ function asInitialize_loadImageLayer() {
     }).on("drop", function (event) {
         event.stopPropagation();
         event.preventDefault();
-        const files = event.originalEvent.dataTransfer.files;
-        if (files.length > 0) {
-            _selectFile(files[0]);
-        }
     });
 
     //・ドラッグ要素がドロップ要素に入った時=>領域の色を変える＆デフォルト処理無効
@@ -2504,14 +2499,14 @@ function asInitialize_loadImageLayer() {
         event.stopPropagation();
         event.preventDefault();
         $(this).addClass("dragover");
-    }).on("drop", (function (selectFile, confirm, vFileUrl) {
+    }).on("drop", (function (selectFile, confirm) {
         return function (event) {
             event.stopPropagation();
             event.preventDefault();
             const xData = event.originalEvent.dataTransfer;
             const xFiles = xData.files;
             if (xFiles) {
-                if (vFileUrl !== "") {
+                if ($fileImage.attr("src") !== "") {
                     if (!confirm("ファイルの選択を上書きしてよろしいですか？")) {
                         return;
                     }
@@ -2533,9 +2528,9 @@ function asInitialize_loadImageLayer() {
     });
 
     //・ファイルキャンセルボタン押下時=>選択したファイルを取り消す
-    $fileCancel.on("click", (function (confirm, clearFileName, vFileUrl) {
+    $fileCancel.on("click", (function (confirm, clearFileName) {
         return function () {
-            if (vFileUrl !== "") {
+            if ($fileImage.attr("src") !== "") {
                 if (!confirm("ファイルの選択を取り消してよろしいですか？")) {
                     return;
                 }

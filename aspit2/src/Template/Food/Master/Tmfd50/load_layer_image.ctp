@@ -62,7 +62,6 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
             </tr>
         </table>
         <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
-        <input type="hidden" id="fileUpload_fileIdUrl" value="<?= h($fileIdUrl) ?>" />
         <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>" />
         <div class="multiple-lines-text-red">
             ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
