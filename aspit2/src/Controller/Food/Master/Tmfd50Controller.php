@@ -586,40 +586,26 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->operation('画像登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・ファイルサイズの上限を設定
+        //・変数初期化処理（ファイルサイズ上限・許可する拡張子・画像ファイル名など）
         $limitSizeMB = self::LIMIT_SIZE_MB;
-        //・許可する拡張子を設定
         $accept = implode(',', self::EXTENSION_LIST);
-
-        $existingImage = null;
-        //・ログオン企業番号を取得
-        $comCode = $this->getAspitSession()->workComCode();
-
-        //・既存の画像ファイルを検索
         $fileName = 'sealImpression.png';
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $comCode . DS . $fileName;
+        $existingImage = null;
 
+        //・既存の画像ファイルが存在する場合、WebアクセスURL用のパスを生成
+        $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
         if (file_exists($filePath)) {
-            // WebアクセスURL用のパスを生成
-            $webPath = AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $comCode . '/' . $fileName;
-
             $existingImage = [
                 'fileName' => $fileName,
-                'webPath'  => $webPath
+                'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::DATE_TIME)
             ];
         }
 
         $resultCode = CODE_SUCCESSFUL;
         $resultMessage = '';
 
-        // 既存画像のURLを設定（実際のファイルが存在する場合のみ）
-        $fileIdUrl = "";
-        if ($existingImage) {
-            $fileIdUrl = $this->request->getAttribute('webroot') . $existingImage['webPath'];
-        }
-
         //・View変数の初期化
-        $this->set(compact('resultCode', 'resultMessage', 'fileIdUrl', 'existingImage'));
+        $this->set(compact('resultCode', 'resultMessage', 'existingImage'));
     }
 
     /**
@@ -632,7 +618,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->operation('アップロード処理');
 
         try {
-            $this->logger->debug('Tmfd50Controller->uploadFiles：処理開始');
+            $this->logger->debug('Tmfd50Controller->uploadFile：処理開始');
 
             // アップロードされたファイルを取得
             $uploadedFile = $this->request->getUploadedFile('fileUpload_file');
@@ -640,40 +626,26 @@ class Tmfd50Controller extends BaseAspitMasterController
                 throw new AspitException('ファイルアップロードエラー');
             }
 
-            //・ログオン企業番号を取得
-            $comCode = $this->getAspitSession()->workComCode();
-
-            // 保存先ディレクトリを設定（企業CD別）
-            // TODO ローカルに配置→バッチでファイルサーバに配置
-            $uploadDir = WWW_ROOT . 'img' . DS . 'test' . DS . $comCode . DS;
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            // 既存のPNGファイルを削除（上書き処理）
-            $existingFiles = glob($uploadDir . '*.png');
-            foreach ($existingFiles as $existingFile) {
-                if (is_file($existingFile)) {
-                    unlink($existingFile);
-                    $this->logger->debug('Tmfd50Controller->uploadFiles：既存ファイル削除：' . basename($existingFile));
-                }
-            }
-
-            // ファイル名を生成（シンプルな固定名）
+            // 変数初期化処理
             $newFileName = 'sealImpression.png';
-            $savePath = $uploadDir . $newFileName;
 
             // ファイルを保存
-            file_put_contents($savePath, $uploadedFile->getStream()->getContents());
+            $savePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $newFileName;
+            if (!file_put_contents($savePath, $uploadedFile->getStream()->getContents())) {
+                $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $savePath);
+                throw new AspitException('ファイルアップロードエラー');
+            };
 
-            $this->logger->debug('Tmfd50Controller->uploadFiles：ファイル保存成功：' . $savePath);
-
+            $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
             $resultCode = CODE_SUCCESSFUL;
+
         } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFiles：エラー：' . $e->getMessage());
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
         }
 
+        // JSON形式でレスポンスを返す
+        $this->response->withType('json');
         $this->set(compact('resultCode'));
     }
 

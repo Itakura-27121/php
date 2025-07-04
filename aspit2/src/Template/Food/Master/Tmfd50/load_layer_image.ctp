@@ -56,7 +56,7 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
                 <td style="word-wrap: break-word;">
                     <?= $this->AspitFood->fileSelectButton("fileUpload_fileSelect") ?>
                     <?= $this->AspitFood->fileCancelButton("fileUpload_fileCancel") ?>
-                    <label id="fileUpload_fileName" class="file-name-label">選択されていません</label>
+                    <span id="fileUpload_fileName" class="file-name-label">選択されていません</span>
                     <?= $this->AspitFood->file("fileUpload_file", ["class" => "upload-file-select display-none", "accept" => $accept]) ?>
                 </td>
             </tr>
