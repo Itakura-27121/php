@@ -597,7 +597,7 @@ class Tmfd50Controller extends BaseAspitMasterController
         if (file_exists($filePath)) {
             $existingImage = [
                 'fileName' => $fileName,
-                'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::DATE_TIME)
+                'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT)
             ];
         }
 
@@ -631,10 +631,9 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // ファイルを保存
             $savePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $newFileName;
-            if (!file_put_contents($savePath, $uploadedFile->getStream()->getContents())) {
-                $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $savePath);
-                throw new AspitException('ファイルアップロードエラー');
-            };
+            if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
+                throw new AspitException('ファイルアップロードエラー：' . $savePath);
+            }
 
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
             $resultCode = CODE_SUCCESSFUL;

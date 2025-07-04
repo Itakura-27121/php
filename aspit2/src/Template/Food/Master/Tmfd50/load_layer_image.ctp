@@ -41,7 +41,7 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
         <table class="search-layer-file-table">
             <tr>
                 <td class="criteria-cell-label" rowspan="2">
-                    画像ファイル
+                    印影
                 </td>
                 <td>
                     <div id="fileUpload_fileContainer" class="file-upload-image-container">
