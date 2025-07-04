@@ -2424,12 +2424,12 @@ function asInitialize_loadImageLayer() {
         if (!xModifyFlag || (!xSelectedFile && $fileImage.attr("src") !== "")) {
             //編集していない場合
             $messageContainer.removeClass("display-none");
-            $("#fileUpload_messageText").html("登録済みのファイルが選択されています。");
+            $("#fileUpload_messageText").text("登録済みのファイルが選択されています。");
             return;
         } else if (!xSelectedFile) {
             //非選択の場合
             $messageContainer.removeClass("display-none");
-            $("#fileUpload_messageText").html("ファイルが選択されていません。");
+            $("#fileUpload_messageText").text("ファイルが選択されていません。");
             return;
         }
 
@@ -2450,15 +2450,15 @@ function asInitialize_loadImageLayer() {
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
                     $messageContainer.removeClass("display-none");
-                    $("#fileUpload_messageText").html("ファイルの登録が完了しました。");
+                    $("#fileUpload_messageText").text("ファイルの登録が完了しました。");
                 } else {
                     $messageContainer.removeClass("display-none");
-                    $("#fileUpload_messageText").html("ファイルの登録に失敗しました。");
+                    $("#fileUpload_messageText").text("ファイルの登録に失敗しました。");
                 }
             }
             , error: (xhr, status, error) => {
                 $messageContainer.removeClass("display-none");
-                $("#fileUpload_messageText").html("ファイルの登録に失敗しました。");
+                $("#fileUpload_messageText").text("ファイルの登録に失敗しました。");
             }
             , complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
         };
