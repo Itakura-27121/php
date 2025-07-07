@@ -11,6 +11,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -670,21 +671,25 @@ class Tmfd50Controller extends BaseAspitMasterController
             // ファイルを削除
             if (file_exists($filePath)) {
                 if (!unlink($filePath)) {
-                    throw new AspitException('ファイルの削除に失敗しました');
+                    throw new AspitException('ファイル削除エラー' . $filePath);
                 }
             } else {
                 // ファイルが存在しない場合、ファイル未選択エラー
-                throw new AspitException('ファイルが選択されていません');
+                throw new AspitNoRecordException();
             }
 
             $this->logger->debug('Tmfd50Controller->deleteFile：ファイル削除成功：' . $filePath);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = 'ファイルの削除が完了しました';
 
-        } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->deleteFile：ファイル削除失敗：' . $e->getMessage());
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイル未選択エラー：');
             $resultCode = CODE_DB_ERROR;
-            $resultMessage = $e->getMessage();
+            $resultMessage = 'ファイルが選択されていません';
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = 'ファイルの削除に失敗しました';
         }
 
         // JSON形式でレスポンスを返す
