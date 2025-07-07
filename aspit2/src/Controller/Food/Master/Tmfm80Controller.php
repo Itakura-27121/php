@@ -468,10 +468,14 @@ class Tmfm80Controller extends BaseAspitMasterController
             $this->logger->error('Tmfm80Controller->deleteRecord：削除処理エラー', $e);
             $resultCode = $e->getCode();
             $resultMessage = "他のユーザによりデータが削除または変更されているため、削除が行えませんでした。";
-        } catch (AspitException $e) {
+        } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmfm80Controller->deleteRecord：削除処理', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
             $resultMessage = $this->getMessage($resultCode);
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfm80Controller->deleteRecord：削除処理', $e);
+            $resultCode = $e->getCode();
+            $resultMessage = $e->getMessage();
         }
 
         //・JSON形式で結果返却
