@@ -2429,27 +2429,22 @@ function asInitialize_loadImageLayer() {
             return;
         }
 
-        let xUrl = "";
-        if (xSelectedFile) {
-            xUrl = URL_UPLOAD_FILE;
-        } else {
-            xUrl = URL_DELETE_FILE;
-        }
-
         const xFormData = new FormData($("#fileUpload_criteriaForm")[0]);
         xFormData.append("fileUpload_file", xSelectedFile);
         //処理待ち画像表示化
         aspit.openLoadingWait();
         //メッセージ非表示
         $messageContainer.addClass("display-none");
+        aspit.log(xFormData, "_uploadFile");
         const xData = {
             method: "POST"
             , dataType: "json"
-            , url: xUrl
+            , url: (xSelectedFile ? URL_UPLOAD_FILE : URL_DELETE_FILE)
             , data: xFormData
             , processData: false
             , contentType: false
             , success: json => {
+                aspit.log(json, "_uploadFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
                 }
@@ -2457,6 +2452,8 @@ function asInitialize_loadImageLayer() {
                 $("#fileUpload_messageText").text(json.resultMessage);
             }
             , error: (xhr, status, error) => {
+                aspit.log(xhr, "_uploadFile");
+                aspit.log(error, "_uploadFile");
                 $messageContainer.removeClass("display-none");
                 $("#fileUpload_messageText").text(json.resultMessage);
             }
