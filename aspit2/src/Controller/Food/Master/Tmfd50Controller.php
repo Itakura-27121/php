@@ -11,6 +11,7 @@ use App\Common\Enum\Food\ExistsFilter;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
+use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -95,6 +96,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_GET_SETTING_LIST', 'tmfd50', 'getSettingList');
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'tmfd50', 'loadLayerImage');
             $this->addJsUrlParameter('URL_UPLOAD_FILE', 'tmfd50', 'uploadFile');
+            $this->addJsUrlParameter('URL_DELETE_FILE', 'tmfd50', 'deleteFile');
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -627,25 +629,72 @@ class Tmfd50Controller extends BaseAspitMasterController
             }
 
             // 変数初期化処理
-            $newFileName = 'sealImpression.png';
+            $fileName = 'sealImpression.png';
+            $savePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
 
             // ファイルを保存
-            $savePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $newFileName;
             if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
                 throw new AspitException('ファイルアップロードエラー：' . $savePath);
             }
 
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
             $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = 'ファイルの登録が完了しました';
 
         } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
+            $resultMessage = 'ファイルの登録に失敗しました';
         }
 
         // JSON形式でレスポンスを返す
         $this->response->withType('json');
-        $this->set(compact('resultCode'));
+        $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * 削除処理。
+     *
+     * URL:/ASPIT_BASE/food/master/tmfd50/delete-file で呼ばれる。
+     */
+    public function deleteFile()
+    {
+        $this->logger->operation('削除処理');
+
+        try {
+            $this->logger->debug('Tmfd50Controller->deleteFile：処理開始');
+
+            // 変数初期化処理
+            $fileName = 'sealImpression.png';
+            $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
+
+            // ファイルを削除
+            if (file_exists($filePath)) {
+                if (!unlink($filePath)) {
+                    throw new AspitException('ファイル削除エラー' . $filePath);
+                }
+            } else {
+                // ファイルが存在しない場合、ファイル未選択エラー
+                throw new AspitNoRecordException();
+            }
+
+            $this->logger->debug('Tmfd50Controller->deleteFile：ファイル削除成功：' . $filePath);
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = 'ファイルの削除が完了しました';
+
+        } catch (AspitNoRecordException $e) {
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイル未選択エラー：');
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = 'ファイルが選択されていません';
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = 'ファイルの削除に失敗しました';
+        }
+
+        // JSON形式でレスポンスを返す
+        $this->response->withType('json');
+        $this->set(compact('resultCode', 'resultMessage'));
     }
 
     //endregion
