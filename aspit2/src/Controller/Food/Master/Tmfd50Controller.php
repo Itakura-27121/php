@@ -639,12 +639,12 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = 'ファイルの登録が完了しました';
+            $resultMessage = 'ファイルの登録が完了しました。';
 
         } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
-            $resultMessage = 'ファイルの登録に失敗しました';
+            $resultMessage = 'ファイルの登録に失敗しました。';
         }
 
         // JSON形式でレスポンスを返す
@@ -680,16 +680,16 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             $this->logger->debug('Tmfd50Controller->deleteFile：ファイル削除成功：' . $filePath);
             $resultCode = CODE_SUCCESSFUL;
-            $resultMessage = 'ファイルの削除が完了しました';
+            $resultMessage = 'ファイルの削除が完了しました。';
 
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfd50Controller->uploadFile：ファイル未選択エラー：');
             $resultCode = CODE_DB_ERROR;
-            $resultMessage = 'ファイルが選択されていません';
+            $resultMessage = 'ファイルが選択されていません。';
         } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
-            $resultMessage = 'ファイルの削除に失敗しました';
+            $resultMessage = 'ファイルの削除に失敗しました。';
         }
 
         // JSON形式でレスポンスを返す
