@@ -16,6 +16,7 @@
 /*global URL_GET_SETTING_LIST: false */
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_UPLOAD_FILE: false */
+/*global URL_DELETE_FILE: false */
 
 
 /**
@@ -2421,16 +2422,18 @@ function asInitialize_loadImageLayer() {
      * @private
      */
     const _uploadFile = function () {
-        if (!xModifyFlag || (!xSelectedFile && $fileImage.attr("src") !== "")) {
+        if ((xSelectedFile && !xModifyFlag) || (!xSelectedFile && $fileImage.attr("src") !== "")) {
             //編集していない場合
             $messageContainer.removeClass("display-none");
             $("#fileUpload_messageText").text("登録済みのファイルが選択されています。");
             return;
-        } else if (!xSelectedFile) {
-            //非選択の場合
-            $messageContainer.removeClass("display-none");
-            $("#fileUpload_messageText").text("ファイルが選択されていません。");
-            return;
+        }
+
+        let xUrl = "";
+        if (xSelectedFile) {
+            xUrl = URL_UPLOAD_FILE;
+        } else {
+            xUrl = URL_DELETE_FILE;
         }
 
         const xFormData = new FormData($("#fileUpload_criteriaForm")[0]);
@@ -2442,27 +2445,24 @@ function asInitialize_loadImageLayer() {
         const xData = {
             method: "POST"
             , dataType: "json"
-            , url: URL_UPLOAD_FILE
+            , url: xUrl
             , data: xFormData
             , processData: false
             , contentType: false
             , success: json => {
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
-                    $messageContainer.removeClass("display-none");
-                    $("#fileUpload_messageText").text("ファイルの登録が完了しました。");
-                } else {
-                    $messageContainer.removeClass("display-none");
-                    $("#fileUpload_messageText").text("ファイルの登録に失敗しました。");
                 }
+                $messageContainer.removeClass("display-none");
+                $("#fileUpload_messageText").text(json.resultMessage);
             }
             , error: (xhr, status, error) => {
                 $messageContainer.removeClass("display-none");
-                $("#fileUpload_messageText").text("ファイルの登録に失敗しました。");
+                $("#fileUpload_messageText").text(json.resultMessage);
             }
             , complete: () => aspit.closeLoadingWait() //処理待ち画像非表示化
         };
-        $.ajax(URL_UPLOAD_FILE, xData);
+        $.ajax(xData);
     };
 
     //登録済みの画像を表示
