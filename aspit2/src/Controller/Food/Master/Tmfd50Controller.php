@@ -630,7 +630,13 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // 変数初期化処理
             $fileName = 'sealImpression.png';
-            $savePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
+            $uploadFolderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            $savePath = $uploadFolderPath . DS . $fileName;
+
+            // フォルダが存在しない場合は作成
+            if (!is_dir($uploadFolderPath)) {
+                mkdir($uploadFolderPath, 0777, true);
+            }
 
             // ファイルを保存
             if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
