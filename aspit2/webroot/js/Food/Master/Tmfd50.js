@@ -2546,7 +2546,8 @@ function asInitialize_loadImageLayer() {
 
     //・登録ボタン押下時=>アップロード処理起動
     $upload.on("click", function () {
-        if (!confirm("選択したファイルを登録します。\nよろしいですか？")) {
+        const xMessage = xSelectedFile || $fileImage.attr("src") !== "" ? "選択したファイルを登録します。\nよろしいですか？" : "ファイルを削除します。よろしいですか？";
+        if (!confirm(xMessage)) {
             return;
         }
         $upload.prop("disabled", true);
