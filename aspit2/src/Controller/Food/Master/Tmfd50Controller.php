@@ -676,7 +676,7 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // ファイルを削除
             if (file_exists($filePath)) {
-                if (!unlink($filePath)) {
+                if (unlink($filePath) === false) {
                     throw new AspitException('ファイル削除エラー' . $filePath);
                 }
             } else {
@@ -689,11 +689,11 @@ class Tmfd50Controller extends BaseAspitMasterController
             $resultMessage = 'ファイルの削除が完了しました。';
 
         } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFile：ファイル未選択エラー：');
+            $this->logger->error('Tmfd50Controller->deleteFile：ファイル未選択エラー：');
             $resultCode = CODE_DB_ERROR;
             $resultMessage = 'ファイルが選択されていません。';
         } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
+            $this->logger->error('Tmfd50Controller->deleteFile：ファイルアップロード失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
             $resultMessage = 'ファイルの削除に失敗しました。';
         }
