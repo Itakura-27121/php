@@ -64,12 +64,14 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
         <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
         <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>"/>
         <div class="multiple-lines-text-red">
-            ※社印イメージは、背景透過PNGの形式でアップロードする必要があります<br/>
-            ※社印イメージを削除したい場合は、ファイルの選択を取り消して登録してください
+            ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
         </div>
         <div class="flexbox-center">
             <div id="fileUpload_upload" class="request-layer-action-button text-button">
                 登録
+            </div>
+            <div id="fileUpload_delete" class="request-layer-action-button text-button">
+                削除
             </div>
         </div>
         <?= $this->Form->end(); ?>
