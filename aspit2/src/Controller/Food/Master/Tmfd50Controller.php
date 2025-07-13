@@ -666,12 +666,8 @@ class Tmfd50Controller extends BaseAspitMasterController
                     }
                     throw new AspitException($savePath);
                 }
-                // フォルダのbkファイルをすべて削除
                 // ※bk削除失敗は登録成功扱い
-                $bkFiles = glob($uploadFolderPath . DS . '*.bk*');
-                foreach ($bkFiles as $bkFile) {
-                    unlink($bkFile);
-                }
+                unlink($bkPngFile);
             }
 
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
