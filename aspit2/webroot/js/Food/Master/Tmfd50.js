@@ -2251,7 +2251,7 @@ function as_loadImageLayer(vData) {
                 asInitialize_loadImageLayer();
             } else {
                 //メッセージ表示
-                asShowMainMessage($("#resultMessage_loadImageLayer").val());
+                $("#fileUpload_messageContainer").removeClass("display-none");
             }
             //・レイヤを表示
             aspit.openLayer(xLayerLevel);
@@ -2471,9 +2471,12 @@ function asInitialize_loadImageLayer() {
                 aspit.log(json, "_updateOrDeleteFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
+                } else if (json.resultCode === CODE_DB_ERROR) {
+                    xModifyFlag = false;
+                    $("#fileUpload_criteriaForm").empty();
                 }
                 $messageContainer.removeClass("display-none");
-                $("#fileUpload_messageText").text(json.resultMessage);
+                $("#fileUpload_messageText").html(json.resultMessage.replace(/\n/g, "<br>"));
                 if (vUrl === URL_DELETE_FILE) {
                     _clearFileName("選択されていません");
                 }

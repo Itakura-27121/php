@@ -593,23 +593,35 @@ class Tmfd50Controller extends BaseAspitMasterController
         $accept = implode(',', self::EXTENSION_LIST);
         $existingImage = null;
 
-        //・既存の画像ファイルが存在する場合、WebアクセスURL用のパスを生成
-        $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
-        if (is_dir($folderPath)) {
-            // .pngファイルを取得（1つのみ存在）
+        try {
+            //・既存の画像ファイルが存在する場合、WebアクセスURL用のパスを生成
+            $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            // 一時ファイルが存在する場合NG
+            if (!empty(glob($folderPath . DS . '*.bk*'))) {
+                throw new AspitException('一時ファイル存在エラー');
+            }
             $pngFiles = glob($folderPath . DS . '*.png');
-            $pngFile = !empty($pngFiles) ? $pngFiles[0] : null;
-            if (!empty($pngFile)) {
+            if (!empty($pngFiles)) {
+                // 複数ある場合はNG
+                if (count($pngFiles) > 1) {
+                    throw new AspitException('.pngファイル複数存在エラー');
+                }
+                $pngFile = $pngFiles[0];
                 $fileName = basename($pngFile);
                 $existingImage = [
                     'fileName' => $fileName,
                     'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT)
                 ];
             }
-        }
 
-        $resultCode = CODE_SUCCESSFUL;
-        $resultMessage = '';
+            $resultCode = CODE_SUCCESSFUL;
+            $resultMessage = '';
+
+        } catch (AspitException $e) {
+            $this->logger->error('Tmfd50Controller->loadLayerImage：印影アップロードレイヤHTML読み込み処理エラー：' . $e->getMessage());
+            $resultCode = CODE_DB_ERROR;
+            $resultMessage = $this->getMessage($resultCode);
+        }
 
         //・View変数の初期化
         $this->set(compact('resultCode', 'resultMessage', 'existingImage'));
@@ -636,48 +648,51 @@ class Tmfd50Controller extends BaseAspitMasterController
             // 変数初期化処理
             $fileName = $uploadedFile->getClientFilename();
             $uploadFolderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            $bkupFolderPath = $uploadFolderPath . DS . 'bkup';
             $pngFiles = glob($uploadFolderPath . DS . '*.png');
             $oldPngFile = !empty($pngFiles) ? $pngFiles[0] : null;
+            $bkPngFile = $oldPngFile . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
             $savePath = $uploadFolderPath . DS . $fileName;
 
             // フォルダが存在しない場合は作成
-            if (!is_dir($uploadFolderPath)) {
-                mkdir($uploadFolderPath, 0777, true);
+            if (!is_dir($bkupFolderPath)) {
+                mkdir($bkupFolderPath, 0777, true);
             }
 
             // ファイルを保存
             if (empty($oldPngFile)) {
                 // 企業フォルダ配下に.pngファイルが存在しない場合
                 if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
-                    throw new AspitException($savePath);
+                    throw new AspitException($savePath, CODE_UPDATE_FAILED);
                 }
             } else {
                 // 企業フォルダ配下に.pngファイルが存在する場合
-                // 既存ファイルの拡張子をbkに変更
-                $bkPngFile = $uploadFolderPath . DS . pathinfo($oldPngFile)['filename'] . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
+                // 一時ファイルの作成
                 if (rename($oldPngFile, $bkPngFile) === false) {
-                    throw new AspitException('bk作成失敗');
+                    throw new AspitException('bk作成失敗', CODE_UPDATE_FAILED);
                 }
                 // アップロードされたファイルを保存
                 if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
-                    // アップロード失敗時、bkの拡張子を戻す
+                    // アップロード失敗時、一時ファイルの拡張子を戻す
                     if (rename($bkPngFile, $oldPngFile) === false) {
-                        throw new AspitException('bk復元失敗:' . $bkPngFile);
+                        throw new AspitException('bk復元失敗:' . $bkPngFile, CODE_DB_ERROR);
                     }
-                    throw new AspitException($savePath);
+                    throw new AspitException($savePath, CODE_UPDATE_FAILED);
                 }
-                // ※bk削除失敗は登録成功扱い
-                unlink($bkPngFile);
+                // 一時ファイルをbkupフォルダに保存
+                if (rename($bkPngFile, $bkupFolderPath . DS . pathinfo($bkPngFile)['basename']) === true) {
+                    // 最新以外のbkupファイルを削除
+                    $this->deleteBkFiles($bkupFolderPath);
+                }
             }
-
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = 'ファイルの登録が完了しました。';
 
         } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：ファイルアップロードエラー：' . $e->getMessage());
-            $resultCode = CODE_DB_ERROR;
-            $resultMessage = 'ファイルの登録に失敗しました。';
+            $resultCode = $e->getCode();
+            $resultMessage = $resultCode === CODE_UPDATE_FAILED ? 'ファイルの登録に失敗しました。' : $this->getMessage($resultCode);
         }
 
         // JSON形式でレスポンスを返す
@@ -699,14 +714,18 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // 変数初期化処理
             $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            $bkupFolderPath = $folderPath . DS . 'bkup';
             $pngFiles = glob($folderPath . DS . '*.png');
             $pngFile = !empty($pngFiles) ? $pngFiles[0] : null;
+            $bkPngFile = $bkupFolderPath . DS . pathinfo($pngFile)['filename'] . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
 
             // ファイルを削除
             if (file_exists($pngFile)) {
-                if (unlink($pngFile) === false) {
+                if (rename($pngFile, $bkPngFile) === false) {
                     throw new AspitException('ファイル削除エラー' . $pngFile);
                 }
+                // 最新以外のbkupファイルを削除
+                $this->deleteBkFiles($bkupFolderPath);
             } else {
                 // ファイルが存在しない場合
                 throw new AspitNoRecordException();
@@ -718,17 +737,39 @@ class Tmfd50Controller extends BaseAspitMasterController
 
         } catch (AspitNoRecordException $e) {
             $this->logger->error('Tmfd50Controller->deleteFile：ファイル不存在エラー');
-            $resultCode = CODE_DB_ERROR;
+            $resultCode = CODE_DELETE_FAILED;
             $resultMessage = '登録済みのファイルが存在しません。';
         } catch (AspitException $e) {
             $this->logger->error('Tmfd50Controller->deleteFile：ファイル削除失敗：' . $e->getMessage());
-            $resultCode = CODE_DB_ERROR;
+            $resultCode = CODE_DELETE_FAILED;
             $resultMessage = 'ファイルの削除に失敗しました。';
         }
 
         // JSON形式でレスポンスを返す
         $this->response->withType('json');
         $this->set(compact('resultCode', 'resultMessage'));
+    }
+
+    /**
+     * フォルダ配下のbkを最新以外削除
+     *
+     * @param String $folderPath 削除対象のフォルダパス
+     */
+    public function deleteBkFiles(string $folderPath)
+    {
+        $bkFiles = glob($folderPath . DS . '*.bk*');
+        // 更新日時でソート(降順)
+        if (!empty($bkFiles)) {
+            usort($bkFiles, function ($a, $b) {
+                return filemtime($b) - filemtime($a);
+            });
+            // bk削除失敗してもOK
+            for ($i = 1; $i < count($bkFiles); $i++) {
+                if (is_file($bkFiles[$i])) {
+                    unlink($bkFiles[$i]);
+                }
+            }
+        }
     }
 
     //endregion
