@@ -601,8 +601,10 @@ class Tmfd50Controller extends BaseAspitMasterController
                 throw new AspitException('一時ファイル存在エラー');
             }
             $pngFiles = glob($folderPath . DS . '*.png');
-            if (!empty($pngFiles)) {
-                // 複数ある場合はNG
+            if (empty($pngFiles)) {
+                //ファイル無しケース：正常
+            } else {
+                //ファイル有りケース：1個ならば正常、複数ならばエラー
                 if (count($pngFiles) > 1) {
                     throw new AspitException('.pngファイル複数存在エラー');
                 }
@@ -755,7 +757,7 @@ class Tmfd50Controller extends BaseAspitMasterController
      *
      * @param String $folderPath 削除対象のフォルダパス
      */
-    public function deleteBkFiles(string $folderPath)
+    private function deleteBkFiles(string $folderPath)
     {
         $bkFiles = glob($folderPath . DS . '*.bk*');
         // 更新日時でソート(降順)
