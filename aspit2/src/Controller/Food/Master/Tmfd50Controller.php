@@ -722,7 +722,7 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // ファイルを削除
             if (!empty($pngFile)) {
-                $backupPngFile = $backupFolderPath . DS . pathinfo($pngFile)['filename'] . '.backup' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
+                $backupPngFile = $backupFolderPath . DS . pathinfo($pngFile)['basename'] . '.backup' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
                 if (rename($pngFile, $backupPngFile) === false) {
                     throw new AspitException('ファイル削除エラー' . $pngFile);
                 }
