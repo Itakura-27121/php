@@ -588,19 +588,24 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->operation('画像登録レイヤHTML読み込み処理');
         $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
-        //・変数初期化処理（ファイルサイズ上限・許可する拡張子・画像ファイル名など）
+        //・変数初期化処理（ファイルサイズ上限・許可する拡張子など）
         $limitSizeMB = self::LIMIT_SIZE_MB;
         $accept = implode(',', self::EXTENSION_LIST);
-        $fileName = 'sealImpression.png';
         $existingImage = null;
 
         //・既存の画像ファイルが存在する場合、WebアクセスURL用のパスを生成
-        $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
-        if (file_exists($filePath)) {
-            $existingImage = [
-                'fileName' => $fileName,
-                'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT)
-            ];
+        $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+        if (is_dir($folderPath)) {
+            // .pngファイルを取得（1つのみ存在）
+            $pngFiles = glob($folderPath . DS . '*.png');
+            $pngFile = !empty($pngFiles) ? $pngFiles[0] : null;
+            if (!empty($pngFile)) {
+                $fileName = basename($pngFile);
+                $existingImage = [
+                    'fileName' => $fileName,
+                    'webPath'  => AspitPath::getBaseUrlOfFileServer() . 'TMFD50/' . $this->getAspitSession()->workComCode() . '/' . $fileName . '?' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT)
+                ];
+            }
         }
 
         $resultCode = CODE_SUCCESSFUL;
@@ -629,8 +634,10 @@ class Tmfd50Controller extends BaseAspitMasterController
             }
 
             // 変数初期化処理
-            $fileName = 'sealImpression.png';
+            $fileName = $uploadedFile->getClientFilename();
             $uploadFolderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            $pngFiles = glob($uploadFolderPath . DS . '*.png');
+            $oldPngFile = !empty($pngFiles) ? $pngFiles[0] : null;
             $savePath = $uploadFolderPath . DS . $fileName;
 
             // フォルダが存在しない場合は作成
@@ -639,8 +646,28 @@ class Tmfd50Controller extends BaseAspitMasterController
             }
 
             // ファイルを保存
-            if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
-                throw new AspitException('ファイルアップロードエラー：' . $savePath);
+            if (empty($oldPngFile)) {
+                // 企業フォルダ配下に.pngファイルが存在しない場合
+                if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
+                    throw new AspitException($savePath);
+                }
+            } else {
+                // 企業フォルダ配下に.pngファイルが存在する場合
+                // 既存ファイルの拡張子をbkに変更
+                $bkPngFile = $uploadFolderPath . DS . pathinfo($oldPngFile)['filename'] . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
+                if (rename($oldPngFile, $bkPngFile) === false) {
+                    throw new AspitException('bk作成失敗');
+                }
+                // アップロードされたファイルを保存
+                if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
+                    // アップロード失敗時、bkの拡張子を戻す
+                    if (rename($bkPngFile, $oldPngFile) === false) {
+                        throw new AspitException('bk復元失敗:' . $bkPngFile);
+                    }
+                    throw new AspitException($savePath);
+                }
+                // ※bk削除失敗は登録成功扱い
+                unlink($bkPngFile);
             }
 
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
@@ -648,7 +675,7 @@ class Tmfd50Controller extends BaseAspitMasterController
             $resultMessage = 'ファイルの登録が完了しました。';
 
         } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
+            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：ファイルアップロードエラー：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
             $resultMessage = 'ファイルの登録に失敗しました。';
         }
@@ -671,29 +698,30 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->logger->debug('Tmfd50Controller->deleteFile：処理開始');
 
             // 変数初期化処理
-            $fileName = 'sealImpression.png';
-            $filePath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode() . DS . $fileName;
+            $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
+            $pngFiles = glob($folderPath . DS . '*.png');
+            $pngFile = !empty($pngFiles) ? $pngFiles[0] : null;
 
             // ファイルを削除
-            if (file_exists($filePath)) {
-                if (!unlink($filePath)) {
-                    throw new AspitException('ファイル削除エラー' . $filePath);
+            if (file_exists($pngFile)) {
+                if (unlink($pngFile) === false) {
+                    throw new AspitException('ファイル削除エラー' . $pngFile);
                 }
             } else {
-                // ファイルが存在しない場合、ファイル未選択エラー
+                // ファイルが存在しない場合
                 throw new AspitNoRecordException();
             }
 
-            $this->logger->debug('Tmfd50Controller->deleteFile：ファイル削除成功：' . $filePath);
+            $this->logger->debug('Tmfd50Controller->deleteFile：ファイル削除成功：' . $pngFile);
             $resultCode = CODE_SUCCESSFUL;
             $resultMessage = 'ファイルの削除が完了しました。';
 
         } catch (AspitNoRecordException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFile：ファイル未選択エラー：');
+            $this->logger->error('Tmfd50Controller->deleteFile：ファイル不存在エラー');
             $resultCode = CODE_DB_ERROR;
-            $resultMessage = 'ファイルが選択されていません。';
+            $resultMessage = '登録済みのファイルが存在しません。';
         } catch (AspitException $e) {
-            $this->logger->error('Tmfd50Controller->uploadFile：ファイルアップロード失敗：' . $e->getMessage());
+            $this->logger->error('Tmfd50Controller->deleteFile：ファイル削除失敗：' . $e->getMessage());
             $resultCode = CODE_DB_ERROR;
             $resultMessage = 'ファイルの削除に失敗しました。';
         }

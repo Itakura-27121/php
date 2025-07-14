@@ -2279,6 +2279,7 @@ function asInitialize_loadImageLayer() {
     const $fileCancel = $("#fileUpload_fileCancel");
     const $file = $("#fileUpload_file");
     const $upload = $("#fileUpload_upload");
+    const $delete = $("#fileUpload_delete");
     const $messageContainer = $("#fileUpload_messageContainer");
 
 
@@ -2427,33 +2428,59 @@ function asInitialize_loadImageLayer() {
             $messageContainer.removeClass("display-none");
             $("#fileUpload_messageText").text("登録済みのファイルが選択されています。");
             return;
+        } else if (!xSelectedFile) {
+            //非選択の場合
+            $messageContainer.removeClass("display-none");
+            $("#fileUpload_messageText").text("ファイルが選択されていません。");
+            return;
         }
+        _updateOrDeleteFile(URL_UPLOAD_FILE);
+    };
 
+    /**
+     * ファイル削除処理。
+     *
+     * @private
+     */
+    const _deleteFile = function () {
+        _updateOrDeleteFile(URL_DELETE_FILE);
+    };
+
+    /**
+     * ファイルアップロード・削除の実行処理。
+     *
+     * @param {string} vUrl 送信先のurl
+     * @private
+     */
+    const _updateOrDeleteFile = function (vUrl) {
         const xFormData = new FormData($("#fileUpload_criteriaForm")[0]);
         xFormData.append("fileUpload_file", xSelectedFile);
         //処理待ち画像表示化
         aspit.openLoadingWait();
         //メッセージ非表示
         $messageContainer.addClass("display-none");
-        aspit.log(xFormData, "_uploadFile");
+        aspit.log(xFormData, "_updateOrDeleteFile");
         const xData = {
             method: "POST"
             , dataType: "json"
-            , url: (xSelectedFile ? URL_UPLOAD_FILE : URL_DELETE_FILE)
+            , url: vUrl
             , data: xFormData
             , processData: false
             , contentType: false
             , success: json => {
-                aspit.log(json, "_uploadFile");
+                aspit.log(json, "_updateOrDeleteFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
                     xModifyFlag = false;
                 }
                 $messageContainer.removeClass("display-none");
                 $("#fileUpload_messageText").text(json.resultMessage);
+                if (vUrl === URL_DELETE_FILE) {
+                    _clearFileName("選択されていません");
+                }
             }
             , error: (xhr, status, error) => {
-                aspit.log(xhr, "_uploadFile");
-                aspit.log(error, "_uploadFile");
+                aspit.log(xhr, "_updateOrDeleteFile");
+                aspit.log(error, "_updateOrDeleteFile");
                 $messageContainer.removeClass("display-none");
                 $("#fileUpload_messageText").text(json.resultMessage);
             }
@@ -2546,14 +2573,25 @@ function asInitialize_loadImageLayer() {
 
     //・登録ボタン押下時=>アップロード処理起動
     $upload.on("click", function () {
-        const xMessage = xSelectedFile || $fileImage.attr("src") !== "" ? "選択したファイルを登録します。\nよろしいですか？" : "ファイルを削除します。よろしいですか？";
-        if (!confirm(xMessage)) {
+        if (!confirm("選択したファイルを登録します。\nよろしいですか？")) {
             return;
         }
         $upload.prop("disabled", true);
         _uploadFile();
         window.setTimeout(() => {
             $upload.prop("disabled", false);
+        }, 100);
+    });
+
+    //・削除ボタン押下時=>削除処理起動
+    $delete.on("click", function () {
+        if (!confirm("ファイルを削除します。よろしいですか？")) {
+            return;
+        }
+        $delete.prop("disabled", true);
+        _deleteFile();
+        window.setTimeout(() => {
+            $delete.prop("disabled", false);
         }, 100);
     });
 
