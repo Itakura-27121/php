@@ -2470,6 +2470,9 @@ function asInitialize_loadImageLayer() {
             , success: json => {
                 aspit.log(json, "_updateOrDeleteFile");
                 if (json.resultCode === CODE_SUCCESSFUL) {
+                    if (vUrl === URL_DELETE_FILE) {
+                        _clearFileName("選択されていません");
+                    }
                     xModifyFlag = false;
                 } else if (json.resultCode === CODE_DB_ERROR) {
                     xModifyFlag = false;
@@ -2477,9 +2480,6 @@ function asInitialize_loadImageLayer() {
                 }
                 $messageContainer.removeClass("display-none");
                 $("#fileUpload_messageText").html(json.resultMessage.replace(/\n/g, "<br>"));
-                if (vUrl === URL_DELETE_FILE) {
-                    _clearFileName("選択されていません");
-                }
             }
             , error: (xhr, status, error) => {
                 aspit.log(xhr, "_updateOrDeleteFile");

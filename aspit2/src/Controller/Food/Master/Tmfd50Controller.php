@@ -597,12 +597,14 @@ class Tmfd50Controller extends BaseAspitMasterController
             //・既存の画像ファイルが存在する場合、WebアクセスURL用のパスを生成
             $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
             // 一時ファイルが存在する場合NG
-            if (!empty(glob($folderPath . DS . '*.bk*'))) {
+            if (!empty(glob($folderPath . DS . '*.backup*'))) {
                 throw new AspitException('一時ファイル存在エラー');
             }
             $pngFiles = glob($folderPath . DS . '*.png');
-            if (!empty($pngFiles)) {
-                // 複数ある場合はNG
+            if (empty($pngFiles)) {
+                //ファイル無しケース：正常
+            } else {
+                //ファイル有りケース：1個ならば正常、複数ならばエラー
                 if (count($pngFiles) > 1) {
                     throw new AspitException('.pngファイル複数存在エラー');
                 }
@@ -648,15 +650,15 @@ class Tmfd50Controller extends BaseAspitMasterController
             // 変数初期化処理
             $fileName = $uploadedFile->getClientFilename();
             $uploadFolderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
-            $bkupFolderPath = $uploadFolderPath . DS . 'bkup';
+            $backupFolderPath = $uploadFolderPath . DS . 'backup';
             $pngFiles = glob($uploadFolderPath . DS . '*.png');
             $oldPngFile = !empty($pngFiles) ? $pngFiles[0] : null;
-            $bkPngFile = $oldPngFile . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
+            $backupPngFile = $oldPngFile . '.backup' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
             $savePath = $uploadFolderPath . DS . $fileName;
 
             // フォルダが存在しない場合は作成
-            if (!is_dir($bkupFolderPath)) {
-                mkdir($bkupFolderPath, 0777, true);
+            if (!is_dir($backupFolderPath)) {
+                mkdir($backupFolderPath, 0777, true);
             }
 
             // ファイルを保存
@@ -668,21 +670,21 @@ class Tmfd50Controller extends BaseAspitMasterController
             } else {
                 // 企業フォルダ配下に.pngファイルが存在する場合
                 // 一時ファイルの作成
-                if (rename($oldPngFile, $bkPngFile) === false) {
-                    throw new AspitException('bk作成失敗', CODE_UPDATE_FAILED);
+                if (rename($oldPngFile, $backupPngFile) === false) {
+                    throw new AspitException('backup作成失敗', CODE_UPDATE_FAILED);
                 }
                 // アップロードされたファイルを保存
                 if (file_put_contents($savePath, $uploadedFile->getStream()->getContents()) === false) {
                     // アップロード失敗時、一時ファイルの拡張子を戻す
-                    if (rename($bkPngFile, $oldPngFile) === false) {
-                        throw new AspitException('bk復元失敗:' . $bkPngFile, CODE_DB_ERROR);
+                    if (rename($backupPngFile, $oldPngFile) === false) {
+                        throw new AspitException('backup復元失敗:' . $backupPngFile, CODE_DB_ERROR);
                     }
                     throw new AspitException($savePath, CODE_UPDATE_FAILED);
                 }
-                // 一時ファイルをbkupフォルダに保存
-                if (rename($bkPngFile, $bkupFolderPath . DS . pathinfo($bkPngFile)['basename']) === true) {
-                    // 最新以外のbkupファイルを削除
-                    $this->deleteBkFiles($bkupFolderPath);
+                // 一時ファイルをbackupフォルダに保存
+                if (rename($backupPngFile, $backupFolderPath . DS . pathinfo($backupPngFile)['basename']) === true) {
+                    // 最新以外のbackupファイルを削除
+                    $this->deletebackupFiles($backupFolderPath);
                 }
             }
             $this->logger->debug('Tmfd50Controller->uploadFile：ファイルアップロード成功：' . $savePath);
@@ -714,18 +716,18 @@ class Tmfd50Controller extends BaseAspitMasterController
 
             // 変数初期化処理
             $folderPath = AspitPath::getPathOfFileServerUpload() . DS . 'TMFD50' . DS . $this->getAspitSession()->workComCode();
-            $bkupFolderPath = $folderPath . DS . 'bkup';
+            $backupFolderPath = $folderPath . DS . 'backup';
             $pngFiles = glob($folderPath . DS . '*.png');
             $pngFile = !empty($pngFiles) ? $pngFiles[0] : null;
-            $bkPngFile = $bkupFolderPath . DS . pathinfo($pngFile)['filename'] . '.bk' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
 
             // ファイルを削除
-            if (file_exists($pngFile)) {
-                if (rename($pngFile, $bkPngFile) === false) {
+            if (!empty($pngFile)) {
+                $backupPngFile = $backupFolderPath . DS . pathinfo($pngFile)['basename'] . '.backup' . date_create_immutable()->format(DateTimeUtility::TIME_STRING_FORMAT);
+                if (rename($pngFile, $backupPngFile) === false) {
                     throw new AspitException('ファイル削除エラー' . $pngFile);
                 }
-                // 最新以外のbkupファイルを削除
-                $this->deleteBkFiles($bkupFolderPath);
+                // 最新以外のbackupファイルを削除
+                $this->deletebackupFiles($backupFolderPath);
             } else {
                 // ファイルが存在しない場合
                 throw new AspitNoRecordException();
@@ -751,22 +753,22 @@ class Tmfd50Controller extends BaseAspitMasterController
     }
 
     /**
-     * フォルダ配下のbkを最新以外削除
+     * フォルダ配下のbackupを最新以外削除
      *
      * @param String $folderPath 削除対象のフォルダパス
      */
-    public function deleteBkFiles(string $folderPath)
+    private function deleteBackupFiles(string $folderPath)
     {
-        $bkFiles = glob($folderPath . DS . '*.bk*');
+        $backupFiles = glob($folderPath . DS . '*.backup*');
         // 更新日時でソート(降順)
-        if (!empty($bkFiles)) {
-            usort($bkFiles, function ($a, $b) {
+        if (!empty($backupFiles)) {
+            usort($backupFiles, function ($a, $b) {
                 return filemtime($b) - filemtime($a);
             });
-            // bk削除失敗してもOK
-            for ($i = 1; $i < count($bkFiles); $i++) {
-                if (is_file($bkFiles[$i])) {
-                    unlink($bkFiles[$i]);
+            // backup削除失敗してもOK
+            for ($i = 1; $i < count($backupFiles); $i++) {
+                if (is_file($backupFiles[$i])) {
+                    unlink($backupFiles[$i]);
                 }
             }
         }
