@@ -9,23 +9,28 @@ use App\View\AspitFoodView;
  * @var AspitFoodView $this
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
- * @var array         $settingList
+ * @var array         $historyList
  * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
  */
 
 /**
  * 企業(上段)と仕入先(下段)で内容が異なる場合、背景色変更classを返すための関数
  *
- * @param string $data1 企業(上段)の値
- * @param string $data2 仕入先(下段)の値
- * @param int    $flag  入力可否フラグ(開始日・終了日のフラグは常に1)
+ * @param     $data1 `企業`(上段)の値
+ * @param     $data2 `仕入先`(下段)の値
+ * @param int $flag  入力可否フラグ(開始日・終了日のフラグは常に1)
  * @return string 背景色変更classまたは空文字
  */
-function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
+function getDifferenceClass($data1, $data2, int $flag = 1): string
 {
-    return $flag === 1 ? ($data1 == $data2) ? '' : 'difference-item' : '';
+    if ($flag === 1) {
+        return ((string)$data1 == (string)$data2) ? '' : 'difference-item';
+    } else {
+        return '';
+    }
 }
 
+$headerData = $historyList[0];
 //TODO: 各プログラムでは画面設計に合わせて実装してください。不要な場合はファイルごと削除してください。
 ?>
 
@@ -53,25 +58,25 @@ function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
                 <tr>
                     <td class="criteria-cell-label">申請No</td>
                     <td>
-                        <?= h($settingList[0]['申請No']) ?>
+                        <?= h($headerData['申請No']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">企業名</td>
                     <td>
-                        <?= h($settingList[0]['企業名']) ?>
+                        <?= h($headerData['企業名']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">得意先</td>
                     <td>
-                        <?= h($settingList[0]['得意先']) ?>
+                        <?= h($headerData['得意先']) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">商品</td>
                     <td>
-                        <?= h($settingList[0]['商品']) ?>
+                        <?= h($headerData['商品']) ?>
                     </td>
                 </tr>
                 </tbody>
@@ -108,7 +113,7 @@ function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($settingList as $key => $row): ?>
+                <?php foreach ($historyList as $key => $row): ?>
                     <tr>
                         <td class="application-no" colspan="2">
                             <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
@@ -116,13 +121,13 @@ function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
                         <td class="irisu" rowspan="2">
                             <?= number_format($row['入数'], 3) ?>
                         </td>
-                        <td class="normal-net <?= getDifferenceClass((string)$row['通常NET'], (string)$row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
+                        <td class="normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
                             <?= $row['通常NET入力可否フラグ'] ? number_format($row['通常NET'], 3) : '' ?>
                         </td>
-                        <td class="condition-amount <?= getDifferenceClass((string)$row['条件額'], (string)$row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
+                        <td class="condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
                             <?= $row['条件額入力可否フラグ'] ? number_format($row['条件額'], 3) : '' ?>
                         </td>
-                        <td class="final-net <?= getDifferenceClass((string)$row['最終NET'], (string)$row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
+                        <td class="final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
                             <?= $row['最終NET入力可否フラグ'] ? number_format($row['最終NET'], 3) : '' ?>
                         </td>
                         <td class="continuation-distinction">
@@ -171,13 +176,13 @@ function getDifferenceClass(string $data1, string $data2, int $flag = 1): string
                         <td class="update-date">
                             <?= h(date_create($row['更新日時'])->format('Y/m/d H:i')) ?>
                         </td>
-                        <td class="shiiresaki-normal-net <?= getDifferenceClass((string)$row['通常NET'], (string)$row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
+                        <td class="shiiresaki-normal-net <?= getDifferenceClass($row['通常NET'], $row['仕入先提示_通常NET'], $row['通常NET入力可否フラグ']) ?>">
                             <?= $row['通常NET入力可否フラグ'] ? number_format($row['仕入先提示_通常NET'], 3) : '' ?>
                         </td>
-                        <td class="shiiresaki-condition-amount <?= getDifferenceClass((string)$row['条件額'], (string)$row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
+                        <td class="shiiresaki-condition-amount <?= getDifferenceClass($row['条件額'], $row['仕入先提示_条件額'], $row['条件額入力可否フラグ']) ?>">
                             <?= $row['条件額入力可否フラグ'] ? number_format($row['仕入先提示_条件額'], 3) : '' ?>
                         </td>
-                        <td class="shiiresaki-final-net <?= getDifferenceClass((string)$row['最終NET'], (string)$row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
+                        <td class="shiiresaki-final-net <?= getDifferenceClass($row['最終NET'], $row['仕入先提示_最終NET'], $row['最終NET入力可否フラグ']) ?>">
                             <?= $row['最終NET入力可否フラグ'] ? number_format($row['仕入先提示_最終NET'], 3) : '' ?>
                         </td>
                         <td class="period-months">
