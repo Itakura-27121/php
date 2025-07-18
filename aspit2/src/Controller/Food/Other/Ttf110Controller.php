@@ -67,7 +67,7 @@ class Ttf110Controller extends BaseAspitOtherController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = 'YY.M.D';
+    const REVISION = '25.5.19';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** ダウンロード履歴表示日数　直近3日 */
@@ -205,6 +205,14 @@ class Ttf110Controller extends BaseAspitOtherController
         $dao = new Ttf110Dao($this);
         $pagingData = new PagingItem();
         $createDateTime = $requestData['createDateTime'];
+        $answerType = [
+            '0' => '',
+            '1' => '否認',
+            '2' => '承認',
+            '3' => '変更',
+        ];
+        //回答区分一括設定チェックボックス表示判定
+        $isShowAnswerTypeSelect = ($isShiiresaki && $requestData['isCompletedMethod'] === '0');
 
         try {
             if ($createDateTime === '') {
@@ -243,7 +251,7 @@ class Ttf110Controller extends BaseAspitOtherController
 
         //・画面固有View変数の初期化
         //TODO: CTPファイルの処理に渡す値を指定
-        $this->set(compact('resultCode', 'requestData', 'pagingData'));
+        $this->set(compact('resultCode', 'requestData', 'pagingData', 'isShiiresaki', 'answerType', 'isShowAnswerTypeSelect'));
     }
 
     /**
@@ -312,23 +320,26 @@ class Ttf110Controller extends BaseAspitOtherController
         //・変数初期化処理
         $requestData = $this->request->getData();
         $dao = new Ttf110Dao($this);
-        $settingList = [];
-        //TODO:明細画面作成完了後、削除する
-        $requestData['applicationNo'] = '11';
-        $requestData['subNo'] = '0';
+        $historyList = [];
 
         try {
             //[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]の取得
-            $settingList = $dao->selectSettingList($requestData);
+            $historyList = $dao->selectHistoryList($requestData);
 
-            $resultCode = CODE_SUCCESSFUL;
+            if ($historyList) {
+                $resultCode = CODE_SUCCESSFUL;
+            } else {
+                //[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]が存在しないためエラー（運用上起こりえない）
+                $this->logger->error('Ttf110Controller->loadLayerDetails：[T_WF_得意先特別条件情報][T_WF_得意先特別条件情報_履歴]が存在しないためエラー');
+                $resultCode = CODE_COMMAND_ERROR;
+            }
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Ttf110Controller->loadLayerDetails：詳細レイヤ画面HTML読み込み処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'settingList'));
+        $this->set(compact('resultCode', 'historyList'));
     }
 
     /**

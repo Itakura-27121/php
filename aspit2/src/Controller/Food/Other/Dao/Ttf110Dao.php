@@ -49,7 +49,7 @@ class Ttf110Dao extends BaseAspitFoodDao
         parent::__construct($info);
     }
 
-    //region index等での利用を想定したサンプルメソッド群
+    //region index等での利用を想定したメソッド群
 
     /**
      * 企業仕入先マスタの存在チェック処理。
@@ -89,7 +89,7 @@ class Ttf110Dao extends BaseAspitFoodDao
     }
     //endregion
 
-    //region ワークテーブルの操作関連のサンプルメソッド群
+    //region ワークテーブルの操作関連のメソッド群
     /**
      * ワークテーブル登録処理。
      *
@@ -151,14 +151,79 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 INSERT INTO [WTM_得意先特別条件承認確認]
-([作成日時]
+(
+ [作成日時]
 ,[AspitID]
 ,[行番号]
+,[選択フラグ]
+,[申請No]
+,[枝番]
+,[得意先コード]
+,[得意先名]
+,[商品コード]
+,[商品名]
+,[ステータスCD]
+,[依頼日]
+,[入数]
+,[通常NET]
+,[条件額]
+,[最終NET]
+,[通常NET入力可否フラグ]
+,[条件額入力可否フラグ]
+,[最終NET入力可否フラグ]
+,[開始日]
+,[終了日]
+,[継続区分]
+,[仕入先提示_通常NET]
+,[仕入先提示_条件額]
+,[仕入先提示_最終NET]
+,[仕入先提示_開始日]
+,[仕入先提示_終了日]
+,[コメント]
+,[仕入先提示_コメント]
+,[企業名称]
+,[店舗名称]
+,[仕入先名称]
+,[仕入先担当者]
+,[企業担当者]
+,[回答区分]
 )
 SELECT
  :createDateTime AS [作成日時]
 ,:aspitId AS [AspitID]
 ,ROW_NUMBER() OVER(ORDER BY [回答希望日]) AS [行番号]
+,0
+,[申請No]
+,[枝番]
+,[得意先コード]
+,[得意先名]
+,[商品コード]
+,[商品名]
+,[ステータスCD]
+,[依頼日]
+,[入数]
+,[通常NET]
+,[条件額]
+,[最終NET]
+,[通常NET入力可否フラグ]
+,[条件額入力可否フラグ]
+,[最終NET入力可否フラグ]
+,ISNULL([開始日],'') AS 開始日
+,ISNULL([終了日],'') AS 終了日
+,[継続区分]
+,[仕入先提示_通常NET]
+,[仕入先提示_条件額]
+,[仕入先提示_最終NET]
+,ISNULL([仕入先提示_開始日],'') AS 仕入先提示_開始日
+,ISNULL([仕入先提示_終了日],'') AS 仕入先提示_終了日
+,[コメント]
+,[仕入先提示_コメント]
+,[M_企業].[企業名称]
+,[M_店舗].[店舗名称]
+,[M_仕入先].[仕入先名称]
+,[M_ユーザ].[ﾕｰｻﾞ名]
+,[企業担当者]
+,0
  FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
  ON  [M_企業].企業CD = [T_WF].企業CD
@@ -319,7 +384,7 @@ SQL;
         $categoryList = [];
         if ($criteria['spotCategory'] === '1') $categoryList[] = 0; //0：スポット
         if ($criteria['continueCategory'] === '1') $categoryList[] = 1; //1:自動継続
-        $sql .= ' AND [T_WF].[自動継続] IN (' . implode(', ', $categoryList) . ')';
+        $sql .= ' AND [T_WF].[継続区分] IN (' . implode(', ', $categoryList) . ')';
 
         //--------------------
         // 状態
@@ -359,6 +424,11 @@ SQL;
 UPDATE [WTM_得意先特別条件承認確認] SET
   選択フラグ = :select
  ,回答区分 = :answerType
+ ,仕入先提示_通常NET = :normalNet
+ ,仕入先提示_条件額 = :conditionAmount
+ ,仕入先提示_最終NET = :finalNet
+ ,仕入先提示_開始日 = :beginDate
+ ,仕入先提示_コメント = :comment
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
  AND [申請No] = :applicationNo
@@ -370,21 +440,31 @@ SQL;
                 //行番号の情報があるレコードを１行ずつ更新する
                 //TODO: デフォルト値の追加によりチェックボックス等の漏れを防止
                 $requestData += [
-                    'answerTypeSelect_' . $key => '0',
-                    'answerType_' . $key       => '',
-                    'applicationNo_' . $key    => '0',
-                    'subNo_' . $key            => '0',
+                    'answerTypeSelect_' . $key          => '0',
+                    'answerType_' . $key                => 0,
+                    'shiiresakiNormalNet_' . $key       => 0,
+                    'shiiresakiConditionAmount_' . $key => 0,
+                    'shiiresakiFinalNet_' . $key        => 0,
+                    'shiiresakiBeginDate_' . $key       => '',
+                    'shiiresakiComment_' . $key         => '',
+                    'applicationNo_' . $key             => 0,
+                    'subNo_' . $key                     => 0,
                 ];
 
-                if ($this->notEmpty($requestData['code_' . $key])) {
+                if ($this->notEmpty($requestData['applicationNo_' . $key])) {
                     //プリペアドステートメント
                     $stmt = $this->prepare($sql);
                     $stmt->bindStrValue('createDateTime', $createDateTime);
                     $stmt->bindStrValue('aspitId', $this->getAspitID());
                     $stmt->bindIntValue('select', $requestData['answerTypeSelect_' . $key]);
                     $stmt->bindIntValue('answerType', $requestData['answerType_' . $key]);
-                    $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
-                    $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
+                    $stmt->bindIntValue('normalNet', $requestData['shiiresakiNormalNet_' . $key]);
+                    $stmt->bindIntValue('conditionAmount', $requestData['shiiresakiConditionAmount_' . $key]);
+                    $stmt->bindIntValue('finalNet', $requestData['shiiresakiFinalNet_' . $key]);
+                    $stmt->bindStrValue('beginDate', $requestData['shiiresakiBeginDate_' . $key]);
+                    $stmt->bindStrValue('comment', $requestData['shiiresakiComment_' . $key]);
+                    $stmt->bindIntValue('applicationNo', $requestData['applicationNo_' . $key]);
+                    $stmt->bindIntValue('subNo', $requestData['subNo_' . $key]);
                     //更新処理
                     $stmt->executeSql();
                 }
@@ -433,11 +513,39 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [申請No]
+ [行番号]
+,[選択フラグ]
+,[申請No]
+,[枝番]
+,[得意先コード]
 ,[得意先名]
+,[商品コード]
 ,[商品名]
+,[ステータスCD]
+,[依頼日]
+,[入数]
+,[通常NET]
+,[条件額]
+,[最終NET]
+,[通常NET入力可否フラグ]
+,[条件額入力可否フラグ]
+,[最終NET入力可否フラグ]
+,[開始日]
+,[終了日]
+,[継続区分]
+,[仕入先提示_通常NET]
+,[仕入先提示_条件額]
+,[仕入先提示_最終NET]
+,[仕入先提示_開始日]
+,[仕入先提示_終了日]
+,[コメント]
+,[仕入先提示_コメント]
 ,[企業名称]
-,[行番号]
+,[店舗名称]
+,[仕入先名称]
+,[仕入先担当者]
+,[企業担当者]
+,[回答区分]
  FROM [WTM_得意先特別条件承認確認] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -493,7 +601,7 @@ SQL;
     }
     //endregion
 
-    //region updateメソッドでの利用を想定したサンプルメソッド
+    //region updateメソッドでの利用を想定したメソッド
     /**
      * [T_WF_得意先特別条件情報]の排他チェック。
      *
@@ -571,7 +679,7 @@ SQL;
      * @return array 設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSettingList(array $requestData): array
+    public function selectHistoryList(array $requestData): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -660,7 +768,7 @@ SQL;
     }
     //endregion
 
-    //region kickExePreviewOrDownloadメソッドでの利用を想定したサンプルメソッド
+    //region kickExePreviewOrDownloadメソッドでの利用を想定したメソッド
     /**
      * 検索条件指定による[W_抽出条件][W_バッチ連携抽出条件_選択店舗]登録処理。
      *
@@ -1095,7 +1203,7 @@ SQL;
     }
     //endregion
 
-    //region waitPreviewOrDownloadメソッドでの利用を想定したサンプルメソッド
+    //region waitPreviewOrDownloadメソッドでの利用を想定したメソッド
     /**
      * [L_得意先特別条件ログF].[処理ｽﾃｰﾀｽ] の取得処理。
      *
@@ -1150,7 +1258,7 @@ SQL;
     }
     //endregion
 
-    //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
+    //region loadHistoryLayerメソッドでの利用を想定したメソッド
     /**
      * ダウンロード実行履歴の取得。
      *

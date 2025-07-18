@@ -73,11 +73,6 @@ input[type="checkbox"] {
 
 /*region loadMeisai用 */
 
-#paginationArea_loadMeisai {
-    width: 1000px;
-}
-
-
 div.cell-background-color {
     width: 100%;
     height: auto;
@@ -107,10 +102,12 @@ div.cell-background-color > div > span.background-color-red:before {
 
 #bulkSetAnswer {
     margin-left: 20px;
+    align-items: center;
 }
 
 #bulkSetAnswerType {
     margin-left: 5px;
+    width: 80px;
 }
 
 #loadMeisai_bulkSetAnswerTypeBtn {
@@ -126,8 +123,74 @@ div.cell-background-color > div > span.background-color-red:before {
     text-align: center;
 }
 
+#detailTable_loadMeisai tbody tr td.answer-type-select {
+    width: 25px;
+}
+
+#detailTable_loadMeisai tbody tr td.application-no {
+    width: 150px;
+}
+
+#detailTable_loadMeisai tbody tr td.status {
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.requested-date {
+    width: 100px;
+}
+
 #detailTable_loadMeisai tbody tr td.answer-type {
-    width: 54px;
+    width: 50px;
+}
+
+#detailTable_loadMeisai tbody tr td.response-date {
+    width: 100px;
+}
+
+#detailTable_loadMeisai tbody tr td.regular-client-name {
+    width: 300px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.irisu,
+#detailTable_loadMeisai tbody tr td.normal-net,
+#detailTable_loadMeisai tbody tr td.condition-amount,
+#detailTable_loadMeisai tbody tr td.final-net,
+#detailTable_loadMeisai tbody tr td.shiiresaki-normal-net,
+#detailTable_loadMeisai tbody tr td.shiiresaki-condition-amount,
+#detailTable_loadMeisai tbody tr td.shiiresaki-final-net,
+#detailTable_loadMeisai tbody tr td.period-months {
+    width: 60px;
+    text-align: right;
+}
+
+#detailTable_loadMeisai tbody tr td.product-name {
+    width: 400px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.continuation-distinction {
+    width: 60px;
+}
+
+#detailTable_loadMeisai tbody tr td.begin-date,
+#detailTable_loadMeisai tbody tr td.end-date,
+#detailTable_loadMeisai tbody tr td.shiiresaki-begin-date,
+#detailTable_loadMeisai tbody tr td.shiiresaki-end-date {
+    width: 100px;
+}
+
+#detailTable_loadMeisai tbody tr td.comment,
+#detailTable_loadMeisai tbody tr td.shiiresaki-comment {
+    width: 250px;
+    text-align: left;
+}
+
+#detailTable_loadMeisai tbody tr td.kigyo-name,
+#detailTable_loadMeisai tbody tr td.tenpo-name,
+#detailTable_loadMeisai tbody tr td.representative {
+    width: 200px;
+    text-align: left;
 }
 
 /*endregion*/
