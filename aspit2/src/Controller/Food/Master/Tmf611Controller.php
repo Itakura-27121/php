@@ -1870,6 +1870,11 @@ class Tmf611Controller extends BaseAspitMasterController
                     $this->logger->debug('Tmf611Controller->insert：登録処理：ＦＣ店舗設定なし間の異動：[' . $tenpoOwner['旧店舗CD'] . '] → [' . $tenpoOwner['新店舗CD'] . ']');
                 }
             }
+            if (array_key_exists('newTenpoStartDate', $requestData) && $requestData['newTenpoStartDate'] !== '0' && trim($requestData['newTenpoStartDate']) !== '') {
+                if (!array_key_exists('newTenpo', $requestData) || $requestData['newTenpo'] == '0') {
+                    throw new AspitException($this->getMessage(CODE_SQL_DUPLICATE_KEY));
+                }
+            }
         } catch (AspitNoRecordException $e) {
             return $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '店舗');
         }
