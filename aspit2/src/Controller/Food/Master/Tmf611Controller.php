@@ -54,11 +54,12 @@ use Cake\Http\Response;
  * @version  Rev 24.3.27  V2A9-980 従業員マスタ 勤務承認設定の複写仕様変更 (s-1299) by 鶴丸
  * @version  Rev 24.7.1   V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  * @version  Rev 25.4.4   V2A9-1100 所属店舗変更時の注意喚起対応（s-1356） by 山下
+ * @version  Rev 25.7.23  V2A9-1248 従業員マスタ新店舗チェック追加（help-13904） by 藤原
  */
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '25.4.4';
+    const REVISION = '25.7.24';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -1848,7 +1849,7 @@ class Tmf611Controller extends BaseAspitMasterController
      *
      * @param array $requestData
      * @param array $criteria
-     * @return string
+     * @return string 正常終了:空文字、異常終了:エラーメッセージ
      * @throws AspitException DBエラー発生時
      */
     private function checkForUpdateShainMaster(array $requestData, array $criteria): string
@@ -1870,9 +1871,10 @@ class Tmf611Controller extends BaseAspitMasterController
                     $this->logger->debug('Tmf611Controller->insert：登録処理：ＦＣ店舗設定なし間の異動：[' . $tenpoOwner['旧店舗CD'] . '] → [' . $tenpoOwner['新店舗CD'] . ']');
                 }
             }
-            if (array_key_exists('newTenpoStartDate', $requestData) && $requestData['newTenpoStartDate'] !== '0' && trim($requestData['newTenpoStartDate']) !== '') {
+            $requestData += ['newTenpoStartDate' => ''];
+            if (!empty($requestData['newTenpoStartDate'])) {
                 if (!array_key_exists('newTenpo', $requestData) || $requestData['newTenpo'] == '0') {
-                    throw new AspitException($this->getMessage(CODE_SQL_DUPLICATE_KEY));
+                    return $this->getMessage(CODE_DB_ERROR);
                 }
             }
         } catch (AspitNoRecordException $e) {
