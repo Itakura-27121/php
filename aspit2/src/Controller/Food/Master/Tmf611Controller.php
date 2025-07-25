@@ -1858,7 +1858,8 @@ class Tmf611Controller extends BaseAspitMasterController
         $resultMessage = '';
 
         try {
-            if (array_key_exists('newTenpo', $requestData) && $requestData['newTenpo'] !== '0') {
+            $requestData += ['newTenpoStartDate' => '', 'newTenpo' => '0'];
+            if (!empty($requestData['newTenpo']) && $requestData['newTenpo'] !== '0') {
                 //異動チェック
                 $tenpoOwner = $dao->selectTenpoOwner($criteria['kigyoCode'], substr($requestData['tenpo'], -4), substr($requestData['newTenpo'], -4));
                 if ($tenpoOwner['旧店舗ＦＣ店舗設定'] === '1' || $tenpoOwner['新店舗ＦＣ店舗設定'] === '1') {
@@ -1871,9 +1872,8 @@ class Tmf611Controller extends BaseAspitMasterController
                     $this->logger->debug('Tmf611Controller->insert：登録処理：ＦＣ店舗設定なし間の異動：[' . $tenpoOwner['旧店舗CD'] . '] → [' . $tenpoOwner['新店舗CD'] . ']');
                 }
             }
-            $requestData += ['newTenpoStartDate' => ''];
             if (!empty($requestData['newTenpoStartDate'])) {
-                if (!array_key_exists('newTenpo', $requestData) || $requestData['newTenpo'] == '0') {
+                if (empty($requestData['newTenpo']) || $requestData['newTenpo'] == '0') {
                     return $this->getMessage(CODE_DB_ERROR);
                 }
             }
