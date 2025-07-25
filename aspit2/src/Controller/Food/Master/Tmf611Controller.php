@@ -59,7 +59,7 @@ use Cake\Http\Response;
 class Tmf611Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '25.7.24';
+    const REVISION = '25.7.23';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -1859,7 +1859,7 @@ class Tmf611Controller extends BaseAspitMasterController
 
         try {
             $requestData += ['newTenpoStartDate' => '', 'newTenpo' => '0'];
-            if (!empty($requestData['newTenpo']) && $requestData['newTenpo'] !== '0') {
+            if (!empty($requestData['newTenpo'])) {
                 //異動チェック
                 $tenpoOwner = $dao->selectTenpoOwner($criteria['kigyoCode'], substr($requestData['tenpo'], -4), substr($requestData['newTenpo'], -4));
                 if ($tenpoOwner['旧店舗ＦＣ店舗設定'] === '1' || $tenpoOwner['新店舗ＦＣ店舗設定'] === '1') {
@@ -1873,7 +1873,7 @@ class Tmf611Controller extends BaseAspitMasterController
                 }
             }
             if (!empty($requestData['newTenpoStartDate'])) {
-                if (empty($requestData['newTenpo']) || $requestData['newTenpo'] == '0') {
+                if (empty($requestData['newTenpo'])) {
                     return $this->getMessage(CODE_DB_ERROR);
                 }
             }
