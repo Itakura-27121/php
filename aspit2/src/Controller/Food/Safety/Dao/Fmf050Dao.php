@@ -29,6 +29,7 @@ use App\Controller\Food\Safety\Fmf050Controller;
  * @version  Rev 23.8.10  V2A9-98 食の安心情報サービス リニューアル 新規作成 by 村山
  * @version  Rev 25.3.14  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 鈴木隆士
  * @version  Rev 25.6.13  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 伊藤
+ * @version  Rev 25.7.28  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑 
  */
 class Fmf050Dao extends BaseAspitFoodDao
 {
@@ -86,11 +87,11 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        $stmt->bindIntValue('logonUserType', $aspitSession->logonUserType());
+        $stmt->bindIntValue('logonUserType', $this->getAspitSession()->workUserType());
         $stmt->bindIntValue('settingKubun', $settingKubun);
         try {
             $data = $stmt->selectArrayData();
-            if (count($data) > 0 && $aspitSession->logonUserType() !== UserType::MAKER) {
+            if (count($data) > 0 && $this->getAspitSession()->workUserType() !== UserType::MAKER) {
                 $result = array_column($data, '未確認商品通知期間', '設定区分');
                 $notificationPeriod = $result[$settingKubun] ?? $result[0];
                 if ($month > $notificationPeriod) {
