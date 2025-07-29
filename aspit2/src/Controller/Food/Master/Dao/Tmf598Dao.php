@@ -527,7 +527,7 @@ SQL;
         }
         $stmt->bindBoolValue('addPattern', ($dataList['addPattern'] === '1'));
         $stmt->bindBoolValue('workRate', ($dataList['workRate'] === '1'));
-        $stmt->bindStrValue('addKubun', $dataList['addKubun']);
+        $stmt->bindIntValue('addKubun', $dataList['addKubun']);
         return $stmt;
     }
 
