@@ -23,7 +23,7 @@
  *
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
- * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
+ * @version Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 const CODE_ERROR_NOT_USE_AUTO_ADD = 1;
 
@@ -78,7 +78,6 @@ const KIGYO_SETTING_KUBUN_COMMON = "1";
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} 後続の表示初期処理を呼び出さずに中断する場合はfalseを返却
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function afOnloadOnce() { // jshint ignore:line
 
@@ -230,7 +229,6 @@ function afOnloadOnce() { // jshint ignore:line
  * ★共通定義の画面上書き★
  *
  * @param vResetFlg リセット時のみtrue
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asInitialize(vResetFlg) {
 
@@ -255,7 +253,6 @@ function asInitialize(vResetFlg) {
  * ★共通定義の画面上書きのため、「jshint ignore:line」★
  *
  * @returns {boolean} ページ移動する場合true、false時は中断
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
@@ -274,7 +271,6 @@ function afConfirmForPageClosing() { // jshint ignore:line
  *
  * @param vLayerLevel レイヤ階層値。１～３。
  * @returns {boolean} レイヤを非表示にする場合true、false時は中断
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
     return true;
@@ -290,7 +286,6 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asShowMainMessage(vMessage) {
     $("#messageText").html(aspit.lfToBr(vMessage));
@@ -300,7 +295,6 @@ function asShowMainMessage(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asHideMainMessage() {
     $("#messageText").empty();
@@ -311,7 +305,6 @@ function asHideMainMessage() {
  * メッセージ表示ブロックに指定メッセージを表示する。
  *
  * @param vMessage 指定メッセージ
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asShowMainMessage_loadLayerPaidHolidayPatternSetting(vMessage) {
     $("#messageText_loadLayerPaidHolidayPatternSetting").html(aspit.lfToBr(vMessage));
@@ -321,7 +314,6 @@ function asShowMainMessage_loadLayerPaidHolidayPatternSetting(vMessage) {
 /**
  * メッセージ表示ブロックを非表示にする。
  *
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asHideMainMessage_loadLayerPaidHolidayPatternSetting() {
     $("#messageText_loadLayerPaidHolidayPatternSetting").empty();
@@ -335,7 +327,6 @@ function asHideMainMessage_loadLayerPaidHolidayPatternSetting() {
 /**
  * loadPaidHolidayAddPatternMeisaiボタン押下時処理。
  *
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function asOnClick_loadPaidHolidayAddPatternMeisai() {
     asHideMainMessage();
@@ -348,7 +339,6 @@ function asOnClick_loadPaidHolidayAddPatternMeisai() {
  * 検索実行処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadPaidHolidayAddPatternMeisai(vData) {
     //処理待ち画像表示
@@ -374,7 +364,6 @@ function as_loadPaidHolidayAddPatternMeisai(vData) {
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadPaidHolidayAddPatternMeisai_success(responseText, textStatus, jqXHR) {
     switch ($("#resultCode_loadPaidHolidayAddPatternMeisai").val() - 0) {
@@ -405,7 +394,6 @@ function as_loadPaidHolidayAddPatternMeisai_success(responseText, textStatus, jq
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadPaidHolidayAddPatternMeisai_error(responseText, textStatus, jqXHR) {
     //Ajaxエラー
@@ -418,7 +406,6 @@ function as_loadPaidHolidayAddPatternMeisai_error(responseText, textStatus, jqXH
  * @param responseText レスポンステキスト
  * @param textStatus ステータス
  * @param jqXHR jQuery XHRオブジェクト
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadPaidHolidayAddPatternMeisai_complete(responseText, textStatus, jqXHR) {
     //処理待ち画像非表示化
@@ -433,7 +420,6 @@ function as_loadPaidHolidayAddPatternMeisai_complete(responseText, textStatus, j
  * レイヤ表示処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  */
 function as_loadLayerPaidHolidayPatternSetting(vData) {
     const xLayerLevel = 1;
@@ -484,7 +470,6 @@ function as_loadLayerPaidHolidayPatternSetting(vData) {
 /**
  * 登録前処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function preUpdateProcess() {
 
@@ -523,8 +508,6 @@ function preUpdateProcess() {
 /**
  * 更新時入力チェック。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
- * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 function afValidateUpdate() {
     const xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
@@ -682,7 +665,6 @@ function afGetEmptyWorkDaysFrom() {
  * 登録処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_updatePaidHolidayPattern(vData) {
     //処理待ち画像表示
@@ -718,7 +700,6 @@ function as_updatePaidHolidayPattern(vData) {
 /**
  * 削除前処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function preDeleteProcess() {
     //一番上にスクロールさせる
@@ -740,7 +721,6 @@ function preDeleteProcess() {
  * 削除処理。
  *
  * @param vData 送信データ配列（name,valueを持ったオブジェクトの配列）
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function as_deletePaidHolidayPattern(vData) {
     //処理待ち画像表示
@@ -776,7 +756,6 @@ function as_deletePaidHolidayPattern(vData) {
 /**
  * [初回付与日区分]変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeFirstAddDayKubun() {
     const xOtherAddDayKubun1 = $("#divOtherAddDayKubun-1");
@@ -813,7 +792,6 @@ function changeFirstAddDayKubun() {
 /**
  * [２回目以降付与日]変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeOtherAddDayKubun() {
     const xBaseDate_Month = $("#otherAddDayKubun-baseDateMonth");
@@ -838,7 +816,6 @@ function changeOtherAddDayKubun() {
 /**
  * [企業設定区分]変更時処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function changeKigyoSettingKubun() {
     const xKigyoSettingKubun = $("[name=kigyoSettingKubun]:checked").val();
@@ -907,7 +884,6 @@ function asChangeWorkDaysFrom(vRangeNum) {
 /**
  * 遷移前メッセージ表示処理。
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function movePageProcessMessage() {
     if (isModified_meisaiForm) {
@@ -930,7 +906,6 @@ function movePageProcessMessage() {
  *               7:所定時間所定日数
  *               8:有休ﾊﾟﾀｰﾝ設定
  *
- * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
  */
 function movePageProcess(vMode) {
     if (!movePageProcessMessage()) {
