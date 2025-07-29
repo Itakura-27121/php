@@ -13,7 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $automaticSelectionList
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
- * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
+ * @version  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 ?>
 <div class="layer-search">
@@ -119,10 +119,12 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="7">
                         <?php
-                        if ($requestData['自動選択ﾌﾗｸﾞ'] == '0') {
+                        if (empty($requestData['自動選択ﾌﾗｸﾞ'])) {
                             $initialValue = '0';
+                        } else if ($requestData['自動選択区分'] == 1) {
+                            $initialValue = '1-1';
                         } else {
-                            $initialValue = $requestData['自動選択区分'];
+                            $initialValue = '1-2';
                         }
                         ?>
                         <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1-1' => '自動選択(所定労働日数から判断)', '1-2' => '自動選択(実績労働日数から判断)'], ['val' => $initialValue]); ?>
@@ -137,7 +139,7 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="7">
                         <label><?= $this->AspitFood->checkbox('workRate', ['checked' => $requestData['出勤率加味ﾌﾗｸﾞ']]); ?>
-                            出勤率が8割に満たない場合、有休を付与しない</label><br>
+                            出勤率が８割に満たない場合、有休を付与しない</label><br>
                         ※入力値での付与・自動選択(所定労働日数から判断)の場合は、前期の所定労働日数も登録してください
                     </td>
                 </tr>

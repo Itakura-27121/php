@@ -28,7 +28,7 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
- * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
+ * @version  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 class Tmf598Controller extends BaseAspitMasterController
 {
@@ -232,6 +232,7 @@ class Tmf598Controller extends BaseAspitMasterController
                 $requestData['企業設定区分対象'] = '';
                 $requestData['自動選択ﾌﾗｸﾞ'] = $meisaiFormData['addPattern'];
                 $requestData['出勤率加味ﾌﾗｸﾞ'] = $meisaiFormData['workRate'];
+                $requestData['自動選択区分'] = $meisaiFormData['addKubun'];
             } else {
                 $requestData = $dao->selectPaidHolidayAddPattern($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun']);
                 $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($meisaiFormData['patternCode'], $meisaiFormData['kigyoSettingKubun'], $requestData['自動選択ﾌﾗｸﾞ']);
@@ -296,6 +297,7 @@ class Tmf598Controller extends BaseAspitMasterController
         switch ($updateDataList['addPattern']) {
             case '0':
                 $updateDataList['addPattern'] = '0';
+                $updateDataList['addKubun'] = '1';
                 break;
             case '1-1':
                 $updateDataList['addPattern'] = '1';

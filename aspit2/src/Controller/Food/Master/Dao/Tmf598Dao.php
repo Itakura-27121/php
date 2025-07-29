@@ -22,7 +22,7 @@ use App\Common\Item\AspitItem;
  * @category DataAccessObject
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
- * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
+ * @version  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 class Tmf598Dao extends BaseAspitFoodDao
 {
@@ -98,6 +98,7 @@ SELECT
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[出勤率加味ﾌﾗｸﾞ]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[ﾕｰｻﾞID]
   , [M_有休管理ﾊﾟﾀｰﾝ設定].[更新日付]
+  , [M_有休管理ﾊﾟﾀｰﾝ設定].[自動選択区分]
 FROM [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
 WHERE [M_有休管理ﾊﾟﾀｰﾝ設定].企業CD = :kigyoCode
 ORDER BY [M_有休管理ﾊﾟﾀｰﾝ設定].[有給ﾊﾟﾀｰﾝCD]
@@ -158,6 +159,7 @@ SELECT
   , ISNULL(NULLIF([M_有休管理ﾊﾟﾀｰﾝ設定].[付与日数7], 0), 20) AS 付与日数7
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[自動選択ﾌﾗｸﾞ], 0) AS 自動選択ﾌﾗｸﾞ
   , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[出勤率加味ﾌﾗｸﾞ], 0) AS 出勤率加味ﾌﾗｸﾞ
+  , ISNULL([M_有休管理ﾊﾟﾀｰﾝ設定].[自動選択区分],1) AS 自動選択区分
 FROM [M_企業] WITH(NOLOCK)
 LEFT JOIN [M_有休管理ﾊﾟﾀｰﾝ設定] WITH(NOLOCK)
   ON [M_有休管理ﾊﾟﾀｰﾝ設定].[企業CD] = [M_企業].[企業CD]
@@ -401,6 +403,7 @@ SET
   , [出勤率加味ﾌﾗｸﾞ] = :workRate
   , [ﾕｰｻﾞID] = :userId
   , [更新日付] = :updateDatetime
+  , [自動選択区分] = :addKubun
 WHERE
   [企業CD] = :kigyoCode
   AND [有給ﾊﾟﾀｰﾝCD] = :patternCode
@@ -524,6 +527,7 @@ SQL;
         }
         $stmt->bindBoolValue('addPattern', ($dataList['addPattern'] === '1'));
         $stmt->bindBoolValue('workRate', ($dataList['workRate'] === '1'));
+        $stmt->bindStrValue('addKubun', $dataList['addKubun']);
         return $stmt;
     }
 
