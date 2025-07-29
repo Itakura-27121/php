@@ -125,7 +125,7 @@ use App\View\AspitFoodView;
                             $initialValue = $requestData['自動選択区分'];
                         }
                         ?>
-                        <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1-1' => '自動選択(所定労働日数から判断)', '1-2' => '自動選択(実績労働から判断)'], ['val' => $initialValue]); ?>
+                        <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1-1' => '自動選択(所定労働日数から判断)', '1-2' => '自動選択(実績労働日数から判断)'], ['val' => $initialValue]); ?>
                     </td>
                 </tr>
                 <tr>
