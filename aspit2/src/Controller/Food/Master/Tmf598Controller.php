@@ -28,11 +28,12 @@ use Cake\Http\Response;
  * @category Controller
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 class Tmf598Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.1.26';
+    const REVISION = '25.7.28';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
 
@@ -213,7 +214,7 @@ class Tmf598Controller extends BaseAspitMasterController
                     $automaticSelectionList = $dao->selectPaidHolidayAddPatternAutomaticSelection($initialPatternCode, $initialKigyoSettingKubun, '0');
                 } else {
                     foreach (range(1, 5) as $rangeNum) {
-                        $automaticSelectionList[$rangeNum]['所定労働日数From'] = $meisaiFormData["workDaysFrom-range$rangeNum"];
+                        $automaticSelectionList[$rangeNum]['労働日数From'] = $meisaiFormData["workDaysFrom-range$rangeNum"];
                         foreach (range(1, 7) as $idx) {
                             $automaticSelectionList[$rangeNum]["付与日数$idx"] = $meisaiFormData["addDayCount-range$rangeNum-$idx"];
                         }
@@ -291,6 +292,19 @@ class Tmf598Controller extends BaseAspitMasterController
         if ($updateDataList['kigyoSettingKubun'] !== '1') {
             $updateDataList['patternCode'] = '-2';
             $updateDataList['patternName'] = '企業基本設定';
+        }
+        switch ($updateDataList['addPattern']) {
+            case '0':
+                $updateDataList['addPattern'] = '0';
+                break;
+            case '1-1':
+                $updateDataList['addPattern'] = '1';
+                $updateDataList['addKubun'] = '1';
+                break;
+            case '1-2':
+                $updateDataList['addPattern'] = '1';
+                $updateDataList['addKubun'] = '2';
+                break;
         }
 
         try {

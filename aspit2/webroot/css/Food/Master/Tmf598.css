@@ -143,6 +143,10 @@
     width: 650px;
 }
 
+#description_attendanceScore {
+    width: 650px;
+}
+
 .label-work-days {
     width: 95px;
     text-align: center;
