@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $automaticSelectionList
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 ?>
 <div class="layer-search">
@@ -117,8 +118,27 @@ use App\View\AspitFoodView;
                         </label>
                     </td>
                     <td colspan="7">
-                        <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1' => '所定労働日数より自動選択'], ['val' => $requestData['自動選択ﾌﾗｸﾞ']]); ?>
-                        <label><?= $this->AspitFood->checkbox('workRate', ['checked' => $requestData['出勤率加味ﾌﾗｸﾞ']]); ?>出勤率を加味する(８割)</label>
+                        <?php
+                        if ($requestData['自動選択ﾌﾗｸﾞ'] == '0') {
+                            $initialValue = '0';
+                        } else {
+                            $initialValue = $requestData['自動選択区分'];
+                        }
+                        ?>
+                        <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1-1' => '自動選択(所定労働日数から判断)', '1-2' => '自動選択(実績労働日数から判断)'], ['val' => $initialValue]); ?>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="table-cell-center base-color">
+                        <label class="description">
+                            出勤率加味
+                            <input type="hidden" class="id" value="description_attendanceScore">
+                        </label>
+                    </td>
+                    <td colspan="7">
+                        <label><?= $this->AspitFood->checkbox('workRate', ['checked' => $requestData['出勤率加味ﾌﾗｸﾞ']]); ?>
+                            出勤率が8割に満たない場合、有休を付与しない</label><br>
+                        ※入力値での付与・自動選択(所定労働日数から判断)の場合は、前期の所定労働日数も登録してください
                     </td>
                 </tr>
                 <tr>
@@ -129,7 +149,7 @@ use App\View\AspitFoodView;
                         入力値での付与
                     </td>
                     <td colspan="5" class="table-cell-center base-color">
-                        所定労働日数より自動選択
+                        自動選択
                     </td>
                 </tr>
                 <tr>
@@ -139,7 +159,7 @@ use App\View\AspitFoodView;
                             <?= $this->AspitFood->text("workDaysFrom-range$rangeNum", 3,
                                 ['class'          => 'numeric-3 work-days-from',
                                  'data-range-num' => $rangeNum,
-                                 'value'          => ($rangeNum === 1 || $automaticSelectionList[$rangeNum]['所定労働日数From']) ? $automaticSelectionList[$rangeNum]['所定労働日数From'] : '']); ?>
+                                 'value'          => ($rangeNum === 1 || $automaticSelectionList[$rangeNum]['労働日数From']) ? $automaticSelectionList[$rangeNum]['労働日数From'] : '']); ?>
                             日～<span id="workDaysTo-range<?= $rangeNum ?>"></span>
                         </td>
                     <?php endforeach; ?>

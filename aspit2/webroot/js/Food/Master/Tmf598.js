@@ -23,6 +23,7 @@
  *
  * @version Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 const CODE_ERROR_NOT_USE_AUTO_ADD = 1;
 
@@ -498,7 +499,7 @@ function preUpdateProcess() {
     let xUpdateConfirmMessage;
     const xEmptyWorkDaysFrom = afGetEmptyWorkDaysFrom();
     if ($("[name=addPattern]:checked").val() === "1" && xEmptyWorkDaysFrom > 0) {
-        xUpdateConfirmMessage = "所定労働日数が未入力の場合は登録されませんがよろしいですか？";
+        xUpdateConfirmMessage = "労働日数が未入力の場合は登録されませんがよろしいですか？";
     } else {
         xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
     }
@@ -523,6 +524,7 @@ function preUpdateProcess() {
  * 更新時入力チェック。
  *
  * @version Rev 18.8.9   No.17_088 勤怠大改修PJ_2次 新規作成 by 力久
+ * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 function afValidateUpdate() {
     const xMode = $("#mode_loadLayerPaidHolidayPatternSetting").val();
@@ -594,24 +596,24 @@ function afValidateUpdate() {
         }
     }
 
-    //所定労働日数From
+    //労働日数From
     const xAddPattern = $("[name=addPattern]:checked").val();
     if (xAddPattern === "1") {
         for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
             const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
             const $workDaysFromNextRange = $(`#workDaysFrom-range${xRangeNum + 1}`);
             if ($workDaysFrom.val() === "" && $workDaysFromNextRange.val() !== "") {
-                alert("所定労働日数を詰めて設定してください。");
+                alert("労働日数を詰めて設定してください。");
                 aspit.setFocus($workDaysFrom);
                 return false;
             }
             if (xRangeNum === 1) {
-                if (!aspit.validateNotEmpty($workDaysFrom, "所定労働日数")) {
+                if (!aspit.validateNotEmpty($workDaysFrom, "労働日数")) {
                     return false;
                 }
             }
             if ($workDaysFromNextRange.val() !== "" && $workDaysFrom.val() - 0 >= $workDaysFromNextRange.val() - 0) {
-                alert("所定労働日数を左から昇順に入力してください。");
+                alert("労働日数を左から昇順に入力してください。");
                 aspit.setFocus($workDaysFromNextRange);
                 return false;
             }
@@ -637,7 +639,7 @@ function afValidateUpdate() {
         }
 
     } else {
-        //所定労働日数より自動選択の方をチェックする場合
+        //労働日数より自動選択の方をチェックする場合
         for (let xRangeNum = 1; xRangeNum <= 5; xRangeNum++) {
             const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
             for (let xIdx = 1; xIdx <= 7; xIdx++) {
@@ -659,7 +661,7 @@ function afValidateUpdate() {
 }
 
 /**
- * 所定労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲を取得。
+ * 労働日数Fromが未入力 かつ 付与日数がひとつでも入力済 である範囲を取得。
  *
  * @return int 範囲番号（存在しない場合0）
  */
@@ -875,20 +877,20 @@ function changeAddPattern() {
 }
 
 /**
- * [所定労働日数From]変更時処理。
+ * [労働日数From]変更時処理。
  *
- * @param vRangeNum 所定労働日数範囲の番号
+ * @param vRangeNum 労働日数範囲の番号
  */
 function asChangeWorkDaysFrom(vRangeNum) {
     const $workDaysFrom = $(`#workDaysFrom-range${vRangeNum}`);
     const $workDaysTo = $(`#workDaysTo-range${vRangeNum - 1}`);
     //入力チェック
-    if (!aspit.validateNumericCode0($workDaysFrom, "所定労働日数", 3)) {
+    if (!aspit.validateNumericCode0($workDaysFrom, "労働日数", 3)) {
         $workDaysFrom.val("");
         $workDaysTo.text("");
         return false;
     }
-    //ひとつ前の範囲の所定労働日数Toの表示値を変更
+    //ひとつ前の範囲の労働日数Toの表示値を変更
     if (vRangeNum > 1) {
         if ($workDaysFrom.val() === "") {
             $workDaysTo.text("");

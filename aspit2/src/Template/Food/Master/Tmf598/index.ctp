@@ -21,6 +21,7 @@ use App\View\AspitFoodView;
  * @var array         $kintaiMaster
  * @version  Rev 19.3.13  No.17_089 勤怠大改修PJ_3次（s-682） 新規作成 by 力久
  * @version  Rev 24.1.26  V2A9-276 有休管理新機能の追加（s-1106） by 松本
+ * @varsion  Rev 25.7.28  V2A9-1058 労働実績を加味した有休付与日数自動選択機能の追加（s-1121） by 藤原
  */
 ?>
 
@@ -113,14 +114,31 @@ use App\View\AspitFoodView;
     <div class="description-text">
         ■入力値での付与<br>
         　　固定で入力値の付与日数が付与されます<br>
-        ■所定労働日数より自動選択<br>
-        　　所定労働日数※により、付与日数が自動選択されます<br>
-        　　※有休取得日は労働日数に含みます<br>
-        　　初回付与：入社日～入社日 +　半年 を前年として定義します<br>
-        　　２回目以降の付与：前期付与日～(今期付与日-1日)までを前年として定義します<br>
-        ■出勤率を加味する<br>
-        　　☑をいれた場合、企業の所定日数と出勤日数から出勤率を計算します<br>
-        　　出勤率に満たない場合は、有休が付与されません<br>
+        ■自動選択(所定労働日数から判断)<br>
+        　　所定労働日数に応じて、付与日数が自動選択されます<br>
+        ■自動選択(実績労働日数から判断)<br>
+        　　実績労働日数に応じて、付与日数が自動選択されます<br>
+        　　実績労働日数は有休取得日を含みます<br>
+        　　※初回付与時は疑似的な1年分として、入社日～(入社日 + 半年 － 1日)の実績労働日数の2倍を基準に付与日数を判断します<br>
+        　　※2回目以降の付与時は、前期付与日～(今期付与日 - 1日)を判断基準の期間とします<br>
+    </div>
+</div>
+<div class="layer-description" id="description_attendanceScore">
+    <div class="flexbox-space-between">
+        <div class="title-main">「出勤率加味」の説明</div>
+        <div>
+            <div class="layer-closer-description layer-close-button text-button">
+                閉じる
+            </div>
+        </div>
+    </div>
+    <div class="description-text">
+        出勤率が8割に満たない場合に有休を付与しないようにするかの設定です<br><br>
+        出勤率は以下の計算式で求められます<br>
+        ●付与パターンが｟入力値での付与｠｟自動選択(所定労働日数から判断)｠の場合<br>
+        　→「出勤日数÷所定労働日数」<br>
+        ●付与パターンが｟自動選択(実績労働日数から判断)｠の場合<br>
+        　→「出勤日数÷実績労働日数」<br>
     </div>
 </div>
 <?php $this->end(); /*▲▲▲ 項目説明レイヤの終了 ▲▲▲*/ ?>
