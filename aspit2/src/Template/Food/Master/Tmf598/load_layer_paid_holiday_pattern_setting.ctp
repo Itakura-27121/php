@@ -119,12 +119,14 @@ use App\View\AspitFoodView;
                     </td>
                     <td colspan="7">
                         <?php
-                        if (empty($requestData['自動選択ﾌﾗｸﾞ'])) {
-                            $initialValue = '0';
-                        } else if ($requestData['自動選択区分'] == 1) {
-                            $initialValue = '1-1';
+                        if ($requestData['自動選択ﾌﾗｸﾞ']) {
+                            if ($requestData['自動選択区分'] == 1) {
+                                $initialValue = '1-1';
+                            } else {
+                                $initialValue = '1-2';
+                            }
                         } else {
-                            $initialValue = '1-2';
+                            $initialValue = '0';
                         }
                         ?>
                         <?= $this->AspitFood->radio('addPattern', ['0' => '入力値での付与', '1-1' => '自動選択(所定労働日数から判断)', '1-2' => '自動選択(実績労働日数から判断)'], ['val' => $initialValue]); ?>
