@@ -513,7 +513,7 @@ function asInitialize(vResetFlg) {
  */
 function afConfirmForPageClosing() { // jshint ignore:line
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "訂正伝票・削除履歴画面"))) {
+        if (!confirm("出力項目にチェックが入っていますが、キャンセルしてよろしいですか？")) {
             return false;
         }
     }
@@ -678,7 +678,7 @@ function asOnClick_loadMeisai() {
         return;
     }
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+        if (!confirm("出力項目にチェックが入っています。\n新たに検索実行するとそのデータがクリアされますがよろしいですか？")) {
             return;
         }
     }
@@ -808,8 +808,10 @@ function afValidate_loadMeisai() {
             break;
     }
     //仕入金額：数値チェック
-    const $kingakuFrom = $(searchForm.kingakuFrom);
-    const $kingakuTo = $(searchForm.kingakuTo);
+    let $kingakuFrom = $(searchForm.kingakuFrom);
+    let $kingakuTo = $(searchForm.kingakuTo);
+    $kingakuFrom.val(aspit.trim($kingakuFrom.val()));
+    $kingakuTo.val(aspit.trim($kingakuTo.val()));
     if (!aspit.validateNumeric($kingakuFrom, isShiiresaki ? "出荷金額(開始)" : "仕入金額(開始)", 8)) {
         return false;
     }

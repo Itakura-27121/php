@@ -201,7 +201,7 @@ class Tsr350Controller extends BaseAspitShiireController
         $requestData = $this->request->getData();
         $requestData += [
             'createDateTime' => '',
-            'protoName'      => '',
+            'eigyosho'       => $this->getAspitSession()->workBrcCode(),
         ];
         $shiiresakiNameKubun = $requestData['shiiresakiNameKubun'];
         $isShiiresaki = ($this->getAspitSession()->workUserType() == UserType::SHIIRE);

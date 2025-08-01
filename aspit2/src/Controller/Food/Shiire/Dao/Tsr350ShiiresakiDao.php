@@ -266,15 +266,19 @@ SQL;
                 break;
         }
 
+        //--------------------
+        // 営業所
+        //--------------------
         if ($this->selectExistAllEigyoshoControl() || $this->selectExistHacchuGroup()) {
             //セレクトボックスが存在する場合のみ
-            //--------------------
-            // 営業所
-            //--------------------
             if ($criteria['eigyosho'] != "9999") {
                 $sql .= ' AND [V_HF].[営業所CD] = :eigyoshoCode ';
                 $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
             }
+        } else {
+            //セレクトボックスが存在しない場合、または、営業所ログオン
+            $sql .= ' AND [V_HF].[営業所CD] = :eigyoshoCode ';
+            $parameterInfoList->addIntValue('eigyoshoCode', $criteria['eigyosho']);
         }
 
         //--------------------
