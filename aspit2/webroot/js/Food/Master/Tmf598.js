@@ -483,7 +483,7 @@ function preUpdateProcess() {
 
     let xUpdateConfirmMessage;
     const xEmptyWorkDaysFrom = afGetEmptyWorkDaysFrom();
-    if ($("[name=addPattern]:checked").val() === "1" && xEmptyWorkDaysFrom > 0) {
+    if ($("[name=addPattern]:checked").val() === "1-1" || $("[name=addPattern]:checked").val() === "1-2" && xEmptyWorkDaysFrom > 0) {
         xUpdateConfirmMessage = "労働日数が未入力の場合は登録されませんがよろしいですか？";
     } else {
         xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
@@ -581,7 +581,7 @@ function afValidateUpdate() {
 
     //労働日数From
     const xAddPattern = $("[name=addPattern]:checked").val();
-    if (xAddPattern === "1") {
+    if (xAddPattern === "1-1" || xAddPattern === "1-2") {
         for (let xRangeNum = 1; xRangeNum <= 4; xRangeNum++) {
             const $workDaysFrom = $(`#workDaysFrom-range${xRangeNum}`);
             const $workDaysFromNextRange = $(`#workDaysFrom-range${xRangeNum + 1}`);
