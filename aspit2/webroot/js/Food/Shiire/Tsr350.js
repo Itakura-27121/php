@@ -504,22 +504,6 @@ function asInitialize(vResetFlg) {
     aspit.closeLoadingWait();
 }
 
-/**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm("出力項目にチェックが入っていますが、キャンセルしてよろしいですか？")) {
-            return false;
-        }
-    }
-    return true;
-}
-
 
 /**
  * レイヤを非表示にする前に呼び出される処理。

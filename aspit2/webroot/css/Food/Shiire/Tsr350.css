@@ -278,6 +278,7 @@ table.header-table tbody tr td {
 tbody tr td.shohin-name {
     text-align: left;
     width: 250px;
+    white-space: nowrap;
 }
 
 tbody tr td.meisai-biko {
