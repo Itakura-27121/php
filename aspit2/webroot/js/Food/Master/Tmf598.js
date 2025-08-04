@@ -483,7 +483,7 @@ function preUpdateProcess() {
 
     let xUpdateConfirmMessage;
     const xEmptyWorkDaysFrom = afGetEmptyWorkDaysFrom();
-    if ($("[name=addPattern]:checked").val() === "1-1" || $("[name=addPattern]:checked").val() === "1-2" && xEmptyWorkDaysFrom > 0) {
+    if (($("[name=addPattern]:checked").val() === "1-1" || $("[name=addPattern]:checked").val() === "1-2") && xEmptyWorkDaysFrom > 0) {
         xUpdateConfirmMessage = "労働日数が未入力の場合は登録されませんがよろしいですか？";
     } else {
         xUpdateConfirmMessage = getAspitMessage(CODE_CONFIRM_UPDATE);
