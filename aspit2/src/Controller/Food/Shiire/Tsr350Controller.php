@@ -239,6 +239,10 @@ class Tsr350Controller extends BaseAspitShiireController
                 $resultCode = CODE_NO_RECORD;
             } else {
                 $resultCode = CODE_SUCCESSFUL;
+
+                //出力項目存在チェック
+                $this->logger->debug('Tjf040Controller->loadMeisai：明細一覧表示用ワークデータの出力項目存在チェック');
+                $requestData['existCheckFlag'] = $dao->selectExistWorkTableCheckFlag($createDateTime, $pagingData);
             }
         } catch (AspitDatabaseException|AspitNoRecordException $e) {
             $this->logger->error('Tsr350Controller->loadMeisai：ワーク操作処理エラー', $e);

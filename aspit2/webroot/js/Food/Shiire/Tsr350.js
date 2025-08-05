@@ -37,6 +37,13 @@
  */
 
 /**
+ * 明細フォームの要素定義
+ *
+ * @typedef {Object} meisaiForm
+ * @property {object} existCheckFlag
+ */
+
+/**
  * ダウンロードファイルフォームの要素定義
  *
  * @typedef {Object} downloadFileForm
@@ -393,7 +400,8 @@ function afOnloadOnce() { // jshint ignore:line
     });
     //明細部フォーム：編集フラグの有効可
     $(document).on("change", "#meisaiForm input", () => {
-        isModified_meisaiForm = true;
+        //出力項目にチェックありの場合：True、チェックが一つもない場合：False
+        isModified_meisaiForm = $(meisaiForm).find("input.is-output:checked").length > 0;
     });
 
     /*--------------------
@@ -661,9 +669,12 @@ function asOnClick_loadMeisai() {
     if (!afValidate_loadMeisai()) {
         return;
     }
-    if (isModified_meisaiForm) {
-        if (!confirm("出力項目にチェックが入っています。\n新たに検索実行するとそのデータがクリアされますがよろしいですか？")) {
-            return;
+    if ($("#meisaiForm").length) {
+        //明細表示中が前提
+        if (isModified_meisaiForm || !!$(meisaiForm.existCheckFlag).val()) {
+            if (!confirm("出力項目にチェックが入っています。\n新たに検索実行するとそのデータがクリアされますがよろしいですか？")) {
+                return;
+            }
         }
     }
     isModified_meisaiForm = false;
@@ -822,7 +833,6 @@ function afValidate_loadMeisai() {
  * @param vPaginatorName ページネーションのname（※vForm内にページネーションが無ければならない）
  */
 function asStartPagination_loadMeisai(vObj, vPaginatorName) {
-
     //検索実行
     as_loadMeisai(aspit.getFormData(meisaiForm, null, vPaginatorName));
 }
