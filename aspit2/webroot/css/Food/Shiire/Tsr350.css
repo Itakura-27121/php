@@ -67,7 +67,7 @@
 }
 
 #detailTable_loadMeisai {
-    width: 1000px;
+    width: 1200px;
     /*table.detail-table 指定*/
 }
 
@@ -76,7 +76,7 @@
 }
 
 /* 企業ユーザ・仕入先ユーザ共有 */
-#detailTable_loadMeisai tbody tr td.select-flg {
+#detailTable_loadMeisai tbody tr td.is-output {
     width: 35px;
 }
 
@@ -240,7 +240,7 @@ table.search-condition-table > tbody > tr:nth-child(2n) > td {
 
 /*region loadLayerDenpyoDetails用 */
 #layerContainer_loadLayerDenpyoDetails {
-    width: 1000px;
+    width: 1200px;
     height: auto;
     padding: 10px;
 }
@@ -275,10 +275,14 @@ table.header-table tbody tr td {
     text-align: center;
 }
 
-tbody tr td.shohin-name,
+tbody tr td.shohin-name {
+    text-align: left;
+    white-space: nowrap;
+}
+
 tbody tr td.meisai-biko {
     text-align: left;
-    width: 100px;
+    width: 150px;
 }
 
 tbody tr td.kingaku-exclude-tax,

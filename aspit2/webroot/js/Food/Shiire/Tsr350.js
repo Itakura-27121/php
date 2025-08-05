@@ -504,22 +504,6 @@ function asInitialize(vResetFlg) {
     aspit.closeLoadingWait();
 }
 
-/**
- * ページ移動前確認処理。
- *
- * ★共通定義の画面上書きのため、「jshint ignore:line」★
- *
- * @returns {boolean} ページ移動する場合true、false時は中断
- */
-function afConfirmForPageClosing() { // jshint ignore:line
-    if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_EXIT, "訂正伝票・削除履歴画面"))) {
-            return false;
-        }
-    }
-    return true;
-}
-
 
 /**
  * レイヤを非表示にする前に呼び出される処理。
@@ -678,7 +662,7 @@ function asOnClick_loadMeisai() {
         return;
     }
     if (isModified_meisaiForm) {
-        if (!confirm(getAspitMessage(CODE_CONFIRM_DISCARD_INPUT_SEARCH))) {
+        if (!confirm("出力項目にチェックが入っています。\n新たに検索実行するとそのデータがクリアされますがよろしいですか？")) {
             return;
         }
     }
@@ -807,16 +791,22 @@ function afValidate_loadMeisai() {
             $denpyoNoList.val(xArray.join("\n"));
             break;
     }
-    //仕入金額：数値チェック
-    const $kingakuFrom = $(searchForm.kingakuFrom);
-    const $kingakuTo = $(searchForm.kingakuTo);
+    //仕入金額・出荷金額：数値チェック
+    let $kingakuFrom = $(searchForm.kingakuFrom);
+    let $kingakuTo = $(searchForm.kingakuTo);
+    //前後の空白を除去
+    $kingakuFrom.val(aspit.trim($kingakuFrom.val()));
+    $kingakuTo.val(aspit.trim($kingakuTo.val()));
+    //カンマ「,」を除去
+    $kingakuFrom.val(aspit.removeComma($kingakuFrom.val()));
+    $kingakuTo.val(aspit.removeComma($kingakuTo.val()));
     if (!aspit.validateNumeric($kingakuFrom, isShiiresaki ? "出荷金額(開始)" : "仕入金額(開始)", 8)) {
         return false;
     }
     if (!aspit.validateNumeric($kingakuTo, isShiiresaki ? "出荷金額(終了)" : "仕入金額(終了)", 8)) {
         return false;
     }
-    //仕入金額：大小比較チェック
+    //仕入金額・出荷金額：大小比較チェック
     if (!aspit.validateCompareNumeric($kingakuFrom, $kingakuTo, isShiiresaki ? "出荷金額" : "仕入金額")) {
         return false;
     }
