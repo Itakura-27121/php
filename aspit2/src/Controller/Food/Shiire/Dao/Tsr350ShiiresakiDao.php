@@ -91,18 +91,22 @@ SQL;
      */
     public function selectExistAllEigyoshoControl(): bool
     {
-        //SQL構築
-        $sql = <<<SQL
+        if ($this->getAspitSession()->workBrcCode() !== '0') {
+            return false;
+        } else {
+            //SQL構築
+            $sql = <<<SQL
 SELECT *
 FROM [M_仕入先] WITH(NOLOCK)
 WHERE [仕入先CD] = :shiiresakiCode
   AND [営業所無しユーザ全営業所操作フラグ]= 1
 SQL;
-        //プリペアドステートメント
-        $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
+            //プリペアドステートメント
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
 
-        return $stmt->selectExistData();
+            return $stmt->selectExistData();
+        }
     }
 
     /**
@@ -453,6 +457,35 @@ SQL;
         $pagingData->data = $stmt->selectArrayData();
 
         return $pagingData;
+    }
+
+    /**
+     * 出力項目存在チェック処理
+     *
+     * @param string     $createDateTime 作成日時
+     * @param PagingItem $pagingData     ページネーション用
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistWorkTableCheckFlag(string $createDateTime, PagingItem $pagingData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [W_納品明細書_仕入先] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [出力] = 1
+  AND NOT ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //存在チェック
+        return $stmt->selectExistData();
     }
 
     //endregion

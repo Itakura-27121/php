@@ -513,6 +513,35 @@ SQL;
         return $pagingData;
     }
 
+    /**
+     * 出力項目存在チェック処理
+     *
+     * @param string     $createDateTime 作成日時
+     * @param PagingItem $pagingData     ページネーション用
+     * @return bool 存在する場合true
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    public function selectExistWorkTableCheckFlag(string $createDateTime, PagingItem $pagingData): bool
+    {
+        //SQL構築
+        $sql = <<<SQL
+SELECT *
+FROM [W_納品明細書_企業] WITH(NOLOCK)
+WHERE [作成日時] = :createDateTime
+  AND [AspitID] = :aspitId
+  AND [出力] = 1
+  AND NOT ([行番号] BETWEEN :rowNumberFrom AND :rowNumberTo)
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitId', $this->getAspitID());
+        $stmt->bindIntValue('rowNumberFrom', $pagingData->rowNumberFrom());
+        $stmt->bindIntValue('rowNumberTo', $pagingData->rowNumberTo());
+        //存在チェック
+        return $stmt->selectExistData();
+    }
+
     //endregion
 
     //region loadHistoryLayerメソッドでの利用を想定したサンプルメソッド
