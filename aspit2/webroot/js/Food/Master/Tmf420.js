@@ -17,6 +17,7 @@
 /*global openTmf430Form: false */
 /*global popupFormFmf020Kigyo: false */
 /*global popupFormFmf020GM: false */
+/*global FC_MODE: false */
 
 
 /**
@@ -27,6 +28,7 @@
  * @version Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version Rev 25.5.13  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
+ * @version Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 /**
@@ -85,6 +87,7 @@ var dateBaseDateTo;
 //編集フラグ
 var isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
+var dfd_kigyo;
 var dfd_shiiresaki;
 var dfd_daibunrui;
 var dfd_chubunrui;
@@ -95,6 +98,8 @@ var meisai_dfd_chubunrui = [];
 // ポップアップウィンドウ
 var windowTmf430;
 var windowFmf020;
+//FCモード定数
+let FC_SVR = 3;
 
 //region 共通定義の上書き関数
 
@@ -293,10 +298,24 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業
+    const kigyoCriteriaFactory = function () {
+        return {};
+    };
+    if ($("#kigyo").length) {
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての企業"
+        }]);
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
+    }
     //仕入先
-    var shiiresakiCriteriaFactory = function () {
+    const shiiresakiCriteriaFactory = function () {
+        const $kigyo = $("#kigyo");
         return {
-            "flagRefineOnlyKigyo": "1"
+            "flagRefineOnlyKigyo": "1",
+            "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")
         };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
@@ -304,18 +323,21 @@ function afOnloadOnce() { // jshint ignore:line
         text: "全ての仕入先"
     }]);
     //食材大分類
-    var daibunruiCriteriaFactory = function () {
-        return {"kigyoCode": 0};
+    const daibunruiCriteriaFactory = function () {
+        const $kigyo = $("#kigyo");
+        return {
+            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
+            "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")
+        };
     };
     dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
         value: "0",
         text: "全ての大分類"
     }]);
     //食材中分類
-    var $daibunrui = $("#daibunrui");
-    var chubunruiCriteriaFactory = function () {
-        var daibunruiCode = $daibunrui.val();
-        return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
+    const chubunruiCriteriaFactory = function () {
+        const $daibunrui = $("#daibunrui");
+        return {"daibunruiCode": $daibunrui.val(), "fixOnly": ($daibunrui.val() === "0")};
     };
     if ($("#chubunrui").length) {
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{
@@ -329,6 +351,16 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックス連動設定
      */
+    $(document).on("change", "#kigyo", function () {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        dfd_shiiresaki()
+            .then(dfd_daibunrui)
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    });
     $(document).on("change", "#daibunrui", function () {
         dfd_chubunrui();
     });
@@ -336,6 +368,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    //企業
+    aspit.addSearchLayer("kigyo", "#kigyoLabel", 1, "#kigyo", "pkey", "name", kigyoCriteriaFactory);
     //仕入先
     aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     // //大分類
@@ -540,11 +574,17 @@ function asInitialize(vResetFlg) {
     //タブ表示の初期化
     asInitializeTabAndItem();
     //セレクトボックス初期化処理
-    $("#shiiresaki, #daibunrui, #chubunrui").empty();
+    $("#kigyo,#shiiresaki, #daibunrui, #chubunrui").empty();
     //セレクトボックス初期化処理
     //仕入先初期化 ＆ (大分類初期化->中分類初期化)
     //->処理待ち画像非表示化
-    jQuery.when(dfd_shiiresaki(), dfd_daibunrui().done(dfd_chubunrui))
+    dfd_kigyo()
+        .then(dfd_shiiresaki)
+        .then(dfd_daibunrui)
+        .then(dfd_chubunrui)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
         .always(aspit.closeLoadingWait);
 }
 
@@ -1419,6 +1459,9 @@ function asSetNameValues() {
         }
         $shoninUserLabel.val(xShoninUser.replace(/[\n 　]/g, ""));
     }
+
+    //選択企業名
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
 
     //選択仕入先名
     var xArray = [];

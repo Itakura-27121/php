@@ -2,9 +2,9 @@
 //インポート
 use App\Common\Enum\ExtJsLib;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Master\ShokuzaiMasterShoriMode as ShoriMode;
 use App\Common\Enum\PageLimit;
-use App\Common\Utility\AspitPath;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
 use App\Controller\Food\Safety\Item\Fmf020Define;
 use App\View\AspitFoodView;
@@ -29,7 +29,7 @@ use App\View\AspitFoodView;
  * @var string        $subTitleList
  * @var string        $mainTitleHistory
  * @var string        $subTitleHistory
- * @var mixed[]       $searchFormData
+ * @var array         $searchFormData
  * @var string        $maxYear
  * @var string        $minYear
  * @var bool          $isCheckMode
@@ -40,6 +40,7 @@ use App\View\AspitFoodView;
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 //テーブルの縦横固定が必要なため、fixed_midashi.jsを利用
@@ -288,11 +289,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                         <label>食材承認担当</label>
                     </td>
                     <td class="cell-criteria-field" colspan="3">
-                        <label for="radioShoninUser-1">
-                            <input type="radio" name="radioShoninUser" value="1"
-                                   id="radioShoninUser-1" <?= $searchFormData["radioShoninUser"] === 1 ? 'checked' : ''; ?>>
-                            ログインユーザーが担当する食材のみ
-                        </label><br>
+                        <?php if ($fcmode !== FcMode::SVR): ?>
+                            <label for="radioShoninUser-1">
+                                <input type="radio" name="radioShoninUser" value="1"
+                                       id="radioShoninUser-1" <?= $searchFormData["radioShoninUser"] === 1 ? 'checked' : ''; ?>>
+                                ログインユーザーが担当する食材のみ
+                            </label><br>
+                        <?php endif; ?>
                         <label for="radioShoninUser-2">
                             <input type="radio" name="radioShoninUser" value="2"
                                    id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
@@ -304,6 +307,18 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                                    id="radioShoninUser-0" <?= $searchFormData["radioShoninUser"] === 0 ? 'checked' : ''; ?>>
                             全ての食材
                         </label>
+                    </td>
+                </tr>
+            <?php endif; ?>
+            <?php if ($fcmode === FcMode::SVR): ?>
+                <tr>
+                    <td id="kigyoLabel" class="criteria-cell-label-search">
+                        <label>企業名<?= $this->AspitFood->loupeIcon(); ?></label>
+                        <?php $this->addSearchLayerList('kigyo'); ?>
+                    </td>
+                    <td class="cell-criteria-field" colspan="3">
+                        <?= $this->AspitFood->select('kigyo', [],
+                            ['class' => 'width-full', 'multiple' => false]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -395,6 +410,8 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                     1 => '大分類',
                     2 => '大分類／中分類',
                     3 => '仕入先コード',
+                    5 => '仕入先コード、企業食材コード',
+                    6 => '仕入先コード、仕入食材コード',
                 ];
                 $historyDisplayOrderList = [
                     4 => '承認日時（降順）',
@@ -402,10 +419,16 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                     1 => '大分類',
                     2 => '大分類／中分類',
                     3 => '仕入先コード',
+                    5 => '仕入先コード、企業食材コード',
+                    6 => '仕入先コード、仕入食材コード',
                 ];
                 if (!$chubunruiExists) {
                     unset($displayOrderList[2]);
                     unset($historyDisplayOrderList[2]);
+                }
+                if ($fcmode !== FcMode::SVR) {
+                    unset($displayOrderList[5], $displayOrderList[6]);
+                    unset($historyDisplayOrderList[5], $historyDisplayOrderList[6]);
                 }
                 ?>
                 <td class="criteria-cell-label">
@@ -428,11 +451,13 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         </table>
     </div>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->hidden('searchType', ['val' => $searchFormData["searchType"]]); ?>
 <?= $this->AspitFood->hidden('checkMode', ['val' => $isCheckMode ? 1 : 0]); ?>
 <?php if ($kigyoMasterSetting['食材承認ルート設定使用段階'] > '0'): ?>
     <?= $this->AspitFood->hidden("shoninUserLabel") ?>
 <?php endif; ?>
+<?= $this->AspitFood->hidden("kigyoName") ?>
 <?= $this->AspitFood->hidden("shiiresakiName") ?>
 <?= $this->AspitFood->hidden("daibunruiName") ?>
 <?php if ($chubunruiExists): ?>
@@ -481,7 +506,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf020Kigyo', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?php /* 商品は参照のみ */ ?>
-<input type="hidden" name="mode" value="<?=Fmf020Define::MODE_REFER?>">
+<input type="hidden" name="mode" value="<?= Fmf020Define::MODE_REFER ?>">
 <input type="hidden" name="kigyoCode">
 <input type="hidden" name="makerCode">
 <input type="hidden" name="makerPrivateCode">
@@ -495,7 +520,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'popupFormFmf020GM', 'type' => 'post', 'target' => 'windowFmf020', 'url' => $this->Url->build(['controller' => 'fmf020', 'prefix' => 'food/safety', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <?php /* 商品は参照のみ */ ?>
-<input type="hidden" name="mode" value="<?=Fmf020Define::MODE_REFER?>">
+<input type="hidden" name="mode" value="<?= Fmf020Define::MODE_REFER ?>">
 <input type="hidden" name="gyoshaCode">
 <input type="hidden" name="makerCode">
 <input type="hidden" name="makerPrivateCode">

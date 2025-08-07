@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\DateTimeUtility;
@@ -19,8 +20,10 @@ use App\View\AspitFoodView;
  * @var bool          $isCheckMode
  * @var bool          $maxTankaNum
  * @var bool          $chubunruiExists
+ * @var string        $fcmode
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 /**
@@ -164,6 +167,10 @@ $fixedHead = 'rows: ' . ($maxTankaNum >= 2 ? 2 : 1) . '; cols: 1; body-header-id
                     <td>承認ｽﾃｰﾀｽ</td>
                     <td>承認ﾙｰﾄ</td>
                 <?php endif; ?>
+                <?php if ($fcmode === FcMode::SVR): ?>
+                    <td>企業ｺｰﾄﾞ</td>
+                    <td>企業名称</td>
+                <?php endif; ?>
                 <td>企業食材ｺｰﾄﾞ</td>
                 <td>企業食材名</td>
                 <td>仕入先ｺｰﾄﾞ</td>
@@ -220,7 +227,7 @@ $fixedHead = 'rows: ' . ($maxTankaNum >= 2 ? 2 : 1) . '; cols: 1; body-header-id
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <tr>
                     <td class="table-cell-center">
-                        <?= $dateTime_format($row['承認日時'] ); ?>
+                        <?= $dateTime_format($row['承認日時']); ?>
                     </td>
                     <td class="table-cell-left">
                         <?= h($row['承認ID']); ?>
@@ -235,6 +242,16 @@ $fixedHead = 'rows: ' . ($maxTankaNum >= 2 ? 2 : 1) . '; cols: 1; body-header-id
                         <td class="table-cell-left">
                             <?= h($row['食材承認ﾙｰﾄ名']); ?>
 
+                        </td>
+                    <?php endif; ?>
+                    <?php if ($fcmode === FcMode::SVR): ?>
+                        <?php /*TODO WM_食材承認履歴に企業CD*/ ?>
+                        <td class="table-cell-left">
+                            <?= h($row['企業CD']); ?>
+                        </td>
+                        <?php /*TODO WM_食材承認履歴に企業略称追加*/ ?>
+                        <td class="table-cell-left">
+                            <?= h($row['']); ?>
                         </td>
                     <?php endif; ?>
                     <td class="table-cell-left">
