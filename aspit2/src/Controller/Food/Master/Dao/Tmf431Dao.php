@@ -43,6 +43,7 @@ use App\Common\Item\AspitItem;
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・selectShokuzaiHistoryDataList()の判断処理修正 by 吉村
  * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
  * @version  Rev 23.10.11 V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）本番未リリースの修正部分を本番に合わせて戻す修正 by 田坂
+ * @version  Rev 25.8.7  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf431Dao extends BaseAspitFoodDao
 {
@@ -138,8 +139,8 @@ SQL;
             //SQL構築
             $sql = <<<SQL
 SELECT
- ISNULL((SELECT MAX([食材ID枝番]) FROM [M_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_1), 1) AS MAX食材ID枝番 
-,ISNULL((SELECT MAX([食材ID枝番]) FROM [M_履歴_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_2), 1) AS MAX履歴食材ID枝番 
+ ISNULL((SELECT MAX([食材ID枝番]) FROM [M_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_1), 1) AS MAX食材ID枝番
+,ISNULL((SELECT MAX([食材ID枝番]) FROM [M_履歴_業者企業食材_単価] WITH(NOLOCK) WHERE [食材ID] = :shokuzaiId_2), 1) AS MAX履歴食材ID枝番
 SQL;
             //プリペアドステートメント
             $stmt = $this->prepare($sql);
@@ -487,6 +488,8 @@ SELECT
  WHEN 12 THEN 'FTP'
  END AS updateMethod
 ,企業食材.[最終更新ﾕｰｻﾞID] AS updateUserId
+ ,ISNULL(企業食材.[企業CD], 業者企業食材.[企業CD]) AS kigyoCode
+ ,[M_企業].[企業名称] AS kigyoName
 ,ISNULL(企業食材.[企業食材CD], 業者企業食材.[企業食材CD]) AS kigyoShokuzaiCode
 ,ISNULL(企業食材.[企業食材名称], 業者企業食材.[企業食材名称]) AS kigyoShokuzaiName
 ,ISNULL(企業食材.[企業食材ｶﾅ名称], 業者企業食材.[企業食材ｶﾅ名称]) AS kigyoShokuzaiKana
@@ -531,6 +534,8 @@ SELECT
  LEFT JOIN [M_企業食材] AS 企業食材 WITH(NOLOCK)
  ON 企業食材.[企業CD] = 業者企業食材.[企業CD]
  AND 企業食材.[企業食材CD] = 業者企業食材.[企業食材CD]
+  LEFT JOIN [M_企業] WITH(NOLOCK)
+  ON [M_企業].[企業CD] = 企業食材.[企業CD]
  LEFT JOIN [M_大分類] WITH(NOLOCK)
  ON [M_大分類].[企業CD] = 企業食材.[企業CD]
  AND [M_大分類].[大分類CD] = 企業食材.[大分類CD]
@@ -894,11 +899,11 @@ SELECT
  FROM [M_履歴_業者企業食材] WITH(NOLOCK)
  WHERE [食材ID] = :shokuzaiId_1
  AND [最終更新日付] > ''
- UNION 
+ UNION
 SELECT
  [最終更新日付]
  FROM [M_履歴_企業食材] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
  WHERE [食材ID] = :shokuzaiId_2
  AND [M_履歴_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
@@ -954,11 +959,11 @@ SELECT
  WHERE [食材ID] = :shokuzaiId_1
  AND [最終更新日付] > ''
  AND [最終更新日付] <= :updateDateTimeBase_1
- UNION 
+ UNION
 SELECT
  [最終更新日付]
  FROM [M_履歴_企業食材] WITH(NOLOCK)
- WHERE EXISTS 
+ WHERE EXISTS
 (SELECT * FROM [M_業者企業食材] WITH(NOLOCK)
  WHERE [食材ID] = :shokuzaiId_2
  AND [M_履歴_企業食材].[企業CD] = [M_業者企業食材].[企業CD]
@@ -1604,7 +1609,7 @@ SQL;
             "tanka{$branch}_hacchuIrisu_Shiire"        => '',
             "tanka{$branch}_biko_Kigyo"                => '',
             "tanka{$branch}_biko_Shiire"               => '',
-            '削除トリガ日時'                           => '',
+            '削除トリガ日時'                              => '',
         ];
     }
 
@@ -1779,6 +1784,8 @@ SELECT
  WHEN 12 THEN 'FTP'
  END AS updateMethod
 ,企業食材.[最終更新ﾕｰｻﾞID] AS updateUserId
+,企業食材.[企業CD] AS kigyoCode
+,[M_企業].企業名称 AS kigyoName
 ,企業食材.[企業食材CD] AS kigyoShokuzaiCode
 ,企業食材.[企業食材名称] AS kigyoShokuzaiName
 ,企業食材.[企業食材ｶﾅ名称] AS kigyoShokuzaiKana
@@ -1826,6 +1833,8 @@ SELECT
 ,CASE WHEN 企業食材.[新振替単価開始日] = '9999/99/99' THEN NULL ELSE 企業食材.[新振替単価適用区分] END AS deliveryBumon_newFurikaeTankaKubun
 ,1 AS visible
  FROM [M_企業食材] AS 企業食材 WITH(NOLOCK)
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+ ON [M_企業].[企業CD] = 企業食材.[企業CD]
  LEFT JOIN [M_大分類] WITH(NOLOCK)
  ON [M_大分類].[企業CD] = 企業食材.[企業CD]
  AND [M_大分類].[大分類CD] = 企業食材.[大分類CD]

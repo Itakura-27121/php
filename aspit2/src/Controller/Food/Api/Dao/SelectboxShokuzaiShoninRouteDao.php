@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.12.20 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version  Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class SelectboxShokuzaiShoninRouteDao extends BaseSelectboxDao
 {
@@ -228,8 +229,15 @@ class SelectboxShokuzaiShoninRouteDao extends BaseSelectboxDao
                 //OK（Rev 18.12.20に実装）
                 $criteria['shiiresakiCode'] = $this->getAspitSession()->workComCode();
                 break;
+            case UserType::SVR:
+                //OK (Rev 25.8.6に実装）
+                if ($criteria['kigyoCode'] === 0) {
+                    //SVRで企業CD省略はサポートしない
+                    //throw new AspitUnexpectedException();
+                }
+                break;
             default:
-                //他（管理者・SVR・メーカー）はサポート無し
+                //他（管理者・メーカー）はサポート無し
                 throw new AspitUnexpectedException();
         }
 
@@ -252,7 +260,7 @@ SELECT
 ,[M_食材承認ルート].[食材承認ﾙｰﾄCD]
 ,[M_食材承認ルート].[食材承認ﾙｰﾄ名]
 ,[M_食材承認ルート_仕入先].[初期値区分]
-FROM [M_食材承認ルート] WITH(NOLOCK) 
+FROM [M_食材承認ルート] WITH(NOLOCK)
 INNER JOIN [M_食材承認ルート_仕入先] WITH(NOLOCK)
    ON [M_食材承認ルート_仕入先].[企業CD] = [M_食材承認ルート].[企業CD]
   AND [M_食材承認ルート_仕入先].[仕入先CD] = :shiiresakiCode
@@ -271,10 +279,10 @@ SELECT
 ,[M_食材承認ルート].[食材承認ﾙｰﾄCD]
 ,[M_食材承認ルート].[食材承認ﾙｰﾄ名]
 ,[M_食材承認ルート].[初期値区分]
-FROM [M_食材承認ルート] WITH(NOLOCK) 
-WHERE [M_食材承認ルート].[企業CD] = :kigyoCode
-  AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] BETWEEN :codeFrom AND :codeTo
+FROM [M_食材承認ルート] WITH(NOLOCK)
+WHERE [M_食材承認ルート].[食材承認ﾙｰﾄCD] BETWEEN :codeFrom AND :codeTo
   AND [M_食材承認ルート].[食材承認ﾙｰﾄ名] LIKE :nameLike
+  AND [M_食材承認ルート].[企業CD] = :kigyoCode
   AND EXISTS
 (SELECT * FROM [M_食材承認ルート設定] WITH(NOLOCK)
  WHERE [M_食材承認ルート設定].[企業CD] = [M_食材承認ルート].[企業CD]
