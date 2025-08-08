@@ -32,6 +32,7 @@ use App\View\AspitFoodView;
  * @var bool          $existChubunrui
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.8  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 $colspan = $existChubunrui ? 3 : 1;
@@ -321,6 +322,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 </div>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openTmf430Form', 'type' => 'post', 'target' => 'windowTmf430', 'url' => $this->Url->build(['controller' => 'tmf430', 'prefix' => 'food/master', '_base' => false])]); ?>
+<input type="hidden" name="hidFcMode" value="<?= h($fcmode) ?>">
 <input type="hidden" name="hidShoriMode" value="4">
 <input type="hidden" name="hidKigyoShokuzaiCd" value="">
 <input type="hidden" name="hidShiiresakiCd" value="0">

@@ -7,7 +7,6 @@ declare(strict_types=1);
 namespace App\Controller\Food\Master;
 
 //インポート
-use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Master\HanseihinKubun;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitDatabaseException;
@@ -43,7 +42,8 @@ class Tmf431Controller extends BaseAspitMasterController
     const REVISION = '19.10.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
-
+    /** @var string FCMode。 */
+    private $fcMode = NULL;
     /** @var string 閉店基点日。 */
     private $baseDate = NULL;
 
@@ -71,6 +71,9 @@ class Tmf431Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/master/tmf431/index で呼ばれる。
      *
+     * 他画面からの遷移時に受け取るパラメータは以下の通り。
+     *・hidFcMode                            ：fcMode
+     *
      * @throws AspitException DBエラー発生時
      */
     public function index()
@@ -88,6 +91,7 @@ class Tmf431Controller extends BaseAspitMasterController
             $requestData = $this->request->getQuery();
         }
         $requestData += [
+            'hidFcMode'         => $this->getAspitSession()->workComCode(),
             'hanseihinKubun'    => '',
             'shokuzaiId'        => '',
             'kigyoCode'         => '',
@@ -376,7 +380,10 @@ class Tmf431Controller extends BaseAspitMasterController
      */
     public function getFCMode(): string
     {
-        return FcMode::NORMAL;
+        if ($this->fcMode === NULL) {
+            $this->fcMode = $this->getFCModeByRequest();
+        }
+        return $this->fcMode;
     }
 
     /**
