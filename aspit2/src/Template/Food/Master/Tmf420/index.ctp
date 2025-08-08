@@ -35,7 +35,6 @@ use App\View\AspitFoodView;
  * @var bool          $isCheckMode
  * @var int           $kigyoMasterSetting
  * @var boolean       $chubunruiExists
- * @var array         $selectShoninUser
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
@@ -295,18 +294,27 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                                        id="radioShoninUser-1" <?= $searchFormData["radioShoninUser"] === 1 ? 'checked' : ''; ?>>
                                 ログインユーザーが担当する食材のみ
                             </label><br>
+                            <label for="radioShoninUser-2">
+                                <input type="radio" name="radioShoninUser" value="2"
+                                       id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
+                                <?= $this->AspitFood->select('selectShoninUser', [], ['class' => '', 'multiple' => false]) ?>
+                                が担当する食材のみ
+                            </label><br>
                         <?php endif; ?>
-                        <label for="radioShoninUser-2">
-                            <input type="radio" name="radioShoninUser" value="2"
-                                   id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
-                            <?= $this->AspitFood->select('selectShoninUser', $selectShoninUser, ['class' => 'width-full', 'multiple' => false]) ?>
-                            が担当する食材のみ
-                        </label><br>
                         <label for="radioShoninUser-0">
                             <input type="radio" name="radioShoninUser" value="0"
                                    id="radioShoninUser-0" <?= $searchFormData["radioShoninUser"] === 0 ? 'checked' : ''; ?>>
                             全ての食材
                         </label>
+                        <?php if ($fcmode === FcMode::SVR): ?>
+                            <br>
+                            <label for="radioShoninUser-2" id="svrSelectShoninUser" style="display: none">
+                                <input type="radio" name="radioShoninUser" value="2"
+                                       id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
+                                <?= $this->AspitFood->select('selectShoninUser', [], ['class' => '', 'multiple' => false]) ?>
+                                が担当する食材のみ
+                            </label>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endif; ?>

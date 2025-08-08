@@ -168,15 +168,6 @@ class Tmf420Controller extends BaseAspitMasterController
 
             // 承認ルート、チェック機能の使用有無の取得
             $kigyoMasterSetting = $dao->selectKigyoMasterSetting();
-            // 承認ルート使用の場合、承認に関する承認担当（検索条件のプルダウンに使用）を取得
-            if ($kigyoMasterSetting['食材承認ルート設定使用段階'] > '0') {
-                $SelectboxShonintantoDao = new SelectboxShonintantoDao($this);
-                $selectList = $SelectboxShonintantoDao->selectList($criteria);
-                $selectShoninUser = [];
-                foreach ($selectList as $value) {
-                    $selectShoninUser[$value['code']] = $value['name'];
-                }
-            }
 
             // チェック機能で遷移されたかどうか
             $isCheckMode = ($this->request->getQuery('checkMode') == 1);
@@ -204,7 +195,7 @@ class Tmf420Controller extends BaseAspitMasterController
 
             //・画面固有View変数の初期化
             $this->set(compact('mainTitleList', 'subTitleList', 'mainTitleHistory', 'subTitleHistory', 'searchFormData', 'minYear', 'maxYear',
-                'isCheckMode', 'kigyoMasterSetting', 'chubunruiExists', 'selectShoninUser'));
+                'isCheckMode', 'kigyoMasterSetting', 'chubunruiExists'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf420Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
