@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
@@ -20,10 +21,12 @@ use App\View\AspitFoodView;
  * @var bool          $chubunruiExists
  * @var array         $daibunruiList
  * @var bool          $existCheck
+ * @var string        $fcmode
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.12.4  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 //大分類セレクトの<option>
@@ -88,8 +91,14 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                 <td>変更日</td>
                 <td>取扱開始日</td>
                 <td>企相</td>
-                <td>企業食材ｺｰﾄﾞ</td>
-                <td>企業食材名</td>
+                <?php if ($fcmode === FcMode::SVR): ?>
+                    <td>企業ｺｰﾄﾞ</td>
+                    <td>仕入先ｺｰﾄﾞ</td>
+                    <td>企業食材ｺｰﾄﾞ</td>
+                <?php else: ?>
+                    <td>企業食材ｺｰﾄﾞ</td>
+                    <td>企業食材名</td>
+                <?php endif; ?>
                 <td>規格</td>
                 <td>単価単位</td>
                 <td>発注入数</td>
@@ -122,8 +131,14 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                 <td>更新日</td>
                 <td>取扱終了日</td>
                 <td>仕相</td>
-                <td>仕入先名</td>
-                <td colspan="<?= ($chubunruiExists) ? 1 : 2 ?>">大分類</td>
+                <?php if ($fcmode === FcMode::SVR): ?>
+                    <td>企業名</td>
+                    <td>仕入先名</td>
+                    <td>企業食材名</td>
+                <?php else: ?>
+                    <td>仕入先名</td>
+                <?php endif; ?>
+                <td colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>">大分類</td>
                 <?php if ($chubunruiExists): ?>
                     <td>中分類</td>
                 <?php endif; ?>
@@ -187,6 +202,10 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <?php else: ?>
                         <td class="text-difference table-cell-center"><?= h($row['企相_text']); ?></td>
                     <?php endif; ?>
+                    <?php if ($fcmode === FcMode::SVR): ?>
+                        <td><?= h($row['企業CD']); ?></td>
+                        <td><?= h($row['仕入先CD']); ?></td>
+                    <?php endif; ?>
                     <td>
                         <?php if (Tmf420StatusDefine::isShokuzaiLink($row, $isCheckMode)): ?>
                             <?php if ($row['企業食材CD'] === '' && $row['企業食材名_text'] === '' && $row['企業食材ｶﾅ名称_仕入先'] === ''): ?>
@@ -223,14 +242,16 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                             <?= $this->AspitFood->hidden('shiiresakiShokuzaiCode_' . $key, ['val' => $row['仕入先食材CD']]); ?>
                         <?php endif; ?>
                     </td>
-                    <td class="<?= h($row['企業食材名_class']); ?>">
-                        <?php /* 企業食材名 */ ?>
-                        <?php if (Tmf420StatusDefine::isShokuzaiLink($row, $isCheckMode)): ?>
-                            <span class="shokuzai-link link-text"><?= h($row['企業食材名_text']); ?></span>
-                        <?php else: ?>
-                            <?= h($row['企業食材名_text']); ?>
-                        <?php endif; ?>
-                    </td>
+                    <?php if ($fcmode !== FcMode::SVR): ?>
+                        <td class="<?= h($row['企業食材名_class']); ?>">
+                            <?php /* 企業食材名 */ ?>
+                            <?php if (Tmf420StatusDefine::isShokuzaiLink($row, $isCheckMode)): ?>
+                                <span class="shokuzai-link link-text"><?= h($row['企業食材名_text']); ?></span>
+                            <?php else: ?>
+                                <?= h($row['企業食材名_text']); ?>
+                            <?php endif; ?>
+                        </td>
+                    <?php endif; ?>
                     <td><?= h($row['規格']); ?></td>
                     <td class="<?= h($row['単価単位_class']); ?> table-cell-center"><?= h($row['単価単位']); ?></td>
                     <td class="<?= h($row['発注入数_class']); ?> table-cell-right"><?= h($row['発注入数']); ?></td>
@@ -294,11 +315,25 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <?php if (!$isSoubahinKubunMerge): ?>
                         <td class="text-difference table-cell-center"><?= h($row['仕相_text']); ?></td>
                     <?php endif; ?>
+                    <?php if ($fcmode === FcMode::SVR): ?>
+                        <?php /*TODO WM_食材承認一覧に企業略称追加*/ ?>
+                        <td><?= h($row['企業略称']); ?></td>
+                    <?php endif; ?>
                     <td>
                         <?= h($row['仕入先略称']); ?>
                         <?= $this->AspitFood->hidden('shiiresakiCode_' . $key, ['val' => $row['仕入先CD']]); ?>
                     </td>
-                    <td class="<?= h($row['大分類_class']); ?>" colspan="<?= $chubunruiExists ? 1 : 2 ?>">
+                    <?php if ($fcmode === FcMode::SVR): ?>
+                        <td class="<?= h($row['企業食材名_class']); ?>">
+                            <?php /* 企業食材名 */ ?>
+                            <?php if (Tmf420StatusDefine::isShokuzaiLink($row, $isCheckMode)): ?>
+                                <span class="shokuzai-link link-text"><?= h($row['企業食材名_text']); ?></span>
+                            <?php else: ?>
+                                <?= h($row['企業食材名_text']); ?>
+                            <?php endif; ?>
+                        </td>
+                    <?php endif; ?>
+                    <td class="<?= h($row['大分類_class']); ?>" colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>">
                         <?php if (Tmf420StatusDefine::isDaibunruiIsSelectable($row, $isCheckMode)): ?>
                             <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
                                 ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
@@ -342,7 +377,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
             </tbody>
         </table>
     </div>
-
+    <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
     <?php /*▼▼▼ 検索時のパラメータ ▼▼▼*/ ?>
     <?php if ($kigyoMasterSetting['食材承認ルート設定使用段階'] !== '2'): ?>
         <input type="hidden" name="status" value="<?= h($requestData['status']) ?>"/>
@@ -373,6 +408,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
             <input type="hidden" name="shoninUserLabel" value="<?= h($requestData['shoninUserLabel']) ?>"/>
         <?php endif; ?>
     <?php endif; ?>
+    <input type="hidden" name="kigyoName" value="<?= h($requestData['kigyoName']) ?>"/>
     <input type="hidden" name="shiiresakiName" value="<?= h($requestData['shiiresakiName']) ?>"/>
     <input type="hidden" name="daibunruiName" value="<?= h($requestData['daibunruiName']) ?>"/>
     <?php if (array_key_exists('chubunruiName', $requestData)): ?>
@@ -403,7 +439,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
         <label class="cell_field shokuzai-cell-normal"></label><span class="cell_span">：&nbsp;&nbsp; 未承認</span>
         <?php if ($kigyoMasterSetting['食材承認ルート設定使用段階'] === '2'): ?>
             <label class="cell_field shokuzai-cell-approved-1st"></label><span
-                    class="cell_span">：&nbsp;&nbsp; 一次承認済</span>
+                class="cell_span">：&nbsp;&nbsp; 一次承認済</span>
         <?php endif; ?>
         <label class="cell_field shokuzai-cell-available"></label><span class="cell_span">：&nbsp;&nbsp; 使用可能食材</span>
         <label class="cell_field shokuzai-cell-prohibited"></label><span class="cell_span">：&nbsp;&nbsp; 使用不可食材</span>

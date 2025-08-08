@@ -50,12 +50,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.1.29  （help-10920） チェックをしていない商品が承認されてしまう対応 by 山下
  * @version  Rev 24.7.10  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 25.5.13  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366）by 川﨑
+ * @version  Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 class Tmf420Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.5.8';
+    const REVISION = '25.8.7';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
@@ -222,6 +223,7 @@ class Tmf420Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf420Controller->loadMeisai：食材承認一覧の検索結果表示処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $fcmode = $this->getFCMode();
         $dao = new Tmf420Dao($this);
         $requestData = $this->request->getData()
             + [
@@ -312,7 +314,7 @@ class Tmf420Controller extends BaseAspitMasterController
 
         //・画面固有View変数の初期化
         $this->set(compact('resultCode', 'pagingData', 'requestData', 'isCheckMode', 'maxTankaNum',
-            'kigyoMasterSetting', 'chubunruiExists', 'daibunruiList', 'existCheck'));
+            'kigyoMasterSetting', 'chubunruiExists', 'daibunruiList', 'existCheck', 'fcmode'));
     }
 
     /**
@@ -326,6 +328,7 @@ class Tmf420Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf420Controller->loadMeisaiHistory：食材承認履歴の検索結果表示処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理
+        $fcmode = $this->getFCMode();
         $dao = new Tmf420Dao($this);
         $requestData = $this->request->getData()
             + [
@@ -395,7 +398,7 @@ class Tmf420Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'pagingData', 'requestData', 'isCheckMode', 'maxTankaNum', 'kigyoMasterSetting', 'chubunruiExists'));
+        $this->set(compact('resultCode', 'pagingData', 'requestData', 'isCheckMode', 'maxTankaNum', 'kigyoMasterSetting', 'chubunruiExists', 'fcmode'));
     }
 
     //region 承認・チェック要求関連
@@ -422,6 +425,7 @@ class Tmf420Controller extends BaseAspitMasterController
                 'shokuzaiCodeList'   => '',
                 'shokuzaiCodeMethod' => '',
                 'checkMode'          => '0',
+                'fcmode'             => $this->getFCMode(),
             ];
 
         // チェック機能で遷移されたかどうか
@@ -563,7 +567,8 @@ class Tmf420Controller extends BaseAspitMasterController
                 'isReject'              => '0',
                 'isShoninAndChecked'    => '0',
                 'onlyEndDateUpdate'     => '0',
-                'expectEndDateUpdate'   => '0'
+                'expectEndDateUpdate'   => '0',
+                'fcmode'                => $this->getFCMode(),
             ];
 
         try {

@@ -12,6 +12,7 @@ use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\ZBatchSqlDao;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\Master\TankaKubun;
 use App\Common\Enum\UserType;
@@ -37,6 +38,7 @@ use App\Controller\Food\Master\Tmf420Controller;
  * @version  Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 19.6.6   （help-4134）の関連：一般ユーザで管理者ユーザの承認ファイルをＤＬ可能だった問題に対応 by 吉村
  * @version  Rev 24.1.29  （help-10920）チェックをしていない商品が承認されてしまう対応 by 山下
+ * @version  Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 class Tmf420Dao extends BaseAspitFoodDao
 {
@@ -1662,34 +1664,34 @@ SQL;
 
         foreach ($data as &$row) {
             $row += [
-                '取扱開始日_class'    => '',
-                '取扱終了日_class'    => '',
-                '企業食材名_class'    => '',
-                '大分類_class'        => '',
-                '中分類_class'        => '',
-                '食材承認ルート_class'   => '',
-                '単価単位_class'      => '',
-                '発注単位_class'      => '',
-                '発注入数_class'      => '',
-                '本部単価_class'      => '',
-                '店舗単価_class'      => '',
-                '新単価開始日_class'  => '',
-                '本部新単価_class'    => '',
-                '店舗新単価_class'    => '',
-                '2価単価単位_class'   => '',
-                '2価発注単位_class'   => '',
-                '2価発注入数_class'   => '',
-                '2価本部単価_class'   => '',
-                '2価店舗単価_class'   => '',
-                '2価本部新単価_class' => '',
-                '2価店舗新単価_class' => '',
-                '3価単価単位_class'   => '',
-                '3価発注単位_class'   => '',
-                '3価発注入数_class'   => '',
-                '3価本部単価_class'   => '',
-                '3価店舗単価_class'   => '',
-                '3価本部新単価_class' => '',
-                '3価店舗新単価_class' => '',
+                '取扱開始日_class'     => '',
+                '取扱終了日_class'     => '',
+                '企業食材名_class'     => '',
+                '大分類_class'         => '',
+                '中分類_class'         => '',
+                '食材承認ルート_class' => '',
+                '単価単位_class'       => '',
+                '発注単位_class'       => '',
+                '発注入数_class'       => '',
+                '本部単価_class'       => '',
+                '店舗単価_class'       => '',
+                '新単価開始日_class'   => '',
+                '本部新単価_class'     => '',
+                '店舗新単価_class'     => '',
+                '2価単価単位_class'    => '',
+                '2価発注単位_class'    => '',
+                '2価発注入数_class'    => '',
+                '2価本部単価_class'    => '',
+                '2価店舗単価_class'    => '',
+                '2価本部新単価_class'  => '',
+                '2価店舗新単価_class'  => '',
+                '3価単価単位_class'    => '',
+                '3価発注単位_class'    => '',
+                '3価発注入数_class'    => '',
+                '3価本部単価_class'    => '',
+                '3価店舗単価_class'    => '',
+                '3価本部新単価_class'  => '',
+                '3価店舗新単価_class'  => '',
             ];
 
             $row['企業反映日付'] = self::date_format($row['企業反映日付']);
@@ -4170,28 +4172,20 @@ SQL;
                     switch ($status) {
                         case Tmf420StatusDefine::CONDITION_STATUS_UNAPPROVED_INSERT:
                             return '未承認（新規のみ）';
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_UNAPPROVED_UPDATE:
                             return '未承認（更新のみ）' . $endDateUpdate;
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_UNAPPROVED_BOTH:
                             return '未承認（新規／更新）' . $endDateUpdate;
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_NOT_CHECKED:
                             return '未チェック';
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_CHECKED:
                             return 'チェック済';
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_APPROVED:
                             return '却下';
-                            break;
                         case Tmf420StatusDefine::CONDITION_STATUS_REJECTED:
                             return '承認済';
-                            break;
                         default:
                             return '全件';
-                            break;
                     }
                 };
                 $criteriaList[] = ['name' => 'ステータス', 'value' => $statusValue($requestData['status'], $endDateUpdate($requestData))];
@@ -4223,16 +4217,12 @@ SQL;
                     switch ($notShonin) {
                         case '0':
                             return '（新規／更新）' . $endDateUpdate;
-                            break;
                         case '1':
                             return '（新規のみ）';
-                            break;
                         case '2':
                             return '（更新のみ）' . $endDateUpdate;
-                            break;
                         default:
                             return '';
-                            break;
                     }
                 };
                 $criteriaList[] = [
@@ -4244,6 +4234,10 @@ SQL;
         //--食材承認担当
         if (key_exists('shoninUserLabel', $requestData)) {
             $criteriaList[] = ['name' => '食材承認担当', 'value' => $requestData['shoninUserLabel']];
+        }
+        if ($requestData['fcmode'] === FcMode::SVR) {
+            //--企業名
+            $criteriaList[] = ['name' => '企業名', 'value' => $requestData['kigyoName']];
         }
         //--仕入先名
         $criteriaList[] = ['name' => '仕入先名', 'value' => $requestData['shiiresakiName']];
