@@ -1,7 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\ExtJsLib;
-use App\Common\Enum\UserType;
+use App\Common\Enum\Food\FcMode;
 use App\Controller\Food\Master\Tmf431Controller;
 use App\View\AspitFoodView;
 
@@ -11,8 +11,17 @@ use App\View\AspitFoodView;
  * ・Viewクラス
  * @var AspitFoodView $this
  *                                       ・BaseAspitFoodControllerで設定したView変数
+ * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
+ * @var string        $module
+ * @var string        $fcmode
+ * @var string        $tenpoKubun
+ * @var string        $baseDate
+ * @var bool          $isPopup
+ * @var bool          $isAspit
+ * @var bool          $isTenpo
+ * @var bool          $isChoai
  *                                       ・コントローラーで設定したView変数
  * @var array         $kigyoShokuzaiData
  * @var int           $historyCount      履歴件数
@@ -134,7 +143,7 @@ $fixedHead = 'rows: ' . $maxLevel . '; cols: ' . $fixedCols . '; body-header-id:
     <table id="shokuzaiTable" class="detail-table">
         <thead>
         <tr>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::SVR): ?>
+            <?php if ($fcmode === FcMode::SVR): ?>
                 <td>企業コード</td>
                 <td>企業名称</td>
             <?php endif; ?>
@@ -145,7 +154,7 @@ $fixedHead = 'rows: ' . $maxLevel . '; cols: ' . $fixedCols . '; body-header-id:
         </thead>
         <tbody>
         <tr>
-            <?php if ($this->getAspitSession()->workUserType() === UserType::SVR): ?>
+            <?php if ($fcmode === FcMode::SVR): ?>
                 <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoCode']); ?></td>
                 <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoName']); ?></td>
             <?php endif; ?>
