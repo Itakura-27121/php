@@ -19,7 +19,6 @@ use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
 use App\Controller\Food\Api\Dao\SelectboxChubunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
-use App\Controller\Food\Api\Dao\SelectboxShonintantoDao;
 use App\Controller\Food\BaseAspitFoodController;
 use App\Controller\Food\BaseAspitMasterController;
 use App\Controller\Food\Master\Dao\Tmf420Dao;
@@ -560,6 +559,7 @@ class Tmf420Controller extends BaseAspitMasterController
                 'onlyEndDateUpdate'     => '0',
                 'expectEndDateUpdate'   => '0',
                 'fcmode'                => $this->getFCMode(),
+                'kigyo'                 => '0',
             ];
 
         try {

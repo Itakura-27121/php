@@ -316,7 +316,6 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="text-difference table-cell-center"><?= h($row['仕相_text']); ?></td>
                     <?php endif; ?>
                     <?php if ($fcmode === FcMode::SVR): ?>
-                        <?php /*TODO WM_食材承認一覧に企業略称追加*/ ?>
                         <td><?= h($row['企業略称']); ?></td>
                     <?php endif; ?>
                     <td>

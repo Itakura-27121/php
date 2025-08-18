@@ -245,13 +245,11 @@ $fixedHead = 'rows: ' . ($maxTankaNum >= 2 ? 2 : 1) . '; cols: 1; body-header-id
                         </td>
                     <?php endif; ?>
                     <?php if ($fcmode === FcMode::SVR): ?>
-                        <?php /*TODO WM_食材承認履歴に企業CD*/ ?>
                         <td class="table-cell-left">
                             <?= h($row['企業CD']); ?>
                         </td>
-                        <?php /*TODO WM_食材承認履歴に企業略称追加*/ ?>
                         <td class="table-cell-left">
-                            <?= h($row['']); ?>
+                            <?= h($row['企業略称']); ?>
                         </td>
                     <?php endif; ?>
                     <td class="table-cell-left">

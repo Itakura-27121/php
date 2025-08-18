@@ -340,6 +340,7 @@ INSERT INTO [WM_食材承認一覧]
     ,[価格非公開フラグ設定]
     ,[FDBチェック済フラグ]
     ,[前回食材承認ﾙｰﾄCD]
+    ,[企業略称]
 )
 SELECT
      :createDateTime
@@ -502,6 +503,7 @@ SELECT
     ,NULL AS [価格非公開フラグ設定]
     ,0 AS [FDBチェック済フラグ]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[前回食材承認ﾙｰﾄCD]
+    ,[M_企業].[企業略称]
  FROM
  (SELECT
      CASE WHEN [承認履歴].[ステータス] IS NULL
@@ -775,6 +777,8 @@ SELECT
  LEFT JOIN [M_食材承認ルート] WITH(NOLOCK)
    ON [M_食材承認ルート].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
   AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] = [WK_仕入先ﾃﾞｰﾀ取得].[食材承認ﾙｰﾄCD]
+ LEFT JOIN [M_企業] WITH(NOLOCK )
+   ON [M_企業].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
  WHERE [WK_仕入先ﾃﾞｰﾀ取得].[企業CD] = :kigyoCD_08
    AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材名称], '') <> ''
    AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材ｶﾅ名称], '') <> ''
@@ -1059,6 +1063,15 @@ PARTS;
                 //仕入先コード
                 $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD]';
                 break;
+            case 5:
+                //仕入先コード、企業食材コード
+                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[企業CD],[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD]';
+                break;
+            case 6:
+                //仕入先コード、仕入食材コード
+                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[企業CD],[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD]';
+                break;
+
         }
         $sorting .= ') AS 行番号';
         $sql = str_replace(',99999 AS 行番号', $sorting, $sql);
@@ -1622,6 +1635,7 @@ SELECT
 ,[品質非公開フラグ設定]
 ,[価格非公開フラグ設定]
 ,[前回食材承認ﾙｰﾄCD]
+,[企業略称]
   FROM [WM_食材承認一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -2226,6 +2240,8 @@ INSERT INTO [WM_食材承認履歴]
     ,[却下理由]
     ,[差し戻し理由]
     ,[行番号]
+    ,[企業CD]
+    ,[企業略称]
 )
 SELECT
      :createDateTime AS [作成日時]
@@ -2287,6 +2303,8 @@ SELECT
     ,[M_業者企業食材_承認履歴].[却下理由]
     ,[M_業者企業食材_承認履歴].[差し戻し理由]
     ,99999 AS 行番号
+    ,[M_業者企業食材_承認履歴].[企業CD] AS 企業CD
+    ,[M_企業].[企業略称] AS 企業略称
  FROM [M_業者企業食材_承認履歴] WITH(NOLOCK)
  LEFT JOIN [M_業者企業食材] WITH(NOLOCK)
    ON [M_業者企業食材].[企業CD] = [M_業者企業食材_承認履歴].[企業CD]
@@ -2318,15 +2336,34 @@ SELECT
  LEFT JOIN [M_単位]
    AS 企業発注単位_３価 WITH(NOLOCK)
    ON 企業発注単位_３価.[単位CD] = [M_業者企業食材_承認履歴].[発注単位3]
- WHERE [M_業者企業食材_承認履歴].[企業CD] = :kigyoCode
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+   ON [M_企業].[企業CD] = [M_業者企業食材_承認履歴].[企業CD]
 
 SQL;
         $paramList = [];
         $aspitSession = $this->getAspitSession();
 
+        if ($criteria['fcmode'] === FcMode::SVR && $criteria['kigyo'] === '0') {
+            $sql .= <<<PARTS
+ WHERE EXISTS (
+           SELECT 1
+             FROM [M_SVR担当店舗] WITH(NOLOCK)
+            WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+              AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId
+              AND [M_SVR担当店舗].[企業CD] = [M_業者企業食材_承認履歴].[企業CD]
+ )
+PARTS;
+            $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
+            $paramList['userId'] = ['str', $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
+ WHERE [M_業者企業食材_承認履歴].[企業CD] = :kigyoCode
+PARTS;
+            $paramList['kigyoCode'] = ['int', $criteria['fcmode'] === FcMode::SVR ? $criteria['kigyo'] : $aspitSession->workComCode()];
+        }
+
         $paramList['createDateTime'] = ['str', $createDateTime];
         $paramList['aspitId'] = ['str', $aspitSession->aspitId()];
-        $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -2524,6 +2561,20 @@ PARTS;
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[承認日時] DESC';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
                 break;
+            case '5':
+                //仕入先コード、企業食材コード）
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[業者CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[更新日時] DESC';
+                break;
+            case '6':
+                //仕入先コード、仕入食材コード
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[業者CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[更新日時] DESC';
+                break;
         }
         $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
         $sql = str_replace(',99999 AS 行番号', $replace, $sql);
@@ -2625,6 +2676,8 @@ INSERT INTO [WM_食材承認履歴]
     ,[却下理由]
     ,[差し戻し理由]
     ,[行番号]
+    ,[企業CD]
+    ,[企業略称]
 )
 SELECT
      :createDateTime AS [作成日時]
@@ -2686,6 +2739,8 @@ SELECT
     ,仕入先データ.[却下理由]
     ,仕入先データ.[差し戻し理由]
     ,99999 AS 行番号
+    ,仕入先データ.[企業CD]
+    ,仕入先データ.[企業CD]
  FROM
     (SELECT
          [M_業者企業食材].[食材ID]
@@ -2946,10 +3001,13 @@ SELECT
  LEFT JOIN [M_単位]
    AS 企業発注単位_３価 WITH(NOLOCK)
    ON 企業発注単位_３価.[単位CD] = 仕入先データ.発注単位_３価
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+   ON [M_企業].[企業CD] = 仕入先データ.[企業CD]
  WHERE 仕入先データ.[企業CD] = :kigyoCode
    AND ISNULL(仕入先データ.[修正日付], 仕入先データ.[登録日付]) <= :currentDateTime
 
 SQL;
+        //TODO getStmt_insertWorkTableShoninHistoryByHistolyCriteriaと同様の分岐を追加
         $paramList = [];
         $aspitSession = $this->getAspitSession();
 
@@ -3370,6 +3428,20 @@ PARTS;
                 $sortColumns[] = '仕入先データ.[企業食材CD]';
                 $sortColumns[] = '仕入先データ.[業者食材CD]';
                 break;
+            case 5:
+                //仕入先コード、企業食材コード
+                $sortColumns[] = '仕入先データ.[企業CD]';
+                $sortColumns[] = '仕入先データ.[業者CD]';
+                $sortColumns[] = '仕入先データ.[企業食材CD]';
+                $sortColumns[] = '仕入先データ.[業者食材CD]';
+                break;
+            case 6:
+                //仕入先コード、仕入食材コード
+                $sortColumns[] = '仕入先データ.[企業CD]';
+                $sortColumns[] = '仕入先データ.[業者CD]';
+                $sortColumns[] = '仕入先データ.[業者食材CD]';
+                $sortColumns[] = '仕入先データ.[企業食材CD]';
+                break;
         }
         $replace = ',ROW_NUMBER() OVER (ORDER BY ' . implode(',', $sortColumns) . ') AS 行番号';
         $sql = str_replace(',99999 AS 行番号', $replace, $sql);
@@ -3491,6 +3563,8 @@ SELECT
 ,[却下理由]
 ,[差し戻し理由]
 ,[行番号]
+,[企業CD]
+,[企業略称]
   FROM [WM_食材承認履歴] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
    AND [AspitID] = :aspitID
@@ -4338,6 +4412,12 @@ SQL;
                 break;
             case '4':
                 $criteria = '承認日時（降順）';
+                break;
+            case '5':
+                $criteria = '仕入先コード、企業食材コード';
+                break;
+            case '6':
+                $criteria = '仕入先コード、仕入食材コード';
                 break;
         }
         $criteriaList[] = ['name' => '表示順', 'value' => $criteria];

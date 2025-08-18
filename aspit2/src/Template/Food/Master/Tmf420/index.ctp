@@ -437,6 +437,9 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 if ($fcmode !== FcMode::SVR) {
                     unset($displayOrderList[5], $displayOrderList[6]);
                     unset($historyDisplayOrderList[5], $historyDisplayOrderList[6]);
+                } else {
+                    unset($displayOrderList[3]);
+                    unset($historyDisplayOrderList[3]);
                 }
                 ?>
                 <td class="criteria-cell-label">
