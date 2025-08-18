@@ -35,6 +35,7 @@ use App\Controller\Food\Master\Dao\Tmf431Dao;
  * @version  Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
  * @version  Rev 19.10.7  保守対応・20191004 食材マスタの変更履歴不具合対応・Tmf431Dao->selectShokuzaiHistoryDataList()の判断処理修正 by 吉村
  * @version  Rev 23.9.14  V2A9-450 レスポンス向上対応 第2フェーズ（s-1208）Tmf431Dao->selectKigyoShokuzaiHistoryListのSQLを修正 by 阿部
+ * @version  Rev 25.8.8  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf431Controller extends BaseAspitMasterController
 {
@@ -71,9 +72,6 @@ class Tmf431Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/master/tmf431/index で呼ばれる。
      *
-     * 他画面からの遷移時に受け取るパラメータは以下の通り。
-     *・hidFcMode                            ：fcMode
-     *
      * @throws AspitException DBエラー発生時
      */
     public function index()
@@ -91,7 +89,6 @@ class Tmf431Controller extends BaseAspitMasterController
             $requestData = $this->request->getQuery();
         }
         $requestData += [
-            'hidFcMode'         => $this->getAspitSession()->workComCode(),
             'hanseihinKubun'    => '',
             'shokuzaiId'        => '',
             'kigyoCode'         => '',
