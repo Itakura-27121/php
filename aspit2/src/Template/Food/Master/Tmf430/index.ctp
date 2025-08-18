@@ -35,7 +35,7 @@ use App\View\AspitFoodView;
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 23.4.24  V2A9-98    食の安心情報サービスリニューアル（ｓ-1162） by 村山
- * @version  Rev 25.8.8  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
+ * @version  Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 //ｶﾅ自動入力
@@ -124,15 +124,16 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->hidden('hidShokuzaiId_ShiiresakiShokuzai', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('gyoshaShokuzaiName_ShiiresakiShokuzai', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('gyoshaShokuzaiKana_ShiiresakiShokuzai', ['value' => '']) ?>
+<?= $this->AspitFood->hidden('hidFcmode', ['name' => 'fcmode', 'value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd() ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'tmf431Form', 'type' => 'post', 'target' => 'Tmf431',
                                         'url' => $this->Url->build(['controller' => 'tmf431' . DS, 'action' => 'index', '_base' => false])]); ?>
-<input type="hidden" name="hidFcMode" value="<?= h($requestData['hidFcMode']) ?>">
 <?= $this->AspitFood->hidden('tmf431FormHanseihinKubun', ['name' => 'hanseihinKubun', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('tmf431FormShokuzaiId', ['name' => 'shokuzaiId', 'value' => '']) ?>
 <?= $this->AspitFood->hidden('tmf431FormKigyoCode', ['name' => 'kigyoCode', 'value' => $this->getAspitSession()->workComCode()]) ?>
 <?= $this->AspitFood->hidden('tmf431FormKigyoShokuzaiCode', ['name' => 'kigyoShokuzaiCode', 'value' => '']) ?>
+<?= $this->AspitFood->hidden('tmf431FormFcmode', ['name' => 'fcmode', 'value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd() ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'tmfa20Form', 'type' => 'post', 'target' => 'Tmfa20', 'url' => $tmfa20Url]) ?>

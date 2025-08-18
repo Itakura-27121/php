@@ -71,9 +71,6 @@ class Tmf431Controller extends BaseAspitMasterController
      *
      * URL:/ASPIT_BASE/food/master/tmf431/index で呼ばれる。
      *
-     * 他画面からの遷移時に受け取るパラメータは以下の通り。
-     *・hidFcMode                            ：fcMode
-     *
      * @throws AspitException DBエラー発生時
      */
     public function index()
@@ -91,7 +88,6 @@ class Tmf431Controller extends BaseAspitMasterController
             $requestData = $this->request->getQuery();
         }
         $requestData += [
-            'hidFcMode'         => $this->getAspitSession()->workComCode(),
             'hanseihinKubun'    => '',
             'shokuzaiId'        => '',
             'kigyoCode'         => '',

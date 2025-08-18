@@ -44,6 +44,7 @@ use App\Controller\Food\Api\Dao\SelectboxChubunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDao;
 use App\Controller\Food\Api\Dao\SelectboxShiiresakiDeliveryPatternDao;
+use App\Controller\Food\Api\Dao\SelectboxShokuzaiShoninRouteDao;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
 use App\Controller\Food\Api\Dao\SelectboxUnitDao;
 use App\Controller\Food\BaseAspitFoodController;
@@ -102,7 +103,7 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  * @version  Rev 24.7.9   V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
- * @version  Rev 25.8.8  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）by 藤原
+ * @version  Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
@@ -137,7 +138,6 @@ class Tmf430Controller extends BaseAspitMasterController
      * URL:/ASPIT_BASE/food/master/tmf430/index で呼ばれる。
      *
      * 他画面からの遷移時に受け取るパラメータは以下の通り。
-     * ・hidFcMode                            ：fcMode
      * ・hidShoriMode                         ：処理モード
      * ・hidKigyoCd                           ：企業CD
      * ・hidKigyoShokuzaiCd                   ：企業食材CD
@@ -169,7 +169,6 @@ class Tmf430Controller extends BaseAspitMasterController
          *--------------------------------------------------------------------------------*/
         $requestData = $this->request->getData();
         $requestData += [
-            'hidFcMode'                            => $this->getAspitSession()->workComCode(),
             'hidShoriMode'                         => ShoriMode::INSERT,
             'hidKigyoCd'                           => $this->getAspitSession()->workComCode(),
             'hidKigyoShokuzaiCd'                   => '',
@@ -401,7 +400,6 @@ class Tmf430Controller extends BaseAspitMasterController
          *--------------------------------------------------------------------------------*/
         $requestData = $this->request->getData();
         $requestData += [
-            'hidFcMode'                       => $this->getAspitSession()->workComCode(),
             'hidShoriMode'                    => ShoriMode::INSERT,
             'originalShoriMode'               => '',
             'hidKigyoCd'                      => $this->getAspitSession()->workComCode(),
@@ -529,10 +527,10 @@ class Tmf430Controller extends BaseAspitMasterController
             $dataMode = new DataMode($requestData['originalDataMode']);
             $dataMode->setDataMode($requestData['hidDataMode']);    //originalDataMode は空なら一緒にセットされ、そうでなければ保持される
             $shokuzaiData = [
-                '承認ステータス'           => '',
-                '企業食材'            => [],
-                '業者企業食材'        => [],
-                'FDB関連'             => [],
+                '承認ステータス'             => '',
+                '企業食材'                   => [],
+                '業者企業食材'               => [],
+                'FDB関連'                    => [],
                 '追加配送パターンリスト'     => [],
                 '本部追加配送パターンリスト' => [],
             ];
@@ -830,14 +828,12 @@ class Tmf430Controller extends BaseAspitMasterController
             foreach ($selectDao->selectList($criteria) as $data) {
                 $unitData[$data['code']] = $data['name'];
             }
-            /*
             //承認ルートのリストを取得
             $selectDao = new SelectboxShokuzaiShoninRouteDao($this);
             $shoninRouteData = [];
             foreach ($selectDao->selectList($criteria) as $data) {
                 $shoninRouteData[$data['code']] = $data['name'];
             }
-            */
             if ($requestData['hidShoriMode'] !== ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) {
                 //配送部門リストの取得
                 $selectDao = new SelectboxTenpoDao($this);
@@ -953,10 +949,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'addHonbuDeliveryPatternNameList' => '',
             ];
         $shokuzaiData = [
-            '承認ステータス'           => '',
-            '企業食材'            => [],
-            '業者企業食材'        => [],
-            'FDB関連'             => [],
+            '承認ステータス'             => '',
+            '企業食材'                   => [],
+            '業者企業食材'               => [],
+            'FDB関連'                    => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1183,10 +1179,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'cancelFlag'                      => '0',
             ];
         $shokuzaiData = [
-            '承認ステータス'           => '',
-            '企業食材'            => [],
-            '業者企業食材'        => [],
-            'FDB関連'             => [],
+            '承認ステータス'             => '',
+            '企業食材'                   => [],
+            '業者企業食材'               => [],
+            'FDB関連'                    => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1269,10 +1265,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'addHonbuDeliveryPatternNameList' => '',
             ];
         $shokuzaiData = [
-            '承認ステータス'           => '',
-            '企業食材'            => [],
-            '業者企業食材'        => [],
-            'FDB関連'             => [],
+            '承認ステータス'             => '',
+            '企業食材'                   => [],
+            '業者企業食材'               => [],
+            'FDB関連'                    => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1657,7 +1653,7 @@ class Tmf430Controller extends BaseAspitMasterController
     function initializeShokuzaiData(array $shokuzaiData, array $requestData): array
     {
         $shokuzaiData += [
-            '承認ステータス'                 => '',
+            '承認ステータス'            => '',
             '企業食材'                  => [],
             '業者企業食材'              => [],
             'FDB関連'                   => [],
@@ -1763,7 +1759,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'fileName3_Gyosha'             => '',
             'useKubun'                     => '0',
             'currentUseKubun'              => '0',
-            '企業食材存在フラグ'              => '0',
+            '企業食材存在フラグ'           => '0',
         ];
         foreach ($shokuzaiData['業者企業食材'] as $key => $value) {
             if (is_numeric($value) && strpos($value, '.') === 0) {
