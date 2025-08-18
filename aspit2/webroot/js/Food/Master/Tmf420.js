@@ -82,22 +82,23 @@
  */
 
 //DateObj
-var dateBaseDateFrom;
-var dateBaseDateTo;
+let dateBaseDateFrom;
+let dateBaseDateTo;
 //編集フラグ
-var isModified_meisaiForm;
+let isModified_meisaiForm;
 //セレクトボックス用のDeferredインタフェース
-var dfd_kigyo;
-var dfd_shiiresaki;
-var dfd_daibunrui;
-var dfd_chubunrui;
+let dfd_kigyo;
+let dfd_shiiresaki;
+let dfd_daibunrui;
+let dfd_chubunrui;
+let dfd_shoninRoute;
 // レイヤを開いた時刻
-var openTimestamp;
+let openTimestamp;
 //明細セレクトボックス用
-var meisai_dfd_chubunrui = [];
+let meisai_dfd_chubunrui = [];
 // ポップアップウィンドウ
-var windowTmf430;
-var windowFmf020;
+let windowTmf430;
+let windowFmf020;
 //FCモード定数
 let FC_SVR = 3;
 
@@ -298,6 +299,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //食材承認ルート
+    const shoninRouteCriteriaFactory = function () {
+        const $kigyo = $("#kigyo");
+        return {
+            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
+        };
+    };
+    if ($("#selectShoninUser").length) {
+        dfd_shoninRoute = aspit.createSelectboxDeferred("shonintanto", "#selectShoninUser", "code", "name", shoninRouteCriteriaFactory, "0", false);
+    } else {
+        dfd_shoninRoute = aspit.createDummyDeferred();
+    }
+
     //企業
     const kigyoCriteriaFactory = function () {
         return {};
@@ -314,6 +328,7 @@ function afOnloadOnce() { // jshint ignore:line
     const shiiresakiCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
         return {
+            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
             "flagRefineOnlyKigyo": "1",
             "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")
         };
@@ -354,8 +369,11 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#kigyo", function () {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        dfd_shiiresaki()
+        asOnChangeKigyoSelectBox();
+        dfd_shoninRoute()
+            .then(dfd_shiiresaki)
             .then(dfd_daibunrui)
+            .then(dfd_chubunrui)
             .fail(function () {
                 asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
             })
@@ -574,11 +592,13 @@ function asInitialize(vResetFlg) {
     //タブ表示の初期化
     asInitializeTabAndItem();
     //セレクトボックス初期化処理
-    $("#kigyo,#shiiresaki, #daibunrui, #chubunrui").empty();
+    $("#kigyo,#selectShoninUser,#shiiresaki, #daibunrui, #chubunrui").empty();
     //セレクトボックス初期化処理
-    //仕入先初期化 ＆ (大分類初期化->中分類初期化)
+    //仕入先初期化
     //->処理待ち画像非表示化
     dfd_kigyo()
+        .then(asOnChangeKigyoSelectBox)
+        .then(dfd_shoninRoute)
         .then(dfd_shiiresaki)
         .then(dfd_daibunrui)
         .then(dfd_chubunrui)
@@ -820,6 +840,22 @@ function asOnClickNotShoninRadioButton() {
             $onlyEndDateUpdateLabel.show();
             $expectEndDateUpdateLabel.show();
             break;
+    }
+}
+
+/**
+ * 企業セレクトボックス変更時の処理(SVRログオン時のみ)
+ */
+function asOnChangeKigyoSelectBox() {
+    if (FC_MODE !== FC_SVR) {
+        return;
+    }
+    let $svrSelectShoninUser = $("#svrSelectShoninUser");
+    if ($("#kigyo").val() === "0") {
+        $svrSelectShoninUser.hide();
+        $("#radioShoninUser-0").prop("checked", true);
+    } else {
+        $svrSelectShoninUser.show();
     }
 }
 
