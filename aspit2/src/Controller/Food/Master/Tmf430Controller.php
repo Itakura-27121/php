@@ -103,7 +103,6 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  * @version  Rev 24.7.9   V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
- * @version  Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
@@ -527,10 +526,10 @@ class Tmf430Controller extends BaseAspitMasterController
             $dataMode = new DataMode($requestData['originalDataMode']);
             $dataMode->setDataMode($requestData['hidDataMode']);    //originalDataMode は空なら一緒にセットされ、そうでなければ保持される
             $shokuzaiData = [
-                '承認ステータス'             => '',
-                '企業食材'                   => [],
-                '業者企業食材'               => [],
-                'FDB関連'                    => [],
+                '承認ステータス'           => '',
+                '企業食材'            => [],
+                '業者企業食材'        => [],
+                'FDB関連'             => [],
                 '追加配送パターンリスト'     => [],
                 '本部追加配送パターンリスト' => [],
             ];
@@ -949,10 +948,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'addHonbuDeliveryPatternNameList' => '',
             ];
         $shokuzaiData = [
-            '承認ステータス'             => '',
-            '企業食材'                   => [],
-            '業者企業食材'               => [],
-            'FDB関連'                    => [],
+            '承認ステータス'           => '',
+            '企業食材'            => [],
+            '業者企業食材'        => [],
+            'FDB関連'             => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1179,10 +1178,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'cancelFlag'                      => '0',
             ];
         $shokuzaiData = [
-            '承認ステータス'             => '',
-            '企業食材'                   => [],
-            '業者企業食材'               => [],
-            'FDB関連'                    => [],
+            '承認ステータス'           => '',
+            '企業食材'            => [],
+            '業者企業食材'        => [],
+            'FDB関連'             => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1265,10 +1264,10 @@ class Tmf430Controller extends BaseAspitMasterController
                 'addHonbuDeliveryPatternNameList' => '',
             ];
         $shokuzaiData = [
-            '承認ステータス'             => '',
-            '企業食材'                   => [],
-            '業者企業食材'               => [],
-            'FDB関連'                    => [],
+            '承認ステータス'           => '',
+            '企業食材'            => [],
+            '業者企業食材'        => [],
+            'FDB関連'             => [],
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
@@ -1653,7 +1652,7 @@ class Tmf430Controller extends BaseAspitMasterController
     function initializeShokuzaiData(array $shokuzaiData, array $requestData): array
     {
         $shokuzaiData += [
-            '承認ステータス'            => '',
+            '承認ステータス'                 => '',
             '企業食材'                  => [],
             '業者企業食材'              => [],
             'FDB関連'                   => [],
@@ -1759,7 +1758,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'fileName3_Gyosha'             => '',
             'useKubun'                     => '0',
             'currentUseKubun'              => '0',
-            '企業食材存在フラグ'           => '0',
+            '企業食材存在フラグ'              => '0',
         ];
         foreach ($shokuzaiData['業者企業食材'] as $key => $value) {
             if (is_numeric($value) && strpos($value, '.') === 0) {
