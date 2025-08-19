@@ -235,7 +235,7 @@ class Tmf420Controller extends BaseAspitMasterController
                 'isShoninAndChecked'    => '0',
                 'onlyEndDateUpdate'     => '0',
                 'expectEndDateUpdate'   => '0',
-                'kigyo'                 => $this->getWorkComCode(),
+                'kigyo'                 => '0',
             ];
 
         // チェック機能で遷移されたかどうか
