@@ -465,11 +465,11 @@ function afOnloadOnce() { // jshint ignore:line
         onCheckbox(num);
     });
 
-    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する
+    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する※SVRかつ企業食材名以外
     $(document).on("click", ".shokuzai-link", function () {
         openWindowTmf430(this, false);
     });
-    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する
+    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する※SVRかつ企業食材名
     $(document).on("click", ".shokuzai-link-next-row", function () {
         openWindowTmf430(this, true);
     });
