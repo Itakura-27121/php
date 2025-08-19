@@ -40,7 +40,7 @@ use App\Controller\Food\Master\Dao\Tmf431Dao;
 class Tmf431Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '19.10.7';
+    const REVISION = '25.8.8';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string FCMode。 */
