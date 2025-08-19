@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\ExtJsLib;
+use App\Common\Enum\Food\FcMode;
 use App\Controller\Food\Master\Tmf431Controller;
 use App\View\AspitFoodView;
 
@@ -9,10 +10,19 @@ use App\View\AspitFoodView;
  *
  * ・Viewクラス
  * @var AspitFoodView $this
- * ・BaseAspitFoodControllerで設定したView変数
+ *                                       ・BaseAspitFoodControllerで設定したView変数
+ * @var string        $urlOfBackToMenu
  * @var string        $mainTitle
  * @var string        $subTitle
- * ・コントローラーで設定したView変数
+ * @var string        $module
+ * @var string        $fcmode
+ * @var string        $tenpoKubun
+ * @var string        $baseDate
+ * @var bool          $isPopup
+ * @var bool          $isAspit
+ * @var bool          $isTenpo
+ * @var bool          $isChoai
+ *                                       ・コントローラーで設定したView変数
  * @var array         $kigyoShokuzaiData
  * @var int           $historyCount      履歴件数
  * @var int           $currentCount      (初期)表示件数
@@ -22,6 +32,7 @@ use App\View\AspitFoodView;
  * @var array         $changedDataList   変更情報リスト
  *
  * @version Rev 19.1.17  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version Rev 25.8.7  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 $maxLevel = array_reduce($columnInfoList, function (int $carry, array $item) {
@@ -38,7 +49,7 @@ $fixedCols = array_reduce($columnInfoList, function (int $carry, array $item) {
             $carry++;
             break;
     }
-    return  $carry;
+    return $carry;
 }, 0);
 
 $columnInfoLevel1List = array_reduce($columnInfoList, function (array $carry, array $item) {
@@ -132,6 +143,10 @@ $fixedHead = 'rows: ' . $maxLevel . '; cols: ' . $fixedCols . '; body-header-id:
     <table id="shokuzaiTable" class="detail-table">
         <thead>
         <tr>
+            <?php if ($fcmode === FcMode::SVR): ?>
+                <td>企業コード</td>
+                <td>企業名称</td>
+            <?php endif; ?>
             <td>企業食材コード</td>
             <td>企業食材名称</td>
             <td>履歴件数</td>
@@ -139,6 +154,10 @@ $fixedHead = 'rows: ' . $maxLevel . '; cols: ' . $fixedCols . '; body-header-id:
         </thead>
         <tbody>
         <tr>
+            <?php if ($fcmode === FcMode::SVR): ?>
+                <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoCode']); ?></td>
+                <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoName']); ?></td>
+            <?php endif; ?>
             <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoShokuzaiCode']); ?></td>
             <td class="table-cell-left"><?= h($kigyoShokuzaiData['kigyoShokuzaiName']); ?></td>
             <td class="table-cell-center">

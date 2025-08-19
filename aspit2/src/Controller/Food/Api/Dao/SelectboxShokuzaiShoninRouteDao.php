@@ -32,6 +32,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 18.12.20 No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 吉村
+ * @version  Rev 25.8.8   V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） SVRユーザに対応 by 吉村
  */
 class SelectboxShokuzaiShoninRouteDao extends BaseSelectboxDao
 {
@@ -213,7 +214,8 @@ class SelectboxShokuzaiShoninRouteDao extends BaseSelectboxDao
         ];
 
         //利用可否確認
-        switch ($this->getAspitSession()->workUserType()) {
+        $aspitSession = $this->getAspitSession();
+        switch ($aspitSession->workUserType()) {
             case UserType::HONBU:
             case UserType::TENPO:
                 if ($criteria['fcmode'] === FcMode::NORMAL) {
@@ -227,6 +229,9 @@ class SelectboxShokuzaiShoninRouteDao extends BaseSelectboxDao
             case UserType::SHIIRE:
                 //OK（Rev 18.12.20に実装）
                 $criteria['shiiresakiCode'] = $this->getAspitSession()->workComCode();
+                break;
+            case UserType::SVR:
+                //OK（Rev 25.8.8に実装）
                 break;
             default:
                 //他（管理者・SVR・メーカー）はサポート無し
@@ -252,7 +257,7 @@ SELECT
 ,[M_食材承認ルート].[食材承認ﾙｰﾄCD]
 ,[M_食材承認ルート].[食材承認ﾙｰﾄ名]
 ,[M_食材承認ルート_仕入先].[初期値区分]
-FROM [M_食材承認ルート] WITH(NOLOCK) 
+FROM [M_食材承認ルート] WITH(NOLOCK)
 INNER JOIN [M_食材承認ルート_仕入先] WITH(NOLOCK)
    ON [M_食材承認ルート_仕入先].[企業CD] = [M_食材承認ルート].[企業CD]
   AND [M_食材承認ルート_仕入先].[仕入先CD] = :shiiresakiCode
@@ -271,7 +276,7 @@ SELECT
 ,[M_食材承認ルート].[食材承認ﾙｰﾄCD]
 ,[M_食材承認ルート].[食材承認ﾙｰﾄ名]
 ,[M_食材承認ルート].[初期値区分]
-FROM [M_食材承認ルート] WITH(NOLOCK) 
+FROM [M_食材承認ルート] WITH(NOLOCK)
 WHERE [M_食材承認ルート].[企業CD] = :kigyoCode
   AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] BETWEEN :codeFrom AND :codeTo
   AND [M_食材承認ルート].[食材承認ﾙｰﾄ名] LIKE :nameLike
@@ -286,12 +291,25 @@ ORDER BY
 SQL;
         }
 
+        if ($criteria['kigyoCode'] > 0) {
+            //OK
+        } else {
+            //参照可能企業に絞り込み
+            switch ($aspitSession->workUserType()) {
+                case UserType::HONBU:
+                case UserType::TENPO:
+                case UserType::SVR:
+                    $kigyoSubQuery = $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                    break;
+                default:
+                    //他は企業CD必須
+                    throw new AspitUnexpectedException();
+            }
+            $sql = str_replace('[M_食材承認ルート].[企業CD] = :kigyoCode', "EXISTS (SELECT * FROM ($kigyoSubQuery) AS 抽出企業 WHERE 抽出企業.[企業CD] = [M_食材承認ルート].[企業CD])", $sql);
+        }
 
         if ($criteria['name'] === '') {
             $sql = str_replace(' AND [M_食材承認ルート].[食材承認ﾙｰﾄ名] LIKE :nameLike', '', $sql);
-        }
-        if ($criteria['kigyoCode'] === 0) {
-            $sql = str_replace(' AND [M_食材承認ルート].[企業CD] = :kigyoCode', '', $sql);
         }
 
         //プリペアドステートメント
@@ -304,6 +322,17 @@ SQL;
         }
         if ($criteria['kigyoCode'] > 0) {
             $stmt->bindIntValue('kigyoCode', $criteria['kigyoCode']);
+        } else {
+            switch ($aspitSession->workUserType()) {
+                case UserType::HONBU:
+                case UserType::TENPO:
+                case UserType::SVR:
+                    $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+                    break;
+                default:
+                    //他は企業CD必須
+                    throw new AspitUnexpectedException();
+            }
         }
         if ($existShiiresakiSetting) {
             $stmt->bindIntValue('shiiresakiCode', $criteria['shiiresakiCode']);
