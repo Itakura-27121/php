@@ -326,7 +326,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="<?= h($row['企業食材名_class']); ?>">
                             <?php /* 企業食材名 */ ?>
                             <?php if (Tmf420StatusDefine::isShokuzaiLink($row, $isCheckMode)): ?>
-                                <span class="shokuzai-link link-text"><?= h($row['企業食材名_text']); ?></span>
+                                <span class="shokuzai-link-next-row link-text"><?= h($row['企業食材名_text']); ?></span>
                             <?php else: ?>
                                 <?= h($row['企業食材名_text']); ?>
                             <?php endif; ?>

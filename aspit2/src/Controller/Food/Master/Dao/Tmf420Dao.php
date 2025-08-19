@@ -3056,23 +3056,41 @@ SELECT
    ON 企業発注単位_３価.[単位CD] = 仕入先データ.発注単位_３価
  LEFT JOIN [M_企業] WITH(NOLOCK)
    ON [M_企業].[企業CD] = 仕入先データ.[企業CD]
- WHERE 仕入先データ.[企業CD] = :kigyoCode
-   AND ISNULL(仕入先データ.[修正日付], 仕入先データ.[登録日付]) <= :currentDateTime
+ WHERE ISNULL(仕入先データ.[修正日付], 仕入先データ.[登録日付]) <= :currentDateTime
 
 SQL;
-        //TODO getStmt_insertWorkTableShoninHistoryByHistolyCriteriaと同様の分岐を追加
         $paramList = [];
         $aspitSession = $this->getAspitSession();
 
         $paramList['createDateTime'] = ['str', $createDateTime];
         $paramList['aspitId'] = ['str', $aspitSession->aspitId()];
-        $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
         $paramList['currentDateTime'] = ['str', $createDateTime];
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+
+        if ($criteria['fcmode'] === FcMode::SVR && $criteria['kigyo'] === '0') {
+            $sql .= <<<PARTS
+ AND EXISTS (
+           SELECT 1
+             FROM [M_SVR担当店舗] WITH(NOLOCK)
+            WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+              AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_1
+              AND [M_SVR担当店舗].[企業CD] = 仕入先データ.[企業CD]
+ )
+PARTS;
+            $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
+            $paramList['userId_1'] = ['str', $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
+ AND 仕入先データ.[企業CD] = :kigyoCode
+PARTS;
+            $paramList['kigyoCode'] = ['int', $criteria['fcmode'] === FcMode::SVR ? $criteria['kigyo'] : $aspitSession->workComCode()];
+        }
+
+
         //・ステータス＆対象期間
         if ($criteria['dateBaseDateFrom']) {
             $dateTimeFrom = $criteria['dateBaseDateFrom'] . ' 00:00:00';
@@ -3329,13 +3347,13 @@ PARTS;
          INNER JOIN [M_食材承認担当ユーザ関連付け]
             ON [M_食材承認担当ユーザ関連付け].[企業CD] = [M_食材承認ルート設定].[企業CD]
            AND [M_食材承認担当ユーザ関連付け].[食材承認担当CD] = [M_食材承認ルート設定].[食材承認担当CD]
-         WHERE [M_食材承認担当ユーザ関連付け].[関連付けﾕｰｻﾞID] = :userId
+         WHERE [M_食材承認担当ユーザ関連付け].[関連付けﾕｰｻﾞID] = :userId_2
            AND [M_食材承認ルート設定].[企業CD] = 仕入先データ.[企業CD]
            AND [M_食材承認ルート設定].[食材承認ﾙｰﾄCD] = 仕入先データ.[食材承認ﾙｰﾄCD]
        )
    )
 PARTS;
-                $paramList['userId'] = ['str', $aspitSession->logonUserId()];
+                $paramList['userId_2'] = ['str', $aspitSession->logonUserId()];
                 break;
             case '2':
                 //選択ユーザー
