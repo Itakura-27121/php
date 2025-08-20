@@ -19,6 +19,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global CON_FILE_SIZE_MAX_MB: false */
+/*global FC_MODE: false */
 
 
 /**
@@ -56,6 +57,7 @@
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 23.10.5  No.509     未取引企業名の非表示対応について（s-1222） by 鷺山
+ * @version Rev 25.8.19  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 //DateObj
@@ -66,6 +68,7 @@ var isModified_meisaiForm;
 // アップロードiFrame要素
 var $iFrameContents;
 //セレクトボックス用のDeferredインタフェース
+var dfd_kigyo;
 var dfd_shiiresaki;
 var dfd_daibunrui;
 var dfd_chubunrui;
@@ -76,6 +79,8 @@ var openTimestamp;
 var windowTmf430;
 var windowTmfk20;
 var windowTmfk00;
+//FCモード定数
+var FC_SVR = 3;
 
 //region 共通定義の上書き関数
 
@@ -222,9 +227,27 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックスDeferredインタフェース作成
      */
+    //企業
+    const kigyoCriteriaFactory = function () {
+        return {"excludeSelf": "0"};
+    };
+    if ($("#kigyo").length) {
+        dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての企業"
+        }]);
+    } else {
+        dfd_kigyo = aspit.createDummyDeferred();
+    }
     //仕入先
     const shiiresakiCriteriaFactory = function () {
-        return {"flagRefineOnlyKigyo": "1", "showNotTraded": "1"};
+        const $kigyo = $("#kigyo");
+        return {
+            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
+            "flagRefineOnlyKigyo": "1",
+            "showNotTraded": "1",
+            "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")
+        };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
         value: "0",
@@ -233,7 +256,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //大分類
     const daibunruiCriteriaFactory = function () {
-        return {"kigyoCode": 0};
+        const $kigyo = $("#kigyo");
+        return {"kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
         value: "0",
@@ -243,8 +267,9 @@ function afOnloadOnce() { // jshint ignore:line
     //中分類
     const $daibunrui = $("#daibunrui");
     const chubunruiCriteriaFactory = function () {
+        const $kigyo = $("#kigyo");
         const daibunruiCode = $daibunrui.val();
-        return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
+        return {"daibunruiCode": daibunruiCode, "kigyoCode": $kigyo.val(), "fixOnly": (daibunruiCode === "0")};
     };
     if ($("#chubunrui").length) {
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{
@@ -257,7 +282,8 @@ function afOnloadOnce() { // jshint ignore:line
 
     //食材承認ルート
     const shoninRouteCriteriaFactory = function () {
-        return {"kigyoCode": 0};
+        const $kigyo = $("#kigyo");
+        return {"kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")};
     };
     dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRoute", "code", "name", shoninRouteCriteriaFactory, "0", false, [{
         value: "0",
@@ -267,6 +293,19 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * セレクトボックス連動設定
      */
+    $(document).on("change", "#kigyo", function () {
+        //処理待ち画像表示
+        aspit.openLoadingWait();
+        asOnChangeKigyoSelectBox();
+        dfd_shiiresaki()
+            .then(dfd_daibunrui)
+            .then(dfd_chubunrui)
+            .then(dfd_shoninRoute)
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            })
+            .always(aspit.closeLoadingWait);
+    });
     $(document).on("change", "#daibunrui", function () {
         dfd_chubunrui();
     });
@@ -274,6 +313,8 @@ function afOnloadOnce() { // jshint ignore:line
     /*--------------------
      * 検索レイヤ表示用
      */
+    //企業
+    aspit.addSearchLayer("kigyo", "#kigyoLabel", 1, "#kigyo", "pkey", "name", kigyoCriteriaFactory);
     //仕入先
     aspit.addSearchLayer("shiiresaki", "#shiiresakiLabel", 1, "#shiiresaki", "pkey", "name", shiiresakiCriteriaFactory);
     //大分類
@@ -387,12 +428,21 @@ function asInitialize(vResetFlg) {
         $("#commandInsertNewData, #commandConfigureDisplayItem, #commandConfigureDownloadOutputItem, #commandBrowseConfiguration, #commandConfigureDiscontinue, #commandDownload, #commandUpload, #commandShowLayerDlUlHistory").removeClass("display-none");
     }
     //セレクトボックス初期化処理
-    $("#shiiresaki, #daibunrui, #chubunrui, #shoninRoute").empty();
+    $("#kigyo,#shiiresaki, #daibunrui, #chubunrui, #shoninRoute").empty();
     //セレクトボックス初期化処理
-    //仕入先初期化
+    //企業初期化
+    //->仕入先初期化
     //->大分類初期化->中分類初期化 ＆ 承認ルート初期化
     //->処理待ち画像非表示化
-    jQuery.when(dfd_shiiresaki(), dfd_daibunrui().done(dfd_chubunrui), dfd_shoninRoute())
+    dfd_kigyo()
+        .then(asOnChangeKigyoSelectBox)
+        .then(dfd_shoninRoute)
+        .then(dfd_shiiresaki)
+        .then(dfd_daibunrui)
+        .then(dfd_chubunrui)
+        .fail(function () {
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        })
         .always(aspit.closeLoadingWait);
 }
 
@@ -582,6 +632,22 @@ function openWindowTmfk00() {
     }
     windowTmfk00 = aspit.openWindow(URL_BLANK, "windowTmfk00", 900, 600);
     openTmfk00Form.submit();
+}
+
+/**
+ * 企業セレクトボックス変更時の処理(SVRログオン時のみ)
+ */
+function asOnChangeKigyoSelectBox() {
+    if (FC_MODE !== FC_SVR) {
+        return;
+    }
+    let $svrSelectShoninUser = $("#svrSelectShoninUser");
+    if ($("#kigyo").val() === "0") {
+        $svrSelectShoninUser.hide();
+        $("#radioShoninUser-0").prop("checked", true);
+    } else {
+        $svrSelectShoninUser.show();
+    }
 }
 
 //endregion
