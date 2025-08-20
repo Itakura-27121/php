@@ -269,7 +269,7 @@ function afOnloadOnce() { // jshint ignore:line
     const chubunruiCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
         const daibunruiCode = $daibunrui.val();
-        return {"daibunruiCode": daibunruiCode, "kigyoCode": $kigyo.val(), "fixOnly": (daibunruiCode === "0")};
+        return {"daibunruiCode": daibunruiCode, "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (daibunruiCode === "0")};
     };
     if ($("#chubunrui").length) {
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{
@@ -296,7 +296,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#kigyo", function () {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        asOnChangeKigyoSelectBox();
         dfd_shiiresaki()
             .then(dfd_daibunrui)
             .then(dfd_chubunrui)
@@ -435,7 +434,6 @@ function asInitialize(vResetFlg) {
     //->大分類初期化->中分類初期化 ＆ 承認ルート初期化
     //->処理待ち画像非表示化
     dfd_kigyo()
-        .then(asOnChangeKigyoSelectBox)
         .then(dfd_shoninRoute)
         .then(dfd_shiiresaki)
         .then(dfd_daibunrui)
@@ -632,22 +630,6 @@ function openWindowTmfk00() {
     }
     windowTmfk00 = aspit.openWindow(URL_BLANK, "windowTmfk00", 900, 600);
     openTmfk00Form.submit();
-}
-
-/**
- * 企業セレクトボックス変更時の処理(SVRログオン時のみ)
- */
-function asOnChangeKigyoSelectBox() {
-    if (FC_MODE !== FC_SVR) {
-        return;
-    }
-    let $svrSelectShoninUser = $("#svrSelectShoninUser");
-    if ($("#kigyo").val() === "0") {
-        $svrSelectShoninUser.hide();
-        $("#radioShoninUser-0").prop("checked", true);
-    } else {
-        $svrSelectShoninUser.show();
-    }
 }
 
 //endregion
