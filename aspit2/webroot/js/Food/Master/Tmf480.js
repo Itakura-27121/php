@@ -80,7 +80,7 @@ var windowTmf430;
 var windowTmfk20;
 var windowTmfk00;
 //FCモード定数
-var FC_SVR = 3;
+let FC_SVR = 3;
 
 //region 共通定義の上書き関数
 
