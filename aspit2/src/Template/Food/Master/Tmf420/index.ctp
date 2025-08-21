@@ -511,6 +511,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="hidGyoshaShokuzaiCd" value="">
 <input type="hidden" name="hidShokuzaiId" value="0">
 <input type="hidden" name="hidTankaFlg" value="0">
+<?= $this->AspitFood->hidden('hidFcmode', ['name' => 'fcmode', 'value' => $fcmode]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <?php /* 商品リンク遷移用フォーム(_企業) */ ?>

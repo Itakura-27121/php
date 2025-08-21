@@ -465,9 +465,13 @@ function afOnloadOnce() { // jshint ignore:line
         onCheckbox(num);
     });
 
-    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する
+    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する※SVRかつ企業食材名以外
     $(document).on("click", ".shokuzai-link", function () {
-        openWindowTmf430(this);
+        openWindowTmf430(this, false);
+    });
+    //明細部（承認一覧）：対象食材について、食材承認画面をポップアップ表示する※SVRかつ企業食材名
+    $(document).on("click", ".shokuzai-link-next-row", function () {
+        openWindowTmf430(this, true);
     });
     //明細部：対象食材について、食の安心情報をポップアップ表示する
     $(document).on("click", ".fdb-link", function () {
@@ -1277,16 +1281,20 @@ function onCheckbox(num) {
  * 企業食材マスタをポップアップ起動する処理。
  *
  * @param obj 押下リンクオブジェクト
+ * @param isNextRow SVRかつ企業食材名のリンクの場合：true
  */
-function openWindowTmf430(obj) {
+function openWindowTmf430(obj, isNextRow) {
 
     if (windowTmf430 != null && !windowTmf430.closed) {
         windowTmf430.close();
     }
     windowTmf430 = aspit.openWindow(URL_BLANK, "windowTmf430", 1250, 550);
     openTmf430Form.reset();
-    var $tr = $(obj).parents("tr");
-    var key = $tr.find("[name=key]").val();
+    let $tr = $(obj).parents("tr");
+    if (isNextRow) {
+        $tr = $tr.prev();
+    }
+    let key = $tr.find("[name=key]").val();
     openTmf430Form.hidKigyoShokuzaiCd.value = $tr.find("#shokuzaiCode_" + key).val();
     openTmf430Form.hidShiiresakiCd.value = $tr.next().find("#shiiresakiCode_" + key).val();
     openTmf430Form.hidGyoshaShokuzaiCd.value = $tr.find("#shiiresakiShokuzaiCode_" + key).val();

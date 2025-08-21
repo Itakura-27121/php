@@ -351,7 +351,7 @@ SELECT
     ,[WK_仕入先ﾃﾞｰﾀ取得].[企業反映日付]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[確認日付]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[仕入先略称]
-    ,:kigyoCD_01
+    ,[WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
     ,CASE WHEN [WK_仕入先ﾃﾞｰﾀ取得].[ステータス] = 4 OR [WK_仕入先ﾃﾞｰﾀ取得].[ステータス] = 6
      THEN IsNull([TMP_M_業者企業食材_1次承認].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD])
      ELSE IsNull([M_企業食材].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD])
@@ -685,54 +685,7 @@ SELECT
    ON [TMP_M_業者企業食材_1次承認].[業者CD] = [WK_仕入先ﾃﾞｰﾀ取得].[業者CD]
   AND [TMP_M_業者企業食材_1次承認].[業者食材CD] = [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD]
   AND [TMP_M_業者企業食材_1次承認].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
- LEFT JOIN
- (SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[旧食材ID] AS [食材ID]
-   FROM [M_企業食材] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_02
- UNION
-  SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[新食材ID] AS [食材ID]
-   FROM [M_企業食材] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_03
- ) AS [新規食材]
-   ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
- LEFT JOIN
- (SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[新食材ID] AS [食材ID]
-   FROM [M_食材地区単価] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_04
- UNION
-  SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[旧食材ID] AS [食材ID]
-   FROM [M_食材地区単価] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_05
-) AS [地区食材]
-  ON [地区食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
- LEFT JOIN
- (SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[新食材ID] AS [食材ID]
-   FROM [M_食材店舗単価] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_06
- UNION
-  SELECT
-    [企業CD]
-   ,[企業食材CD]
-   ,[旧食材ID] AS [食材ID]
-   FROM [M_食材店舗単価] WITH(NOLOCK)
-  WHERE [企業CD] = :kigyoCD_07
- ) AS [店舗食材]
-   ON [店舗食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
+ LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 新規食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 地区食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 店舗食材 ON 1 = 1
  LEFT JOIN [M_企業食材] WITH(NOLOCK)
    ON [M_企業食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
   AND [M_企業食材].[企業食材CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD]
@@ -779,15 +732,113 @@ SELECT
   AND [M_食材承認ルート].[食材承認ﾙｰﾄCD] = [WK_仕入先ﾃﾞｰﾀ取得].[食材承認ﾙｰﾄCD]
  LEFT JOIN [M_企業] WITH(NOLOCK )
    ON [M_企業].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
- WHERE [WK_仕入先ﾃﾞｰﾀ取得].[企業CD] = :kigyoCD_08
-   AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材名称], '') <> ''
+ WHERE IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材名称], '') <> ''
    AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材ｶﾅ名称], '') <> ''
    AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD], '') <> ''
+
 SQL;
+        $search = 'LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 新規食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 地区食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 店舗食材 ON 1 = 1';
+        $shokuzaiSql = "LEFT JOIN";
+        $shokuzaiSql .= " (";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_企業食材] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_02";
+        }
+        $shokuzaiSql .= " UNION";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_企業食材] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_03";
+        }
+        $shokuzaiSql .= " ) AS [新規食材]";
+        $shokuzaiSql .= " ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
+        if ($criteria['fcmode'] === FcMode::SVR) {
+            $shokuzaiSql .= " AND [新規食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
+        }
+        //地区食材
+        $shokuzaiSql .= " LEFT JOIN";
+        $shokuzaiSql .= " (";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_食材地区単価] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_04";
+        }
+        $shokuzaiSql .= " UNION";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_食材地区単価] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_05";
+        }
+        $shokuzaiSql .= " ) AS [地区食材]";
+        $shokuzaiSql .= " ON [地区食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
+        if ($criteria['fcmode'] === FcMode::SVR) {
+            $shokuzaiSql .= "  AND [地区食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
+        }
+        //店舗食材
+        $shokuzaiSql .= " LEFT JOIN";
+        $shokuzaiSql .= " (";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_食材店舗単価] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_06";
+        }
+        $shokuzaiSql .= " UNION";
+        $shokuzaiSql .= " SELECT";
+        $shokuzaiSql .= " [企業CD]";
+        $shokuzaiSql .= ",[企業食材CD]";
+        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
+        $shokuzaiSql .= " FROM [M_食材店舗単価] WITH(NOLOCK)";
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_07";
+        }
+        $shokuzaiSql .= " ) AS [店舗食材]";
+        $shokuzaiSql .= " ON [店舗食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
+        if ($criteria['fcmode'] === FcMode::SVR) {
+            $shokuzaiSql .= "  AND [店舗食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
+        }
+        $sql = str_replace($search, $shokuzaiSql, $sql);
+
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+        $aspitSession = $this->getAspitSession();
+
+        //・企業CD
+        if ($criteria['fcmode'] === FcMode::SVR && $criteria['kigyo'] === '0') {
+            $sql .= <<<PARTS
+ AND EXISTS (
+           SELECT 1
+             FROM [M_SVR担当店舗] WITH(NOLOCK)
+            WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCD_01
+              AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userID_01
+              AND [M_SVR担当店舗].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
+ )
+PARTS;
+            $param['kigyoCD_01'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
+            $param['userID_01'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
+ AND [WK_仕入先ﾃﾞｰﾀ取得].[企業CD] = :kigyoCD_01
+PARTS;
+            $param['kigyoCD_01'] = ['type' => 'int', 'value' => $criteria['fcmode'] === FcMode::SVR ? $criteria['kigyo'] : $aspitSession->workComCode()];
+        }
 
         //・ステータス
         if (key_exists('status', $criteria)) {
@@ -917,13 +968,13 @@ PARTS;
       INNER JOIN [M_食材承認担当ユーザ関連付け] AS [関連付け]
         ON [ルート設定].[企業CD] = [関連付け].[企業CD]
         AND [ルート設定].[食材承認担当CD] = [関連付け].[食材承認担当CD]
-      WHERE [関連付けユーザID] = :userID
+      WHERE [関連付けユーザID] = :userID_02
         AND [ルート設定].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
         AND [ルート設定].[食材承認ﾙｰﾄCD] = [WK_仕入先ﾃﾞｰﾀ取得].[食材承認ﾙｰﾄCD]
      )
    )
 PARTS;
-                $param['userID'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
+                $param['userID_02'] = ['type' => 'str', 'value' => $this->getAspitSession()->logonUserId()];
                 break;
             //選択ユーザー
             case '2':
@@ -1078,8 +1129,10 @@ PARTS;
 
         $param['aspitID'] = ['type' => 'str', 'value' => $this->getAspitID()];
         $param['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
-        for ($i = 1; $i <= 8; $i++) {
-            $param['kigyoCD_' . sprintf('%02d', $i)] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+        if ($criteria['fcmode'] !== FcMode::SVR) {
+            for ($i = 2; $i <= 7; $i++) {
+                $param['kigyoCD_' . sprintf('%02d', $i)] = ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()];
+            }
         }
 
         //プリペアドステートメント（※タイムアウトを60秒に指定）
@@ -3003,23 +3056,41 @@ SELECT
    ON 企業発注単位_３価.[単位CD] = 仕入先データ.発注単位_３価
  LEFT JOIN [M_企業] WITH(NOLOCK)
    ON [M_企業].[企業CD] = 仕入先データ.[企業CD]
- WHERE 仕入先データ.[企業CD] = :kigyoCode
-   AND ISNULL(仕入先データ.[修正日付], 仕入先データ.[登録日付]) <= :currentDateTime
+ WHERE ISNULL(仕入先データ.[修正日付], 仕入先データ.[登録日付]) <= :currentDateTime
 
 SQL;
-        //TODO getStmt_insertWorkTableShoninHistoryByHistolyCriteriaと同様の分岐を追加
         $paramList = [];
         $aspitSession = $this->getAspitSession();
 
         $paramList['createDateTime'] = ['str', $createDateTime];
         $paramList['aspitId'] = ['str', $aspitSession->aspitId()];
-        $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
         $paramList['currentDateTime'] = ['str', $createDateTime];
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
         // 残りの条件は後述
         //---------------------------------------------------------
+
+        if ($criteria['fcmode'] === FcMode::SVR && $criteria['kigyo'] === '0') {
+            $sql .= <<<PARTS
+ AND EXISTS (
+           SELECT 1
+             FROM [M_SVR担当店舗] WITH(NOLOCK)
+            WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+              AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_1
+              AND [M_SVR担当店舗].[企業CD] = 仕入先データ.[企業CD]
+ )
+PARTS;
+            $paramList['kigyoCode'] = ['int', $aspitSession->workComCode()];
+            $paramList['userId_1'] = ['str', $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
+ AND 仕入先データ.[企業CD] = :kigyoCode
+PARTS;
+            $paramList['kigyoCode'] = ['int', $criteria['fcmode'] === FcMode::SVR ? $criteria['kigyo'] : $aspitSession->workComCode()];
+        }
+
+
         //・ステータス＆対象期間
         if ($criteria['dateBaseDateFrom']) {
             $dateTimeFrom = $criteria['dateBaseDateFrom'] . ' 00:00:00';
@@ -3276,13 +3347,13 @@ PARTS;
          INNER JOIN [M_食材承認担当ユーザ関連付け]
             ON [M_食材承認担当ユーザ関連付け].[企業CD] = [M_食材承認ルート設定].[企業CD]
            AND [M_食材承認担当ユーザ関連付け].[食材承認担当CD] = [M_食材承認ルート設定].[食材承認担当CD]
-         WHERE [M_食材承認担当ユーザ関連付け].[関連付けﾕｰｻﾞID] = :userId
+         WHERE [M_食材承認担当ユーザ関連付け].[関連付けﾕｰｻﾞID] = :userId_2
            AND [M_食材承認ルート設定].[企業CD] = 仕入先データ.[企業CD]
            AND [M_食材承認ルート設定].[食材承認ﾙｰﾄCD] = 仕入先データ.[食材承認ﾙｰﾄCD]
        )
    )
 PARTS;
-                $paramList['userId'] = ['str', $aspitSession->logonUserId()];
+                $paramList['userId_2'] = ['str', $aspitSession->logonUserId()];
                 break;
             case '2':
                 //選択ユーザー

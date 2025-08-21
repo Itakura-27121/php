@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\View\AspitFoodView;
 
 /**
@@ -19,7 +20,7 @@ use App\View\AspitFoodView;
  * @var bool          $isAspit
  * @var bool          $isTenpo
  * ・コントローラーで設定したView変数
- * @var mixed[]       $searchFormData
+ * @var array[]       $searchFormData
  * @var string        $maxYear
  * @var string        $minYear
  * @var array         $kigyoMasterSetting
@@ -28,6 +29,7 @@ use App\View\AspitFoodView;
  * @var bool          $isCheckMode
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.19 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 ?>
 
@@ -195,27 +197,47 @@ use App\View\AspitFoodView;
                     <label>食材承認担当</label>
                 </td>
                 <td class="cell-criteria-field" colspan="3">
-                    <label for="radioShoninUser-1">
-                        <input type="radio" name="radioShoninUser" value="1"
-                               id="radioShoninUser-1" <?= $searchFormData["radioShoninUser"] === 1 ? 'checked' : ''; ?>>
-                        ログインユーザーの担当食材
-                    </label>
-                    <label for="radioShoninUser-2">
-                        <input type="radio" name="radioShoninUser" value="2"
-                               id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
-                        <?= $this->AspitFood->select('selectShoninUser', $selectShoninUser, ['class' => 'width-full', 'multiple' =>
-                            false]) ?><br>
-                        <span class="indent">が担当する食材</span>
-                    </label>
+                    <?php if ($fcmode !== FcMode::SVR): ?>
+                        <label for="radioShoninUser-1">
+                            <input type="radio" name="radioShoninUser" value="1"
+                                   id="radioShoninUser-1" <?= $searchFormData["radioShoninUser"] === 1 ? 'checked' : ''; ?>>
+                            ログインユーザーの担当食材
+                        </label>
+                        <label for="radioShoninUser-2">
+                            <input type="radio" name="radioShoninUser" value="2"
+                                   id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
+                            <?= $this->AspitFood->select('selectShoninUser', [], ['class' => 'width-full', 'multiple' => false]) ?><br>
+                            <span class="indent">が担当する食材</span>
+                        </label>
+                    <?php endif; ?>
                     <label for="radioShoninUser-0">
                         <input type="radio" name="radioShoninUser" value="0"
                                id="radioShoninUser-0" <?= $searchFormData["radioShoninUser"] === 0 ? 'checked' : ''; ?>>
                         全ての食材
                     </label>
+                    <?php if ($fcmode === FcMode::SVR): ?>
+                        <label for="radioShoninUser-2" id="svrSelectShoninUser" style="display: none">
+                            <input type="radio" name="svrSelectShoninUser" value="2"
+                                   id="radioShoninUser-2" <?= $searchFormData["radioShoninUser"] === 2 ? 'checked' : ''; ?>>
+                            <?= $this->AspitFood->select('selectShoninUser', [], ['class' => 'width-full', 'multiple' => false]) ?><br>
+                            <span class="indent">が担当する食材</span>
+                        </label>
+                    <?php endif; ?>
                 </td>
             </tr>
         <?php endif; ?>
-
+        <?php if ($fcmode === FcMode::SVR): ?>
+            <tr>
+                <td id="kigyoLabel" class="criteria-cell-label-search">
+                    <label>企業名<?= $this->AspitFood->loupeIcon(); ?></label>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td class="cell-criteria-field" colspan="3">
+                    <?= $this->AspitFood->select('kigyo', [],
+                        ['class' => 'width-full', 'multiple' => false]) ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td id="shiiresakiLabel" class="criteria-cell-label-search">
                 <label>仕入先名<?= $this->AspitFood->loupeIcon(); ?></label>
@@ -316,9 +338,16 @@ use App\View\AspitFoodView;
                     1 => '大分類',
                     2 => '大分類／中分類',
                     3 => '仕入先コード',
+                    5 => '仕入先コード、企業食材コード',
+                    6 => '仕入先コード、仕入食材コード',
                 ];
                 if (!$chubunruiExists) {
                     unset($displayOrderList[2]);
+                }
+                if ($fcmode !== FcMode::SVR) {
+                    unset($displayOrderList[5], $displayOrderList[6]);
+                } else {
+                    unset($displayOrderList[3]);
                 }
                 ?>
                 <?= $this->AspitFood->radio('sequence', $displayOrderList,
@@ -339,6 +368,7 @@ use App\View\AspitFoodView;
         <?= $this->AspitFood->hidden("chubunruiName") ?>
     <?php endif; ?>
 </div>
+<input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
 <?= $this->AspitFood->formEnd(); ?>
 <input type="hidden" id="autoSearchFlag" value="">
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
