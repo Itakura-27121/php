@@ -74,6 +74,9 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                 if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > '0') {
                     $colCount += 1;
                 }
+                if ($fcmode === FcMode::SVR) {
+                    $colCount += 4;
+                }
                 ?>
                 <td class="first-value" colspan="<?= h($colCount) ?>"></td>
                 <?php if ($maxTankaNum >= 2): ?>
@@ -99,7 +102,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <td>企業食材ｺｰﾄﾞ</td>
                     <td>企業食材名</td>
                 <?php endif; ?>
-                <td>規格</td>
+                <td colspan="<?= $chubunruiExists && $fcmode === FcMode::SVR ? 2 : 1 ?>">規格</td>
                 <td>単価単位</td>
                 <td>発注入数</td>
                 <td>本部単価</td>
@@ -252,7 +255,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
-                    <td><?= h($row['規格']); ?></td>
+                    <td colspan="<?= $chubunruiExists && $fcmode === FcMode::SVR ? 2 : 1 ?>"><?= h($row['規格']); ?></td>
                     <td class="<?= h($row['単価単位_class']); ?> table-cell-center"><?= h($row['単価単位']); ?></td>
                     <td class="<?= h($row['発注入数_class']); ?> table-cell-right"><?= h($row['発注入数']); ?></td>
                     <td class="<?= h($row['本部単価_class']); ?> table-cell-right"><?= h($row['本部単価']); ?></td>

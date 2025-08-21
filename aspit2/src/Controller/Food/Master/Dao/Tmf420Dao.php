@@ -153,6 +153,10 @@ SQL;
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
         $rowCount = $this->insertWorkTable($createDateTime, $criteria);
+        //モードチェックの更新 SVRの場合のみ
+        if ($criteria['fcmode'] === FcMode::SVR) {
+            $this->updateWorkTableModeCheck($createDateTime);
+        }
 
         if (!$isCheckMode) {
             //引き上げ承認の設定
@@ -408,16 +412,9 @@ SELECT
     ,[WK_仕入先ﾃﾞｰﾀ取得].[業者単位名称] AS [仕入先単位名称]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[企業更新ﾌﾗｸﾞ]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[業者委任ﾌﾗｸﾞ]
-    ,CASE WHEN [新規食材].[企業食材CD] IS NULL
-     THEN
-       CASE WHEN [地区食材].[企業食材CD] IS NULL
-       THEN [店舗食材].[企業食材CD]
-       ELSE [地区食材].[企業食材CD]
-       END
-     ELSE [新規食材].[企業食材CD]
-     END AS [モードチェック]
-    ,[地区食材].[企業CD] AS [企業CD_地区食材]
-    ,[店舗食材].[企業CD] AS [企業CD_店舗食材]
+    ,0 AS [モードチェック]
+    ,0 AS [企業CD_地区食材]
+    ,0 AS [企業CD_店舗食材]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[業者店舗旧単価適用区分] AS [仕入先店舗旧単価適用区分]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[業者店舗新単価適用区分] AS [仕入先店舗新単価適用区分]
     ,[WK_仕入先ﾃﾞｰﾀ取得].[店舗旧単価適用区分]
@@ -737,82 +734,106 @@ SELECT
    AND IsNULL([WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD], '') <> ''
 
 SQL;
-        $search = 'LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 新規食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 地区食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 店舗食材 ON 1 = 1';
-        $shokuzaiSql = "LEFT JOIN";
-        $shokuzaiSql .= " (";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_企業食材] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_02";
-        }
-        $shokuzaiSql .= " UNION";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_企業食材] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_03";
-        }
-        $shokuzaiSql .= " ) AS [新規食材]";
-        $shokuzaiSql .= " ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
         if ($criteria['fcmode'] === FcMode::SVR) {
-            $shokuzaiSql .= " AND [新規食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
+            //SVRの場合は、モードチェックは後で更新
+            //企業CD_地区食材
+            $search = '0 AS [企業CD_地区食材]';
+            $replace = <<<PARTS
+(SELECT 1
+  FROM [M_食材地区単価] WITH(NOLOCK)
+ WHERE  [M_食材地区単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
+   AND ([M_食材地区単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材地区単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
+ )
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+            //企業CD_店舗食材
+            $search = '0 AS [企業CD_店舗食材]';
+            $replace = <<<PARTS
+(SELECT 1
+  FROM [M_食材店舗単価] WITH(NOLOCK)
+ WHERE [M_食材店舗単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
+   AND ([M_食材店舗単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材店舗単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
+ )
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+            //SVRの場合、M_企業食材,M_食材地区単価,M_食材店舗単価のJOIN廃止
+            $search = 'LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 新規食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 地区食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 店舗食材 ON 1 = 1';
+            $replace = '';
+            $sql = str_replace($search, $replace, $sql);
+        } else {
+            //モードチェック
+            $search = '0 AS [モードチェック]';
+            $replace = 'CASE WHEN [新規食材].[企業食材CD] IS NULL';
+            $replace .= ' THEN';
+            $replace .= ' CASE WHEN [地区食材].[企業食材CD] IS NULL';
+            $replace .= ' THEN [店舗食材].[企業食材CD]';
+            $replace .= ' ELSE [地区食材].[企業食材CD]';
+            $replace .= ' END';
+            $replace .= ' ELSE [新規食材].[企業食材CD]';
+            $replace .= ' END AS [モードチェック]';
+            //企業CD_地区食材
+            $sql = str_replace($search, $replace, $sql);
+            $search = '0 AS [企業CD_地区食材]';
+            $replace = '[地区食材].[企業CD] AS [企業CD_地区食材]';
+            $sql = str_replace($search, $replace, $sql);
+            //企業CD_店舗食材
+            $search = '0 AS [企業CD_店舗食材]';
+            $replace = '[店舗食材].[企業CD] AS [企業CD_店舗食材]';
+            $sql = str_replace($search, $replace, $sql);
+            //M_企業食材,M_食材地区単価,M_食材店舗単価のJOIN
+            $search = 'LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 新規食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 地区食材 ON 1 = 1 LEFT JOIN (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 食材ID) AS 店舗食材 ON 1 = 1';
+            $replace = <<<PARTS
+LEFT JOIN
+ (SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[旧食材ID] AS [食材ID]
+   FROM [M_企業食材] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_02
+ UNION
+  SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[新食材ID] AS [食材ID]
+   FROM [M_企業食材] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_03
+ ) AS [新規食材]
+   ON [新規食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
+ LEFT JOIN
+ (SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[新食材ID] AS [食材ID]
+   FROM [M_食材地区単価] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_04
+ UNION
+  SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[旧食材ID] AS [食材ID]
+   FROM [M_食材地区単価] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_05
+) AS [地区食材]
+  ON [地区食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
+ LEFT JOIN
+ (SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[新食材ID] AS [食材ID]
+   FROM [M_食材店舗単価] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_06
+ UNION
+  SELECT
+    [企業CD]
+   ,[企業食材CD]
+   ,[旧食材ID] AS [食材ID]
+   FROM [M_食材店舗単価] WITH(NOLOCK)
+  WHERE [企業CD] = :kigyoCD_07
+ ) AS [店舗食材]
+   ON [店舗食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
         }
-        //地区食材
-        $shokuzaiSql .= " LEFT JOIN";
-        $shokuzaiSql .= " (";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_食材地区単価] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_04";
-        }
-        $shokuzaiSql .= " UNION";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_食材地区単価] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_05";
-        }
-        $shokuzaiSql .= " ) AS [地区食材]";
-        $shokuzaiSql .= " ON [地区食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
-        if ($criteria['fcmode'] === FcMode::SVR) {
-            $shokuzaiSql .= "  AND [地区食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
-        }
-        //店舗食材
-        $shokuzaiSql .= " LEFT JOIN";
-        $shokuzaiSql .= " (";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[旧食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_食材店舗単価] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_06";
-        }
-        $shokuzaiSql .= " UNION";
-        $shokuzaiSql .= " SELECT";
-        $shokuzaiSql .= " [企業CD]";
-        $shokuzaiSql .= ",[企業食材CD]";
-        $shokuzaiSql .= ",[新食材ID] AS [食材ID]";
-        $shokuzaiSql .= " FROM [M_食材店舗単価] WITH(NOLOCK)";
-        if ($criteria['fcmode'] !== FcMode::SVR) {
-            $shokuzaiSql .= " WHERE [企業CD] = :kigyoCD_07";
-        }
-        $shokuzaiSql .= " ) AS [店舗食材]";
-        $shokuzaiSql .= " ON [店舗食材].[食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID]";
-        if ($criteria['fcmode'] === FcMode::SVR) {
-            $shokuzaiSql .= "  AND [店舗食材].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]";
-        }
-        $sql = str_replace($search, $shokuzaiSql, $sql);
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -1149,6 +1170,43 @@ PARTS;
         }
         //登録処理実行
         return $stmt->executeSql();
+    }
+
+    /**
+     * SVRの場合のみ、モードチェックを更新する
+     *
+     * @param string $createDateTime [WM_食材承認一覧].[作成日時]
+     * @throws AspitDatabaseException DBエラー発生時
+     */
+    private function updateWorkTableModeCheck(string $createDateTime)
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE [WM_食材承認一覧]
+   SET [モードチェック] =
+       CASE WHEN EXISTS(
+                        SELECT 1
+                          FROM [M_企業食材] WITH(NOLOCK)
+                         WHERE [M_企業食材].[企業CD] = [WM_食材承認一覧].[企業CD]
+                           AND ([M_企業食材].[旧食材ID] = [WM_食材承認一覧].[食材ID] OR [M_企業食材].[新食材ID] = [WM_食材承認一覧].[食材ID])
+                       )
+            THEN 1
+            ELSE CASE WHEN [企業CD_地区食材] IS NULL
+                      THEN CASE WHEN [企業CD_店舗食材] IS NULL
+                                THEN 0
+                                ELSE 1 END
+                      ELSE 1 END
+             END
+ WHERE [作成日時] = :createDateTime
+   AND [AspitID] = :aspitID
+
+SQL;
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('createDateTime', $createDateTime);
+        $stmt->bindStrValue('aspitID', $this->getAspitID());
+        //更新処理
+        $stmt->executeSql();
     }
 
     /**

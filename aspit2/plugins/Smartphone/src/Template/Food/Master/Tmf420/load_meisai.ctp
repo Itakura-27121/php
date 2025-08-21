@@ -19,8 +19,10 @@ use App\View\AspitFoodView;
  * @var bool          $isCheckMode
  * @var bool          $chubunruiExists
  * @var array         $daibunruiList
+ * @var string        $fcmode
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.20 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 //大分類セレクトの<option>
@@ -197,6 +199,18 @@ foreach ($daibunruiList as $item) {
                                 </tr>
                             <?php endif; ?>
                             <tr>
+                                <td>企業コード</td>
+                                <td><?= h($row['企業CD']); ?></td>
+                            </tr>
+                            <tr>
+                                <td>企業名</td>
+                                <td><?= h($row['企業略称']); ?></td>
+                            </tr>
+                            <tr>
+                                <td>仕入先コード</td>
+                                <td><?= h($row['仕入先CD']); ?></td>
+                            </tr>
+                            <tr>
                                 <td>仕入先名</td>
                                 <td><?= h($row['仕入先略称']); ?></td>
                             </tr>
@@ -356,6 +370,7 @@ foreach ($daibunruiList as $item) {
             </tbody>
         </table>
     </div>
+    <input type="hidden" name="fcmode" value="<?= h($fcmode) ?>">
     <div id="detailArea_loadMeisai_footer" class="display-none"></div>
 
     <div id="buttonArea_footer" class="actionButtonArea display-none">
@@ -399,6 +414,7 @@ foreach ($daibunruiList as $item) {
             <input type="hidden" name="shoninUserLabel" value="<?= h($requestData['shoninUserLabel']) ?>"/>
         <?php endif; ?>
     <?php endif; ?>
+    <input type="hidden" name="kigyoName" value="<?= h($requestData['kigyoName']) ?>"/>
     <input type="hidden" name="shiiresakiName" value="<?= h($requestData['shiiresakiName']) ?>"/>
     <input type="hidden" name="daibunruiName" value="<?= h($requestData['daibunruiName']) ?>"/>
     <?php if (array_key_exists('chubunruiName', $requestData)): ?>
