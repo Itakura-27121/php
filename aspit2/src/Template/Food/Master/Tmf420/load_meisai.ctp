@@ -75,7 +75,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     $colCount += 1;
                 }
                 if ($fcmode === FcMode::SVR) {
-                    $colCount += 4;
+                    $colCount += 3;
                 }
                 ?>
                 <td class="first-value" colspan="<?= h($colCount) ?>"></td>
@@ -108,7 +108,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                 <td>本部単価</td>
                 <td>店舗単価</td>
                 <td>単価適用区分</td>
-                <?php if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > '0'): ?>
+                <?php if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > '0' && $fcmode !== FcMode::SVR): ?>
                     <td rowspan="2">商品<br>情報</td>
                 <?php endif; ?>
                 <?php if ($maxTankaNum >= 2): ?>
@@ -141,9 +141,16 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                 <?php else: ?>
                     <td>仕入先名</td>
                 <?php endif; ?>
-                <td colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>">大分類</td>
+                <td colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>"
+                    <?php if ($fcmode === FcMode::SVR) : ?>
+                        class="daibunrui_svr"
+                    <?php endif; ?>>大分類
+                </td>
                 <?php if ($chubunruiExists): ?>
-                    <td>中分類</td>
+                    <td<?php if ($fcmode === FcMode::SVR) : ?>
+                        class="chubunrui_svr"
+                    <?php endif; ?>>中分類
+                    </td>
                 <?php endif; ?>
                 <td>発注単位</td>
                 <td>新単価開始日</td>
@@ -261,7 +268,7 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <td class="<?= h($row['本部単価_class']); ?> table-cell-right"><?= h($row['本部単価']); ?></td>
                     <td class="<?= h($row['店舗単価_class']); ?> table-cell-right"><?= h($row['店舗単価_calc']); ?></td>
                     <td class="table-cell-right"><?= h($row['店舗単価']) . h($row['単価適用区分_text']); ?></td>
-                    <?php if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > 0): ?>
+                    <?php if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > 0 && $fcmode !== FcMode::SVR): ?>
                         <td rowspan="2" class="table-cell-center">
                             <?php /* 商品情報 */ ?>
                             <?php if ($isFDBData): ?>
