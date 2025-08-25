@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Dao\Food\MntSubtitleDao;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
@@ -166,7 +167,7 @@ class Tmf420Controller extends BaseAspitMasterController
             $chubunruiExists = $dao->selectExistChubunruiList($criteria);
 
             // 承認ルート、チェック機能の使用有無の取得
-            $kigyoMasterSetting = $dao->selectKigyoMasterSetting();
+            $kigyoMasterSetting = $dao->selectKigyoMasterSetting($this->getFCMode());
 
             // チェック機能で遷移されたかどうか
             $isCheckMode = ($this->request->getQuery('checkMode') == 1);
@@ -250,7 +251,7 @@ class Tmf420Controller extends BaseAspitMasterController
             $chubunruiExists = $selectboxChubunruiDao->selectExistList($criteria);
 
             // 承認ルート、チェック機能の使用有無の取得
-            $kigyoMasterSetting = $dao->selectKigyoMasterSetting();
+            $kigyoMasterSetting = $dao->selectKigyoMasterSetting($this->getFCMode());
 
             // ページ処理
             $pagingData = new PagingItem();
@@ -259,7 +260,7 @@ class Tmf420Controller extends BaseAspitMasterController
                 //処理中データのクリア
                 $dao->deleteProcessing();
                 //ワークデータの登録
-                $dao->insertWorkTableShoninList($requestData['createDateTime'], $requestData, $isCheckMode, $kigyoMasterSetting);
+                $dao->insertWorkTableShoninList($requestData['createDateTime'], $requestData, $isCheckMode, $kigyoMasterSetting,$this->getFCMode());
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$requestData['pageLimit'];
                 $pagingData->page = 1;
@@ -273,7 +274,7 @@ class Tmf420Controller extends BaseAspitMasterController
             }
 
             // 表示データをワークより取得
-            $pagingData = $dao->selectSearchMeisaiShoninList($requestData['createDateTime'], $pagingData, $kigyoMasterSetting);
+            $pagingData = $dao->selectSearchMeisaiShoninList($requestData['createDateTime'], $pagingData, $kigyoMasterSetting,$this->getFCMode());
 
             if ($pagingData->total === 0) {
                 // 結果0件
@@ -344,7 +345,7 @@ class Tmf420Controller extends BaseAspitMasterController
             $chubunruiExists = ($dao->selectExistChubunruiList(['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()]));
 
             // 承認ルート、チェック機能の使用有無の取得
-            $kigyoMasterSetting = $dao->selectKigyoMasterSetting();
+            $kigyoMasterSetting = $dao->selectKigyoMasterSetting($this->getFCMode());
 
             if ($requestData['createDateTime'] === '') {
                 $requestData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
@@ -797,13 +798,13 @@ class Tmf420Controller extends BaseAspitMasterController
 
         // チェック機能で遷移されたかどうか
         $isCheckMode = ($requestData['checkMode'] == 1);
-        $kigyoMasterSetting = $dao->selectKigyoMasterSetting();
+        $kigyoMasterSetting = $dao->selectKigyoMasterSetting($this->getFCMode());
 
         $offset = $requestData['count'] + 1;
         $pagingData = new PagingItem();
         $pagingData->limit = 1;
         $pagingData->page = $offset;
-        $pagingData = $dao->selectSearchMeisaiShoninList($requestData['createDateTime'], $pagingData, $kigyoMasterSetting);
+        $pagingData = $dao->selectSearchMeisaiShoninList($requestData['createDateTime'], $pagingData, $kigyoMasterSetting,$this->getFCMode());
 
         //表示用に変数を準備
 

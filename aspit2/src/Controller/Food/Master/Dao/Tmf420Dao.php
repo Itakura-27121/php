@@ -94,7 +94,7 @@ class Tmf420Dao extends BaseAspitFoodDao
     }
 
     /**
-     * 大分類リストの存在チェック処理。
+     * 中分類リストの存在チェック処理。
      *
      * @param array $criteria 検索条件
      * @return bool
@@ -110,13 +110,15 @@ class Tmf420Dao extends BaseAspitFoodDao
     /**
      * 承認ルート、チェック機能の使用有無の取得
      *
+     * @param string $fcmode fcmode
      * @return array
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    public function selectKigyoMasterSetting(): array
+    public function selectKigyoMasterSetting(string $fcmode): array
     {
         //SQL構築
-        $sql = <<<SQL
+        if ($fcmode !== FcMode::SVR) {
+            $sql = <<<SQL
 SELECT
    [食材承認ルート設定使用段階]
  , [食材承認確認機能_使用有無]
@@ -125,9 +127,29 @@ SELECT
 FROM [M_企業修正] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
+        } else {
+            //SVRは食の安心画面利用できないので0で取得
+            //※引上げ承認使用有無は元々使っていないが、一応取得
+            $sql = <<<SQL
+SELECT
+   MAX([食材承認ルート設定使用段階]) AS 食材承認ルート設定使用段階
+ , MAX([食材承認確認機能_使用有無]) AS 食材承認確認機能_使用有無
+ , 0 AS [食の安心情報ｻｰﾋﾞｽ使用区分]
+ , 0 AS [引上げ承認使用有無]
+  FROM [M_SVR担当店舗] WITH(NOLOCK)
+LEFT JOIN [M_企業修正] WITH(NOLOCK)
+       ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]
+ WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+   AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId
+SQL;
+        }
         try {
+            $aspitSession = $this->getAspitSession();
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            if ($fcmode === FcMode::SVR) {
+                $stmt->bindIntValue('userId', $aspitSession->logonUserId());
+            }
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -144,10 +166,11 @@ SQL;
      * @param array  $criteria           検索条件（画面からのリクエストデータ）
      * @param bool   $isCheckMode        チェック起動
      * @param array  $kigyoMasterSetting M_企業修正
+     * @param string $fcmode             fcmode
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTableShoninList(string $createDateTime, array $criteria, bool $isCheckMode, array $kigyoMasterSetting): int
+    public function insertWorkTableShoninList(string $createDateTime, array $criteria, bool $isCheckMode, array $kigyoMasterSetting, string $fcmode): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
@@ -161,12 +184,12 @@ SQL;
         if (!$isCheckMode) {
             //引き上げ承認の設定
             $this->logger->debug('Tmf420Controller->loadMeisai：[WM_食材承認一覧]ワークデータ更新：引上げ承認対象ﾌﾗｸﾞ');
-            $this->updateOverwriteShoninFlag($createDateTime);
+            $this->updateOverwriteShoninFlag($createDateTime, $fcmode);
         }
 
         //承認権限ありﾌﾗｸﾞの設定
-        $this->updateShoninAuthorityFlag($createDateTime, $isCheckMode, $kigyoMasterSetting);
         $this->logger->debug('Tmf420Controller->loadMeisai：[WM_食材承認一覧]ワークデータ更新：承認権限ありﾌﾗｸﾞ');
+        $this->updateShoninAuthorityFlag($createDateTime, $isCheckMode, $kigyoMasterSetting, $fcmode);
 
         return $rowCount;
     }
@@ -739,20 +762,20 @@ SQL;
             //企業CD_地区食材
             $search = '0 AS [企業CD_地区食材]';
             $replace = <<<PARTS
-(SELECT 1
-  FROM [M_食材地区単価] WITH(NOLOCK)
- WHERE  [M_食材地区単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
-   AND ([M_食材地区単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材地区単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
+(SELECT [M_食材地区単価].[企業CD]
+   FROM [M_食材地区単価] WITH(NOLOCK)
+  WHERE [M_食材地区単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
+    AND ([M_食材地区単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材地区単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
  )
 PARTS;
             $sql = str_replace($search, $replace, $sql);
             //企業CD_店舗食材
             $search = '0 AS [企業CD_店舗食材]';
             $replace = <<<PARTS
-(SELECT 1
-  FROM [M_食材店舗単価] WITH(NOLOCK)
- WHERE [M_食材店舗単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
-   AND ([M_食材店舗単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材店舗単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
+(SELECT [M_食材店舗単価].[企業CD]
+   FROM [M_食材店舗単価] WITH(NOLOCK)
+  WHERE [M_食材店舗単価].[企業CD] = [WK_仕入先ﾃﾞｰﾀ取得].[企業CD]
+    AND ([M_食材店舗単価].[旧食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID] OR [M_食材店舗単価].[新食材ID] = [WK_仕入先ﾃﾞｰﾀ取得].[食材ID])
  )
 PARTS;
             $sql = str_replace($search, $replace, $sql);
@@ -1396,10 +1419,9 @@ PARTS;
      * ※承認モードの場合にのみ呼び出される想定
      *
      * @param string $createDateTime [WM_食材承認一覧].[作成日時]
-     * @return int 更新件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateOverwriteShoninFlag(string $createDateTime): int
+    private function updateOverwriteShoninFlag(string $createDateTime)
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -1425,7 +1447,7 @@ WHERE [作成日時] = :createDateTime
   AND EXISTS
   (
       SELECT * FROM [M_企業修正] WITH(NOLOCK)
-      WHERE [企業CD] = :kigyoCode
+      WHERE [企業CD] = [WM_食材承認一覧].[企業CD]
         AND [引上げ承認使用有無] = 1
   )
   AND EXISTS
@@ -1440,17 +1462,15 @@ WHERE [作成日時] = :createDateTime
   )
 SQL;
         }
-
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitID', $this->getAspitID());
         if ($aspitSession->logonUserType() !== UserType::ASPIT) {
-            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
             $stmt->bindStrValue('logonUserId', $aspitSession->logonUserId());
         }
         //更新処理
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
     /**
@@ -1459,10 +1479,10 @@ SQL;
      * @param string $createDateTime     [WM_食材承認一覧].[作成日時]
      * @param bool   $isCheckMode        チェック起動
      * @param array  $kigyoMasterSetting M_企業修正
-     * @return int 更新結果
+     * @param string $fcmode             fcmode
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function updateShoninAuthorityFlag(string $createDateTime, bool $isCheckMode, array $kigyoMasterSetting): int
+    private function updateShoninAuthorityFlag(string $createDateTime, bool $isCheckMode, array $kigyoMasterSetting, string $fcmode)
     {
         $sql =
             <<<SQL
@@ -1498,6 +1518,18 @@ WHERE [WM_食材承認一覧].[作成日時] = [WK_承認一覧].[作成日時]
   AND [WM_食材承認一覧].[食材ID] = [WK_承認一覧].[食材ID]
   AND [WM_食材承認一覧].[処理中ﾌﾗｸﾞ] = 0
 SQL;
+        if ($fcmode === FcMode::SVR) {
+            //svrの場合は、行ごとに企業修正から取得
+            $search = ':shoninStage AS [食材承認ルート設定使用段階]';
+            $replace = <<<PARTS
+(
+ SELECT [食材承認ルート設定使用段階]
+   FROM [M_企業修正] WITH(NOLOCK)
+  WHERE [M_企業修正].[企業CD] = [WM_食材承認一覧].[企業CD]
+)  AS [食材承認ルート設定使用段階]
+PARTS;
+            $sql = str_replace($search, $replace, $sql);
+        }
         if ($isCheckMode) {
             $sql .= "
   AND [WM_食材承認一覧].[ステータス] = 2 ";
@@ -1527,14 +1559,16 @@ SQL;
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('shoninStage', $kigyoMasterSetting['食材承認ルート設定使用段階']);
+        if ($fcmode !== FcMode::SVR) {
+            $stmt->bindIntValue('shoninStage', $kigyoMasterSetting['食材承認ルート設定使用段階']);
+        }
         $stmt->bindStrValue('createDateTime', $createDateTime);
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('userID', $this->getAspitSession()->logonUserId());
 
         //更新処理実行
-        return $stmt->executeSql();
+        $stmt->executeSql();
     }
 
 
@@ -1572,10 +1606,11 @@ SQL;
      * @param string     $createDateTime     [WM_食材承認一覧].[作成日時]
      * @param PagingItem $pagingData         ページネーション用
      * @param array      $kigyoMasterSetting M_企業修正
+     * @param string     $fcmode             fcmode
      * @return PagingItem 検索結果
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectSearchMeisaiShoninList(string $createDateTime, PagingItem $pagingData, array $kigyoMasterSetting): PagingItem
+    public function selectSearchMeisaiShoninList(string $createDateTime, PagingItem $pagingData, array $kigyoMasterSetting, string $fcmode): PagingItem
     {
         //SQL構築(件数取得)
         $sql = <<<SQL
@@ -1602,10 +1637,11 @@ SQL;
             return $pagingData;
         }
 
-        if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > 0) {
+        if ($kigyoMasterSetting['食の安心情報ｻｰﾋﾞｽ使用区分'] > 0 && $fcmode !== FcMode::SVR) {
             //FDB系項目の設定
             //※FDB系項目は画面遷移用にしか使用しないため、
             //  selectSearchMeisaiShoninList()のタイミングでワークを更新する
+            //※※食の安心画面はSVR非対応なので更新しない
             $this->updateFdbColumns($createDateTime, $pagingData);
         }
 
