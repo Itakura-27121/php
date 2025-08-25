@@ -351,8 +351,13 @@ function afOnloadOnce() { // jshint ignore:line
     }]);
     //食材中分類
     const chubunruiCriteriaFactory = function () {
+        const $kigyo = $("#kigyo");
         const $daibunrui = $("#daibunrui");
-        return {"daibunruiCode": $daibunrui.val(), "fixOnly": ($daibunrui.val() === "0")};
+        return {
+            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
+            "daibunruiCode": $daibunrui.val(),
+            "fixOnly": ($daibunrui.val() === "0"),
+        };
     };
     if ($("#chubunrui").length) {
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{

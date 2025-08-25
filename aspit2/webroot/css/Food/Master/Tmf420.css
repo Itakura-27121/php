@@ -4,6 +4,7 @@
  *
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.21 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
 /*region index用 */
@@ -190,6 +191,15 @@ table.detail-table tbody tr td.text-difference {
 .text-button.fdb-link {
     width: 60px;
     height: 20px;
+}
+
+/*svrのレイアウトだと幅が狭くなってしまうので、min-widthで指定*/
+.daibunrui_svr {
+    min-width: 140px;
+}
+
+.chubunrui_svr {
+    min-width: 140px;
 }
 
 /*endregion*/

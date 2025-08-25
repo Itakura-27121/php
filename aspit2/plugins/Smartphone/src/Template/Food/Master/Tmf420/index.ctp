@@ -362,6 +362,7 @@ use App\View\AspitFoodView;
     <?php if ($kigyoMasterSetting['食材承認ルート設定使用段階'] > '0'): ?>
         <?= $this->AspitFood->hidden("shoninUserLabel") ?>
     <?php endif; ?>
+    <?= $this->AspitFood->hidden("kigyoName") ?>
     <?= $this->AspitFood->hidden("shiiresakiName") ?>
     <?= $this->AspitFood->hidden("daibunruiName") ?>
     <?php if ($chubunruiExists): ?>
