@@ -140,11 +140,16 @@ SELECT
 LEFT JOIN [M_企業修正] WITH(NOLOCK)
        ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]
  WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+   AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId
 SQL;
         }
         try {
+            $aspitSession = $this->getAspitSession();
             $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $aspitSession->workComCode());
+            if ($fcmode === FcMode::SVR) {
+                $stmt->bindIntValue('userId', $aspitSession->logonUserId());
+            }
             //１行の全項目取得
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
