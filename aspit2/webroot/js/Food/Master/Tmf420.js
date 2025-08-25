@@ -307,7 +307,7 @@ function afOnloadOnce() { // jshint ignore:line
         };
     };
     if ($("#selectShoninUser").length) {
-        dfd_shoninRoute = aspit.createSelectboxDeferred("shonintanto", "#selectShoninUser", "code", "name", shoninRouteCriteriaFactory, "0", false);
+        dfd_shoninRoute = aspit.createSelectboxDeferred("shonintanto", "#selectShoninUser", "code", "name", shoninRouteCriteriaFactory, "0", false, undefined, undefined, true);
     } else {
         dfd_shoninRoute = aspit.createDummyDeferred();
     }
@@ -374,8 +374,8 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#kigyo", function () {
         //処理待ち画像表示
         aspit.openLoadingWait();
-        asOnChangeKigyoSelectBox();
         dfd_shoninRoute()
+            .then(asOnChangeKigyoSelectBox)
             .then(dfd_shiiresaki)
             .then(dfd_daibunrui)
             .then(dfd_chubunrui)
@@ -860,7 +860,8 @@ function asOnChangeKigyoSelectBox() {
         return;
     }
     let $svrSelectShoninUser = $("#svrSelectShoninUser");
-    if ($("#kigyo").val() === "0") {
+    let $isSelectEmpty = $("#selectShoninUser option").length;
+    if ($("#kigyo").val() === "0" || $isSelectEmpty === 0) {
         $svrSelectShoninUser.hide();
         $("#radioShoninUser-0").prop("checked", true);
     } else {
