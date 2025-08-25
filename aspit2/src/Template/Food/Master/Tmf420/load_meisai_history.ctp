@@ -148,6 +148,9 @@ $fixedHead = 'rows: ' . ($maxTankaNum >= 2 ? 2 : 1) . '; cols: 1; body-header-id
                 if ($kigyoMasterSetting['食材承認確認機能_使用有無']) {
                     $colCount += 2;
                 }
+                if($fcmode === FcMode::SVR){
+                    $colCount += 2;
+                }
                 ?>
                 <tr>
                     <td class="first-value" colspan="<?= h($colCount) ?>"></td>
