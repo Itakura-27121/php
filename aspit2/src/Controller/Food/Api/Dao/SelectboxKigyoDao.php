@@ -455,8 +455,9 @@ PARTS;
       INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
       ON [M_ﾒﾆｭｰ管理].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
       AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ﾕｰｻﾞ].[ﾕｰｻﾞID]
-      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (2)
+      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (3)
       AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
+      AND [M_企業].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
   )
 PARTS;
         } else {
