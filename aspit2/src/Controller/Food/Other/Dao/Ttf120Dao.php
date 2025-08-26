@@ -129,7 +129,9 @@ INSERT INTO [WTM_得意先特別条件承認担当者変更]
 ,[枝番]
 ,[依頼日]
 ,[回答希望日]
+,[得意先CD]
 ,[得意先名]
+,[商品CD]
 ,[商品名]
 )
 SELECT
@@ -141,12 +143,14 @@ SELECT
 ,[M_店舗].[店舗名称]
 ,[企業担当者] AS [企業担当者名]
 ,[M_ユーザ].[ﾕｰｻﾞ名] AS [仕入先担当者]
-,ISNULL(T_WF.[仕入先担当者CD],0) AS [変更後仕入先担当者CD]
+,T_WF.[仕入先担当者CD] AS [変更後仕入先担当者CD]
 ,[申請No]
 ,[枝番]
 ,[依頼日]
 ,[回答希望日]
+,[得意先コード]
 ,[得意先名]
+,[商品コード]
 ,[商品名]
  FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
@@ -395,7 +399,9 @@ SELECT
 ,[枝番]
 ,[依頼日]
 ,[回答希望日]
+,[得意先CD]
 ,[得意先名]
+,[商品CD]
 ,[商品名]
 ,[行番号]
  FROM [WTM_得意先特別条件承認担当者変更] WITH(NOLOCK)
@@ -430,7 +436,7 @@ SQL;
         $criteria = ['requireTohoRebateModule' => '1',];
         //「code」と「name」を取り出して、key-value形式のarrayにする
         return array_reduce($dao->selectList($criteria), function (array $carry, array $item) {
-            $carry[strval($item['code'])] = $item['name'];
+            $carry[strval($item['code'])] = '(' . $item['code'] . ')' . $item['name'];
             return $carry;
         }, []);
     }
@@ -470,7 +476,9 @@ SQL;
 
     /**
      * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新処理。
-     *
+     *  　元ステータス → 更新ステータス
+     * 　 1(:未割当)  → 2(:未確認)
+     * 　 上記以外    → そのまま
      *
      * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
