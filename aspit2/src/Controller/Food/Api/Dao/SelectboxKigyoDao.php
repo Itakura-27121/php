@@ -450,14 +450,15 @@ PARTS;
             //得意先特別条件の[M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号]＝880
             $replace = <<<PARTS
   AND EXISTS (
-      SELECT *
-      FROM [M_ﾕｰｻﾞ] WITH(NOLOCK)
-      INNER JOIN [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
-      ON [M_ﾒﾆｭｰ管理].[企業CD] = [M_ﾕｰｻﾞ].[企業CD]
-      AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ﾕｰｻﾞ].[ﾕｰｻﾞID]
-      WHERE [M_ﾕｰｻﾞ].[利用者区分] IN (2)
-      AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
-  )
+      SELECT * FROM [M_ユーザ] WITH(NOLOCK)
+      WHERE [M_ユーザ].[企業CD] = [M_企業].[企業CD]
+      AND [M_ユーザ].[利用者区分] IN (3, 4)
+      AND EXISTS
+        (SELECT * FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
+         WHERE [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
+         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
+         AND [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
+        )
 PARTS;
         } else {
             $replace = "";
