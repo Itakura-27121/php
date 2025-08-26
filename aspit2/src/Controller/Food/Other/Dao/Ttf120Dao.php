@@ -476,9 +476,9 @@ SQL;
 
     /**
      * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新処理。
-     *  　元ステータス → 更新ステータス
+     *    元ステータス → 更新ステータス
      * 　 1(:未割当)  → 2(:未確認)
-     * 　 上記以外    → そのまま
+     *    上記以外    → そのまま
      *
      * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
@@ -494,7 +494,10 @@ UPDATE [T_WF_得意先特別条件情報]
                             THEN 2
                             ELSE WT.ステータスCD
                             END
-       ,[仕入先担当者CD] = [変更後仕入先担当者CD]
+       ,[仕入先担当者CD] = CASE WHEN [変更後仕入先担当者CD] <> 0
+                            THEN [変更後仕入先担当者CD]
+                            ELSE [T_WF_得意先特別条件情報].[仕入先担当者CD]
+                            END
        ,[ﾕｰｻﾞID] = :logonUserId
        ,[更新日付] = :updateDateTime
   FROM [WTM_得意先特別条件承認担当者変更] AS WT
