@@ -296,7 +296,6 @@ PARTS;
       SELECT *
       FROM [M_ﾒﾆｭｰ管理] WITH(NOLOCK)
       WHERE [M_ﾒﾆｭｰ管理].[ﾒﾆｭｰ番号] = 880
-        AND [M_ﾕｰｻﾞ].[利用者区分] IN (2)
         AND [M_ﾒﾆｭｰ管理].[企業CD] = [M_ユーザ].[企業CD]
         AND [M_ﾒﾆｭｰ管理].[ﾕｰｻﾞID] = [M_ユーザ].[ﾕｰｻﾞID]
   )
