@@ -19,7 +19,7 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global CON_FILE_SIZE_MAX_MB: false */
-/*global FC_MODE: false */
+/*global IS_SVR: false */
 
 
 /**
@@ -79,8 +79,6 @@ var openTimestamp;
 var windowTmf430;
 var windowTmfk20;
 var windowTmfk00;
-//FCモード定数
-let FC_SVR = 3;
 
 //region 共通定義の上書き関数
 
@@ -243,10 +241,10 @@ function afOnloadOnce() { // jshint ignore:line
     const shiiresakiCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
         return {
-            "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0",
+            "kigyoCode": IS_SVR ? $kigyo.val() : "0",
             "flagRefineOnlyKigyo": "1",
             "showNotTraded": "1",
-            "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")
+            "fixOnly": (IS_SVR && $kigyo.val() === "0")
         };
     };
     dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresaki", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
@@ -257,7 +255,7 @@ function afOnloadOnce() { // jshint ignore:line
     //大分類
     const daibunruiCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
-        return {"kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")};
+        return {"kigyoCode": IS_SVR ? $kigyo.val() : "0", "fixOnly": (IS_SVR && $kigyo.val() === "0")};
     };
     dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunrui", "code", "name", daibunruiCriteriaFactory, "0", false, [{
         value: "0",
@@ -269,7 +267,7 @@ function afOnloadOnce() { // jshint ignore:line
     const chubunruiCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
         const daibunruiCode = $daibunrui.val();
-        return {"daibunruiCode": daibunruiCode, "kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (daibunruiCode === "0")};
+        return {"daibunruiCode": daibunruiCode, "kigyoCode": IS_SVR ? $kigyo.val() : "0", "fixOnly": (daibunruiCode === "0")};
     };
     if ($("#chubunrui").length) {
         dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunrui", "code", "name", chubunruiCriteriaFactory, "0", false, [{
@@ -283,7 +281,7 @@ function afOnloadOnce() { // jshint ignore:line
     //食材承認ルート
     const shoninRouteCriteriaFactory = function () {
         const $kigyo = $("#kigyo");
-        return {"kigyoCode": FC_MODE === FC_SVR ? $kigyo.val() : "0", "fixOnly": (FC_MODE === FC_SVR && $kigyo.val() === "0")};
+        return {"kigyoCode": IS_SVR ? $kigyo.val() : "0", "fixOnly": (IS_SVR && $kigyo.val() === "0")};
     };
     dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRoute", "code", "name", shoninRouteCriteriaFactory, "0", false, [{
         value: "0",
