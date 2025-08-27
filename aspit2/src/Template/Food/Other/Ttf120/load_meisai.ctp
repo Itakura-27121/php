@@ -88,10 +88,10 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('subNo_' . $key, ['val' => $row['枝番']]); ?>
                     </td>
                     <td class="requested-date">
-                        <?= h(date_create($row['依頼日'])->format('Y年m月d日')) ?>
+                        <?= date_create($row['依頼日'])->format('Y年m月d日') ?>
                     </td>
                     <td class="response-date">
-                        <?= h(date_create($row['回答希望日'])->format('Y年m月d日')) ?>
+                        <?= date_create($row['回答希望日'])->format('Y年m月d日') ?>
                     </td>
                 </tr>
                 <tr class="<?= $rowGroupClass ?>">
