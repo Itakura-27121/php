@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
@@ -108,7 +109,7 @@ class Tmf480Controller extends BaseAspitMasterController
                 $minYear = date_create('now')->modify('-1 year')->format('Y');
                 $maxYear = date_create('now')->modify('+1 year')->format('Y');
             }
-            $isSVR = $this->getFCMode() === '3';
+            $isSVR = $this->getFCMode() === FcMode::SVR;
             //検索初期値
             $searchFormData = [
                 'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
@@ -203,7 +204,6 @@ class Tmf480Controller extends BaseAspitMasterController
         //画面から検索値を取得
         $meisaiFormData = $this->request->getData() + self::getSearchFormDefault();
         $isSVR = $meisaiFormData['isSVR'] === '1';
-
         // ページ処理
         $pagingData = new PagingItem();
 

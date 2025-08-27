@@ -1262,7 +1262,7 @@ PARTS;
 PARTS;
             }
 
-            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Hanseihin($formData, $kigyoCode, $sql, $param,$isSVR);
+            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Hanseihin($formData, $kigyoCode, $sql, $param, $isSVR);
         }
 
         return array($sql, $param);
@@ -1721,23 +1721,25 @@ SQLPARTS;
 SQLPARTS;
         $aspitSession = $this->getAspitSession();
 
-        if($isSVR && $kigyoCode === '0') {
+        $sql .= <<<PARTS
+WHERE ISNULL([M_企業食材].[半製品区分], 0) = 0
+PARTS;
+
+        if ($isSVR && $kigyoCode === '0') {
             $sql .= <<<PARTS
-WHERE EXISTS (
+AND EXISTS (
     SELECT 1
     FROM [M_SVR担当店舗] WITH(NOLOCK)
     WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode_S01
       AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_S01
       AND [M_SVR担当店舗].[企業CD] = [M_業者企業食材].[企業CD]
 )
-AND ISNULL([M_企業食材].[半製品区分], 0) = 0
 PARTS;
             $param['kigyoCode_S01'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
             $param['userId_S01'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
-        }else{
+        } else {
             $sql .= <<<PARTS
-WHERE [M_業者企業食材].[企業CD] = :kigyoCode_S01
-AND ISNULL([M_企業食材].[半製品区分], 0) = 0
+AND [M_業者企業食材].[企業CD] = :kigyoCode_S01
 PARTS;
             $param['kigyoCode_S01'] = ['type' => 'int', 'value' => $kigyoCode];
         }
@@ -1867,7 +1869,7 @@ PARTS;
   AND 使用食材選択_店舗.[KeyCD] = [M_店舗].[店舗CD]
   AND 使用食材選択_店舗.[区分] = 1
   AND 使用食材選択_店舗.[企業食材CD] = [M_業者企業食材].[企業食材CD]
- WHERE {{[M_業者企業食材].[企業CD] = :kigyoCode_S02}}
+ WHERE [M_業者企業食材].[企業CD] = :kigyoCode_S02
    AND CASE WHEN [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付] <> '9999/99/99'
        THEN CONVERT(varchar, DATEADD(MONTH,[M_企業修正].[終了店舗表示期間], [M_店舗詳細].[ASPITﾃﾞｰﾀ終了日付]), 111)
        ELSE '9999/99/99'
@@ -1888,8 +1890,8 @@ PARTS;
  AND 店舗別終了日.[業者CD] = TMP_食材.[業者CD]
 
 SQLPARTS;
-        if($isSVR && $kigyoCode === '0'){
-            $enterpriseCondition = <<<CONDITION
+        if ($isSVR && $kigyoCode === '0') {
+            $replace = <<<PARTS
 EXISTS (
     SELECT 1
     FROM [M_SVR担当店舗] WITH(NOLOCK)
@@ -1897,14 +1899,16 @@ EXISTS (
       AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_S02
       AND [M_SVR担当店舗].[企業CD] = [M_業者企業食材].[企業CD]
 )
-CONDITION;
+PARTS;
             $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
             $param['userId_S02'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
         } else {
-            $enterpriseCondition = "[M_業者企業食材].[企業CD] = :kigyoCode_S02";
+            $replace = <<<PARTS
+[M_業者企業食材].[企業CD] = :kigyoCode_S02";
+PARTS;
             $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $kigyoCode];
         }
-        $sql = str_replace('{{[M_業者企業食材].[企業CD] = :kigyoCode_S02}}', $enterpriseCondition, $sql);
+        $sql = str_replace('[M_業者企業食材].[企業CD] = :kigyoCode_S02', $replace, $sql);
 
         //--------------------
         // 対象期間
@@ -2168,7 +2172,7 @@ SELECT
 SQL;
         $aspitSession = $this->getAspitSession();
 
-        if($isSVR && $kigyoCode === '0'){
+        if ($isSVR && $kigyoCode === '0') {
             $sql .= <<<PARTS
 WHERE EXISTS (
            SELECT 1
@@ -2181,7 +2185,7 @@ WHERE EXISTS (
 PARTS;
             $param['kigyoCode'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
             $param['userId'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
-        }else{
+        } else {
             $sql .= <<<PARTS
  WHERE [M_企業食材].[企業CD] = :kigyoCode_H01
  AND [M_企業食材].[半製品区分] = 1
