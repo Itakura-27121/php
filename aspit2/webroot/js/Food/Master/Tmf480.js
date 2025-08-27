@@ -68,7 +68,7 @@ var isModified_meisaiForm;
 // アップロードiFrame要素
 var $iFrameContents;
 //セレクトボックス用のDeferredインタフェース
-var dfd_kigyo;
+let dfd_kigyo;
 var dfd_shiiresaki;
 var dfd_daibunrui;
 var dfd_chubunrui;

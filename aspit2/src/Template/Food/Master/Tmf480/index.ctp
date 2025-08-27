@@ -314,7 +314,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="existChubunrui" value="<?= $existChubunrui ? 1 : 0; ?>"/>
 <input type="hidden" name="isShoninRoute" value="<?= $isShoninRoute ? 1 : 0; ?>"/>
 <input type="hidden" name="isDisplayDeleteShokuzai" value="<?= $isDisplayDeleteShokuzai ? 1 : 0; ?>"/>
-<input type="hidden" name="isSVR" value="<?= $isSVR ?>"/>
+<input type="hidden" name="isSVR" value="<?= $isSVR ? 1 : 0; ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 
