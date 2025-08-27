@@ -45,12 +45,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
+ * @version  Rev 25.8.25  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf480Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.4.19';
+    const REVISION = '25.8.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約６万件） */
@@ -62,7 +63,7 @@ class Tmf480Controller extends BaseAspitMasterController
     /** アップロードファイルサイズ上限 */
     const CON_FILE_SIZE_MAX_MB = UPLOAD_FILE_SIZE_MAX_MB;
     /** アップロード処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     //endregion
 
     /** @var string FCMode。 */
@@ -107,6 +108,7 @@ class Tmf480Controller extends BaseAspitMasterController
                 $minYear = date_create('now')->modify('-1 year')->format('Y');
                 $maxYear = date_create('now')->modify('+1 year')->format('Y');
             }
+            $isSVR = $this->getFCMode() === '3';
             //検索初期値
             $searchFormData = [
                 'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
@@ -173,9 +175,10 @@ class Tmf480Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
+            $this->addJsBoolParameter('IS_SVR', $isSVR);
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isShoninRoute', 'isDisplayDeleteShokuzai', 'existChubunrui'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isShoninRoute', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isSVR'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf480Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -199,6 +202,7 @@ class Tmf480Controller extends BaseAspitMasterController
 
         //画面から検索値を取得
         $meisaiFormData = $this->request->getData() + self::getSearchFormDefault();
+        $isSVR = $meisaiFormData['isSVR'] === '1';
 
         // ページ処理
         $pagingData = new PagingItem();
@@ -215,7 +219,7 @@ class Tmf480Controller extends BaseAspitMasterController
             if ($meisaiFormData['createDateTime'] === '') {
                 $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 //ワークデータの更新
-                $dao->insertWorkTable($meisaiFormData['createDateTime'], $meisaiFormData, $settingList);
+                $dao->insertWorkTable($meisaiFormData['createDateTime'], $meisaiFormData, $settingList, $isSVR);
                 $timeList['2_insertWorkTable'] = microtime(true);
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
@@ -239,7 +243,7 @@ class Tmf480Controller extends BaseAspitMasterController
             }
 
             //表示項目設定を取得
-            if ($settingList['項目設定']) {
+            if ($settingList['項目設定'] && !$isSVR) {
                 // 表示項目設定ありの場合
                 $showTable = $dao->selectShowTable_Setting($settingList, 'view');
                 $timeList['4_selectShowTable_Setting'] = microtime(true);
@@ -296,7 +300,7 @@ class Tmf480Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'showTable', 'pagingData', 'meisaiFormData', 'fixedCols', 'isDisplayDeleteRelease', 'existDeleteCheck'));
+        $this->set(compact('resultCode', 'showTable', 'pagingData', 'meisaiFormData', 'fixedCols', 'isDisplayDeleteRelease', 'existDeleteCheck', 'isSVR'));
     }
 
     /**
