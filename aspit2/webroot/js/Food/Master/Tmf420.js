@@ -95,6 +95,7 @@ let dfd_shoninRoute;
 // レイヤを開いた時刻
 let openTimestamp;
 //明細セレクトボックス用
+let meisai_dfd_daibunrui = [];
 let meisai_dfd_chubunrui = [];
 // ポップアップウィンドウ
 let windowTmf430;
@@ -1207,14 +1208,36 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             spreadResultContainer();
         }
 
+        // 大分類を準備(SVRの場合は大分類がセレクト表示の場合は、行単位で取得)
+        $("#detailTable_loadMeisai select.daibunrui").each(function () {
+            let num = $(this).parents("tr").prev("tr").find("[name=key]").val();
+            let kigyoCode = $("#kigyoCode_" + num).val();
+            let daibunruiCriteriaFactory = function () {
+                return {
+                    "kigyoCode": FC_MODE === FC_SVR ? kigyoCode : "0",
+                };
+            };
+
+            meisai_dfd_daibunrui[num] = aspit.createSelectboxDeferred("daibunrui", "#daibunrui_" + num, "code", "name", daibunruiCriteriaFactory, "0", false, [{
+                value: "0",
+                text: "選択してください"
+            }]);
+            meisai_dfd_daibunrui[num]();
+        });
+
         // 中分類を準備
         $("#detailTable_loadMeisai select.chubunrui").each(function () {
-            var num = $(this).parents("tr").prev("tr").find("[name=key]").val();
-            var $meisai_daibunrui = $("#daibunrui_" + num);
-            var xDefaultChubunrui = $("#chubunrui_default_" + num).val();
-            var chubunruiCriteriaFactory = function () {
-                var daibunruiCode = $meisai_daibunrui.val();
-                return {"daibunruiCode": daibunruiCode, "fixOnly": (daibunruiCode === "0")};
+            let num = $(this).parents("tr").prev("tr").find("[name=key]").val();
+            let $meisai_daibunrui = $("#daibunrui_" + num);
+            let xDefaultChubunrui = $("#chubunrui_default_" + num).val();
+            let kigyoCode = $("#kigyoCode_" + num).val();
+            let chubunruiCriteriaFactory = function () {
+                let daibunruiCode = $meisai_daibunrui.val();
+                return {
+                    "kigyoCode": FC_MODE === FC_SVR ? kigyoCode : "0",
+                    "daibunruiCode": daibunruiCode,
+                    "fixOnly": (daibunruiCode === "0"),
+                };
             };
 
             meisai_dfd_chubunrui[num] = aspit.createSelectboxDeferred("chubunrui", "#chubunrui_" + num, "code", "name", chubunruiCriteriaFactory, xDefaultChubunrui, false, [{

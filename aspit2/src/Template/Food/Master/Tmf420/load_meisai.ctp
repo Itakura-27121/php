@@ -213,7 +213,10 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                         <td class="text-difference table-cell-center"><?= h($row['企相_text']); ?></td>
                     <?php endif; ?>
                     <?php if ($fcmode === FcMode::SVR): ?>
-                        <td><?= h($row['企業CD']); ?></td>
+                        <td>
+                            <?= h($row['企業CD']); ?>
+                            <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                        </td>
                         <td><?= h($row['仕入先CD']); ?></td>
                     <?php endif; ?>
                     <td>
@@ -344,9 +347,13 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <?php endif; ?>
                     <td class="<?= h($row['大分類_class']); ?>" colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>">
                         <?php if (Tmf420StatusDefine::isDaibunruiIsSelectable($row, $isCheckMode)): ?>
-                            <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
-                                ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
-                        <?php else: ?>
+                            <?php if ($fcmode === FcMode::SVR): ?>
+                                <?php /* SVRの場合は大分類がセレクト表示の場合は、行単位で取得 */ ?>
+                                <?= $this->AspitFood->select('daibunrui_' . h($key), [], ['class' => 'daibunrui width-full']) ?>
+                            <?php else: ?>
+                                <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
+                                    ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
+                            <?php endif; ?>
                             <?= h($row['大分類_text']); ?>
                             <?= $this->AspitFood->hidden('daibunrui_' . $key, ['val' => $row['大分類CD']]); ?>
                         <?php endif; ?>
