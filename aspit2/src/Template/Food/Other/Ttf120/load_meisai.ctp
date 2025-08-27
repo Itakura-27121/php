@@ -52,30 +52,35 @@ use App\View\AspitFoodView;
                 <?php $rowGroupClass = ($key % 2 === 0) ? 'row-group-even' : 'row-group-odd'; ?>
                 <tr class="<?= $rowGroupClass ?>">
                     <td class="condition" rowspan="3">
-                        <?php switch ($row['ステータスCD']) {
-                            case '1': ?>
-                                未割当
-                                <?php break;
-                            case '2': ?>
-                                未確認
-                                <?php break;
-                            case '3': ?>
-                                確認中
-                                <?php break;
-                            case '4': ?>
-                                承認待ち
-                                <?php break;
-                            case '5': ?>
-                                完了
-                                <?php break;
+                        <?php
+                        switch ($row['ステータスCD']) {
+                            case '1':
+                                $statusName = '未割当';
+                                break;
+                            case '2':
+                                $statusName = '未確認';
+                                break;
+                            case '3':
+                                $statusName = '確認中';
+                                break;
+                            case '4':
+                                $statusName = '承認待ち';
+                                break;
+                            case '5':
+                                $statusName = '完了';
+                                break;
+                            default:
+                                $statusName = '';
+                                break;
                         }
                         ?>
+                        <?= $statusName ?>
                     </td>
                     <td class="kigyo-name">
                         <?= h($row['企業名']) ?>
                     </td>
                     <td class="shiiresaki-representative-name">
-                        <?= h($row['仕入先担当者']) ?>
+                        <?= h($row['仕入先担当者'] ?? '担当者未設定') ?>
                     </td>
                     <td class="application-no">
                         <?= h($row['申請No'] . ($row['枝番'] === '0' ? '' : '-' . $row['枝番'])) ?>
@@ -83,10 +88,10 @@ use App\View\AspitFoodView;
                         <?= $this->AspitFood->hidden('subNo_' . $key, ['val' => $row['枝番']]); ?>
                     </td>
                     <td class="requested-date">
-                        <?= h($row['依頼日']) ?>
+                        <?= date_create($row['依頼日'])->format('Y年m月d日') ?>
                     </td>
                     <td class="response-date">
-                        <?= h($row['回答希望日']) ?>
+                        <?= date_create($row['回答希望日'])->format('Y年m月d日') ?>
                     </td>
                 </tr>
                 <tr class="<?= $rowGroupClass ?>">
@@ -94,12 +99,10 @@ use App\View\AspitFoodView;
                         <?= h($row['店舗名']) ?>
                     </td>
                     <td class="changed-shiiresaki-representative" rowspan="2">
-                        <?php if ($row['ステータスCD'] !== '5'): ?>
-                            <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentativeList, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
-                        <?php endif; ?>
+                        <?= $this->AspitFood->select('shiiresakiRepresentativeLoadMeisai_' . $key, $shiiresakiRepresentativeList, ['class' => 'shiiresakiRepresentativeLoadMeisai', 'value' => h($row['変更後仕入先担当者CD'])]); ?>
                     </td>
                     <td class="regular-client" colspan="3">
-                        <?= h($row['得意先名']) ?>
+                        <?= h('(' . $row['得意先CD'] . ')' . $row['得意先名']) ?>
                     </td>
                 </tr>
                 <tr class="<?= $rowGroupClass ?>">
@@ -107,7 +110,7 @@ use App\View\AspitFoodView;
                         <?= h($row['企業担当者名']) ?>
                     </td>
                     <td class="product-client" colspan="3">
-                        <?= h($row['商品名']) ?>
+                        <?= h('(' . $row['商品CD'] . ')' . $row['商品名']) ?>
                     </td>
                 </tr>
                 <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>

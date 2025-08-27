@@ -76,8 +76,8 @@ class Ttf120Controller extends BaseAspitOtherController
                 $minYear = DateTimeUtility::MIN_YEAR;
                 $maxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $minYear = date_create('-2 year')->format('Y');
-                $maxYear = date_create('+2 year')->format('Y');
+                $minYear = date_create('-3 year')->format('Y');
+                $maxYear = date_create('+1 year')->format('Y');
             }
             $dao = new Ttf120Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
@@ -97,7 +97,6 @@ class Ttf120Controller extends BaseAspitOtherController
                 $this->set('resultMessage', $this->getMessage(CODE_MASTER_IS_NOT_REGISTERED, '企業仕入先'));
                 return;
             }
-
             //・画面JavaScriptの変数初期化用配列への追加
             $this->addJsUrlParameter('URL_LOAD_MEISAI', 'ttf120', 'loadMeisai');
             $this->addJsUrlParameter('URL_LOAD_MEISAI_FOR_APPEND', 'ttf120', 'loadMeisaiForAppend');
