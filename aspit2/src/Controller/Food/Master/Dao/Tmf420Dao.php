@@ -186,7 +186,7 @@ SQL;
         if (!$isCheckMode) {
             //引き上げ承認の設定
             $this->logger->debug('Tmf420Controller->loadMeisai：[WM_食材承認一覧]ワークデータ更新：引上げ承認対象ﾌﾗｸﾞ');
-            $this->updateOverwriteShoninFlag($createDateTime, $fcmode);
+            $this->updateOverwriteShoninFlag($createDateTime);
         }
 
         //承認権限ありﾌﾗｸﾞの設定
