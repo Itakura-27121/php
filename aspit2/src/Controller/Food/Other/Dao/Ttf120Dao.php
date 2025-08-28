@@ -490,25 +490,25 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [T_WF_得意先特別条件情報]
-   SET  [ステータスCD] = CASE WHEN [変更後仕入先担当者CD] <> 0 AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
+   SET  [ステータスCD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> 0 AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
                             THEN 2
-                            ELSE WT.ステータスCD
+                            ELSE [WTM_得意先特別条件承認担当者変更].[ステータスCD]
                             END
-       ,[仕入先担当者CD] = CASE WHEN [変更後仕入先担当者CD] <> 0
-                            THEN [変更後仕入先担当者CD]
+       ,[仕入先担当者CD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> 0
+                            THEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD]
                             ELSE [T_WF_得意先特別条件情報].[仕入先担当者CD]
                             END
-       ,[担当者変更フラグ] = CASE WHEN [T_WF_得意先特別条件情報].[仕入先担当者CD] <> [変更後仕入先担当者CD] AND [T_WF_得意先特別条件情報].[ステータスCD] <> 1
+       ,[担当者変更フラグ] = CASE WHEN [T_WF_得意先特別条件情報].[仕入先担当者CD] <> [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] AND [T_WF_得意先特別条件情報].[ステータスCD] <> 1
                             THEN 1
                             ELSE 0
                             END
        ,[ﾕｰｻﾞID] = :logonUserId
        ,[更新日付] = :updateDateTime
-  FROM [WTM_得意先特別条件承認担当者変更] AS WT
- WHERE WT.作成日時 = :createDateTime
-   AND WT.AspitID = :aspitId
-   AND [T_WF_得意先特別条件情報].申請No = WT.申請No
-   AND [T_WF_得意先特別条件情報].枝番 = WT.枝番
+  FROM [WTM_得意先特別条件承認担当者変更]
+ WHERE [WTM_得意先特別条件承認担当者変更].作成日時 = :createDateTime
+   AND [WTM_得意先特別条件承認担当者変更].AspitID = :aspitId
+   AND [T_WF_得意先特別条件情報].申請No = [WTM_得意先特別条件承認担当者変更].申請No
+   AND [T_WF_得意先特別条件情報].枝番 = [WTM_得意先特別条件承認担当者変更].枝番
 SQL;
 
         //プリペアドステートメント
