@@ -465,15 +465,16 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return string [Z_バッチ実行SQL].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList): string
+    public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList, bool $isSVR): string
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList, $isSVR);
         $dao = new ZBatchSqlDao($this->info);
         return $dao->insertBatchSql($this->programId, $stmt);
     }
@@ -1902,13 +1903,8 @@ EXISTS (
 PARTS;
             $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
             $param['userId_S02'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
-        } else {
-            $replace = <<<PARTS
-[M_業者企業食材].[企業CD] = :kigyoCode_S02";
-PARTS;
-            $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $kigyoCode];
+            $sql = str_replace('[M_業者企業食材].[企業CD] = :kigyoCode_S02', $replace, $sql);
         }
-        $sql = str_replace('[M_業者企業食材].[企業CD] = :kigyoCode_S02', $replace, $sql);
 
         //--------------------
         // 対象期間
@@ -1938,6 +1934,7 @@ PARTS;
 
         $param['today_S01'] = ['type' => 'str', 'value' => $today];
         $param['today_S02'] = ['type' => 'str', 'value' => $today];
+        $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $kigyoCode];
         return array($sql, $param);
     }
 
@@ -2920,9 +2917,15 @@ SQL;
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId, bool $isSVR): string
     {
         $criteriaList = [];
+
+        if ($isSVR) {
+            //・企業名
+            $criteria = $requestData['kigyoName'];
+            $criteriaList[] = ['name' => '企業名', 'value' => $criteria];
+        }
 
         //・仕入先名
         $criteria = $requestData['shiiresakiName'];

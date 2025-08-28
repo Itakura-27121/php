@@ -401,18 +401,18 @@ class Tmf480Controller extends BaseAspitMasterController
 
         //画面から検索値を取得
         $requestData = $this->request->getData() + self::getSearchFormDefault();
-
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $isSVR = $requestData['isSVR'] === '1';
 
                 // 表示制御用の設定リスト取得
                 $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki']);
 
                 //ワークデータの登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList);
+                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList, $isSVR);
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId(), $isSVR);
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());
