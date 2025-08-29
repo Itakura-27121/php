@@ -1070,6 +1070,14 @@ SQL;
         //---------------------------
 
         //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo']) {
+            $sql .= ' AND WK_食材.[企業CD] = :kigyoCode';
+            $param['kigyoCode'] = ['type' => 'int', 'value' => $criteria['kigyo']];
+        }
+
+        //--------------------
         // 仕入先名
         //--------------------
         if ($criteria['shiiresaki']) {

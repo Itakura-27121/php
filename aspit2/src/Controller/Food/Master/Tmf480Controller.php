@@ -249,7 +249,7 @@ class Tmf480Controller extends BaseAspitMasterController
                 $timeList['4_selectShowTable_Setting'] = microtime(true);
             } else {
                 // 表示項目設定なしの場合
-                $showTable = $dao->selectShowTable_Default($settingList, 'view');
+                $showTable = $dao->selectShowTable_Default($settingList, 'view', $isSVR);
                 $timeList['4_selectShowTable_Default'] = microtime(true);
             }
             // 固定項目の場所を特定
