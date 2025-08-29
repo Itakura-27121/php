@@ -1005,6 +1005,7 @@ function asOnClick_download() {
     aspit.openLoadingWait();
     asHideMainMessage();
     //名称の埋め込み
+    $("#kigyoName").val($("#kigyo").find("option:selected").text());
     $("#shiiresakiName").val($("#shiiresaki").find("option:selected").text());
     $("#daibunruiName").val($("#daibunrui").find("option:selected").text());
     $("#chubunruiName").val($("#chubunrui").find("option:selected").text());

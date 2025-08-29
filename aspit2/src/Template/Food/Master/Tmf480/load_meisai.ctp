@@ -54,10 +54,6 @@ $fixedHead = 'rows: 1; cols: ' . $fixedCols . '; body-header-id:commandContainer
                 <?php if ($isDisplayDeleteRelease): ?>
                     <td class="check table-cell-center" data-row="選択">選択</td>
                 <?php endif; ?>
-                <?php if ($isSVR): ?>
-                    <td>企業ｺｰﾄﾞ</td>
-                    <td>企業名称</td>
-                <?php endif; ?>
                 <?php foreach ($showTable as $show): ?>
                     <td data-row="<?= h($show['TBL項目名']); ?>"><?= h($show['表示項目名']); ?></td>
                 <?php endforeach; ?>
