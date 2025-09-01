@@ -180,16 +180,16 @@ SQL;
         //--------------------
         switch ($criteria['displayOrder']) {
             case '2':
-                $replace = 'ORDER BY [依頼日]';
+                $replace = 'ORDER BY [依頼日], [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
             case '3':
-                $replace = 'ORDER BY [申請No]';
+                $replace = 'ORDER BY [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
             case '4':
-                $replace = 'ORDER BY [仕入先担当者]';
+                $replace = 'ORDER BY [申請No]';
                 break;
             default:
-                $replace = 'ORDER BY [回答希望日]';
+                $replace = 'ORDER BY [回答希望日], [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
         }
         $sql = str_replace('ORDER BY [回答希望日]', $replace, $sql);
