@@ -253,10 +253,11 @@ SQL;
      *
      * @param array  $settingList 表示制御用の設定リスト
      * @param string $mode        表示項目/ download: ダウンロード出力項目
+     * @param bool   $isSVR       True:SVR FALSE:SVR以外
      * @return array 項目
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShowTable_Default(array $settingList, string $mode): array
+    public function selectShowTable_Default(array $settingList, string $mode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -315,6 +316,9 @@ SQL;
         }
         if (!$settingList['中分類有無']) {
             $sql .= '  AND 標準設定.[中分類項目] = 0';
+        }
+        if ($isSVR) {
+            $sql .= '  AND 標準設定.[FcMode] = 3';
         }
         $sql .= ' ORDER BY 標準設定.[表示順]';
 
@@ -1064,6 +1068,14 @@ SQL;
         //---------------------------
         // ここから WHERE 句の残りの条件
         //---------------------------
+
+        //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo']) {
+            $sql .= ' AND WK_食材.[企業CD] = :kigyoCode';
+            $param['kigyoCode'] = ['type' => 'int', 'value' => $criteria['kigyo']];
+        }
 
         //--------------------
         // 仕入先名
@@ -1891,20 +1903,6 @@ PARTS;
  AND 店舗別終了日.[業者CD] = TMP_食材.[業者CD]
 
 SQLPARTS;
-        if ($isSVR && $kigyoCode === '0') {
-            $replace = <<<PARTS
-EXISTS (
-    SELECT 1
-    FROM [M_SVR担当店舗] WITH(NOLOCK)
-    WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode_S02
-      AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_S02
-      AND [M_SVR担当店舗].[企業CD] = [M_業者企業食材].[企業CD]
-)
-PARTS;
-            $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
-            $param['userId_S02'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
-            $sql = str_replace('[M_業者企業食材].[企業CD] = :kigyoCode_S02', $replace, $sql);
-        }
 
         //--------------------
         // 対象期間
