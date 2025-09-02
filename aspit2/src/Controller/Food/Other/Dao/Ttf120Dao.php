@@ -343,7 +343,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
+                $stmt->bindStrValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
                 $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
                 $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
                 //更新処理
