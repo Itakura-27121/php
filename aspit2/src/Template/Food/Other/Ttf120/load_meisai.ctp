@@ -43,7 +43,7 @@ use App\View\AspitFoodView;
                 <td class="regular-client" colspan="3">得意先名</td>
             </tr>
             <tr>
-                <td class="kigyo-representative-name">企業担当者名名</td>
+                <td class="kigyo-representative-name">企業担当者名</td>
                 <td class="product-client" colspan="3">商品名</td>
             </tr>
             </thead>
