@@ -31,19 +31,19 @@ use App\View\AspitFoodView;
             <thead>
             <tr>
                 <td class="condition" rowspan="3">状態</td>
-                <td class="kigyo-name">企業名称</td>
-                <td class="shiiresaki-representative-name">仕入先担当者</td>
+                <td class="kigyo-name">企業名</td>
+                <td class="shiiresaki-representative-name">仕入先担当者名</td>
                 <td class="application-no">申請No</td>
                 <td class="requested-date">依頼日</td>
                 <td class="response-date">回答希望日</td>
             </tr>
             <tr>
                 <td class="tenpo-name">店舗名</td>
-                <td class="changed-shiiresaki-representative" rowspan="2">変更後仕入先担当者</td>
+                <td class="changed-shiiresaki-representative" rowspan="2">変更後仕入先担当者名</td>
                 <td class="regular-client" colspan="3">得意先名</td>
             </tr>
             <tr>
-                <td class="kigyo-representative-name">企業担当者名</td>
+                <td class="kigyo-representative-name">企業担当者名名</td>
                 <td class="product-client" colspan="3">商品名</td>
             </tr>
             </thead>
