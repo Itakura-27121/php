@@ -86,8 +86,8 @@ class Ttf120Controller extends BaseAspitOtherController
             $displayOrderVal = [
                 '1' => '回答希望日',
                 '2' => '依頼日',
-                '3' => '申請No',
-                '4' => '担当者',
+                '3' => '担当者',
+                '4' => '申請No',
             ];
 
             //・必須マスタ存在チェック
