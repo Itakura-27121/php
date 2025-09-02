@@ -489,7 +489,7 @@ function afValidate_loadMeisai() {
     //企業担当者：最大長チェック(最大255文字)
     const $kigyoRepresentative = $("#kigyoRepresentative");
     if ($kigyoRepresentative.length) {
-        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 500)) {
+        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者名", 500)) {
             return false;
         }
     }
