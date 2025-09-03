@@ -343,7 +343,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
+                $stmt->bindStrValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
                 $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
                 $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
                 //更新処理
@@ -490,11 +490,11 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [T_WF_得意先特別条件情報]
-   SET  [ステータスCD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> 0 AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
+   SET  [ステータスCD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> '0' AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
                             THEN 2
                             ELSE [WTM_得意先特別条件承認担当者変更].[ステータスCD]
                             END
-       ,[仕入先担当者CD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> 0
+       ,[仕入先担当者CD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> '0'
                             THEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD]
                             ELSE [T_WF_得意先特別条件情報].[仕入先担当者CD]
                             END
