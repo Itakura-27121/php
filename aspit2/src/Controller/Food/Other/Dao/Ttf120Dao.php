@@ -142,7 +142,7 @@ SELECT
 ,ISNULL([M_企業].[企業名称],'') AS [企業名]
 ,ISNULL([M_店舗].[店舗名称],'') AS [店舗名]
 ,ISNULL([企業担当者],'') AS [企業担当者名]
-,ISNULL([M_ユーザ].[ﾕｰｻﾞ名],'') AS [仕入先担当者]
+,ISNULL(ISNULL([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名],[M_ユーザ].[ﾕｰｻﾞ名]),'') AS [仕入先担当者]
 ,ISNULL([T_WF].[仕入先担当者CD],'0') AS [変更後仕入先担当者CD]
 ,[申請No]
 ,[枝番] AS [枝番]
@@ -161,6 +161,9 @@ SELECT
  LEFT JOIN [M_ユーザ] WITH(NOLOCK)
  ON  [M_ユーザ].企業CD = [T_WF].仕入先CD
  AND [M_ユーザ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
+ LEFT JOIN [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)
+ ON  [M_利用停止ﾕｰｻﾞ].企業CD = [T_WF].仕入先CD
+ AND [M_利用停止ﾕｰｻﾞ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
  WHERE [仕入先CD] = :shiiresakiCode
 SQL;
 
