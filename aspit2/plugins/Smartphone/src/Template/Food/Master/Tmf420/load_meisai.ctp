@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
@@ -159,8 +160,14 @@ foreach ($daibunruiList as $item) {
                                 <td>大分類</td>
                                 <td class="<?= h($row['大分類_class']); ?>">
                                     <?php if (Tmf420StatusDefine::isDaibunruiIsSelectable($row, $isCheckMode)): ?>
-                                        <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
-                                            ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
+                                        <?php if ($fcmode === FcMode::SVR): ?>
+                                            <?php /* SVRの場合は大分類がセレクト表示の場合は、行単位で取得 */ ?>
+                                            <?= $this->AspitFood->select('daibunrui_' . h($key), [], ['class' => 'daibunrui width-full']) ?>
+                                            <?= $this->AspitFood->hidden('daibunrui_default_' . $key, ['val' => $row['選択大分類CD']]); ?>
+                                        <?php else: ?>
+                                            <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
+                                                ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
+                                        <?php endif; ?>
                                     <?php else: ?>
                                         <?= h($row['大分類_text']); ?>
                                         <?= $this->AspitFood->hidden('daibunrui_' . $key, ['val' => $row['大分類CD']]); ?>
@@ -200,7 +207,10 @@ foreach ($daibunruiList as $item) {
                             <?php endif; ?>
                             <tr>
                                 <td>企業コード</td>
-                                <td><?= h($row['企業CD']); ?></td>
+                                <td>
+                                    <?= h($row['企業CD']); ?>
+                                    <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                                </td>
                             </tr>
                             <tr>
                                 <td>企業名</td>
