@@ -251,7 +251,7 @@ SQL;
         if ($criteria['shiiresakiRepresentative'] !== '0') {
             //仕入先担当者指定あり時
             $sql .= ' AND [T_WF].[仕入先担当者CD] = :user';
-            $parameterInfoList->addIntValue('user', $criteria['shiiresakiRepresentative']);
+            $parameterInfoList->addStrValue('user', $criteria['shiiresakiRepresentative']);
         }
 
         //--------------------
@@ -494,10 +494,7 @@ UPDATE [T_WF_得意先特別条件情報]
                             THEN 2
                             ELSE [WTM_得意先特別条件承認担当者変更].[ステータスCD]
                             END
-       ,[仕入先担当者CD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> '0'
-                            THEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD]
-                            ELSE [T_WF_得意先特別条件情報].[仕入先担当者CD]
-                            END
+       ,[仕入先担当者CD] = [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD]
        ,[担当者変更フラグ] = CASE WHEN [T_WF_得意先特別条件情報].[仕入先担当者CD] <> [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] AND [T_WF_得意先特別条件情報].[ステータスCD] <> 1
                             THEN 1
                             ELSE 0
@@ -507,6 +504,7 @@ UPDATE [T_WF_得意先特別条件情報]
   FROM [WTM_得意先特別条件承認担当者変更]
  WHERE [WTM_得意先特別条件承認担当者変更].作成日時 = :createDateTime
    AND [WTM_得意先特別条件承認担当者変更].AspitID = :aspitId
+   AND [WTM_得意先特別条件承認担当者変更].変更後仕入先担当者CD <> '0'
    AND [T_WF_得意先特別条件情報].申請No = [WTM_得意先特別条件承認担当者変更].申請No
    AND [T_WF_得意先特別条件情報].枝番 = [WTM_得意先特別条件承認担当者変更].枝番
 SQL;
