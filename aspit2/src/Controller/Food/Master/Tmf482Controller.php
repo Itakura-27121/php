@@ -24,6 +24,7 @@ use App\Controller\Food\Master\Dao\Tmf480Dao;
  * @category Controller
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version  Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version  Rev 25.9.3  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf482Controller extends BaseAspitMasterController
 {
@@ -70,7 +71,7 @@ class Tmf482Controller extends BaseAspitMasterController
             $dao = new Tmf480Dao($this);
 
             //表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('download');
+            $settingList = $dao->selectDisplaySetting('download', '', false);
 
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
@@ -80,7 +81,7 @@ class Tmf482Controller extends BaseAspitMasterController
                 return;
             }
             //標準表示項目の取得
-            $showTable_Default = $dao->selectShowTable_Default($settingList, 'download');
+            $showTable_Default = $dao->selectShowTable_Default($settingList, 'download', false);
 
             if ($settingList['項目設定']) {
                 // 表示項目設定ありの場合

@@ -100,10 +100,11 @@ class Tmf480Dao extends BaseAspitFoodDao
      *
      * @param string $mode           表示項目/ download: ダウンロード出力項目
      * @param string $shiiresakiCode 仕入先CD
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array                 表示制御用の設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDisplaySetting(string $mode, string $shiiresakiCode = ''): array
+    public function selectDisplaySetting(string $mode, string $shiiresakiCode = '', bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -146,16 +147,29 @@ SQL;
         if ($shiiresakiCode) {
             $sql = str_replace('AND [M_取引設定].[N価使用区分] = 1', 'AND [M_取引設定].[仕入先CD] = :shiiresakiCode AND [N価使用区分] = 1', $sql);
         }
+        if ($isSVR) {
+            $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
+            $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
         $stmt->bindIntValue('displayTargetKubun', $mode === 'download' ? 2 : 1);
         if ($shiiresakiCode) {
             $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         }
+        if ($isSVR) {
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
+        }
+
         try {
-            return $stmt->selectFirstRow();
+            if ($isSVR) {
+                return $stmt->selectArrayData();
+            } else {
+                return $stmt->selectFirstRow();
+            }
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -2925,6 +2939,7 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $settingList    表示制御用の設定リスト
      * @param string $programId      プログラムID
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
