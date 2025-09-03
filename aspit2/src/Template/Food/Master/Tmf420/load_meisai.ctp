@@ -350,10 +350,12 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                             <?php if ($fcmode === FcMode::SVR): ?>
                                 <?php /* SVRの場合は大分類がセレクト表示の場合は、行単位で取得 */ ?>
                                 <?= $this->AspitFood->select('daibunrui_' . h($key), [], ['class' => 'daibunrui width-full']) ?>
+                                <?= $this->AspitFood->hidden('daibunrui_default_' . $key, ['val' => $row['選択大分類CD']]); ?>
                             <?php else: ?>
                                 <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
                                     ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
                             <?php endif; ?>
+                        <?php else: ?>
                             <?= h($row['大分類_text']); ?>
                             <?= $this->AspitFood->hidden('daibunrui_' . $key, ['val' => $row['大分類CD']]); ?>
                         <?php endif; ?>

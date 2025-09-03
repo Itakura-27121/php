@@ -1208,43 +1208,56 @@ function as_loadMeisai_success(responseText, textStatus, jqXHR) {
             spreadResultContainer();
         }
 
-        // 大分類を準備(SVRの場合は大分類がセレクト表示の場合は、行単位で取得)
-        $("#detailTable_loadMeisai select.daibunrui").each(function () {
-            let num = $(this).parents("tr").prev("tr").find("[name=key]").val();
-            let kigyoCode = $("#kigyoCode_" + num).val();
-            let daibunruiCriteriaFactory = function () {
+        //行ごとに大分類・中分類セレクトを初期化(大分類セレクトはSVRの場合のみ行ごとに初期化)
+        $("#detailTable_loadMeisai").find("input[name=key]").each(function () {
+            const num = $(this).val();
+            const $detailRow = $(this).closest("tr").next("tr");
+            const kigyoCode = $("#kigyoCode_" + num).val();
+            const $daibunruiSelect = $detailRow.find("#daibunrui_" + num);
+            const $chubunruiSelect = $detailRow.find("#chubunrui_" + num);
+            const xDefaultDaibunrui = $("#daibunrui_default_" + num).val();
+            const xDefaultChubunrui = $("#chubunrui_default_" + num).val();
+            const $meisai_daibunrui = $("#daibunrui_" + num);
+
+            //明細の大分類
+            const daibunruiCriteriaFactory = function () {
                 return {
-                    "kigyoCode": FC_MODE === FC_SVR ? kigyoCode : "0",
+                    "kigyoCode": kigyoCode,
                 };
             };
+            if ($daibunruiSelect.length > 0 && FC_MODE === FC_SVR) {
+                meisai_dfd_daibunrui[num] = aspit.createSelectboxDeferred("daibunrui", "#daibunrui_" + num, "code", "name", daibunruiCriteriaFactory, xDefaultDaibunrui, false, [{
+                    value: "0",
+                    text: "選択してください"
+                }]);
+            } else {
+                meisai_dfd_daibunrui[num] = aspit.createDummyDeferred();
+            }
 
-            meisai_dfd_daibunrui[num] = aspit.createSelectboxDeferred("daibunrui", "#daibunrui_" + num, "code", "name", daibunruiCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "選択してください"
-            }]);
-            meisai_dfd_daibunrui[num]();
-        });
-
-        // 中分類を準備
-        $("#detailTable_loadMeisai select.chubunrui").each(function () {
-            let num = $(this).parents("tr").prev("tr").find("[name=key]").val();
-            let $meisai_daibunrui = $("#daibunrui_" + num);
-            let xDefaultChubunrui = $("#chubunrui_default_" + num).val();
-            let kigyoCode = $("#kigyoCode_" + num).val();
-            let chubunruiCriteriaFactory = function () {
-                let daibunruiCode = $meisai_daibunrui.val();
+            //明細の中分類
+            const chubunruiCriteriaFactory = function () {
+                const daibunruiCode = $meisai_daibunrui.val();
                 return {
                     "kigyoCode": FC_MODE === FC_SVR ? kigyoCode : "0",
                     "daibunruiCode": daibunruiCode,
                     "fixOnly": (daibunruiCode === "0"),
                 };
             };
+            if ($chubunruiSelect.length > 0) {
+                meisai_dfd_chubunrui[num] = aspit.createSelectboxDeferred("chubunrui", "#chubunrui_" + num, "code", "name", chubunruiCriteriaFactory, xDefaultChubunrui, false, [{
+                    value: "0",
+                    text: "選択してください"
+                }]);
+            } else {
+                meisai_dfd_chubunrui[num] = aspit.createDummyDeferred();
+            }
 
-            meisai_dfd_chubunrui[num] = aspit.createSelectboxDeferred("chubunrui", "#chubunrui_" + num, "code", "name", chubunruiCriteriaFactory, xDefaultChubunrui, false, [{
-                value: "0",
-                text: "選択してください"
-            }]);
-            meisai_dfd_chubunrui[num]();
+            //セレクトボックス初期化
+            meisai_dfd_daibunrui[num]()
+                .then(meisai_dfd_chubunrui[num])
+                .fail(function () {
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                });
         });
 
         if (!aspit.isSmartphone()) {
