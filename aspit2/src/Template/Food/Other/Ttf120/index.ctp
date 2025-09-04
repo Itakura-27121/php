@@ -136,25 +136,15 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                企業担当者
+                企業担当者名
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('kigyoRepresentative', 255); ?>
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label-search" id="idShiiresakiRepresentativeSearch">
-                仕入先担当者<?= $this->AspitFood->loupeIcon(); ?>
-                <?php $this->addSearchLayerList('user'); ?>
-            </td>
-            <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->select('shiiresakiRepresentative', [], ['class' => 'width-full']); ?>
-                <span id="displayUser" class="display-none"></span>
-            </td>
-        </tr>
-        <tr>
             <td class="criteria-cell-label">
-                得意先
+                得意先名
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('regularClientCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('regularClientName', 50); ?>
@@ -166,6 +156,16 @@ use App\View\AspitFoodView;
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('productCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('productName', 50); ?>
+            </td>
+        </tr>
+        <tr>
+            <td class="criteria-cell-label-search" id="idShiiresakiRepresentativeSearch">
+                仕入先担当者名<?= $this->AspitFood->loupeIcon(); ?>
+                <?php $this->addSearchLayerList('user'); ?>
+            </td>
+            <td class="cell-criteria-field" colspan="3">
+                <?= $this->AspitFood->select('shiiresakiRepresentative', [], ['class' => 'width-full']); ?>
+                <span id="displayUser" class="display-none"></span>
             </td>
         </tr>
         <tr>

@@ -200,7 +200,7 @@ function afOnloadOnce() { // jshint ignore:line
     };
     dfd_user = aspit.createSelectboxDeferred("user", "#shiiresakiRepresentative", "code", "name", userCriteriaFactory, "0", false, [{
         value: "0",
-        text: "全てのユーザ"
+        text: "全ての仕入先担当者（未割当も含む）"
     }]);
 
     /*--------------------
@@ -336,15 +336,7 @@ function afConfirmCloseLayer(vLayerLevel) { // jshint ignore:line
  * @param vFlg true:表示する、false:非表示にする、それ以外(省略含む):切替
  */
 function asToggleSearchBlock(vFlg) {
-//    if (aspit.isSmartphone()) {
-//        $("#criteriaArea, #requestAdditionContainer").toggle(vFlg);
-//        $("#commandToggleCriteria").toggleClass("display-none", vFlg);
-//        if (vFlg) {
-//            aspit.scrollTop();
-//        }
-//    } else {
     aspit.toggleSearchBlock(vFlg);
-//    }
 }
 
 /**
@@ -497,7 +489,7 @@ function afValidate_loadMeisai() {
     //企業担当者：最大長チェック(最大255文字)
     const $kigyoRepresentative = $("#kigyoRepresentative");
     if ($kigyoRepresentative.length) {
-        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者", 500)) {
+        if (!aspit.validateMaxLength($kigyoRepresentative, "企業担当者名", 500)) {
             return false;
         }
     }

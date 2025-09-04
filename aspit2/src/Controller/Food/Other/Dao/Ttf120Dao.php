@@ -129,7 +129,9 @@ INSERT INTO [WTM_得意先特別条件承認担当者変更]
 ,[枝番]
 ,[依頼日]
 ,[回答希望日]
+,[得意先CD]
 ,[得意先名]
+,[商品CD]
 ,[商品名]
 )
 SELECT
@@ -137,17 +139,19 @@ SELECT
 ,:aspitId AS [AspitID]
 ,ROW_NUMBER() OVER(ORDER BY [回答希望日]) AS [行番号]
 ,[ステータスCD]
-,[M_企業].[企業名称]
-,[M_店舗].[店舗名称]
-,[企業担当者] AS [企業担当者名]
-,[M_ユーザ].[ﾕｰｻﾞ名] AS [仕入先担当者]
-,ISNULL(T_WF.[仕入先担当者CD],0) AS [変更後仕入先担当者CD]
+,ISNULL([M_企業].[企業名称],'') AS [企業名]
+,ISNULL([M_店舗].[店舗名称],'') AS [店舗名]
+,ISNULL([企業担当者],'') AS [企業担当者名]
+,ISNULL(ISNULL([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名],[M_ユーザ].[ﾕｰｻﾞ名]),'') AS [仕入先担当者]
+,ISNULL([T_WF].[仕入先担当者CD],'0') AS [変更後仕入先担当者CD]
 ,[申請No]
-,[枝番]
-,[依頼日]
-,[回答希望日]
-,[得意先名]
-,[商品名]
+,[枝番] AS [枝番]
+,ISNULL([依頼日],'') AS [依頼日]
+,ISNULL([回答希望日],'') AS [回答希望日]
+,[得意先コード]
+,ISNULL([得意先名],'') AS [得意先名]
+,[商品コード]
+,ISNULL([商品名],'') AS [商品名]
  FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
  INNER JOIN [M_企業] WITH(NOLOCK)
  ON  [M_企業].企業CD = [T_WF].企業CD
@@ -157,6 +161,9 @@ SELECT
  LEFT JOIN [M_ユーザ] WITH(NOLOCK)
  ON  [M_ユーザ].企業CD = [T_WF].仕入先CD
  AND [M_ユーザ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
+ LEFT JOIN [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)
+ ON  [M_利用停止ﾕｰｻﾞ].企業CD = [T_WF].仕入先CD
+ AND [M_利用停止ﾕｰｻﾞ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
  WHERE [仕入先CD] = :shiiresakiCode
 SQL;
 
@@ -176,16 +183,16 @@ SQL;
         //--------------------
         switch ($criteria['displayOrder']) {
             case '2':
-                $replace = 'ORDER BY [依頼日]';
+                $replace = 'ORDER BY [依頼日], [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
             case '3':
-                $replace = 'ORDER BY [申請No]';
+                $replace = 'ORDER BY [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
             case '4':
-                $replace = 'ORDER BY [仕入先担当者]';
+                $replace = 'ORDER BY [申請No]';
                 break;
             default:
-                $replace = 'ORDER BY [回答希望日]';
+                $replace = 'ORDER BY [回答希望日], [M_ユーザ].[ﾕｰｻﾞ名], [得意先コード], [商品コード], [申請No]';
                 break;
         }
         $sql = str_replace('ORDER BY [回答希望日]', $replace, $sql);
@@ -247,7 +254,7 @@ SQL;
         if ($criteria['shiiresakiRepresentative'] !== '0') {
             //仕入先担当者指定あり時
             $sql .= ' AND [T_WF].[仕入先担当者CD] = :user';
-            $parameterInfoList->addIntValue('user', $criteria['shiiresakiRepresentative']);
+            $parameterInfoList->addStrValue('user', $criteria['shiiresakiRepresentative']);
         }
 
         //--------------------
@@ -339,7 +346,7 @@ SQL;
                 $stmt = $this->prepare($sql);
                 $stmt->bindStrValue('createDateTime', $createDateTime);
                 $stmt->bindStrValue('aspitId', $this->getAspitID());
-                $stmt->bindIntValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
+                $stmt->bindStrValue('personCode', $requestData['shiiresakiRepresentativeLoadMeisai_' . $key]);
                 $stmt->bindStrValue('applicationNo', $requestData['applicationNo_' . $key]);
                 $stmt->bindStrValue('subNo', $requestData['subNo_' . $key]);
                 //更新処理
@@ -395,7 +402,9 @@ SELECT
 ,[枝番]
 ,[依頼日]
 ,[回答希望日]
+,[得意先CD]
 ,[得意先名]
+,[商品CD]
 ,[商品名]
 ,[行番号]
  FROM [WTM_得意先特別条件承認担当者変更] WITH(NOLOCK)
@@ -430,7 +439,7 @@ SQL;
         $criteria = ['requireTohoRebateModule' => '1',];
         //「code」と「name」を取り出して、key-value形式のarrayにする
         return array_reduce($dao->selectList($criteria), function (array $carry, array $item) {
-            $carry[strval($item['code'])] = $item['name'];
+            $carry[strval($item['code'])] = '(' . $item['code'] . ')' . $item['name'];
             return $carry;
         }, []);
     }
@@ -470,7 +479,9 @@ SQL;
 
     /**
      * [WTM_得意先特別条件承認担当者変更]による[T_WF_得意先特別条件情報]のレコード更新処理。
-     *
+     *    元ステータス → 更新ステータス / 担当者変更フラグ
+     *    1(:未割当)  → 2(:未確認)   /  0
+     *    上記以外    → そのまま      /  1
      *
      * @param string $createDateTime [WTM_得意先特別条件承認担当者変更].[作成日時]
      * @param string $updateDateTime [T_WF_得意先特別条件情報].[更新日付]
@@ -482,18 +493,23 @@ SQL;
         //SQL構築
         $sql = <<<SQL
 UPDATE [T_WF_得意先特別条件情報]
-   SET  [ステータスCD] = CASE WHEN [変更後仕入先担当者CD] <> 0 AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
+   SET  [ステータスCD] = CASE WHEN [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] <> '0' AND [T_WF_得意先特別条件情報].[ステータスCD] = 1
                             THEN 2
-                            ELSE WT.ステータスCD
+                            ELSE [WTM_得意先特別条件承認担当者変更].[ステータスCD]
                             END
-       ,[仕入先担当者CD] = [変更後仕入先担当者CD]
+       ,[仕入先担当者CD] = [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD]
+       ,[担当者変更フラグ] = CASE WHEN [T_WF_得意先特別条件情報].[仕入先担当者CD] <> [WTM_得意先特別条件承認担当者変更].[変更後仕入先担当者CD] AND [T_WF_得意先特別条件情報].[ステータスCD] <> 1
+                            THEN 1
+                            ELSE 0
+                            END
        ,[ﾕｰｻﾞID] = :logonUserId
        ,[更新日付] = :updateDateTime
-  FROM [WTM_得意先特別条件承認担当者変更] AS WT
- WHERE WT.作成日時 = :createDateTime
-   AND WT.AspitID = :aspitId
-   AND [T_WF_得意先特別条件情報].申請No = WT.申請No
-   AND [T_WF_得意先特別条件情報].枝番 = WT.枝番
+  FROM [WTM_得意先特別条件承認担当者変更]
+ WHERE [WTM_得意先特別条件承認担当者変更].作成日時 = :createDateTime
+   AND [WTM_得意先特別条件承認担当者変更].AspitID = :aspitId
+   AND [WTM_得意先特別条件承認担当者変更].変更後仕入先担当者CD <> '0'
+   AND [T_WF_得意先特別条件情報].申請No = [WTM_得意先特別条件承認担当者変更].申請No
+   AND [T_WF_得意先特別条件情報].枝番 = [WTM_得意先特別条件承認担当者変更].枝番
 SQL;
 
         //プリペアドステートメント

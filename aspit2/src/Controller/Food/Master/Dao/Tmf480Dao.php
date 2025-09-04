@@ -41,6 +41,7 @@ use App\Controller\Food\Master\Tmf480Controller;
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
  * @version  Rev 25.3.28  V2A9-1212  【依頼】全仕入先食材マスタCSVダウンロード（help-13564） by 川村
+ * @version  Rev 25.8.25  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf480Dao extends BaseAspitFoodDao
 {
@@ -99,10 +100,11 @@ class Tmf480Dao extends BaseAspitFoodDao
      *
      * @param string $mode           表示項目/ download: ダウンロード出力項目
      * @param string $shiiresakiCode 仕入先CD
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array                 表示制御用の設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDisplaySetting(string $mode, string $shiiresakiCode = ''): array
+    public function selectDisplaySetting(string $mode, string $shiiresakiCode = '', bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -145,16 +147,29 @@ SQL;
         if ($shiiresakiCode) {
             $sql = str_replace('AND [M_取引設定].[N価使用区分] = 1', 'AND [M_取引設定].[仕入先CD] = :shiiresakiCode AND [N価使用区分] = 1', $sql);
         }
+        if ($isSVR) {
+            $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
+            $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+        }
 
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
         $stmt->bindIntValue('displayTargetKubun', $mode === 'download' ? 2 : 1);
         if ($shiiresakiCode) {
             $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         }
+        if ($isSVR) {
+            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
+        }
+
         try {
-            return $stmt->selectFirstRow();
+            if ($isSVR) {
+                return $stmt->selectArrayData();
+            } else {
+                return $stmt->selectFirstRow();
+            }
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
@@ -236,6 +251,7 @@ SQL;
         if (!$settingList['中分類有無']) {
             $sql .= '  AND 標準設定.[中分類項目] = 0';
         }
+        $sql .= '  AND 標準設定.[FcMode] = 0';
         $sql .= ' ORDER BY 企業設定.[表示順]';
 
         //プリペアドステートメント
@@ -252,10 +268,11 @@ SQL;
      *
      * @param array  $settingList 表示制御用の設定リスト
      * @param string $mode        表示項目/ download: ダウンロード出力項目
+     * @param bool   $isSVR       True:SVR FALSE:SVR以外
      * @return array 項目
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectShowTable_Default(array $settingList, string $mode): array
+    public function selectShowTable_Default(array $settingList, string $mode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -314,6 +331,11 @@ SQL;
         }
         if (!$settingList['中分類有無']) {
             $sql .= '  AND 標準設定.[中分類項目] = 0';
+        }
+        if ($isSVR) {
+            $sql .= '  AND 標準設定.[FcMode] = 3';
+        } else {
+            $sql .= '  AND 標準設定.[FcMode] = 0';
         }
         $sql .= ' ORDER BY 標準設定.[表示順]';
 
@@ -438,15 +460,16 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $formData       フォーム入力データ
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return int
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertWorkTable(string $createDateTime, array $formData, array $settingList): int
+    public function insertWorkTable(string $createDateTime, array $formData, array $settingList, bool $isSVR): int
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //INSERT実行
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $formData, $settingList, $isSVR);
         $rowCount = $stmt->executeSql();
         if ($formData['attachFile'] !== '2') {
             //名称系項目の更新（※現在は[添付ﾌｧｲﾙ名称X]のみのため、添付ファイル無しのみ、の場合は呼ばない）
@@ -463,15 +486,16 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return string [Z_バッチ実行SQL].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList): string
+    public function insertBatchSql_ForInsertWork(string $createDateTime, array $requestData, array $settingList, bool $isSVR): string
     {
         //事前削除
         $this->deleteWorkTable($createDateTime);
         //検索条件をバッチ実行SQLに保存し、処理IDを返す
-        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList);
+        $stmt = $this->getStmt_insertWorkByCriteria($createDateTime, $requestData, $settingList, $isSVR);
         $dao = new ZBatchSqlDao($this->info);
         return $dao->insertBatchSql($this->programId, $stmt);
     }
@@ -482,10 +506,11 @@ SQL;
      * @param string $createDateTime 作成日時
      * @param array  $criteria       検索条件（画面のフォーム入力データ）
      * @param array  $settingList    表示制御用の設定リスト
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return AspitStatementForBatch ステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList): AspitStatementForBatch
+    private function getStmt_insertWorkByCriteria(string $createDateTime, array $criteria, array $settingList, bool $isSVR): AspitStatementForBatch
     {
         if ($criteria['shiiresaki'] && $criteria['hanseihinKubun'] === HanseihinKubun::HANSEIHIN) {
             //NO_RECORD
@@ -494,7 +519,13 @@ SQL;
             return $stmt;
         }
         $param = [];
-        $kigyoCode = $this->getWorkComCode();
+
+        if ($isSVR) {
+            $kigyoCode = $criteria['kigyo'];
+        } else {
+            $kigyoCode = $this->getWorkComCode();
+        }
+
         $today = date_create('today')->format(DateTimeUtility::DATE);
         //SQL構築
         $sql = <<<SQL
@@ -686,6 +717,7 @@ INSERT INTO [WM_企業食材一覧]
 ,[削除予定日付]
 ,[行番号]
 ,[削除チェック]
+,[企業略称]
 )
 SELECT
  :createDateTime AS 作成日時
@@ -875,6 +907,7 @@ SELECT
 ,WK_食材.[削除予定日付]
 ,0 AS 行番号
 ,0 AS 削除チェック
+,NULL AS 企業略称
  FROM
 (SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 企業食材名称,0 AS 企業食材ｶﾅ名称,0 AS 半製品区分,0 AS 大分類CD,0 AS 中分類CD,0 AS 配送区分,0 AS 配送部門CD,0 AS 調理単位CD,0 AS 調理倍率,0 AS 廃棄率,0 AS 仕入区分,0 AS 経費区分,0 AS 棚番CD,0 AS 本部在庫単位,0 AS 本部発注単位,0 AS 本部入数,0 AS 新振替単価開始日,0 AS 振替単価,0 AS 振替単価適用区分,0 AS 新振替単価,0 AS 新振替単価適用区分,0 AS 半製品原価,0 AS 本部配送ﾊﾟﾀｰﾝCD,0 AS 本部配送ﾊﾟﾀｰﾝ名称,0 AS 商品区分,0 AS 自社管理項目,0 AS ロス管理対象区分,0 AS 新半製品開始日,0 AS 新半製品原価,0 AS 相場品初期単価,0 AS 調理単位2使用区分,0 AS 調理単位2CD,0 AS 調理倍率2,0 AS 廃棄率2,0 AS 調理単位3使用区分,0 AS 調理単位3CD,0 AS 調理倍率3,0 AS 廃棄率3,0 AS 削除予定日付,0 AS 食材ID,0 AS 業者CD,0 AS 業者食材CD,0 AS 業者食材名称,0 AS 業者食材ｶﾅ名称,0 AS 規格,0 AS 規格ｶﾅ名称,0 AS 取扱開始日,0 AS 取扱終了日,0 AS 業者新単価開始日,0 AS 業者本部旧売価,0 AS 業者本部新売価,0 AS 業者店舗旧売価,0 AS 業者店舗新売価,0 AS 業者店舗旧単価適用区分,0 AS 業者店舗新単価適用区分,0 AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 店舗旧売価,0 AS 店舗新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 単価ｱﾝﾏｯﾁ区分,0 AS 単価単位,0 AS 発注入数,0 AS 発注単位,0 AS 消費税区分,0 AS 発注区分,0 AS 物流区分,0 AS 業者単価単位,0 AS 業者発注入数,0 AS 業者発注単位,0 AS 業者消費税区分,0 AS 業者発注区分,0 AS 業者物流区分,0 AS 諸口区分,0 AS 業者相場品区分,0 AS 相場品区分,0 AS 配送ﾊﾟﾀｰﾝCD,0 AS 配送ﾊﾟﾀｰﾝ名称,0 AS 登録日付,0 AS 商品情報管理区分,0 AS 修正日付,0 AS 企業反映日付,0 AS 小数発注,0 AS 業者小数発注,0 AS 備考,0 AS 業者備考,0 AS 温度帯,0 AS 不定貫対象区分,0 AS 伝票明細入力対象区分,0 AS 消費税率区分,0 AS 新消費税区分開始日,0 AS 業者新消費税区分開始日,0 AS 新消費税区分,0 AS 業者新消費税区分,0 AS 食材承認ルートCD,0 AS 食材承認ルート名,0 AS 添付ﾌｧｲﾙID1,0 AS 添付ﾌｧｲﾙID2,0 AS 添付ﾌｧｲﾙID3,0 AS 追加配送ﾊﾟﾀｰﾝCD1,0 AS 追加配送ﾊﾟﾀｰﾝCD2,0 AS 追加配送ﾊﾟﾀｰﾝCD3,0 AS 追加配送ﾊﾟﾀｰﾝCD4,0 AS 追加配送ﾊﾟﾀｰﾝ名称1,0 AS 追加配送ﾊﾟﾀｰﾝ名称2,0 AS 追加配送ﾊﾟﾀｰﾝ名称3,0 AS 追加配送ﾊﾟﾀｰﾝ名称4,0 AS 本部追加配送ﾊﾟﾀｰﾝCD1,0 AS 本部追加配送ﾊﾟﾀｰﾝCD2,0 AS 本部追加配送ﾊﾟﾀｰﾝCD3,0 AS 本部追加配送ﾊﾟﾀｰﾝCD4,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称1,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称2,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称3,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称4,0 AS 小分け対象区分,0 AS 承認ｽﾃｰﾀｽ,0 AS 本部旧売価2,0 AS 店舗旧売価2,0 AS 店舗旧単価適用区分2,0 AS 本部新売価2,0 AS 店舗新売価2,0 AS 店舗新単価適用区分2,0 AS 発注入数2,0 AS 発注単位2,0 AS 業者本部旧売価2,0 AS 業者店舗旧売価2,0 AS 業者店舗旧単価適用区分2,0 AS 業者本部新売価2,0 AS 業者店舗新売価2,0 AS 業者店舗新単価適用区分2,0 AS 業者発注入数2,0 AS 業者発注単位2,0 AS 備考2,0 AS 業者備考2,0 AS 本部旧売価3,0 AS 店舗旧売価3,0 AS 店舗旧単価適用区分3,0 AS 本部新売価3,0 AS 店舗新売価3,0 AS 店舗新単価適用区分3,0 AS 発注入数3,0 AS 発注単位3,0 AS 業者本部旧売価3,0 AS 業者店舗旧売価3,0 AS 業者店舗旧単価適用区分3,0 AS 業者本部新売価3,0 AS 業者店舗新売価3,0 AS 業者店舗新単価適用区分3,0 AS 業者発注入数3,0 AS 業者発注単位3,0 AS 備考3,0 AS 業者備考3,0 AS 使用区分,0 AS 店舗別食材終了日,0 AS 食材設定FLG,0 AS 仕入先選択FLG,0 AS JANCD,0 AS 業者JANCD
 ) AS WK_食材
@@ -935,6 +968,8 @@ SELECT
  LEFT JOIN [M_棚番] WITH(NOLOCK)
    ON [M_棚番].[企業CD] = WK_食材.[企業CD]
   AND [M_棚番].[棚番CD] = WK_食材.[棚番CD]
+ LEFT JOIN [M_企業] WITH(NOLOCK)
+    ON [M_企業].[企業CD] = WK_食材.[企業CD]
 
  WHERE CASE WHEN [M_企業仕入先].[企業CD] IS NULL
        THEN (CASE WHEN WK_食材.[半製品区分] = 1 THEN 0 ELSE 1 END)
@@ -949,7 +984,7 @@ SQL;
         $param['createDateTime'] = ['type' => 'str', 'value' => $createDateTime];
 
         //「WK_食材」を置換
-        list($subQuery, $param) = $this->getWorkShokuzaiSubQuery($criteria, $kigyoCode, $today, $settingList, $param);
+        list($subQuery, $param) = $this->getWorkShokuzaiSubQuery($criteria, $kigyoCode, $today, $settingList, $param, $isSVR);
         $search = "SELECT 0 AS 企業CD,0 AS 企業食材CD,0 AS 企業食材名称,0 AS 企業食材ｶﾅ名称,0 AS 半製品区分,0 AS 大分類CD,0 AS 中分類CD,0 AS 配送区分,0 AS 配送部門CD,0 AS 調理単位CD,0 AS 調理倍率,0 AS 廃棄率,0 AS 仕入区分,0 AS 経費区分,0 AS 棚番CD,0 AS 本部在庫単位,0 AS 本部発注単位,0 AS 本部入数,0 AS 新振替単価開始日,0 AS 振替単価,0 AS 振替単価適用区分,0 AS 新振替単価,0 AS 新振替単価適用区分,0 AS 半製品原価,0 AS 本部配送ﾊﾟﾀｰﾝCD,0 AS 本部配送ﾊﾟﾀｰﾝ名称,0 AS 商品区分,0 AS 自社管理項目,0 AS ロス管理対象区分,0 AS 新半製品開始日,0 AS 新半製品原価,0 AS 相場品初期単価,0 AS 調理単位2使用区分,0 AS 調理単位2CD,0 AS 調理倍率2,0 AS 廃棄率2,0 AS 調理単位3使用区分,0 AS 調理単位3CD,0 AS 調理倍率3,0 AS 廃棄率3,0 AS 削除予定日付,0 AS 食材ID,0 AS 業者CD,0 AS 業者食材CD,0 AS 業者食材名称,0 AS 業者食材ｶﾅ名称,0 AS 規格,0 AS 規格ｶﾅ名称,0 AS 取扱開始日,0 AS 取扱終了日,0 AS 業者新単価開始日,0 AS 業者本部旧売価,0 AS 業者本部新売価,0 AS 業者店舗旧売価,0 AS 業者店舗新売価,0 AS 業者店舗旧単価適用区分,0 AS 業者店舗新単価適用区分,0 AS 新単価開始日,0 AS 本部旧売価,0 AS 本部新売価,0 AS 店舗旧売価,0 AS 店舗新売価,0 AS 店舗旧単価適用区分,0 AS 店舗新単価適用区分,0 AS 単価ｱﾝﾏｯﾁ区分,0 AS 単価単位,0 AS 発注入数,0 AS 発注単位,0 AS 消費税区分,0 AS 発注区分,0 AS 物流区分,0 AS 業者単価単位,0 AS 業者発注入数,0 AS 業者発注単位,0 AS 業者消費税区分,0 AS 業者発注区分,0 AS 業者物流区分,0 AS 諸口区分,0 AS 業者相場品区分,0 AS 相場品区分,0 AS 配送ﾊﾟﾀｰﾝCD,0 AS 配送ﾊﾟﾀｰﾝ名称,0 AS 登録日付,0 AS 商品情報管理区分,0 AS 修正日付,0 AS 企業反映日付,0 AS 小数発注,0 AS 業者小数発注,0 AS 備考,0 AS 業者備考,0 AS 温度帯,0 AS 不定貫対象区分,0 AS 伝票明細入力対象区分,0 AS 消費税率区分,0 AS 新消費税区分開始日,0 AS 業者新消費税区分開始日,0 AS 新消費税区分,0 AS 業者新消費税区分,0 AS 食材承認ルートCD,0 AS 食材承認ルート名,0 AS 添付ﾌｧｲﾙID1,0 AS 添付ﾌｧｲﾙID2,0 AS 添付ﾌｧｲﾙID3,0 AS 追加配送ﾊﾟﾀｰﾝCD1,0 AS 追加配送ﾊﾟﾀｰﾝCD2,0 AS 追加配送ﾊﾟﾀｰﾝCD3,0 AS 追加配送ﾊﾟﾀｰﾝCD4,0 AS 追加配送ﾊﾟﾀｰﾝ名称1,0 AS 追加配送ﾊﾟﾀｰﾝ名称2,0 AS 追加配送ﾊﾟﾀｰﾝ名称3,0 AS 追加配送ﾊﾟﾀｰﾝ名称4,0 AS 本部追加配送ﾊﾟﾀｰﾝCD1,0 AS 本部追加配送ﾊﾟﾀｰﾝCD2,0 AS 本部追加配送ﾊﾟﾀｰﾝCD3,0 AS 本部追加配送ﾊﾟﾀｰﾝCD4,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称1,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称2,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称3,0 AS 本部追加配送ﾊﾟﾀｰﾝ名称4,0 AS 小分け対象区分,0 AS 承認ｽﾃｰﾀｽ,0 AS 本部旧売価2,0 AS 店舗旧売価2,0 AS 店舗旧単価適用区分2,0 AS 本部新売価2,0 AS 店舗新売価2,0 AS 店舗新単価適用区分2,0 AS 発注入数2,0 AS 発注単位2,0 AS 業者本部旧売価2,0 AS 業者店舗旧売価2,0 AS 業者店舗旧単価適用区分2,0 AS 業者本部新売価2,0 AS 業者店舗新売価2,0 AS 業者店舗新単価適用区分2,0 AS 業者発注入数2,0 AS 業者発注単位2,0 AS 備考2,0 AS 業者備考2,0 AS 本部旧売価3,0 AS 店舗旧売価3,0 AS 店舗旧単価適用区分3,0 AS 本部新売価3,0 AS 店舗新売価3,0 AS 店舗新単価適用区分3,0 AS 発注入数3,0 AS 発注単位3,0 AS 業者本部旧売価3,0 AS 業者店舗旧売価3,0 AS 業者店舗旧単価適用区分3,0 AS 業者本部新売価3,0 AS 業者店舗新売価3,0 AS 業者店舗新単価適用区分3,0 AS 業者発注入数3,0 AS 業者発注単位3,0 AS 備考3,0 AS 業者備考3,0 AS 使用区分,0 AS 店舗別食材終了日,0 AS 食材設定FLG,0 AS 仕入先選択FLG,0 AS JANCD,0 AS 業者JANCD";
         $sql = str_replace($search, $subQuery, $sql);
 
@@ -1050,10 +1085,23 @@ SQL;
             $sql = str_replace(',WK_食材.[商品情報管理区分]', ',NULL AS 商品情報管理区分', $sql);
         }
 
+        //・SVRの場合
+        if ($isSVR) {
+            $sql = str_replace(',NULL AS 企業略称', ',[M_企業].[企業略称]', $sql);
+        }
+
 
         //---------------------------
         // ここから WHERE 句の残りの条件
         //---------------------------
+
+        //--------------------
+        // 企業名
+        //--------------------
+        if ($criteria['kigyo']) {
+            $sql .= ' AND WK_食材.[企業CD] = :kigyoCode';
+            $param['kigyoCode'] = ['type' => 'int', 'value' => $criteria['kigyo']];
+        }
 
         //--------------------
         // 仕入先名
@@ -1104,14 +1152,14 @@ SQL;
                         <<<PARTS
  AND EXISTS
      (SELECT * FROM [M_企業食材] WITH(NOLOCK)
-       WHERE [M_企業食材].[企業CD] = :kigyoCode_01
+       WHERE [M_企業食材].[企業CD] = [WK_食材].[企業CD]
          AND WK_食材.[食材ID] = (CASE WHEN [M_企業食材].[新仕入先開始日] < :today_01 THEN [M_企業食材].[新食材ID] ELSE [M_企業食材].[旧食材ID] END)
      )
 PARTS;
                     $param['today_01'] = ['type' => 'str', 'value' => $today];
-                    $param['kigyoCode_01'] = ['type' => 'int', 'value' => $kigyoCode];
                 }
                 break;
+
             case HanseihinKubun::HANSEIHIN:
                 //・半製品
                 $sql .= " AND WK_食材.半製品区分 = 1";
@@ -1232,14 +1280,15 @@ PARTS;
      * @param string $today       システム日付
      * @param array  $settingList 表示制御用の設定リスト
      * @param array  $param       パラメータ情報
+     * @param bool   $isSVR       True:SVR FALSE:SVR以外
      * @return array [$sql, $param]
      */
-    private function getWorkShokuzaiSubQuery(array $formData, string $kigyoCode, string $today, array $settingList, array $param): array
+    private function getWorkShokuzaiSubQuery(array $formData, string $kigyoCode, string $today, array $settingList, array $param, bool $isSVR): array
     {
         $sql = '';
         if ($formData['hanseihinKubun'] <> HanseihinKubun::HANSEIHIN) {
             //食材絞込条件1が食材 or 全て
-            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Shokuzai($formData, $kigyoCode, $today, $settingList, $sql, $param);
+            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Shokuzai($formData, $kigyoCode, $today, $settingList, $sql, $param, $isSVR);
         }
 
         if ($formData['hanseihinKubun'] <> HanseihinKubun::SHOKUZAI && $formData['shiiresaki'] === '0') {
@@ -1252,7 +1301,7 @@ PARTS;
 PARTS;
             }
 
-            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Hanseihin($formData, $kigyoCode, $sql, $param);
+            list($sql, $param) = $this->getWorkShokuzaiSubQuery_Hanseihin($formData, $kigyoCode, $sql, $param, $isSVR);
         }
 
         return array($sql, $param);
@@ -1270,9 +1319,10 @@ PARTS;
      * @param array  $settingList 表示制御用の設定リスト
      * @param string $sql         WK_食材サブクエリ
      * @param array  $param       パラメータ情報
+     * @param bool   $isSVR       True:SVR FALSE:SVR以外
      * @return array [$sql, $param]
      */
-    private function getWorkShokuzaiSubQuery_Shokuzai(array $formData, string $kigyoCode, string $today, array $settingList, string $sql, array $param): array
+    private function getWorkShokuzaiSubQuery_Shokuzai(array $formData, string $kigyoCode, string $today, array $settingList, string $sql, array $param, bool $isSVR): array
     {
         $sql .= /** @lang text */
             <<<SQLPARTS
@@ -1707,10 +1757,31 @@ SQLPARTS;
  LEFT JOIN [M_発注ｺﾝﾄﾛｰﾙ] WITH(NOLOCK)
    ON [M_発注ｺﾝﾄﾛｰﾙ].[企業CD] = [M_業者企業食材].[企業CD]
 
- WHERE [M_業者企業食材].[企業CD] = :kigyoCode_S01
- AND ISNULL([M_企業食材].[半製品区分], 0) = 0
-
 SQLPARTS;
+        $aspitSession = $this->getAspitSession();
+
+        $sql .= <<<PARTS
+WHERE ISNULL([M_企業食材].[半製品区分], 0) = 0
+PARTS;
+
+        if ($isSVR && $kigyoCode === '0') {
+            $sql .= <<<PARTS
+AND EXISTS (
+    SELECT 1
+    FROM [M_SVR担当店舗] WITH(NOLOCK)
+    WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode_S01
+      AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId_S01
+      AND [M_SVR担当店舗].[企業CD] = [M_業者企業食材].[企業CD]
+)
+PARTS;
+            $param['kigyoCode_S01'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
+            $param['userId_S01'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
+AND [M_業者企業食材].[企業CD] = :kigyoCode_S01
+PARTS;
+            $param['kigyoCode_S01'] = ['type' => 'int', 'value' => $kigyoCode];
+        }
 
         //--------------------
         // 仕入先名
@@ -1858,6 +1929,7 @@ SQLPARTS;
  AND 店舗別終了日.[業者CD] = TMP_食材.[業者CD]
 
 SQLPARTS;
+
         //--------------------
         // 対象期間
         //--------------------
@@ -1886,7 +1958,6 @@ SQLPARTS;
 
         $param['today_S01'] = ['type' => 'str', 'value' => $today];
         $param['today_S02'] = ['type' => 'str', 'value' => $today];
-        $param['kigyoCode_S01'] = ['type' => 'int', 'value' => $kigyoCode];
         $param['kigyoCode_S02'] = ['type' => 'int', 'value' => $kigyoCode];
         return array($sql, $param);
     }
@@ -1901,9 +1972,10 @@ SQLPARTS;
      * @param string $kigyoCode 企業CD
      * @param string $sql       WK_食材サブクエリ
      * @param array  $param     パラメータ情報
+     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array [$sql, $param]
      */
-    private function getWorkShokuzaiSubQuery_Hanseihin(array $formData, string $kigyoCode, string $sql, array $param): array
+    private function getWorkShokuzaiSubQuery_Hanseihin(array $formData, string $kigyoCode, string $sql, array $param, bool $isSVR): array
     {
         $sql .= <<<SQL
 SELECT
@@ -2118,10 +2190,29 @@ SELECT
 ) AS 本部追加配送パターン名称
   ON 本部追加配送パターン名称.[企業CD] = [M_企業食材].[企業CD]
  AND 本部追加配送パターン名称.[企業食材CD] = [M_企業食材].[企業食材CD]
+SQL;
+        $aspitSession = $this->getAspitSession();
+
+        if ($isSVR && $kigyoCode === '0') {
+            $sql .= <<<PARTS
+WHERE EXISTS (
+           SELECT 1
+             FROM [M_SVR担当店舗] WITH(NOLOCK)
+            WHERE [M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode
+              AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :userId
+              AND [M_SVR担当店舗].[企業CD] = [M_企業食材].[企業CD]
+ )
+ AND [M_企業食材].[半製品区分] = 1
+PARTS;
+            $param['kigyoCode'] = ['type' => 'int', 'value' => $aspitSession->workComCode()];
+            $param['userId'] = ['type' => 'str', 'value' => $aspitSession->logonUserId()];
+        } else {
+            $sql .= <<<PARTS
  WHERE [M_企業食材].[企業CD] = :kigyoCode_H01
  AND [M_企業食材].[半製品区分] = 1
-SQL;
-        $param['kigyoCode_H01'] = ['type' => 'int', 'value' => $kigyoCode];
+PARTS;
+            $param['kigyoCode_H01'] = ['type' => 'int', 'value' => $kigyoCode];
+        }
 
         //--------------------
         // 企業食材コード
@@ -2702,6 +2793,7 @@ SELECT
 ,[削除予定日付]
 ,[行番号]
 ,[削除チェック]
+,[企業略称]
  FROM [WM_企業食材一覧] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitID
@@ -2847,12 +2939,19 @@ SQL;
      * @param array  $requestData    画面からのリクエストデータ
      * @param array  $settingList    表示制御用の設定リスト
      * @param string $programId      プログラムID
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return string [L_ダウンロードログF].[処理ID]
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId): string
+    public function insertDownloadLogTables(string $createDateTime, array $requestData, array $settingList, string $programId, bool $isSVR): string
     {
         $criteriaList = [];
+
+        if ($isSVR) {
+            //・企業名
+            $criteria = $requestData['kigyoName'];
+            $criteriaList[] = ['name' => '企業名', 'value' => $criteria];
+        }
 
         //・仕入先名
         $criteria = $requestData['shiiresakiName'];

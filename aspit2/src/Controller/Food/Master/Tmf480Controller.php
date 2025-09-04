@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\LDownloadLogDao;
 use App\Common\Enum\Food\CodeMethod;
 use App\Common\Enum\Food\ExistsFilter;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\LStatusCode;
 use App\Common\Enum\Food\TenpoKubun;
 use App\Common\Exception\AspitException;
@@ -45,12 +46,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 23.5.9   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 23.10.5  No.509 未取引企業名の非表示対応について（s-1222） by 鷺山
  * @version  Rev 24.4.19   V2A9-98  食の安心情報サービスリニューアル（ｓ-1162）リリース後対応 by 村山
+ * @version  Rev 25.8.25  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf480Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '24.4.19';
+    const REVISION = '25.8.25';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。（※：2019/02/26現在の本番最大データは約６万件） */
@@ -62,7 +64,7 @@ class Tmf480Controller extends BaseAspitMasterController
     /** アップロードファイルサイズ上限 */
     const CON_FILE_SIZE_MAX_MB = UPLOAD_FILE_SIZE_MAX_MB;
     /** アップロード処理中データ存在チェック時に使用する、抽出対象の実行日時分数 */
-    Const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
+    const CON_PROCESSING_DATA_FILTER_MINUTES = 60;
     //endregion
 
     /** @var string FCMode。 */
@@ -107,6 +109,7 @@ class Tmf480Controller extends BaseAspitMasterController
                 $minYear = date_create('now')->modify('-1 year')->format('Y');
                 $maxYear = date_create('now')->modify('+1 year')->format('Y');
             }
+            $isSVR = $this->getFCMode() === FcMode::SVR;
             //検索初期値
             $searchFormData = [
                 'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
@@ -144,11 +147,26 @@ class Tmf480Controller extends BaseAspitMasterController
             }
 
             //表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('view');
+            $settingList = $dao->selectDisplaySetting('view', '', $isSVR);
             //削除予定食材項目、食材承認ルート項目の表示有無判断、中分類リストの存在チェック
-            $isShoninRoute = $settingList['食材承認ルート設定使用段階'] > 0;
-            $isDisplayDeleteShokuzai = $settingList['不要食材削除フラグ'] > 0;
-            $existChubunrui = $settingList['中分類有無'];
+            $isShoninRoute = false;
+            $isDisplayDeleteShokuzai = false;
+            $existChubunrui = false;
+
+            foreach ($settingList as $row) {
+                if ($row['食材承認ルート設定使用段階'] > 0) {
+                    $isShoninRoute = true;
+                }
+                if ($row['不要食材削除フラグ'] > 0) {
+                    $isDisplayDeleteShokuzai = true;
+                }
+                if ($row['中分類有無'] > 0) {
+                    $existChubunrui = true;
+                }
+                if ($isShoninRoute && $isDisplayDeleteShokuzai && $existChubunrui) {
+                    break;
+                }
+            }
 
             if ($isShoninRoute) {
                 //-->食材承認ルートの存在チェック
@@ -173,9 +191,10 @@ class Tmf480Controller extends BaseAspitMasterController
             $this->addJsNumberParameter('MIN_YEAR', $minYear);
             $this->addJsNumberParameter('MAX_YEAR', $maxYear);
             $this->addJsNumberParameter('CON_FILE_SIZE_MAX_MB', self::CON_FILE_SIZE_MAX_MB);
+            $this->addJsBoolParameter('IS_SVR', $isSVR);
 
             //・画面固有View変数の初期化
-            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isShoninRoute', 'isDisplayDeleteShokuzai', 'existChubunrui'));
+            $this->set(compact('searchFormData', 'minYear', 'maxYear', 'isShoninRoute', 'isDisplayDeleteShokuzai', 'existChubunrui', 'isSVR'));
         } catch (AspitException $e) {
             $this->logger->error('Tmf480Controller->index：検索画面エラー', $e);
             $this->viewBuilder()->setTemplate('error');
@@ -199,7 +218,7 @@ class Tmf480Controller extends BaseAspitMasterController
 
         //画面から検索値を取得
         $meisaiFormData = $this->request->getData() + self::getSearchFormDefault();
-
+        $isSVR = $meisaiFormData['isSVR'] === '1';
         // ページ処理
         $pagingData = new PagingItem();
 
@@ -209,13 +228,34 @@ class Tmf480Controller extends BaseAspitMasterController
         $timeList['0_START'] = microtime(true);
         try {
             // 表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki']);
+            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki'], $isSVR);
+            if ($isSVR) {
+                $mergingList = [
+                    '食材特殊フォーマット使用フラグ'    => '0',
+                    '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
+                    'N価使用'                  => '0',
+                    'FDB加入区分'              => '0',
+                    '不要食材削除フラグ'          => '0',
+                    '食材承認ルート設定使用段階'  => '0',
+                    '新消費税区分使用ﾌﾗｸﾞ'     => '0',
+                    'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
+                    '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
+                    '中分類有無'               => '0',
+                ];
+
+                foreach ($settingList as $row) {
+                    foreach ($mergingList as $key => $val) {
+                        $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                    }
+                }
+                $settingList = $mergingList;
+            }
             $timeList['1_selectDisplaySetting'] = microtime(true);
 
             if ($meisaiFormData['createDateTime'] === '') {
                 $meisaiFormData['createDateTime'] = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                 //ワークデータの更新
-                $dao->insertWorkTable($meisaiFormData['createDateTime'], $meisaiFormData, $settingList);
+                $dao->insertWorkTable($meisaiFormData['createDateTime'], $meisaiFormData, $settingList, $isSVR);
                 $timeList['2_insertWorkTable'] = microtime(true);
                 //初回は１ページ目を表示
                 $pagingData->limit = (int)$meisaiFormData['pageLimit'];
@@ -239,13 +279,13 @@ class Tmf480Controller extends BaseAspitMasterController
             }
 
             //表示項目設定を取得
-            if ($settingList['項目設定']) {
+            if ($settingList['項目設定'] && !$isSVR) {
                 // 表示項目設定ありの場合
                 $showTable = $dao->selectShowTable_Setting($settingList, 'view');
                 $timeList['4_selectShowTable_Setting'] = microtime(true);
             } else {
                 // 表示項目設定なしの場合
-                $showTable = $dao->selectShowTable_Default($settingList, 'view');
+                $showTable = $dao->selectShowTable_Default($settingList, 'view', $isSVR);
                 $timeList['4_selectShowTable_Default'] = microtime(true);
             }
             // 固定項目の場所を特定
@@ -296,7 +336,7 @@ class Tmf480Controller extends BaseAspitMasterController
         }
 
         //・画面固有View変数の初期化
-        $this->set(compact('resultCode', 'showTable', 'pagingData', 'meisaiFormData', 'fixedCols', 'isDisplayDeleteRelease', 'existDeleteCheck'));
+        $this->set(compact('resultCode', 'showTable', 'pagingData', 'meisaiFormData', 'fixedCols', 'isDisplayDeleteRelease', 'existDeleteCheck', 'isSVR'));
     }
 
     /**
@@ -397,18 +437,38 @@ class Tmf480Controller extends BaseAspitMasterController
 
         //画面から検索値を取得
         $requestData = $this->request->getData() + self::getSearchFormDefault();
-
         try {
             list($batchSqlId, $shoriId) = $this->transaction(function () use ($dao, $requestData) {
                 $createDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
+                $isSVR = $requestData['isSVR'] === '1';
 
                 // 表示制御用の設定リスト取得
-                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki']);
+                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki'], $isSVR);
+                if ($isSVR) {
+                    $mergingList = [
+                        '食材特殊フォーマット使用フラグ'    => '0',
+                        '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
+                        'N価使用'                  => '0',
+                        'FDB加入区分'              => '0',
+                        '不要食材削除フラグ'          => '0',
+                        '食材承認ルート設定使用段階'  => '0',
+                        '新消費税区分使用ﾌﾗｸﾞ'     => '0',
+                        'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
+                        '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
+                        '中分類有無'               => '0',
+                    ];
 
+                    foreach ($settingList as $row) {
+                        foreach ($mergingList as $key => $val) {
+                            $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                        }
+                    }
+                    $settingList = $mergingList;
+                }
                 //ワークデータの登録
-                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList);
+                $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList, $isSVR);
                 //ダウンロードログに保存
-                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId());
+                $shoriId = $dao->insertDownloadLogTables($createDateTime, $requestData, $settingList, $this->getProgramId(), $isSVR);
 
                 return [$batchSqlId, $shoriId];
             }, $dao->getConnectionNo());

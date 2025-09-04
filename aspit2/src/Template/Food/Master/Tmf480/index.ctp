@@ -30,9 +30,11 @@ use App\View\AspitFoodView;
  * @var bool          $isShoninRoute
  * @var bool          $isDisplayDeleteShokuzai
  * @var bool          $existChubunrui
+ * @var bool          $isSVR
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
+ * @version Rev 25.8.19  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 $colspan = $existChubunrui ? 3 : 1;
@@ -44,9 +46,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php $this->start('commandListLeft'); /*▼▼▼ コマンドリスト（左側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（左側）-->
 <li id="commandInsertNewData" class="text-button command-button display-none">新規登録</li>
-<li id="commandConfigureDisplayItem" class="text-button command-button display-none">表示項目<br>設定</li>
-<li id="commandConfigureDownloadOutputItem" class="text-button command-button display-none">ダウンロード<br>出力項目設定
-</li>
+<?php if (!$isSVR): ?>
+    <li id="commandConfigureDisplayItem" class="text-button command-button display-none">表示項目<br>設定</li>
+    <li id="commandConfigureDownloadOutputItem" class="text-button command-button display-none">ダウンロード<br>出力項目設定</li>
+<?php endif; ?>
 <?php $this->end(); /*▲▲▲ コマンドリスト（左側）の終了 ▲▲▲*/ ?>
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
@@ -106,6 +109,18 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
                 件
             </td>
         </tr>
+        <?php if ($isSVR): ?>
+            <tr>
+                <td id="kigyoLabel" class="criteria-cell-label-search">
+                    <span>企業名<?= $this->AspitFood->loupeIcon(); ?></span>
+                    <?php $this->addSearchLayerList('kigyo'); ?>
+                </td>
+                <td colspan="<?= $colspan ?>">
+                    <?= $this->AspitFood->select('kigyo', [],
+                        ['class' => 'width-full', 'multiple' => false]) ?>
+                </td>
+            </tr>
+        <?php endif; ?>
         <tr>
             <td id="shiiresakiLabel" class="criteria-cell-label-search">
                 <span>仕入先名<?= $this->AspitFood->loupeIcon(); ?></span>
@@ -292,6 +307,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
         <?php endif; ?>
     </table>
 </div>
+<?= $this->AspitFood->hidden("kigyoName") ?>
 <?= $this->AspitFood->hidden("shiiresakiName") ?>
 <?= $this->AspitFood->hidden("daibunruiName") ?>
 <?= $this->AspitFood->hidden("chubunruiName") ?>
@@ -299,6 +315,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <input type="hidden" name="existChubunrui" value="<?= $existChubunrui ? 1 : 0; ?>"/>
 <input type="hidden" name="isShoninRoute" value="<?= $isShoninRoute ? 1 : 0; ?>"/>
 <input type="hidden" name="isDisplayDeleteShokuzai" value="<?= $isDisplayDeleteShokuzai ? 1 : 0; ?>"/>
+<input type="hidden" name="isSVR" value="<?= $isSVR ? 1 : 0; ?>"/>
 <?= $this->AspitFood->formEnd(); ?>
 <?php $this->end(); /*▲▲▲ 抽出条件コンテンツの終了 ▲▲▲*/ ?>
 

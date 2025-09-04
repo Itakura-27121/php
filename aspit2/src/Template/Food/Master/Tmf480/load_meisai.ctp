@@ -17,8 +17,10 @@ use App\View\AspitFoodView;
  * @var int           $fixedCols
  * @var bool          $isDisplayDeleteRelease
  * @var bool          $existDeleteCheck
+ * @var bool          $isSVR
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 新規作成 by 村井
  * @version Rev 18.9.6   No.18_041  食材マスタ関連機能改修 修正 by 吉村
+ * @version Rev 25.8.21  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 // 値の表示形式用
