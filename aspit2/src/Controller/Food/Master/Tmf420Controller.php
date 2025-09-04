@@ -172,15 +172,14 @@ class Tmf420Controller extends BaseAspitMasterController
             // チェック機能で遷移されたかどうか
             $isCheckMode = ($this->request->getQuery('checkMode') == 1);
             if ($isCheckMode) {
-                if ($this->getFCMode() === FcMode::SVR && !$kigyoMasterSetting['SVRチェック機能使用有無']) {
-                    //SVRログオンでチェック機能を利用しない企業が存在する場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "設定が異なる企業が存在するため、チェック機能は利用できません。\nお手数ですがアスピットまでお問い合わせください。");
-                    return;
-                }
                 if (!$kigyoMasterSetting['食材承認確認機能_使用有無']) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', 'チェック機能は使用できません');
+                    if ($this->getFCMode() === FcMode::SVR) {
+                        //SVRログオンでチェック機能を利用しない企業が存在する場合
+                        $this->set('resultMessage', "設定が異なる企業が存在するため、チェック機能は利用できません。\nお手数ですがアスピットまでお問い合わせください。");
+                    } else {
+                        $this->set('resultMessage', 'チェック機能は使用できません');
+                    }
                     return;
                 }
             }
@@ -252,7 +251,7 @@ class Tmf420Controller extends BaseAspitMasterController
             // 大分類リスト・中分類有無の取得
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
-            $daibunruiList = $selectboxDaibunruiDao->selectList($criteria);
+            $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
             $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
             $chubunruiExists = $selectboxChubunruiDao->selectExistList($criteria);
 
@@ -817,7 +816,7 @@ class Tmf420Controller extends BaseAspitMasterController
         // 大分類リスト・中分類有無の取得
         $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
         $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
-        $daibunruiList = $selectboxDaibunruiDao->selectList($criteria);
+        $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
         $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
         $chubunruiExists = $selectboxChubunruiDao->selectExistList($criteria);
 
@@ -901,6 +900,25 @@ class Tmf420Controller extends BaseAspitMasterController
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         }
+    }
+
+    /**
+     * 大分類を企業CD毎にグループ分けして、オプション形式で返却
+     *
+     * @return array 大分類セレクトのオプション配列
+     */
+    private function createDaibunruiSelectOptions(array $daibunruiList): array
+    {
+        $resultList = [];
+        foreach ($daibunruiList as $item) {
+            $kigyoCode = substr($item['pkey'], 0, 8);
+            if (!isset($resultList[$kigyoCode])) {
+                $resultList[$kigyoCode] = [];
+                $resultList[$kigyoCode][0] = '選択してください';
+            }
+            $resultList[$kigyoCode][$item['code']] = $item['name'];
+        }
+        return $resultList;
     }
 
     /**

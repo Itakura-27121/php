@@ -124,7 +124,6 @@ SELECT
  , [食材承認確認機能_使用有無]
  , [食の安心情報ｻｰﾋﾞｽ使用区分]
  , [引上げ承認使用有無]
- , 0 AS SVRチェック機能使用有無
 FROM [M_企業修正] WITH(NOLOCK)
 WHERE [企業CD] = :kigyoCode
 SQL;
@@ -134,10 +133,9 @@ SQL;
             $sql = <<<SQL
 SELECT
    MAX([食材承認ルート設定使用段階]) AS 食材承認ルート設定使用段階
- , MAX([食材承認確認機能_使用有無]) AS 食材承認確認機能_使用有無
+ , MIN([食材承認確認機能_使用有無]) AS 食材承認確認機能_使用有無
  , 0 AS [食の安心情報ｻｰﾋﾞｽ使用区分]
  , 0 AS [引上げ承認使用有無]
- , MIN([食材承認確認機能_使用有無]) AS SVRチェック機能使用有無
   FROM [M_SVR担当店舗] WITH(NOLOCK)
 LEFT JOIN [M_企業修正] WITH(NOLOCK)
        ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]

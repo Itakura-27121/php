@@ -1,6 +1,5 @@
 <?php
 //インポート
-use App\Common\Enum\Food\FcMode;
 use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
@@ -25,13 +24,6 @@ use App\View\AspitFoodView;
  * @version Rev 18.11.26 No.18_041  食材マスタ関連機能改修 修正 by 吉村
  * @version Rev 25.8.20 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
-
-//大分類セレクトの<option>
-$daibunruiOptions = [];
-$daibunruiOptions[0] = '選択してください';
-foreach ($daibunruiList as $item) {
-    $daibunruiOptions[$item['code']] = $item['name'];
-}
 
 ?>
 
@@ -160,14 +152,8 @@ foreach ($daibunruiList as $item) {
                                 <td>大分類</td>
                                 <td class="<?= h($row['大分類_class']); ?>">
                                     <?php if (Tmf420StatusDefine::isDaibunruiIsSelectable($row, $isCheckMode)): ?>
-                                        <?php if ($fcmode === FcMode::SVR): ?>
-                                            <?php /* SVRの場合は大分類がセレクト表示の場合は、行単位で取得 */ ?>
-                                            <?= $this->AspitFood->select('daibunrui_' . h($key), [], ['class' => 'daibunrui width-full']) ?>
-                                            <?= $this->AspitFood->hidden('daibunrui_default_' . $key, ['val' => $row['選択大分類CD']]); ?>
-                                        <?php else: ?>
-                                            <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
-                                                ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
-                                        <?php endif; ?>
+                                        <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiList[str_pad($row['企業CD'], 8, '0', STR_PAD_LEFT)],
+                                            ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
                                     <?php else: ?>
                                         <?= h($row['大分類_text']); ?>
                                         <?= $this->AspitFood->hidden('daibunrui_' . $key, ['val' => $row['大分類CD']]); ?>
