@@ -29,14 +29,6 @@ use App\View\AspitFoodView;
  * @version Rev 25.8.7 V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
  */
 
-//大分類セレクトの<option>
-$daibunruiOptions = [];
-$daibunruiOptions[0] = '選択してください';
-foreach ($daibunruiList as $item) {
-    $daibunruiOptions[$item['code']] = $item['name'];
-}
-
-
 $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 0 0;';
 ?>
 <?php if ($pagingData->total > 0): ?>
@@ -347,14 +339,8 @@ $fixedHead = 'rows: 3; cols: 1; body-header-id:commandContainer; box-shadow:0 0 
                     <?php endif; ?>
                     <td class="<?= h($row['大分類_class']); ?>" colspan="<?= $chubunruiExists || $fcmode === FcMode::SVR ? 1 : 2 ?>">
                         <?php if (Tmf420StatusDefine::isDaibunruiIsSelectable($row, $isCheckMode)): ?>
-                            <?php if ($fcmode === FcMode::SVR): ?>
-                                <?php /* SVRの場合は大分類がセレクト表示の場合は、行単位で取得 */ ?>
-                                <?= $this->AspitFood->select('daibunrui_' . h($key), [], ['class' => 'daibunrui width-full']) ?>
-                                <?= $this->AspitFood->hidden('daibunrui_default_' . $key, ['val' => $row['選択大分類CD']]); ?>
-                            <?php else: ?>
-                                <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiOptions,
-                                    ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
-                            <?php endif; ?>
+                            <?= $this->AspitFood->select('daibunrui_' . h($key), $daibunruiList[str_pad($row['企業CD'], 8, '0', STR_PAD_LEFT)],
+                                ['class' => 'width-full', 'multiple' => false, 'val' => $row['選択大分類CD']]) ?>
                         <?php else: ?>
                             <?= h($row['大分類_text']); ?>
                             <?= $this->AspitFood->hidden('daibunrui_' . $key, ['val' => $row['大分類CD']]); ?>

@@ -252,7 +252,7 @@ class Tmf420Controller extends BaseAspitMasterController
             // 大分類リスト・中分類有無の取得
             $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
             $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
-            $daibunruiList = $selectboxDaibunruiDao->selectList($criteria);
+            $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
             $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
             $chubunruiExists = $selectboxChubunruiDao->selectExistList($criteria);
 
@@ -817,7 +817,7 @@ class Tmf420Controller extends BaseAspitMasterController
         // 大分類リスト・中分類有無の取得
         $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
         $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
-        $daibunruiList = $selectboxDaibunruiDao->selectList($criteria);
+        $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
         $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
         $chubunruiExists = $selectboxChubunruiDao->selectExistList($criteria);
 
@@ -901,6 +901,25 @@ class Tmf420Controller extends BaseAspitMasterController
             $this->set('resultMessage', 'ダウンロードに失敗しました。アスピット管理者にご連絡ください。');
             return null;
         }
+    }
+
+    /**
+     * 大分類を企業CD毎にグループ分けして、オプション形式で返却
+     *
+     * @return array 大分類セレクトのオプション配列
+     */
+    private function createDaibunruiSelectOptions(array $daibunruiList): array
+    {
+        $resultList = [];
+        foreach ($daibunruiList as $item) {
+            $kigyoCode = substr($item['pkey'], 0, 8);
+            if (!isset($resultList[$kigyoCode])) {
+                $resultList[$kigyoCode] = [];
+                $resultList[$kigyoCode][0] = '選択してください';
+            }
+            $resultList[$kigyoCode][$item['code']] = $item['name'];
+        }
+        return $resultList;
     }
 
     /**
