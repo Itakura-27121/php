@@ -1,6 +1,7 @@
 <?php
 //インポート
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\PageLimit;
 use App\View\AspitFoodView;
 
@@ -13,6 +14,7 @@ use App\View\AspitFoodView;
  * @var mixed[]       $requestData
  *
  * @version  Rev 19.1.21  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 松尾
+ * @version  Rev 25.9.4  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）
  */
 $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
 ?>
@@ -82,6 +84,17 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                         <?= $this->AspitFood->radio('kigyoShokuzaiExistsCheck_searchMethod', [3 => '企業食材名称検索']) ?>
                     </td>
                 </tr>
+                <?php if ($requestData['fcmode'] === FcMode::SVR): ?>
+                    <tr>
+                        <td id="layerKigyoLabel" class="criteria-cell-label">
+                            <label>企業名</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="3">
+                            <?= $this->AspitFood->select('layerKigyo', [],
+                                ['class' => 'width-full', 'multiple' => false]) ?>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label" rowspan="3">
                         <label>企業食材コード</label>
@@ -161,6 +174,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
             </div>
         </div>
     </div>
+    <?= $this->AspitFood->hidden('fcmode', ['val' => $requestData['fcmode']]); ?>
     <?= $this->Form->end(); ?>
     <div id="kigyoShokuzaiExistsCheck_resultContainer"></div>
 </div>

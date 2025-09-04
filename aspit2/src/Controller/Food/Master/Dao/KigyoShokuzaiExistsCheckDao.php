@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master\Dao;
 use App\Common\Dao\AspitStatement;
 use App\Common\Dao\Food\BaseAspitFoodDao;
 use App\Common\Enum\Food\CodeMethod;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
@@ -20,6 +21,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.21  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 松尾
+ * @version  Rev 25.9.4  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）
  */
 class KigyoShokuzaiExistsCheckDao extends BaseAspitFoodDao
 {
@@ -81,11 +83,11 @@ SQL;
 
         //必要なパラメータは全てリストにセットする
         $paramList = [
-            'kigyoCode_1' => ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()],
-            'kigyoCode_2' => ['type' => 'int', 'value' => $this->getAspitSession()->workComCode()],
+            'kigyoCode_1' => ['type' => 'int', 'value' => $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode()],
+            'kigyoCode_2' => ['type' => 'int', 'value' => $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode()],
         ];
         //サブクエリ（抽出条件のメイン部分）の生成
-        $subQueryData = $this->selectShokuzaiDataSubQuery($searchFormData, $this->selectRelatedKigyoCode(), 1);
+        $subQueryData = $this->selectShokuzaiDataSubQuery($searchFormData, $this->selectRelatedKigyoCode($searchFormData), 1);
         $search = "SELECT 0 AS 企業CD ,'' AS 企業食材CD ,'' AS 企業食材名称 ,'' AS 規格 ,0 AS 大分類CD ,0 AS 中分類CD";
         $sql = str_replace($search, $subQueryData['sql'], $sql);
         $paramList += $subQueryData['paramList'];
@@ -107,7 +109,7 @@ WHERE EXISTS
        GROUP BY 企業CD
       HAVING MAX([企業食材CD]) = WK_食材情報.[企業食材CD])
 WHERESQL;
-                $whereData = $this->selectShokuzaiDataSubQuery($searchFormData, $this->selectRelatedKigyoCode(), 2);
+                $whereData = $this->selectShokuzaiDataSubQuery($searchFormData, $this->selectRelatedKigyoCode($searchFormData), 2);
                 $search = "SELECT 0 AS 企業CD ,'' AS 企業食材CD ,'' AS 企業食材名称 ,'' AS 規格 ,0 AS 大分類CD ,0 AS 中分類CD";
                 $sql = str_replace($search, $whereData['sql'], $sql);
                 $paramList += $whereData['paramList'];
@@ -176,12 +178,13 @@ JOINSQL;
     /**
      * 関連企業の存在チェック
      *
+     * @param array $searchFormData 検索条件
      * @return bool 関連企業の存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsRelatedKigyo(): bool
+    public function selectExistsRelatedKigyo(array $searchFormData): bool
     {
-        $stmt = $this->getSelectRelatedKigyoSqlStatement();
+        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
         return $stmt->selectExistData();
     }
 
@@ -189,9 +192,9 @@ JOINSQL;
      * 食材データ抽出用のメインとなるサブクエリと必要なパラメータのリストを生成する
      * ※パラメータのリストは [ パラメータ名 => ['type' => （int, stringなど）, 'value' => セットする値] ] となる
      *
-     * @param  array $searchFormData       検索条件
-     * @param  array $relatedKigyoCodeList 関連企業CDリスト
-     * @param  int   $prefixIndex          プレフィックス生成用のINDEX
+     * @param array $searchFormData       検索条件
+     * @param array $relatedKigyoCodeList 関連企業CDリスト
+     * @param int   $prefixIndex          プレフィックス生成用のINDEX
      * @return array ['sql' => SQL, 'paramList' => パラメータのリスト]
      */
     private function selectShokuzaiDataSubQuery(array $searchFormData, array $relatedKigyoCodeList, int $prefixIndex): array
@@ -209,9 +212,9 @@ JOINSQL;
     /**
      * 食材データ抽出用のメインとなるサブクエリと必要なパラメータのリストを生成する（食材部分）
      *
-     * @param  array $searchFormData       検索条件
-     * @param  array $relatedKigyoCodeList 関連企業CDリスト
-     * @param  int   $prefixIndex          プレフィックス生成用のINDEX
+     * @param array $searchFormData       検索条件
+     * @param array $relatedKigyoCodeList 関連企業CDリスト
+     * @param int   $prefixIndex          プレフィックス生成用のINDEX
      * @return array ['sql' => SQL, 'paramList' => パラメータのリスト]
      */
     private function selectShokuzaiDataSubQueryShokuzai(array $searchFormData, $relatedKigyoCodeList, int $prefixIndex): array
@@ -265,9 +268,9 @@ SQL;
     /**
      * 食材データ抽出用のメインとなるサブクエリと必要なパラメータのリストを生成する（半製品部分）
      *
-     * @param  array $searchFormData       検索条件
-     * @param  array $relatedKigyoCodeList 関連企業CDリスト
-     * @param  int   $prefixIndex          プレフィックス生成用のINDEX
+     * @param array $searchFormData       検索条件
+     * @param array $relatedKigyoCodeList 関連企業CDリスト
+     * @param int   $prefixIndex          プレフィックス生成用のINDEX
      * @return array ['sql' => SQL, 'paramList' => パラメータのリスト]
      */
     private function selectShokuzaiDataSubQueryHanseihin(array $searchFormData, $relatedKigyoCodeList, int $prefixIndex): array
@@ -311,14 +314,15 @@ SQL;
     /**
      * 関連企業CDを取得する
      *
+     * @param array $searchFormData 検索条件
      * @return array 関連企業CDのリスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function selectRelatedKigyoCode(): array
+    private function selectRelatedKigyoCode(array $searchFormData): array
     {
-        $stmt = $this->getSelectRelatedKigyoSqlStatement();
+        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
         $result = $stmt->selectFirstCol();
-        $result[] = $this->getAspitSession()->workComCode();
+        $result[] = $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode();
 
         return $result;
     }
@@ -326,10 +330,11 @@ SQL;
     /**
      * 関連企業CDを取得する
      *
+     * @param array $searchFormData 検索条件
      * @return AspitStatement SQLステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getSelectRelatedKigyoSqlStatement(): AspitStatement
+    private function getSelectRelatedKigyoSqlStatement(array $searchFormData): AspitStatement
     {
         //SQL構築
         $sql = <<<SQL
@@ -339,7 +344,7 @@ SELECT [関連企業CD] AS [企業CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode());
 
         return $stmt;
     }

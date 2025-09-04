@@ -31,7 +31,7 @@ declare(strict_types=1);
         'Food/Api/user.js'                        => '18.12.25',
         'Food/Juchu/Calculator.js'                => '19.8.7',
         'Food/Master/ShokuzaiFileUploadTest.js'   => '19.1.9',
-        'Food/Master/KigyoShokuzaiExistsCheck.js' => '20.3.6',
+        'Food/Master/KigyoShokuzaiExistsCheck.js' => '25.9.4',
         'Food/Safety/SearchLayer.js'              => '23.9.11',
     ];
     $GLOBALS['aspit_Revision_js_food'] = $revisionList;

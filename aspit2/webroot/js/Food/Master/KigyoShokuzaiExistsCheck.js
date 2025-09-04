@@ -3,6 +3,7 @@
 /*global URL_SHOKUZAI_REGISTER_CONFIRM_LOAD_MEISAI: false */
 /*global kigyoShokuzaiExistsCheck_searchForm: false */
 /*global kigyoShokuzaiExistsCheck_meisaiForm: false */
+/*global FC_MODE: false */
 
 /**
  * 登録状況確認レイヤ用JavaScript関数ファイル
@@ -353,7 +354,8 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
 //引継値のセット
     var xMergeData = [
         {"name": "layerLevel", "value": vLayerLevel},
-        {"name": "enableObject", "value": xEnableObject ? "1" : "0"}
+        {"name": "enableObject", "value": xEnableObject ? "1" : "0"},
+        {"name": "fcmode", "value": FC_MODE},
     ];
 //Ajax呼び出し
     aspit.load({
@@ -395,6 +397,7 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                 $shokuzaiCodeMethod.filter(":checked").trigger("change");
                 $registeredVisibleFlag.filter("checked").trigger("change");
                 $fromOnlyFlag.filter(":checked").trigger("change");
+                dfd_kigyo();
             };
             //頭文字設定ありの場合、空きコード検索非活性
             if (vSettingCapital) {
@@ -603,6 +606,11 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
                 $kikakuMethod.prop("disabled", xDisabledNameTextBox);
                 $fromOnlyFlag.prop("disabled", xDisabledFromOnlyFlag);
             });
+            // セレクトボックスDeferredインタフェース作成
+            const kigyoCriteriaFactory = function () {
+                return {};
+            };
+            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#layerKigyo", "code", "name", kigyoCriteriaFactory);
             //レイヤ表示
             xFunctionLoadCookieAndInitialize();
             aspit.openLayer(vLayerLevel);
