@@ -172,15 +172,14 @@ class Tmf420Controller extends BaseAspitMasterController
             // チェック機能で遷移されたかどうか
             $isCheckMode = ($this->request->getQuery('checkMode') == 1);
             if ($isCheckMode) {
-                if ($this->getFCMode() === FcMode::SVR && !$kigyoMasterSetting['SVRチェック機能使用有無']) {
-                    //SVRログオンでチェック機能を利用しない企業が存在する場合
-                    $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', "設定が異なる企業が存在するため、チェック機能は利用できません。\nお手数ですがアスピットまでお問い合わせください。");
-                    return;
-                }
                 if (!$kigyoMasterSetting['食材承認確認機能_使用有無']) {
                     $this->viewBuilder()->setTemplate('error');
-                    $this->set('resultMessage', 'チェック機能は使用できません');
+                    if ($this->getFCMode() === FcMode::SVR) {
+                        //SVRログオンでチェック機能を利用しない企業が存在する場合
+                        $this->set('resultMessage', "設定が異なる企業が存在するため、チェック機能は利用できません。\nお手数ですがアスピットまでお問い合わせください。");
+                    } else {
+                        $this->set('resultMessage', 'チェック機能は使用できません');
+                    }
                     return;
                 }
             }
