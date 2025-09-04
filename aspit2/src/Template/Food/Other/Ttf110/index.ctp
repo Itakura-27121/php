@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => $isShiiresaki ? '1' : '2']); ?>
             </td>
         </tr>
         <tr>
