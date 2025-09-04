@@ -489,7 +489,7 @@ SELECT
  END AS updateMethod
 ,企業食材.[最終更新ﾕｰｻﾞID] AS updateUserId
  ,ISNULL(企業食材.[企業CD], 業者企業食材.[企業CD]) AS kigyoCode
- ,[M_企業].[企業名称] AS kigyoName
+ ,[M_企業].[企業略称] AS kigyoName
 ,ISNULL(企業食材.[企業食材CD], 業者企業食材.[企業食材CD]) AS kigyoShokuzaiCode
 ,ISNULL(企業食材.[企業食材名称], 業者企業食材.[企業食材名称]) AS kigyoShokuzaiName
 ,ISNULL(企業食材.[企業食材ｶﾅ名称], 業者企業食材.[企業食材ｶﾅ名称]) AS kigyoShokuzaiKana
@@ -1785,7 +1785,7 @@ SELECT
  END AS updateMethod
 ,企業食材.[最終更新ﾕｰｻﾞID] AS updateUserId
 ,企業食材.[企業CD] AS kigyoCode
-,[M_企業].企業名称 AS kigyoName
+,[M_企業].[企業略称] AS kigyoName
 ,企業食材.[企業食材CD] AS kigyoShokuzaiCode
 ,企業食材.[企業食材名称] AS kigyoShokuzaiName
 ,企業食材.[企業食材ｶﾅ名称] AS kigyoShokuzaiKana
