@@ -178,14 +178,13 @@ JOINSQL;
     /**
      * 関連企業の存在チェック
      *
-     * @param array|null $searchFormData 検索条件
+     * @param array $searchFormData 検索条件
      * @return bool 関連企業の存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsRelatedKigyo(array $searchFormData = null): bool
+    public function selectExistsRelatedKigyo(array $searchFormData): bool
     {
-        $kigyoCode = ($searchFormData === null or $searchFormData['fcmode'] !== FcMode::SVR) ? $this->getAspitSession()->workComCode() : $searchFormData['layerKigyo'];
-        $stmt = $this->getSelectRelatedKigyoSqlStatement($kigyoCode);
+        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
         return $stmt->selectExistData();
     }
 
@@ -321,10 +320,9 @@ SQL;
      */
     private function selectRelatedKigyoCode(array $searchFormData): array
     {
-        $kigyoCode = $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode();
-        $stmt = $this->getSelectRelatedKigyoSqlStatement($kigyoCode);
+        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
         $result = $stmt->selectFirstCol();
-        $result[] = $kigyoCode;
+        $result[] = $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode();
 
         return $result;
     }
@@ -332,11 +330,11 @@ SQL;
     /**
      * 関連企業CDを取得する
      *
-     * @param string $kigyoCode 企業CD
+     * @param array $searchFormData 検索条件
      * @return AspitStatement SQLステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getSelectRelatedKigyoSqlStatement(string $kigyoCode): AspitStatement
+    private function getSelectRelatedKigyoSqlStatement(array $searchFormData): AspitStatement
     {
         //SQL構築
         $sql = <<<SQL
@@ -346,7 +344,7 @@ SELECT [関連企業CD] AS [企業CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        $stmt->bindIntValue('kigyoCode', $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode());
 
         return $stmt;
     }

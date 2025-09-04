@@ -72,6 +72,7 @@ class KigyoShokuzaiExistsCheckController extends BaseAspitMasterController
         $requestData = $this->request->getData()
             + [
                 'pageLimit' => self::PAGE_LIMIT_DEFAULT,
+                'fcmode'    => FcMode::NORMAL,
             ];
 
         //・View変数の初期化
