@@ -177,7 +177,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    仕入先担当者
+                    仕入先担当者名
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <?= $this->AspitFood->text('shiiresakiRepresentative', 255); ?>
@@ -196,7 +196,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <?= $isShiiresaki ? '企業担当者' : '担当者' ?>
+                企業担当者名
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('kigyoRepresentative', 255); ?>
@@ -204,7 +204,8 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                得意先
+                得意先名
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('regularClientCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('regularClientName', 50); ?>
@@ -213,6 +214,7 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 商品名
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('productCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('productName', 50); ?>
@@ -221,6 +223,7 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 申請No
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('applicationNo', 8, ['class' => 'alphabet numeric-8']); ?>
             </td>
