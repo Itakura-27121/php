@@ -25,11 +25,12 @@ use Cake\Network\Exception\BadRequestException;
  *
  * @category Controller
  * @version  Rev 19.1.21  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 松尾
+ * @version  Rev 25.9.4  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）
  */
 class KigyoShokuzaiExistsCheckController extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '19.1.21';
+    const REVISION = '25.9.4';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** @var string 閉店基点日。 */
@@ -123,7 +124,7 @@ class KigyoShokuzaiExistsCheckController extends BaseAspitMasterController
             //検索結果の取得
             $pagingData = $dao->selectShokuzaiData($requestData, $pagingData);
             //関連企業の存在有無
-            $existsRelatedKigyo = $dao->selectExistsRelatedKigyo();
+            $existsRelatedKigyo = $dao->selectExistsRelatedKigyo($requestData);
             if ($pagingData->total > 0) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {
