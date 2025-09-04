@@ -50,7 +50,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
     <?= $this->AspitFood->hidden('enableObject', ['value' => $requestData['enableObject']]) ?>
     <div class="criteria-none-tab">
         <div class="criteria-group-header flexbox-space-between">
-            <label>検索条件</label>
+            検索条件
             <span id="kigyoShokuzaiExistsCheck_toggleIcons" class="image-button">
                 <?= $this->AspitFood->toggleIcons('kigyoShokuzaiExistsCheck_searchAreaToggleButton', ['class' => 'search-area-toggle-button']); ?>
             </span>
@@ -59,7 +59,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
             <table id="kigyoShokuzaiExistsCheck_criteriaTable" class="search-layer-criteria-table">
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>表示件数</label>
+                        表示件数
                     </td>
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->numberselect('kigyoShokuzaiExistsCheck_pageLimit', PageLimit::getValueList(), ['val' => h($requestData['pageLimit'])]); ?>
@@ -68,7 +68,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>検索方法</label>
+                        検索方法
                     </td>
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->radio('kigyoShokuzaiExistsCheck_searchMethod',
@@ -87,7 +87,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                 <?php if ($requestData['fcmode'] === FcMode::SVR): ?>
                     <tr>
                         <td id="layerKigyoLabel" class="criteria-cell-label">
-                            <label>企業名</label>
+                            企業名
                         </td>
                         <td class="cell-criteria-field" colspan="3">
                             <?= $this->AspitFood->select('layerKigyo', [],
@@ -97,7 +97,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                 <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label" rowspan="3">
-                        <label>企業食材コード</label>
+                        企業食材コード
                     </td>
                     <td class="cell-criteria-field">
                         <div id="kigyoShokuzaiExistsCheck_codeRangeArea" class="flexbox-flex-start">
@@ -139,7 +139,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>企業食材名称</label>
+                        企業食材名称
                     </td>
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
@@ -152,7 +152,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>規格</label>
+                        規格
                     </td>
                     <td class="cell-criteria-field">
                         <div class="flexbox-flex-start">
