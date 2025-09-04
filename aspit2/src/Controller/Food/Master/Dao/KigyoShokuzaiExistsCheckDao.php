@@ -184,6 +184,10 @@ JOINSQL;
      */
     public function selectExistsRelatedKigyo(array $searchFormData): bool
     {
+        $searchFormData += [
+            'fcmode' => FcMode::NORMAL,
+            'layerKigyo' => $this->getAspitSession()->workComCode()
+        ];
         $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
         return $stmt->selectExistData();
     }
