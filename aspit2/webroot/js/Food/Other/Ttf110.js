@@ -59,7 +59,6 @@
  * @property {Object} endDateTo_Y
  * @property {Object} endDateTo_M
  * @property {Object} endDateTo_D
- * @property {Object} isCompletedMethod
  * @property {Object} notChecked
  * @property {Object} checking
  * @property {Object} waitingApproval
@@ -401,8 +400,6 @@ function afOnloadOnce() { // jshint ignore:line
     $(document).on("change", "#searchForm input[name=isShowBeginDateMethod]", asChangeIsShowBeginDateMethod);
     //検索フォーム：終了日・指定
     $(document).on("change", "#searchForm input[name=isShowEndDateMethod]", asChangeIsShowEndDateMethod);
-    //検索フォーム：状態・指定
-    $(document).on("change", "#searchForm input[name=isCompletedMethod]", asChangeIsCompletedMethod);
 
     /*--------------------
      * 明細部イベント割り当て
@@ -456,7 +453,6 @@ function asInitialize(vResetFlg) {
     asChangeIsShowResponseDateMethod();
     asChangeIsShowBeginDateMethod();
     asChangeIsShowEndDateMethod();
-    asChangeIsCompletedMethod();
 
     if (!vResetFlg) {
         //コマンドボタンの表示制御
@@ -638,29 +634,6 @@ function asChangeIsShowEndDateMethod() {
         $(searchForm.endDateTo_M).prop("disabled", false);
         $(searchForm.endDateTo_D).prop("disabled", false);
         $img_endDateTo_calender.show();
-    }
-}
-
-/**
- * 終了日・指定の変更時処理。
- */
-function asChangeIsCompletedMethod() {
-    if ($(searchForm.isCompletedMethod).filter(":checked").val() === "0") {
-        //完了以外
-        $(searchForm.notChecked).prop("disabled", false);
-        $(searchForm.checking).prop("disabled", false);
-        $(searchForm.waitingApproval).prop("disabled", false);
-        if (!isShiiresaki) {
-            $(searchForm.noAssignee).prop("disabled", false);
-        }
-    } else {
-        //完了
-        $(searchForm.notChecked).prop("disabled", true);
-        $(searchForm.checking).prop("disabled", true);
-        $(searchForm.waitingApproval).prop("disabled", true);
-        if (!isShiiresaki) {
-            $(searchForm.noAssignee).prop("disabled", true);
-        }
     }
 }
 
