@@ -1,7 +1,9 @@
 <?php
+
 /**
  * Aspit
  */
+
 declare(strict_types=1);
 
 namespace App\Controller\Food\Other\Dao;
@@ -109,7 +111,7 @@ class Ttf110Dao extends BaseAspitFoodDao
             $rowCount = $this->insertWorkByShiiresakiCriteria($createDateTime, $criteria);
         } else {
             //TODO:仕入先用のワークテーブル登録処理が完成後、コピーして作成
-//            $rowCount = $this->insertWorkByKigyoCriteria($createDateTime, $criteria);
+            //            $rowCount = $this->insertWorkByKigyoCriteria($createDateTime, $criteria);
         }
         return $rowCount;
     }
@@ -152,97 +154,118 @@ SQL;
         $sql = <<<SQL
 INSERT INTO [WTM_得意先特別条件承認確認]
 (
- [作成日時]
-,[AspitID]
-,[行番号]
-,[選択フラグ]
-,[申請No]
-,[枝番]
-,[得意先コード]
-,[得意先名]
-,[商品コード]
-,[商品名]
-,[ステータスCD]
-,[依頼日]
-,[入数]
-,[通常NET]
-,[条件額]
-,[最終NET]
-,[通常NET入力可否フラグ]
-,[条件額入力可否フラグ]
-,[最終NET入力可否フラグ]
-,[開始日]
-,[終了日]
-,[継続区分]
-,[仕入先提示_通常NET]
-,[仕入先提示_条件額]
-,[仕入先提示_最終NET]
-,[仕入先提示_開始日]
-,[仕入先提示_終了日]
-,[コメント]
-,[仕入先提示_コメント]
-,[企業名称]
-,[店舗名称]
-,[仕入先名称]
-,[仕入先担当者]
-,[企業担当者]
-,[回答区分]
+  [作成日時]
+, [AspitID]
+, [行番号]
+, [選択フラグ]
+, [申請No]
+, [枝番]
+, [ステータスCD]
+, [回答区分]
+, [依頼日]
+, [回答希望日]
+, [得意先コード]
+, [得意先名]
+, [商品コード]
+, [商品名]
+, [入数]
+, [支払方法]
+, [仕切単価]
+, [通常NET]
+, [条件額]
+, [最終NET]
+, [通常NET入力可否フラグ]
+, [条件額入力可否フラグ]
+, [最終NET入力可否フラグ]
+, [開始日]
+, [終了日]
+, [期間]
+, [継続区分]
+, [定期変更可フラグ]
+, [スポット変更可フラグ]
+, [自動継続変更可フラグ]
+, [仕入先提示_仕切単価]
+, [仕入先提示_通常NET]
+, [仕入先提示_条件額]
+, [仕入先提示_最終NET]
+, [仕入先提示_開始日]
+, [仕入先提示_終了日]
+, [仕入先提示_期間]
+, [仕入先提示_継続区分]
+, [仕入先コメント]
+, [企業名称]
+, [店舗名称]
+, [企業担当者]
+, [仕入先名称]
+, [仕入先担当者]
+, [更新日付]
 )
 SELECT
- :createDateTime AS [作成日時]
-,:aspitId AS [AspitID]
-,ROW_NUMBER() OVER(ORDER BY [回答希望日]) AS [行番号]
-,0
-,[申請No]
-,[枝番]
-,[得意先コード]
-,[得意先名]
-,[商品コード]
-,[商品名]
-,[ステータスCD]
-,[依頼日]
-,[入数]
-,[通常NET]
-,[条件額]
-,[最終NET]
-,[通常NET入力可否フラグ]
-,[条件額入力可否フラグ]
-,[最終NET入力可否フラグ]
-,ISNULL([開始日],'') AS 開始日
-,ISNULL([終了日],'') AS 終了日
-,[継続区分]
-,[仕入先提示_通常NET]
-,[仕入先提示_条件額]
-,[仕入先提示_最終NET]
-,ISNULL([仕入先提示_開始日],'') AS 仕入先提示_開始日
-,ISNULL([仕入先提示_終了日],'') AS 仕入先提示_終了日
-,[コメント]
-,[仕入先提示_コメント]
-,[M_企業].[企業名称]
-,[M_店舗].[店舗名称]
-,[M_仕入先].[仕入先名称]
-,[M_ユーザ].[ﾕｰｻﾞ名]
-,[企業担当者]
-,0
+  :createDateTime AS [作成日時]
+, :aspitId AS [AspitID]
+, ROW_NUMBER() OVER(ORDER BY [回答希望日]) AS [行番号]
+, 0
+, T_WF.[申請No]
+, T_WF.[枝番]
+, T_WF.[ステータスCD]
+, T_WF.[回答区分]
+, T_WF.[依頼日]
+, T_WF.[回答希望日]
+, T_WF.[得意先コード]
+, T_WF.[得意先名]
+, T_WF.[商品コード]
+, T_WF.[商品名]
+, T_WF.[入数]
+, T_WF.[支払方法]
+, T_WF.[仕切単価]
+, T_WF.[通常NET]
+, T_WF.[条件額]
+, T_WF.[最終NET]
+, T_WF.[通常NET入力可否フラグ]
+, T_WF.[条件額入力可否フラグ]
+, T_WF.[最終NET入力可否フラグ]
+, ISNULL(T_WF.[開始日], '') AS [開始日]
+, ISNULL(T_WF.[終了日], '') AS [終了日]
+, T_WF.[期間]
+, T_WF.[継続区分]
+, T_WF.[定期変更可フラグ]
+, T_WF.[スポット変更可フラグ]
+, T_WF.[自動継続変更可フラグ]
+, T_WF.[仕入先提示_仕切単価]
+, T_WF.[仕入先提示_通常NET]
+, T_WF.[仕入先提示_条件額]
+, T_WF.[仕入先提示_最終NET]
+, ISNULL(T_WF.[仕入先提示_開始日], '') AS [仕入先提示_開始日]
+, ISNULL(T_WF.[仕入先提示_終了日], '') AS [仕入先提示_終了日]
+, T_WF.[仕入先提示_期間]
+, T_WF.[仕入先提示_継続区分]
+, T_WF.[仕入先コメント]
+, [M_企業].[企業略称] AS [企業名称]
+, [M_店舗].[店舗名称] AS [店舗名称]
+, T_WF.[企業担当者]
+, [M_仕入先].[仕入先略称] AS [仕入先名称]
+, ISNULL([M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞ名], [M_ユーザ].[ﾕｰｻﾞ名]) AS [仕入先担当者]
+, T_WF.[更新日付]
  FROM [T_WF_得意先特別条件情報] AS T_WF WITH(NOLOCK)
- INNER JOIN [M_企業] WITH(NOLOCK)
- ON  [M_企業].企業CD = [T_WF].企業CD
- INNER JOIN [M_店舗] WITH(NOLOCK)
- ON  [M_店舗].企業CD = [T_WF].企業CD
- AND [M_店舗].店舗CD = [T_WF].店舗CD
- INNER JOIN [M_仕入先] WITH(NOLOCK)
- ON  [M_仕入先].仕入先CD = [T_WF].仕入先CD
+INNER JOIN [M_企業] WITH(NOLOCK)
+        ON [M_企業].[企業CD] = [T_WF].[企業CD]
+INNER JOIN [M_店舗] WITH(NOLOCK)
+        ON [M_店舗].[企業CD] = [T_WF].[企業CD]
+       AND [M_店舗].[店舗CD] = [T_WF].[店舗CD]
+INNER JOIN [M_仕入先] WITH(NOLOCK)
+        ON [M_仕入先].[仕入先CD] = [T_WF].[仕入先CD]
  LEFT JOIN [M_ユーザ] WITH(NOLOCK)
- ON  [M_ユーザ].企業CD = [T_WF].仕入先CD
- AND [M_ユーザ].ﾕｰｻﾞID = [T_WF].仕入先担当者CD
- WHERE [T_WF].[仕入先CD] = :shiiresakiCode
+        ON [M_ユーザ].[企業CD] = [T_WF].[仕入先CD]
+       AND [M_ユーザ].[ﾕｰｻﾞID] = [T_WF].[仕入先担当者CD]
+ LEFT JOIN [M_利用停止ﾕｰｻﾞ] WITH(NOLOCK)
+        ON [M_利用停止ﾕｰｻﾞ].[企業CD] = [T_WF].[仕入先CD]
+       AND [M_利用停止ﾕｰｻﾞ].[ﾕｰｻﾞID] = [T_WF].[仕入先担当者CD]
+WHERE [T_WF].[仕入先CD] = :shiiresakiCode
 SQL;
-        //TODO: ParameterInfoListの利用は条件分岐パラメータが多い場合に推奨
         $parameterInfoList = new ParameterInfoList();
         $parameterInfoList->addStrValue('createDateTime', $createDateTime);
         $parameterInfoList->addStrValue('aspitId', $this->getAspitID());
         $parameterInfoList->addIntValue('shiiresakiCode', $this->getAspitSession()->workComCode());
-
 
         //---------------------------------------------------------
         // ここまでがINSERT～SELECT～FROM～JOIN～WHERE句固定条件の部分
@@ -254,19 +277,19 @@ SQL;
         //--------------------
         switch ($criteria['displayOrder']) {
             case '2':
-                $replace = 'ORDER BY [開始日]';
+                $replace = 'ORDER BY T_WF.[開始日], T_WF.[企業担当者], T_WF.[得意先コード], T_WF.[商品コード], T_WF.[申請No], T_WF.[枝番]';
                 break;
             case '3':
-                $replace = 'ORDER BY [依頼日]';
+                $replace = 'ORDER BY T_WF.[依頼日], T_WF.[企業担当者], T_WF.[得意先コード], T_WF.[商品コード], T_WF.[申請No], T_WF.[枝番]';
                 break;
             case '4':
-                $replace = 'ORDER BY [申請No]';
+                $replace = 'ORDER BY T_WF.[企業担当者], T_WF.[得意先コード], T_WF.[商品コード], T_WF.[申請No], T_WF.[枝番]';
                 break;
             case '5':
-                $replace = 'ORDER BY [企業担当者]';
+                $replace = 'ORDER BY T_WF.[申請No], T_WF.[枝番]';
                 break;
             default:
-                $replace = 'ORDER BY [回答希望日]';
+                $replace = 'ORDER BY T_WF.[回答希望日], T_WF.[企業担当者], T_WF.[得意先コード], T_WF.[商品コード], T_WF.[申請No], T_WF.[枝番]';
                 break;
         }
         $sql = str_replace('ORDER BY [回答希望日]', $replace, $sql);
@@ -388,19 +411,16 @@ SQL;
 
         //--------------------
         // 状態
-        //   完了以外
-        //     2：未確認、3：確認中、4：承認待ち
-        //   完了
-        //     5：完了
+        // 1:未割当、2：未確認、3：確認中、4：承認待ち、5：完了、9:取下
         //--------------------
         $statusCodeList = [];
-        if ($criteria['isCompletedMethod'] === '0') {
-            if ($criteria['notChecked'] === '1') $statusCodeList[] = 2; //2:未確認
-            if ($criteria['checking'] === '1') $statusCodeList[] = 3; //3:確認中
-            if ($criteria['waitingApproval'] === '1') $statusCodeList[] = 4; //4:承認待ち
-        } else {
-            if ($criteria['complete'] === '1') $statusCodeList[] = 5; //5:完了
-        }
+        if ($criteria['noAssignee'] === '1') $statusCodeList[] = 1; //1:未割当
+        if ($criteria['notChecked'] === '1') $statusCodeList[] = 2; //2:未確認
+        if ($criteria['checking'] === '1') $statusCodeList[] = 3; //3:確認中
+        if ($criteria['waitingApproval'] === '1') $statusCodeList[] = 4; //4:承認待ち
+        if ($criteria['completed'] === '1') $statusCodeList[] = 5; //5:完了
+        if ($criteria['cancelled'] === '1') $statusCodeList[] = 9; //9:取下
+
         $sql .= ' AND [T_WF].[ステータスCD] IN (' . implode(', ', $statusCodeList) . ')';
 
         //プリペアドステートメント
@@ -840,7 +860,6 @@ SQL;
         //[W_バッチ連携抽出条件_選択店舗]への登録
         $tenpoPkeyList = explode(",", implode(",", $criteria['tenpo']));
         $dao->insertCriteria_Tenpo($createDateTime, $criteria['fcmode'], $criteria['tenpoKubun'], '', $tenpoPkeyList, $criteria['kigyo']);
-
     }
 
     /**
