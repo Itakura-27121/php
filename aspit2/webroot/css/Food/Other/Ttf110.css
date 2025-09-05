@@ -124,7 +124,7 @@ div.cell-background-color > div > span.background-color-red:before {
 }
 
 #detailTable_loadMeisai tbody tr td.answer-type-select {
-    width: 25px;
+    width: 50px;
 }
 
 #detailTable_loadMeisai tbody tr td.application-no {
@@ -153,9 +153,11 @@ div.cell-background-color > div > span.background-color-red:before {
 }
 
 #detailTable_loadMeisai tbody tr td.irisu,
+#detailTable_loadMeisai tbody tr td.wholesale-price,
 #detailTable_loadMeisai tbody tr td.normal-net,
 #detailTable_loadMeisai tbody tr td.condition-amount,
 #detailTable_loadMeisai tbody tr td.final-net,
+#detailTable_loadMeisai tbody tr td.shiiresaki-wholesale-price,
 #detailTable_loadMeisai tbody tr td.shiiresaki-normal-net,
 #detailTable_loadMeisai tbody tr td.shiiresaki-condition-amount,
 #detailTable_loadMeisai tbody tr td.shiiresaki-final-net,
@@ -165,24 +167,27 @@ div.cell-background-color > div > span.background-color-red:before {
 }
 
 #detailTable_loadMeisai tbody tr td.product-name {
-    width: 400px;
+    width: 500px;
     text-align: left;
 }
 
-#detailTable_loadMeisai tbody tr td.continuation-distinction {
+#detailTable_loadMeisai tbody tr td.continuation-distinction,
+#detailTable_loadMeisai tbody tr td.shiiresaki-continuation-distinction {
     width: 60px;
 }
 
 #detailTable_loadMeisai tbody tr td.begin-date,
+#detailTable_loadMeisai tbody tr td.shiiresaki-begin-date{
+    width: 200px;
+}
+
 #detailTable_loadMeisai tbody tr td.end-date,
-#detailTable_loadMeisai tbody tr td.shiiresaki-begin-date,
 #detailTable_loadMeisai tbody tr td.shiiresaki-end-date {
     width: 100px;
 }
 
-#detailTable_loadMeisai tbody tr td.comment,
 #detailTable_loadMeisai tbody tr td.shiiresaki-comment {
-    width: 250px;
+    width: 200px;
     text-align: left;
 }
 
