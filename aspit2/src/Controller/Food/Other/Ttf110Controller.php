@@ -17,6 +17,7 @@ use App\Common\Enum\UserType;
 use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitUnexpectedException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\PagingItem;
 use App\Common\Utility\AspitPath;
 use App\Common\Utility\DateTimeUtility;
@@ -70,7 +71,8 @@ class Ttf110Controller extends BaseAspitOtherController
     const DOWNLOAD_HISTORY_KEEP_DAYS = 3;
     /** 帳票履歴表示日数　直近3日 */
     const PREVIEW_HISTORY_KEEP_DAYS = 3;
-    //TODO: 使わない定数は削除すること
+    /** 検索結果表示件数上限値 */
+    const SEARCH_RECORD_LIMIT = 1000;
     //endregion
 
     /** @var string FCMode。 */
@@ -240,6 +242,9 @@ class Ttf110Controller extends BaseAspitOtherController
             } else {
                 $resultCode = CODE_SUCCESSFUL;
             }
+        } catch (AspitRecordLimitOverException $e) {
+            $this->logger->error('Ttf110Controller->loadMeisai：検索結果件数上限エラー', $e);
+            $resultCode = CODE_SEARCHED_RECORD_LIMIT_OVER;
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Ttf110Controller->loadMeisai：ワーク操作処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
