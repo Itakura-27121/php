@@ -155,8 +155,8 @@ $fixedHead = 'rows: ' . $maxLevel . '; cols: ' . $fixedCols . '; body-header-id:
         <tbody>
         <tr>
             <?php if ($fcmode === FcMode::SVR): ?>
-                <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoCode']); ?></td>
-                <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoName']); ?></td>
+                <td class="table-cell-right"><?= h($kigyoShokuzaiData['kigyoCode']); ?></td>
+                <td class="table-cell-left"><?= h($kigyoShokuzaiData['kigyoName']); ?></td>
             <?php endif; ?>
             <td class="table-cell-center"><?= h($kigyoShokuzaiData['kigyoShokuzaiCode']); ?></td>
             <td class="table-cell-left"><?= h($kigyoShokuzaiData['kigyoShokuzaiName']); ?></td>
