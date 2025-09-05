@@ -404,11 +404,12 @@ SQL;
 
         //--------------------
         // 継続区分
-        // 0：スポット、1：自動継続
+        // 0：定期、1：スポット、2：自動継続
         //--------------------
         $categoryList = [];
-        if ($criteria['spotCategory'] === '1') $categoryList[] = 0; //0：スポット
-        if ($criteria['continueCategory'] === '1') $categoryList[] = 1; //1:自動継続
+        if ($criteria['regularCategory'] === '1') $categoryList[] = 0; //0：定期
+        if ($criteria['spotCategory'] === '1') $categoryList[] = 1; //1:スポット
+        if ($criteria['continueCategory'] === '1') $categoryList[] = 2; //2:自動継続
         $sql .= ' AND [T_WF].[継続区分] IN (' . implode(', ', $categoryList) . ')';
 
         //--------------------
