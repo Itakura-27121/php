@@ -90,7 +90,7 @@ use App\View\AspitFoodView;
                 表示順
             </td>
             <td class="cell-criteria-field">
-                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => '1']); ?>
+                <?= $this->AspitFood->radio('displayOrder', $displayOrderVal, ['val' => $isShiiresaki ? '1' : '2']); ?>
             </td>
         </tr>
         <tr>
@@ -177,7 +177,7 @@ use App\View\AspitFoodView;
             </tr>
             <tr>
                 <td class="criteria-cell-label">
-                    仕入先担当者
+                    仕入先担当者名
                 </td>
                 <td class="cell-criteria-field" colspan="3">
                     <?= $this->AspitFood->text('shiiresakiRepresentative', 255); ?>
@@ -196,7 +196,7 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                <?= $isShiiresaki ? '企業担当者' : '担当者' ?>
+                企業担当者名
             </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('kigyoRepresentative', 255); ?>
@@ -204,7 +204,8 @@ use App\View\AspitFoodView;
         </tr>
         <tr>
             <td class="criteria-cell-label">
-                得意先
+                得意先名
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('regularClientCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('regularClientName', 50); ?>
@@ -213,6 +214,7 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 商品名
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 コード <?= $this->AspitFood->text('productCode', 8, ['class' => 'alphabet numeric-8']); ?>
                 名称 <?= $this->AspitFood->text('productName', 50); ?>
@@ -221,6 +223,7 @@ use App\View\AspitFoodView;
         <tr>
             <td class="criteria-cell-label">
                 申請No
+            </td>
             <td class="cell-criteria-field" colspan="3">
                 <?= $this->AspitFood->text('applicationNo', 8, ['class' => 'alphabet numeric-8']); ?>
             </td>
@@ -238,17 +241,16 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->checkbox('spotCategory', ['class' => 'category-check', 'checked' => true]); ?>
                     スポット
                 </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('regularCategory', ['class' => 'category-check', 'checked' => true]); ?>
+                    定期
+                </label>
             </td>
         </tr>
         <tr>
-            <td class="criteria-cell-label" rowspan="2">
+            <td class="criteria-cell-label">
                 状態
             </td>
-            <td class="cell-criteria-field" colspan="3">
-                <?= $this->AspitFood->radio('isCompletedMethod', [0 => '完了以外', 1 => '完了'], ['val' => 0]); ?>
-            </td>
-        </tr>
-        <tr>
             <td id="statusArea" class="cell-criteria-field" colspan="3">
                 <label>
                     <?= $this->AspitFood->checkbox('notChecked', ['class' => 'status-check', 'checked' => true]); ?>
@@ -262,12 +264,18 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->checkbox('waitingApproval', ['class' => 'status-check']); ?>
                     承認待ち
                 </label>
-                <?php if (!$isShiiresaki): ?>
-                    <label>
-                        <?= $this->AspitFood->checkbox('noAssignee', ['class' => 'status-check']); ?>
-                        担当者未設定
-                    </label>
-                <?php endif; ?>
+                <label>
+                    <?= $this->AspitFood->checkbox('noAssignee', ['class' => 'status-check']); ?>
+                    担当者未設定
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('completed', ['class' => 'status-check']); ?>
+                    完了
+                </label>
+                <label>
+                    <?= $this->AspitFood->checkbox('cancelled', ['class' => 'status-check']); ?>
+                    取下
+                </label>
             </td>
         </tr>
     </table>
@@ -310,4 +318,3 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->hidden('sourceType', ['val' => '']); ?>
 <?= $this->AspitFood->hidden('shoriId', ['val' => '']); ?>
 <?= $this->AspitFood->formEnd(); ?>
-

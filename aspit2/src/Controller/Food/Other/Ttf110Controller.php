@@ -1,7 +1,9 @@
 <?php
+
 /**
  * Aspit
  */
+
 declare(strict_types=1);
 
 namespace App\Controller\Food\Other;
@@ -32,12 +34,6 @@ use Exception;
  *
  * URL:/ASPIT_BASE/food/other/ttf110/ と対応。
  *
- * TODO: コード生成後最初にやるべきこと
- * TODO: １．masterブランチでないことの確認
- * TODO: ２．画面Revision定数の修正（'YY.M.D'を@versionと同じ値に）
- * TODO: ３．masterブランチへのマージ
- * TODO:     （１以外の修正なしに作業ブランチにコミット→プッシュ→backlogにてプルリクエストを作成した後、担当者にマージしてもらう）
- *
  * TODO: 次にやるべきこと
  * TODO: １．メニュー定義へのプログラムの登録（不要な場合もあります。詳細設計を確認してください）
  * TODO: ２．Ttf110Controller->initialize() の整備（詳細設計を確認してください）
@@ -61,7 +57,7 @@ use Exception;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/242436 - サンプルコード/PHP
  *
  * @category Controller
- * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
+ * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下、森口
  */
 class Ttf110Controller extends BaseAspitOtherController
 {
@@ -121,8 +117,8 @@ class Ttf110Controller extends BaseAspitOtherController
                 $minYear = DateTimeUtility::MIN_YEAR;
                 $maxYear = DateTimeUtility::MAX_YEAR;
             } else {
-                $minYear = date_create('-2 year')->format('Y');
-                $maxYear = date_create('+2 year')->format('Y');
+                $minYear = date_create('-3 year')->format('Y');
+                $maxYear = date_create('+1 year')->format('Y');
             }
             $dao = new Ttf110Dao($this);
             $pageLimit = self::PAGE_LIMIT_DEFAULT;
@@ -132,8 +128,8 @@ class Ttf110Controller extends BaseAspitOtherController
                 '1' => '回答希望日',
                 '2' => '開始日',
                 '3' => '依頼日',
-                '4' => '依頼番号',
-                '5' => $isShiiresaki ? '企業担当者' : '仕入先担当者',
+                '4' => $isShiiresaki ? '企業担当者' : '仕入先担当者',
+                '5' => '申請No',
             ];
 
             //・必須マスタ存在チェック
@@ -296,7 +292,6 @@ class Ttf110Controller extends BaseAspitOtherController
             }, $dao->getConnectionNo());
 
             $resultMessage = $this->getMessage($resultCode);
-
         } catch (AspitException $e) {
             $this->logger->error('Ttf110Controller->updateRecords：更新処理エラー', $e);
             $resultCode = $e->getCode();
@@ -555,7 +550,6 @@ class Ttf110Controller extends BaseAspitOtherController
                     $dao->updateDownloadLogStatus_ProcessingToFailed($shoriId);
                     break;
             }
-
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Ttf110Controller->waitDownload：帳票生成帳票生成/ダウンロード待ち合わせ処理エラー', $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
