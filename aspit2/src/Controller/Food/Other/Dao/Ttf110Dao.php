@@ -19,10 +19,11 @@ use App\Common\Exception\AspitDatabaseException;
 use App\Common\Exception\AspitDatabaseUnexpectedException;
 use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
+use App\Common\Exception\AspitRecordLimitOverException;
 use App\Common\Item\AspitItem;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
-
+use App\Controller\Food\Other\Ttf110Controller;
 
 /**
  * 「得意先特別条件承認・確認画面」画面のDAOクラス。
@@ -37,7 +38,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * TODO:   https://cosmicb-2s.backlog.com/alias/wiki/239310 - コーディング規約/SQL
  *
  * @category DataAccessObject
- * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下
+ * @version  Rev 25.5.19  V2A9-415 得意先特別条件設定を利用したリベート管理機能開発（s-1179） 新規作成 by 山下、森口
  */
 class Ttf110Dao extends BaseAspitFoodDao
 {
@@ -146,6 +147,7 @@ SQL;
      * @param string $createDateTime [WTM_得意先特別条件承認確認].[作成日時]
      * @param array  $criteria       検索条件（画面からのリクエストデータ）
      * @return int INSERT件数
+     * @throws AspitRecordLimitOverException 検索結果が上限を超えた場合
      * @throws AspitDatabaseException DBエラー発生時
      */
     private function insertWorkByShiiresakiCriteria(string $createDateTime, array $criteria): int
@@ -426,7 +428,13 @@ SQL;
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindParameterInfoList($parameterInfoList);
-        return $stmt->executeSql();
+
+        $insertCount = $stmt->executeSql();
+        if ($insertCount > Ttf110Controller::SEARCH_RECORD_LIMIT) {
+            throw new AspitRecordLimitOverException(Ttf110Controller::SEARCH_RECORD_LIMIT);
+        }
+
+        return $insertCount;
     }
 
     /**
@@ -533,39 +541,51 @@ SQL;
         //SQL構築(表示用リスト取得)
         $sql = <<<SQL
 SELECT
- [行番号]
-,[選択フラグ]
-,[申請No]
-,[枝番]
-,[得意先コード]
-,[得意先名]
-,[商品コード]
-,[商品名]
-,[ステータスCD]
-,[依頼日]
-,[入数]
-,[通常NET]
-,[条件額]
-,[最終NET]
-,[通常NET入力可否フラグ]
-,[条件額入力可否フラグ]
-,[最終NET入力可否フラグ]
-,[開始日]
-,[終了日]
-,[継続区分]
-,[仕入先提示_通常NET]
-,[仕入先提示_条件額]
-,[仕入先提示_最終NET]
-,[仕入先提示_開始日]
-,[仕入先提示_終了日]
-,[コメント]
-,[仕入先提示_コメント]
-,[企業名称]
-,[店舗名称]
-,[仕入先名称]
-,[仕入先担当者]
-,[企業担当者]
-,[回答区分]
+  [作成日時]
+, [AspitID]
+, [行番号]
+, [選択フラグ]
+, [申請No]
+, [枝番]
+, [ステータスCD]
+, [回答区分]
+, [依頼日]
+, [回答希望日]
+, [得意先コード]
+, [得意先名]
+, [商品コード]
+, [商品名]
+, [入数]
+, [支払方法]
+, [仕切単価]
+, [通常NET]
+, [条件額]
+, [最終NET]
+, [通常NET入力可否フラグ]
+, [条件額入力可否フラグ]
+, [最終NET入力可否フラグ]
+, [開始日]
+, [終了日]
+, [期間]
+, [継続区分]
+, [定期変更可フラグ]
+, [スポット変更可フラグ]
+, [自動継続変更可フラグ]
+, [仕入先提示_仕切単価]
+, [仕入先提示_通常NET]
+, [仕入先提示_条件額]
+, [仕入先提示_最終NET]
+, [仕入先提示_開始日]
+, [仕入先提示_終了日]
+, [仕入先提示_期間]
+, [仕入先提示_継続区分]
+, [仕入先コメント]
+, [企業名称]
+, [店舗名称]
+, [企業担当者]
+, [仕入先名称]
+, [仕入先担当者]
+, [更新日付]
  FROM [WTM_得意先特別条件承認確認] WITH(NOLOCK)
  WHERE [作成日時] = :createDateTime
  AND [AspitID] = :aspitId
@@ -581,10 +601,6 @@ SQL;
         //複数項目取得
         $data = $stmt->selectArrayData();
 
-        //TODO: ※必要があれば $data の加工も可能（※foreach時の「&」による参照渡しはこのような加工時のみ使用すること）
-        //foreach ($data as &$row) {
-        //    $row['加工情報'] = 1;
-        //}
         $pagingData->data = $data;
 
         return $pagingData;
