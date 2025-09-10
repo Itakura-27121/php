@@ -74,7 +74,13 @@ function getDifferenceClass($data1, $data2): string
                     <td class="application-no" colspan="2">申請No</td>
                     <td class="regular-client-name" colspan="5">得意先名</td>
                     <td class="product-name" colspan="5">商品名</td>
-                    <td class="kigyo-name">企業名</td>
+                    <td class="kigyo-name">
+                        <?php if ($isShiiresaki): ?>
+                            企業名
+                        <?php else: ?>
+                            仕入先名
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="status">状態</td>
@@ -89,13 +95,21 @@ function getDifferenceClass($data1, $data2): string
                     <td class="begin-date" rowspan="2">開始日</td>
                     <td class="end-date" rowspan="2">終了日</td>
                     <td class="comment" rowspan="2">コメント</td>
-                    <td class="tenpo-name">店舗名</td>
+                    <td class="tenpo-name">
+                        <?php if ($isShiiresaki): ?>店舗名<?php endif; ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="answer-type">回答区分</td>
                     <td class="response-date">回答希望日</td>
                     <td class="payment-method">支払区分</td>
-                    <td class="representative">担当者</td>
+                    <td class="representative">
+                        <?php if ($isShiiresaki): ?>
+                            企業担当者名
+                        <?php else: ?>
+                            仕入先担当者名
+                        <?php endif; ?>
+                    </td>
                 </tr>
             </thead>
             <tbody>
@@ -128,7 +142,11 @@ function getDifferenceClass($data1, $data2): string
                             <?= h('(' . $row['商品コード'] . ')' . $row['商品名']) ?>
                         </td>
                         <td class="kigyo-name">
-                            <?= h($row['企業名']) ?>
+                            <?php if ($isShiiresaki): ?>
+                                <?= h($row['企業名称']) ?>
+                            <?php else: ?>
+                                <?= h($row['仕入先名称']) ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <tr>
@@ -210,7 +228,7 @@ function getDifferenceClass($data1, $data2): string
                             <?= $this->AspitFood->text('shiiresakiComment_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先コメント']]); ?>
                         </td>
                         <td class="tenpo-name">
-                            <?= h($row['店舗名']) ?>
+                            <?php if ($isShiiresaki): ?><?= h($row['店舗名称']) ?><?php endif; ?>
                         </td>
                     </tr>
                     <tr>
@@ -312,7 +330,11 @@ function getDifferenceClass($data1, $data2): string
                             <?= !empty($row['仕入先提示_終了日']) ? date_create($row['仕入先提示_終了日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="representative">
-                            <?= h($row['担当者']) ?>
+                            <?php if ($isShiiresaki): ?>
+                                <?= h($row['企業担当者']) ?>
+                            <?php else: ?>
+                                <?= h($row['仕入先担当者']) ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
