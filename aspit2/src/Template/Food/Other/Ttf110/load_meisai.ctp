@@ -74,7 +74,13 @@ function getDifferenceClass($data1, $data2): string
                     <td class="application-no" colspan="2">申請No</td>
                     <td class="regular-client-name" colspan="5">得意先名</td>
                     <td class="product-name" colspan="5">商品名</td>
-                    <td class="kigyo-name">企業名</td>
+                    <td class="kigyo-name">
+                        <?php if ($isShiiresaki): ?>
+                            企業名
+                        <?php else: ?>
+                            仕入先名
+                        <?php endif; ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="status">状態</td>
@@ -89,13 +95,21 @@ function getDifferenceClass($data1, $data2): string
                     <td class="begin-date" rowspan="2">開始日</td>
                     <td class="end-date" rowspan="2">終了日</td>
                     <td class="comment" rowspan="2">コメント</td>
-                    <td class="tenpo-name">店舗名</td>
+                    <td class="tenpo-name">
+                        <?php if ($isShiiresaki): ?>店舗名<?php endif; ?>
+                    </td>
                 </tr>
                 <tr>
                     <td class="answer-type">回答区分</td>
                     <td class="response-date">回答希望日</td>
                     <td class="payment-method">支払区分</td>
-                    <td class="representative">担当者</td>
+                    <td class="representative">
+                        <?php if ($isShiiresaki): ?>
+                            企業担当者名
+                        <?php else: ?>
+                            仕入先担当者名
+                        <?php endif; ?>
+                    </td>
                 </tr>
             </thead>
             <tbody>
@@ -104,9 +118,9 @@ function getDifferenceClass($data1, $data2): string
                     // 編集可能フラグ
                     // ステータスCDが「1:未割当」「2:未確認」「3:確認中」の場合、編集可能とする
                     if ($row['ステータスCD'] == '1' || $row['ステータスCD'] == '2' || $row['ステータスCD'] == '3') :
-                        $editFlg = true;
+                        $editable = true;
                     else :
-                        $editFlg = false;
+                        $editable = false;
                     endif;
                     ?>
                     <tr>
@@ -128,7 +142,11 @@ function getDifferenceClass($data1, $data2): string
                             <?= h('(' . $row['商品コード'] . ')' . $row['商品名']) ?>
                         </td>
                         <td class="kigyo-name">
-                            <?= h($row['企業名']) ?>
+                            <?php if ($isShiiresaki): ?>
+                                <?= h($row['企業名称']) ?>
+                            <?php else: ?>
+                                <?= h($row['仕入先名称']) ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <tr>
@@ -210,7 +228,7 @@ function getDifferenceClass($data1, $data2): string
                             <?= $this->AspitFood->text('shiiresakiComment_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先コメント']]); ?>
                         </td>
                         <td class="tenpo-name">
-                            <?= h($row['店舗名']) ?>
+                            <?php if ($isShiiresaki): ?><?= h($row['店舗名称']) ?><?php endif; ?>
                         </td>
                     </tr>
                     <tr>
@@ -224,28 +242,28 @@ function getDifferenceClass($data1, $data2): string
                             <?= h($row['支払区分']) ?>
                         </td>
                         <td class="shiiresaki-wholesale-price">
-                            <?php if ($editFlg): ?>
+                            <?php if ($editable): ?>
                                 <?= $this->AspitFood->text('shiiresakiWholesalePrice_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先提示_仕切単価']]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_仕切単価']) ? number_format($row['仕入先提示_仕切単価'], 3) : '' ?>
                             <?php endif; ?>
                         </td>
                         <td class="shiiresaki-normal-net">
-                            <?php if ($row['通常NET入力可否フラグ'] && $editFlg): ?>
+                            <?php if ($row['通常NET入力可否フラグ'] && $editable): ?>
                                 <?= $this->AspitFood->text('shiiresakiNormalNet_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先提示_通常NET']]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_通常NET']) ? number_format($row['仕入先提示_通常NET'], 3) : '' ?>
                             <?php endif; ?>
                         </td>
                         <td class="shiiresaki-condition-amount">
-                            <?php if ($row['条件額入力可否フラグ'] && $editFlg): ?>
+                            <?php if ($row['条件額入力可否フラグ'] && $editable): ?>
                                 <?= $this->AspitFood->text('shiiresakiConditionAmount_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先提示_条件額']]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_条件額']) ? number_format($row['仕入先提示_条件額'], 3) : '' ?>
                             <?php endif; ?>
                         </td>
                         <td class="shiiresaki-final-net">
-                            <?php if ($row['最終NET入力可否フラグ'] && $editFlg): ?>
+                            <?php if ($row['最終NET入力可否フラグ'] && $editable): ?>
                                 <?= $this->AspitFood->text('shiiresakiFinalNet_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先提示_最終NET']]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_最終NET']) ? number_format($row['仕入先提示_最終NET'], 3) : '' ?>
@@ -270,7 +288,7 @@ function getDifferenceClass($data1, $data2): string
                                 ];
                             }
                             ?>
-                            <?php if ($editFlg && !empty($continuationDistinctionList)): ?>
+                            <?php if ($editable && !empty($continuationDistinctionList)): ?>
                                 <?= $this->AspitFood->select('shiiresakiContinuationDistinction_' . $key, $continuationDistinctionList, ['class' => 'continuationDistinctionLoadMeisai', 'value' => h($row['継続区分'])]); ?>
                             <?php else: ?>
                                 <?php
@@ -293,7 +311,7 @@ function getDifferenceClass($data1, $data2): string
                             <?php endif; ?>
                         </td>
                         <td class="period-months">
-                            <?php if ($editFlg): ?>
+                            <?php if ($editable): ?>
                                 <?= $this->AspitFood->text('periodMonths_' . $key, 30, ['class' => 'width-full', 'val' => $row['仕入先提示_コメント']]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_期間']) ? number_format($row['仕入先提示_期間']) : '' ?>
@@ -302,7 +320,7 @@ function getDifferenceClass($data1, $data2): string
                         <td class="shiiresaki-begin-date">
                             <?php //TODO:minyear・maxyearを確認する
                             ?>
-                            <?php if ($editFlg): ?>
+                            <?php if ($editable): ?>
                                 <?= $this->AspitFood->nengappi('shiiresakiBeginDate_' . $key, 2020, 2100, $row['仕入先提示_開始日'], ['unlimitedYear' => true, 'withoutWeek' => true]); ?>
                             <?php else: ?>
                                 <?= !empty($row['仕入先提示_開始日']) ? date_create($row['仕入先提示_開始日'])->format('Y年m月d日') : '' ?>
@@ -312,7 +330,11 @@ function getDifferenceClass($data1, $data2): string
                             <?= !empty($row['仕入先提示_終了日']) ? date_create($row['仕入先提示_終了日'])->format('Y年m月d日') : '' ?>
                         </td>
                         <td class="representative">
-                            <?= h($row['担当者']) ?>
+                            <?php if ($isShiiresaki): ?>
+                                <?= h($row['企業担当者']) ?>
+                            <?php else: ?>
+                                <?= h($row['仕入先担当者']) ?>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?= $this->AspitFood->hidden('key', ['val' => $key]); ?>
