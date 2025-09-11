@@ -71,7 +71,7 @@ class Tmf482Controller extends BaseAspitMasterController
             $dao = new Tmf480Dao($this);
 
             //表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('download', '', false);
+            $settingList = $dao->selectDisplaySetting('download', '', '', false);
 
             //すべての表示項目の取得
             $showTable_All = $dao->selectShowTable_All($settingList, 'download');
