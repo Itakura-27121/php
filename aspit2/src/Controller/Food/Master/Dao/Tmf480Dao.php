@@ -100,11 +100,12 @@ class Tmf480Dao extends BaseAspitFoodDao
      *
      * @param string $mode           表示項目/ download: ダウンロード出力項目
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
      * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array                 表示制御用の設定リスト
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDisplaySetting(string $mode, string $shiiresakiCode = '', bool $isSVR): array
+    public function selectDisplaySetting(string $mode, string $shiiresakiCode = '', string $kigyoCode = '', bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -148,8 +149,10 @@ SQL;
             $sql = str_replace('AND [M_取引設定].[N価使用区分] = 1', 'AND [M_取引設定].[仕入先CD] = :shiiresakiCode AND [N価使用区分] = 1', $sql);
         }
         if ($isSVR) {
-            $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
-            $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+            if ($kigyoCode === '0' || $kigyoCode === '') {
+                $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
+                $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+            }
         }
 
         //プリペアドステートメント
@@ -159,21 +162,27 @@ SQL;
             $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         }
         if ($isSVR) {
-            $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            if ($kigyoCode === '0' || $kigyoCode === '') {
+                $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
+            } else {
+                $stmt->bindStrValue('kigyoCode', $kigyoCode);
+            }
         } else {
             $stmt->bindIntValue('kigyoCode', $this->getWorkComCode());
         }
 
         try {
             if ($isSVR) {
-                return $stmt->selectArrayData();
-            } else {
-                return $stmt->selectFirstRow();
+                if ($kigyoCode === '0' || $kigyoCode === '') {
+                    return $stmt->selectArrayData();
+                } else {
+                    return $stmt->selectFirstRow();
+                }
             }
+            return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
             throw new AspitDatabaseUnexpectedException();
         }
-
     }
     //endregion
 
@@ -208,6 +217,7 @@ SELECT
  AND 標準設定.表示区分 IN (1, :displayKubun)
  AND 企業設定.[表示対象区分] IN (0, :displayTargetKubun)
  AND 企業設定.[表示順] > 0
+ AND 標準設定.[FCMode] = 0
 SQL;
         //食材特殊フォーマット使用フラグ
         switch ($settingList['食材特殊フォーマット使用フラグ']) {
@@ -376,6 +386,7 @@ SELECT
  FROM [MNT_企業食材一覧表示項目_PHP] AS 標準設定 WITH(NOLOCK)
  WHERE 標準設定.[表示区分] IN (1, :displayKubun)
  AND 標準設定.[項目ID] > 0
+AND 標準設定.[FCMode] = 0
 SQL;
         //食材特殊フォーマット使用フラグ
         switch ($settingList['食材特殊フォーマット使用フラグ']) {

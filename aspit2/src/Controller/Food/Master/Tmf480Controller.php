@@ -147,25 +147,30 @@ class Tmf480Controller extends BaseAspitMasterController
             }
 
             //表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('view', '', $isSVR);
+            $settingList = $dao->selectDisplaySetting('view', '', '', $isSVR);
             //削除予定食材項目、食材承認ルート項目の表示有無判断、中分類リストの存在チェック
-            $isShoninRoute = false;
-            $isDisplayDeleteShokuzai = false;
-            $existChubunrui = false;
-
-            foreach ($settingList as $row) {
-                if ($row['食材承認ルート設定使用段階'] > 0) {
-                    $isShoninRoute = true;
+            if ($isSVR) {
+                $isShoninRoute = false;
+                $isDisplayDeleteShokuzai = false;
+                $existChubunrui = false;
+                foreach ($settingList as $row) {
+                    if ($row['食材承認ルート設定使用段階'] > 0) {
+                        $isShoninRoute = true;
+                    }
+                    if ($row['不要食材削除フラグ'] > 0) {
+                        $isDisplayDeleteShokuzai = true;
+                    }
+                    if ($row['中分類有無'] > 0) {
+                        $existChubunrui = true;
+                    }
+                    if ($isShoninRoute && $isDisplayDeleteShokuzai && $existChubunrui) {
+                        break;
+                    }
                 }
-                if ($row['不要食材削除フラグ'] > 0) {
-                    $isDisplayDeleteShokuzai = true;
-                }
-                if ($row['中分類有無'] > 0) {
-                    $existChubunrui = true;
-                }
-                if ($isShoninRoute && $isDisplayDeleteShokuzai && $existChubunrui) {
-                    break;
-                }
+            } else {
+                $isShoninRoute = $settingList['食材承認ルート設定使用段階'] > 0;
+                $isDisplayDeleteShokuzai = $settingList['不要食材削除フラグ'] > 0;
+                $existChubunrui = $settingList['中分類有無'];
             }
 
             if ($isShoninRoute) {
@@ -228,27 +233,29 @@ class Tmf480Controller extends BaseAspitMasterController
         $timeList['0_START'] = microtime(true);
         try {
             // 表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki'], $isSVR);
+            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki'], (string)$meisaiFormData['kigyo'], $isSVR);
             if ($isSVR) {
-                $mergingList = [
-                    '食材特殊フォーマット使用フラグ'    => '0',
-                    '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
-                    'N価使用'                  => '0',
-                    'FDB加入区分'              => '0',
-                    '不要食材削除フラグ'          => '0',
-                    '食材承認ルート設定使用段階'  => '0',
-                    '新消費税区分使用ﾌﾗｸﾞ'     => '0',
-                    'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
-                    '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
-                    '中分類有無'               => '0',
-                ];
+                if ($meisaiFormData['kigyo'] === '0') {
+                    $mergingList = [
+                        '食材特殊フォーマット使用フラグ'    => '0',
+                        '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
+                        'N価使用'                  => '0',
+                        'FDB加入区分'              => '0',
+                        '不要食材削除フラグ'          => '0',
+                        '食材承認ルート設定使用段階'  => '0',
+                        '新消費税区分使用ﾌﾗｸﾞ'     => '0',
+                        'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
+                        '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
+                        '中分類有無'               => '0',
+                    ];
 
-                foreach ($settingList as $row) {
-                    foreach ($mergingList as $key => $val) {
-                        $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                    foreach ($settingList as $row) {
+                        foreach ($mergingList as $key => $val) {
+                            $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                        }
                     }
+                    $settingList = $mergingList;
                 }
-                $settingList = $mergingList;
             }
             $timeList['1_selectDisplaySetting'] = microtime(true);
 
@@ -349,6 +356,7 @@ class Tmf480Controller extends BaseAspitMasterController
         return [
             'createDateTime'        => '',
             'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
+            'kigyo'                 => 0,
             'shiiresaki'            => 0,
             'daibunrui'             => 0,
             'chubunrui'             => 0,
@@ -443,27 +451,29 @@ class Tmf480Controller extends BaseAspitMasterController
                 $isSVR = $requestData['isSVR'] === '1';
 
                 // 表示制御用の設定リスト取得
-                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki'], $isSVR);
+                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki'], (string)$requestData['kigyo'], $isSVR);
                 if ($isSVR) {
-                    $mergingList = [
-                        '食材特殊フォーマット使用フラグ'    => '0',
-                        '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
-                        'N価使用'                  => '0',
-                        'FDB加入区分'              => '0',
-                        '不要食材削除フラグ'          => '0',
-                        '食材承認ルート設定使用段階'  => '0',
-                        '新消費税区分使用ﾌﾗｸﾞ'     => '0',
-                        'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
-                        '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
-                        '中分類有無'               => '0',
-                    ];
+                    if ($requestData['kigyo'] === '0') {
+                        $mergingList = [
+                            '食材特殊フォーマット使用フラグ'    => '0',
+                            '発注ｺﾝﾄﾛｰﾙ有無'           => '0',
+                            'N価使用'                  => '0',
+                            'FDB加入区分'              => '0',
+                            '不要食材削除フラグ'          => '0',
+                            '食材承認ルート設定使用段階'  => '0',
+                            '新消費税区分使用ﾌﾗｸﾞ'     => '0',
+                            'ﾚｼﾋﾟ複数調理単位使用ﾌﾗｸﾞ' => '0',
+                            '伝票明細入力対象使用ﾌﾗｸﾞ' => '0',
+                            '中分類有無'               => '0',
+                        ];
 
-                    foreach ($settingList as $row) {
-                        foreach ($mergingList as $key => $val) {
-                            $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                        foreach ($settingList as $row) {
+                            foreach ($mergingList as $key => $val) {
+                                $mergingList[$key] = strval(max((int)$val, (int)($row[$key] ?? 0)));
+                            }
                         }
+                        $settingList = $mergingList;
                     }
-                    $settingList = $mergingList;
                 }
                 //ワークデータの登録
                 $batchSqlId = $dao->insertBatchSql_ForInsertWork($createDateTime, $requestData, $settingList, $isSVR);
