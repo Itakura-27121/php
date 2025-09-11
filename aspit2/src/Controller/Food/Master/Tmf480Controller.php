@@ -149,23 +149,28 @@ class Tmf480Controller extends BaseAspitMasterController
             //表示制御用の設定リスト取得
             $settingList = $dao->selectDisplaySetting('view', '', '', $isSVR);
             //削除予定食材項目、食材承認ルート項目の表示有無判断、中分類リストの存在チェック
-            $isShoninRoute = false;
-            $isDisplayDeleteShokuzai = false;
-            $existChubunrui = false;
-
-            foreach ($settingList as $row) {
-                if ($row['食材承認ルート設定使用段階'] > 0) {
-                    $isShoninRoute = true;
+            if ($isSVR) {
+                $isShoninRoute = false;
+                $isDisplayDeleteShokuzai = false;
+                $existChubunrui = false;
+                foreach ($settingList as $row) {
+                    if ($row['食材承認ルート設定使用段階'] > 0) {
+                        $isShoninRoute = true;
+                    }
+                    if ($row['不要食材削除フラグ'] > 0) {
+                        $isDisplayDeleteShokuzai = true;
+                    }
+                    if ($row['中分類有無'] > 0) {
+                        $existChubunrui = true;
+                    }
+                    if ($isShoninRoute && $isDisplayDeleteShokuzai && $existChubunrui) {
+                        break;
+                    }
                 }
-                if ($row['不要食材削除フラグ'] > 0) {
-                    $isDisplayDeleteShokuzai = true;
-                }
-                if ($row['中分類有無'] > 0) {
-                    $existChubunrui = true;
-                }
-                if ($isShoninRoute && $isDisplayDeleteShokuzai && $existChubunrui) {
-                    break;
-                }
+            } else {
+                $isShoninRoute = $settingList['食材承認ルート設定使用段階'] > 0;
+                $isDisplayDeleteShokuzai = $settingList['不要食材削除フラグ'] > 0;
+                $existChubunrui = $settingList['中分類有無'];
             }
 
             if ($isShoninRoute) {
