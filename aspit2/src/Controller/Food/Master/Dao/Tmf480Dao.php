@@ -151,7 +151,7 @@ SQL;
         if ($isSVR) {
             if ($kigyoCode === '0' || $kigyoCode === '') {
                 $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
-                $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+                $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
             }
         }
 
@@ -163,6 +163,7 @@ SQL;
         }
         if ($isSVR) {
             if ($kigyoCode === '0' || $kigyoCode === '') {
+                $stmt->bindStrValue('kigyoCode', $this->getWorkComCode());
                 $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
             } else {
                 $stmt->bindStrValue('kigyoCode', $kigyoCode);
@@ -261,7 +262,6 @@ SQL;
         if (!$settingList['中分類有無']) {
             $sql .= '  AND 標準設定.[中分類項目] = 0';
         }
-        $sql .= '  AND 標準設定.[FcMode] = 0';
         $sql .= ' ORDER BY 企業設定.[表示順]';
 
         //プリペアドステートメント
@@ -343,9 +343,9 @@ SQL;
             $sql .= '  AND 標準設定.[中分類項目] = 0';
         }
         if ($isSVR) {
-            $sql .= '  AND 標準設定.[FcMode] = 3';
+            $sql .= '  AND 標準設定.[FCMode] = 3';
         } else {
-            $sql .= '  AND 標準設定.[FcMode] = 0';
+            $sql .= '  AND 標準設定.[FCMode] = 0';
         }
         $sql .= ' ORDER BY 標準設定.[表示順]';
 
@@ -2427,9 +2427,10 @@ SQL;
      * ワークテーブルを更新する
      *
      * @param array $formData フォーム入力データ
+     * @param bool  $isSVR    True:SVR FALSE:SVR以外
      * @throws AspitDatabaseException        DBエラー発生時
      */
-    public function updateWorkByMeisaiData(array $formData)
+    public function updateWorkByMeisaiData(array $formData, bool $isSVR)
     {
         if (array_key_exists('key', $formData)) {
             $maxKey = (int)$formData['key'];
@@ -2441,7 +2442,7 @@ SQL;
 
         if ($formData['sortKey'] !== '') {
             //ソート
-            $sortKey = $this->selectRowName($formData['sortKey']);
+            $sortKey = $this->selectRowName($formData['sortKey'], $isSVR);
             if (!$sortKey) {
                 return;
             }
@@ -2494,11 +2495,12 @@ SQL;
      * TBL項目名の取得
      * （任意の値が入力されるのを防ぐ）
      *
-     * @param string $key 項目名
+     * @param string $key   項目名
+     * @param bool   $isSVR True:SVR FALSE:SVR以外
      * @return string     $result 項目名
      * @throws AspitDatabaseException DBエラー発生時。
      */
-    private function selectRowName(string $key): string
+    private function selectRowName(string $key, bool $isSVR): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2507,6 +2509,12 @@ SELECT
  FROM MNT_企業食材一覧表示項目_PHP WITH(NOLOCK)
  WHERE TBL項目名 = :key
 SQL;
+        if ($isSVR) {
+            $sql .= '  AND FCMode = 3';
+        } else {
+            $sql .= '  AND FCMode = 0';
+        }
+
         //プリペアドステートメント
         $stmt = $this->prepare($sql);
         $stmt->bindStrValue('key', $key);
