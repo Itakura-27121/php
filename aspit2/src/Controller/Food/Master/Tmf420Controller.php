@@ -249,7 +249,12 @@ class Tmf420Controller extends BaseAspitMasterController
 
         try {
             // 大分類リスト・中分類有無の取得
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+            $criteria = [
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+                'kigyoCode'  => $requestData['kigyo'],
+            ];
             $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
             $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
             $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
@@ -347,7 +352,12 @@ class Tmf420Controller extends BaseAspitMasterController
 
         try {
             // 中分類リストの存在チェック
-            $chubunruiExists = ($dao->selectExistChubunruiList(['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()]));
+            $chubunruiExists = ($dao->selectExistChubunruiList([
+                'fcmode'     => $this->getFCMode(),
+                'tenpoKubun' => $this->getTenpoKubun(),
+                'baseDate'   => $this->getBaseDate(),
+                'kigyoCode'  => $requestData['kigyo'],
+            ]));
 
             // 承認ルート、チェック機能の使用有無の取得
             $kigyoMasterSetting = $dao->selectKigyoMasterSetting($this->getFCMode());
@@ -814,7 +824,12 @@ class Tmf420Controller extends BaseAspitMasterController
         //表示用に変数を準備
 
         // 大分類リスト・中分類有無の取得
-        $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
+        $criteria = [
+            'fcmode'     => $this->getFCMode(),
+            'tenpoKubun' => $this->getTenpoKubun(),
+            'baseDate'   => $this->getBaseDate(),
+            'kigyoCode'  => $requestData['kigyo'],
+        ];
         $selectboxDaibunruiDao = new SelectboxDaibunruiDao($this);
         $daibunruiList = $this->createDaibunruiSelectOptions($selectboxDaibunruiDao->selectList($criteria));
         $selectboxChubunruiDao = new SelectboxChubunruiDao($this);
