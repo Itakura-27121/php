@@ -151,7 +151,7 @@ SQL;
         if ($isSVR) {
             if ($kigyoCode === '0' || $kigyoCode === '') {
                 $sql = str_replace('FROM [M_企業修正] WITH(NOLOCK)', 'FROM [M_企業修正] WITH(NOLOCK) INNER JOIN [M_SVR担当店舗] WITH(NOLOCK) ON [M_企業修正].[企業CD] = [M_SVR担当店舗].[企業CD]', $sql);
-                $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :kigyoCode AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
+                $sql = str_replace('[M_企業修正].[企業CD] = :kigyoCode', '[M_SVR担当店舗].[ﾛｸﾞｲﾝ企業CD] = :logonKigyoCode AND [M_SVR担当店舗].[ﾛｸﾞｲﾝﾕｰｻﾞID] = :logonUserId', $sql);
             }
         }
 
@@ -163,7 +163,7 @@ SQL;
         }
         if ($isSVR) {
             if ($kigyoCode === '0' || $kigyoCode === '') {
-                $stmt->bindStrValue('kigyoCode', $this->getWorkComCode());
+                $stmt->bindStrValue('logonKigyoCode', $this->getWorkComCode());
                 $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
             } else {
                 $stmt->bindStrValue('kigyoCode', $kigyoCode);
