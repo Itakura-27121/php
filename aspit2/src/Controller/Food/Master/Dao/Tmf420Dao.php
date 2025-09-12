@@ -1160,11 +1160,11 @@ PARTS;
                 break;
             case 5:
                 //仕入先コード、企業食材コード
-                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[企業CD],[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD],[WK_仕入先ﾃﾞｰﾀ取得].[企業CD]';
+                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD],[WK_仕入先ﾃﾞｰﾀ取得].[企業CD]';
                 break;
             case 6:
                 //仕入先コード、仕入食材コード
-                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[企業CD],[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD],[WK_仕入先ﾃﾞｰﾀ取得].[企業CD]';
+                $sorting .= ',[WK_仕入先ﾃﾞｰﾀ取得].[業者CD], [WK_仕入先ﾃﾞｰﾀ取得].[業者食材CD], [WK_仕入先ﾃﾞｰﾀ取得].[企業食材CD],[WK_仕入先ﾃﾞｰﾀ取得].[企業CD]';
                 break;
 
         }
@@ -2682,8 +2682,6 @@ PARTS;
             case '0':
                 //企業食材コード
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
-                $sortColumns[] = '[M_業者企業食材_承認履歴].[業者CD]';
-                $sortColumns[] = '[M_業者企業食材_承認履歴].[業者食材CD]';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[更新日時] DESC';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
                 break;
@@ -2715,8 +2713,7 @@ PARTS;
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
                 break;
             case '5':
-                //仕入先コード、企業食材コード）
-                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
+                //仕入先コード、企業食材コード
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[業者CD]';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[更新日時] DESC';
@@ -2724,9 +2721,8 @@ PARTS;
                 break;
             case '6':
                 //仕入先コード、仕入食材コード
-                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[業者CD]';
-                $sortColumns[] = '[M_業者企業食材_承認履歴].[企業食材CD]';
+                $sortColumns[] = '[M_業者企業食材_承認履歴].[業者食材CD]';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[更新日時] DESC';
                 $sortColumns[] = '[M_業者企業食材_承認履歴].[企業CD]';
                 break;
@@ -3606,7 +3602,6 @@ PARTS;
                 break;
             case 5:
                 //仕入先コード、企業食材コード
-                $sortColumns[] = '仕入先データ.[企業CD]';
                 $sortColumns[] = '仕入先データ.[業者CD]';
                 $sortColumns[] = '仕入先データ.[企業食材CD]';
                 $sortColumns[] = '仕入先データ.[業者食材CD]';
@@ -3614,7 +3609,6 @@ PARTS;
                 break;
             case 6:
                 //仕入先コード、仕入食材コード
-                $sortColumns[] = '仕入先データ.[企業CD]';
                 $sortColumns[] = '仕入先データ.[業者CD]';
                 $sortColumns[] = '仕入先データ.[業者食材CD]';
                 $sortColumns[] = '仕入先データ.[企業食材CD]';
