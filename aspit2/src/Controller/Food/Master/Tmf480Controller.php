@@ -271,7 +271,7 @@ class Tmf480Controller extends BaseAspitMasterController
             } else {
                 //ワークデータ更新
                 $this->logger->debug('Tmf480Controller->loadMeisai：[WM_企業食材一覧]ワークデータ更新');
-                $dao->updateWorkByMeisaiData($meisaiFormData);
+                $dao->updateWorkByMeisaiData($meisaiFormData, $isSVR);
                 $timeList['2_updateWorkByMeisaiData'] = microtime(true);
                 //指定ページへのページネーション
                 $pagingData->limit = (int)$meisaiFormData['limit'];
@@ -398,11 +398,12 @@ class Tmf480Controller extends BaseAspitMasterController
         $dao = new Tmf480Dao($this);
         //画面から検索値を取得
         $meisaiFormData = $this->request->getData();
+        $isSVR = $meisaiFormData['isSVR'] === '1';
 
         //・更新処理
         try {
             // チェックボックスの状態をワークに保存する
-            $dao->updateWorkByMeisaiData($meisaiFormData);
+            $dao->updateWorkByMeisaiData($meisaiFormData, $isSVR);
 
             $this->transaction(function () use ($dao, $meisaiFormData) {
                 return $dao->updateCancelDelete($meisaiFormData['createDateTime']);
