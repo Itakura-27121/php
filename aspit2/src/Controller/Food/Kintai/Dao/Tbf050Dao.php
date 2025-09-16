@@ -41,6 +41,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 24.4.17  【保守対応】交通費が反映していない原因を教えていただきたい (help-11227) by 廣瀬
  * @version  Rev 24.5.15  V2A9-1023 有休管理新機能の追加（2次）（s-1106） by 松本
  * @version  Rev 25.1.14  V2A9-870 勤怠締プログラム強化（s-1270） by 松本
+ * @version  Rev 25.9.16  V2A9-1171 応援交通費の反映仕様改修（s-1387） by 松本
  */
 class Tbf050Dao extends BaseKintaiDao
 {
@@ -3568,8 +3569,8 @@ SQL;
         $sql .= ' ,ISNULL(応援データ.ｶｳﾝﾄ4, 0) AS ｶｳﾝﾄ4';
         $sql .= ' ,ISNULL(応援データ.ｶｳﾝﾄ5, 0) AS ｶｳﾝﾄ5';
         $sql .= ' ,応援データ.応援交通費変更フラグ AS 応援交通費変更フラグ';
-        $sql .= ' ,CASE WHEN 応援データ.応援交通費変更フラグ = 1 THEN 応援データ.応援交通費 ELSE ISNULL(従業員別応援先店舗.応援交通費, 0) END AS 応援交通費';
-        $sql .= ' ,CASE WHEN 応援データ.交通費支払元変更フラグ = 1 OR 勤怠データ.店舗CD = 応援データ.応援先店舗CD THEN 応援データ.交通費支払元 ELSE ISNULL(従業員別応援先店舗.交通費支払元, TMP_店舗別勤怠基本.交通費支払元) END AS 交通費支払元';
+        $sql .= ' ,CASE WHEN 応援データ.応援交通費変更フラグ = 1 OR 応援データ.応援交通費 > 0 THEN 応援データ.応援交通費 ELSE ISNULL(従業員別応援先店舗.応援交通費, 0) END AS 応援交通費';
+        $sql .= ' ,CASE WHEN 応援データ.交通費支払元変更フラグ = 1 OR 応援データ.交通費支払元 > 0 OR 勤怠データ.店舗CD = 応援データ.応援先店舗CD THEN 応援データ.交通費支払元 ELSE ISNULL(従業員別応援先店舗.交通費支払元, TMP_店舗別勤怠基本.交通費支払元) END AS 交通費支払元';
         $sql .= ' ,:workKubun_1 AS 分類';
         $sql .= ' ,CASE WHEN M_社員.社員区分 = 0 THEN TMP_店舗別勤怠基本.遅刻早退計算区分 WHEN M_社員.社員区分 = 1 THEN TMP_店舗別勤怠基本.遅刻早退計算区分P ELSE TMP_店舗別勤怠基本.遅刻早退計算区分A END AS 遅刻早退計算区分';
         $sql .= ' ,勤怠データ.遅刻早退時間';
@@ -5828,7 +5829,7 @@ SQL;
         $sql .= '   END';
         $sql .= '  END';
         $sql .= ' ,応援交通費 =';
-        $sql .= '  CASE WHEN B_応援実績F.応援交通費変更フラグ = 1 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 ELSE';
+        $sql .= '  CASE WHEN B_応援実績F.応援交通費変更フラグ = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 > 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 ELSE';
         $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
         $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 = ISNULL(従業員別応援先店舗.応援交通費, 0) THEN ISNULL(従業員別応援先店舗.応援交通費, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 END';
         $sql .= '   ELSE';
@@ -5836,7 +5837,7 @@ SQL;
         $sql .= '   END';
         $sql .= '  END';
         $sql .= ' ,交通費支払元 =';
-        $sql .= '  CASE WHEN B_応援実績F.交通費支払元変更フラグ = 1 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 ELSE';
+        $sql .= '  CASE WHEN B_応援実績F.交通費支払元変更フラグ = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 > 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 ELSE';
         $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
         $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = 従業員別応援先店舗.交通費支払元 THEN ISNULL(従業員別応援先店舗.交通費支払元, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 END';
         $sql .= '   ELSE';
