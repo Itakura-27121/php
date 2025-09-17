@@ -1376,7 +1376,7 @@ use App\View\AspitFoodView;
                     <?php if ($requestData['hidShoriMode'] === ShoriMode::SHONIN && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS): ?>
                         <div class="shokuzai-cell-information">
                             <label class="cell_field shokuzai-cell-default"></label><span
-                                    class="cell_span">：&nbsp;&nbsp; 業者（仕入先）での設定情報</span>
+                                class="cell_span">：&nbsp;&nbsp; 業者（仕入先）での設定情報</span>
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>
@@ -1561,7 +1561,7 @@ use App\View\AspitFoodView;
                     <?php if ($requestData['hidShoriMode'] === ShoriMode::SHONIN && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS): ?>
                         <div class="shokuzai-cell-information">
                             <label class="cell_field shokuzai-cell-default"></label><span
-                                    class="cell_span">：&nbsp;&nbsp; 承認が必要な項目の現在設定情報</span>
+                                class="cell_span">：&nbsp;&nbsp; 承認が必要な項目の現在設定情報</span>
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>

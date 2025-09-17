@@ -10,6 +10,7 @@ namespace App\Controller\Food\Master;
 use App\Common\Dao\Food\Master\ShokuzaiRuleMasterDao;
 use App\Common\Dao\Food\MControlDao;
 use App\Common\Dao\Food\MKigyoDao;
+use App\Common\Enum\Food\FcMode;
 use App\Common\Enum\Food\Master\BrandKubun;
 use App\Common\Enum\Food\Master\ButsuryuKubun;
 use App\Common\Enum\Food\Master\DecimalHacchu;
@@ -103,11 +104,12 @@ define('CODE_TMF430_WARNING_DELIVERY_PATTERN', 26);         //設定から外し
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
  * @version  Rev 24.7.9   V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
+ * @version  Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf430Controller extends BaseAspitMasterController
 {
     /** 画面Revision。 */
-    const REVISION = '24.10.31';
+    const REVISION = '25.9.16';
 
     /** @var string FCMode。 */
     private $fcMode = NULL;
@@ -207,6 +209,9 @@ class Tmf430Controller extends BaseAspitMasterController
         }
         //originalShoriMode を保持しておく（引継値がある場合はそちら優先）
         $requestData += ['originalShoriMode' => $requestData['hidShoriMode']];
+
+        $isSVR = $requestData['fcmode'] === FcMode::SVR;
+
         /*--------------------------------------------------------------------------------
          * ■ 処理フェーズのセット
          *--------------------------------------------------------------------------------*/
@@ -336,6 +341,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsStringParameter('MASTER_SHONIN_ROUTE_USE_KUBUN', $this->loadSessionCache('企業修正')['食材承認ルート設定使用段階']);
             $this->addJsStringParameter('MASTER_OVERWRITE_SHONIN_USE_KUBUN', $this->loadSessionCache('企業修正')['引上げ承認使用有無']);
             $this->addJsBoolParameter('PARAMETER_SHORTNESS_FLAG', count($this->request->getData()) === 0);
+            $this->addJsBoolParameter('IS_SVR', $isSVR);
             //定数
             $this->addJsStringParameter('TRANSITION_PHASE_NEXT', TRANSITION_NEXT_PHASE);
             $this->addJsStringParameter('TRANSITION_PHASE_PREV', TRANSITION_PREV_PHASE);
@@ -368,7 +374,7 @@ class Tmf430Controller extends BaseAspitMasterController
             //・画面固有View変数の初期化
             $this->set(compact('requestData', 'shoriPhase',
                 'tmfa20Url', 'tmf910Url', 'tmfk00Url', 'tmfk20Url', 'fmf020Url', 'fmf025Url',
-                'isUsed2Price', 'isUsed3Price', 'hanseihinOnlyFlag'));
+                'isUsed2Price', 'isUsed3Price', 'hanseihinOnlyFlag', 'isSVR'));
         } catch (AspitDatabaseException $e) {
             $this->logger->error('Tmf430Controller->index：' . strval($e));
             $this->viewBuilder()->setTemplate('error');
@@ -440,6 +446,9 @@ class Tmf430Controller extends BaseAspitMasterController
         //承認権限は 権限あり で初期化しておく
         $firstShoninAuthority = '1';
         $finalShoninAuthority = '1';
+
+        $isSVR = $requestData['fcmode'] === FcMode::SVR;
+
         /*--------------------------------------------------------------------------------
          * ■ 処理フェーズのセット
          *--------------------------------------------------------------------------------*/
@@ -925,7 +934,7 @@ class Tmf430Controller extends BaseAspitMasterController
             'chubunruiExistsFlag', 'deliveryPatternExistsFlag', 'kubunData', 'deliveryBumonList', 'honbuDeliveryPatternList', 'shoninRouteData',
             'registerRule', 'tradeSetting', 'kigyoShiiresaki', 'kikakuTrustFlag', 'addDeliveryDisplayFlag', 'resultCode', 'resultMessage',
             'errorDeliveryPatternList', 'multiGyoshaKigyoShokuzaiData', 'rejectedReasonTemplateList', 'autoKigyoShokuzaiCode', 'errorMessage',
-            'firstShoninAuthority', 'finalShoninAuthority', 'deliveryBumonTabVisibleFlag'));
+            'firstShoninAuthority', 'finalShoninAuthority', 'deliveryBumonTabVisibleFlag', 'isSVR'));
     }
 
     /**

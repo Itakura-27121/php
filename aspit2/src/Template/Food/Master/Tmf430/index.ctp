@@ -32,10 +32,12 @@ use App\View\AspitFoodView;
  * @var string        $tmf910Url
  * @var string        $tmfk00Url
  * @var string        $tmfk20Url
+ * @var bool          $isSVR
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 23.4.24  V2A9-98    食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
+ * @version  Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 //ｶﾅ自動入力
@@ -56,7 +58,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <li id="commandHandlingSetting"
     class="text-button command-button display-none"><?= lfToBr("食材使用可否\n取扱終了設定") ?></li>
 <li id="commandShiiresaki" class="text-button command-button display-none"><?= lfToBr("食材仕入先\n設定") ?></li>
-<?php if ($this->isPc()): ?>
+<?php if ($this->isPc() && !$isSVR): ?>
     <li id="commandRegister" class="text-button command-button display-none"><?= lfToBr("商品情報\n登録") ?></li>
     <li id="commandShowItemInfo" class="text-button command-button display-none"><?= lfToBr("商品情報\n表示") ?></li>
 <?php endif; ?>
