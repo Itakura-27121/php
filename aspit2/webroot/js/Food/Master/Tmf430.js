@@ -1261,7 +1261,7 @@ function asInitializeItem() {
             return {"excludeSelf": "0"};
         };
         var daibunruiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var defaultValue = $("#initialDaibunruiCode").val();
             return {
                 "kigyoCode": kigyoCode,
@@ -1270,7 +1270,7 @@ function asInitializeItem() {
             };
         };
         var chubunruiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var daibunruiCode = $("#daibunruiCode").val();
             var defaultValue = $("#initialChubunruiCode").val();
             return {
@@ -1281,7 +1281,7 @@ function asInitializeItem() {
             };
         };
         var shiiresakiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var defaultValue = $("#initialShiiresakiCode").val();
             return {
                 "kigyoCode": kigyoCode,
@@ -1292,7 +1292,7 @@ function asInitializeItem() {
             };
         };
         var deliveryPatternCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var shiiresakiCode = $("#shiiresakiCode").val();
             var defaultValue = $("#initialDeliveryPatternCode").val();
             return {
@@ -1303,7 +1303,7 @@ function asInitializeItem() {
             };
         };
         var shoninRouteCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var shiiresakiCode = $("#shiiresakiCode").val();
             return {
                 "kigyoCode": kigyoCode,
@@ -1322,8 +1322,8 @@ function asInitializeItem() {
         var honbuHacchuUnitCriteriaFactory = unitCriteriaFunction;
         var zaikoUnitCriteriaFactory = unitCriteriaFunction;
         //Deferredインタフェース
-        if ($("#kigyoName").prop("tagName") === "SELECT") {
-            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyoName", "code", "name", kigyoCriteriaFactory, "0", false, [{
+        if ($("#kigyo").prop("tagName") === "SELECT") {
+            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
                 value: "0",
                 text: "企業を選択してください"
             }]);
@@ -1363,7 +1363,7 @@ function asInitializeItem() {
         /*--------------------
          * 検索レイヤ表示用
          */
-        aspit.addSearchLayer("kigyo", "#kigyoSearch", 1, "#kigyoName", "code", "name", kigyoCriteriaFactory);
+        aspit.addSearchLayer("kigyo", "#kigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
         aspit.addSearchLayer("daibunrui", "#daibunruiSearch", 1, "#daibunruiCode", "code", "name", daibunruiCriteriaFactory);
         aspit.addSearchLayer("chubunrui", "#chubunruiSearch", 1, "#chubunruiCode", "code", "name", chubunruiCriteriaFactory);
         aspit.addSearchLayer("shiiresaki", "#shiiresakiSearch", 1, "#shiiresakiCode", "code", "name", shiiresakiCriteriaFactory);
@@ -1378,7 +1378,7 @@ function asInitializeItem() {
         aspit.addSearchLayer("unit", "#honbuHacchuUnitSearch", 1, "#honbuHacchuUnit", "code", "name", honbuHacchuUnitCriteriaFactory);
         aspit.addSearchLayer("unit", "#zaikoUnitSearch", 1, "#zaikoUnit", "code", "name", zaikoUnitCriteriaFactory);
         //入力フェーズの場合、セレクトボックス初期化処理→完了後、各初期処理
-        $("#kigyoName,#daibunruiCode, #chubunruiCode, #deliveryPatternCodeInput, #shoninRouteCodeInput").empty();
+        $("#kigyo,#daibunruiCode, #chubunruiCode, #deliveryPatternCodeInput, #shoninRouteCodeInput").empty();
         //企業名称→
         //大分類→中分類→中分類の初期値選択
         //仕入先→配送ﾊﾟﾀｰﾝ
@@ -1489,8 +1489,8 @@ function asInitializeItem_success() {
     if ($shiiresakiCode.val() !== "0") {
         $shiiresakiCode.trigger("change");
     }
-    $(document).on("change", "#kigyoName", function () {
-        let selectCode = IS_SVR ? $("#kigyoName").val() : $("#kigyoCode").val();
+    $(document).on("change", "#kigyo", function () {
+        let selectCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
         } else {

@@ -210,7 +210,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //originalShoriMode を保持しておく（引継値がある場合はそちら優先）
         $requestData += ['originalShoriMode' => $requestData['hidShoriMode']];
 
-        $isSVR = $requestData['fcmode'] === FcMode::SVR;
+        $isSVR = $this->getFCMode() === FcMode::SVR;
 
         /*--------------------------------------------------------------------------------
          * ■ 処理フェーズのセット
@@ -447,7 +447,7 @@ class Tmf430Controller extends BaseAspitMasterController
         $firstShoninAuthority = '1';
         $finalShoninAuthority = '1';
 
-        $isSVR = $requestData['fcmode'] === FcMode::SVR;
+        $isSVR = $this->getFCMode() === FcMode::SVR;
 
         /*--------------------------------------------------------------------------------
          * ■ 処理フェーズのセット

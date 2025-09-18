@@ -379,7 +379,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                         </td>
                         <td class="cell-criteria-field" colspan="2">
-                            <select name="kigyoName" id="kigyoName" class="width-select"></select>
+                            <select name="kigyo" id="kigyo" class="width-select"></select>
                             <span class="form-input-information">登録先の企業を選択します。</span>
                         </td>
                     <?php else: ?>
