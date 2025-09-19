@@ -1253,12 +1253,23 @@ function asInitializeItem() {
     newChangePriceBeginDate.setWeekName();
 
     if (xShoriPhase === "1") {
+
+        let defaultValue = $("#initialKigyoCode").val();
+        if (defaultValue !== "0") {
+            $("#selectKigyoCode").text(defaultValue);
+        } else {
+            $("#selectKigyoCode").text("");
+        }
+
         /*--------------------
          * セレクトボックスDeferredインタフェース作成
          */
         //criteriaFactory
         const kigyoCriteriaFactory = function () {
-            return {"excludeSelf": "0"};
+            let defaultValue = $("#initialKigyoCode").val();
+            return {
+                "defaultValue": defaultValue
+            };
         };
         var daibunruiCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
@@ -1489,8 +1500,11 @@ function asInitializeItem_success() {
     if ($shiiresakiCode.val() !== "0") {
         $shiiresakiCode.trigger("change");
     }
+    /*--------------------
+    * セレクトボックス連動設定
+    */
     $(document).on("change", "#kigyo", function () {
-        let selectCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+        let selectCode = $("#kigyo").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
         } else {
@@ -2678,7 +2692,10 @@ function asUpdateOtherTabInformation() {
             //新規でなければhidden値からセット
             $("#shokuzaiCode_deliveryView, #shokuzaiCode_recipeView").html($("#kigyoShokuzaiCode").val());
         }
-        $("#shokuzaiName_deliveryView, #shokuzaiName_recipeView").html($("#kigyoShokuzaiName").val());
+        $("#kigyoCode_deliveryView, #kigyoCode_recipeView").html($("#selectKigyoCode").text());
+        let kigyoCode = $("#kigyo").val();
+        let kigyoName = (kigyoCode !== "0") ? $("#kigyo option:selected").text() : "";
+        $("#kigyoName_deliveryView, #kigyoName_recipeView").html(kigyoName);
         $("#shokuzaiKana_deliveryView, #shokuzaiKana_recipeView").html($("#kigyoShokuzaiKana").val());
         $("#hanseihinKubun_deliveryView, #hanseihinKubun_recipeView").html(isHanseihin ? "半製品" : "食材");
         $("#tankaUnit_deliveryView, #tankaUnit_recipeView").html(textTankaUnit);

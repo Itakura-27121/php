@@ -233,7 +233,7 @@ class Tmf480Controller extends BaseAspitMasterController
         $timeList['0_START'] = microtime(true);
         try {
             // 表示制御用の設定リスト取得
-            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki'], (string)$meisaiFormData['kigyo'], $isSVR);
+            $settingList = $dao->selectDisplaySetting('view', $meisaiFormData['shiiresaki'], $meisaiFormData['kigyo'], $isSVR);
             if ($isSVR) {
                 if ($meisaiFormData['kigyo'] === '0') {
                     $mergingList = [
@@ -356,7 +356,7 @@ class Tmf480Controller extends BaseAspitMasterController
         return [
             'createDateTime'        => '',
             'pageLimit'             => self::PAGE_LIMIT_DEFAULT,
-            'kigyo'                 => 0,
+            'kigyo'                 => '0',
             'shiiresaki'            => 0,
             'daibunrui'             => 0,
             'chubunrui'             => 0,
@@ -452,7 +452,7 @@ class Tmf480Controller extends BaseAspitMasterController
                 $isSVR = $requestData['isSVR'] === '1';
 
                 // 表示制御用の設定リスト取得
-                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki'], (string)$requestData['kigyo'], $isSVR);
+                $settingList = $dao->selectDisplaySetting('download', $requestData['shiiresaki'], $requestData['kigyo'], $isSVR);
                 if ($isSVR) {
                     if ($requestData['kigyo'] === '0') {
                         $mergingList = [

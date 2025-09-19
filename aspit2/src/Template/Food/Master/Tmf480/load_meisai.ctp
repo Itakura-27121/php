@@ -89,6 +89,7 @@ $fixedHead = 'rows: 1; cols: ' . $fixedCols . '; body-header-id:commandContainer
             <?php foreach ($pagingData->data as $key => $row): ?>
                 <div id="link-parameter-<?= $key; ?>">
                     <?= $this->AspitFood->hidden('', ['class' => 'kigyoShokuzaiCode', 'value' => $row['企業食材CD']]); ?>
+                    <?= $this->AspitFood->hidden('', ['class' => 'kigyoCode', 'value' => $row['企業CD']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'shiiresakiCode', 'value' => $row['業者CD']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'gyoshaShokuzaiCode', 'value' => $row['業者食材CD']]); ?>
                     <?= $this->AspitFood->hidden('', ['class' => 'shokuzaiId', 'value' => $row['食材ID']]); ?>

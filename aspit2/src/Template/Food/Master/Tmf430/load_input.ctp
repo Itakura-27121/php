@@ -169,6 +169,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('kigyoShiiresaki', ['value' => json_encode($kigyoShiiresaki)]) ?>
 <?= $this->AspitFood->hidden('kikakuTrustFlag', ['value' => $kikakuTrustFlag]) ?>
 <?= $this->AspitFood->hidden('addDeliveryDisplayFlag', ['value' => $addDeliveryDisplayFlag]) ?>
+<?= $this->AspitFood->hidden('initialKigyoCode', ['value' => $requestData['hidKigyoCd']]) ?>
 <?= $this->AspitFood->hidden('initialDaibunruiCode', ['value' => $shokuzaiData['企業食材']['daibunruiCode']]) ?>
 <?= $this->AspitFood->hidden('initialChubunruiCode', ['value' => $shokuzaiData['企業食材']['chubunruiCode']]) ?>
 <?= $this->AspitFood->hidden('initialShiiresakiCode', ['value' => $shokuzaiData['企業食材']['shiiresakiCode'] ? $shokuzaiData['企業食材']['shiiresakiCode'] : $requestData['hidShiiresakiCd']]) ?>
@@ -2295,6 +2296,24 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
         <div id="criteriaTabContent_recipe"
              class="criteria-tab-content display-none <?= $this->isTablet() ? 'min-height-for-tablet' : '' ?>">
             <table id="summaryTable_recipe" class="criteria-table summary">
+                <?php if ($isSVR): ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <span id="kigyoCode_recipeView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <label>企業名称</label>
+                        </td>
+                        <td class="cell-criteria-field">
+                            <span id="kigyoName_recipeView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>企業食材コード</label>
@@ -2501,6 +2520,24 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
         <div id="criteriaTabContent_delivery"
              class="criteria-tab-content display-none <?= $this->isTablet() ? 'min-height-for-tablet' : '' ?>">
             <table id="summaryTable_delivery" class="criteria-table summary">
+                <?php if ($isSVR): ?>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <span id="kigyoCode_deliveryView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="criteria-cell-label">
+                            <label>企業名称</label>
+                        </td>
+                        <td class="cell-criteria-field">
+                            <span id="kigyoName_deliveryView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
+                        </td>
+                    </tr>
+                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>企業食材コード</label>
