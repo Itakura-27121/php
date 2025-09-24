@@ -342,6 +342,7 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?= $this->AspitFood->hidden('hidFcmode', ['name' => 'fcmode', 'value' => $fcmode]) ?>
 <input type="hidden" name="hidShoriMode" value="4">
 <input type="hidden" name="hidKigyoShokuzaiCd" value="">
+<input type="hidden" name="hidKigyoCd" value="0">
 <input type="hidden" name="hidShiiresakiCd" value="0">
 <input type="hidden" name="hidGyoshaShokuzaiCd" value="">
 <input type="hidden" name="hidShokuzaiId" value="0">

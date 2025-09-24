@@ -38,6 +38,7 @@
  * @typedef {Object} openTmf430Form
  * @property {Object} hidShoriMode
  * @property {Object} hidKigyoShokuzaiCd
+ * @property {Object} hidKigyoCd
  * @property {Object} hidShiiresakiCd
  * @property {Object} hidGyoshaShokuzaiCd
  * @property {Object} hidShokuzaiId
@@ -593,6 +594,7 @@ function openWindowTmf430(obj) {
         //新規登録：処理モード＝10
         openTmf430Form.hidShoriMode.value = 10;
         openTmf430Form.hidKigyoShokuzaiCd.value = "";
+        openTmf430Form.hidKigyoCd.value = $("#kigyo").val();
         openTmf430Form.hidShiiresakiCd.value = $("#shiiresaki").val();
         openTmf430Form.hidGyoshaShokuzaiCd.value = "";
         openTmf430Form.hidShokuzaiId.value = 0;
