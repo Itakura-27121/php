@@ -331,6 +331,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_ADD_HAISOU_PATTERN', 'tmf430', 'loadLayerAddDeliveryPattern');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FILE_UPLOAD', 'FileUpload', 'index');
             $this->addJsUrlParameter('URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE', 'tmf430', 'getRuleAndAutoKigyoShokuzaiCode');
+            $this->addJsUrlParameter('URL_GET_KIGYO_INFO', 'tmf430', 'getOnChangeKigyo');
             $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
             $this->addJsStringParameter('HIDE_COMMAND_CONFIRM_SETTING', $requestData['hideCommandConfirmSetting']);
             $this->addJsStringParameter('MIN_YEAR', $minYear);
@@ -853,7 +854,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 $deliveryBumonList += [9999 => '配送部門（店舗指定）'];
                 $deliveryBumonTabVisibleFlag = count($deliveryBumonList) > 2;
                 //本部配送パターンの取得
-                $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false);
+                $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $requestData['hidKigyoCd'], $isSVR);
             }
             /*--------------------------------------------------------------------------------
              * ■ 各種HTML要素出力用の値、配列生成
@@ -1585,7 +1586,9 @@ class Tmf430Controller extends BaseAspitMasterController
                 'shiiresakiCode'              => '0',
                 'mainDeliveryPatternCode'     => '0',
                 'selectedDeliveryPatternCode' => '',
+                'isSVR'                       => ''
             ];
+        $isSVR = boolval($requestData['isSVR']);
         $selectedDeliveryPatternCodeList = [];
         if ($requestData['selectedDeliveryPatternCode'] !== '') {
             $selectedDeliveryPatternCodeList = explode(',', $requestData['selectedDeliveryPatternCode']);
@@ -1606,7 +1609,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 case 'honbuDeliveryPattern':
                     //本部配送パターン
                     $tmf430Dao = new Tmf430Dao($this);
-                    $resultList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(true);
+                    $resultList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(true, $requestData['kigyoCode'], $isSVR);
             }
             //基本配送は不要
             unset($resultList[0]);
@@ -2169,6 +2172,24 @@ class Tmf430Controller extends BaseAspitMasterController
     function beforeRender(Event $event)
     {
         return parent::beforeRender($event);
+    }
+
+    public
+    function getOnChangeKigyo()
+    {
+        $kigyoCode = $this->request->getData('kigyoCode');
+        $resultCode = CODE_SUCCESSFUL;
+        try {
+            $tmf430Dao = new Tmf430Dao();
+            $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf430Controller->getOnChangeKigyo：失敗：' . strval($e));
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('honbuDeliveryPatternList'));
     }
 
 //region 画面の仕様に合わせて実装が必要な３メソッド

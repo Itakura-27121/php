@@ -28,6 +28,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
+ * @version  Rev 25.10.3  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -1479,11 +1480,13 @@ SQL;
     /**
      * 配送部門追加配送パターンの取得（セレクトボックス生成用）
      *
-     * @param bool $layerFlag 追加配送パターンレイヤからの呼び出し時 true
+     * @param bool   $layerFlag 追加配送パターンレイヤからの呼び出し時 true
+     * @param string $kigyoCode 企業CD
+     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag): array
+    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag, string $kigyoCode = '', bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1496,7 +1499,11 @@ SELECT DISTINCT
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         if ($layerFlag) {
             $return = [0 => ['code' => '0', 'name' => '基本配送']];
             return array_merge($return, $stmt->selectArrayData());

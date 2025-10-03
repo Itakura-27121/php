@@ -8,6 +8,7 @@
 /*global URL_LOAD_LAYER_ADD_HAISOU_PATTERN: false */
 /*global URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE: false */
 /*global URL_BLANK: false */
+/*global URL_GET_KIGYO_INFO: false */
 /*global EXISTS_M_KIGYO_SHOKUZAI: false */
 /*global HIDE_COMMAND_CONFIRM_SETTING: false */
 /*global MIN_YEAR: false */
@@ -103,6 +104,7 @@ var dfd_chubunrui;
 var dfd_shiiresaki;
 var dfd_deliveryPattern;
 var dfd_shoninRoute;
+let dfd_tenpo;
 //仕入先ごとのマスタ設定
 var registerRule;
 var tradeSetting;
@@ -1322,6 +1324,13 @@ function asInitializeItem() {
                 "masterDefault": "code"
             };
         };
+        let tenpoCriteriaFactory = function () {
+            let kigyoCode = $("#kigyo").val();
+            return {
+                "kigyoCode": kigyoCode,
+                "tenpoKubun": 4
+            };
+        };
         var unitCriteriaFunction = function () {
             return {};
         };
@@ -1371,6 +1380,11 @@ function asInitializeItem() {
         } else {
             dfd_shoninRoute = aspit.createDummyDeferred();
         }
+        if ($("#kigyo").length) {
+            dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, []);
+        } else {
+            dfd_tenpo = aspit.createDummyDeferred();
+        }
         /*--------------------
          * 検索レイヤ表示用
          */
@@ -1395,7 +1409,7 @@ function asInitializeItem() {
         //仕入先→配送ﾊﾟﾀｰﾝ
         //        食材承認ルート
         //        マスタデータの取得、表示制御
-        dfd_kigyo().then(function () {
+        dfd_kigyo().then(dfd_tenpo).then(function () {
             jQuery.when(dfd_daibunrui().then(dfd_chubunrui),
                 dfd_shiiresaki().then(function () {
                     return jQuery.when(dfd_deliveryPattern(), dfd_shoninRoute(), dfdGetMasterData(true));
@@ -1409,6 +1423,9 @@ function asInitializeItem() {
                     //表示制御
                     asInitializeItem_success();
                     asDisplayAutoNumberErrorMessage();
+                    if (IS_SVR) {
+                        getOnChangeKigyo();
+                    }
                     aspit.closeLoadingWait();
                 });
         });
@@ -1504,6 +1521,7 @@ function asInitializeItem_success() {
     * セレクトボックス連動設定
     */
     $(document).on("change", "#kigyo", function () {
+        getOnChangeKigyo();
         let selectCode = $("#kigyo").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
@@ -4283,7 +4301,9 @@ function asOnClick_loadLayerAddDeliveryPattern(vType) {
     //レイヤ表示
     var xMergeData = [
         {"name": "deliveryPatternType", "value": vType},
-        {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()}
+        {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()},
+        {"name": "kigyoCode", "value": $("#kigyo").val()},
+        {"name": "isSVR", "value": IS_SVR}
     ];
     switch (vType) {
         case "deliveryPattern":
@@ -4387,6 +4407,78 @@ function asSetAddDeliveryPatternCode() {
     }
     //メッセージ表示
     aspit.closeLayer(1);
+}
+
+/**
+ * 配送部門情報タブの有効化無効化制御
+ *
+ */
+function getOnChangeKigyo() {
+    //処理待ち画像表示
+    aspit.openLoadingWait();
+
+    let kigyoCode = $("#kigyo").val();
+    if (kigyoCode === "0") {
+        $("#criteriaTab_delivery").addClass("disabled");
+    } else {
+        dfd_tenpo()
+            .done(function () {
+                let tenpoOptions = $("#tenpo option");
+                let optionCount = $("#tenpo option").length;
+                let hasData = optionCount > 0;
+                if (!hasData) {
+                    $("#criteriaTab_delivery").addClass("disabled");
+                } else {
+                    $("#criteriaTab_delivery").removeClass("disabled");
+                    let deliveryBumonSelect = $("select[name='deliveryBumonCode']");
+                    deliveryBumonSelect.empty();
+
+                    deliveryBumonSelect.append("<option value=0>選択無し</option>");
+                    tenpoOptions.each(function () {
+                        let option = $(this).clone();
+                        deliveryBumonSelect.append(option);
+                    });
+                    deliveryBumonSelect.append("<option value=9999>配送部門（店舗指定）</option>");
+                }
+            })
+            .fail(() => asShowMainMessage(CODE_DB_ERROR))
+            .always(aspit.closeLoadingWait);
+    }
+
+    const xMergeData = [{"name": "kigyoCode", "value": kigyoCode}];
+    const xData = aspit.getFormData(null, xMergeData, null);
+    //Ajax呼び出し
+    aspit.ajaxJSON({
+        name: "getOnChangeKigyo"
+        , url: URL_GET_KIGYO_INFO
+        , data: xData
+        , success: function (json) {
+            updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
+        }
+        , error: function () {
+            //Ajaxエラー
+            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+        }
+        , complete: function () {
+            //処理待ち画像非表示化
+            aspit.closeLoadingWait();
+        }
+    });
+}
+
+/**
+ * 配送部門情報タブの配送パターンセレクトボックスの表示制御
+ *
+ */
+function updateDeliveryPatternSelect(honbuDeliveryPatternList) {
+    let $honbuDeliveryPatternSelect = $("select[name='honbuDeliveryPatternCode']");
+    $honbuDeliveryPatternSelect.empty();
+    $.each(honbuDeliveryPatternList, function (code, name) {
+        $select.append($("<option>", {
+            value: code,
+            text: name
+        }));
+    });
 }
 
 //endregion

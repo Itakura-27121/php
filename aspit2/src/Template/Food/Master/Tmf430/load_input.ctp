@@ -313,7 +313,9 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <div id="criteriaTab_base" class="criteria-tab-item criteria-tab-item-on">基本情報</div>
             <div id="criteriaTab_recipe" class="criteria-tab-item criteria-tab-item-off">レシピ情報</div>
             <?php if ($deliveryBumonTabVisibleFlag): ?>
-                <div id="criteriaTab_delivery" class="criteria-tab-item criteria-tab-item-off">配送部門情報</div>
+                <div id="criteriaTab_delivery" class="criteria-tab-item criteria-tab-item-off">
+                    配送部門情報
+                </div>
             <?php endif; ?>
             <div class="criteria-tab-after"></div>
         </div>
@@ -392,6 +394,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <?php endif; ?>
                 </tr>
             <?php endif; ?>
+            <select id="tenpo" style="display: none;"></select>
             <tr>
                 <td class="criteria-cell-label">
                     <label>企業食材コード</label>
