@@ -439,3 +439,11 @@ table.criteria-table.criteria-table-unit-price .price_header {
     color: #333333;
     background-color: #fbc4c1;
 }
+
+
+.criteria-tab-item.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    cursor: not-allowed;
+    background-color: #e0e0e0;
+}
