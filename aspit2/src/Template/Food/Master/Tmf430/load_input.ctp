@@ -394,7 +394,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <?php endif; ?>
                 </tr>
             <?php endif; ?>
-            <select id="tenpo" style="display: none;"></select>
+            <select id="tenpo" class="display-none"></select>
             <tr>
                 <td class="criteria-cell-label">
                     <label>企業食材コード</label>

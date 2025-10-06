@@ -331,7 +331,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_ADD_HAISOU_PATTERN', 'tmf430', 'loadLayerAddDeliveryPattern');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FILE_UPLOAD', 'FileUpload', 'index');
             $this->addJsUrlParameter('URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE', 'tmf430', 'getRuleAndAutoKigyoShokuzaiCode');
-            $this->addJsUrlParameter('URL_GET_KIGYO_INFO', 'tmf430', 'getOnChangeKigyo');
+            $this->addJsUrlParameter('URL_GET_KIGYO_INFO', 'tmf430', 'getKigyoInfo');
             $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
             $this->addJsStringParameter('HIDE_COMMAND_CONFIRM_SETTING', $requestData['hideCommandConfirmSetting']);
             $this->addJsStringParameter('MIN_YEAR', $minYear);
@@ -2163,20 +2163,16 @@ class Tmf430Controller extends BaseAspitMasterController
     }
 
     /**
-     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     * 配送部門情報タブの有効化無効化制御。
      *
-     * @param Event $event The beforeRender event.
-     * @return Response|null
+     * URL:/ASPIT_BASE/food/master/tmf430/getKigyoInfo で呼ばれる。
      */
     public
-    function beforeRender(Event $event)
+    function getKigyoInfo()
     {
-        return parent::beforeRender($event);
-    }
+        $this->logger->operation('配送部門情報タブの有効化無効化');
+        $this->logger->debug('Tmf430Controller->getKigyoInfo：配送部門情報タブの有効化無効化制御');
 
-    public
-    function getOnChangeKigyo()
-    {
         $kigyoCode = $this->request->getData('kigyoCode');
         $resultCode = CODE_SUCCESSFUL;
         try {
@@ -2190,6 +2186,18 @@ class Tmf430Controller extends BaseAspitMasterController
         $this->response->type('json');
         //結果返却
         $this->set(compact('honbuDeliveryPatternList'));
+    }
+
+    /**
+     * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
+     *
+     * @param Event $event The beforeRender event.
+     * @return Response|null
+     */
+    public
+    function beforeRender(Event $event)
+    {
+        return parent::beforeRender($event);
     }
 
 //region 画面の仕様に合わせて実装が必要な３メソッド

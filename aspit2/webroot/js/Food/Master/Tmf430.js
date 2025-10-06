@@ -4417,7 +4417,7 @@ function getOnChangeKigyo() {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    let kigyoCode = $("#kigyo").val();
+    const kigyoCode = $("#kigyo").val();
     if (kigyoCode === "0") {
         $("#criteriaTab_delivery").addClass("disabled");
     } else {
@@ -4471,7 +4471,7 @@ function getOnChangeKigyo() {
  *
  */
 function updateDeliveryPatternSelect(honbuDeliveryPatternList) {
-    let $honbuDeliveryPatternSelect = $("select[name='honbuDeliveryPatternCode']");
+    const $honbuDeliveryPatternSelect = $("select[name='honbuDeliveryPatternCode']");
     $honbuDeliveryPatternSelect.empty();
     $.each(honbuDeliveryPatternList, function (code, name) {
         $select.append($("<option>", {
