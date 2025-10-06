@@ -2637,7 +2637,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         <?= $this->AspitFood->hidden('honbuDeliveryPatternName', ['value' => '']) ?>
                     </td>
                 </tr>
-                <?php if (count($honbuDeliveryPatternList) > 1): ?>
+                <?php if (count($honbuDeliveryPatternList) > 1 || $isSVR): ?>
                     <tr>
                         <td class="criteria-cell-label criteria-label-indent">
                             <label>追加配送パターン</label>

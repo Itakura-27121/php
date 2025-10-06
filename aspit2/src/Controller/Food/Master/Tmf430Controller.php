@@ -1584,11 +1584,13 @@ class Tmf430Controller extends BaseAspitMasterController
             + [
                 'deliveryPatternType'         => '',
                 'shiiresakiCode'              => '0',
+                'kigyoCode'                   => $this->getAspitSession()->workComCode(),
                 'mainDeliveryPatternCode'     => '0',
                 'selectedDeliveryPatternCode' => '',
                 'isSVR'                       => ''
             ];
-        $isSVR = boolval($requestData['isSVR']);
+        $isSVR = filter_var($requestData['isSVR'], FILTER_VALIDATE_BOOLEAN);
+
         $selectedDeliveryPatternCodeList = [];
         if ($requestData['selectedDeliveryPatternCode'] !== '') {
             $selectedDeliveryPatternCodeList = explode(',', $requestData['selectedDeliveryPatternCode']);
@@ -2177,10 +2179,10 @@ class Tmf430Controller extends BaseAspitMasterController
         $kigyoCode = $this->request->getData('kigyoCode');
         $resultCode = CODE_SUCCESSFUL;
         try {
-            $tmf430Dao = new Tmf430Dao();
+            $tmf430Dao = new Tmf430Dao($this);
             $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf430Controller->getKigyoInfo：配送部門情報タブの有効化無効化制御失敗：' . $e);
+            $this->logger->error('Tmf430Controller->getKigyoInfo：指定企業の情報返却失敗：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
         //返却形式をJSON指定

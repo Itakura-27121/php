@@ -1409,7 +1409,7 @@ function asInitializeItem() {
         //仕入先→配送ﾊﾟﾀｰﾝ
         //        食材承認ルート
         //        マスタデータの取得、表示制御
-        dfd_kigyo().then(dfd_tenpo).then(function () {
+        dfd_kigyo().then(function () {
             jQuery.when(dfd_daibunrui().then(dfd_chubunrui),
                 dfd_shiiresaki().then(function () {
                     return jQuery.when(dfd_deliveryPattern(), dfd_shoninRoute(), dfdGetMasterData(true));
@@ -4417,33 +4417,34 @@ function getOnChangeKigyo() {
     //処理待ち画像表示
     aspit.openLoadingWait();
 
-    const kigyoCode = $("#kigyo").val();
-    if (kigyoCode === "0") {
-        $("#criteriaTab_delivery").addClass("disabled");
-    } else {
-        dfd_tenpo()
-            .done(function () {
-                let tenpoOptions = $("#tenpo option");
-                let optionCount = $("#tenpo option").length;
-                let hasData = optionCount > 0;
-                if (!hasData) {
-                    $("#criteriaTab_delivery").addClass("disabled");
-                } else {
-                    $("#criteriaTab_delivery").removeClass("disabled");
-                    let deliveryBumonSelect = $("select[name='deliveryBumonCode']");
-                    deliveryBumonSelect.empty();
+    //配送部門情報タブ内項目を非活性化
+    changeDeliveryBumon(false);
 
-                    deliveryBumonSelect.append("<option value=0>選択無し</option>");
-                    tenpoOptions.each(function () {
-                        let option = $(this).clone();
-                        deliveryBumonSelect.append(option);
-                    });
-                    deliveryBumonSelect.append("<option value=9999>配送部門（店舗指定）</option>");
-                }
-            })
-            .fail(() => asShowMainMessage(CODE_DB_ERROR))
-            .always(aspit.closeLoadingWait);
+    const kigyoCode = $("#kigyo").val();
+    //配送部門情報タブの無効化
+    $("#criteriaTab_delivery").addClass("disabled");
+    if (kigyoCode === "0") {
+        return;
     }
+    dfd_tenpo()
+        .done(function () {
+            let tenpoOptions = $("#tenpo option");
+            let optionCount = $("#tenpo option").length;
+
+            if (optionCount > 0) {
+                //企業に配送部門が存在する場合、配送部門情報タブを有効化
+                $("#criteriaTab_delivery").removeClass("disabled");
+                let deliveryBumonSelect = $("select[name='deliveryBumonCode']");
+                deliveryBumonSelect.empty();
+
+                deliveryBumonSelect.append("<option value=0>選択無し</option>");
+                tenpoOptions.each(function () {
+                    let option = $(this).clone();
+                    deliveryBumonSelect.append(option);
+                });
+                deliveryBumonSelect.append("<option value=9999>配送部門（店舗指定）</option>");
+            }
+        });
 
     const xMergeData = [{"name": "kigyoCode", "value": kigyoCode}];
     const xData = aspit.getFormData(null, xMergeData, null);
@@ -4453,7 +4454,19 @@ function getOnChangeKigyo() {
         , url: URL_GET_KIGYO_INFO
         , data: xData
         , success: function (json) {
-            updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
+            switch (json.resultCode) {
+                case CODE_SUCCESSFUL:
+                    updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
+                    break;
+                case CODE_SQL_TIMEOUT:
+                    asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
+                    aspit.closeLoadingWait();
+                    break;
+                default: //CODE_DB_ERROR
+                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                    aspit.closeLoadingWait();
+                    break;
+            }
         }
         , error: function () {
             //Ajaxエラー
@@ -4474,7 +4487,7 @@ function updateDeliveryPatternSelect(honbuDeliveryPatternList) {
     const $honbuDeliveryPatternSelect = $("select[name='honbuDeliveryPatternCode']");
     $honbuDeliveryPatternSelect.empty();
     $.each(honbuDeliveryPatternList, function (code, name) {
-        $select.append($("<option>", {
+        $honbuDeliveryPatternSelect.append($("<option>", {
             value: code,
             text: name
         }));
