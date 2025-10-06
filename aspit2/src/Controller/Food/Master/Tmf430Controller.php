@@ -2179,13 +2179,13 @@ class Tmf430Controller extends BaseAspitMasterController
             $tmf430Dao = new Tmf430Dao();
             $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
         } catch (AspitException $e) {
-            $this->logger->error('Tmf430Controller->getOnChangeKigyo：失敗：' . strval($e));
+            $this->logger->error('Tmf430Controller->getKigyoInfo：配送部門情報タブの有効化無効化制御失敗：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
         }
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('honbuDeliveryPatternList'));
+        $this->set(compact('resultCode', 'honbuDeliveryPatternList'));
     }
 
     /**
