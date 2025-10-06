@@ -2163,15 +2163,16 @@ class Tmf430Controller extends BaseAspitMasterController
     }
 
     /**
-     * 配送部門情報タブの有効化無効化制御。
+     * SVRユーザの場合に、指定企業の情報を返却する。
      *
      * URL:/ASPIT_BASE/food/master/tmf430/getKigyoInfo で呼ばれる。
+     * 画面側ではこの情報を元に、配送部門情報タブの有効化無効化制御を行う。
      */
     public
     function getKigyoInfo()
     {
-        $this->logger->operation('配送部門情報タブの有効化無効化');
-        $this->logger->debug('Tmf430Controller->getKigyoInfo：配送部門情報タブの有効化無効化制御');
+        $this->logger->operation('指定企業の情報返却');
+        $this->logger->debug('Tmf430Controller->getKigyoInfo：指定企業の情報返却');
 
         $kigyoCode = $this->request->getData('kigyoCode');
         $resultCode = CODE_SUCCESSFUL;
