@@ -331,7 +331,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_ADD_HAISOU_PATTERN', 'tmf430', 'loadLayerAddDeliveryPattern');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FILE_UPLOAD', 'FileUpload', 'index');
             $this->addJsUrlParameter('URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE', 'tmf430', 'getRuleAndAutoKigyoShokuzaiCode');
-            $this->addJsUrlParameter('URL_GET_KIGYO_INFO', 'tmf430', 'getOnChangeKigyo');
+            $this->addJsUrlParameter('URL_GET_KIGYO_INFO', 'tmf430', 'getKigyoInfo');
             $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
             $this->addJsStringParameter('HIDE_COMMAND_CONFIRM_SETTING', $requestData['hideCommandConfirmSetting']);
             $this->addJsStringParameter('MIN_YEAR', $minYear);
@@ -1584,11 +1584,13 @@ class Tmf430Controller extends BaseAspitMasterController
             + [
                 'deliveryPatternType'         => '',
                 'shiiresakiCode'              => '0',
+                'kigyoCode'                   => $this->getAspitSession()->workComCode(),
                 'mainDeliveryPatternCode'     => '0',
                 'selectedDeliveryPatternCode' => '',
                 'isSVR'                       => ''
             ];
-        $isSVR = boolval($requestData['isSVR']);
+        $isSVR = filter_var($requestData['isSVR'], FILTER_VALIDATE_BOOLEAN);
+
         $selectedDeliveryPatternCodeList = [];
         if ($requestData['selectedDeliveryPatternCode'] !== '') {
             $selectedDeliveryPatternCodeList = explode(',', $requestData['selectedDeliveryPatternCode']);
@@ -2163,6 +2165,33 @@ class Tmf430Controller extends BaseAspitMasterController
     }
 
     /**
+     * SVRユーザの場合に、指定企業の情報を返却する。
+     *
+     * URL:/ASPIT_BASE/food/master/tmf430/getKigyoInfo で呼ばれる。
+     * 画面側ではこの情報を元に、配送部門情報タブの有効化無効化制御を行う。
+     */
+    public
+    function getKigyoInfo()
+    {
+        $this->logger->operation('指定企業の情報返却');
+        $this->logger->debug('Tmf430Controller->getKigyoInfo：指定企業の情報返却');
+
+        $kigyoCode = $this->request->getData('kigyoCode');
+        $resultCode = CODE_SUCCESSFUL;
+        try {
+            $tmf430Dao = new Tmf430Dao($this);
+            $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
+        } catch (AspitException $e) {
+            $this->logger->error('Tmf430Controller->getKigyoInfo：指定企業の情報返却失敗：' . $e);
+            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
+        }
+        //返却形式をJSON指定
+        $this->response->type('json');
+        //結果返却
+        $this->set(compact('resultCode', 'honbuDeliveryPatternList'));
+    }
+
+    /**
      * コントローラーのアクションロジックの後、ビューが描画される前に発動する Controller.beforeRender イベント中に呼ばれる。
      *
      * @param Event $event The beforeRender event.
@@ -2172,24 +2201,6 @@ class Tmf430Controller extends BaseAspitMasterController
     function beforeRender(Event $event)
     {
         return parent::beforeRender($event);
-    }
-
-    public
-    function getOnChangeKigyo()
-    {
-        $kigyoCode = $this->request->getData('kigyoCode');
-        $resultCode = CODE_SUCCESSFUL;
-        try {
-            $tmf430Dao = new Tmf430Dao();
-            $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
-        } catch (AspitException $e) {
-            $this->logger->error('Tmf430Controller->getOnChangeKigyo：失敗：' . strval($e));
-            $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
-        }
-        //返却形式をJSON指定
-        $this->response->type('json');
-        //結果返却
-        $this->set(compact('honbuDeliveryPatternList'));
     }
 
 //region 画面の仕様に合わせて実装が必要な３メソッド

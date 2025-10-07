@@ -28,7 +28,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
- * @version  Rev 25.10.3  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
+ * @version  Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
