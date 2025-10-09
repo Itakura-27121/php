@@ -292,7 +292,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->deleteSessionCache('');
             $tmf430Dao = new Tmf430Dao($this);
             //企業マスタ（食材毎の考慮で値が書き換わるため、常に再取得）
-            $temp = $tmf430Dao->selectKigyoMasterData();
+            $temp = $tmf430Dao->selectKigyoMasterData($requestData['hidKigyoCd'], $isSVR);
             if ($temp['食材承認ルート設定使用段階'] === '2' && $requestData['hidShoriMode'] === ShoriMode::SHONIN) {
                 //二段階承認を使用する かつ 承認モードである場合、承認ルートの設定を考慮して使用段階を再取得する
                 $temp['食材承認ルート設定使用段階'] = $tmf430Dao->selectShoninRouteData($requestData['hidShokuzaiId']);
@@ -300,11 +300,11 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->saveSessionCache('企業修正', $temp);
             if (!$this->loadSessionCache('発注基本')) {
                 //発注基本
-                $this->saveSessionCache('発注基本', $tmf430Dao->selectDefaultHacchuData());
+                $this->saveSessionCache('発注基本', $tmf430Dao->selectDefaultHacchuData($requestData['hidKigyoCd'], $isSVR));
             }
             if (!$this->loadSessionCache('発注ｺﾝﾄﾛｰﾙ')) {
                 //発注コントロール
-                $this->saveSessionCache('発注ｺﾝﾄﾛｰﾙ', $tmf430Dao->selectHacchuControlData());
+                $this->saveSessionCache('発注ｺﾝﾄﾛｰﾙ', $tmf430Dao->selectHacchuControlData($requestData['hidKigyoCd'], $isSVR));
             }
             if (!$this->loadSessionCache('M_ｺﾝﾄﾛｰﾙ')) {
                 //M_ｺﾝﾄﾛｰﾙ
@@ -523,7 +523,7 @@ class Tmf430Controller extends BaseAspitMasterController
             //仕入先ごとのマスタデータ取得
             $tmf430Dao = new Tmf430Dao($this);
             $shiiresakiCode = key_exists('shiiresakiCode', $requestData) ? $requestData['shiiresakiCode'] : $requestData['hidShiiresakiCd'];
-            $masterData = $this->getMasterDataByShiiresakiCode($requestData['hidShokuzaiId'], $shiiresakiCode);
+            $masterData = $this->getMasterDataByShiiresakiCode($requestData['hidShokuzaiId'], $shiiresakiCode, $requestData['hidKigyoCd'], $isSVR);
             /* @var ShokuzaiRuleMaster $registerRule */
             $registerRule = $masterData['registerRule'];
             $tradeSetting = $masterData['tradeSetting'];
@@ -830,7 +830,7 @@ class Tmf430Controller extends BaseAspitMasterController
              *--------------------------------------------------------------------------------*/
             //棚番データの取得
             $tanabanData = [0 => '棚番を選択してください'];
-            $tanabanData += $tmf430Dao->selectTanabanData();
+            $tanabanData += $tmf430Dao->selectTanabanData($requestData['hidKigyoCd'], $isSVR);
             //単位データの取得
             $selectDao = new SelectboxUnitDao($this);
             $unitData = [-1 => '単位を選択してください'];
@@ -1457,16 +1457,17 @@ class Tmf430Controller extends BaseAspitMasterController
 
         //・引継値の取得
         $requestData = $this->request->getData() + ['shiiresakiCode' => '0'];
+        $isSVR = filter_var($requestData['isSVR'], FILTER_VALIDATE_BOOLEAN);
         try {
             //各種マスタデータ
-            $masterData = $this->getMasterDataByShiiresakiCode($requestData['shokuzaiId'], $requestData['shiiresakiCode']);
+            $masterData = $this->getMasterDataByShiiresakiCode($requestData['shokuzaiId'], $requestData['shiiresakiCode'], $requestData['kigyoCode'], $isSVR);
             $tradeSetting = json_encode($masterData['tradeSetting']);
             $kigyoShiiresaki = json_encode($masterData['kigyoShiiresaki']);
             $kikakuTrustFlag = $masterData['kikakuTrustFlag'];
             $addDeliveryDisplayFlag = $masterData['addDeliveryDisplayFlag'];
             //食材登録ルールマスタと自動付番企業食材CD
             $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $requestData['gyoshaShokuzaiCode']);
+            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($isSVR ? $requestData['kigyoCode'] : $this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $requestData['gyoshaShokuzaiCode']);
             /* @var ShokuzaiRuleMaster $registerRule */
             $registerRule = $ruleAndAutoKigyoShokuzaiCode['shokuzaiRuleMaster'];
             $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzaiCode['autoKigyoShokuzaiCode'];
@@ -1490,16 +1491,18 @@ class Tmf430Controller extends BaseAspitMasterController
      *
      * @param string $shokuzaiId     食材ID
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array 仕入先ごとのマスタ設定データ
      * @throws AspitException DBエラー時
      */
-    private function getMasterDataByShiiresakiCode(string $shokuzaiId, string $shiiresakiCode): array
+    private function getMasterDataByShiiresakiCode(string $shokuzaiId, string $shiiresakiCode, string $kigyoCode, bool $isSVR): array
     {
         $shiiresakiCode = $shiiresakiCode === '' ? '0' : $shiiresakiCode;
         $masterData = [];
         //食材登録ルール
         $ruleMasterDao = new ShokuzaiRuleMasterDao($this);
-        $masterData['registerRule'] = $ruleMasterDao->selectShokuzaiRuleMaster($this->getAspitSession()->workComCode(), $shiiresakiCode);
+        $masterData['registerRule'] = $ruleMasterDao->selectShokuzaiRuleMaster($isSVR ? $kigyoCode : $this->getAspitSession()->workComCode(), $shiiresakiCode);
         //取引設定
         $tmf430Dao = new Tmf430Dao($this);
         $masterData['tradeSetting'] = $tmf430Dao->selectTradeSettingData($shokuzaiId, $shiiresakiCode);
@@ -2180,7 +2183,18 @@ class Tmf430Controller extends BaseAspitMasterController
         $resultCode = CODE_SUCCESSFUL;
         try {
             $tmf430Dao = new Tmf430Dao($this);
+
             $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
+
+            $temp = $tmf430Dao->selectKigyoMasterData($kigyoCode, true);
+            $this->saveSessionCache('企業修正', $temp);
+            $this->saveSessionCache('発注基本', $tmf430Dao->selectDefaultHacchuData($kigyoCode, true));
+            $this->saveSessionCache('発注ｺﾝﾄﾛｰﾙ', $tmf430Dao->selectHacchuControlData($kigyoCode, true));
+            $masterSettingData = $this->loadSessionCache('');
+
+            $tanabanData = [0 => '棚番を選択してください'];
+            $tanabanData += $tmf430Dao->selectTanabanData($kigyoCode, true);
+
         } catch (AspitException $e) {
             $this->logger->error('Tmf430Controller->getKigyoInfo：指定企業の情報返却失敗：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -2188,7 +2202,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'honbuDeliveryPatternList'));
+        $this->set(compact('resultCode', 'honbuDeliveryPatternList', 'tanabanData', 'masterSettingData'));
     }
 
     /**

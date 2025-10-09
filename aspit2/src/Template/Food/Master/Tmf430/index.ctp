@@ -54,13 +54,15 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 
 <?php $this->start('commandListRight'); /*▼▼▼ コマンドリスト（右側）の開始 ▼▼▼*/ ?>
 <!--コマンドリスト（右側）-->
-<li id="commandConfirmSetting" class="text-button command-button display-none"><?= lfToBr("設定状況\n確認") ?></li>
-<li id="commandHandlingSetting"
-    class="text-button command-button display-none"><?= lfToBr("食材使用可否\n取扱終了設定") ?></li>
-<li id="commandShiiresaki" class="text-button command-button display-none"><?= lfToBr("食材仕入先\n設定") ?></li>
-<?php if ($this->isPc() && !$isSVR): ?>
-    <li id="commandRegister" class="text-button command-button display-none"><?= lfToBr("商品情報\n登録") ?></li>
-    <li id="commandShowItemInfo" class="text-button command-button display-none"><?= lfToBr("商品情報\n表示") ?></li>
+<?php if (!isSVR): ?>
+    <li id="commandConfirmSetting" class="text-button command-button display-none"><?= lfToBr("設定状況\n確認") ?></li>
+    <li id="commandHandlingSetting"
+        class="text-button command-button display-none"><?= lfToBr("食材使用可否\n取扱終了設定") ?></li>
+    <li id="commandShiiresaki" class="text-button command-button display-none"><?= lfToBr("食材仕入先\n設定") ?></li>
+    <?php if ($this->isPc()): ?>
+        <li id="commandRegister" class="text-button command-button display-none"><?= lfToBr("商品情報\n登録") ?></li>
+        <li id="commandShowItemInfo" class="text-button command-button display-none"><?= lfToBr("商品情報\n表示") ?></li>
+    <?php endif; ?>
 <?php endif; ?>
 <li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandConfirmCancelDelete" class="text-button command-button display-none"><?= lfToBr("削除予定\n解除確認") ?></li>

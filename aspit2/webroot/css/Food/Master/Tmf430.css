@@ -442,7 +442,7 @@ table.criteria-table.criteria-table-unit-price .price_header {
 }
 
 
-.criteria-tab-item.disabled {
+.disabled {
     pointer-events: none;
     opacity: 0.5;
     cursor: not-allowed;
