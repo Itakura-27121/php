@@ -45,10 +45,12 @@ class Tmf430Dao extends BaseAspitFoodDao
     /**
      * 企業マスタのデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
+     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 使用食材設定区分、食の安心情報ｻｰﾋﾞｽ使用区分
      * @throws AspitDatabaseException DBエラー発生時、レコード無し時
      */
-    public function selectKigyoMasterData(): array
+    public function selectKigyoMasterData(string $kigyoCode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -61,11 +63,20 @@ SELECT [M_企業修正].[使用食材設定区分]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            throw new AspitDatabaseUnexpectedException();
+            return [
+                '使用食材設定区分'         => '0',
+                '食の安心情報ｻｰﾋﾞｽ使用区分' => '0',
+                '食材承認ルート設定使用段階'  => '0',
+                '引上げ承認使用有無'        => '0',
+            ];
         }
     }
 
@@ -103,10 +114,12 @@ SQL;
     /**
      * [M_発注基本] のデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
+     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 食材特殊フォーマット使用フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDefaultHacchuData(): array
+    public function selectDefaultHacchuData(string $kigyoCode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -116,7 +129,11 @@ SELECT [M_発注基本].[食材特殊フォーマット使用フラグ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -129,10 +146,12 @@ SQL;
     /**
      * [M_発注ｺﾝﾄﾛｰﾙ] のデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
+     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 存在フラグ、小分け入力利用区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHacchuControlData(): array
+    public function selectHacchuControlData(string $kigyoCode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -143,7 +162,11 @@ SELECT 1 AS [存在ﾌﾗｸﾞ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -1640,7 +1663,7 @@ SQL;
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectTanabanData(): array
+    function selectTanabanData(string $kigyoCode, $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1652,7 +1675,11 @@ SELECT [棚番CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         return $stmt->selectKeyValueData();
     }
 

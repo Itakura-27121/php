@@ -1424,9 +1424,10 @@ function asInitializeItem() {
                     asInitializeItem_success();
                     asDisplayAutoNumberErrorMessage();
                     if (IS_SVR) {
-                        getOnChangeKigyo();
+                        getOnChangeKigyo(false);
+                    } else {
+                        aspit.closeLoadingWait();
                     }
-                    aspit.closeLoadingWait();
                 });
         });
     } else {
@@ -1521,7 +1522,7 @@ function asInitializeItem_success() {
     * セレクトボックス連動設定
     */
     $(document).on("change", "#kigyo", function () {
-        getOnChangeKigyo();
+        getOnChangeKigyo(true);
         let selectCode = $("#kigyo").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
@@ -2453,7 +2454,9 @@ function dfdGetMasterData(vHasMasterData) {
         var xMergeData = [
             {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()},
             {"name": "gyoshaShokuzaiCode", "value": $("#gyoshaShokuzaiCodeInput").val()},
-            {"name": "shokuzaiId", "value": $("#hidShokuzaiId").val()}
+            {"name": "shokuzaiId", "value": $("#hidShokuzaiId").val()},
+            {"name": "kigyoCode", "value": $("#kigyo").val()},
+            {"name": "isSVR", "value": IS_SVR}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         //Ajax呼び出し
@@ -2568,13 +2571,18 @@ function asToggleDisplayByMasterSetting() {
     }
     //中分類CD
     var $chubunruiRequired = $("#chubunruiRequired");
-    if ($chubunruiRequired.length > 0) {
-        if (registerRule["required_Chubunrui"] === "1") {
+    $("select[name='chubunruiCode']").prop("disabled", false);
+    if ($chubunruiRequired.length > 0 && registerRule["required_Chubunrui"] === "1") {
+        if (registerRule["inputControl_Chubunrui"] === "2") {
             //必須
             $chubunruiRequired.removeClass("display-none");
-        } else {
+        } else if (registerRule["inputControl_Chubunrui"] === "3") {
             //任意
             $chubunruiRequired.addClass("display-none");
+        } else if (registerRule["inputControl_Chubunrui"] === "1") {
+            //不可
+            $chubunruiRequired.addClass("display-none");
+            $("select[name='chubunruiCode']").prop("disabled", true);
         }
     }
     //追加配送パターン
@@ -4410,10 +4418,11 @@ function asSetAddDeliveryPatternCode() {
 }
 
 /**
- * 配送部門情報タブの有効化無効化制御
+ * 企業名セレクトボックス変更時制御
  *
  */
-function getOnChangeKigyo() {
+function getOnChangeKigyo(settingFlag) {
+    //let deferred = new $.Deferred();
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -4421,22 +4430,39 @@ function getOnChangeKigyo() {
     changeDeliveryBumon(false);
 
     const kigyoCode = $("#kigyo").val();
-    //配送部門情報タブの無効化
+    const $chubunruiRequired = $("#chubunruiRequired");
+
+    //配送部門情報タブと項目の無効化
     $("#criteriaTab_delivery").addClass("disabled");
+    $("input[type='radio'][name='infoKanriKubunInput']").prop("disabled", true);
+    $("select[name='tanabanCode']").prop("disabled", true);
+    $("select[name='tanabanCode']").val("0");
+    $("input[type='text'][name='jishaKanriItem']").prop("disabled", true);
+    $("input[type='text'][name='jishaKanriItem']").val("");
+    $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
+    $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
+    if (settingFlag) {
+        $chubunruiRequired.addClass("display-none");
+        $("select[name='chubunruiCode']").prop("disabled", false);
+    }
+
     if (kigyoCode === "0") {
+        //処理待ち画像非表示化
+        aspit.closeLoadingWait();
         return;
     }
+
     dfd_tenpo()
         .done(function () {
             let tenpoOptions = $("#tenpo option");
             let optionCount = $("#tenpo option").length;
 
             if (optionCount > 0) {
-                //企業に配送部門が存在する場合、配送部門情報タブを有効化
+                //選択された企業に配送部門が存在する場合、配送部門情報タブを有効化
                 $("#criteriaTab_delivery").removeClass("disabled");
                 let deliveryBumonSelect = $("select[name='deliveryBumonCode']");
+                //配送部門情報タブの配送部門セレクトボックスの表示制御
                 deliveryBumonSelect.empty();
-
                 deliveryBumonSelect.append("<option value=0>選択無し</option>");
                 tenpoOptions.each(function () {
                     let option = $(this).clone();
@@ -4456,6 +4482,24 @@ function getOnChangeKigyo() {
         , success: function (json) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
+                    //項目ごとの有効化・無効化制御
+                    if (json.masterSettingData["企業修正"]["食の安心情報ｻｰﾋﾞｽ使用区分"] === "1") {
+                        $("input[type='radio'][name='infoKanriKubunInput']").prop("disabled", false);
+                    }
+                    if (Object.keys(json.tanabanData).length > 1) {
+                        $("select[name='tanabanCode']").prop("disabled", false);
+                        updateTanabanSelect(json.tanabanData);
+                    }
+                    if (["1", "2"].includes(json.masterSettingData["発注基本"]["食材特殊フォーマット使用フラグ"])) {
+                        $("input[type='text'][name='jishaKanriItem']").prop("disabled", false);
+                    }
+                    if (json.masterSettingData["発注基本"]["食材特殊フォーマット使用フラグ"] === "2") {
+                        $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", false);
+                    }
+                    if (json.masterSettingData["発注ｺﾝﾄﾛｰﾙ"]["小分け入力利用区分"] === "1") {
+                        $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", false);
+                    }
+
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
                     break;
                 case CODE_SQL_TIMEOUT:
@@ -4488,6 +4532,21 @@ function updateDeliveryPatternSelect(honbuDeliveryPatternList) {
     $honbuDeliveryPatternSelect.empty();
     $.each(honbuDeliveryPatternList, function (code, name) {
         $honbuDeliveryPatternSelect.append($("<option>", {
+            value: code,
+            text: name
+        }));
+    });
+}
+
+/**
+ * 棚番セレクトボックスの表示制御
+ *
+ */
+function updateTanabanSelect(tanabanDate) {
+    const $tanabanCode = $("select[name='tanabanCode']");
+    $tanabanCode.empty();
+    $.each(tanabanDate, function (code, name) {
+        $tanabanCode.append($("<option>", {
             value: code,
             text: name
         }));

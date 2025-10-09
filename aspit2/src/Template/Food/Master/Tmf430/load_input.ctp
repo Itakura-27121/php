@@ -544,13 +544,13 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                 <?php endif; ?>
             </tr>
-            <?php if ($chubunruiExistsFlag): ?>
+            <?php if ($chubunruiExistsFlag || $isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label<?= h($isShiiresakiKigyoShokuzai ? '' : '-search') ?>"
                         id="chubunruiSearch">
                         <?php if (!$isShiiresakiKigyoShokuzai): ?>
                             <span>中分類<?= $this->AspitFood->loupeIcon(); ?></span>
-                            <?= $this->AspitFood->requiredIcon(['id' => 'chubunruiRequired', 'white' => true, 'class' => 'required-icon ' . ($registerRule->isRequiredChubunrui() ? '' : 'display-none')]); ?>
+                            <?= $this->AspitFood->requiredIcon(['id' => 'chubunruiRequired', 'white' => true, 'class' => 'required-icon ' . ($registerRule->$this->data['食材中分類必須区分'] === '1' ? '' : 'display-none')]); ?>
                         <?php else: ?>
                             中分類
                         <?php endif; ?>
@@ -666,7 +666,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <?php endif; ?>
                 </td>
             </tr>
-            <?php if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1'): ?>
+            <?php if ($masterSettingData['企業修正']['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1' || $isSVR): ?>
                 <tr class="shokuzai-only">
                     <td class="criteria-cell-label">
                         <label>商品情報管理区分</label>
@@ -689,7 +689,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php else: ?>
                 <?= $this->AspitFood->hidden('infoKanriKubun', ['value' => $shokuzaiData['企業食材']['infoKanriKubun']]) ?>
             <?php endif; ?>
-            <?php if (count($tanabanData) > 1): ?>
+            <?php if (count($tanabanData) > 1 || $isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>棚番</label>
@@ -700,7 +700,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <?= $this->AspitFood->hidden('tanabanCode', ['value' => $shokuzaiData['企業食材']['tanabanCode']]) ?>
                         <?php else: ?>
                             <?= $this->AspitFood->select('tanabanCode', $tanabanData,
-                                ['class' => 'width-select', 'value' => $shokuzaiData['企業食材']['tanabanCode']]) ?>
+                                ['id' => 'tanabanCode', 'class' => 'width-select', 'value' => $shokuzaiData['企業食材']['tanabanCode']]) ?>
                         <?php endif; ?>
                     </td>
                 </tr>
@@ -720,7 +720,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <?php endif; ?>
                 </td>
             </tr>
-            <?php if (in_array($masterSettingData['発注基本']['食材特殊フォーマット使用フラグ'], ['1', '2'])): ?>
+            <?php if (in_array($masterSettingData['発注基本']['食材特殊フォーマット使用フラグ'], ['1', '2']) || $isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>自社管理項目</label>
@@ -739,7 +739,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php else: ?>
                 <?= $this->AspitFood->hidden('jishaKanriItem', ['value' => $shokuzaiData['企業食材']['jishaKanriItem']]) ?>
             <?php endif; ?>
-            <?php if ($masterSettingData['発注基本']['食材特殊フォーマット使用フラグ'] === '2'): ?>
+            <?php if ($masterSettingData['発注基本']['食材特殊フォーマット使用フラグ'] === '2' || $isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">
                         <label>ロス管理対象区分</label>
@@ -759,7 +759,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php else: ?>
                 <?= $this->AspitFood->hidden('lossKanriTargetKubun', ['value' => $shokuzaiData['企業食材']['lossKanriTargetKubun']]) ?>
             <?php endif; ?>
-            <?php if ($masterSettingData['発注ｺﾝﾄﾛｰﾙ']['小分け入力利用区分'] === '1'): ?>
+            <?php if ($masterSettingData['発注ｺﾝﾄﾛｰﾙ']['小分け入力利用区分'] === '1' || $isSVR): ?>
                 <tr class="shokuzai-only">
                     <td class="criteria-cell-label">
                         <label>小分け対象区分</label>
