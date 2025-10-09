@@ -1569,12 +1569,6 @@ function asInitializeItem_success() {
         $shiiresakiCode.off("change").on("change", function () {
             //新規、仕入先企業食材の場合は処理不要
             if (["10", "11", "13"].indexOf($("#hidShoriMode").val()) !== -1) {
-
-                if ($("#shiiresakiCode").val() === "0") {
-                    $("#chubunruiRequired").addClass("display-none");
-                    $("select[name='chubunruiCode']").prop("disabled", false);
-                    return;
-                }
                 aspit.openLoadingWait();
                 //自動付番エラーメッセージの非表示化
                 asHideAutoNumberErrorMessage();
