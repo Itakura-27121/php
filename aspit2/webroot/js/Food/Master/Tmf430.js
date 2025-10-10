@@ -105,6 +105,8 @@ var dfd_shiiresaki;
 var dfd_deliveryPattern;
 var dfd_shoninRoute;
 let dfd_tenpo;
+//企業ごとのマスタ設定
+let shoninRouteSettingFlag;
 //仕入先ごとのマスタ設定
 var registerRule;
 var tradeSetting;
@@ -2446,6 +2448,7 @@ function dfdGetMasterData(vHasMasterData) {
         kigyoShiiresaki = JSON.parse($("#kigyoShiiresaki").val());
         kikakuTrustFlag = $("#kikakuTrustFlag").val();
         addDeliveryDisplayFlag = $("#addDeliveryDisplayFlag").val();
+        shoninRouteSettingFlag = $("#shoninRouteSettingFlag").val();
         asDisplayAutoNumberErrorMessage();
         asToggleDisplayByMasterSetting();
         deferred.resolve();
@@ -2473,6 +2476,7 @@ function dfdGetMasterData(vHasMasterData) {
                      * @property {String} kigyoShiiresaki
                      * @property {String} kikakuTrustFlag
                      * @property {String} addDeliveryDisplayFlag
+                     * @property {String} shoninRouteSettingFlag
                      * @property {String} autoKigyoShokuzaiCode
                      * @property {String} errorMessage
                      */
@@ -2481,6 +2485,7 @@ function dfdGetMasterData(vHasMasterData) {
                     kigyoShiiresaki = JSON.parse(json.kigyoShiiresaki);
                     kikakuTrustFlag = json.kikakuTrustFlag;
                     addDeliveryDisplayFlag = json.addDeliveryDisplayFlag;
+                    shoninRouteSettingFlag = json.shoninRouteSettingFlag;
                     if ((registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3") && ["10", "11"].indexOf($("#hidShoriMode").val()) !== -1) {
                         //自動付番する設定の場合、自動付番関連の処理
                         if (!json.errorMessage) {
@@ -2534,7 +2539,7 @@ function asToggleDisplayByMasterSetting() {
     var xShoriMode = $("#hidShoriMode").val();
     var xDataMode = $("#hidDataMode").val();
     //承認ルート項目
-    if (kigyoShiiresaki["shoninRouteUseKubun"] === "1") {
+    if (kigyoShiiresaki["shoninRouteUseKubun"] === "1" && shoninRouteSettingFlag !== "0") {
         $("#shoninRouteCodeRow").removeClass("display-none");
     } else {
         $("#shoninRouteCodeRow").addClass("display-none");
@@ -4431,6 +4436,8 @@ function getOnChangeKigyo(settingFlag) {
 
     const kigyoCode = $("#kigyo").val();
     const $chubunruiRequired = $("#chubunruiRequired");
+    const $addDeliveryPatternRow = $("#addDeliveryPatternRow");
+    const $shoninRouteCodeRow = $("#shoninRouteCodeRow");
 
     //配送部門情報タブと項目の無効化
     $("#criteriaTab_delivery").addClass("disabled");
@@ -4441,9 +4448,12 @@ function getOnChangeKigyo(settingFlag) {
     $("input[type='text'][name='jishaKanriItem']").val("");
     $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
     $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
+    $("select[name='addDeliveryPatternCode']").prop("disabled", true);
     if (settingFlag) {
         $chubunruiRequired.addClass("display-none");
         $("select[name='chubunruiCode']").prop("disabled", false);
+        $addDeliveryPatternRow.addClass("display-none");
+        $shoninRouteCodeRow.addClass("display-none");
     }
 
     if (kigyoCode === "0") {
@@ -4499,7 +4509,9 @@ function getOnChangeKigyo(settingFlag) {
                     if (json.masterSettingData["発注ｺﾝﾄﾛｰﾙ"]["小分け入力利用区分"] === "1") {
                         $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", false);
                     }
-
+                    if (json.masterSettingData["企業修正"]["食材承認ルート設定使用段階"] === "0") {
+                        $shoninRouteCodeRow.addClass("display-none");
+                    }
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
                     break;
                 case CODE_SQL_TIMEOUT:

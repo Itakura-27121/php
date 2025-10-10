@@ -1459,12 +1459,16 @@ class Tmf430Controller extends BaseAspitMasterController
         $requestData = $this->request->getData() + ['shiiresakiCode' => '0'];
         $isSVR = filter_var($requestData['isSVR'], FILTER_VALIDATE_BOOLEAN);
         try {
+            $tmf430Dao = new Tmf430Dao($this);
             //各種マスタデータ
             $masterData = $this->getMasterDataByShiiresakiCode($requestData['shokuzaiId'], $requestData['shiiresakiCode'], $requestData['kigyoCode'], $isSVR);
             $tradeSetting = json_encode($masterData['tradeSetting']);
             $kigyoShiiresaki = json_encode($masterData['kigyoShiiresaki']);
             $kikakuTrustFlag = $masterData['kikakuTrustFlag'];
             $addDeliveryDisplayFlag = $masterData['addDeliveryDisplayFlag'];
+            $temp = $tmf430Dao->selectKigyoMasterData($requestData['kigyoCode'], $isSVR);
+            $this->saveSessionCache('企業修正', $temp);
+            $shoninRouteSettingFlag = $temp['食材承認ルート設定使用段階'];
             //食材登録ルールマスタと自動付番企業食材CD
             $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
             $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($isSVR ? $requestData['kigyoCode'] : $this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $requestData['gyoshaShokuzaiCode']);
@@ -1483,7 +1487,7 @@ class Tmf430Controller extends BaseAspitMasterController
         $this->response->type('json');
         //結果返却
         $this->set(compact('resultCode', 'registerRule', 'tradeSetting', 'kigyoShiiresaki', 'kikakuTrustFlag',
-            'addDeliveryDisplayFlag', 'maxKigyoShokuzaiCode', 'autoKigyoShokuzaiCode', 'errorMessage'));
+            'addDeliveryDisplayFlag', 'shoninRouteSettingFlag', 'maxKigyoShokuzaiCode', 'autoKigyoShokuzaiCode', 'errorMessage'));
     }
 
     /**
@@ -1507,12 +1511,15 @@ class Tmf430Controller extends BaseAspitMasterController
         $tmf430Dao = new Tmf430Dao($this);
         $masterData['tradeSetting'] = $tmf430Dao->selectTradeSettingData($shokuzaiId, $shiiresakiCode);
         //企業仕入先
-        $masterData['kigyoShiiresaki'] = $tmf430Dao->selectKigyoShiiresakiData($shiiresakiCode);
+        $masterData['kigyoShiiresaki'] = $tmf430Dao->selectKigyoShiiresakiData($shiiresakiCode, $kigyoCode, $isSVR);
         //規格編集可否フラグ
         $masterData['kikakuTrustFlag'] = $tmf430Dao->selectKigyoKikakuTrustFlag($shiiresakiCode);
         //追加配送パターン表示フラグ
         $criteria = [
-            'kigyoCode'      => $this->getAspitSession()->workComCode(),
+            'fcmode'         => $isSVR ? FcMode::SVR : FcMode::NORMAL,
+            'tenpoKubun'     => $this->getTenpoKubun(),
+            'baseDate'       => $this->getBaseDate(),
+            'kigyoCode'      => $isSVR ? $kigyoCode : $this->getAspitSession()->workComCode(),
             'shiiresakiCode' => $shiiresakiCode,
         ];
         $selectDao = new SelectboxShiiresakiDeliveryPatternDao($this);
@@ -1606,7 +1613,10 @@ class Tmf430Controller extends BaseAspitMasterController
                     //仕入先配送パターン
                     $selectDao = new SelectboxShiiresakiDeliveryPatternDao($this);
                     $criteria = [
-                        'kigyoCode'      => $this->getAspitSession()->workComCode(),
+                        'fcmode'         => $isSVR ? FcMode::SVR : FcMode::NORMAL,
+                        'tenpoKubun'     => $this->getTenpoKubun(),
+                        'baseDate'       => $this->getBaseDate(),
+                        'kigyoCode'      => $isSVR ? $requestData['kigyoCode'] : $this->getAspitSession()->workComCode(),
                         'shiiresakiCode' => $requestData['shiiresakiCode'],
                     ];
                     $resultList = $selectDao->selectList($criteria);
