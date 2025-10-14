@@ -2204,7 +2204,7 @@ class Tmf430Controller extends BaseAspitMasterController
 
             $tanabanData = [0 => '棚番を選択してください'];
             $tanabanData += $tmf430Dao->selectTanabanData($kigyoCode, true);
-
+            
         } catch (AspitException $e) {
             $this->logger->error('Tmf430Controller->getKigyoInfo：指定企業の情報返却失敗：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;

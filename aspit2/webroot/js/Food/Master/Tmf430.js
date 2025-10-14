@@ -4508,7 +4508,7 @@ function getOnChangeKigyo(settingFlag) {
                         $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", false);
                     }
                     if (json.masterSettingData["企業修正"]["食材承認ルート設定使用段階"] === "0") {
-                        $shoninRouteCodeRow.addClass("display-none");
+                        $("#shoninRouteCodeRow").addClass("display-none");
                     }
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
                     break;
