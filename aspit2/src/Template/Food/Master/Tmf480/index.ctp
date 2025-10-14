@@ -57,8 +57,10 @@ $this->addExtJsLib(ExtJsLib::FIXED_MIDASHI);
 <?php if ($isDisplayDeleteShokuzai): ?>
     <li id="commandCancelDelete" class="text-button command-button command-important display-none">削除予定<br>解除</li>
 <?php endif; ?>
-<li id="commandBrowseConfiguration" class="text-button command-button display-none">設定状況<br>確認</li>
-<li id="commandConfigureDiscontinue" class="text-button command-button display-none">食材使用可否<br>取扱終了設定</li>
+<?php if (!$isSVR): ?>
+    <li id="commandBrowseConfiguration" class="text-button command-button display-none">設定状況<br>確認</li>
+    <li id="commandConfigureDiscontinue" class="text-button command-button display-none">食材使用可否<br>取扱終了設定</li>
+<?php endif; ?>
 <li id="commandDownload" class="text-button command-button display-none">ダウン<br>ロード</li>
 <li id="commandUpload" class="text-button command-button display-none">アップ<br>ロード</li>
 <li id="commandShowLayerDlUlHistory" class="text-button command-button display-none">ダウンロード/<br>アップロード<br>履歴</li>
