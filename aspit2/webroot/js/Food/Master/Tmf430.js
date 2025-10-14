@@ -2576,7 +2576,7 @@ function asToggleDisplayByMasterSetting() {
     }
     //中分類CD
     var $chubunruiRequired = $("#chubunruiRequired");
-    $("select[name='chubunruiCode']").prop("disabled", false);
+    $("#chubunruiCode").prop("disabled", false);
     if ($chubunruiRequired.length > 0 && registerRule["required_Chubunrui"] === "1") {
         if (registerRule["inputControl_Chubunrui"] === "2") {
             //必須
@@ -2587,7 +2587,7 @@ function asToggleDisplayByMasterSetting() {
         } else if (registerRule["inputControl_Chubunrui"] === "1") {
             //不可
             $chubunruiRequired.addClass("display-none");
-            $("select[name='chubunruiCode']").prop("disabled", true);
+            $("#chubunruiCode").prop("disabled", true);
         }
     }
     //追加配送パターン
@@ -4435,25 +4435,23 @@ function getOnChangeKigyo(settingFlag) {
     changeDeliveryBumon(false);
 
     const kigyoCode = $("#kigyo").val();
-    const $chubunruiRequired = $("#chubunruiRequired");
-    const $addDeliveryPatternRow = $("#addDeliveryPatternRow");
-    const $shoninRouteCodeRow = $("#shoninRouteCodeRow");
 
     //配送部門情報タブと項目の無効化
     $("#criteriaTab_delivery").addClass("disabled");
     $("input[type='radio'][name='infoKanriKubunInput']").prop("disabled", true);
-    $("select[name='tanabanCode']").prop("disabled", true);
-    $("select[name='tanabanCode']").val("0");
-    $("input[type='text'][name='jishaKanriItem']").prop("disabled", true);
-    $("input[type='text'][name='jishaKanriItem']").val("");
+    $("#tanabanCode").prop("disabled", true);
+    $("#tanabanCode").val("0");
+    $("#jishaKanriItem").prop("disabled", true);
+    $("#jishaKanriItem").val("");
     $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
     $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
-    $("select[name='addDeliveryPatternCode']").prop("disabled", true);
+    $("#addDeliveryPatternCode").prop("disabled", true);
+
     if (settingFlag) {
-        $chubunruiRequired.addClass("display-none");
-        $("select[name='chubunruiCode']").prop("disabled", false);
-        $addDeliveryPatternRow.addClass("display-none");
-        $shoninRouteCodeRow.addClass("display-none");
+        $("#chubunruiRequired").addClass("display-none");
+        $("#chubunruiCode").prop("disabled", false);
+        $("#addDeliveryPatternRow").addClass("display-none");
+        $("#shoninRouteCodeRow").addClass("" + "display-none");
     }
 
     if (kigyoCode === "0") {
@@ -4497,11 +4495,11 @@ function getOnChangeKigyo(settingFlag) {
                         $("input[type='radio'][name='infoKanriKubunInput']").prop("disabled", false);
                     }
                     if (Object.keys(json.tanabanData).length > 1) {
-                        $("select[name='tanabanCode']").prop("disabled", false);
+                        $("#tanabanCode").prop("disabled", false);
                         updateTanabanSelect(json.tanabanData);
                     }
                     if (["1", "2"].includes(json.masterSettingData["発注基本"]["食材特殊フォーマット使用フラグ"])) {
-                        $("input[type='text'][name='jishaKanriItem']").prop("disabled", false);
+                        $("#jishaKanriItem").prop("disabled", false);
                     }
                     if (json.masterSettingData["発注基本"]["食材特殊フォーマット使用フラグ"] === "2") {
                         $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", false);

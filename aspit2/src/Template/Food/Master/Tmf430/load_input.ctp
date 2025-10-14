@@ -733,7 +733,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <?= $this->AspitFood->hidden('jishaKanriItem', ['value' => $shokuzaiData['企業食材']['jishaKanriItem']]) ?>
                         <?php else: ?>
                             <?= $this->AspitFood->text('jishaKanriItem', 50,
-                                ['class' => 'text-30', 'value' => $shokuzaiData['企業食材']['jishaKanriItem']]); ?>
+                                ['id' => 'jishaKanriItem', 'class' => 'text-30', 'value' => $shokuzaiData['企業食材']['jishaKanriItem']]); ?>
                             <span class="form-input-validation">（全角25文字または半角50文字以内）</span>
                         <?php endif; ?>
                     </td>
