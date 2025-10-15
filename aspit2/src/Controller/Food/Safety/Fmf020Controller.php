@@ -683,13 +683,13 @@ class Fmf020Controller extends BaseAspitSafetyController
                 //・変数初期化処理
                 $dao = new Fmf020Dao($this);
                 if ($mode === Fmf020Define::MODE_NORMAL) {
-$message = "修正を行う場合は、以下の「内容を修正する」ボタンを押してください。";
-                if ($requestData['isUpdate']) {
-                    try {
-                        $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
+                    $message = "修正を行う場合は、以下の「内容を修正する」ボタンを押してください。";
+                    if ($requestData['isUpdate']) {
+                       try {
+                           $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
                     } catch (AspitDatabaseException $e) {
-                        $messageLastConfirmDate = "";
-                    }
+                           $messageLastConfirmDate = "";
+                       }
                     if ($messageLastConfirmDate <> "") {
                         $message = $messageLastConfirmDate . $message;
                     }
