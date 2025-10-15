@@ -289,7 +289,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->formCreate(NULL, ['id' => 'setForm', 'type' => 'post']); ?>
     <?= $this->AspitFood->hidden('createDateTime', ['value' => $createDateTime]); ?>
     <div>
-        <div class="criteria-group-header">項目選択</div>
+        <div class="criteria-group-header">DL/UL項目選択</div>
         <div class="border-box">
             <div class="right-block">
                 <div id="releaseAll_top" class="text-button input-button normal-color-button">全て解除</div>
