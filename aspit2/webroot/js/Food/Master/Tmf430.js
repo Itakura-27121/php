@@ -1528,6 +1528,7 @@ function asInitializeItem_success() {
         let selectCode = $("#kigyo").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
+            return;
         } else {
             $("#selectKigyoCode").text(selectCode);
         }
@@ -2305,6 +2306,11 @@ function asToggleDisplayCommandButton_Confirm() {
  *
  */
 function asSetHiddenByInput() {
+    let $kigyo = $("#kigyo");
+    if ($kigyo.length > 0) {
+        $("#kigyoCode").val($kigyo.val());
+        $("#kigyoName").val($kigyo.find("option:selected").text());
+    }
     var kigyoShokuzaiCode = "";
     var $autoKigyoShokuzaiCode = $("#autoKigyoShokuzaiCode");
     var $kigyoShokuzaiCodeInput = $("#kigyoShokuzaiCodeInput");
@@ -2464,52 +2470,50 @@ function dfdGetMasterData(vHasMasterData) {
         var xData = aspit.getFormData(null, xMergeData, null);
         //Ajax呼び出し
         aspit.ajaxJSON({
-                name: "dfdGetMasterData"
-                , url: URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE
-                , data: xData
-                , success: function (json) {
-                    //食材ルールマスタ情報取得
-                    /**
-                     * @typedef {Object} json
-                     * @property {String} registerRule
-                     * @property {String} tradeSetting
-                     * @property {String} kigyoShiiresaki
-                     * @property {String} kikakuTrustFlag
-                     * @property {String} addDeliveryDisplayFlag
-                     * @property {String} shoninRouteSettingFlag
-                     * @property {String} autoKigyoShokuzaiCode
-                     * @property {String} errorMessage
-                     */
-                    registerRule = JSON.parse(json.registerRule);
-                    tradeSetting = JSON.parse(json.tradeSetting);
-                    kigyoShiiresaki = JSON.parse(json.kigyoShiiresaki);
-                    kikakuTrustFlag = json.kikakuTrustFlag;
-                    addDeliveryDisplayFlag = json.addDeliveryDisplayFlag;
-                    shoninRouteSettingFlag = json.shoninRouteSettingFlag;
-                    if ((registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3") && ["10", "11"].indexOf($("#hidShoriMode").val()) !== -1) {
-                        //自動付番する設定の場合、自動付番関連の処理
-                        if (!json.errorMessage) {
-                            //自動付番された企業食材CDのセット
-                            $("#autoKigyoShokuzaiCode").text(json.autoKigyoShokuzaiCode);
-                            asHideAutoNumberErrorMessage();
-                        } else {
-                            //自動付番に失敗している場合はエラーメッセージ表示
-                            asShowAutoNumberErrorMessage(json.errorMessage);
-                        }
+            name: "dfdGetMasterData"
+            , url: URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE
+            , data: xData
+            , success: function (json) {
+                //食材ルールマスタ情報取得
+                /**
+                 * @typedef {Object} json
+                 * @property {String} registerRule
+                 * @property {String} tradeSetting
+                 * @property {String} kigyoShiiresaki
+                 * @property {String} kikakuTrustFlag
+                 * @property {String} addDeliveryDisplayFlag
+                 * @property {String} shoninRouteSettingFlag
+                 * @property {String} autoKigyoShokuzaiCode
+                 * @property {String} errorMessage
+                 */
+                registerRule = JSON.parse(json.registerRule);
+                tradeSetting = JSON.parse(json.tradeSetting);
+                kigyoShiiresaki = JSON.parse(json.kigyoShiiresaki);
+                kikakuTrustFlag = json.kikakuTrustFlag;
+                addDeliveryDisplayFlag = json.addDeliveryDisplayFlag;
+                shoninRouteSettingFlag = json.shoninRouteSettingFlag;
+                if ((registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3") && ["10", "11"].indexOf($("#hidShoriMode").val()) !== -1) {
+                    //自動付番する設定の場合、自動付番関連の処理
+                    if (!json.errorMessage) {
+                        //自動付番された企業食材CDのセット
+                        $("#autoKigyoShokuzaiCode").text(json.autoKigyoShokuzaiCode);
+                        asHideAutoNumberErrorMessage();
+                    } else {
+                        //自動付番に失敗している場合はエラーメッセージ表示
+                        asShowAutoNumberErrorMessage(json.errorMessage);
                     }
-                    //入力項目の表示切替制御
-                    asToggleDisplayByMasterSetting();
-                    deferred.resolve();
                 }
-                ,
-                error: function () {
-                    //Ajaxエラー
-                    asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                    deferred.reject(getAspitMessage(CODE_DB_ERROR));
-                }
+                //入力項目の表示切替制御
+                asToggleDisplayByMasterSetting();
+                deferred.resolve();
             }
-        )
-        ;
+            ,
+            error: function () {
+                //Ajaxエラー
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                deferred.reject(getAspitMessage(CODE_DB_ERROR));
+            }
+        });
     }
     return deferred.promise();
 }
@@ -2869,6 +2873,11 @@ function asCloseInformationLayer() {
  * @param vEventType {string} "normal":各changeイベント、"recall":再帰呼び出し、"numeric":桁数チェックのみ、"next":次のフェーズへの遷移前
  */
 function asValidateInput(vObj, vEventType) {
+    if (vObj.prop("id") === "kigyoShokuzaiCodeInput" && $("#kigyo").val() === "0") {
+        vObj.closest("td").find(".validate-alert").remove();
+        return;
+    }
+
     if (vEventType !== "numeric") {
         if (vObj.prop("type") === "hidden" || vObj.is(":disabled")) {
             //hidden値と非活性の要素はチェック対象外
@@ -4427,7 +4436,6 @@ function asSetAddDeliveryPatternCode() {
  *
  */
 function getOnChangeKigyo(settingFlag) {
-    //let deferred = new $.Deferred();
     //処理待ち画像表示
     aspit.openLoadingWait();
 
@@ -4435,6 +4443,9 @@ function getOnChangeKigyo(settingFlag) {
     changeDeliveryBumon(false);
 
     const kigyoCode = $("#kigyo").val();
+    const $autoKigyoShokuzaiCode = $("#autoKigyoShokuzaiCode");
+    const $kigyoShokuzaiCodeLabel = $(".kigyo-shokuzai-code-label");
+    const $kigyoShokuzaiCodeInput = $("#kigyoShokuzaiCodeInput");
 
     //配送部門情報タブと項目の無効化
     $("#criteriaTab_delivery").addClass("disabled");
@@ -4452,9 +4463,17 @@ function getOnChangeKigyo(settingFlag) {
         $("#chubunruiCode").prop("disabled", false);
         $("#addDeliveryPatternRow").addClass("display-none");
         $("#shoninRouteCodeRow").addClass("" + "display-none");
+        $("#shokuzaiRegisterRuleArea").addClass("display-none");
     }
 
     if (kigyoCode === "0") {
+        $kigyoShokuzaiCodeInput.parent().find(".validate-alert").remove();
+        $autoKigyoShokuzaiCode.addClass("display-none");
+        $kigyoShokuzaiCodeLabel.removeClass("display-none");
+        $kigyoShokuzaiCodeInput.removeClass("validate-through");
+        $("#prefixKigyoShokuzaiCode").text("");
+        $kigyoShokuzaiCodeInput.attr("maxLength", 13);
+        $("#kigyoShokuzaiCodeValidation").text("（半角13文字以内）");
         //処理待ち画像非表示化
         aspit.closeLoadingWait();
         return;
@@ -4509,6 +4528,29 @@ function getOnChangeKigyo(settingFlag) {
                     }
                     if (json.masterSettingData["企業修正"]["食材承認ルート設定使用段階"] === "0") {
                         $("#shoninRouteCodeRow").addClass("display-none");
+                    }
+                    registerRule = JSON.parse(json.registerRule);
+                    if (registerRule["shokuzaiNameRegisterRule"] !== "" && settingFlag) {
+                        $("#shokuzaiNameRegisterRule").text(registerRule["shokuzaiNameRegisterRule"]);
+                        $("#shokuzaiRegisterRuleArea").removeClass("display-none");
+                    }
+                    if (registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3" && settingFlag) {
+                        $autoKigyoShokuzaiCode.removeClass("display-none");
+                        $kigyoShokuzaiCodeLabel.addClass("display-none");
+                        $kigyoShokuzaiCodeInput.addClass("validate-through").trigger("change");
+                        $kigyoShokuzaiCodeInput.parent().find(".validate-alert").remove();
+                    } else if (settingFlag) {
+                        $autoKigyoShokuzaiCode.addClass("display-none");
+                        $kigyoShokuzaiCodeLabel.removeClass("display-none");
+                        $kigyoShokuzaiCodeInput.removeClass("validate-through");
+                        $kigyoShokuzaiCodeInput.parent().find(".validate-alert").remove();
+                        asValidateInput($kigyoShokuzaiCodeInput);
+                        //企業食材CDの頭文字ラベル表示と最大桁数の設定
+                        var prefixKigyoShokuzaiCode = registerRule["kigyoShokuzaiCodePrefixKubun"] === "2" ? registerRule["kigyoShokuzaiCodePrefix"] : "";
+                        var maxLength = registerRule["kigyoShokuzaiCodeDigitKubun"] === "2" ? registerRule["kigyoShokuzaiCodeDigit"] : "13";
+                        $("#prefixKigyoShokuzaiCode").text(prefixKigyoShokuzaiCode);
+                        $kigyoShokuzaiCodeInput.attr("maxLength", maxLength - prefixKigyoShokuzaiCode.length);
+                        $("#kigyoShokuzaiCodeValidation").text("（半角" + maxLength + "文字以内）");
                     }
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
                     break;

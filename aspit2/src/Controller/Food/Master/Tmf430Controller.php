@@ -870,7 +870,7 @@ class Tmf430Controller extends BaseAspitMasterController
 
             //食材登録ルールマスタ、自動付番された企業食材CDの取得
             $shokuzaiRuleMaster = new ShokuzaiRuleMasterDao($this);
-            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMaster->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $shiiresakiCode === '' ? '0' : $shiiresakiCode, $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], '', $registerRule);
+            $ruleAndAutoKigyoShokuzaiCode = $shokuzaiRuleMaster->selectRuleAndAutoKigyoShokuzaiCode($isSVR ? $requestData['hidKigyoCd'] : $this->getAspitSession()->workComCode(), $shiiresakiCode === '' ? '0' : $shiiresakiCode, $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], '', $registerRule);
             $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzaiCode['autoKigyoShokuzaiCode'];
             $errorMessage = '';
             //新規食材登録 または 新規食材承認時は自動採番エラーで処理を中断する
@@ -2193,6 +2193,7 @@ class Tmf430Controller extends BaseAspitMasterController
         $resultCode = CODE_SUCCESSFUL;
         try {
             $tmf430Dao = new Tmf430Dao($this);
+            $ruleMasterDao = new ShokuzaiRuleMasterDao($this);
 
             $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode, true);
 
@@ -2204,7 +2205,10 @@ class Tmf430Controller extends BaseAspitMasterController
 
             $tanabanData = [0 => '棚番を選択してください'];
             $tanabanData += $tmf430Dao->selectTanabanData($kigyoCode, true);
-            
+
+            $registerRule = $ruleMasterDao->selectShokuzaiRuleMaster($kigyoCode, '0');
+            $registerRule = $registerRule->getJsonEncoded();
+
         } catch (AspitException $e) {
             $this->logger->error('Tmf430Controller->getKigyoInfo：指定企業の情報返却失敗：' . $e);
             $resultCode = $e->isSystemRetryPossible() ? CODE_SQL_TIMEOUT : CODE_DB_ERROR;
@@ -2212,7 +2216,7 @@ class Tmf430Controller extends BaseAspitMasterController
         //返却形式をJSON指定
         $this->response->type('json');
         //結果返却
-        $this->set(compact('resultCode', 'honbuDeliveryPatternList', 'tanabanData', 'masterSettingData'));
+        $this->set(compact('resultCode', 'honbuDeliveryPatternList', 'tanabanData', 'masterSettingData', 'registerRule'));
     }
 
     /**
