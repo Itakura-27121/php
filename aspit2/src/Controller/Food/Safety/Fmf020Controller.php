@@ -680,28 +680,28 @@ class Fmf020Controller extends BaseAspitSafetyController
         //・画面とコマンドからメッセージを取得
         switch ($viewType) {
             case Fmf020Define::VIEW_TYPE_REFER:
-                if ($mode === Fmf020Define::MODE_NORMAL) {
-                    return <<<HTML
-修正を行う場合は、以下の「内容を修正する」ボタンを押してください。
-HTML;
-                }
-                break;
-            case Fmf020Define::VIEW_TYPE_INPUT:
                 //・変数初期化処理
                 $dao = new Fmf020Dao($this);
-                $message = "各タブの入力が完了したら「次へ」ボタンを押してください。";
-                if ($requestData['isUpdate']) {
-                    try {
-                        $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
+                if ($mode === Fmf020Define::MODE_NORMAL) {
+                    $message = "修正を行う場合は、以下の「内容を修正する」ボタンを押してください。";
+                    if ($requestData['isUpdate']) {
+                       try {
+                           $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
                     } catch (AspitDatabaseException $e) {
-                        $messageLastConfirmDate = "";
-                    }
+                           $messageLastConfirmDate = "";
+                       }
                     if ($messageLastConfirmDate <> "") {
                         $message = $messageLastConfirmDate . $message;
                     }
                 }
                 return <<<HTML
 $message
+HTML;
+                }
+                break;
+            case Fmf020Define::VIEW_TYPE_INPUT:
+                return <<<HTML
+各タブの入力が完了したら「次へ」ボタンを押してください。
 HTML;
             case Fmf020Define::VIEW_TYPE_CONFIRM:
                 if ($mode === Fmf020Define::MODE_SHONIN) {
