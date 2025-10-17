@@ -17,6 +17,7 @@
 /*global URL_LOAD_LAYER_IMAGE: false */
 /*global URL_UPLOAD_FILE: false */
 /*global URL_DELETE_FILE: false */
+/*global LIMIT_FILENAME_LENGTH: false */
 
 
 /**
@@ -25,6 +26,7 @@
  * @version  Rev 23.6.16  No.72 FC請求の適格請求書対応（s-1017） 新規作成 by 鷺山
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264）by 阿部
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403） by 高柳
+ * @version  Rev 25.10.17  help-14650 印影アップロード後に請求書発行エラー by 高柳
  */
 
 /**
@@ -2302,6 +2304,11 @@ function asInitialize_loadImageLayer() {
 
         if (extensionList.indexOf(extension) === -1) {
             $fileName.html("このファイルは登録できません。（" + vFile.name + "）");
+            return false;
+        }
+        //ファイル名称の長さをチェック
+        if (!aspit.isValidMaxLength(vFile.name, LIMIT_FILENAME_LENGTH)) {
+            $fileName.html("ファイル名称は全角" + LIMIT_FILENAME_LENGTH + "文字までです。全角" + LIMIT_FILENAME_LENGTH + "文字以内で登録してください。");
             return false;
         }
         //ファイルサイズをチェック

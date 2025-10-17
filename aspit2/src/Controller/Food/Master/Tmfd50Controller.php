@@ -31,18 +31,21 @@ use Cake\Http\Response;
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
  * @version  Rev 25.4.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366 by メーダーヴィ
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403） by 高柳
+ * @version  Rev 25.10.17  help-14650 印影アップロード後に請求書発行エラー by 高柳
  */
 class Tmfd50Controller extends BaseAspitMasterController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.6.30';
+    const REVISION = '25.10.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 許可拡張子のリスト */
     const EXTENSION_LIST = ['.png'];
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
+    /** アップロードファイル名上限(全角文字数)。 */
+    const LIMIT_FILENAME_LENGTH = 20;
     //endregion
 
     /** @var string FCMode。 */
@@ -97,6 +100,8 @@ class Tmfd50Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_IMAGE', 'tmfd50', 'loadLayerImage');
             $this->addJsUrlParameter('URL_UPLOAD_FILE', 'tmfd50', 'uploadFile');
             $this->addJsUrlParameter('URL_DELETE_FILE', 'tmfd50', 'deleteFile');
+
+            $this->addJsNumberParameter('LIMIT_FILENAME_LENGTH', self::LIMIT_FILENAME_LENGTH);
 
             //・画面固有View変数の初期化
             $this->set(compact('searchFormData'));
@@ -589,8 +594,6 @@ class Tmfd50Controller extends BaseAspitMasterController
         $this->logger->debug('Tmfd50Controller->loadLayerImage：画像登録レイヤHTML読み込み処理' . var_export($this->request->getData(), TRUE));
 
         //・変数初期化処理（ファイルサイズ上限・許可する拡張子など）
-        $limitSizeMB = self::LIMIT_SIZE_MB;
-        $accept = implode(',', self::EXTENSION_LIST);
         $existingImage = null;
 
         try {
