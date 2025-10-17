@@ -43,6 +43,10 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
      */
     var xFunctionValidateInput = function () {
         var searchMethod = $(kigyoShokuzaiExistsCheck_searchForm).find("input[name=kigyoShokuzaiExistsCheck_searchMethod]:checked").val();
+        if ($("#kigyoShokuzaiExistsCheck_searchForm").find("select[name=layerKigyo]").val() == null) {
+            alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業名"));
+            return false;
+        }
         if (searchMethod !== "3") {
             var shokuzaiCodeMethod = $(kigyoShokuzaiExistsCheck_searchForm).find("input[name=kigyoShokuzaiExistsCheck_shokuzaiCodeMethod]").filter(":checked").val();
             var $shokuzaiCodeFrom = $("#kigyoShokuzaiExistsCheck_shokuzaiCodeFrom");
