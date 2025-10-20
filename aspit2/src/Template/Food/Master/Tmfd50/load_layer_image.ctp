@@ -16,7 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $existingImage
  * @var string        $fileIdUrl
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403）新規作成 by 高柳
- * @version  Rev 25.10.17  help-14650 印影アップロード後に請求書発行エラー by 高柳
+ * @version  Rev 25.10.17 V2A9-1273 印影アップロード後に請求書発行エラー(help-14650) by 高柳
  */
 $accept = implode(',', Tmfd50Controller::EXTENSION_LIST);
 $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uploadFiles', 'prefix' => 'food/master', '_base' => false]);

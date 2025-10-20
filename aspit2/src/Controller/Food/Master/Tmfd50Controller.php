@@ -31,7 +31,7 @@ use Cake\Http\Response;
  * @version  Rev 24.1.22  V2A9-862 FC請求の適格請求書対応（２次）（s-1264） by 阿部
  * @version  Rev 25.4.14  V2A9-1105 スマートフォン・タブレット端末のAndroid14対応（s-1366 by メーダーヴィ
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403） by 高柳
- * @version  Rev 25.10.17  help-14650 印影アップロード後に請求書発行エラー by 高柳
+ * @version  Rev 25.10.17 V2A9-1273 印影アップロード後に請求書発行エラー(help-14650) by 高柳
  */
 class Tmfd50Controller extends BaseAspitMasterController
 {
