@@ -2303,7 +2303,6 @@ function asInitialize_loadImageLayer() {
         const extension = vFile.name.split(".").pop().toLowerCase();
 
         if (extensionList.indexOf(extension) === -1) {
-
             $fileName.text("このファイルは登録できません。（" + vFile.name + "）");
             return false;
         }
