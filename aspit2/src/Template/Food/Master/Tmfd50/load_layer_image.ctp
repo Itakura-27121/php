@@ -16,6 +16,7 @@ use App\View\AspitFoodView;
  * @var array         $existingImage
  * @var string        $fileIdUrl
  * @version  Rev 25.6.30  V2A9-1188 FC請求書への印影登録（s-1403）新規作成 by 高柳
+ * @version  Rev 25.10.17  help-14650 印影アップロード後に請求書発行エラー by 高柳
  */
 $accept = implode(',', Tmfd50Controller::EXTENSION_LIST);
 $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uploadFiles', 'prefix' => 'food/master', '_base' => false]);
@@ -64,7 +65,8 @@ $uploadFilesUrl = $this->Url->build(['controller' => 'tmfd50', 'action' => 'uplo
         <canvas id="fileUpload_workCanvas" class="display-none"></canvas>
         <input type="hidden" id="fileUpload_fileIdName" value="<?= $existingImage ? h($existingImage['fileName']) : '' ?>"/>
         <div class="multiple-lines-text-red">
-            ※社印イメージは、背景透過PNGの形式でアップロードする必要があります
+            ※社印イメージは、背景透過PNGの形式でアップロードする必要があります<br/>
+            ※ファイル名の上限は全角<?= Tmfd50Controller::LIMIT_FILENAME_LENGTH ?>文字です
         </div>
         <div class="flexbox-center">
             <div id="fileUpload_upload" class="request-layer-action-button text-button">
