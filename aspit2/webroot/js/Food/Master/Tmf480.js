@@ -284,10 +284,14 @@ function afOnloadOnce() { // jshint ignore:line
         const $kigyo = $("#kigyo");
         return {"kigyoCode": IS_SVR ? $kigyo.val() : "0", "fixOnly": (IS_SVR && $kigyo.val() === "0")};
     };
-    dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRoute", "code", "name", shoninRouteCriteriaFactory, "0", false, [{
-        value: "0",
-        text: "全ての食材承認ルート"
-    }]);
+    if ($("#shoninRoute").length) {
+        dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRoute", "code", "name", shoninRouteCriteriaFactory, "0", false, [{
+            value: "0",
+            text: "全ての食材承認ルート"
+        }]);
+    } else {
+        dfd_shoninRoute = aspit.createDummyDeferred();
+    }
 
     /*--------------------
      * セレクトボックス連動設定

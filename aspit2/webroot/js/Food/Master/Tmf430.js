@@ -327,7 +327,8 @@ function afOnloadOnce() { // jshint ignore:line
                         $modifiedFlagGyosha.val(isModified_meisaiForm_forGyosha ? "1" : "0");
                         xMergeData = [
                             {"name": "defaultSettingFlag2", "value": defaultSettingFlag2},
-                            {"name": "defaultSettingFlag3", "value": defaultSettingFlag3}
+                            {"name": "defaultSettingFlag3", "value": defaultSettingFlag3},
+                            {"name": "fcMode", "value": $("#fcMode").val()}
                         ];
                         asLoadShokuzai(aspit.getFormData(inputForm, xMergeData, null));
                     } else {
@@ -1271,8 +1272,9 @@ function asInitializeItem() {
         //criteriaFactory
         const kigyoCriteriaFactory = function () {
             let defaultValue = $("#initialKigyoCode").val();
+            let kigyoCode = $("#kigyoCode").val();
             return {
-                "defaultValue": defaultValue
+                "defaultValue": kigyoCode !== null ? kigyoCode : defaultValue
             };
         };
         var daibunruiCriteriaFactory = function () {
@@ -2306,7 +2308,7 @@ function asToggleDisplayCommandButton_Confirm() {
  *
  */
 function asSetHiddenByInput() {
-    let $kigyo = $("#kigyo");
+    const $kigyo = $("#kigyo");
     if ($kigyo.length > 0) {
         $("#kigyoCode").val($kigyo.val());
         $("#kigyoName").val($kigyo.find("option:selected").text());
