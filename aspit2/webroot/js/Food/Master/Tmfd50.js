@@ -2303,7 +2303,8 @@ function asInitialize_loadImageLayer() {
         const extension = vFile.name.split(".").pop().toLowerCase();
 
         if (extensionList.indexOf(extension) === -1) {
-            $fileName.html("このファイルは登録できません。（" + vFile.name + "）");
+
+            $fileName.text("このファイルは登録できません。（" + vFile.name + "）");
             return false;
         }
         //ファイル名称の長さをチェック
