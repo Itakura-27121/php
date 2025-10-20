@@ -42,6 +42,7 @@ use App\View\AspitFoodView;
  * @var string             $finalShoninAuthority
  * @var bool               $deliveryBumonTabVisibleFlag
  * @var bool               $isSVR
+ * @var string             $shoninRouteSettingFlag
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
@@ -180,6 +181,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('firstShoninAuthority', ['value' => $firstShoninAuthority]) ?>
 <?= $this->AspitFood->hidden('finalShoninAuthority', ['value' => $finalShoninAuthority]) ?>
 <?= $this->AspitFood->hidden('isDeliveryPatternChangeControl', ['value' => '0']) ?>
+<?= $this->AspitFood->hidden('addDeliveryDisplayFlag', ['value' => $shoninRouteSettingFlag]) ?>
 <?php if ($requestData['hidShoriMode'] === ShoriMode::INSERT_WITH_FDB): ?>
     <?= $this->AspitFood->hidden('makerCode', ['value' => $requestData['makerCode']]) ?>
     <?= $this->AspitFood->hidden('makerPrivateCode', ['value' => $requestData['makerPrivateCode']]) ?>
@@ -731,7 +733,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <?= $this->AspitFood->hidden('jishaKanriItem', ['value' => $shokuzaiData['企業食材']['jishaKanriItem']]) ?>
                         <?php else: ?>
                             <?= $this->AspitFood->text('jishaKanriItem', 50,
-                                ['class' => 'text-30', 'value' => $shokuzaiData['企業食材']['jishaKanriItem']]); ?>
+                                ['id' => 'jishaKanriItem', 'class' => 'text-30', 'value' => $shokuzaiData['企業食材']['jishaKanriItem']]); ?>
                             <span class="form-input-validation">（全角25文字または半角50文字以内）</span>
                         <?php endif; ?>
                     </td>
@@ -971,7 +973,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                 </tr>
             <?php endif; ?>
-            <?php if ($masterSettingData['企業修正']['食材承認ルート設定使用段階'] !== '0'): ?>
+            <?php if ($masterSettingData['企業修正']['食材承認ルート設定使用段階'] !== '0' || $isSVR): ?>
                 <tr id="shoninRouteCodeRow"
                     class="<?= h($kigyoShiiresaki['shoninRouteUseKubun'] === '1' ? '' : 'display-none') ?>">
                     <td class="criteria-cell-label">

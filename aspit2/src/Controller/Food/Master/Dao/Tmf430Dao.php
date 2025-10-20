@@ -224,10 +224,12 @@ SQL;
      * [M_企業仕入先] のデータ取得処理
      *
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
+     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array 店舗単価強制自動反映区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoShiiresakiData(string $shiiresakiCode): array
+    public function selectKigyoShiiresakiData(string $shiiresakiCode, string $kigyoCode, bool $isSVR): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -240,7 +242,11 @@ SELECT [M_企業仕入先].[店舗単価強制自動反映区分] AS tenpoTankaF
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        if ($isSVR) {
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
+        } else {
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        }
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         try {
             return $stmt->selectFirstRow();
