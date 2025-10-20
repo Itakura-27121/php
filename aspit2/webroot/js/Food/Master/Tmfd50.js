@@ -2307,15 +2307,16 @@ function asInitialize_loadImageLayer() {
             return false;
         }
         //ファイル名称の長さをチェック
-        if (!aspit.isValidMaxLength(vFile.name, LIMIT_FILENAME_LENGTH)) {
-            $fileName.html("ファイル名称は全角" + LIMIT_FILENAME_LENGTH + "文字までです。全角" + LIMIT_FILENAME_LENGTH + "文字以内で登録してください。");
+        const fileNameWithoutExtension = vFile.name.substring(0, vFile.name.lastIndexOf("."));
+        if (!aspit.isValidMaxLength(fileNameWithoutExtension, LIMIT_FILENAME_LENGTH * 2)) {
+            $fileName.html("ファイル名称は全角" + LIMIT_FILENAME_LENGTH + "文字までです。<br>全角" + LIMIT_FILENAME_LENGTH + "文字以内で登録してください。");
             return false;
         }
         //ファイルサイズをチェック
         const LIMIT_SIZE_MB = $("#LIMIT_SIZE_MB").val();
         const xLimitSize = LIMIT_SIZE_MB * 1024 * 1024;
         if (xLimitSize < vFile.size) {
-            $fileName.html("登録できるファイルのファイルサイズは" + LIMIT_SIZE_MB + "MBまでです。\n" + LIMIT_SIZE_MB + "MB以内で登録してください。");
+            $fileName.html("登録できるファイルのファイルサイズは" + LIMIT_SIZE_MB + "MBまでです。<br>" + LIMIT_SIZE_MB + "MB以内で登録してください。");
             return false;
         }
         // OK、ファイル情報取得
@@ -2340,13 +2341,7 @@ function asInitialize_loadImageLayer() {
      * @private
      */
     const _setFileName = function (vFileName) {
-        // ファイル名表示は120文字を限界としそれ以上は切捨てて表示する
-        const maxStringLength = 120;
-        let displayFileName = aspit.getSubstrByStringCount(vFileName, 0, maxStringLength);
-        if (aspit.getStringCount(vFileName) > maxStringLength) {
-            displayFileName += "  ...";
-        }
-        $fileName.text(displayFileName);
+        $fileName.text(vFileName);
         $fileSelect.addClass("display-none");
         $fileCancel.removeClass("display-none");
     };

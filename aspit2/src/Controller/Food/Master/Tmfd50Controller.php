@@ -45,7 +45,7 @@ class Tmfd50Controller extends BaseAspitMasterController
     /** アップロードファイル上限サイズ(MByte)。 */
     const LIMIT_SIZE_MB = 3;
     /** アップロードファイル名上限(全角文字数)。 */
-    const LIMIT_FILENAME_LENGTH = 20;
+    const LIMIT_FILENAME_LENGTH = 100;
     //endregion
 
     /** @var string FCMode。 */
