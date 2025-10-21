@@ -162,7 +162,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('setChubunruiCodeByLayer', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
 <?= $this->AspitFood->hidden('resultMessage', ['value' => $resultMessage]) ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['value' => $this->getAspitSession()->workComCode()]) ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
 <?= $this->AspitFood->hidden('deleteFlag', ['value' => $shokuzaiData['企業食材']['deleteFlag']]) ?>
 <?= $this->AspitFood->hidden('validateResultCode', ['value' => $validateResultCode]) ?>
 <?= $this->AspitFood->hidden('registerRule', ['value' => $registerRule->getJsonEncoded()]) ?>
@@ -229,7 +229,6 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('originalShoriPhase', ['value' => $requestData['originalShoriPhase']]) ?>
 <?= $this->AspitFood->hidden('transitionPhaseKubun', ['value' => '0']) /*0：何もしない  1：次のフェーズへ  2：前のフェーズへ*/ ?>
 <?= $this->AspitFood->hidden('executeButtonId', ['value' => $requestData['executeButtonId']]) ?>
-<?= $this->AspitFood->hidden('hidKigyoCd', ['value' => $requestData['hidKigyoCd']]) ?>
 <?= $this->AspitFood->hidden('hidKigyoShokuzaiCd', ['value' => $requestData['hidKigyoShokuzaiCd']]) ?>
 <?= $this->AspitFood->hidden('hidShiiresakiCd', ['value' => $requestData['hidShiiresakiCd']]) ?>
 <?= $this->AspitFood->hidden('hidGyoshaShokuzaiCd', ['value' => $requestData['hidGyoshaShokuzaiCd']]) ?>
@@ -368,6 +367,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </label>
                 </td>
             </tr>
+            <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
             <?php if ($isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">
@@ -375,6 +375,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                     <td class="cell-criteria-field" colspan="2">
                         <span id="selectKigyoCode"></span>
+                        <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                     </td>
                 </tr>
                 <tr>
@@ -386,6 +387,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         <td class="cell-criteria-field" colspan="2">
                             <select name="kigyo" id="kigyo" class="width-select"></select>
                             <span class="form-input-information">登録先の企業を選択します。</span>
+                            <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                         </td>
                     <?php else: ?>
                         <td class="criteria-cell-label">

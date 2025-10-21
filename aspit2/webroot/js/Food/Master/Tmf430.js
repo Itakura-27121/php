@@ -327,7 +327,11 @@ function afOnloadOnce() { // jshint ignore:line
                         $modifiedFlagGyosha.val(isModified_meisaiForm_forGyosha ? "1" : "0");
                         xMergeData = [
                             {"name": "defaultSettingFlag2", "value": defaultSettingFlag2},
-                            {"name": "defaultSettingFlag3", "value": defaultSettingFlag3}
+                            {"name": "defaultSettingFlag3", "value": defaultSettingFlag3},
+                            {"name": "fcMode", "value": $("#fcMode").val()},
+                            {"name": "kigyoCode", "value": $("#kigyo").val()},
+                            {"name": "referFlag", "value": true},
+                            {"name": "selfSubmitFlag", "value": "1"}
                         ];
                         asLoadShokuzai(aspit.getFormData(inputForm, xMergeData, null));
                     } else {
@@ -1271,40 +1275,48 @@ function asInitializeItem() {
         //criteriaFactory
         const kigyoCriteriaFactory = function () {
             let defaultValue = $("#initialKigyoCode").val();
+            let kigyoCode = $("#kigyoCode").val();
             return {
-                "defaultValue": defaultValue
+                "defaultValue": kigyoCode !== "" ? kigyoCode : defaultValue
             };
         };
         var daibunruiCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var defaultValue = $("#initialDaibunruiCode").val();
-            return {
+            let criteria = {
                 "kigyoCode": kigyoCode,
-                "defaultValue": defaultValue,
                 "fixOnly": (IS_SVR && kigyoCode === "0")
             };
+
+            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
+                criteria.defaultValue = defaultValue;
+            }
+            return criteria;
         };
         var chubunruiCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var daibunruiCode = $("#daibunruiCode").val();
             var defaultValue = $("#initialChubunruiCode").val();
-            return {
+            let criteria = {
                 "kigyoCode": kigyoCode,
-                "daibunruiCode": daibunruiCode,
-                "defaultValue": defaultValue,
-                "fixOnly": daibunruiCode === "0"
+                "fixOnly": (IS_SVR && kigyoCode === "0")
             };
+            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
+                criteria.defaultValue = defaultValue;
+            }
+            return criteria;
         };
         var shiiresakiCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var defaultValue = $("#initialShiiresakiCode").val();
-            return {
+            let criteria = {
                 "kigyoCode": kigyoCode,
-                "defaultValue": defaultValue,
-                "flagRefineOnlyKigyo": "1",
-                "hasAuthorityInsertShokuzai": "1",
                 "fixOnly": (IS_SVR && kigyoCode === "0")
             };
+            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
+                criteria.defaultValue = defaultValue;
+            }
+            return criteria;
         };
         var deliveryPatternCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
@@ -1525,13 +1537,19 @@ function asInitializeItem_success() {
     */
     $(document).on("change", "#kigyo", function () {
         getOnChangeKigyo(true);
+
         let selectCode = $("#kigyo").val();
         if (selectCode === "0") {
             $("#selectKigyoCode").text("");
-            return;
+            //return;
         } else {
             $("#selectKigyoCode").text(selectCode);
         }
+
+        $("#initialDaibunruiCode").val("");
+        $("#initialChubunruiCode").val("");
+        $("#initialShiiresakiCode").val("");
+
         //処理待ち画像表示
         aspit.openLoadingWait();
         dfd_daibunrui()
@@ -2306,7 +2324,7 @@ function asToggleDisplayCommandButton_Confirm() {
  *
  */
 function asSetHiddenByInput() {
-    let $kigyo = $("#kigyo");
+    const $kigyo = $("#kigyo");
     if ($kigyo.length > 0) {
         $("#kigyoCode").val($kigyo.val());
         $("#kigyoName").val($kigyo.find("option:selected").text());
@@ -2323,6 +2341,14 @@ function asSetHiddenByInput() {
     }
     if (kigyoShokuzaiCode) {
         $("#kigyoShokuzaiCode").val(kigyoShokuzaiCode);
+    }
+    const $daibunruiCode = $("#daibunruiCode");
+    if ($daibunruiCode.length > 0) {
+        $("#daibunruiName").val($daibunruiCode.find("option:selected").text());
+    }
+    const $chubunruiCode = $("#chubunruiCode");
+    if ($chubunruiCode.length > 0) {
+        $("#chubunruiName").val($chubunruiCode.find("option:selected").text());
     }
     var $shiiresakiCode = $("#shiiresakiCode");
     if ($shiiresakiCode.length > 0) {
@@ -4457,6 +4483,11 @@ function getOnChangeKigyo(settingFlag) {
     $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
     $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
     $("#addDeliveryPatternCode").prop("disabled", true);
+    $(".n-price-cell-2").addClass("display-none");
+    $(".n-price-cell-3").addClass("display-none");
+    $("#actionAddTanka1").addClass("visibility-hidden");
+    $("#nPriceHeaderRow").addClass("display-none");
+
 
     if (settingFlag) {
         $("#chubunruiRequired").addClass("display-none");
