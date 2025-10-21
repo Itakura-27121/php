@@ -2308,7 +2308,7 @@ function asInitialize_loadImageLayer() {
         }
         //ファイル名称の長さをチェック
         const fileNameWithoutExtension = vFile.name.substring(0, vFile.name.lastIndexOf("."));
-        if (!aspit.isValidMaxLength(fileNameWithoutExtension, LIMIT_FILENAME_LENGTH * 2)) {
+        if (fileNameWithoutExtension.length > LIMIT_FILENAME_LENGTH) {
             $fileName.html("ファイル名称は全角" + LIMIT_FILENAME_LENGTH + "文字までです。<br>全角" + LIMIT_FILENAME_LENGTH + "文字以内で登録してください。");
             return false;
         }
