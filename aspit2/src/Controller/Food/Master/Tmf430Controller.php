@@ -450,6 +450,30 @@ class Tmf430Controller extends BaseAspitMasterController
 
         $isSVR = $this->getFCMode() === FcMode::SVR || $requestData['fcMode'] === '3';
 
+        if ($isSVR && $requestData['referFlag']) {
+            $this->deleteSessionCache('');
+            $tmf430Dao = new Tmf430Dao($this);
+            //企業マスタ（食材毎の考慮で値が書き換わるため、常に再取得）
+            $temp = $tmf430Dao->selectKigyoMasterData($requestData['kigyoCode'], true);
+            if ($temp['食材承認ルート設定使用段階'] === '2' && $requestData['hidShoriMode'] === ShoriMode::SHONIN) {
+                //二段階承認を使用する かつ 承認モードである場合、承認ルートの設定を考慮して使用段階を再取得する
+                $temp['食材承認ルート設定使用段階'] = $tmf430Dao->selectShoninRouteData($requestData['hidShokuzaiId']);
+            }
+            $this->saveSessionCache('企業修正', $temp);
+            if (!$this->loadSessionCache('発注基本')) {
+                //発注基本
+                $this->saveSessionCache('発注基本', $tmf430Dao->selectDefaultHacchuData($requestData['kigyoCode'], true));
+            }
+            if (!$this->loadSessionCache('発注ｺﾝﾄﾛｰﾙ')) {
+                //発注コントロール
+                $this->saveSessionCache('発注ｺﾝﾄﾛｰﾙ', $tmf430Dao->selectHacchuControlData($requestData['kigyoCode'], true));
+            }
+            if (!$this->loadSessionCache('M_ｺﾝﾄﾛｰﾙ')) {
+                //M_ｺﾝﾄﾛｰﾙ
+                $MControlDao = new MControlDao($this);
+                $this->saveSessionCache('M_ｺﾝﾄﾛｰﾙ', $MControlDao->selectData());
+            }
+        }
         /*--------------------------------------------------------------------------------
          * ■ 処理フェーズのセット
          *--------------------------------------------------------------------------------*/
@@ -1705,7 +1729,7 @@ class Tmf430Controller extends BaseAspitMasterController
         }
         $nowDate = date_create_immutable('now')->format(DateTimeUtility::DATE);
         $shokuzaiData['企業食材'] += [
-            'kigyoCode'                    => $this->getAspitSession()->workComCode(),
+            'kigyoCode'                    => '',
             'kigyoName'                    => '',
             'kigyoShokuzaiCode'            => '',
             'kigyoShokuzaiName'            => $isInsertWithFDB ? $requestData['defaultShokuzaiName'] : '',
