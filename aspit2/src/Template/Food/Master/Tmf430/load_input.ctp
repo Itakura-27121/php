@@ -354,6 +354,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php endif; ?>
         <?php endif; ?>
 
+        <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
+        
         <table id="baseTable" class="criteria-table">
             <colgroup id="baseTableColGroup">
                 <col>
@@ -367,7 +369,6 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </label>
                 </td>
             </tr>
-            <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
             <?php if ($isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">

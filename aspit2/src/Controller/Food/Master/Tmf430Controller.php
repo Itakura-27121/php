@@ -915,7 +915,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 case ShoriPhase::CONFIRM_PHASE:
                     try {
                         //入力チェック処理
-                        $dataMode = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, false, $isSVR));
+                        $dataMode = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $isSVR));
                     } catch (AspitException $e) {
                         $validateResultCode = $e->getCode();
                     }
@@ -989,6 +989,7 @@ class Tmf430Controller extends BaseAspitMasterController
             '追加配送パターンリスト'     => [],
             '本部追加配送パターンリスト' => [],
         ];
+        $isSVR = $this->getFCMode() === FcMode::SVR || $requestData['fcMode'] === '3';
         try {
             //・引継値から食材データを取得、未入力値は正規化
             $this->setShokuzaiDataFromRequest($requestData, $shokuzaiData);
@@ -1002,11 +1003,11 @@ class Tmf430Controller extends BaseAspitMasterController
             $multiGyoshaKigyoShokuzaiData = [];
             try {
                 //入力チェック処理
-                $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData);
+                $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $isSVR);
             } catch (AspitException $e) {
                 //再付番処理
                 $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($isSVR ? $requestData['kigyoCode'] : $this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
                 $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzai['autoKigyoShokuzaiCode'];
                 $errorMessage = $ruleAndAutoKigyoShokuzai['errorMessage'];
                 $validateResultCode = $e->getCode();
@@ -1014,13 +1015,13 @@ class Tmf430Controller extends BaseAspitMasterController
 
             if ($validateResultCode === CODE_SUCCESSFUL) {
                 //・登録処理
-                $shokuzaiId = $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData) {
+                $shokuzaiId = $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $isSVR) {
                     $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                     //半製品の場合、M_業者企業食材のINSERT不要
                     $shokuzaiId = '0';
                     if ($shokuzaiData['企業食材']['hanseihinKubun'] !== '1') {
                         //業者企業食材
-                        $shokuzaiId = $tmf430Dao->insertGyoshaKigyoShokuzai($shokuzaiData, $requestData['shiiresakiCode'], $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime);
+                        $shokuzaiId = $tmf430Dao->insertGyoshaKigyoShokuzai($shokuzaiData, $requestData['shiiresakiCode'], $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime, $isSVR);
                         //業者企業食材_単価
                         if ($requestData['settingFlag2'] === '1') {
                             $tmf430Dao->insertGyoshaKigyoShokuzaiTanka($shokuzaiData, $shokuzaiId, '2');
@@ -1032,21 +1033,21 @@ class Tmf430Controller extends BaseAspitMasterController
                         $tmf430Dao->executePMGyoshaKigyoShokuzaiShoninHistoryUpdate($requestData['hidShoriMode'], $shokuzaiId, $updateDateTime);
                         //FDB関連
                         if ($requestData['hidShoriMode'] === ShoriMode::INSERT_WITH_FDB) {
-                            $tmf430Dao->insertFdbInformation($shokuzaiData, $requestData, $updateDateTime);
+                            $tmf430Dao->insertFdbInformation($shokuzaiData, $requestData, $updateDateTime, $isSVR);
                         }
                     }
                     if (ShoriMode::isInsert($requestData['hidShoriMode'])) {
                         //企業食材
-                        $tmf430Dao->insertKigyoShokuzai($shokuzaiData, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime);
+                        $tmf430Dao->insertKigyoShokuzai($shokuzaiData, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime, $isSVR);
                     }
                     //追加配送パターンの削除登録
                     if ($shokuzaiData['企業食材']['hanseihinKubun'] !== '1') {
                         $tmf430Dao->deleteAddDeliveryPattern($shokuzaiId);
-                        $tmf430Dao->insertAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime);
+                        $tmf430Dao->insertAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime, $isSVR);
                     }
                     if ($requestData['hidShoriMode'] !== ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) {
-                        $tmf430Dao->deleteAddHonbuDeliveryPattern($shokuzaiData);
-                        $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime);
+                        $tmf430Dao->deleteAddHonbuDeliveryPattern($shokuzaiData, $isSVR);
+                        $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime, $isSVR);
                     }
                     return $shokuzaiId;
                 }, $tmf430Dao->getConnectionNo());

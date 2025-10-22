@@ -356,6 +356,8 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             <?php endif; ?>
 
+            <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
+
             <table id="baseTable" class="criteria-table">
                 <colgroup id="baseTableColGroup">
                     <col>
@@ -365,7 +367,6 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="3">基本情報</td>
                 </tr>
-                <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
                 <?php if ($isSVR): ?>
                     <tr>
                         <td class="criteria-cell-label">企業コード</td>
