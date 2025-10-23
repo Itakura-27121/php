@@ -1297,14 +1297,12 @@ function asInitializeItem() {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
             var daibunruiCode = $("#daibunruiCode").val();
             var defaultValue = $("#initialChubunruiCode").val();
-            let criteria = {
+            return {
                 "kigyoCode": kigyoCode,
-                "fixOnly": (IS_SVR && kigyoCode === "0")
+                "daibunruiCode": daibunruiCode,
+                "defaultValue": defaultValue,
+                "fixOnly": daibunruiCode === "0",
             };
-            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
-                criteria.defaultValue = defaultValue;
-            }
-            return criteria;
         };
         var shiiresakiCriteriaFactory = function () {
             let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
@@ -1547,7 +1545,6 @@ function asInitializeItem_success() {
         }
 
         $("#initialDaibunruiCode").val("");
-        $("#initialChubunruiCode").val("");
         $("#initialShiiresakiCode").val("");
 
         //処理待ち画像表示
@@ -2948,9 +2945,9 @@ function asValidateInput(vObj, vEventType) {
         }
 
         //必須チェック（必須アイコンがあればチェック実施）
-        if (vObj.parents("td").prev("td").find("img.required-icon:not(.display-none)").length > 0 ||
+        if (vObj.is(":visible") && (vObj.parents("td").prev("td").find("img.required-icon:not(.display-none)").length > 0 ||
             ["honbuTanka2", "honbuTanka3", "tenpoTanka2", "tenpoTanka3", "hacchuUnit2", "hacchuUnit3", "irisu2", "irisu3",
-                "newHonbuTanka2_TankaLayer", "newHonbuTanka3_TankaLayer", "newTenpoTanka2_TankaLayer", "newTenpoTanka3_TankaLayer"].indexOf(vObj.prop("id")) !== -1) {
+                "newHonbuTanka2_TankaLayer", "newHonbuTanka3_TankaLayer", "newTenpoTanka2_TankaLayer", "newTenpoTanka3_TankaLayer"].indexOf(vObj.prop("id")) !== -1)) {
             //validate-throughクラスを持っている要素は対象外とする
             if (!vObj.hasClass("validate-through")) {
                 switch (vObj.prop("tagName")) {
