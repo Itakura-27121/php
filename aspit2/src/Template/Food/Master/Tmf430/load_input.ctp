@@ -355,7 +355,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
         <?php endif; ?>
 
         <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
-        
+
         <table id="baseTable" class="criteria-table">
             <colgroup id="baseTableColGroup">
                 <col>
@@ -978,7 +978,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php endif; ?>
             <?php if ($masterSettingData['企業修正']['食材承認ルート設定使用段階'] !== '0' || $isSVR): ?>
                 <tr id="shoninRouteCodeRow"
-                    class="<?= h($kigyoShiiresaki['shoninRouteUseKubun'] === '1' ? '' : 'display-none') ?>">
+                    class="<?= h($kigyoShiiresaki['shoninRouteUseKubun'] === '1' || $isSVR ? '' : 'display-none') ?>">
                     <td class="criteria-cell-label">
                         <label for="shoninRouteCodeInput">食材承認ルート</label>
                         <?php if ($requestData['hidShoriMode'] !== ShoriMode::SHONIN): ?>

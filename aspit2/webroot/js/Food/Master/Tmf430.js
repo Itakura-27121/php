@@ -2567,9 +2567,17 @@ function asToggleDisplayByMasterSetting() {
     var xDataMode = $("#hidDataMode").val();
     //承認ルート項目
     if (kigyoShiiresaki["shoninRouteUseKubun"] === "1" && shoninRouteSettingFlag !== "0") {
-        $("#shoninRouteCodeRow").removeClass("display-none");
+        if (IS_SVR) {
+            $("#shoninRouteCodeInput").prop("disabled", false);
+        } else {
+            $("#shoninRouteCodeRow").removeClass("display-none");
+        }
     } else {
-        $("#shoninRouteCodeRow").addClass("display-none");
+        if (IS_SVR) {
+            $("#shoninRouteCodeInput").prop("disabled", true);
+        } else {
+            $("#shoninRouteCodeRow").addClass("display-none");
+        }
     }
     //企業食材CD
     if (["10", "11"].indexOf(xShoriMode) !== -1 || (xShoriMode === "1" && xDataMode === "1" && ($("#isTmpGyoshaKigyoShokuzai").val() === "0" || registerRule["autoNumberKubun"] !== "2"))) {
@@ -4476,25 +4484,23 @@ function getOnChangeKigyo(settingFlag) {
     $("#tanabanCode").prop("disabled", true);
     $("#tanabanCode").val("0");
     $("#jishaKanriItem").prop("disabled", true);
-    $("#jishaKanriItem").val("");
     $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
     $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
     $("#addDeliveryPatternCode").prop("disabled", true);
-    $(".n-price-cell-2").addClass("display-none");
-    $(".n-price-cell-3").addClass("display-none");
-    $("#actionAddTanka1").addClass("visibility-hidden");
-    $("#nPriceHeaderRow").addClass("display-none");
 
-
+    //初期画面表示以外の場合
     if (settingFlag) {
         $("#chubunruiRequired").addClass("display-none");
         $("#chubunruiCode").prop("disabled", false);
         $("#addDeliveryPatternRow").addClass("display-none");
-        $("#shoninRouteCodeRow").addClass("" + "display-none");
         $("#shokuzaiRegisterRuleArea").addClass("display-none");
+        $("#shoninRouteCodeInput").prop("disabled", true);
+        deleteNPriceData();
+        deleteNewPriceData();
     }
 
     if (kigyoCode === "0") {
+        //企業が選択されていない場合、企業食材コードをデフォルト(設定なし)に変更
         $kigyoShokuzaiCodeInput.parent().find(".validate-alert").remove();
         $autoKigyoShokuzaiCode.addClass("display-none");
         $kigyoShokuzaiCodeLabel.removeClass("display-none");
@@ -4537,7 +4543,7 @@ function getOnChangeKigyo(settingFlag) {
         , success: function (json) {
             switch (json.resultCode) {
                 case CODE_SUCCESSFUL:
-                    //項目ごとの有効化・無効化制御
+                    //項目の有効化
                     if (json.masterSettingData["企業修正"]["食の安心情報ｻｰﾋﾞｽ使用区分"] === "1") {
                         $("input[type='radio'][name='infoKanriKubunInput']").prop("disabled", false);
                     }
@@ -4554,14 +4560,13 @@ function getOnChangeKigyo(settingFlag) {
                     if (json.masterSettingData["発注ｺﾝﾄﾛｰﾙ"]["小分け入力利用区分"] === "1") {
                         $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", false);
                     }
-                    if (json.masterSettingData["企業修正"]["食材承認ルート設定使用段階"] === "0") {
-                        $("#shoninRouteCodeRow").addClass("display-none");
-                    }
+                    //食材名称の登録ルール表示制御
                     registerRule = JSON.parse(json.registerRule);
                     if (registerRule["shokuzaiNameRegisterRule"] !== "" && settingFlag) {
                         $("#shokuzaiNameRegisterRule").text(registerRule["shokuzaiNameRegisterRule"]);
                         $("#shokuzaiRegisterRuleArea").removeClass("display-none");
                     }
+                    //企業食材コードの表示制御
                     if (registerRule["autoNumberKubun"] === "2" || registerRule["autoNumberKubun"] === "3" && settingFlag) {
                         $autoKigyoShokuzaiCode.removeClass("display-none");
                         $kigyoShokuzaiCodeLabel.addClass("display-none");
@@ -4631,6 +4636,33 @@ function updateTanabanSelect(tanabanDate) {
             text: name
         }));
     });
+}
+
+/**
+ * 単価2、単価3の初期化制御
+ *
+ */
+function deleteNPriceData() {
+    $("#honbuTanka2, #tenpoTanka2, #newHonbuTanka2, #newTenpoTanka2,#honbuTanka3, #tenpoTanka3, #newHonbuTanka3, #newTenpoTanka3,#hacchuUnit2,#hacchuUnit3,#irisu2,#irisu3,#memo2,#memo3").val("").trigger("change");
+    $("#tenpoTankaKubun2, #newTenpoTankaKubun2,#tenpoTankaKubun3, #newTenpoTankaKubun3").val("2");
+    $("#hacchuUnit2,#hacchuUnit3").val("-1");
+    $("#actionDeleteTanka2").addClass("visibility-hidden");
+    $(".n-price-cell-2").addClass("display-none");
+    $(".n-price-item-2").addClass("display-none");
+    $(".n-price-cell-3").addClass("display-none");
+    $(".n-price-item-3").addClass("display-none");
+    $("#nPriceHeaderRow").addClass("display-none");
+    $(".n-price-cell-2").find(".validate-alert").remove();
+    $(".n-price-cell-3").find(".validate-alert").remove();
+    $("#settingFlag2").val("0");
+    $("#settingFlag3").val("0");
+}
+
+function deleteNewPriceData() {
+    $("#newPriceBeginDate_Y, #newPriceBeginDate_M,#newPriceBeginDate_D,#newHonbuTanka, #newTenpoTanka").val("").trigger("change");
+    $("#newTenpoTankaKubun").val("2");
+    $("#newPriceSettingRow").removeClass("display-none");
+    $("#newPriceBeginDateHeader, #newPriceBeginDateRow, #newHonbuTankaRow, #newTenpoTankaRow, #currentPriceFinishDateRow").addClass("display-none");
 }
 
 //endregion
