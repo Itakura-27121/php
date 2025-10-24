@@ -1135,6 +1135,8 @@ function asInitialize(vResetType) {
                 $("#fileName2Hanseihin").text($("#hiddenFileName2Hanseihin").val());
                 $("#fileName3Hanseihin").text($("#hiddenFileName3Hanseihin").val());
                 $("#addDeliveryPatternCode").text($("#hiddenAddDeliveryPatternName").val());
+                //企業コードのリセット
+                $("#selectKigyoCode").text(defaultFormData["kigyoCode"] || "");
                 break;
             case "delivery":
                 //配送部門情報タブ
@@ -1146,7 +1148,7 @@ function asInitialize(vResetType) {
                     $("#addHonbuDeliveryPatternCode").text($("#hiddenAddHonbuDeliveryPatternName").val());
                 }
         }
-        asInitializeItem();
+        asInitializeItem(vResetType);
     } else {
         //ヘッダ部の表示初期化
         $("#messageContainer, #completePhaseTextButtonArea, #errorDeliveryPatternTableContainer, #completeMessageArea").addClass("display-none");
@@ -1158,7 +1160,7 @@ function asInitialize(vResetType) {
 /**
  * 食材画面表示後の初期処理
  */
-function asInitializeItem() {
+function asInitializeItem(vResetType) {
     var xShoriPhase = $("#shoriPhase").val();
     var $multiShiiresakiCode = $("#multi_shiiresakiCode");
     //完了ボタン非表示化
@@ -1261,187 +1263,219 @@ function asInitializeItem() {
     newChangePriceBeginDate.setWeekName();
 
     if (xShoriPhase === "1") {
-
-        let defaultValue = $("#initialKigyoCode").val();
-        if (defaultValue !== "0") {
-            $("#selectKigyoCode").text(defaultValue);
-        } else {
-            $("#selectKigyoCode").text("");
-        }
-
-        /*--------------------
-         * セレクトボックスDeferredインタフェース作成
-         */
-        //criteriaFactory
-        const kigyoCriteriaFactory = function () {
-            let defaultValue = $("#initialKigyoCode").val();
-            let kigyoCode = $("#kigyoCode").val();
-            return {
-                "defaultValue": kigyoCode !== "" ? kigyoCode : defaultValue
-            };
-        };
-        var daibunruiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
-            var defaultValue = $("#initialDaibunruiCode").val();
-            let criteria = {
-                "kigyoCode": kigyoCode,
-                "fixOnly": (IS_SVR && kigyoCode === "0")
-            };
-
-            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
-                criteria.defaultValue = defaultValue;
-            }
-            return criteria;
-        };
-        var chubunruiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
-            var daibunruiCode = $("#daibunruiCode").val();
-            var defaultValue = $("#initialChubunruiCode").val();
-            return {
-                "kigyoCode": kigyoCode,
-                "daibunruiCode": daibunruiCode,
-                "defaultValue": defaultValue,
-                "fixOnly": daibunruiCode === "0",
-            };
-        };
-        var shiiresakiCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
-            var defaultValue = $("#initialShiiresakiCode").val();
-            let criteria = {
-                "kigyoCode": kigyoCode,
-                "fixOnly": (IS_SVR && kigyoCode === "0")
-            };
-            if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
-                criteria.defaultValue = defaultValue;
-            }
-            return criteria;
-        };
-        var deliveryPatternCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
-            var shiiresakiCode = $("#shiiresakiCode").val();
-            var defaultValue = $("#initialDeliveryPatternCode").val();
-            return {
-                "kigyoCode": kigyoCode,
-                "shiiresakiCode": shiiresakiCode,
-                "defaultValue": defaultValue,
-                "fixOnly": shiiresakiCode === "0"
-            };
-        };
-        var shoninRouteCriteriaFactory = function () {
-            let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
-            var shiiresakiCode = $("#shiiresakiCode").val();
-            return {
-                "kigyoCode": kigyoCode,
-                "shiiresakiCode": shiiresakiCode,
-                "masterDefault": "code"
-            };
-        };
-        let tenpoCriteriaFactory = function () {
-            let kigyoCode = $("#kigyo").val();
-            return {
-                "kigyoCode": kigyoCode,
-                "tenpoKubun": 4
-            };
-        };
-        var unitCriteriaFunction = function () {
-            return {};
-        };
-        var hacchuUnitCriteriaFactory = unitCriteriaFunction;
-        var tankaUnitCriteriaFactory = unitCriteriaFunction;
-        var cookUnit1CriteriaFactory = unitCriteriaFunction;
-        var cookUnit2CriteriaFactory = unitCriteriaFunction;
-        var cookUnit3CriteriaFactory = unitCriteriaFunction;
-        var honbuHacchuUnitCriteriaFactory = unitCriteriaFunction;
-        var zaikoUnitCriteriaFactory = unitCriteriaFunction;
-        //Deferredインタフェース
-        if ($("#kigyo").prop("tagName") === "SELECT") {
-            dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "企業を選択してください"
-            }]);
-        } else {
-            dfd_kigyo = aspit.createDummyDeferred();
-        }
-        if ($("#daibunruiCode").prop("tagName") === "SELECT") {
-            dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunruiCode", "code", "name", daibunruiCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "大分類を選択してください"
-            }]);
-        } else {
-            dfd_daibunrui = aspit.createDummyDeferred();
-        }
-        if ($("#chubunruiCode").prop("tagName") === "SELECT") {
-            dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunruiCode", "code", "name", chubunruiCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "中分類を選択してください"
-            }]);
-        } else {
-            dfd_chubunrui = aspit.createDummyDeferred();
-        }
-        if ($("#shiiresakiCode").prop("tagName") === "SELECT") {
-            dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
-                value: "0",
-                text: "仕入先を選択してください"
-            }]);
-        } else {
-            dfd_shiiresaki = aspit.createDummyDeferred();
-        }
-        dfd_deliveryPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#deliveryPatternCodeInput", "code", "name", deliveryPatternCriteriaFactory, "0", false, []);
-        if ($("#shoninRouteCodeInput").length) {
-            dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRouteCodeInput", "code", "name", shoninRouteCriteriaFactory, "0", false, []);
-        } else {
-            dfd_shoninRoute = aspit.createDummyDeferred();
-        }
-        if ($("#kigyo").length) {
-            dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, []);
-        } else {
-            dfd_tenpo = aspit.createDummyDeferred();
-        }
-        /*--------------------
-         * 検索レイヤ表示用
-         */
-        aspit.addSearchLayer("kigyo", "#kigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
-        aspit.addSearchLayer("daibunrui", "#daibunruiSearch", 1, "#daibunruiCode", "code", "name", daibunruiCriteriaFactory);
-        aspit.addSearchLayer("chubunrui", "#chubunruiSearch", 1, "#chubunruiCode", "code", "name", chubunruiCriteriaFactory);
-        aspit.addSearchLayer("shiiresaki", "#shiiresakiSearch", 1, "#shiiresakiCode", "code", "name", shiiresakiCriteriaFactory);
-        aspit.addSearchLayer("unit", "#hacchuUnitSearch", 1, "#hacchuUnit", "code", "name", hacchuUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#hacchuUnitSearch2", 1, "#hacchuUnit2", "code", "name", hacchuUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#hacchuUnitSearch3", 1, "#hacchuUnit3", "code", "name", hacchuUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#tankaUnitSearch", 1, "#tankaUnit", "code", "name", tankaUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#tankaUnitHanseihinSearch", 1, "#tankaUnitHanseihin", "code", "name", tankaUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#cookUnitCodeSearch", 1, "#cookUnitCode", "code", "name", cookUnit1CriteriaFactory);
-        aspit.addSearchLayer("unit", "#cookUnitCode2Search", 1, "#cookUnitCode2", "code", "name", cookUnit2CriteriaFactory);
-        aspit.addSearchLayer("unit", "#cookUnitCode3Search", 1, "#cookUnitCode3", "code", "name", cookUnit3CriteriaFactory);
-        aspit.addSearchLayer("unit", "#honbuHacchuUnitSearch", 1, "#honbuHacchuUnit", "code", "name", honbuHacchuUnitCriteriaFactory);
-        aspit.addSearchLayer("unit", "#zaikoUnitSearch", 1, "#zaikoUnit", "code", "name", zaikoUnitCriteriaFactory);
-        //入力フェーズの場合、セレクトボックス初期化処理→完了後、各初期処理
-        $("#kigyo,#daibunruiCode, #chubunruiCode, #deliveryPatternCodeInput, #shoninRouteCodeInput").empty();
-        //企業名称→
-        //大分類→中分類→中分類の初期値選択
-        //仕入先→配送ﾊﾟﾀｰﾝ
-        //        食材承認ルート
-        //        マスタデータの取得、表示制御
-        dfd_kigyo().then(function () {
-            jQuery.when(dfd_daibunrui().then(dfd_chubunrui),
-                dfd_shiiresaki().then(function () {
-                    return jQuery.when(dfd_deliveryPattern(), dfd_shoninRoute(), dfdGetMasterData(true));
-                }))
-                .always(function () {
-                    var $chubunruiOptions = $("#chubunruiCode").find("option");
-                    if ($chubunruiOptions.length === 1 && $("#daibunruiCode").val() !== "0") {
-                        //「中分類を選択してください」しか無い場合は、「無し」に文言変更
-                        $chubunruiOptions.text("無し");
-                    }
-                    //表示制御
-                    asInitializeItem_success();
-                    asDisplayAutoNumberErrorMessage();
-                    if (IS_SVR) {
-                        getOnChangeKigyo(false);
-                    } else {
-                        aspit.closeLoadingWait();
-                    }
+        if (vResetType) {
+            if (vResetType === "base") {
+                //企業名称→
+                //大分類→中分類→中分類の初期値選択
+                //仕入先→配送ﾊﾟﾀｰﾝ
+                //        食材承認ルート
+                //        マスタデータの取得、表示制御
+                dfd_kigyo().then(function () {
+                    jQuery.when(dfd_daibunrui().then(dfd_chubunrui),
+                        dfd_shiiresaki().then(function () {
+                            return jQuery.when(dfd_deliveryPattern(), dfd_shoninRoute(), dfdGetMasterData(false));
+                        }))
+                        .always(function () {
+                            var $chubunruiOptions = $("#chubunruiCode").find("option");
+                            if ($chubunruiOptions.length === 1 && $("#daibunruiCode").val() !== "0") {
+                                //「中分類を選択してください」しか無い場合は、「無し」に文言変更
+                                $chubunruiOptions.text("無し");
+                            }
+                            //表示制御
+                            asInitializeItem_success();
+                            asDisplayAutoNumberErrorMessage();
+                            if (IS_SVR) {
+                                getOnChangeKigyo(false);
+                            } else {
+                                aspit.closeLoadingWait();
+                            }
+                        });
                 });
-        });
+            } else if (vResetType === "delivery") {
+                changeDeliveryBumon(false);
+            }
+            aspit.closeLoadingWait();
+        } else {
+            let defaultValue = $("#initialKigyoCode").val();
+            if (defaultValue !== "0") {
+                $("#selectKigyoCode").text(defaultValue);
+            } else {
+                $("#selectKigyoCode").text("");
+            }
+            /*--------------------
+             * セレクトボックスDeferredインタフェース作成
+             */
+            //criteriaFactory
+            const kigyoCriteriaFactory = function () {
+                let defaultValue = $("#initialKigyoCode").val();
+                let kigyoCode = $("#kigyoCode").val();
+                return {
+                    "defaultValue": kigyoCode !== "" ? kigyoCode : defaultValue
+                };
+            };
+            var daibunruiCriteriaFactory = function () {
+                let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+                var defaultValue = $("#initialDaibunruiCode").val();
+                let criteria = {
+                    "kigyoCode": kigyoCode,
+                    "fixOnly": (IS_SVR && kigyoCode === "0")
+                };
+
+                if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
+                    criteria.defaultValue = defaultValue;
+                }
+                return criteria;
+            };
+            var chubunruiCriteriaFactory = function () {
+                let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+                var daibunruiCode = $("#daibunruiCode").val();
+                var defaultValue = $("#initialChubunruiCode").val();
+                return {
+                    "kigyoCode": kigyoCode,
+                    "daibunruiCode": daibunruiCode,
+                    "defaultValue": defaultValue,
+                    "fixOnly": daibunruiCode === "0",
+                };
+            };
+            var shiiresakiCriteriaFactory = function () {
+                let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+                var defaultValue = $("#initialShiiresakiCode").val();
+                let criteria = {
+                    "kigyoCode": kigyoCode,
+                    "fixOnly": (IS_SVR && kigyoCode === "0")
+                };
+                if (defaultValue && defaultValue !== "" && defaultValue !== "0") {
+                    criteria.defaultValue = defaultValue;
+                }
+                return criteria;
+            };
+            var deliveryPatternCriteriaFactory = function () {
+                let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+                var shiiresakiCode = $("#shiiresakiCode").val();
+                var defaultValue = $("#initialDeliveryPatternCode").val();
+                return {
+                    "kigyoCode": kigyoCode,
+                    "shiiresakiCode": shiiresakiCode,
+                    "defaultValue": defaultValue,
+                    "fixOnly": shiiresakiCode === "0"
+                };
+            };
+            var shoninRouteCriteriaFactory = function () {
+                let kigyoCode = IS_SVR ? $("#kigyo").val() : $("#kigyoCode").val();
+                var shiiresakiCode = $("#shiiresakiCode").val();
+                return {
+                    "kigyoCode": kigyoCode,
+                    "shiiresakiCode": shiiresakiCode,
+                    "masterDefault": "code"
+                };
+            };
+            let tenpoCriteriaFactory = function () {
+                let kigyoCode = $("#kigyo").val();
+                return {
+                    "kigyoCode": kigyoCode,
+                    "tenpoKubun": 4
+                };
+            };
+            var unitCriteriaFunction = function () {
+                return {};
+            };
+            var hacchuUnitCriteriaFactory = unitCriteriaFunction;
+            var tankaUnitCriteriaFactory = unitCriteriaFunction;
+            var cookUnit1CriteriaFactory = unitCriteriaFunction;
+            var cookUnit2CriteriaFactory = unitCriteriaFunction;
+            var cookUnit3CriteriaFactory = unitCriteriaFunction;
+            var honbuHacchuUnitCriteriaFactory = unitCriteriaFunction;
+            var zaikoUnitCriteriaFactory = unitCriteriaFunction;
+            //Deferredインタフェース
+            if ($("#kigyo").prop("tagName") === "SELECT") {
+                dfd_kigyo = aspit.createSelectboxDeferred("kigyo", "#kigyo", "code", "name", kigyoCriteriaFactory, "0", false, [{
+                    value: "0",
+                    text: "企業を選択してください"
+                }]);
+            } else {
+                dfd_kigyo = aspit.createDummyDeferred();
+            }
+            if ($("#daibunruiCode").prop("tagName") === "SELECT") {
+                dfd_daibunrui = aspit.createSelectboxDeferred("daibunrui", "#daibunruiCode", "code", "name", daibunruiCriteriaFactory, "0", false, [{
+                    value: "0",
+                    text: "大分類を選択してください"
+                }]);
+            } else {
+                dfd_daibunrui = aspit.createDummyDeferred();
+            }
+            if ($("#chubunruiCode").prop("tagName") === "SELECT") {
+                dfd_chubunrui = aspit.createSelectboxDeferred("chubunrui", "#chubunruiCode", "code", "name", chubunruiCriteriaFactory, "0", false, [{
+                    value: "0",
+                    text: "中分類を選択してください"
+                }]);
+            } else {
+                dfd_chubunrui = aspit.createDummyDeferred();
+            }
+            if ($("#shiiresakiCode").prop("tagName") === "SELECT") {
+                dfd_shiiresaki = aspit.createSelectboxDeferred("shiiresaki", "#shiiresakiCode", "code", "name", shiiresakiCriteriaFactory, "0", false, [{
+                    value: "0",
+                    text: "仕入先を選択してください"
+                }]);
+            } else {
+                dfd_shiiresaki = aspit.createDummyDeferred();
+            }
+            dfd_deliveryPattern = aspit.createSelectboxDeferred("shiiresakiDeliveryPattern", "#deliveryPatternCodeInput", "code", "name", deliveryPatternCriteriaFactory, "0", false, []);
+            if ($("#shoninRouteCodeInput").length) {
+                dfd_shoninRoute = aspit.createSelectboxDeferred("shokuzaiShoninRoute", "#shoninRouteCodeInput", "code", "name", shoninRouteCriteriaFactory, "0", false, []);
+            } else {
+                dfd_shoninRoute = aspit.createDummyDeferred();
+            }
+            if ($("#kigyo").length) {
+                dfd_tenpo = aspit.createSelectboxDeferred("tenpo", "#tenpo", "code", "name", tenpoCriteriaFactory, "0", false, []);
+            } else {
+                dfd_tenpo = aspit.createDummyDeferred();
+            }
+            /*--------------------
+             * 検索レイヤ表示用
+             */
+            aspit.addSearchLayer("kigyo", "#kigyoSearch", 1, "#kigyo", "code", "name", kigyoCriteriaFactory);
+            aspit.addSearchLayer("daibunrui", "#daibunruiSearch", 1, "#daibunruiCode", "code", "name", daibunruiCriteriaFactory);
+            aspit.addSearchLayer("chubunrui", "#chubunruiSearch", 1, "#chubunruiCode", "code", "name", chubunruiCriteriaFactory);
+            aspit.addSearchLayer("shiiresaki", "#shiiresakiSearch", 1, "#shiiresakiCode", "code", "name", shiiresakiCriteriaFactory);
+            aspit.addSearchLayer("unit", "#hacchuUnitSearch", 1, "#hacchuUnit", "code", "name", hacchuUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#hacchuUnitSearch2", 1, "#hacchuUnit2", "code", "name", hacchuUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#hacchuUnitSearch3", 1, "#hacchuUnit3", "code", "name", hacchuUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#tankaUnitSearch", 1, "#tankaUnit", "code", "name", tankaUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#tankaUnitHanseihinSearch", 1, "#tankaUnitHanseihin", "code", "name", tankaUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#cookUnitCodeSearch", 1, "#cookUnitCode", "code", "name", cookUnit1CriteriaFactory);
+            aspit.addSearchLayer("unit", "#cookUnitCode2Search", 1, "#cookUnitCode2", "code", "name", cookUnit2CriteriaFactory);
+            aspit.addSearchLayer("unit", "#cookUnitCode3Search", 1, "#cookUnitCode3", "code", "name", cookUnit3CriteriaFactory);
+            aspit.addSearchLayer("unit", "#honbuHacchuUnitSearch", 1, "#honbuHacchuUnit", "code", "name", honbuHacchuUnitCriteriaFactory);
+            aspit.addSearchLayer("unit", "#zaikoUnitSearch", 1, "#zaikoUnit", "code", "name", zaikoUnitCriteriaFactory);
+            //入力フェーズの場合、セレクトボックス初期化処理→完了後、各初期処理
+            $("#kigyo,#daibunruiCode, #chubunruiCode, #deliveryPatternCodeInput, #shoninRouteCodeInput").empty();
+            //企業名称→
+            //大分類→中分類→中分類の初期値選択
+            //仕入先→配送ﾊﾟﾀｰﾝ
+            //        食材承認ルート
+            //        マスタデータの取得、表示制御
+            dfd_kigyo().then(function () {
+                jQuery.when(dfd_daibunrui().then(dfd_chubunrui),
+                    dfd_shiiresaki().then(function () {
+                        return jQuery.when(dfd_deliveryPattern(), dfd_shoninRoute(), dfdGetMasterData(true));
+                    }))
+                    .always(function () {
+                        var $chubunruiOptions = $("#chubunruiCode").find("option");
+                        if ($chubunruiOptions.length === 1 && $("#daibunruiCode").val() !== "0") {
+                            //「中分類を選択してください」しか無い場合は、「無し」に文言変更
+                            $chubunruiOptions.text("無し");
+                        }
+                        //表示制御
+                        asInitializeItem_success();
+                        asDisplayAutoNumberErrorMessage();
+                        if (IS_SVR) {
+                            getOnChangeKigyo(false);
+                        } else {
+                            aspit.closeLoadingWait();
+                        }
+                    });
+            });
+        }
     } else {
         //それ以外の場合はセレクトボックスの初期化は無し
         dfdGetMasterData(true).done(asInitializeItem_success).always(aspit.closeLoadingWait);
@@ -1535,14 +1569,6 @@ function asInitializeItem_success() {
     */
     $(document).on("change", "#kigyo", function () {
         getOnChangeKigyo(true);
-
-        let selectCode = $("#kigyo").val();
-        if (selectCode === "0") {
-            $("#selectKigyoCode").text("");
-            //return;
-        } else {
-            $("#selectKigyoCode").text(selectCode);
-        }
 
         $("#initialDaibunruiCode").val("");
         $("#initialShiiresakiCode").val("");
@@ -2566,15 +2592,16 @@ function asToggleDisplayByMasterSetting() {
     var xShoriMode = $("#hidShoriMode").val();
     var xDataMode = $("#hidDataMode").val();
     //承認ルート項目
-    if (kigyoShiiresaki["shoninRouteUseKubun"] === "1" && shoninRouteSettingFlag !== "0") {
-        if (IS_SVR) {
+    if (IS_SVR) {
+        if (kigyoShiiresaki["shoninRouteUseKubun"] === "1" && shoninRouteSettingFlag !== "0") {
             $("#shoninRouteCodeInput").prop("disabled", false);
         } else {
-            $("#shoninRouteCodeRow").removeClass("display-none");
+            $("#shoninRouteCodeInput").val("");
+            $("#shoninRouteCodeInput").prop("disabled", true);
         }
     } else {
-        if (IS_SVR) {
-            $("#shoninRouteCodeInput").prop("disabled", true);
+        if (kigyoShiiresaki["shoninRouteUseKubun"] === "1" && shoninRouteSettingFlag !== "0") {
+            $("#shoninRouteCodeRow").removeClass("display-none");
         } else {
             $("#shoninRouteCodeRow").addClass("display-none");
         }
@@ -4487,6 +4514,8 @@ function getOnChangeKigyo(settingFlag) {
     $("input[type='radio'][name='lossKanriTargetKubun']").prop("disabled", true);
     $("input[type='radio'][name='kowakeTargetFlag']").prop("disabled", true);
     $("#addDeliveryPatternCode").prop("disabled", true);
+    //配送情報部門タブの追加配送パターン名を空欄に変更
+    $("#addHonbuDeliveryPatternCode").text("");
 
     //初期画面表示以外の場合
     if (settingFlag) {
@@ -4495,12 +4524,16 @@ function getOnChangeKigyo(settingFlag) {
         $("#addDeliveryPatternRow").addClass("display-none");
         $("#shokuzaiRegisterRuleArea").addClass("display-none");
         $("#shoninRouteCodeInput").prop("disabled", true);
+        $("#shoninRouteCodeInput").val("");
         deleteNPriceData();
         deleteNewPriceData();
+        $("#selectKigyoCode").text(kigyoCode);
     }
 
     if (kigyoCode === "0") {
-        //企業が選択されていない場合、企業食材コードをデフォルト(設定なし)に変更
+        //企業コードを空欄に変更
+        $("#selectKigyoCode").text("");
+        //企業食材コードをデフォルト(設定なし)に変更
         $kigyoShokuzaiCodeInput.parent().find(".validate-alert").remove();
         $autoKigyoShokuzaiCode.addClass("display-none");
         $kigyoShokuzaiCodeLabel.removeClass("display-none");
