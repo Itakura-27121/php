@@ -2217,6 +2217,7 @@ class Tmf430Controller extends BaseAspitMasterController
         $this->logger->debug('Tmf430Controller->getKigyoInfo：指定企業の情報返却');
 
         $kigyoCode = $this->request->getData('kigyoCode');
+        $shiiresakiCode = $this->request->getData('shiiresakiCode');
         $resultCode = CODE_SUCCESSFUL;
         try {
             $tmf430Dao = new Tmf430Dao($this);
@@ -2233,7 +2234,7 @@ class Tmf430Controller extends BaseAspitMasterController
             $tanabanData = [0 => '棚番を選択してください'];
             $tanabanData += $tmf430Dao->selectTanabanData($kigyoCode, true);
 
-            $registerRule = $ruleMasterDao->selectShokuzaiRuleMaster($kigyoCode, '0');
+            $registerRule = $ruleMasterDao->selectShokuzaiRuleMaster($kigyoCode, $shiiresakiCode);
             $registerRule = $registerRule->getJsonEncoded();
 
         } catch (AspitException $e) {

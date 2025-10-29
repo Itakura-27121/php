@@ -1609,7 +1609,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label">配送部門</td>
                             <td class="cell-criteria-field">
-                                <?= h($deliveryBumonList[$shokuzaiData['企業食材']['deliveryBumonCode']]); ?>
+                                <?= h($shokuzaiData['企業食材']['deliveryBumonName']); ?>
                                 <?= $this->AspitFood->hidden('deliveryBumonName', ['value' => $shokuzaiData['企業食材']['deliveryBumonName']]) ?>
                                 <?= $this->AspitFood->hidden('deliveryBumonCode', ['value' => $shokuzaiData['企業食材']['deliveryBumonCode']]) ?>
                             </td>
