@@ -1573,21 +1573,6 @@ function asInitializeItem_success() {
     */
     $(document).on("change", "#kigyo", function () {
         getOnChangeKigyo(true);
-
-        $("#initialDaibunruiCode").val("");
-        $("#initialShiiresakiCode").val("");
-
-        //処理待ち画像表示
-        aspit.openLoadingWait();
-        dfd_daibunrui()
-            .then(dfd_chubunrui)
-            .then(dfd_shiiresaki)
-            .then(dfd_deliveryPattern)
-            .then(dfd_shoninRoute)
-            .fail(function () {
-                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-            })
-            .always(aspit.closeLoadingWait);
     });
 
     if (dfd_daibunrui) {
@@ -4544,6 +4529,9 @@ function getOnChangeKigyo(settingFlag) {
     //配送情報部門タブの追加配送パターン名を空欄に変更
     $("#addHonbuDeliveryPatternCode").text("");
 
+    $("#initialDaibunruiCode").val("");
+    $("#initialShiiresakiCode").val("");
+
     //初期画面表示以外の場合
     if (settingFlag) {
         $("#chubunruiRequired").addClass("display-none");
@@ -4555,8 +4543,6 @@ function getOnChangeKigyo(settingFlag) {
         deleteNPriceData();
         deleteNewPriceData();
         $("#selectKigyoCode").text(kigyoCode);
-        $("#deliveryBumonCode").val("0");
-        $("#deliveryBumonName").val("0");
     }
 
     if (kigyoCode === "0") {
@@ -4584,8 +4570,6 @@ function getOnChangeKigyo(settingFlag) {
                 //選択された企業に配送部門が存在する場合、配送部門情報タブを有効化
                 $("#criteriaTab_delivery").removeClass("disabled");
                 let deliveryBumonSelect = $("select[name='deliveryBumonCode']");
-                //初期表示時、現在の選択値を保持
-                let currentValue = settingFlag ? "0" : deliveryBumonSelect.val();
                 //配送部門情報タブの配送部門セレクトボックスの表示制御
                 deliveryBumonSelect.empty();
                 deliveryBumonSelect.append("<option value=0>選択無し</option>");
@@ -4594,13 +4578,6 @@ function getOnChangeKigyo(settingFlag) {
                     deliveryBumonSelect.append(option);
                 });
                 deliveryBumonSelect.append("<option value=9999>配送部門（店舗指定）</option>");
-                //選択値の復元
-                if (currentValue && currentValue !== "0") {
-                    deliveryBumonSelect.val(currentValue);
-                } else {
-                    deliveryBumonSelect.val("0");
-                }
-                deliveryBumonSelect.trigger("change");
             }
         });
 
@@ -4660,14 +4637,20 @@ function getOnChangeKigyo(settingFlag) {
                         $("#kigyoShokuzaiCodeValidation").text("（半角" + maxLength + "文字以内）");
                     }
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
+                    dfd_daibunrui()
+                        .then(dfd_chubunrui)
+                        .then(dfd_shiiresaki)
+                        .then(dfd_deliveryPattern)
+                        .then(dfd_shoninRoute)
+                        .fail(function () {
+                            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+                        });
                     break;
                 case CODE_SQL_TIMEOUT:
                     asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
-                    aspit.closeLoadingWait();
                     break;
                 default: //CODE_DB_ERROR
                     asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                    aspit.closeLoadingWait();
                     break;
             }
         }
