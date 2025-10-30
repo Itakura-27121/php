@@ -417,8 +417,12 @@ function afOnloadOnce() { // jshint ignore:line
                 asOnClick_shokuzaiShonin();
                 break;
             case "actionKigyoShokuzaiExistsCheck":
-                //登録状況確認ボタン
-                aspit.showKigyoShokuzaiExistsCheckLayer(1, registerRule["kigyoShokuzaiCodePrefix"] !== "", "#kigyoShokuzaiCodeInput", "#kigyoShokuzaiName", "#daibunruiCode", "#setChubunruiCodeByLayer");
+                if (IS_SVR && $("#kigyo").val() === "0") {
+                    alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業名称"));
+                } else {
+                    //登録状況確認ボタン
+                    aspit.showKigyoShokuzaiExistsCheckLayer(1, registerRule["kigyoShokuzaiCodePrefix"] !== "", "#kigyoShokuzaiCodeInput", "#kigyoShokuzaiName", "#daibunruiCode", "#setChubunruiCodeByLayer");
+                }
                 break;
             case "actionOpenLayerFileUpload":
                 //ファイル添付ボタン（食材）
