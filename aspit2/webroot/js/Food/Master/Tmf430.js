@@ -1572,6 +1572,14 @@ function asInitializeItem_success() {
     * セレクトボックス連動設定
     */
     $(document).on("change", "#kigyo", function () {
+        dfd_daibunrui()
+            .then(dfd_chubunrui)
+            .then(dfd_shiiresaki)
+            .then(dfd_deliveryPattern)
+            .then(dfd_shoninRoute)
+            .fail(function () {
+                asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
+            });
         getOnChangeKigyo(true);
     });
 
@@ -4637,14 +4645,6 @@ function getOnChangeKigyo(settingFlag) {
                         $("#kigyoShokuzaiCodeValidation").text("（半角" + maxLength + "文字以内）");
                     }
                     updateDeliveryPatternSelect(json.honbuDeliveryPatternList);
-                    dfd_daibunrui()
-                        .then(dfd_chubunrui)
-                        .then(dfd_shiiresaki)
-                        .then(dfd_deliveryPattern)
-                        .then(dfd_shoninRoute)
-                        .fail(function () {
-                            asShowMainMessage(getAspitMessage(CODE_DB_ERROR));
-                        });
                     break;
                 case CODE_SQL_TIMEOUT:
                     asShowMainMessage(getAspitMessage(CODE_SQL_TIMEOUT));
