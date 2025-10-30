@@ -419,6 +419,7 @@ function afOnloadOnce() { // jshint ignore:line
             case "actionKigyoShokuzaiExistsCheck":
                 if (IS_SVR && $("#kigyo").val() === "0") {
                     alert(getAspitMessage(CODE_VALIDATE_SELECTION_REQUIRED, "企業名称"));
+                    $("#kigyo").focus();
                 } else {
                     //登録状況確認ボタン
                     aspit.showKigyoShokuzaiExistsCheckLayer(1, registerRule["kigyoShokuzaiCodePrefix"] !== "", "#kigyoShokuzaiCodeInput", "#kigyoShokuzaiName", "#daibunruiCode", "#setChubunruiCodeByLayer");
