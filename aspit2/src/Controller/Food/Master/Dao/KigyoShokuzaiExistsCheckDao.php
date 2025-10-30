@@ -21,7 +21,7 @@ use App\Common\Item\PagingItem;
  *
  * @category DataAccessObject
  * @version  Rev 19.1.21  No.18_041 食材マスタ関連機能改修(s-715,s-756,s-798,s-797,s-802,s-847,s-859,s-873) 新規作成 by 松尾
- * @version  Rev 25.9.4  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）
+ * @version  Rev 25.9.4  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）by 高柳
  */
 class KigyoShokuzaiExistsCheckDao extends BaseAspitFoodDao
 {
@@ -178,17 +178,12 @@ JOINSQL;
     /**
      * 関連企業の存在チェック
      *
-     * @param array $searchFormData 検索条件
      * @return bool 関連企業の存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsRelatedKigyo(array $searchFormData): bool
+    public function selectExistsRelatedKigyo(): bool
     {
-        $searchFormData += [
-            'fcmode' => FcMode::NORMAL,
-            'layerKigyo' => $this->getAspitSession()->workComCode()
-        ];
-        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
+        $stmt = $this->getSelectRelatedKigyoSqlStatement();
         return $stmt->selectExistData();
     }
 
@@ -316,7 +311,7 @@ SQL;
     }
 
     /**
-     * 関連企業CDを取得する
+     * 関連企業CDを取得する(SVRの場合は関連企業は取得しない)
      *
      * @param array $searchFormData 検索条件
      * @return array 関連企業CDのリスト
@@ -324,9 +319,13 @@ SQL;
      */
     private function selectRelatedKigyoCode(array $searchFormData): array
     {
-        $stmt = $this->getSelectRelatedKigyoSqlStatement($searchFormData);
-        $result = $stmt->selectFirstCol();
-        $result[] = $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode();
+        if ($searchFormData['fcmode'] === FcMode::SVR) {
+            $result = [$searchFormData['layerKigyo']];
+        } else {
+            $stmt = $this->getSelectRelatedKigyoSqlStatement();
+            $result = $stmt->selectFirstCol();
+            $result[] = $this->getAspitSession()->workComCode();
+        }
 
         return $result;
     }
@@ -334,11 +333,10 @@ SQL;
     /**
      * 関連企業CDを取得する
      *
-     * @param array $searchFormData 検索条件
      * @return AspitStatement SQLステートメント
      * @throws AspitDatabaseException DBエラー発生時
      */
-    private function getSelectRelatedKigyoSqlStatement(array $searchFormData): AspitStatement
+    private function getSelectRelatedKigyoSqlStatement(): AspitStatement
     {
         //SQL構築
         $sql = <<<SQL
@@ -348,7 +346,7 @@ SELECT [関連企業CD] AS [企業CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $searchFormData['fcmode'] === FcMode::SVR ? $searchFormData['layerKigyo'] : $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
 
         return $stmt;
     }

@@ -124,7 +124,7 @@ class KigyoShokuzaiExistsCheckController extends BaseAspitMasterController
             //検索結果の取得
             $pagingData = $dao->selectShokuzaiData($requestData, $pagingData);
             //関連企業の存在有無
-            $existsRelatedKigyo = $dao->selectExistsRelatedKigyo($requestData);
+            $existsRelatedKigyo = !($requestData['fcmode'] === FcMode::SVR) && $dao->selectExistsRelatedKigyo();
             if ($pagingData->total > 0) {
                 $resultCode = CODE_SUCCESSFUL;
             } else {

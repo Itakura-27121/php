@@ -89,10 +89,17 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                         <td id="layerKigyoLabel" class="criteria-cell-label">
                             企業名
                         </td>
-                        <td class="cell-criteria-field" colspan="3">
-                            <?= $this->AspitFood->select('layerKigyo', [],
-                                ['class' => 'width-full', 'multiple' => false]) ?>
-                        </td>
+                        <?php if ($requestData['enableObject'] === "1" && $requestData['kigyoCode'] !== "0"): ?>
+                            <td class="cell-criteria-field" colspan="3">
+                                <span id="kigyoCode_recipeView"><?= h($requestData['kigyoName']) ?></span>
+                                <?= $this->AspitFood->hidden('layerKigyo', ['val' => $requestData['kigyoCode']]); ?>
+                            </td>
+                        <?php else: ?>
+                            <td class="cell-criteria-field" colspan="3">
+                                <?= $this->AspitFood->select('layerKigyo', [],
+                                    ['class' => 'width-full', 'multiple' => false]) ?>
+                            </td>
+                        <?php endif; ?>
                     </tr>
                 <?php endif; ?>
                 <tr>
