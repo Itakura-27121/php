@@ -8,6 +8,7 @@
  * @version  Rev 17.7.20  No.17_034 PHP共通処理 新規作成 by 吉村
  * @version  Rev 24.6.13  V2A9-98 食の安心情報サービス　リニューアル（s-1162） by 川村
  * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176）
+ * @version  Rev 25.10.30 V2A9-1262 勤怠シフトアプリのAndroid16対応および16KBページサイズ対応 (s-1443) by 川村
  */
 
 //グローバル定数設定
@@ -23,7 +24,7 @@ const HOLIDAYS_ASPIT_JS_REVISION = '21.7.14';
  * Aspitモバイルアプリの許容最低バージョン
  * （このバージョン未満ならばアプリ更新を促す）
  */
-const ASPIT_APP_ALLOWABLE_VERSION = '1.0.12';
+const ASPIT_APP_ALLOWABLE_VERSION = '1.0.14';
 
 //グローバル関数設定
 if (!function_exists('lfToBr')) {
