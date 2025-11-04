@@ -2761,9 +2761,11 @@ function asToggleDisplayByMasterSetting() {
         //<td>要素の中身が表示されていれば<td>要素を表示する
         if (!$(".n-price-item-2").hasClass("display-none")) {
             $nPriceRow2.removeClass("display-none");
+            $("#settingFlag2").val("1");
         }
         if (!$(".n-price-item-3").hasClass("display-none")) {
             $(".n-price-cell-3").removeClass("display-none");
+            $("#settingFlag3").val("1");
         }
         //2価の列が非表示（非活性）のとき、単価追加ボタンの表示
         if ($nPriceRow2.find("input:disabled").length > 0 ||
@@ -2776,6 +2778,8 @@ function asToggleDisplayByMasterSetting() {
         $(".n-price-cell-3").addClass("display-none");
         $("#actionAddTanka1").addClass("visibility-hidden");
         $("#nPriceHeaderRow").addClass("display-none");
+        $("#settingFlag2").val("0");
+        $("#settingFlag3").val("0");
     }
     if ((registerRule["authorityUpdate"] === "2" && xShoriMode === "2") || xShoriMode === "1") {
         //更新（食材）かつ更新権限が無い または 承認の場合、単価追加・削除ボタンを非表示化
@@ -4524,9 +4528,9 @@ function getOnChangeKigyo() {
     aspit.openLoadingWait();
 
     const kigyoCode = $("#kigyo").val();
-    var $autoKigyoShokuzaiCode = $("#autoKigyoShokuzaiCode");
-    var $kigyoShokuzaiCodeLabel = $(".kigyo-shokuzai-code-label");
-    var $kigyoShokuzaiCodeInput = $("#kigyoShokuzaiCodeInput");
+    let $autoKigyoShokuzaiCode = $("#autoKigyoShokuzaiCode");
+    let $kigyoShokuzaiCodeLabel = $(".kigyo-shokuzai-code-label");
+    let $kigyoShokuzaiCodeInput = $("#kigyoShokuzaiCodeInput");
 
     //企業コードを空欄に変更
     $("#selectKigyoCode").text("");
