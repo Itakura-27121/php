@@ -364,6 +364,8 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
         {"name": "layerLevel", "value": vLayerLevel},
         {"name": "enableObject", "value": xEnableObject ? "1" : "0"},
         {"name": "fcmode", "value": FC_MODE},
+        {"name": "kigyoCode", "value": $("#kigyo").val()},
+        {"name": "kigyoName", "value": $("#kigyo option:selected").text()},
     ];
 //Ajax呼び出し
     aspit.load({
