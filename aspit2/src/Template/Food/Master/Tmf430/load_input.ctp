@@ -162,7 +162,6 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('setChubunruiCodeByLayer', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
 <?= $this->AspitFood->hidden('resultMessage', ['value' => $resultMessage]) ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
 <?= $this->AspitFood->hidden('deleteFlag', ['value' => $shokuzaiData['企業食材']['deleteFlag']]) ?>
 <?= $this->AspitFood->hidden('validateResultCode', ['value' => $validateResultCode]) ?>
 <?= $this->AspitFood->hidden('registerRule', ['value' => $registerRule->getJsonEncoded()]) ?>
@@ -170,7 +169,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('kigyoShiiresaki', ['value' => json_encode($kigyoShiiresaki)]) ?>
 <?= $this->AspitFood->hidden('kikakuTrustFlag', ['value' => $kikakuTrustFlag]) ?>
 <?= $this->AspitFood->hidden('addDeliveryDisplayFlag', ['value' => $addDeliveryDisplayFlag]) ?>
-<?= $this->AspitFood->hidden('initialKigyoCode', ['value' => $requestData['hidKigyoCd']]) ?>
+<?= $this->AspitFood->hidden('initialKigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode'] ? $shokuzaiData['企業食材']['kigyoCode'] : $requestData['hidKigyoCd']]) ?>
 <?= $this->AspitFood->hidden('initialDaibunruiCode', ['value' => $shokuzaiData['企業食材']['daibunruiCode']]) ?>
 <?= $this->AspitFood->hidden('initialChubunruiCode', ['value' => $shokuzaiData['企業食材']['chubunruiCode']]) ?>
 <?= $this->AspitFood->hidden('initialShiiresakiCode', ['value' => $shokuzaiData['企業食材']['shiiresakiCode'] ? $shokuzaiData['企業食材']['shiiresakiCode'] : $requestData['hidShiiresakiCd']]) ?>
@@ -371,13 +370,23 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             </tr>
             <?php if ($isSVR): ?>
                 <tr>
-                    <td class="criteria-cell-label">
-                        <label>企業コード</label>
-                    </td>
-                    <td class="cell-criteria-field" colspan="2">
-                        <span id="selectKigyoCode"></span>
-                        <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
-                    </td>
+                    <?php if ((ShoriMode::isInsert($requestData['hidShoriMode']))): ?>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <span id="selectKigyoCode"></span>
+                            <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <?= h($shokuzaiData['企業食材']['kigyoCode']); ?>
+                            <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                        </td>
+                    <?php endif; ?>
                 </tr>
                 <tr>
                     <?php if ((ShoriMode::isInsert($requestData['hidShoriMode']))): ?>
@@ -395,6 +404,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <label>企業名称</label>
                         </td>
                         <td class="cell-criteria-field" colspan="2">
+                            <?= h($shokuzaiData['企業食材']['kigyoName']); ?>
+                            <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                         </td>
                     <?php endif; ?>
                 </tr>
@@ -2643,7 +2654,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                 </tr>
                 <?php if (count($honbuDeliveryPatternList) > 1 || $isSVR): ?>
-                    <tr>
+                    <tr id="addHonbuDeliveryPatternRow" class="display-none">
                         <td class="criteria-cell-label criteria-label-indent">
                             <label>追加配送パターン</label>
                         </td>
