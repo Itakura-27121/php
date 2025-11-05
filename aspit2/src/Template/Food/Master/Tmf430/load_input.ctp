@@ -370,13 +370,23 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             </tr>
             <?php if ($isSVR): ?>
                 <tr>
-                    <td class="criteria-cell-label">
-                        <label>企業コード</label>
-                    </td>
-                    <td class="cell-criteria-field" colspan="2">
-                        <span id="selectKigyoCode"></span>
-                        <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
-                    </td>
+                    <?php if ((ShoriMode::isInsert($requestData['hidShoriMode']))): ?>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <span id="selectKigyoCode"></span>
+                            <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                        </td>
+                    <?php else: ?>
+                        <td class="criteria-cell-label">
+                            <label>企業コード</label>
+                        </td>
+                        <td class="cell-criteria-field" colspan="2">
+                            <?= h($shokuzaiData['企業食材']['kigyoCode']); ?>
+                            <?= $this->AspitFood->hidden('企業食材.kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                        </td>
+                    <?php endif; ?>
                 </tr>
                 <tr>
                     <?php if ((ShoriMode::isInsert($requestData['hidShoriMode']))): ?>
@@ -394,6 +404,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                             <label>企業名称</label>
                         </td>
                         <td class="cell-criteria-field" colspan="2">
+                            <?= h($shokuzaiData['企業食材']['kigyoName']); ?>
+                            <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                         </td>
                     <?php endif; ?>
                 </tr>

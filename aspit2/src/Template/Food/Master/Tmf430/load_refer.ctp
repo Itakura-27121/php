@@ -1322,6 +1322,30 @@ use App\View\AspitFoodView;
         <div <?= $requestData['shoriPhase'] === ShoriPhase::REFER_PHASE ? 'id="criteriaTabContent_recipe" class="criteria-tab-content display-none' . ($this->isTablet() ? ' min-height-for-tablet' : '') . '"' : '' ?>>
             <?php if ($requestData['shoriPhase'] === ShoriPhase::REFER_PHASE): ?>
                 <table id="summaryTable_recipe" class="criteria-table summary">
+                    <?php if ($isSVR): ?>
+                        <tr>
+                            <td class="criteria-cell-label">
+                                <label>企業コード</label>
+                            </td>
+                            <td class="cell-criteria-field" colspan="2">
+                                <span id="kigyoCode_recipeView">
+                                    <?= h($shokuzaiData['企業食材']['kigyoCode']) ?>
+                                    <?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="criteria-cell-label">
+                                <label>企業名称</label>
+                            </td>
+                            <td class="cell-criteria-field" colspan="2">
+                                <span id="kigyoName_recipeView">
+                                    <?= h($shokuzaiData['企業食材']['kigyoName']) ?>
+                                    <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">
                             <label>企業食材コード</label>
@@ -1508,6 +1532,30 @@ use App\View\AspitFoodView;
         <div <?= $requestData['shoriPhase'] === ShoriPhase::REFER_PHASE ? 'id="criteriaTabContent_delivery" class="criteria-tab-content display-none' . ($this->isTablet() ? ' min-height-for-tablet' : '') . '"' : '' ?>>
             <?php if ($requestData['shoriPhase'] === ShoriPhase::REFER_PHASE): ?>
                 <table id="summaryTable_delivery" class="criteria-table summary">
+                    <?php if ($isSVR): ?>
+                        <tr>
+                            <td class="criteria-cell-label">
+                                <label>企業コード</label>
+                            </td>
+                            <td class="cell-criteria-field" colspan="2">
+                                <span id="kigyoCode_deliveryView">
+                                    <?= h($shokuzaiData['企業食材']['kigyoCode']) ?>
+                                    <?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="criteria-cell-label">
+                                <label>企業名称</label>
+                            </td>
+                            <td class="cell-criteria-field" colspan="2">
+                                <span id="kigyoName_deliveryView">
+                                    <?= h($shokuzaiData['企業食材']['kigyoName']) ?>
+                                    <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                                </span>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">
                             <label>企業食材コード</label>

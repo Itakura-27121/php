@@ -582,6 +582,7 @@ function openWindowTmf430(obj) {
         var key = $(obj).attr("data-key");
         var $div = $("#link-parameter-" + key);
         openTmf430Form.hidKigyoShokuzaiCd.value = $div.find(".kigyoShokuzaiCode").val();
+        openTmf430Form.hidKigyoCd.value = $div.find(".kigyoCode").val();
         openTmf430Form.hidShiiresakiCd.value = $div.find(".shiiresakiCode").val();
         openTmf430Form.hidGyoshaShokuzaiCd.value = $div.find(".gyoshaShokuzaiCode").val();
         openTmf430Form.hidShokuzaiId.value = $div.find(".shokuzaiId").val();
