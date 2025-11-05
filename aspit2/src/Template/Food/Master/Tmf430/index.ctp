@@ -36,6 +36,7 @@ use App\View\AspitFoodView;
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 23.4.24  V2A9-98    食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 25.8.18  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 高柳
+ * @version  Rev 25.11.5  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 //ｶﾅ自動入力
@@ -54,11 +55,11 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <!--コマンドリスト（右側）-->
 <li id="commandConfirmSetting" class="text-button command-button display-none"><?= lfToBr("設定状況\n確認") ?></li>
 <li id="commandHandlingSetting"
-        class="text-button command-button display-none"><?= lfToBr("食材使用可否\n取扱終了設定") ?></li>
+    class="text-button command-button display-none"><?= lfToBr("食材使用可否\n取扱終了設定") ?></li>
 <li id="commandShiiresaki" class="text-button command-button display-none"><?= lfToBr("食材仕入先\n設定") ?></li>
 <?php if ($this->isPc()): ?>
-        <li id="commandRegister" class="text-button command-button display-none"><?= lfToBr("商品情報\n登録") ?></li>
-        <li id="commandShowItemInfo" class="text-button command-button display-none"><?= lfToBr("商品情報\n表示") ?></li>
+    <li id="commandRegister" class="text-button command-button display-none"><?= lfToBr("商品情報\n登録") ?></li>
+    <li id="commandShowItemInfo" class="text-button command-button display-none"><?= lfToBr("商品情報\n表示") ?></li>
 <?php endif; ?>
 <li id="commandNext" class="text-button command-button command-important display-none">次へ</li>
 <li id="commandConfirmCancelDelete" class="text-button command-button display-none"><?= lfToBr("削除予定\n解除確認") ?></li>
@@ -301,3 +302,51 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
     </div>
 </div>
 <div id="layerInformationBackground" class="layer-background display-none" style="height: 762px;"></div>
+
+<?php if (123): ?>
+    <div id="selectKigyoCodeContainer">
+        <P>企業を選択してください</P>
+        <table id="detailTable_selectKigyoCode" class="detail-table">
+            <thead>
+            <tr>
+                <td class="code">コード</td>
+                <td class="name">名称</td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="code">
+                    <span class="link-text">1111111111</span>
+                </td>
+                <td class="name">
+                    <span class="link-text">AAAAAAAAAA</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="code">
+                    <span class="link-text">2222222222</span>
+                </td>
+                <td class="name">
+                    <span class="link-text">BBBBBBBBBB</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="code">
+                    <span class="link-text">3333333333</span>
+                </td>
+                <td class="name">
+                    <span class="link-text">CCCCCCCCCC</span>
+                </td>
+            </tr>
+            <tr>
+                <td class="code">
+                    <span class="link-text">4444444444</span>
+                </td>
+                <td class="name">
+                    <span class="link-text">DDDDDDDDDD</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
