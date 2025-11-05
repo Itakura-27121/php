@@ -8,7 +8,6 @@
  *               Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  *               Rev 24.7.9  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  *               Rev 24.10.31  V2A9-856 iOS17・Android13対応（s-1248）by メーダーヴィ
- *               Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324）by 藤原
  ************************************************************************/
 
 /* --------------------------------------------------------------------------------
@@ -439,12 +438,4 @@ table.criteria-table.criteria-table-unit-price .price_header {
 .delete-button:hover {
     color: #333333;
     background-color: #fbc4c1;
-}
-
-
-.disabled {
-    pointer-events: none;
-    opacity: 0.5;
-    cursor: not-allowed;
-    background-color: #e0e0e0;
 }

@@ -28,7 +28,6 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
- * @version  Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -45,12 +44,10 @@ class Tmf430Dao extends BaseAspitFoodDao
     /**
      * 企業マスタのデータ取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 使用食材設定区分、食の安心情報ｻｰﾋﾞｽ使用区分
      * @throws AspitDatabaseException DBエラー発生時、レコード無し時
      */
-    public function selectKigyoMasterData(string $kigyoCode, bool $isSVR): array
+    public function selectKigyoMasterData(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -63,20 +60,11 @@ SELECT [M_企業修正].[使用食材設定区分]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
-            return [
-                '使用食材設定区分'         => '0',
-                '食の安心情報ｻｰﾋﾞｽ使用区分' => '0',
-                '食材承認ルート設定使用段階'  => '0',
-                '引上げ承認使用有無'        => '0',
-            ];
+            throw new AspitDatabaseUnexpectedException();
         }
     }
 
@@ -114,12 +102,10 @@ SQL;
     /**
      * [M_発注基本] のデータ取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 食材特殊フォーマット使用フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDefaultHacchuData(string $kigyoCode, bool $isSVR): array
+    public function selectDefaultHacchuData(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -129,11 +115,7 @@ SELECT [M_発注基本].[食材特殊フォーマット使用フラグ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -146,12 +128,10 @@ SQL;
     /**
      * [M_発注ｺﾝﾄﾛｰﾙ] のデータ取得処理
      *
-     * @param string $kigyoCode 企業CD
-     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array 存在フラグ、小分け入力利用区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHacchuControlData(string $kigyoCode, bool $isSVR): array
+    public function selectHacchuControlData(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -162,11 +142,7 @@ SELECT 1 AS [存在ﾌﾗｸﾞ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -182,12 +158,10 @@ SQL;
      *
      * @param string $shokuzaiId     食材ID
      * @param string $shiiresakiCode 仕入先CD
-     * @param string $kigyoCode      企業CD
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array N価使用区分、消費税率区分（取引設定が無ければ [M_仕入先] から取得）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTradeSettingData(string $shokuzaiId, string $shiiresakiCode, string $kigyoCode, bool $isSVR): array
+    public function selectTradeSettingData(string $shokuzaiId, string $shiiresakiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -208,11 +182,7 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         try {
             return $stmt->selectFirstRow();
@@ -230,12 +200,10 @@ SQL;
      * [M_企業仕入先] のデータ取得処理
      *
      * @param string $shiiresakiCode 仕入先CD
-     * @param string $kigyoCode      企業CD
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return array 店舗単価強制自動反映区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoShiiresakiData(string $shiiresakiCode, string $kigyoCode, bool $isSVR): array
+    public function selectKigyoShiiresakiData(string $shiiresakiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -248,11 +216,7 @@ SELECT [M_企業仕入先].[店舗単価強制自動反映区分] AS tenpoTankaF
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         try {
             return $stmt->selectFirstRow();
@@ -269,12 +233,10 @@ SQL;
      * [M_企業規格委任] のデータ取得処理
      *
      * @param string $shiiresakiCode 仕入先CD
-     * @param string $kigyoCode      企業CD
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return string 規格編集可否フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoKikakuTrustFlag(string $shiiresakiCode, string $kigyoCode, bool $isSVR): string
+    public function selectKigyoKikakuTrustFlag(string $shiiresakiCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -284,11 +246,7 @@ SELECT * FROM [M_企業規格委任] WITH(NOLOCK)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         return $stmt->selectExistData() ? '1' : '0';
     }
@@ -485,9 +443,7 @@ SQL;
     {
         //SQL構築（食材データ）
         $sql = <<<SQL
-SELECT ISNULL([M_企業食材].[企業CD], WK_業者企業食材.[企業CD]) AS kigyoCode
-      ,[M_企業].[企業略称] AS kigyoName
-      ,ISNULL([M_企業食材].[企業食材CD], WK_業者企業食材.[企業食材CD]) AS kigyoShokuzaiCode
+SELECT ISNULL([M_企業食材].[企業食材CD], WK_業者企業食材.[企業食材CD]) AS kigyoShokuzaiCode
       ,ISNULL([M_企業食材].[企業食材名称], WK_業者企業食材.[企業食材名称]) AS kigyoShokuzaiName
       ,ISNULL([M_企業食材].[企業食材ｶﾅ名称], WK_業者企業食材.[企業食材ｶﾅ名称]) AS kigyoShokuzaiKana
       ,ISNULL([M_企業食材].[半製品区分], 0) AS hanseihinKubun
@@ -559,8 +515,6 @@ SELECT ISNULL([M_企業食材].[企業CD], WK_業者企業食材.[企業CD]) AS 
   LEFT JOIN [M_企業食材] WITH(NOLOCK)
     ON [M_企業食材].[企業CD]     = WK_業者企業食材.[企業CD]
    AND [M_企業食材].[企業食材CD] = WK_業者企業食材.[企業食材CD]
-  LEFT JOIN [M_企業] WITH(NOLOCK)
-      ON [M_企業].[企業CD]   = [M_企業食材].[企業CD]
   LEFT JOIN [M_大分類] WITH(NOLOCK)
     ON [M_大分類].[企業CD]   = [M_企業食材].[企業CD]
    AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]
@@ -670,18 +624,14 @@ SQL;
      * 企業食材（半製品）データの取得処理
      *
      * @param string $kigyoShokuzaiCode 企業食材CD
-     * @param string $kigyoCode         企業CD
-     * @param bool   $isSVR             True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHanseihinData(string $kigyoShokuzaiCode, string $kigyoCode, bool $isSVR): array
+    public function selectHanseihinData(string $kigyoShokuzaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
-SELECT [M_企業食材].[企業CD] AS kigyoCode
-      ,[M_企業].[企業略称] AS kigyoName
-      ,[M_企業食材].[企業食材CD] AS kigyoShokuzaiCode
+SELECT [M_企業食材].[企業食材CD] AS kigyoShokuzaiCode
       ,[M_企業食材].[企業食材名称] AS kigyoShokuzaiName
       ,[M_企業食材].[企業食材ｶﾅ名称] AS kigyoShokuzaiKana
       ,[M_企業食材].[半製品区分] AS hanseihinKubun
@@ -732,8 +682,6 @@ SELECT [M_企業食材].[企業CD] AS kigyoCode
       ,[M_企業食材].[削除予定日付] AS deleteDate
       ,CASE WHEN [M_企業食材].[削除予定日付] = '9999/99/99' THEN 0 ELSE 1 END AS deleteFlag
   FROM [M_企業食材] WITH(NOLOCK)
-  LEFT JOIN [M_企業] WITH(NOLOCK)
-    ON [M_企業].[企業CD]   = [M_企業食材].[企業CD]
   LEFT JOIN [M_大分類] WITH(NOLOCK)
     ON [M_大分類].[企業CD]   = [M_企業食材].[企業CD]
    AND [M_大分類].[大分類CD] = [M_企業食材].[大分類CD]
@@ -753,11 +701,7 @@ SELECT [M_企業食材].[企業CD] AS kigyoCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         try {
             $result = $stmt->selectFirstRow();
@@ -1380,13 +1324,11 @@ PARTS;
      *
      * @param string $shiiresakiCode     仕入先CD
      * @param string $gyoshaShokuzaiCode 業者食材CD
-     * @param string $kigyoCode          企業CD
-     * @param bool   $isSVR              True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectFDBData(string $shiiresakiCode, string $gyoshaShokuzaiCode, string $kigyoCode, bool $isSVR): array
+    function selectFDBData(string $shiiresakiCode, string $gyoshaShokuzaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1406,11 +1348,7 @@ SELECT [M_FDB商品関連_企業].[メーカーコード] AS makerCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
         try {
@@ -1460,13 +1398,8 @@ SQL;
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $oneYearAgo = DateTimeUtility::modifySameDay('today', '-1 year')->format(DateTimeUtility::DATE);
             $stmt = $this->prepare($sql);
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-                $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-            } else {
                 $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
                 $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
             $stmt->bindStrValue('dateTimeNow', $now);
@@ -1484,13 +1417,11 @@ SQL;
      *
      * @param string $shokuzaiId      食材ID
      * @param bool   $firstShoninFlag 承認モード かつ (承認ｽﾃｰﾀｽが 一次承認済 または 差し戻し ) のとき TRUE
-     * @param string $kigyoCode       企業CD
-     * @param bool   $isSVR           True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectShiiresakiAddedDeliveryPatternList(string $shokuzaiId, bool $firstShoninFlag, string $kigyoCode, bool $isSVR): array
+    function selectShiiresakiAddedDeliveryPatternList(string $shokuzaiId, bool $firstShoninFlag): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1510,11 +1441,7 @@ SQL;
         }
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         return $stmt->selectArrayData();
     }
@@ -1523,13 +1450,11 @@ SQL;
      * 配送部門追加配送パターンの取得
      *
      * @param string $kigyoShokuzaiCode 企業食材CD
-     * @param string $kigyoCode         企業CD
-     * @param bool   $isSVR             True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectDeliveryBumonAddedDeliveryPatternList(string $kigyoShokuzaiCode, string $kigyoCode, bool $isSVR): array
+    function selectDeliveryBumonAddedDeliveryPatternList(string $kigyoShokuzaiCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1546,11 +1471,7 @@ SELECT DISTINCT
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         return $stmt->selectArrayData();
     }
@@ -1559,12 +1480,10 @@ SQL;
      * 配送部門追加配送パターンの取得（セレクトボックス生成用）
      *
      * @param bool   $layerFlag 追加配送パターンレイヤからの呼び出し時 true
-     * @param string $kigyoCode 企業CD
-     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag, string $kigyoCode, bool $isSVR): array
+    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1577,11 +1496,7 @@ SELECT DISTINCT
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         if ($layerFlag) {
             $return = [0 => ['code' => '0', 'name' => '基本配送']];
             return array_merge($return, $stmt->selectArrayData());
@@ -1685,13 +1600,11 @@ SQL;
      *
      * @param string $shoninRouteCode  承認ﾙｰﾄCD
      * @param int    $shoninRouteKubun 承認段階
-     * @param string $kigyoCode        企業CD
-     * @param bool   $isSVR            True:SVR FALSE:SVR以外
      * @return string 0:承認権限無し、1:承認権限あり
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectShoninAuthority(string $shoninRouteCode, int $shoninRouteKubun, string $kigyoCode, bool $isSVR): string
+    function selectShoninAuthority(string $shoninRouteCode, int $shoninRouteKubun): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1706,11 +1619,7 @@ SELECT * FROM [M_食材承認ルート設定] WITH(NOLOCK)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
         $stmt->bindIntValue('shoninRouteKubun', $shoninRouteKubun);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -1720,13 +1629,11 @@ SQL;
     /**
      * 棚番データ取得
      *
-     * @param string $kigyoCode 企業CD
-     * @param bool   $isSVR     True:SVR FALSE:SVR以外
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectTanabanData(string $kigyoCode, bool $isSVR): array
+    function selectTanabanData(): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1738,11 +1645,7 @@ SELECT [棚番CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         return $stmt->selectKeyValueData();
     }
 
@@ -1774,7 +1677,6 @@ SQL;
      * @param DataMode $dataMode                     データモード
      * @param array    $errorDeliveryPatternList     配送パターン変更時の発注締前データあり配送パターンのリスト（参照渡し）
      * @param array    $multiGyoshaKigyoShokuzaiData 複数業者CD、業者食材CD登録データ（参照渡し）
-     * @param bool     $isSVR                        True:SVR FALSE:SVR以外
      * @param bool     $isAutoNumberRange            範囲にしたがって自動付番するか（承認処理時のみ必要。規定値False）
      * @return DataMode $dataMode 変更後のDataMode
      * @throws AspitDatabaseException DBエラー時
@@ -1782,7 +1684,7 @@ SQL;
      * @see BaseAspitFoodController
      */
     public function validateInputData(array $requestData, array $shokuzaiData, DataMode $dataMode, array &$errorDeliveryPatternList,
-                                      array &$multiGyoshaKigyoShokuzaiData, bool $isSVR, bool $isAutoNumberRange = false): DataMode
+                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): DataMode
     {
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
@@ -2011,7 +1913,7 @@ SQL;
             ShoriMode::INSERT:
             case ShoriMode::INSERT_WITH_FDB:
                 //（新規登録時）１．企業食材の存在チェック
-                if ($this->selectExistsKigyoShokuzai($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $requestData['hidShokuzaiId'], $isAutoNumberRange, $shokuzaiData['企業食材']['kigyoCode'], $isSVR)) {
+                if ($this->selectExistsKigyoShokuzai($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $requestData['hidShokuzaiId'], $isAutoNumberRange)) {
                     //重複エラー
                     throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_KIGYO_SHOKUZAI);
                 }
@@ -2021,7 +1923,7 @@ SQL;
                     if ($shokuzaiData['業者企業食材']['shokuchiKubun'] === ShokuchiKubun::NORMAL &&
                         $shokuzaiData['業者企業食材']['soubahinKubun'] !== SoubahinKubun::NORMAL) {
                         //諸口区分が 一般 または 相場品区分が 相場品 の場合チェック実施
-                        $kigyoShiiresaki = $this->selectKigyoShiiresakiData($shokuzaiData['企業食材']['shiiresakiCode'], $shokuzaiData['企業食材']['kigyoCode'], $isSVR);
+                        $kigyoShiiresaki = $this->selectKigyoShiiresakiData($shokuzaiData['企業食材']['shiiresakiCode']);
                         switch ($kigyoShiiresaki['soubahinUseKubun']) {
                             case '0':
                                 //相場品使用不可エラー
@@ -2032,7 +1934,7 @@ SQL;
                         }
                     }
                     //（新規登録時）３．業者企業食材の存在チェック
-                    if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'], $shokuzaiData['企業食材']['kigyoCode'], $isSVR)) {
+                    if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                         //重複エラー
                         throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
                     }
@@ -2043,7 +1945,7 @@ SQL;
                 if ($shokuzaiData['業者企業食材']['shokuchiKubun'] === ShokuchiKubun::NORMAL &&
                     $shokuzaiData['業者企業食材']['soubahinKubun'] !== SoubahinKubun::NORMAL) {
                     //諸口区分が 一般 または 相場品区分が 相場品 の場合チェック実施
-                    $kigyoShiiresaki = $this->selectKigyoShiiresakiData($shokuzaiData['企業食材']['shiiresakiCode'], $shokuzaiData['企業食材']['kigyoCode'], $isSVR);
+                    $kigyoShiiresaki = $this->selectKigyoShiiresakiData($shokuzaiData['企業食材']['shiiresakiCode']);
                     switch ($kigyoShiiresaki['soubahinUseKubun']) {
                         case '0':
                             //相場品使用不可エラー
@@ -2054,12 +1956,12 @@ SQL;
                     }
                 }
                 //（仕入先企業食材時）２．業者企業食材の存在チェック
-                if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'], $shokuzaiData['企業食材']['kigyoCode'], $isSVR)) {
+                if ($this->selectExistsGyoshaKigyoShokuzai($shokuzaiData, $requestData['hidShokuzaiId'])) {
                     //重複エラー
                     throw new AspitException('', CODE_TMF430_ERROR_REGISTERED_SHIIRE_SHOKUZAI);
                 }
                 //（仕入先企業食材時）３．発注締前の配送パターンの存在チェック
-                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData, $shokuzaiData['企業食材']['kigyoCode'], $isSVR);
+                $errorDeliveryPatternList = $this->selectExistsNotHacchuShimeDeliveryPattern($shokuzaiData);
                 if ($errorDeliveryPatternList) {
                     //設定から外した配送パターンに、発注締前の配送パターンのデータが存在
                     throw new AspitException('', CODE_TMF430_ERROR_DELIVERY_PATTERN);
@@ -2098,12 +2000,10 @@ SQL;
      * @param string $kigyoShokuzaiCode 企業食材CD
      * @param string $shokuzaiId        食材ID
      * @param bool   $isAutoNumberRange 範囲指定による自動付番であるかどうか
-     * @param string $kigyoCode         企業CD
-     * @param bool   $isSVR             True:SVR FALSE:SVR以外
      * @return bool レコード存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange, string $kigyoCode, bool $isSVR): bool
+    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -2124,18 +2024,10 @@ PARTS;
         }
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode_1', $kigyoShokuzaiCode);
         if ($isAutoNumberRange) {
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
-            } else {
                 $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindStrValue('kigyoShokuzaiCode_2', $kigyoShokuzaiCode);
             $stmt->bindStrValue('shokuzaiId', $shokuzaiId);
         }
@@ -2147,12 +2039,10 @@ PARTS;
      *
      * @param array  $shokuzaiData 食材データ
      * @param string $shokuzaiId   食材ID
-     * @param string $kigyoCode    企業CD
-     * @param bool   $isSVR        True:SVR FALSE:SVR以外
      * @return bool レコード存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsGyoshaKigyoShokuzai(array $shokuzaiData, string $shokuzaiId, string $kigyoCode, bool $isSVR): bool
+    public function selectExistsGyoshaKigyoShokuzai(array $shokuzaiData, string $shokuzaiId): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -2166,11 +2056,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $kigyoCode);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         return $stmt->selectExistData();
     }
@@ -2179,13 +2065,11 @@ SQL;
      * 設定から外した配送ﾊﾟﾀｰﾝに、発注締前の配送ﾊﾟﾀｰﾝが存在するかチェックする
      *
      * @param array  $shokuzaiData               食材データ
-     * @param string $kigyoCode                  企業CD
-     * @param bool   $isSVR                      True:SVR FALSE:SVR以外
      * @param bool   $existsHonbuDeliveryPattern (OUT) 未締の仕入先配送パターンが存在する場合Trueとする
      * @return array エラーとすべき配送パターンデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsNotHacchuShimeDeliveryPattern(array $shokuzaiData, string $kigyoCode, bool $isSVR, bool &$existsHonbuDeliveryPattern = false): array
+    public function selectExistsNotHacchuShimeDeliveryPattern(array $shokuzaiData, bool &$existsHonbuDeliveryPattern = false): array
     {
         //戻り値の規定値
         $return = [];
@@ -2252,11 +2136,7 @@ SQL;
             $sql = str_replace($search, $replace, $sql);
             //SQL実行
             $stmt = $this->prepare($sql);
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            } else {
                 $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             foreach ($addDeliveryPatternList as $key => $code) {
                 $stmt->bindIntValue("deliveryPatternCode_$key", $code);
@@ -2305,11 +2185,7 @@ SQL;
             $sql = str_replace($search, $replace, $sql);
             //SQL実行
             $stmt = $this->prepare($sql);
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode', $kigyoCode);
-            } else {
                 $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             foreach ($addHonbuDeliveryPatternList as $key => $code) {
                 $stmt->bindIntValue("deliveryPatternCode_$key", $code);
@@ -2520,12 +2396,11 @@ SQL;
      * @param string $shiiresakiCode    仕入先CD
      * @param string $finalUpdateStatus 最終更新ステータス
      * @param string $updateDateTime    作成日時
-     * @param bool   $isSVR             True:SVR FALSE:SVR以外
      * @return string 登録した食材ID
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertGyoshaKigyoShokuzai(array $shokuzaiData, string $shiiresakiCode, string $finalUpdateStatus, string $updateDateTime, bool $isSVR): string
+    function insertGyoshaKigyoShokuzai(array $shokuzaiData, string $shiiresakiCode, string $finalUpdateStatus, string $updateDateTime): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -2721,11 +2596,7 @@ SQL;
         $stmt->bindIntValue('newTenpoTankaKubun', $shokuzaiData['業者企業食材']['newTenpoTankaKubun']);
         $stmt->bindIntValue('gyoshaCode', $shokuzaiData['企業食材']['shiiresakiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiName', $shokuzaiData['業者企業食材']['gyoshaShokuzaiName']);
         $stmt->bindStrValue('gyoshaShokuzaiKana', $shokuzaiData['業者企業食材']['gyoshaShokuzaiKana']);
@@ -3479,12 +3350,11 @@ SQL;
      * @param array  $shokuzaiData   食材データ
      * @param array  $requestData    画面引継値
      * @param string $updateDateTime 更新日時
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertFdbInformation(array $shokuzaiData, array $requestData, string $updateDateTime, bool $isSVR): int
+    function insertFdbInformation(array $shokuzaiData, array $requestData, string $updateDateTime): int
     {
         //SQL構築（事前削除）
         $sql = <<<SQL
@@ -3496,11 +3366,7 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
         $stmt->executeSql();
 
@@ -3555,12 +3421,11 @@ SQL;
      * @param string $shokuzaiId        食材ID
      * @param string $finalUpdateStatus 最終更新ｽﾃｰﾀｽ
      * @param string $updateDateTime    更新日時
-     * @param bool   $isSVR             True:SVR FALSE:SVR以外
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertKigyoShokuzai(array $shokuzaiData, string $shokuzaiId, string $finalUpdateStatus, string $updateDateTime, bool $isSVR): int
+    function insertKigyoShokuzai(array $shokuzaiData, string $shokuzaiId, string $finalUpdateStatus, string $updateDateTime): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -3686,11 +3551,7 @@ SQL;
 
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
         $stmt->bindStrValue('kigyoShokuzaiName', $shokuzaiData['企業食材']['kigyoShokuzaiName']);
         $stmt->bindStrValue('kigyoShokuzaiKana', $shokuzaiData['企業食材']['kigyoShokuzaiKana']);
@@ -3788,12 +3649,11 @@ SQL;
      * @param string $shokuzaiId     食材ID
      * @param array  $shokuzaiData   食材データ
      * @param string $updateDateTime 更新日時
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertAddDeliveryPattern(string $shokuzaiId, array $shokuzaiData, string $updateDateTime, bool $isSVR): int
+    function insertAddDeliveryPattern(string $shokuzaiId, array $shokuzaiData, string $updateDateTime): int
     {
         $result = 0;
         foreach ($shokuzaiData['追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] as $code) {
@@ -3825,11 +3685,7 @@ SQL;
             $stmt->bindIntValue('deliveryPatternCode', $code);
             $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-            } else {
                 $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -3842,12 +3698,11 @@ SQL;
      * 配送部門追加配送ﾊﾟﾀｰﾝの削除
      *
      * @param array $shokuzaiData 食材データ
-     * @param bool  $isSVR        True:SVR FALSE:SVR以外
      * @return int 削除件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function deleteAddHonbuDeliveryPattern(array $shokuzaiData, $isSVR): int
+    function deleteAddHonbuDeliveryPattern(array $shokuzaiData): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -3857,11 +3712,7 @@ DELETE dbo.[M_配送部門追加配送ﾊﾟﾀｰﾝ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        if ($isSVR) {
-            $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-        } else {
             $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-        }
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
 
         return $stmt->executeSql();
@@ -3872,12 +3723,11 @@ SQL;
      *
      * @param array  $shokuzaiData   食材データ
      * @param string $updateDateTime 更新日時
-     * @param bool   $isSVR          True:SVR FALSE:SVR以外
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function insertAddHonbuDeliveryPattern(array $shokuzaiData, string $updateDateTime, bool $isSVR): int
+    function insertAddHonbuDeliveryPattern(array $shokuzaiData, string $updateDateTime): int
     {
         $result = 0;
         foreach ($shokuzaiData['本部追加配送ﾊﾟﾀｰﾝCDﾘｽﾄ'] as $code) {
@@ -3905,11 +3755,7 @@ VALUES(0
 SQL;
             //SQL実行
             $stmt = $this->prepare($sql);
-            if ($isSVR) {
-                $stmt->bindIntValue('kigyoCode', $shokuzaiData['企業食材']['kigyoCode']);
-            } else {
                 $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
-            }
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             $stmt->bindIntValue('deliveryPatternCode', $code);
             $stmt->bindIntValue('deliveryBumonCode', $shokuzaiData['企業食材']['deliveryBumonCode']);
