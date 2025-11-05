@@ -41,12 +41,10 @@ use App\View\AspitFoodView;
  * @var string             $firstShoninAuthority
  * @var string             $finalShoninAuthority
  * @var bool               $deliveryBumonTabVisibleFlag
- * @var bool               $isSVR
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98 食の安心情報サービスリニューアル（ｓ-1162） by 村山
- * @version  Rev 25.9.16  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 ?>
 <?php if ($resultCode !== CODE_SUCCESSFUL || $resultMessage !== ''): ?>
@@ -356,8 +354,6 @@ use App\View\AspitFoodView;
                 <?php endif; ?>
             <?php endif; ?>
 
-            <?= $this->AspitFood->hidden('fcMode', ['value' => $isSVR ? 3 : 0]) ?>
-
             <table id="baseTable" class="criteria-table">
                 <colgroup id="baseTableColGroup">
                     <col>
@@ -367,22 +363,6 @@ use App\View\AspitFoodView;
                 <tr>
                     <td class="criteria-cell-label table-cell-center" colspan="3">基本情報</td>
                 </tr>
-                <?php if ($isSVR): ?>
-                    <tr>
-                        <td class="criteria-cell-label">企業コード</td>
-                        <td class="cell-criteria-field" colspan="2">
-                            <?= h($shokuzaiData['企業食材']['kigyoCode']) ?>
-                            <?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="criteria-cell-label">企業名称</td>
-                        <td class="cell-criteria-field" colspan="2">
-                            <?= h($shokuzaiData['企業食材']['kigyoName']) ?>
-                            <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
-                        </td>
-                    </tr>
-                <?php endif; ?>
                 <tr>
                     <td class="criteria-cell-label">企業食材コード</td>
                     <td class="cell-criteria-field" colspan="2">
@@ -390,8 +370,7 @@ use App\View\AspitFoodView;
                                     $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                             <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                         <?php else: ?>
-                            <span
-                                id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                            <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                         <?php endif; ?>
                         <?= $this->AspitFood->hidden('kigyoShokuzaiCode', ['value' => $shokuzaiData['企業食材']['kigyoShokuzaiCode']]) ?>
                     </td>
@@ -1322,30 +1301,6 @@ use App\View\AspitFoodView;
         <div <?= $requestData['shoriPhase'] === ShoriPhase::REFER_PHASE ? 'id="criteriaTabContent_recipe" class="criteria-tab-content display-none' . ($this->isTablet() ? ' min-height-for-tablet' : '') . '"' : '' ?>>
             <?php if ($requestData['shoriPhase'] === ShoriPhase::REFER_PHASE): ?>
                 <table id="summaryTable_recipe" class="criteria-table summary">
-                    <?php if ($isSVR): ?>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <label>企業コード</label>
-                            </td>
-                            <td class="cell-criteria-field" colspan="2">
-                                <span id="kigyoCode_recipeView">
-                                    <?= h($shokuzaiData['企業食材']['kigyoCode']) ?>
-                                    <?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
-                                </span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <label>企業名称</label>
-                            </td>
-                            <td class="cell-criteria-field" colspan="2">
-                                <span id="kigyoName_recipeView">
-                                    <?= h($shokuzaiData['企業食材']['kigyoName']) ?>
-                                    <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
-                                </span>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">
                             <label>企業食材コード</label>
@@ -1356,8 +1311,7 @@ use App\View\AspitFoodView;
                                         $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                                 <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php else: ?>
-                                <span
-                                    id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                                <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php endif; ?>
                         </span>
                         </td>
@@ -1532,30 +1486,6 @@ use App\View\AspitFoodView;
         <div <?= $requestData['shoriPhase'] === ShoriPhase::REFER_PHASE ? 'id="criteriaTabContent_delivery" class="criteria-tab-content display-none' . ($this->isTablet() ? ' min-height-for-tablet' : '') . '"' : '' ?>>
             <?php if ($requestData['shoriPhase'] === ShoriPhase::REFER_PHASE): ?>
                 <table id="summaryTable_delivery" class="criteria-table summary">
-                    <?php if ($isSVR): ?>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <label>企業コード</label>
-                            </td>
-                            <td class="cell-criteria-field" colspan="2">
-                                <span id="kigyoCode_deliveryView">
-                                    <?= h($shokuzaiData['企業食材']['kigyoCode']) ?>
-                                    <?= $this->AspitFood->hidden('kigyoCode', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
-                                </span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td class="criteria-cell-label">
-                                <label>企業名称</label>
-                            </td>
-                            <td class="cell-criteria-field" colspan="2">
-                                <span id="kigyoName_deliveryView">
-                                    <?= h($shokuzaiData['企業食材']['kigyoName']) ?>
-                                    <?= $this->AspitFood->hidden('kigyoName', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
-                                </span>
-                            </td>
-                        </tr>
-                    <?php endif; ?>
                     <tr>
                         <td class="criteria-cell-label">
                             <label>企業食材コード</label>
@@ -1566,8 +1496,7 @@ use App\View\AspitFoodView;
                                         $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                                 <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php else: ?>
-                                <span
-                                    id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                                <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php endif; ?>
                         </span>
                         </td>
@@ -1657,7 +1586,7 @@ use App\View\AspitFoodView;
                         <tr>
                             <td class="criteria-cell-label">配送部門</td>
                             <td class="cell-criteria-field">
-                                <?= h($shokuzaiData['企業食材']['deliveryBumonName']); ?>
+                                <?= h($deliveryBumonList[$shokuzaiData['企業食材']['deliveryBumonCode']]); ?>
                                 <?= $this->AspitFood->hidden('deliveryBumonName', ['value' => $shokuzaiData['企業食材']['deliveryBumonName']]) ?>
                                 <?= $this->AspitFood->hidden('deliveryBumonCode', ['value' => $shokuzaiData['企業食材']['deliveryBumonCode']]) ?>
                             </td>
