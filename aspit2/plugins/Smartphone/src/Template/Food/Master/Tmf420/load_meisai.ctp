@@ -1,5 +1,6 @@
 <?php
 //インポート
+use App\Common\Enum\Food\FcMode;
 use App\Common\Item\Food\Master\ShokuzaiRuleMaster;
 use App\Common\Item\PagingItem;
 use App\Controller\Food\Master\Item\Tmf420StatusDefine;
@@ -191,21 +192,23 @@ use App\View\AspitFoodView;
                                     <td class="<?= h($row['食材承認ルート_class']); ?>"><?= h($row['食材承認ﾙｰﾄ名']); ?></td>
                                 </tr>
                             <?php endif; ?>
-                            <tr>
-                                <td>企業コード</td>
-                                <td>
-                                    <?= h($row['企業CD']); ?>
-                                    <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>企業名</td>
-                                <td><?= h($row['企業略称']); ?></td>
-                            </tr>
-                            <tr>
-                                <td>仕入先コード</td>
-                                <td><?= h($row['仕入先CD']); ?></td>
-                            </tr>
+                            <?php if ($fcmode === FcMode::SVR): ?>
+                                <tr>
+                                    <td>企業コード</td>
+                                    <td>
+                                        <?= h($row['企業CD']); ?>
+                                        <?= $this->AspitFood->hidden('kigyoCode_' . $key, ['val' => $row['企業CD']]); ?>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>企業名</td>
+                                    <td><?= h($row['企業略称']); ?></td>
+                                </tr>
+                                <tr>
+                                    <td>仕入先コード</td>
+                                    <td><?= h($row['仕入先CD']); ?></td>
+                                </tr>
+                            <?php endif; ?>
                             <tr>
                                 <td>仕入先名</td>
                                 <td><?= h($row['仕入先略称']); ?></td>
