@@ -13,6 +13,7 @@ use App\View\AspitFoodView;
  * @var array         $requestData
  * @var PagingItem    $pagingData
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 ?>
 
@@ -61,7 +62,7 @@ use App\View\AspitFoodView;
                         <span><?= h($row['承認ステータス_表示']) ?></span>
                     </td>
                     <td class="rejectedReason">
-                        <span><?= h($row['承認ステータス']) === '9' ? h($row['却下理由']) : '' ?></span>
+                        <span><?= h($row['承認ステータス']) === '9' ? lfToBr(h($row['却下理由'])) : '' ?></span>
                     </td>
                     <td class="shoninRoute">
                         <span><?= h($row['承認ルート名']) ?></span>
