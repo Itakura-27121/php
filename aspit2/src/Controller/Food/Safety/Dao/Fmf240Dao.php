@@ -32,6 +32,7 @@ use App\Controller\Food\Safety\Fmf240Controller;
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
  * @version  Rev 24.2.13  V2A9-98食の安心情報サービス　リニューアル(承認依頼通知機能の機能強化) by 中間
  * @version  Rev 24.10.30 V2A9-1136 食の安心　商品情報登録の承認依頼メールについて by 川村
+ * @version  Rev 25.11.5  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 class Fmf240Dao extends BaseAspitFoodDao
 {
@@ -1221,7 +1222,7 @@ FROM
         WHEN [M_FDB商品情報_承認履歴].[承認担当利用者区分] = 3 THEN [M_仕入先].[仕入先名称]
     END AS 承認依頼_承認依頼元名
     ,[M_FDB商品情報_承認履歴].[前回メール送信日時] AS 前回メール送信日時
-    ,[M_FDB商品情報_承認履歴].[却下理由] AS 却下理由
+    ,CONVERT(varchar(300), [M_FDB商品情報_承認履歴].[却下理由]) AS 却下理由
     ,[M_FDB承認ルート].[承認ルートCD] AS 承認ルートCD
     ,[M_FDB承認ルート].[承認ルート名称] AS 承認ルート名
     ,[M_FDB承認ルート].[企業CD] AS 承認ルート企業CD

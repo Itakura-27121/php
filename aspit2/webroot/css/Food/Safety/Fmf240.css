@@ -3,6 +3,7 @@
  * 「承認情報承認一覧」画面用レイアウト調整用スタイルシート
  *
  * @version  Rev 23.8.7   V2A9-98食の安心情報サービス　リニューアル 新規作成 by 徳永
+ * @version  Rev 25.11.5  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 
 /*region index用 */
@@ -128,6 +129,10 @@
 #detailTable_loadMeisaiHistory tbody tr td.shoninStatus,
 #detailTable_loadMeisaiHistory tbody tr td.rejectedReason {
     width: 120px;
+}
+
+#detailTable_loadMeisaiHistory tbody tr td.rejectedReason {
+    text-align: left;
 }
 
 #detailTable_loadMeisaiShonin tbody tr td.date,

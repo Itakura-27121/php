@@ -37,12 +37,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 25.7.1  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑
+ * @version  Rev 25.11.5  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 class Fmf240Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.7.1';
+    const REVISION = '25.11.5';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
