@@ -28,6 +28,7 @@ use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
  * @version  Rev 23.4.24  V2A9-98  食の安心情報サービスリニューアル（ｓ-1162） by 村山
  * @version  Rev 24.6.04  V2A9-846 大分類削除における食材マスタの内部エラー解消について（ｓ-1260） by メーダーヴィ
+ * @version  Rev 25.11.5  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 class Tmf430Dao extends BaseAspitFoodDao
 {
@@ -44,10 +45,11 @@ class Tmf430Dao extends BaseAspitFoodDao
     /**
      * 企業マスタのデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
      * @return array 使用食材設定区分、食の安心情報ｻｰﾋﾞｽ使用区分
      * @throws AspitDatabaseException DBエラー発生時、レコード無し時
      */
-    public function selectKigyoMasterData(): array
+    public function selectKigyoMasterData(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -60,7 +62,7 @@ SELECT [M_企業修正].[使用食材設定区分]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -102,10 +104,11 @@ SQL;
     /**
      * [M_発注基本] のデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
      * @return array 食材特殊フォーマット使用フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDefaultHacchuData(): array
+    public function selectDefaultHacchuData(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -115,7 +118,7 @@ SELECT [M_発注基本].[食材特殊フォーマット使用フラグ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -128,10 +131,11 @@ SQL;
     /**
      * [M_発注ｺﾝﾄﾛｰﾙ] のデータ取得処理
      *
+     * @param string $kigyoCode 企業CD
      * @return array 存在フラグ、小分け入力利用区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectHacchuControlData(): array
+    public function selectHacchuControlData(string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -142,7 +146,7 @@ SELECT 1 AS [存在ﾌﾗｸﾞ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         try {
             return $stmt->selectFirstRow();
         } catch (AspitNoRecordException $e) {
@@ -158,10 +162,11 @@ SQL;
      *
      * @param string $shokuzaiId     食材ID
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
      * @return array N価使用区分、消費税率区分（取引設定が無ければ [M_仕入先] から取得）
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectTradeSettingData(string $shokuzaiId, string $shiiresakiCode): array
+    public function selectTradeSettingData(string $shokuzaiId, string $shiiresakiCode, string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -182,7 +187,7 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         try {
             return $stmt->selectFirstRow();
@@ -200,10 +205,11 @@ SQL;
      * [M_企業仕入先] のデータ取得処理
      *
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
      * @return array 店舗単価強制自動反映区分
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoShiiresakiData(string $shiiresakiCode): array
+    public function selectKigyoShiiresakiData(string $shiiresakiCode, string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -216,7 +222,7 @@ SELECT [M_企業仕入先].[店舗単価強制自動反映区分] AS tenpoTankaF
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         try {
             return $stmt->selectFirstRow();
@@ -233,10 +239,11 @@ SQL;
      * [M_企業規格委任] のデータ取得処理
      *
      * @param string $shiiresakiCode 仕入先CD
+     * @param string $kigyoCode      企業CD
      * @return string 規格編集可否フラグ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectKigyoKikakuTrustFlag(string $shiiresakiCode): string
+    public function selectKigyoKikakuTrustFlag(string $shiiresakiCode, string $kigyoCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -246,7 +253,7 @@ SELECT * FROM [M_企業規格委任] WITH(NOLOCK)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         return $stmt->selectExistData() ? '1' : '0';
     }
@@ -701,7 +708,7 @@ SELECT [M_企業食材].[企業食材CD] AS kigyoShokuzaiCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         try {
             $result = $stmt->selectFirstRow();
@@ -1348,7 +1355,7 @@ SELECT [M_FDB商品関連_企業].[メーカーコード] AS makerCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
         try {
@@ -1398,8 +1405,8 @@ SQL;
             $now = date_create_immutable('today')->format(DateTimeUtility::DATE);
             $oneYearAgo = DateTimeUtility::modifySameDay('today', '-1 year')->format(DateTimeUtility::DATE);
             $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
-                $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
             $stmt->bindIntValue('shiiresakiCode', $shiiresakiCode);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $gyoshaShokuzaiCode);
             $stmt->bindStrValue('dateTimeNow', $now);
@@ -1441,7 +1448,7 @@ SQL;
         }
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         return $stmt->selectArrayData();
     }
@@ -1471,7 +1478,7 @@ SELECT DISTINCT
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode', $kigyoShokuzaiCode);
         return $stmt->selectArrayData();
     }
@@ -1480,10 +1487,11 @@ SQL;
      * 配送部門追加配送パターンの取得（セレクトボックス生成用）
      *
      * @param bool   $layerFlag 追加配送パターンレイヤからの呼び出し時 true
+     * @param string $kigyoCode 企業CD
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag): array
+    public function selectDeliveryBumonAddedDeliveryPatternListForSelectbox(bool $layerFlag, string $kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1496,7 +1504,7 @@ SELECT DISTINCT
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         if ($layerFlag) {
             $return = [0 => ['code' => '0', 'name' => '基本配送']];
             return array_merge($return, $stmt->selectArrayData());
@@ -1619,7 +1627,7 @@ SELECT * FROM [M_食材承認ルート設定] WITH(NOLOCK)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
         $stmt->bindIntValue('shoninRouteKubun', $shoninRouteKubun);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -1629,11 +1637,12 @@ SQL;
     /**
      * 棚番データ取得
      *
+     * @param string $kigyoCode 企業CD
      * @return array
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectTanabanData(): array
+    function selectTanabanData($kigyoCode): array
     {
         //SQL構築
         $sql = <<<SQL
@@ -1645,7 +1654,7 @@ SELECT [棚番CD]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         return $stmt->selectKeyValueData();
     }
 
@@ -2024,10 +2033,10 @@ PARTS;
         }
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode_1', $kigyoShokuzaiCode);
         if ($isAutoNumberRange) {
-                $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('kigyoShokuzaiCode_2', $kigyoShokuzaiCode);
             $stmt->bindStrValue('shokuzaiId', $shokuzaiId);
         }
@@ -2056,7 +2065,7 @@ SQL;
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindIntValue('shokuzaiId', $shokuzaiId);
         return $stmt->selectExistData();
     }
@@ -2064,8 +2073,8 @@ SQL;
     /**
      * 設定から外した配送ﾊﾟﾀｰﾝに、発注締前の配送ﾊﾟﾀｰﾝが存在するかチェックする
      *
-     * @param array  $shokuzaiData               食材データ
-     * @param bool   $existsHonbuDeliveryPattern (OUT) 未締の仕入先配送パターンが存在する場合Trueとする
+     * @param array $shokuzaiData               食材データ
+     * @param bool  $existsHonbuDeliveryPattern (OUT) 未締の仕入先配送パターンが存在する場合Trueとする
      * @return array エラーとすべき配送パターンデータ
      * @throws AspitDatabaseException DBエラー発生時
      */
@@ -2136,7 +2145,7 @@ SQL;
             $sql = str_replace($search, $replace, $sql);
             //SQL実行
             $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             foreach ($addDeliveryPatternList as $key => $code) {
                 $stmt->bindIntValue("deliveryPatternCode_$key", $code);
@@ -2185,7 +2194,7 @@ SQL;
             $sql = str_replace($search, $replace, $sql);
             //SQL実行
             $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             foreach ($addHonbuDeliveryPatternList as $key => $code) {
                 $stmt->bindIntValue("deliveryPatternCode_$key", $code);
@@ -2596,7 +2605,7 @@ SQL;
         $stmt->bindIntValue('newTenpoTankaKubun', $shokuzaiData['業者企業食材']['newTenpoTankaKubun']);
         $stmt->bindIntValue('gyoshaCode', $shokuzaiData['企業食材']['shiiresakiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiName', $shokuzaiData['業者企業食材']['gyoshaShokuzaiName']);
         $stmt->bindStrValue('gyoshaShokuzaiKana', $shokuzaiData['業者企業食材']['gyoshaShokuzaiKana']);
@@ -3366,7 +3375,7 @@ SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
         $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
         $stmt->executeSql();
 
@@ -3551,7 +3560,7 @@ SQL;
 
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
         $stmt->bindStrValue('kigyoShokuzaiName', $shokuzaiData['企業食材']['kigyoShokuzaiName']);
         $stmt->bindStrValue('kigyoShokuzaiKana', $shokuzaiData['企業食材']['kigyoShokuzaiKana']);
@@ -3685,7 +3694,7 @@ SQL;
             $stmt->bindIntValue('deliveryPatternCode', $code);
             $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -3712,7 +3721,7 @@ DELETE dbo.[M_配送部門追加配送ﾊﾟﾀｰﾝ]
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
 
         return $stmt->executeSql();
@@ -3755,7 +3764,7 @@ VALUES(0
 SQL;
             //SQL実行
             $stmt = $this->prepare($sql);
-                $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             $stmt->bindIntValue('deliveryPatternCode', $code);
             $stmt->bindIntValue('deliveryBumonCode', $shokuzaiData['企業食材']['deliveryBumonCode']);

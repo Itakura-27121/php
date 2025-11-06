@@ -75,6 +75,7 @@
  * @version Rev 21.4.9   No.239 【保守対応】食材マスタで更新エラーとなる不具合（help-6614） by 松尾
  * @version Rev 21.8.19  No.273 【保守対応】,が入っている食材がエラーにならない（help-6575） by 松尾
  * @version Rev 23.4.24  V2A9-98　食の安心情報サービスリニューアル（ｓ-1162） by 村山
+ * @version  Rev 25.11.5  V2A9-1040 SVRの食材マスタ編集権限付与対応（s-1324） by 藤原
  */
 
 //DateObj
@@ -1022,6 +1023,17 @@ function afOnloadOnce() { // jshint ignore:line
         //却下理由セレクトからテキストエリアに反映
         $("#reasonText").val($(this).val()).trigger("change");
     });
+    // SVRユーザの場合、企業リンクの選択時に食材情報表示
+    $(document).on("click", "#detailTable_selectKigyoCode span.link-text", (event) => {
+        const kigyoCode = $(event.currentTarget).data("code");
+        const kigyoName = $(event.currentTarget).data("name");
+        $("#selectedKigyoCode").val(kigyoCode);
+        $("#selectedKigyoName").val(kigyoName);
+        //ヘッダ部の表示初期化
+        $("#messageContainer, #completePhaseTextButtonArea, #errorDeliveryPatternTableContainer, #completeMessageArea, #selectKigyoCodeContainer").addClass("display-none");
+        //食材情報表示
+        asLoadShokuzai(aspit.getFormData(requestForm, null, null));
+    });
 
     return true;
 
@@ -1253,6 +1265,14 @@ function asInitializeItem() {
     newPriceBeginDateHanseihin.setWeekName();
     newTaxKubunBeginDate.setWeekName();
     newChangePriceBeginDate.setWeekName();
+
+    if (IS_SVR) {
+        //企業コードと企業名称をラベル表示
+        let kigyoCode = $("#kigyoCode").val();
+        let kigyoName = $("#kigyoName").val();
+        $("#selectedKigyoCode").text(kigyoCode);
+        $("#selectedKigyoName").text(kigyoName);
+    }
 
     if (xShoriPhase === "1") {
         /*--------------------
@@ -2383,7 +2403,9 @@ function dfdGetMasterData(vHasMasterData) {
         var xMergeData = [
             {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()},
             {"name": "gyoshaShokuzaiCode", "value": $("#gyoshaShokuzaiCodeInput").val()},
-            {"name": "shokuzaiId", "value": $("#hidShokuzaiId").val()}
+            {"name": "shokuzaiId", "value": $("#hidShokuzaiId").val()},
+            {"name": "kigyoCode", "value": $("#kigyoCode").val()},
+            {"name": "isSVR", "value": IS_SVR}
         ];
         var xData = aspit.getFormData(null, xMergeData, null);
         //Ajax呼び出し
@@ -2640,6 +2662,8 @@ function asUpdateOtherTabInformation() {
             //新規でなければhidden値からセット
             $("#shokuzaiCode_deliveryView, #shokuzaiCode_recipeView").html($("#kigyoShokuzaiCode").val());
         }
+        $("#kigyoCode_deliveryView, #kigyoCode_recipeView").html($("#selectedKigyoCode").text());
+        $("#kigyoName_deliveryView, #kigyoName_recipeView").html($("#selectedKigyoName").text());
         $("#shokuzaiName_deliveryView, #shokuzaiName_recipeView").html($("#kigyoShokuzaiName").val());
         $("#shokuzaiKana_deliveryView, #shokuzaiKana_recipeView").html($("#kigyoShokuzaiKana").val());
         $("#hanseihinKubun_deliveryView, #hanseihinKubun_recipeView").html(isHanseihin ? "半製品" : "食材");
@@ -4228,7 +4252,9 @@ function asOnClick_loadLayerAddDeliveryPattern(vType) {
     //レイヤ表示
     var xMergeData = [
         {"name": "deliveryPatternType", "value": vType},
-        {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()}
+        {"name": "shiiresakiCode", "value": $("#shiiresakiCode").val()},
+        {"name": "kigyoCode", "value": $("#kigyoCode").val()},
+        {"name": "isSVR", "value": IS_SVR}
     ];
     switch (vType) {
         case "deliveryPattern":

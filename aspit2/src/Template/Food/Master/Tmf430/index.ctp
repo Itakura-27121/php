@@ -32,6 +32,8 @@ use App\View\AspitFoodView;
  * @var string        $tmf910Url
  * @var string        $tmfk00Url
  * @var string        $tmfk20Url
+ * @var bool          $isSVR
+ * @var string        $kigyoList
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 23.4.24  V2A9-98    食の安心情報サービスリニューアル（ｓ-1162） by 村山
@@ -282,6 +284,8 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->hidden('hanseihinOnlyFlag', ['value' => $hanseihinOnlyFlag ? '1' : '0']) ?>
+<?= $this->AspitFood->hidden('selectedKigyoCode', ['id' => 'selectedKigyoCode']) ?>
+<?= $this->AspitFood->hidden('selectedKigyoName', ['id' => 'selectedKigyoName']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <div id="layerInformationContainer" class="layer-container layer-container-1 display-none">
@@ -303,7 +307,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 </div>
 <div id="layerInformationBackground" class="layer-background display-none" style="height: 762px;"></div>
 
-<?php if (123): ?>
+<?php if ($isSVR): ?>
     <div id="selectKigyoCodeContainer">
         <P>企業を選択してください</P>
         <table id="detailTable_selectKigyoCode" class="detail-table">
@@ -314,38 +318,18 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
             </tr>
             </thead>
             <tbody>
-            <tr>
-                <td class="code">
-                    <span class="link-text">1111111111</span>
-                </td>
-                <td class="name">
-                    <span class="link-text">AAAAAAAAAA</span>
-                </td>
-            </tr>
-            <tr>
-                <td class="code">
-                    <span class="link-text">2222222222</span>
-                </td>
-                <td class="name">
-                    <span class="link-text">BBBBBBBBBB</span>
-                </td>
-            </tr>
-            <tr>
-                <td class="code">
-                    <span class="link-text">3333333333</span>
-                </td>
-                <td class="name">
-                    <span class="link-text">CCCCCCCCCC</span>
-                </td>
-            </tr>
-            <tr>
-                <td class="code">
-                    <span class="link-text">4444444444</span>
-                </td>
-                <td class="name">
-                    <span class="link-text">DDDDDDDDDD</span>
-                </td>
-            </tr>
+            <?php foreach ($kigyoList as $key => $kigyo): ?>
+                <tr>
+                    <td class="code">
+                        <span class="link-text" data-code="<?= h($kigyo['code']) ?>"
+                              data-name="<?= h($kigyo['name']) ?>"><?= h($kigyo['code']) ?></span>
+                    </td>
+                    <td class="name">
+                        <span class="link-text" data-code="<?= h($kigyo['code']) ?>"
+                              data-name="<?= h($kigyo['name']) ?>"><?= h($kigyo['name']) ?></span>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
             </tbody>
         </table>
     </div>
