@@ -537,7 +537,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         id="chubunruiSearch">
                         <?php if (!$isShiiresakiKigyoShokuzai): ?>
                             <span>中分類<?= $this->AspitFood->loupeIcon(); ?></span>
-                            <?= $this->AspitFood->requiredIcon(['id' => 'chubunruiRequired', 'white' => true, 'class' => 'required-icon ' . ($registerRule->isRequiredChubunrui() ? '' : 'display-none')]); ?>
+                            <?= $this->AspitFood->requiredIcon(['id' => 'chubunruiRequired', 'white' => true, 'class' => 'required-icon ' . ($registerRule->$this->data['食材中分類必須区分'] === '1' ? '' : 'display-none')]); ?>
                         <?php else: ?>
                             中分類
                         <?php endif; ?>

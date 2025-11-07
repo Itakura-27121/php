@@ -513,7 +513,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 'fcmode'     => $this->getFCMode(),
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate'   => $this->getBaseDate(),
-                'kigyoCode'  => $requestData['selectedKigyoCode']
+                'kigyoCode'  => $isSVR ? $requestData['selectedKigyoCode'] : $this->getAspitSession()->workComCode()
             ];
             //各マスタ存在チェック
             $chubunruiExistsFlag = true;
