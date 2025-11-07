@@ -1687,13 +1687,14 @@ SQL;
      * @param array    $errorDeliveryPatternList     配送パターン変更時の発注締前データあり配送パターンのリスト（参照渡し）
      * @param array    $multiGyoshaKigyoShokuzaiData 複数業者CD、業者食材CD登録データ（参照渡し）
      * @param bool     $isAutoNumberRange            範囲にしたがって自動付番するか（承認処理時のみ必要。規定値False）
+     * @param string   $kigyoCode                    企業CD
      * @return DataMode $dataMode 変更後のDataMode
      * @throws AspitDatabaseException DBエラー時
      * @throws AspitException         入力チェックNG時（エラーコードからjs側でメッセージを決定するのでメッセージは空）
      * @see BaseAspitFoodController
      */
     public function validateInputData(array $requestData, array $shokuzaiData, DataMode $dataMode, array &$errorDeliveryPatternList,
-                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false): DataMode
+                                      array &$multiGyoshaKigyoShokuzaiData, bool $isAutoNumberRange = false, string $kigyoCode): DataMode
     {
         if ($requestData['hidShokuzaiId'] !== '0') {
             //M_業者企業食材の存在チェック
@@ -2008,11 +2009,12 @@ SQL;
      *
      * @param string $kigyoShokuzaiCode 企業食材CD
      * @param string $shokuzaiId        食材ID
+     * @param string $kigyoCode         企業CD
      * @param bool   $isAutoNumberRange 範囲指定による自動付番であるかどうか
      * @return bool レコード存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange): bool
+    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange, string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -2033,10 +2035,10 @@ PARTS;
         }
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode_1', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode_1', $kigyoCode);
         $stmt->bindStrValue('kigyoShokuzaiCode_1', $kigyoShokuzaiCode);
         if ($isAutoNumberRange) {
-            $stmt->bindIntValue('kigyoCode_2', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode_2', $kigyoCode);
             $stmt->bindStrValue('kigyoShokuzaiCode_2', $kigyoShokuzaiCode);
             $stmt->bindStrValue('shokuzaiId', $shokuzaiId);
         }

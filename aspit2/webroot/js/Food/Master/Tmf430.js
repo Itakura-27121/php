@@ -1271,14 +1271,6 @@ function asInitializeItem(vResetType) {
     newTaxKubunBeginDate.setWeekName();
     newChangePriceBeginDate.setWeekName();
 
-    if (IS_SVR) {
-        //企業コードと企業名称をラベル表示
-        let kigyoCode = $("#kigyoCode").val();
-        let kigyoName = $("#kigyoName").val();
-        $("#selectedKigyoCode").text(kigyoCode);
-        $("#selectedKigyoName").text(kigyoName);
-    }
-
     if (xShoriPhase === "1") {
         if (vResetType) {
             if (vResetType === "base") {

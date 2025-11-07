@@ -42,6 +42,9 @@ use App\View\AspitFoodView;
  * @var string             $finalShoninAuthority
  * @var bool               $deliveryBumonTabVisibleFlag
  * @var bool               $isSVR
+ * @var bool               $hanseihinOnlyFlag
+ * @var string             $kigyoCode
+ * @var string             $kigyoName
  *
  * @version  Rev 18.9.12  No.18_041  食材マスタ関連機能改修 新規作成 by 松尾
  * @version  Rev 20.4.24  No.110  食材マスタの配送パターンの変更処理の改修（s-1027） by 松尾
@@ -161,8 +164,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('setChubunruiCodeByLayer', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('resultCode', ['value' => $resultCode]) ?>
 <?= $this->AspitFood->hidden('resultMessage', ['value' => $resultMessage]) ?>
-<?= $this->AspitFood->hidden('kigyoCode', ['value' => $requestData['selectedKigyoCode'] ? $requestData['selectedKigyoCode'] : $this->getAspitSession()->workComCode()]) ?>
-<?= $this->AspitFood->hidden('kigyoName', ['value' => $requestData['selectedKigyoName']]) ?>
+<?= $this->AspitFood->hidden('kigyoCode', ['value' => $kigyoCode ?: $this->getAspitSession()->workComCode()]) ?>
+<?= $this->AspitFood->hidden('kigyoName', ['value' => $kigyoName]) ?>
 <?= $this->AspitFood->hidden('deleteFlag', ['value' => $shokuzaiData['企業食材']['deleteFlag']]) ?>
 <?= $this->AspitFood->hidden('validateResultCode', ['value' => $validateResultCode]) ?>
 <?= $this->AspitFood->hidden('registerRule', ['value' => $registerRule->getJsonEncoded()]) ?>
@@ -367,18 +370,18 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
             <?php if ($isSVR): ?>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>企業コード</label>
+                        企業コード
                     </td>
                     <td class="cell-criteria-field" colspan="2">
-                        <span id="selectedKigyoCode"></span>
+                        <?= h($kigyoCode) ?>
                     </td>
                 </tr>
                 <tr>
                     <td class="criteria-cell-label">
-                        <label>企業名称</label>
+                        企業名称
                     </td>
                     <td class="cell-criteria-field" colspan="2">
-                        <span id="selectedKigyoName"></span>
+                        <?= h($kigyoName) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -484,11 +487,11 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <label>半製品区分</label>
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <?php if (ShoriMode::isInsert($requestData['hidShoriMode']) && $requestData['hanseihinOnlyFlag'] === '0'): ?>
+                    <?php if (ShoriMode::isInsert($requestData['hidShoriMode']) && $isSVR ? !$hanseihinOnlyFlag : $requestData['hanseihinOnlyFlag'] === '0'): ?>
                         <?= $this->AspitFood->select('hanseihinKubun', $kubunData['hanseihinKubun'],
                             ['value' => $shokuzaiData['企業食材']['hanseihinKubun'], 'class' => 'width-select-short']) ?>
                     <?php else: ?>
-                        <?php $hanseihinKubun = $requestData['hanseihinOnlyFlag'] === '1' ? HanseihinKubun::HANSEIHIN : $shokuzaiData['企業食材']['hanseihinKubun'] ?>
+                        <?php $hanseihinKubun = $requestData['hanseihinOnlyFlag'] === '1' || $hanseihinOnlyFlag ? HanseihinKubun::HANSEIHIN : $shokuzaiData['企業食材']['hanseihinKubun'] ?>
                         <?= h($kubunData['hanseihinKubun'][$hanseihinKubun]) ?>
                         <?= $this->AspitFood->hidden('hanseihinKubun', ['value' => $hanseihinKubun]) ?>
                     <?php endif; ?>

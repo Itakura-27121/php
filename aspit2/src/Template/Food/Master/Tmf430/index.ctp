@@ -320,7 +320,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($kigyoList as $key => $kigyo): ?>
+            <?php foreach ($kigyoList as $kigyo): ?>
                 <tr>
                     <td class="code">
                         <span class="link-text" data-code="<?= h($kigyo['code']) ?>"
