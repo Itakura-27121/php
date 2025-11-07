@@ -37,6 +37,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  * @version  Rev 25.5.13  V2A9-1231 商品情報が登録できない(help-13689) by 川村
  * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -8342,6 +8343,8 @@ SQL;
         $stmt->bindStrValue('logonUserId', $this->getAspitSession()->logonUserId());
         $stmt->bindIntValue('workComCode', $this->getAspitSession()->workComCode());
         if ($message !== '') {
+            // 改行コードを \n に統一
+            $message = str_replace(["\r\n", "\r"], "\n", $message);
             $stmt->bindStrValue('message', $message);
         }
         $stmt->bindIntValue('requestId', $requestId);
