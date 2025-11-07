@@ -23,6 +23,7 @@ use App\View\AspitFoodView;
  * @var array         $shoninRouteCodeList
  * @var string        $latestRejectReason
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 
 ?>
@@ -70,7 +71,7 @@ use App\View\AspitFoodView;
             <table id="rejectReasonTable_loadData" class="criteria-table">
                 <tr>
                     <td class="criteria-cell-label">最終承認却下理由</td>
-                    <td><?= h($latestRejectReason) ?></td>
+                    <td><?= lfToBr(h($latestRejectReason)) ?></td>
                 </tr>
             </table>
         </div>

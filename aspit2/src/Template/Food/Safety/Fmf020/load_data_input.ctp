@@ -26,6 +26,7 @@ use App\View\AspitFoodView;
  * @version  Rev 24.6.21  V2A9-1075 食の安心　商品情報登録【ケース（外装）】の反映に関して（help-11831） by 川村
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  * @version  Rev 25.2.27 V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 
 /**
@@ -146,7 +147,7 @@ $getInput = function (Fmf020FdbData $fdbData, array $column, string $idPrefix = 
         <table id="rejectReasonTable_loadData" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">最終承認却下理由</td>
-                <td><?= h($latestRejectReason) ?></td>
+                <td><?= lfToBr(h($latestRejectReason)) ?></td>
             </tr>
         </table>
     </div>
