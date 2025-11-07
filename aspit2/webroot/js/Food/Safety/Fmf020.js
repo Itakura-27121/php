@@ -63,6 +63,7 @@
  * @version  Rev 24.10.23 V2A9-1133 食の安心　商品情報登録時の自動変換処理について by 川村
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 
 /**
@@ -4498,7 +4499,7 @@ function afValidate_updateReject() {
         return false;
     }
     //桁数チェック
-    if (!aspit.validateMaxLength($reason, "却下理由", 300)) {
+    if (!aspit.validateMaxLengthByLf($reason, "却下理由", 2000)) {
         return false;
     }
 
