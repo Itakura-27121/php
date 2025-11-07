@@ -10,6 +10,7 @@ use App\View\AspitFoodView;
  * ・コントローラーで設定したView変数
  * @var int           $resultCode
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
+ * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
  */
 ?>
 
@@ -28,6 +29,9 @@ use App\View\AspitFoodView;
         </div>
     </div>
     <div id="detailArea_loadRejectLayer">
+        <div class="flexbox-center">
+            <span>※却下理由は全角1000文字以内で入力してください</span>
+        </div>
         <table id="criteriaTable_loadRejectLayer" class="criteria-table">
             <tr>
                 <td class="criteria-cell-label">
@@ -35,7 +39,7 @@ use App\View\AspitFoodView;
                     <?= $this->AspitFood->requiredIcon(['white' => true, 'class' => 'required-icon']); ?>
                 </td>
                 <td>
-                    <?= $this->AspitFood->text('rejectReason', 300,
+                    <?= $this->AspitFood->textarea('rejectReason', 10,
                         ['id' => 'rejectReason_loadRejectLayer', 'class' => 'width-full']); ?>
                 </td>
             </tr>
