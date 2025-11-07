@@ -1965,6 +1965,19 @@ if (typeof (window.Aspit) === "undefined") {
         return (aspit.getStringCount(value) <= maxLength);
     };
     /**
+     * 文字列の最大長チェック（改行を1文字としてカウント）。
+     * isValidMaxLength() を参考にした実装。
+     *
+     * aspit.isValidMaxLengthByLf(value, maxLength)
+     *
+     * @param {string} value     判定対象文字列。
+     * @param {number} maxLength 最大長（※全角文字を2文字、改行を1文字で数える）。
+     * @returns {boolean} 妥当な場合true
+     */
+    Aspit.prototype.isValidMaxLengthByLf = function (value, maxLength) {
+        return (aspit.getStringCountByLf(value) <= maxLength);
+    };
+    /**
      * 数値判定。
      *
      * aspit.isValidNumeric(value)
