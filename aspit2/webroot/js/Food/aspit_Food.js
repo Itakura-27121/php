@@ -864,6 +864,32 @@ if (typeof (window.Aspit) === "undefined") {
         }
         return count;
     };
+    /**
+     * 文字列の長さを、半角は1、全角は2、改行(\n)は1としてカウントする。
+     * 改行を LF(\n) 基準でカウントする。
+     * getStringCount() を参考にした実装。
+     *
+     * aspit.getStringCountByLf(value)
+     *
+     * @param {string} value カウント対象文字列。
+     * @returns {number} カウント結果。
+     */
+    Aspit.prototype.getStringCountByLf = function (value) {
+        // 改行を \n に統一（\r\n → \n）
+        // 単独の \r も \n に統一（getStringCount() では未処理だが、本関数では新規で処理）
+        const xValue = value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        let count = 0;
+        const length = xValue.length;
+        for (let idx = 0; idx < length; idx++) {
+            const char = xValue.charCodeAt(idx);
+            if ((char >= 0x0 && char < 0x81) || (char === 0xf8f0) || (char >= 0xff61 && char < 0xffa0) || (char >= 0xf8f1 && char < 0xf8f4)) {
+                count += 1;  // 半角（改行 \n も含む）
+            } else {
+                count += 2;  // 全角
+            }
+        }
+        return count;
+    };
     // noinspection JSUnusedGlobalSymbols
     /**
      * 文字列内における文字を、指定した位置から指定した数以下だけ返す。ただし、半角は1、全角は2としてカウントする。
