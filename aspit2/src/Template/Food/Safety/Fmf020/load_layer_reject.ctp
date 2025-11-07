@@ -40,7 +40,7 @@ use App\View\AspitFoodView;
                 </td>
                 <td>
                     <?= $this->AspitFood->textarea('rejectReason', 10,
-                        ['id' => 'rejectReason_loadRejectLayer', 'class' => 'width-full', 'maxlength' => 2000]); ?>
+                        ['id' => 'rejectReason_loadRejectLayer', 'class' => 'width-full']); ?>
                 </td>
             </tr>
         </table>
