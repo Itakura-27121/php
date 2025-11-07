@@ -2526,7 +2526,31 @@ if (typeof (window.Aspit) === "undefined") {
         //OK
         return true;
     };
-    // noinspection JSUnusedGlobalSymbols
+    /**
+     * 指定されたテキスト要素の最大長チェックを行う。（改行を1文字としてカウント）
+     *
+     * aspit.validateMaxLengthByLf($target, name, maxLength[, rule])
+     *
+     * @param {object} $target   判定対象のテキスト要素。
+     * @param {string} name      判定対象の名称。
+     * @param {number} maxLength 最大長（※全角文字を2文字で数える）。
+     * @param {object} [rule]    変換ルールの指定。デフォルトは aspit.defaultConvertRule に依存する。
+     * @returns {boolean} 妥当な場合true
+     */
+    Aspit.prototype.validateMaxLengthByLf = function ($target, name, maxLength, rule) {
+        const value = aspit.convertByRule($target.val(), rule);
+        $target.val(value);
+        if (value === "") {
+            return true;
+        }
+        if (!aspit.isValidMaxLengthByLf(value, maxLength)) {
+            alert(getAspitMessage(CODE_VALIDATE_OUT_OF_MAX_LENGTH, name, "全角" + ~~(maxLength / 2) + "文字"));
+            aspit.setFocus($target);
+            return false;
+        }
+        //OK
+        return true;
+    };
     /**
      * 指定されたテキスト要素の大小比較（辞書順）を行う。
      *
