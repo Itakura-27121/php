@@ -18,6 +18,8 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
+use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
+use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
 
 
@@ -4755,5 +4757,32 @@ SQL;
             $this->logger->error($message);
             throw new AspitDatabaseException($message);
         }
+    }
+
+    /**
+     * 企業リストの取得。
+     *
+     * @param array $criteria 抽出条件
+     * @return array 企業リスト
+     */
+    public
+    function selectKigyoListForSvruser(array $criteria)
+    {
+        //企業リスト取得
+        $selectboxKigyoDao = new SelectboxKigyoDao($this->info);
+        $kigyoList = $selectboxKigyoDao->selectList($criteria);
+
+        //選択企業リストから大分類マスタが存在しない企業を排除
+        $selectDao = new SelectboxDaibunruiDao($this->info);
+        $filteredKigyoList = [];
+        foreach ($kigyoList as $kigyo) {
+            $kigyoCriteria = array_merge($criteria, [
+                'kigyoCode' => $kigyo['code']
+            ]);
+            if ($selectDao->selectExistList($kigyoCriteria)) {
+                $filteredKigyoList[] = $kigyo;
+            }
+        }
+        return $filteredKigyoList;
     }
 }
