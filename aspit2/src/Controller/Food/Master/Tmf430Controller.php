@@ -214,13 +214,6 @@ class Tmf430Controller extends BaseAspitMasterController
         $isSVR = $this->getFCMode() === FcMode::SVR;
 
         if ($isSVR) {
-            //企業リスト取得
-            $criteria = ['fcmode' => $this->getFCMode(), 'tenpoKubun' => $this->getTenpoKubun(), 'baseDate' => $this->getBaseDate()];
-            $selectboxKigyoDao = new SelectboxKigyoDao($this);
-            $kigyoList = $selectboxKigyoDao->selectList($criteria);
-            /*--------------------------------------------------------------------------------
-            * ■ マスタ存在チェック
-            *--------------------------------------------------------------------------------*/
             //抽出条件のセット
             $criteria = [
                 'fcmode'                     => $this->getFCMode(),
@@ -228,6 +221,12 @@ class Tmf430Controller extends BaseAspitMasterController
                 'baseDate'                   => $this->getBaseDate(),
                 'hasAuthorityInsertShokuzai' => '1',
             ];
+            //企業リスト取得
+            $selectboxKigyoDao = new SelectboxKigyoDao($this);
+            $kigyoList = $selectboxKigyoDao->selectList($criteria);
+            /*--------------------------------------------------------------------------------
+            * ■ マスタ存在チェック
+            *--------------------------------------------------------------------------------*/
             //大分類マスタ
             //選択企業リストから大分類マスタが存在しない企業を排除
             $selectDao = new SelectboxDaibunruiDao($this);
@@ -287,7 +286,7 @@ class Tmf430Controller extends BaseAspitMasterController
             }
 
             $tmf430Dao = new Tmf430Dao($this);
-            if ($isSVR) {
+            if (!$isSVR) {
                 /*--------------------------------------------------------------------------------
                  * ■ マスタ存在チェック
                  *--------------------------------------------------------------------------------*/
@@ -364,7 +363,9 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_ADD_HAISOU_PATTERN', 'tmf430', 'loadLayerAddDeliveryPattern');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FILE_UPLOAD', 'FileUpload', 'index');
             $this->addJsUrlParameter('URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE', 'tmf430', 'getRuleAndAutoKigyoShokuzaiCode');
-            $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
+            if (!$isSVR) {
+                $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
+            }
             $this->addJsStringParameter('HIDE_COMMAND_CONFIRM_SETTING', $requestData['hideCommandConfirmSetting']);
             $this->addJsStringParameter('MIN_YEAR', $minYear);
             $this->addJsStringParameter('MAX_YEAR', $maxYear);
@@ -1004,8 +1005,10 @@ class Tmf430Controller extends BaseAspitMasterController
             }
         }
 
-        //・画面JavaScriptの変数初期化用配列への追加
-        $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
+        if ($isSVR) {
+            //・画面JavaScriptの変数初期化用配列への追加
+            $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
+        }
 
         //・画面固有View変数の初期化
         $this->set(compact('validateResultCode', 'minYear', 'maxYear', 'requestData', 'kigyoCode',

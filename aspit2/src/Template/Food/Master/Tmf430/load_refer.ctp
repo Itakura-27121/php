@@ -370,7 +370,8 @@ use App\View\AspitFoodView;
                                     $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                             <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                         <?php else: ?>
-                            <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                            <span
+                                id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                         <?php endif; ?>
                         <?= $this->AspitFood->hidden('kigyoShokuzaiCode', ['value' => $shokuzaiData['企業食材']['kigyoShokuzaiCode']]) ?>
                     </td>
@@ -1311,7 +1312,8 @@ use App\View\AspitFoodView;
                                         $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                                 <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php else: ?>
-                                <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                                <span
+                                    id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php endif; ?>
                         </span>
                         </td>
@@ -1496,7 +1498,8 @@ use App\View\AspitFoodView;
                                         $requestData['hidShoriMode'] === ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI) && $dataMode->getCurrentDataMode() !== DataMode::INSERT_NOT_EXISTS)): ?>
                                 <span id="kigyoShokuzaiCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php else: ?>
-                                <span id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
+                                <span
+                                    id="kigyoShokuzaiCodeLabel"><?= h($registerRule->getShokuzaiCodePrefix() . $shokuzaiData['企業食材']['kigyoShokuzaiCode']) ?></span>
                             <?php endif; ?>
                         </span>
                         </td>
