@@ -323,12 +323,12 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
             <?php foreach ($kigyoList as $kigyo): ?>
                 <tr>
                     <td class="code">
-                        <span class="link-text" data-code="<?= h($kigyo['code']) ?>"
-                              data-name="<?= h($kigyo['name']) ?>"><?= h($kigyo['code']) ?></span>
+                        <span class="link-text" data-code="<?= h($kigyo['企業CD']) ?>"
+                              data-name="<?= h($kigyo['企業略称']) ?>"><?= h($kigyo['企業CD']) ?></span>
                     </td>
                     <td class="name">
-                        <span class="link-text" data-code="<?= h($kigyo['code']) ?>"
-                              data-name="<?= h($kigyo['name']) ?>"><?= h($kigyo['name']) ?></span>
+                        <span class="link-text" data-code="<?= h($kigyo['企業CD']) ?>"
+                              data-name="<?= h($kigyo['企業略称']) ?>"><?= h($kigyo['企業略称']) ?></span>
                     </td>
                 </tr>
             <?php endforeach; ?>

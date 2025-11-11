@@ -18,8 +18,6 @@ use App\Common\Exception\AspitException;
 use App\Common\Exception\AspitNoRecordException;
 use App\Common\Item\AspitItem;
 use App\Common\Utility\DateTimeUtility;
-use App\Controller\Food\Api\Dao\SelectboxDaibunruiDao;
-use App\Controller\Food\Api\Dao\SelectboxKigyoDao;
 use App\Controller\Food\Master\Item\Tmf430DataMode as DataMode;
 
 
@@ -2016,7 +2014,7 @@ SQL;
      * @return bool レコード存在有無
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange, string $kigyoCode): bool
+    public function selectExistsKigyoShokuzai(string $kigyoShokuzaiCode, string $shokuzaiId, bool $isAutoNumberRange, string $kigyoCode = '0'): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -4764,25 +4762,43 @@ SQL;
      *
      * @param array $criteria 抽出条件
      * @return array 企業リスト
+     * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectKigyoListForSvruser(array $criteria)
+    function selectKigyoListForSvruser(array $criteria): array
     {
-        //企業リスト取得
-        $selectboxKigyoDao = new SelectboxKigyoDao($this->info);
-        $kigyoList = $selectboxKigyoDao->selectList($criteria);
+        //SQL構築
+        $sql = <<<SQL
+SELECT
+ [M_企業].[企業CD]
+,[M_企業].[企業略称]
+,[M_企業].[企業名称]
+ FROM [M_企業] WITH(NOLOCK)
+ INNER JOIN
+ (SELECT 0 AS 企業CD, '' AS 企業名称, '' AS 企業略称, 0 AS ソート用企業 FROM [M_企業] WITH(NOLOCK) WHERE 1 = 1
+    AND EXISTS(
+    SELECT 1
+    FROM [M_大分類] WITH (NOLOCK)
+    WHERE [M_大分類].[企業CD] = [M_企業].[企業CD]
+    AND [M_大分類].[大分類CD] BETWEEN :daibunruiCodeFrom AND :daibunruiCodeTo
+    )
+)AS 抽出企業
+ON 抽出企業.[企業CD] = [M_企業].[企業CD]
+WHERE [M_企業].[企業CD] BETWEEN :codeFrom AND :codeTo
+ORDER BY 抽出企業.[ソート用企業]
+OPTION (RECOMPILE)
+SQL;
+        $search = "SELECT 0 AS 企業CD, '' AS 企業名称, '' AS 企業略称, 0 AS ソート用企業 FROM [M_企業] WITH(NOLOCK) WHERE 1 = 1";
+        $replace = $this->getSelectedKigyoSubQuery_kigyo($criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $sql = str_replace($search, $replace, $sql);
 
-        //選択企業リストから大分類マスタが存在しない企業を排除
-        $selectDao = new SelectboxDaibunruiDao($this->info);
-        $filteredKigyoList = [];
-        foreach ($kigyoList as $kigyo) {
-            $kigyoCriteria = array_merge($criteria, [
-                'kigyoCode' => $kigyo['code']
-            ]);
-            if ($selectDao->selectExistList($kigyoCriteria)) {
-                $filteredKigyoList[] = $kigyo;
-            }
-        }
-        return $filteredKigyoList;
+        //SQL実行
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedKigyoValue($stmt, $criteria['fcmode'], $criteria['tenpoKubun'], $criteria['baseDate'], 'prefix');
+        $stmt->bindIntValue(':codeFrom', 0);
+        $stmt->bindIntValue(':codeTo', 99999999);
+        $stmt->bindIntValue(':daibunruiCodeFrom', 0);
+        $stmt->bindIntValue(':daibunruiCodeTo', 9999);
+        return $stmt->selectArrayData();
     }
 }

@@ -279,9 +279,9 @@ class Tmf430Controller extends BaseAspitMasterController
                 $MControlDao = new MControlDao($this);
                 $this->saveSessionCache('M_ｺﾝﾄﾛｰﾙ', $MControlDao->selectData());
             }
-            //[M_企業食材] の存在チェック
-            $existsMKigyoShokuzai = $tmf430Dao->selectExistsKigyoShokuzai($requestData['hidKigyoShokuzaiCd'], $requestData['hidShokuzaiId'], false, $aspitSession->workComCode());
         }
+        //[M_企業食材] の存在チェック
+        $existsMKigyoShokuzai = $tmf430Dao->selectExistsKigyoShokuzai($requestData['hidKigyoShokuzaiCd'], $requestData['hidShokuzaiId'], false, $aspitSession->workComCode());
         //N価の使用実績チェック
         $isUsed2Price = $tmf430Dao->selectExistsNPriceData($requestData['hidShokuzaiId'], '2');
         $isUsed3Price = $tmf430Dao->selectExistsNPriceData($requestData['hidShokuzaiId'], '3');
@@ -345,12 +345,20 @@ class Tmf430Controller extends BaseAspitMasterController
             $this->addJsUrlParameter('URL_LOAD_LAYER_ADD_HAISOU_PATTERN', 'tmf430', 'loadLayerAddDeliveryPattern');
             $this->addJsUrlParameter('URL_LOAD_LAYER_FILE_UPLOAD', 'FileUpload', 'index');
             $this->addJsUrlParameter('URL_GET_RULE_AND_AUTO_KIGYO_SHOKUZAI_CODE', 'tmf430', 'getRuleAndAutoKigyoShokuzaiCode');
-            if (!$isSVR) {
-                $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
-                $this->addJsStringParameter('MASTER_FDB_USE_KUBUN', $this->loadSessionCache('企業修正')['食の安心情報ｻｰﾋﾞｽ使用区分']);
-                $this->addJsStringParameter('MASTER_SHONIN_ROUTE_USE_KUBUN', $this->loadSessionCache('企業修正')['食材承認ルート設定使用段階']);
-                $this->addJsStringParameter('MASTER_OVERWRITE_SHONIN_USE_KUBUN', $this->loadSessionCache('企業修正')['引上げ承認使用有無']);
+            if ($isSVR) {
+                $existsMKigyoShokuzai = false;
+                $masterFdbUseKubun = '';
+                $masterShoninRouteUseKubun = '';
+                $masterOverwriteShoninUseKubun = '';
+            } else {
+                $masterFdbUseKubun = $this->loadSessionCache('企業修正')['食の安心情報ｻｰﾋﾞｽ使用区分'];
+                $masterShoninRouteUseKubun = $this->loadSessionCache('企業修正')['食材承認ルート設定使用段階'];
+                $masterOverwriteShoninUseKubun = $this->loadSessionCache('企業修正')['引上げ承認使用有無'];
             }
+            $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
+            $this->addJsStringParameter('MASTER_FDB_USE_KUBUN', $masterFdbUseKubun);
+            $this->addJsStringParameter('MASTER_SHONIN_ROUTE_USE_KUBUN', $masterShoninRouteUseKubun);
+            $this->addJsStringParameter('MASTER_OVERWRITE_SHONIN_USE_KUBUN', $masterOverwriteShoninUseKubun);
             $this->addJsStringParameter('HIDE_COMMAND_CONFIRM_SETTING', $requestData['hideCommandConfirmSetting']);
             $this->addJsStringParameter('MIN_YEAR', $minYear);
             $this->addJsStringParameter('MAX_YEAR', $maxYear);
@@ -559,7 +567,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 'fcmode'     => $this->getFCMode(),
                 'tenpoKubun' => $this->getTenpoKubun(),
                 'baseDate'   => $this->getBaseDate(),
-                'kigyoCode'  => $isSVR ? $kigyoCode : $aspitSession->workComCode()
+                'kigyoCode'  => $kigyoCode
             ];
             //各マスタ存在チェック
             $chubunruiExistsFlag = true;
@@ -894,7 +902,7 @@ class Tmf430Controller extends BaseAspitMasterController
              *--------------------------------------------------------------------------------*/
             //棚番データの取得
             $tanabanData = [0 => '棚番を選択してください'];
-            $tanabanData += $tmf430Dao->selectTanabanData($isSVR ? $kigyoCode : $aspitSession->workComCode());
+            $tanabanData += $tmf430Dao->selectTanabanData($kigyoCode);
             //単位データの取得
             $selectDao = new SelectboxUnitDao($this);
             $unitData = [-1 => '単位を選択してください'];
@@ -918,7 +926,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 $deliveryBumonList += [9999 => '配送部門（店舗指定）'];
                 $deliveryBumonTabVisibleFlag = count($deliveryBumonList) > 2;
                 //本部配送パターンの取得
-                $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $isSVR ? $kigyoCode : $aspitSession->workComCode());
+                $honbuDeliveryPatternList = $tmf430Dao->selectDeliveryBumonAddedDeliveryPatternListForSelectbox(false, $kigyoCode);
             }
             /*--------------------------------------------------------------------------------
              * ■ 各種HTML要素出力用の値、配列生成
@@ -927,7 +935,6 @@ class Tmf430Controller extends BaseAspitMasterController
             $maxYear = '2999';
             $kubunData = $this->getKubunData($shokuzaiData['業者企業食材']['shokuchiKubun'] === ShokuchiKubun::SHOKUCHI, $requestData['hidShoriMode']);
             $masterSettingData = $this->loadSessionCache('');
-            $kigyoCode = $isSVR ? $kigyoCode : $aspitSession->workComCode();
 
             //取得した食材データの正規化
             $this->normalizeShokuzaiData($shokuzaiData, $requestData, false);
@@ -955,7 +962,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 case ShoriPhase::CONFIRM_PHASE:
                     try {
                         //入力チェック処理
-                        $dataMode = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, false, $isSVR ? $kigyoCode : $aspitSession->workComCode()));
+                        $dataMode = ($tmf430Dao->validateInputData($requestData, $shokuzaiData, $dataMode, $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, false, $kigyoCode));
                     } catch (AspitException $e) {
                         $validateResultCode = $e->getCode();
                     }
@@ -992,11 +999,6 @@ class Tmf430Controller extends BaseAspitMasterController
                 $resultCode = $e->getCode();
                 $resultMessage = '';
             }
-        }
-
-        if ($isSVR) {
-            //・画面JavaScriptの変数初期化用配列への追加
-            $this->addJsBoolParameter('EXISTS_M_KIGYO_SHOKUZAI', $existsMKigyoShokuzai);
         }
 
         //・画面固有View変数の初期化
@@ -1575,18 +1577,18 @@ class Tmf430Controller extends BaseAspitMasterController
         $aspitSession = $this->getAspitSession();
         //食材登録ルール
         $ruleMasterDao = new ShokuzaiRuleMasterDao($this);
-        $masterData['registerRule'] = $ruleMasterDao->selectShokuzaiRuleMaster($isSVR ? $kigyoCode : $aspitSession->workComCode(), $shiiresakiCode);
+        $masterData['registerRule'] = $ruleMasterDao->selectShokuzaiRuleMaster($kigyoCode, $shiiresakiCode);
         //取引設定
         $tmf430Dao = new Tmf430Dao($this);
-        $masterData['tradeSetting'] = $tmf430Dao->selectTradeSettingData($shokuzaiId, $shiiresakiCode, $isSVR ? $kigyoCode : $aspitSession->workComCode());
+        $masterData['tradeSetting'] = $tmf430Dao->selectTradeSettingData($shokuzaiId, $shiiresakiCode, $kigyoCode);
         //企業仕入先
-        $masterData['kigyoShiiresaki'] = $tmf430Dao->selectKigyoShiiresakiData($shiiresakiCode, $isSVR ? $kigyoCode : $aspitSession->workComCode());
+        $masterData['kigyoShiiresaki'] = $tmf430Dao->selectKigyoShiiresakiData($shiiresakiCode, $kigyoCode);
         //規格編集可否フラグ
-        $masterData['kikakuTrustFlag'] = $tmf430Dao->selectKigyoKikakuTrustFlag($shiiresakiCode, $isSVR ? $kigyoCode : $aspitSession->workComCode());
+        $masterData['kikakuTrustFlag'] = $tmf430Dao->selectKigyoKikakuTrustFlag($shiiresakiCode, $kigyoCode);
         //追加配送パターン表示フラグ
         $criteria = [
             'fcmode'         => $isSVR ? FcMode::SVR : FcMode::NORMAL,
-            'kigyoCode'      => $isSVR ? $kigyoCode : $aspitSession->workComCode(),
+            'kigyoCode'      => $kigyoCode,
             'shiiresakiCode' => $shiiresakiCode,
         ];
         $selectDao = new SelectboxShiiresakiDeliveryPatternDao($this);
