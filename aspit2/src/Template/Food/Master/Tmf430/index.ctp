@@ -246,22 +246,30 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 </div>
 
 <div id="completePhaseTextButtonArea" class="display-none">
-    <div class="flexbox-center">
-        <div id="actionConfirmRegister" class="text-button shokuzai-action-button shokuzai-input-button">
-            登録内容の確認
+    <?php if ($isSVR): ?>
+        <div class="flexbox-center">
+            <div id="actionConfirmRegister" class="text-button shokuzai-action-button shokuzai-input-button">
+                登録内容の確認
+            </div>
         </div>
-        <div id="actionSettingHandlingTarget"
-             class="text-button shokuzai-action-button shokuzai-input-button">食材使用可否・取扱終了設定
+    <?php else: ?>
+        <div class="flexbox-center">
+            <div id="actionConfirmRegister" class="text-button shokuzai-action-button shokuzai-input-button">
+                登録内容の確認
+            </div>
+            <div id="actionSettingHandlingTarget"
+                 class="text-button shokuzai-action-button shokuzai-input-button">食材使用可否・取扱終了設定
+            </div>
         </div>
-    </div>
-    <div class="flexbox-center">
-        <div id="actionOrderBookMaster" class="text-button shokuzai-action-button shokuzai-input-button">
-            オーダーブックマスタ(食材指定)へ
+        <div class="flexbox-center">
+            <div id="actionOrderBookMaster" class="text-button shokuzai-action-button shokuzai-input-button">
+                オーダーブックマスタ(食材指定)へ
+            </div>
+            <div id="actionSettingShokuzaiShiiresaki"
+                 class="text-button shokuzai-action-button shokuzai-input-button">食材仕入先設定
+            </div>
         </div>
-        <div id="actionSettingShokuzaiShiiresaki"
-             class="text-button shokuzai-action-button shokuzai-input-button">食材仕入先設定
-        </div>
-    </div>
+    <?php endif; ?>
 </div>
 
 <div id="shokuzaiInformationContainer">

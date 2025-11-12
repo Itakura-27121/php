@@ -278,6 +278,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
 <?= $this->AspitFood->hidden('addNewPriceFlag', ['value' => $shokuzaiData['業者企業食材']['addNewPriceFlag']]) ?>
 <?= $this->AspitFood->hidden('updateDateTime', ['value' => key_exists('updateDateTime', $requestData) ? $requestData['updateDateTime'] : '']) ?>
 <?= $this->AspitFood->hidden('hanseihinOnlyFlag', ['value' => $requestData['hanseihinOnlyFlag']]) ?>
+<?= $this->AspitFood->hidden('fcmode', ['value' => $isSVR ? 3 : 0]) ?>
 
 <div class="criteria-area">
 
@@ -373,7 +374,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         企業コード
                     </td>
                     <td class="cell-criteria-field" colspan="2">
-                        <?= h($kigyoCode) ?>
+                        <span id="kigyoCodeLabel"><?= h($kigyoCode) ?></span>
+                        <?= $this->AspitFood->hidden('kigyoCodeLabel', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                     </td>
                 </tr>
                 <tr>
@@ -381,7 +383,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                         企業名称
                     </td>
                     <td class="cell-criteria-field" colspan="2">
-                        <?= h($kigyoName) ?>
+                        <span id="kigyoNameLabel"><?= h($kigyoName) ?></span>
+                        <?= $this->AspitFood->hidden('kigyoNameLabel', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                     </td>
                 </tr>
             <?php endif; ?>

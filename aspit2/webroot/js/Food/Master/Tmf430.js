@@ -2693,8 +2693,8 @@ function asUpdateOtherTabInformation() {
             //新規でなければhidden値からセット
             $("#shokuzaiCode_deliveryView, #shokuzaiCode_recipeView").html($("#kigyoShokuzaiCode").val());
         }
-        $("#kigyoCode_deliveryView, #kigyoCode_recipeView").html($("#selectedKigyoCode").text());
-        $("#kigyoName_deliveryView, #kigyoName_recipeView").html($("#selectedKigyoName").text());
+        $("#kigyoCode_deliveryView, #kigyoCode_recipeView").html($("#kigyoCodeLabel").text());
+        $("#kigyoName_deliveryView, #kigyoName_recipeView").html($("#kigyoNameLabel").text());
         $("#shokuzaiName_deliveryView, #shokuzaiName_recipeView").html($("#kigyoShokuzaiName").val());
         $("#shokuzaiKana_deliveryView, #shokuzaiKana_recipeView").html($("#kigyoShokuzaiKana").val());
         $("#hanseihinKubun_deliveryView, #hanseihinKubun_recipeView").html(isHanseihin ? "半製品" : "食材");
