@@ -1153,7 +1153,7 @@ function asInitialize(vResetType) {
         }
         asInitializeItem(vResetType);
     } else {
-        if (IS_SVR) {
+        if (IS_SVR && IS_INSERT_MODE) {
             aspit.closeLoadingWait();
         } else {
             //ヘッダ部の表示初期化

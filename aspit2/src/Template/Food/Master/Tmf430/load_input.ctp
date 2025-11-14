@@ -375,7 +375,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                     <td class="cell-criteria-field" colspan="2">
                         <span id="kigyoCodeLabel"><?= h($kigyoCode) ?></span>
-                        <?= $this->AspitFood->hidden('kigyoCodeLabel', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                        <?= $this->AspitFood->hidden('kigyoCodeLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                     </td>
                 </tr>
                 <tr>
@@ -384,7 +384,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                     <td class="cell-criteria-field" colspan="2">
                         <span id="kigyoNameLabel"><?= h($kigyoName) ?></span>
-                        <?= $this->AspitFood->hidden('kigyoNameLabel', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                        <?= $this->AspitFood->hidden('kigyoNameLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -490,11 +490,11 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     <label>半製品区分</label>
                 </td>
                 <td class="cell-criteria-field" colspan="2">
-                    <?php if (ShoriMode::isInsert($requestData['hidShoriMode']) && $isSVR ? !$hanseihinOnlyFlag : $requestData['hanseihinOnlyFlag'] === '0'): ?>
+                    <?php if (ShoriMode::isInsert($requestData['hidShoriMode']) && $requestData['hanseihinOnlyFlag'] === '0'): ?>
                         <?= $this->AspitFood->select('hanseihinKubun', $kubunData['hanseihinKubun'],
                             ['value' => $shokuzaiData['企業食材']['hanseihinKubun'], 'class' => 'width-select-short']) ?>
                     <?php else: ?>
-                        <?php $hanseihinKubun = $requestData['hanseihinOnlyFlag'] === '1' || $hanseihinOnlyFlag ? HanseihinKubun::HANSEIHIN : $shokuzaiData['企業食材']['hanseihinKubun'] ?>
+                        <?php $hanseihinKubun = $requestData['hanseihinOnlyFlag'] === '1' ? HanseihinKubun::HANSEIHIN : $shokuzaiData['企業食材']['hanseihinKubun'] ?>
                         <?= h($kubunData['hanseihinKubun'][$hanseihinKubun]) ?>
                         <?= $this->AspitFood->hidden('hanseihinKubun', ['value' => $hanseihinKubun]) ?>
                     <?php endif; ?>
@@ -792,8 +792,8 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </td>
                     <td class="cell-criteria-field">
                         <?= h($shokuzaiData['企業食材']['shiiresakiName']) ?>
-                        <?= $this->AspitFood->hidden('shiiresakiName', ['value' => $shokuzaiData['企業食材']['shiiresakiName']]) ?>
-                        <?= $this->AspitFood->hidden('shiiresakiCode', ['value' => $shokuzaiData['企業食材']['shiiresakiCode']]) ?>
+                        <?= $this->AspitFood->hidden('shiiresakiNameLabel', ['value' => $shokuzaiData['企業食材']['shiiresakiName']]) ?>
+                        <?= $this->AspitFood->hidden('shiiresakiCodeLabel', ['value' => $shokuzaiData['企業食材']['shiiresakiCode']]) ?>
                     </td>
                 </tr>
             <?php endif; ?>
@@ -2295,7 +2295,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                 <?php if ($isSVR): ?>
                     <tr>
                         <td class="criteria-cell-label">
-                            <label>企業コード</label>
+                            企業コード
                         </td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoCode_recipeView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
@@ -2303,7 +2303,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">
-                            <label>企業名称</label>
+                            企業名称
                         </td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoName_recipeView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
@@ -2519,7 +2519,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                 <?php if ($isSVR): ?>
                     <tr>
                         <td class="criteria-cell-label">
-                            <label>企業コード</label>
+                            企業コード
                         </td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoCode_deliveryView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>
@@ -2527,7 +2527,7 @@ $isShiiresakiKigyoShokuzai = $requestData['hidShoriMode'] === ShoriMode::SHIIRES
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">
-                            <label>企業名称</label>
+                            企業名称
                         </td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoName_deliveryView"><?php /* 基本情報タブからjs処理で値を取得してセットする */ ?></span>

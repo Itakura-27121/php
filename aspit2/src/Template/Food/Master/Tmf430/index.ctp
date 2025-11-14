@@ -294,7 +294,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->hidden('hanseihinOnlyFlag', ['value' => $hanseihinOnlyFlag ? '1' : '0']) ?>
-<?= $this->AspitFood->hidden('selectedKigyoCode', ['id' => 'selectedKigyoCode']) ?>
+<?= $this->AspitFood->hidden('selectedKigyoCode', ['id' => 'selectedKigyoCode', 'value' => $requestData['hidKigyoCd']]) ?>
 <?= $this->AspitFood->hidden('selectedKigyoName', ['id' => 'selectedKigyoName']) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
@@ -317,7 +317,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 </div>
 <div id="layerInformationBackground" class="layer-background display-none" style="height: 762px;"></div>
 
-<?php if ($isSVR): ?>
+<?php if ($isSVR && !empty($kigyoList)): ?>
     <div id="selectKigyoCodeContainer">
         <P>企業を選択してください</P>
         <table id="detailTable_selectKigyoCode" class="detail-table">
