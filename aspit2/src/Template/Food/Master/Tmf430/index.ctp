@@ -130,6 +130,10 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 <?= $this->AspitFood->hidden('gyoshaShokuzaiName_ShiiresakiShokuzai', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('gyoshaShokuzaiKana_ShiiresakiShokuzai', ['value' => '']) ?>
 <?= $this->AspitFood->hidden('hidFcmode', ['name' => 'fcmode', 'value' => $fcmode]) ?>
+<?php if ($isSVR): ?>
+    <?= $this->AspitFood->hidden('hidKigyoCode_ShiiresakiShokuzai', ['value' => '']) ?>
+    <?= $this->AspitFood->hidden('kigyoName_ShiiresakiShokuzai', ['value' => '']) ?>
+<?php endif; ?>
 <?= $this->AspitFood->formEnd() ?>
 
 <?= $this->AspitFood->formCreate(NULL, ['id'  => 'tmf431Form', 'type' => 'post', 'target' => 'Tmf431',
@@ -294,8 +298,8 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
     <input type="hidden" name="<?= h($name) ?>" value="<?= h($value) ?>"/>
 <?php endforeach; ?>
 <?= $this->AspitFood->hidden('hanseihinOnlyFlag', ['value' => $hanseihinOnlyFlag ? '1' : '0']) ?>
-<?= $this->AspitFood->hidden('selectedKigyoCode', ['id' => 'selectedKigyoCode']) ?>
-<?= $this->AspitFood->hidden('selectedKigyoName', ['id' => 'selectedKigyoName']) ?>
+<?= $this->AspitFood->hidden('selectedKigyoCode', ['id' => 'selectedKigyoCode', 'value' => $requestData['hidKigyoCd']]) ?>
+<?= $this->AspitFood->hidden('selectedKigyoName', ['id' => 'selectedKigyoName', 'value' => $requestData['kigyoName']]) ?>
 <?= $this->AspitFood->formEnd(); ?>
 
 <div id="layerInformationContainer" class="layer-container layer-container-1 display-none">
@@ -317,7 +321,7 @@ $this->addExtJsLib(ExtJsLib::AUTO_KANA);
 </div>
 <div id="layerInformationBackground" class="layer-background display-none" style="height: 762px;"></div>
 
-<?php if ($isSVR): ?>
+<?php if ($isSVR && !empty($kigyoList)): ?>
     <div id="selectKigyoCodeContainer">
         <P>企業を選択してください</P>
         <table id="detailTable_selectKigyoCode" class="detail-table">
