@@ -200,8 +200,13 @@ class Tmf430Controller extends BaseAspitMasterController
                 'TBLFLG'              => '0',
             ];
         }
+        $isSVR = $this->getFCMode() === FcMode::SVR;
         //仕入先企業食材画面用のパラメータが渡ってきていた場合は処理モードをセットし、データを上書きする
         if ($requestData['kigyoShokuzaiCode_ShiiresakiShokuzai'] !== '') {
+            if ($isSVR) {
+                $requestData['hidKigyoCd'] = $requestData['hidKigyoCode_ShiiresakiShokuzai'];
+                $requestData['kigyoName'] = $requestData['kigyoName_ShiiresakiShokuzai'];
+            }
             $requestData['hidShoriMode'] = ShoriMode::SHIIRESAKI_KIGYO_SHOKUZAI;
             $requestData['hidShiiresakiCd'] = $requestData['hidShiiresakiCode_ShiiresakiShokuzai'];
             $requestData['hidKigyoShokuzaiCd'] = $requestData['kigyoShokuzaiCode_ShiiresakiShokuzai'];
@@ -212,7 +217,6 @@ class Tmf430Controller extends BaseAspitMasterController
         //originalShoriMode を保持しておく（引継値がある場合はそちら優先）
         $requestData += ['originalShoriMode' => $requestData['hidShoriMode']];
 
-        $isSVR = $this->getFCMode() === FcMode::SVR;
         if ($isSVR) {
             $kigyoCode = $requestData['hidKigyoCd'];
         } else {

@@ -366,6 +366,10 @@ function afOnloadOnce() { // jshint ignore:line
                 $("#hidShokuzaiId_ShiiresakiShokuzai").val($shokuzaiId.val());
                 $("#gyoshaShokuzaiName_ShiiresakiShokuzai").val($("#gyoshaShokuzaiName").val());
                 $("#gyoshaShokuzaiKana_ShiiresakiShokuzai").val($("#gyoshaShokuzaiKana").val());
+                if (IS_SVR) {
+                    $("#hidKigyoCode_ShiiresakiShokuzai").val($("#kigyoCodeLabelHidden").val());
+                    $("#kigyoName_ShiiresakiShokuzai").val($("#kigyoNameLabelHidden").val());
+                }
                 tmf430Window = aspit.openWindow(URL_BLANK, "Tmf430_Sub", 1250, 550);
                 tmf430Form.submit();
                 break;

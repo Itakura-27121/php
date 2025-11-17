@@ -374,14 +374,14 @@ use App\View\AspitFoodView;
                         <td class="criteria-cell-label">企業コード</td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoCode']) ?></span>
-                            <?= $this->AspitFood->hidden('kigyoCodeLabel', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                            <?= $this->AspitFood->hidden('kigyoCodeLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                         </td>
                     </tr>
                     <tr>
                         <td class="criteria-cell-label">企業名称</td>
                         <td class="cell-criteria-field" colspan="2">
                             <span id="kigyoNameLabel"><?= h($shokuzaiData['企業食材']['kigyoName']) ?></span>
-                            <?= $this->AspitFood->hidden('kigyoNameLabel', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                            <?= $this->AspitFood->hidden('kigyoNameLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                         </td>
                     </tr>
                 <?php endif; ?>
@@ -1329,14 +1329,14 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label">企業コード</td>
                             <td class="cell-criteria-field" colspan="2">
                                 <span id="kigyoCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoCode']) ?></span>
-                                <?= $this->AspitFood->hidden('kigyoCodeLabel', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                                <?= $this->AspitFood->hidden('kigyoCodeLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                             </td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">企業名称</td>
                             <td class="cell-criteria-field" colspan="2">
                                 <span id="kigyoNameLabel"><?= h($shokuzaiData['企業食材']['kigyoName']) ?></span>
-                                <?= $this->AspitFood->hidden('kigyoNameLabel', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                                <?= $this->AspitFood->hidden('kigyoNameLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                             </td>
                         </tr>
                     <?php endif; ?>
@@ -1531,14 +1531,14 @@ use App\View\AspitFoodView;
                             <td class="criteria-cell-label">企業コード</td>
                             <td class="cell-criteria-field" colspan="2">
                                 <span id="kigyoCodeLabel"><?= h($shokuzaiData['企業食材']['kigyoCode']) ?></span>
-                                <?= $this->AspitFood->hidden('kigyoCodeLabel', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
+                                <?= $this->AspitFood->hidden('kigyoCodeLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoCode']]) ?>
                             </td>
                         </tr>
                         <tr>
                             <td class="criteria-cell-label">企業名称</td>
                             <td class="cell-criteria-field" colspan="2">
                                 <span id="kigyoNameLabel"><?= h($shokuzaiData['企業食材']['kigyoName']) ?></span>
-                                <?= $this->AspitFood->hidden('kigyoNameLabel', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
+                                <?= $this->AspitFood->hidden('kigyoNameLabelHidden', ['value' => $shokuzaiData['企業食材']['kigyoName']]) ?>
                             </td>
                         </tr>
                     <?php endif; ?>
