@@ -58,12 +58,13 @@ use Cake\Http\Response;
  * @version  Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  * @version  Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
+ * @version  Rev 25.11.17 V2A9-1279 勤怠打刻の際に「打刻に失敗しました」と表示されていた (help-14629) by 高柳
  */
 class Tbf230Controller extends BaseDakokuController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.3.5';
+    const REVISION = '25.11.17';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** タイムレコーダー利用モード */

@@ -91,6 +91,7 @@
  * @version Rev 24.8.21  V2A9-1030 タイムレコーダー打刻処理の改修の件（s-1321） by 白水
  * @version Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
  * @version Rev 25.3.5   V2A9-1094 勤怠打刻の反映処理改修の件（s-1357） by 吉村
+ * @version Rev 25.11.17 V2A9-1279 勤怠打刻の際に「打刻に失敗しました」と表示されていた (help-14629) by 高柳
  */
 
 //編集フラグ
@@ -1790,6 +1791,14 @@ function asExecuteDakoku() {
         return false;
     }
 
+    // 入力チェック後に従業員CDが消える不具合の対応
+    let xData = aspit.getFormData($("#formTimeRecorder"), null, null);
+    let employeeCode = xData.find(item => item.name === "hidEmployeeCode").value;
+    if (!aspit.isValidNumeric(employeeCode) || !aspit.isValidMaxLength(employeeCode, 9) || employeeCode - 0 === 0) {
+        alert("従業員情報または打刻情報が不正です。\nもう一度従業員検索からやり直してください。");
+        return;
+    }
+
     switch (PERSONAL_AUTH_METHOD_FLG) {
         case FACE:
         case ALWAYS_FACE:
@@ -1800,7 +1809,7 @@ function asExecuteDakoku() {
                 , success: function (jsonData) { // 正常系処理
                     if (jsonData.timeStamp <= faceLimitTimeStamp) {
                         //更新実行
-                        asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null), 0);
+                        asUpdateDakokuData(xData, 0);
                     } else {
                         alert("認証から120秒以上が経過しました。再度認証し直してください。");
                         // 従業員情報・ボタン情報・打刻情報リセット
@@ -1813,7 +1822,7 @@ function asExecuteDakoku() {
             break;
         default:
             //更新実行
-            asUpdateDakokuData(aspit.getFormData($("#formTimeRecorder"), null, null), 0);
+            asUpdateDakokuData(xData, 0);
             break;
     }
     // カウント詳細ボタンを非表示する
