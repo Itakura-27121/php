@@ -1293,6 +1293,12 @@ class Tmf430Controller extends BaseAspitMasterController
             '本部追加配送パターンリスト' => [],
         ];
         $shokuzaiId = $requestData['hidShokuzaiId'];
+        $isSVR = $this->getFCMode() === FcMode::SVR;
+        if ($isSVR) {
+            $kigyoCode = $requestData['kigyoCode'];
+        } else {
+            $kigyoCode = $this->getAspitSession()->workComCode();
+        }
         try {
             //・引継値から食材データを取得、未入力値は正規化
             $this->setShokuzaiDataFromRequest($requestData, $shokuzaiData);
@@ -1303,7 +1309,7 @@ class Tmf430Controller extends BaseAspitMasterController
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
                 $multiGyoshaKigyoShokuzaiData = [];
-                $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData);
+                $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, false, $kigyoCode);
             } catch (AspitException $e) {
                 //処理中止
                 $shokuzaiId = '-1';
@@ -1312,27 +1318,27 @@ class Tmf430Controller extends BaseAspitMasterController
 
             if ($shokuzaiId !== '-1') {
                 //・削除処理
-                $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId) {
+                $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId, $kigyoCode) {
                     $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
 
                     if ($requestData['cancelFlag'] === '1') {
                         //削除予定解除処理
                         $finalUpdateStatus = $this->getFinalUpdateStatus($requestData['executeButtonId']);
-                        $tmf430Dao->updateDeleteFlag($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $finalUpdateStatus, $updateDateTime);
+                        $tmf430Dao->updateDeleteFlag($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $finalUpdateStatus, $updateDateTime, $kigyoCode);
                     } else {
                         //削除処理
                         if ($shokuzaiData['企業食材']['hanseihinKubun'] !== '1') {
                             if ($shokuzaiData['FDB関連']['TBLFLG'] === '0') {
                                 //FDB関連付け
-                                $tmf430Dao->deleteFDBItemRelationMaster($shokuzaiData);
+                                $tmf430Dao->deleteFDBItemRelationMaster($shokuzaiData, $kigyoCode);
                             }
                         }
                         //企業食材
-                        $tmf430Dao->deleteKigyoShokuzai($shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+                        $tmf430Dao->deleteKigyoShokuzai($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $kigyoCode);
                         //ストアド『PM_レシピ関連食材設定変更』の実行
-                        $tmf430Dao->executePMUpdateRecipeShokuzaiSetting($updateDateTime, $shokuzaiData);
+                        $tmf430Dao->executePMUpdateRecipeShokuzaiSetting($updateDateTime, $shokuzaiData, $kigyoCode);
                         //本部追加配送パターン
-                        $tmf430Dao->deleteHonbuDeliveryPattern($shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+                        $tmf430Dao->deleteHonbuDeliveryPattern($shokuzaiData['企業食材']['kigyoShokuzaiCode'], $kigyoCode);
                     }
                 }, $tmf430Dao->getConnectionNo());
                 //削除成功

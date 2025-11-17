@@ -1749,6 +1749,7 @@ use App\View\AspitFoodView;
     <?= $this->AspitFood->hidden('hidShoriMode', ['id' => 'confirmFormShoriMode', 'value' => $shokuzaiData['企業食材']['hanseihinKubun'] === '1' ? ShoriMode::UPDATE_HANSEIHIN : ShoriMode::UPDATE_SHOKUZAI]) ?>
     <?= $this->AspitFood->hidden('hidKigyoCd', ['id' => 'confirmFormKigyoCode', 'value' => $kigyoCode ?: $this->getAspitSession()->workComCode()]) ?>
     <?= $this->AspitFood->hidden('hidKigyoShokuzaiCd', ['id' => 'confirmFormKigyoShokuzaiCode', 'value' => $shokuzaiData['企業食材']['kigyoShokuzaiCode']]) ?>
+    <?= $this->AspitFood->hidden('fcmode', ['id' => 'confirmFormFcMode', 'value' => $isSVR ? 3 : 0]) ?>
     <?php if ($shokuzaiData['企業食材']['hanseihinKubun'] !== '1'): ?>
         <?= $this->AspitFood->hidden('hidShiiresakiCd', ['id' => 'confirmFormShiiresakiCode', 'value' => $shokuzaiData['企業食材']['shiiresakiCode']]) ?>
         <?= $this->AspitFood->hidden('hidGyoshaShokuzaiCd', ['id' => 'confirmFormGyoshaShokuzaiCode', 'value' => $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']]) ?>
