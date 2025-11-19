@@ -207,6 +207,7 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf240Form', 'type' => 'get', 'target' => 'windowFmf240', 'url' => $this->Url->build(['controller' => 'Fmf240', '_base' => false])]); ?>
 <input type="hidden" name="popup" value="1">
 <input type="hidden" name="auto_search" value="1">
+<input type="hidden" name="useCookieValues" value="1">
 <input type="hidden" name="makerPrivateCode" value="">
 <input type="hidden" name="commonShohinCode" value="">
 <?= $this->AspitFood->formEnd(); ?>
