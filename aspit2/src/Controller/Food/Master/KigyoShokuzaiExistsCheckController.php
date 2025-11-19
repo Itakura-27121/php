@@ -131,6 +131,7 @@ class KigyoShokuzaiExistsCheckController extends BaseAspitMasterController
                 $resultCode = CODE_NO_RECORD;
             }
         } catch (AspitException $e) {
+            $this->logger->error('KigyoShokuzaiExistsCheckController->loadMeisai：データ取得処理エラー', $e);
             $resultCode = CODE_DB_ERROR;
         }
 
