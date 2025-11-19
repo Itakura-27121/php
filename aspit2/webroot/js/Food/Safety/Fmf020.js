@@ -9,6 +9,7 @@
 /*global openWindowTmf430Form: false */
 /*global openWindowFmf021Form: false */
 /*global openWindowFmf022Form: false */
+/*global openWindowFmf240Form: false */
 
 /*global shokuzaiFileUpload_criteriaForm: false */
 
@@ -356,6 +357,13 @@ function afOnloadOnce() { // jshint ignore:line
     aspit.setCalenderCallChangeEvent();
     aspit.setStandardMinYear(MIN_YEAR);
     aspit.setStandardMaxYear(MAX_YEAR);
+    /*--------------------
+     *完了画面イベント割り当て
+     */
+    //明細部：リンク押下
+    $(document).on("click", "#messageContainer_loadData span.link-text", function () {
+        asOnClick_openWindowFmf240();
+    });
     /*--------------------
      * 一時保存データ読込画面イベント割り当て
      */
@@ -2566,6 +2574,10 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             $("#resultContainer").show();
             //初期化
             asInitialize_loadData_success();
+            // 要素が存在する場合アラートを表示
+            if ($("#shouldShowPbCompleteAlertFlg").length > 0) {
+                alert("登録は完了しましたが、このままでは公開されません。\n「商品情報承認一覧」で承認作業が必要です。");
+            }
             break;
         case CODE_NO_RECORD:
             asShowMainMessage(getAspitMessage(CODE_NO_RECORD));
@@ -4925,6 +4937,29 @@ function asFocusColumn(vMasterKeyCode, vColumnNumber, vCategoryCode, vSubKey) { 
     }
     //・項目にフォーカス
     asFocusErrorColumn($obj, xMasterKeyCode, xCategoryCode);
+}
+
+//endregion
+
+//region openWindowFmf240用の関数（fmf240のポップアップ）
+
+//ポップアップウィンドウ
+let windowFmf240;
+
+/**
+ * 商品情報承認一覧リンク押下時処理。
+ *
+ */
+function asOnClick_openWindowFmf240() {
+    if (windowFmf240 != null && !windowFmf240.closed) {
+        windowFmf240.close();
+    }
+    windowFmf240 = aspit.openWindow("", "windowFmf240", 1250, 550);
+
+    //引継ぎ値設定
+    openWindowFmf240Form.makerPrivateCode.value = $(inputForm.makerPrivateCode).val();
+    openWindowFmf240Form.commonShohinCode.value = $(inputForm.commonShohinCode).val();
+    openWindowFmf240Form.submit();
 }
 
 //endregion

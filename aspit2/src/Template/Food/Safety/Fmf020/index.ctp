@@ -27,6 +27,7 @@ use App\View\AspitFoodView;
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
+ * @version  Rev 25.11.19 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 ?>
 
@@ -200,4 +201,12 @@ use App\View\AspitFoodView;
 <?= $this->AspitFood->formCreate(NULL, ['id' => 'downloadPdfForm', 'type' => 'post', 'url' => $this->Url->build(['action' => 'downloadPdf', '_base' => false])]); ?>
 <input type="hidden" name="tempFileName" value="">
 <input type="hidden" name="fileName" value="">
+<?= $this->AspitFood->formEnd(); ?>
+
+<?php /* 商品情報承認一覧遷移Form */ ?>
+<?= $this->AspitFood->formCreate(NULL, ['id' => 'openWindowFmf240Form', 'type' => 'get', 'target' => 'windowFmf240', 'url' => $this->Url->build(['controller' => 'Fmf240', '_base' => false])]); ?>
+<input type="hidden" name="popup" value="1">
+<input type="hidden" name="auto_search" value="1">
+<input type="hidden" name="makerPrivateCode" value="">
+<input type="hidden" name="commonShohinCode" value="">
 <?= $this->AspitFood->formEnd(); ?>

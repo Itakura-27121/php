@@ -38,6 +38,7 @@ use App\Controller\Food\Safety\Item\Fmf020FdbData;
  * @version  Rev 25.5.13  V2A9-1231 商品情報が登録できない(help-13689) by 川村
  * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
+ * @version  Rev 25.11.18 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 class Fmf020Dao extends BaseAspitFoodDao
 {
@@ -8734,6 +8735,32 @@ SQL;
         //複数項目取得
         $addressList = $stmt->selectArrayData();
 
+        //・商品名の取得
+        try {
+            $sql = <<<SQL
+SELECT
+    [商品名・長] AS 商品名
+FROM [M_FDB商品情報_承認依頼] 承認依頼 WITH(NOLOCK)
+LEFT JOIN [M_FDB商品情報_商品基本他_承認前] 商品情報 WITH(NOLOCK)
+ ON 商品情報.[承認依頼ID] = 承認依頼.[承認依頼ID]
+AND 商品情報.[業者CD] = 承認依頼.[業者CD]
+AND 商品情報.[メーカーコード] = 承認依頼.[メーカーコード]
+AND 商品情報.[メーカープライベートコード] = 承認依頼.[メーカープライベートコード]
+AND 商品情報.[共通商品コード] = 承認依頼.[共通商品コード]
+WHERE 承認依頼.[承認依頼ID] = :requestId
+SQL;
+            $stmt = $this->prepare($sql);
+            $stmt->bindIntValue('requestId', $requestId);
+            //単一項目取得
+            $productName = $stmt->selectFirstData();
+        } catch (AspitNoRecordException $e) {
+            //あり得ない
+            throw new AspitDatabaseUnexpectedException();
+        }
+
+        //・アスピットのUrl取得
+        $aspitLogonUrl = AspitPath::getLogonUrl(AspitPath::NORMAL);
+
         //・[L_ﾒｰﾙF]の登録
         $aspitSession = $this->getAspitSession();
 
@@ -8758,7 +8785,14 @@ SQL;
                             $sql = "SELECT [企業名称] FROM [M_企業] WITH(NOLOCK) WHERE [企業CD] = :workComCode";
                             break;
                         case UserType::SHIIRE:
-                            $sql = "SELECT [仕入先名称] FROM [M_仕入先] WITH(NOLOCK) WHERE [仕入先CD] = :workComCode";
+                            $sql = <<<SQL
+SELECT
+    ISNULL([MNT_FDB委託元仕入先名称].[ﾒｰｶｰ名称], [M_仕入先].[仕入先名称]) AS 仕入先名称
+FROM [M_仕入先] WITH(NOLOCK)
+LEFT JOIN [MNT_FDB委託元仕入先名称] WITH(NOLOCK)
+ON [MNT_FDB委託元仕入先名称].[仕入先CD] = [M_仕入先].[仕入先CD]
+WHERE [M_仕入先].[仕入先CD] = :workComCode
+SQL;
                             break;
                         case UserType::MAKER:
                             $sql = "SELECT [ﾒｰｶｰ名称] FROM [M_ﾒｰｶｰ] WITH(NOLOCK) WHERE [ASPITﾒｰｶｰCD] = :workComCode";
@@ -8786,9 +8820,15 @@ $title
 
 $nameFrom 様より、商品申請が却下されました。
 
+却下された商品名：$productName
+
 ※承認処理については、『商品情報承認履歴』をご確認ください。
 
 詳細につきましては、ASPITをご参照くださいますようお願い申し上げます。
+
+ASPITにログオンする
+
+$aspitLogonUrl
 
 お問い合わせにつきましては、株式会社アスピットまでお願いいたします。
 MESSAGE;
