@@ -771,6 +771,7 @@ class Tmf430Controller extends BaseAspitMasterController
                         //業者の食材更新情報
                         $shokuzaiData['業者企業食材'] = $tmf430Dao->selectUpdateGyoshaShokuzaiData($requestData['hidShokuzaiId'], $tradeSetting['nPriceUseKubun'], $dataMode, $firstShoninFlag);
                     }
+                    $kigyoName = $shokuzaiData['業者企業食材']['kigyoName_Gyosha'];
                     if ($requestData['hidShoriMode'] === ShoriMode::SHONIN && !$firstShoninFlag && !$shoriPhase->isComplete()) {
                         //承認の場合、企業食材名称、ｶﾅ名称、取扱開始終了日、大分類、中分類は値の移し替え
                         $temp = [1 => $shokuzaiData['企業食材']['daibunruiCode'], 2 => $shokuzaiData['業者企業食材']['daibunruiCode_Gyosha']];
@@ -885,15 +886,15 @@ class Tmf430Controller extends BaseAspitMasterController
                     //承認モードのとき、食材の承認ルート設定とユーザ情報から承認権限を取得する（管理者ユーザは権限を無視できる）
                     if ($this->loadSessionCache('企業修正')['食材承認ルート設定使用段階'] === '1') {
                         //承認ルート設定が一段階まで
-                        $firstShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 1);
+                        $firstShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 1, $kigyoCode);
                         if ($firstShoninAuthority !== '1') {
                             //承認権限が無ければ参照モードで開く
                             $shoriPhase->setShoriPhase(ShoriPhase::REFER_PHASE);
                         }
                     } else if ($this->loadSessionCache('企業修正')['食材承認ルート設定使用段階'] === '2') {
                         //承認ルート設定が二段階まで
-                        $firstShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 1);
-                        $finalShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 2);
+                        $firstShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 1, $kigyoCode);
+                        $finalShoninAuthority = $tmf430Dao->selectShoninAuthority($shokuzaiData['企業食材']['shoninRouteCode'], 2, $kigyoCode);
                         if (in_array($shokuzaiData['承認ステータス'],
                             [ShoninStatus::UNAPPROVED_INSERT, ShoninStatus::UNAPPROVED_UPDATE, ShoninStatus::REMANDED_INSERT, ShoninStatus::REMANDED_UPDATE])) {
                             //次に実施されるのが一次承認である
@@ -1390,24 +1391,30 @@ class Tmf430Controller extends BaseAspitMasterController
         ];
         $resultCode = CODE_SUCCESSFUL;
         $shokuzaiId = $requestData['hidShokuzaiId'];
+        $isSVR = $this->getFCMode() === FcMode::SVR;
+        if ($isSVR) {
+            $kigyoCode = $requestData['kigyoCode'];
+        } else {
+            $kigyoCode = $this->getAspitSession()->workComCode();
+        }
         try {
             //・引継値から食材データを取得、未入力値は正規化
             $this->setShokuzaiDataFromRequest($requestData, $shokuzaiData);
             $this->normalizeShokuzaiData($shokuzaiData, $requestData, true);
             $tmf430Dao = new Tmf430Dao($this);
             $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-            $registerRule = $shokuzaiRuleMasterDao->selectShokuzaiRuleMaster($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode']);
+            $registerRule = $shokuzaiRuleMasterDao->selectShokuzaiRuleMaster($kigyoCode, $requestData['shiiresakiCode']);
             $dataMode = new DataMode($requestData['hidDataMode']);
             try {
                 //入力チェック処理
                 $errorDeliveryPatternList = [];
                 $multiGyoshaKigyoShokuzaiData = [];
-                $dataMode = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange());
+                $dataMode = $tmf430Dao->validateInputData($requestData, $shokuzaiData, new DataMode($requestData['hidDataMode']), $errorDeliveryPatternList, $multiGyoshaKigyoShokuzaiData, $registerRule->isAutoNumberRange(), $kigyoCode);
             } catch (AspitException $e) {
                 //エラー
                 $shokuzaiId = '-1';
                 $shokuzaiRuleMasterDao = new ShokuzaiRuleMasterDao($this);
-                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($this->getAspitSession()->workComCode(), $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+                $ruleAndAutoKigyoShokuzai = $shokuzaiRuleMasterDao->selectRuleAndAutoKigyoShokuzaiCode($kigyoCode, $requestData['shiiresakiCode'], $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode'], $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
                 $autoKigyoShokuzaiCode = $ruleAndAutoKigyoShokuzai['autoKigyoShokuzaiCode'];
                 $errorMessage = $ruleAndAutoKigyoShokuzai['errorMessage'];
                 $resultCode = $e->getCode();
@@ -1415,13 +1422,13 @@ class Tmf430Controller extends BaseAspitMasterController
 
             if ($shokuzaiId !== '-1') {
                 //・承認処理
-                $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId, $dataMode) {
+                $this->transaction(function () use ($tmf430Dao, $shokuzaiData, $requestData, $shokuzaiId, $dataMode, $kigyoCode) {
                     $updateDateTime = date_create_immutable('now')->format(DateTimeUtility::DATE_TIME);
                     if ($requestData['executeButtonId'] === 'commandShonin' || $requestData['executeButtonId'] === 'commandFinalShonin') {
                         //最終承認処理
                         if ($this->loadSessionCache('企業修正')['食の安心情報ｻｰﾋﾞｽ使用区分'] === '1' && $shokuzaiData['企業食材']['infoKanriKubun'] === InfoKanriKubun::NOT_TARGET) {
                             //商品情報管理区分が対象外となっている場合、FDB関連付け削除
-                            $tmf430Dao->deleteFDBItemRelationMaster($shokuzaiData);
+                            $tmf430Dao->deleteFDBItemRelationMaster($shokuzaiData, $kigyoCode);
                         }
                         //業者企業食材
                         if (ShoriMode::isShoninOrUpdateShokuzai($requestData['hidShoriMode'])) {
@@ -1461,24 +1468,24 @@ class Tmf430Controller extends BaseAspitMasterController
                         //企業食材
                         if ($dataMode->getCurrentDataMode() === DataMode::INSERT_NOT_EXISTS) {
                             //企業食材が存在しない場合、登録
-                            $tmf430Dao->insertKigyoShokuzai($shokuzaiData, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime);
+                            $tmf430Dao->insertKigyoShokuzai($shokuzaiData, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime, $kigyoCode);
                         } else {
                             //企業食材が存在する場合、更新
-                            $tmf430Dao->updateKigyoShokuzai($shokuzaiData, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime);
+                            $tmf430Dao->updateKigyoShokuzai($shokuzaiData, $this->getFinalUpdateStatus($requestData['executeButtonId']), $updateDateTime, $kigyoCode);
                         }
                         //レシピ更新要否判定
-                        if ($dataMode->getCurrentDataMode() === DataMode::INSERT_NOT_EXISTS || $tmf430Dao->selectUpdateRecipeFlag($shokuzaiData)) {
+                        if ($dataMode->getCurrentDataMode() === DataMode::INSERT_NOT_EXISTS || $tmf430Dao->selectUpdateRecipeFlag($shokuzaiData, $kigyoCode)) {
                             //ストアド『PM_レシピ関連食材設定変更』の実行
-                            $tmf430Dao->executePMUpdateRecipeShokuzaiSetting($updateDateTime, $shokuzaiData);
+                            $tmf430Dao->executePMUpdateRecipeShokuzaiSetting($updateDateTime, $shokuzaiData, $kigyoCode);
                         }
                         //業者企業食材（既存処理を踏襲して一回目の更新処理とは分ける）
-                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($updateDateTime, $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
+                        $tmf430Dao->updateGyoshaKigyoShokuzai_2nd($updateDateTime, $shokuzaiData['企業食材']['kigyoShokuzaiCode'], $kigyoCode);
 
                         //追加配送パターンの削除登録
                         $tmf430Dao->deleteAddDeliveryPattern($shokuzaiId);
-                        $tmf430Dao->insertAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime);
-                        $tmf430Dao->deleteAddHonbuDeliveryPattern($shokuzaiData);
-                        $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime);
+                        $tmf430Dao->insertAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime, $kigyoCode);
+                        $tmf430Dao->deleteAddHonbuDeliveryPattern($shokuzaiData, $kigyoCode);
+                        $tmf430Dao->insertAddHonbuDeliveryPattern($shokuzaiData, $updateDateTime, $kigyoCode);
                     } else {
                         //承認ステータスの再取得
                         $tempShoninData = $tmf430Dao->selectShoninStatus($shokuzaiId);
@@ -1498,7 +1505,7 @@ class Tmf430Controller extends BaseAspitMasterController
                                     $tmf430Dao->insertFirstGyoshaKigyoShokuzaiTanka($shokuzaiData, $shokuzaiId, '3');
                                 }
                                 //TMP_M_仕入先追加配送ﾊﾟﾀｰﾝ_1次承認
-                                $tmf430Dao->insertFirstAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime);
+                                $tmf430Dao->insertFirstAddDeliveryPattern($shokuzaiId, $shokuzaiData, $updateDateTime, $kigyoCode);
                                 //M_業者企業食材の最終更新情報を更新
                                 $tmf430Dao->updateGyoshaKigyoShokuzai_finalOnly($updateDateTime, $shokuzaiId, $this->getFinalUpdateStatus($requestData['executeButtonId']));
                                 //ストアド『PM_業者企業食材_承認履歴_登録更新』の実行
