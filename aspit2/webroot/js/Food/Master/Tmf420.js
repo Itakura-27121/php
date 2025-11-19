@@ -1310,6 +1310,9 @@ function openWindowTmf430(obj, isNextRow) {
     openTmf430Form.hidShiiresakiCd.value = $tr.next().find("#shiiresakiCode_" + key).val();
     openTmf430Form.hidGyoshaShokuzaiCd.value = $tr.find("#shiiresakiShokuzaiCode_" + key).val();
     openTmf430Form.hidShokuzaiId.value = $tr.next().find("#shokuzaiID_" + key).val();
+    if (FC_MODE === FC_SVR) {
+        openTmf430Form.hidKigyoCd.value = $tr.find("#kigyoCode_" + key).val();
+    }
     openTmf430Form.submit();
 }
 

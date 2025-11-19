@@ -810,7 +810,8 @@ SQL;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT WK_業者企業食材.[企業食材名称] AS kigyoShokuzaiName_Gyosha
+SELECT [M_企業].[企業略称] AS kigyoName_Gyosha
+      ,WK_業者企業食材.[企業食材名称] AS kigyoShokuzaiName_Gyosha
       ,WK_業者企業食材.[企業食材ｶﾅ名称] AS kigyoShokuzaiKana_Gyosha
       ,WK_業者企業食材.[業者取扱開始日] AS handlingDateStart_Gyosha
       ,WK_業者企業食材.[業者取扱終了日] AS handlingDateEnd_Gyosha
@@ -884,6 +885,8 @@ SELECT WK_業者企業食材.[企業食材名称] AS kigyoShokuzaiName_Gyosha
     ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]      = WK_業者企業食材.[企業CD]
    AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]    = WK_業者企業食材.[業者CD]
    AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = WK_業者企業食材.[配送ﾊﾟﾀｰﾝCD]
+   LEFT JOIN [M_企業] WITH (NOLOCK)
+    ON [M_企業].[企業CD] = WK_業者企業食材.[企業CD]
  WHERE WK_業者企業食材.[食材ID] = :shokuzaiId
 SQL;
         //テーブル名と新単価追加フラグの取得値、分類情報の取得元の置換
@@ -953,7 +956,8 @@ PARTS;
     {
         //SQL構築
         $sql = <<<SQL
-SELECT CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業者企業食材.[企業食材名称] ELSE [M_企業食材].[企業食材名称] END AS kigyoShokuzaiName_Gyosha
+SELECT [M_企業].[企業略称] AS kigyoName_Gyosha
+      ,CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業者企業食材.[企業食材名称] ELSE [M_企業食材].[企業食材名称] END AS kigyoShokuzaiName_Gyosha
       ,CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業者企業食材.[企業食材ｶﾅ名称] ELSE [M_企業食材].[企業食材ｶﾅ名称] END AS kigyoShokuzaiKana_Gyosha
       ,WK_業者企業食材.[業者取扱開始日] AS handlingDateStart_Gyosha, WK_業者企業食材.[業者取扱終了日] AS handlingDateEnd_Gyosha
       ,CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業者企業食材.[大分類CD] ELSE [M_企業食材].[大分類CD] END AS daibunruiCode_Gyosha
@@ -1020,6 +1024,8 @@ SELECT CASE WHEN VM_企業仕入先.[業者委任ﾌﾗｸﾞ] = 1 THEN WK_業�
     ON [M_仕入先配送ﾊﾟﾀｰﾝ].[企業CD]      = WK_業者企業食材.[企業CD]
    AND [M_仕入先配送ﾊﾟﾀｰﾝ].[仕入先CD]    = WK_業者企業食材.[業者CD]
    AND [M_仕入先配送ﾊﾟﾀｰﾝ].[配送ﾊﾟﾀｰﾝCD] = WK_業者企業食材.[配送ﾊﾟﾀｰﾝCD]
+   LEFT JOIN [M_企業] WITH (NOLOCK)
+    ON [M_企業].[企業CD] = WK_業者企業食材.[企業CD]
  WHERE WK_業者企業食材.[食材ID] = :shokuzaiId
 SQL;
         //テーブル名と新単価追加フラグの取得値の置換
@@ -1620,11 +1626,12 @@ SQL;
      *
      * @param string $shoninRouteCode  承認ﾙｰﾄCD
      * @param int    $shoninRouteKubun 承認段階
+     * @param string $kigyoCode 企業CD
      * @return string 0:承認権限無し、1:承認権限あり
      * @throws AspitDatabaseException DBエラー発生時
      */
     public
-    function selectShoninAuthority(string $shoninRouteCode, int $shoninRouteKubun): string
+    function selectShoninAuthority(string $shoninRouteCode, int $shoninRouteKubun,string $kigyoCode): string
     {
         //SQL構築
         $sql = <<<SQL
@@ -1639,7 +1646,7 @@ SELECT * FROM [M_食材承認ルート設定] WITH(NOLOCK)
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindIntValue('shoninRouteCode', $shoninRouteCode);
         $stmt->bindIntValue('shoninRouteKubun', $shoninRouteKubun);
         $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
@@ -1814,7 +1821,7 @@ SQL;
                 if (in_array($requestData['executeButtonId'], ['commandConfirmShonin', 'commandConfirmFinalShonin'])) {
                     //（承認時）６．複数業者CD、業者食材CD登録チェック
                     $multiGyoshaKigyoShokuzaiData = $this->selectExistsMultiGyoshaKigyoShokuzaiCode($shokuzaiData,
-                        $dataMode->getCurrentDataMode() === DataMode::INSERT_EXISTS || $dataMode->getCurrentDataMode() === DataMode::UPDATE);
+                        $dataMode->getCurrentDataMode() === DataMode::INSERT_EXISTS || $dataMode->getCurrentDataMode() === DataMode::UPDATE,$kigyoCode);
                 }
                 //（承認時）７．発注締前の配送パターンの存在チェック
                 $existsHonbuDeliveryPattern = false;
@@ -2229,10 +2236,11 @@ SQL;
      *
      * @param array $shokuzaiData 食材データ
      * @param bool  $existsFlag   企業食材が登録済みかどうか
+     * @param string $kigyoCode 企業CD
      * @return array 重複データ
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectExistsMultiGyoshaKigyoShokuzaiCode(array $shokuzaiData, bool $existsFlag): array
+    public function selectExistsMultiGyoshaKigyoShokuzaiCode(array $shokuzaiData, bool $existsFlag,string $kigyoCode): array
     {
         if (!$existsFlag) {
             //企業食材が未登録ならチェック不要
@@ -2255,7 +2263,7 @@ SELECT MIN([業者CD]) AS shiiresakiCode
 SQL;
         //SQL実行
         $stmt = $this->prepare($sql);
-        $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+        $stmt->bindIntValue('kigyoCode', $kigyoCode);
         $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
         $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
         $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
@@ -3229,10 +3237,11 @@ SQL;
      * @param string $shokuzaiId     食材ID
      * @param array  $shokuzaiData   食材データ
      * @param string $updateDateTime 更新日時
+     * @param string $kigyoCode 企業CD
      * @return int 登録件数
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function insertFirstAddDeliveryPattern(string $shokuzaiId, array $shokuzaiData, string $updateDateTime): int
+    public function insertFirstAddDeliveryPattern(string $shokuzaiId, array $shokuzaiData, string $updateDateTime,string $kigyoCode): int
     {
         //SQL構築
         $sql = <<<SQL
@@ -3275,7 +3284,7 @@ SQL;
             $stmt->bindIntValue('deliveryPatternCode', $code);
             $stmt->bindIntValue('shiiresakiCode', $shokuzaiData['企業食材']['shiiresakiCode']);
             $stmt->bindStrValue('gyoshaShokuzaiCode', $shokuzaiData['業者企業食材']['gyoshaShokuzaiCode']);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             $stmt->bindStrValue('userId', $this->getAspitSession()->logonUserId());
             $stmt->bindStrValue('updateDateTime', $updateDateTime);
@@ -4683,10 +4692,11 @@ SQL;
      * レシピ更新要否判定処理
      *
      * @param array $shokuzaiData 食材データ
+     * @param string $kigyoCode 企業CD
      * @return bool レシピ更新が必要な場合は true
      * @throws AspitDatabaseException DBエラー発生時
      */
-    public function selectUpdateRecipeFlag(array $shokuzaiData): bool
+    public function selectUpdateRecipeFlag(array $shokuzaiData,string $kigyoCode): bool
     {
         //SQL構築
         $sql = <<<SQL
@@ -4714,7 +4724,7 @@ SQL;
             $stmt->bindIntValue('lossKanriTargetKubun', $shokuzaiData['企業食材']['lossKanriTargetKubun']);
             $stmt->bindDecValue('cookRate', $shokuzaiData['企業食材']['cookRate']);
             $stmt->bindDecValue('lossRate', $shokuzaiData['企業食材']['lossRate']);
-            $stmt->bindIntValue('kigyoCode', $this->getAspitSession()->workComCode());
+            $stmt->bindIntValue('kigyoCode', $kigyoCode);
             $stmt->bindStrValue('kigyoShokuzaiCode', $shokuzaiData['企業食材']['kigyoShokuzaiCode']);
             return $stmt->selectFirstData() === '1';
         } catch (AspitNoRecordException $e) {
