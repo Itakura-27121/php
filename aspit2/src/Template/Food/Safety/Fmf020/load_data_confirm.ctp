@@ -22,8 +22,10 @@ use App\View\AspitFoodView;
  * @var array         $uchiwakeCodeList
  * @var array         $shoninRouteCodeList
  * @var string        $latestRejectReason
+ * @var boolean       $shouldShowPbCompleteAlert
  * @version  Rev 23.9.19  V2A9-98 食の安心情報サービス　リニューアル（s-1162） 新規作成 by 川村
  * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
+ * @version  Rev 25.11.19 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 
 ?>
@@ -40,6 +42,15 @@ use App\View\AspitFoodView;
         <div class="flexbox-center">
             <span class="notice-message"><?= lfToBr(h($resultMessage)) ?></span>
         </div>
+        <?php if (isset($shouldShowPbCompleteAlert) && $shouldShowPbCompleteAlert): ?>
+            <div class="flexbox-center">
+            <span class="notice-message-pb-only">
+                このまま作業を続ける場合は 「商品情報承認一覧」 に進み、承認作業へ進んでください。<br/>
+                <span class="link-text" data-key="">商品情報承認一覧</span><br/>
+                承認者様が異なる場合は別途ログオンいただき、 「商品情報承認一覧」 から承認いただいてください。
+            </span>
+            </div>
+        <?php endif; ?>
     </div>
     <div id="criteriaHeaderArea_loadData">
         <?php if ($requestData['viewType'] === Fmf020Define::VIEW_TYPE_REFER && $requestData['mode'] === Fmf020Define::MODE_NORMAL): ?>
@@ -939,3 +950,6 @@ use App\View\AspitFoodView;
 <?php endif; ?>
 
 <input type="hidden" id="resultCode_loadData" value="<?= h($resultCode) ?>"/>
+<?php if (isset($shouldShowPbCompleteAlert) && $shouldShowPbCompleteAlert): ?>
+    <input type="hidden" id="shouldShowPbCompleteAlertFlg"/>
+<?php endif; ?>

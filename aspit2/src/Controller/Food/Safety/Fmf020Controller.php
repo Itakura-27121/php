@@ -44,12 +44,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件（s-1371） by 伊藤
  * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
+ * @version  Rev 25.11.19  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 class Fmf020Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.11.6';
+    const REVISION = '25.11.19';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     //endregion
@@ -342,6 +343,9 @@ class Fmf020Controller extends BaseAspitSafetyController
         $workList = [];
         $publishList = [];
 
+        //TRUEの場合、完了画面でalertの表示と商品情報承認一覧へのリンクを表示
+        $shouldShowPbCompleteAlert = false;
+
         try {
             //・エラー時に結果コードを上書きする
             $resultCode = CODE_SUCCESSFUL;
@@ -351,6 +355,13 @@ class Fmf020Controller extends BaseAspitSafetyController
 
             //・次のVIEWタイプとステップを取得する
             [$nextViewType, $nextStep] = $this->getNextViewType($requestData, $makerInfo);
+
+            //・登録ボタン押下 かつ 遷移先の画面が完了画面 かつ メーカーログオン かつ PBモジュール かつ 承認機能を使用するの場合にTRUE
+            $shouldShowPbCompleteAlert = ($nextViewType === Fmf020Define::VIEW_TYPE_COMPLETE
+                && $requestData['command'] === 'complete'
+                && $this->getAspitSession()->workUserType() === UserType::MAKER
+                && $requestData['moduleKubun'] === '2'
+                && $dao->selectExistShoninUseFlg());
 
             //・画面右側：FDB情報の参照元テーブルを特定する。
             //-- 承認モードかつ確認画面 or 更新時かつ入力画面
@@ -519,7 +530,8 @@ class Fmf020Controller extends BaseAspitSafetyController
             'itfCodeList',
             'uchiwakeCodeList',
             'shoninRouteCodeList',
-            'latestRejectReason'
+            'latestRejectReason',
+            'shouldShowPbCompleteAlert'
         ));
     }
 
@@ -686,16 +698,16 @@ class Fmf020Controller extends BaseAspitSafetyController
                 if ($mode === Fmf020Define::MODE_NORMAL) {
                     $message = "修正を行う場合は、以下の「内容を修正する」ボタンを押してください。";
                     if ($requestData['isUpdate']) {
-                       try {
-                           $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
-                    } catch (AspitDatabaseException $e) {
-                           $messageLastConfirmDate = "";
-                       }
-                    if ($messageLastConfirmDate <> "") {
-                        $message = $messageLastConfirmDate . $message;
+                        try {
+                            $messageLastConfirmDate = $dao->getValidationLastConfirmDate($requestData);
+                        } catch (AspitDatabaseException $e) {
+                            $messageLastConfirmDate = "";
+                        }
+                        if ($messageLastConfirmDate <> "") {
+                            $message = $messageLastConfirmDate . $message;
+                        }
                     }
-                }
-                return <<<HTML
+                    return <<<HTML
 $message
 HTML;
                 }
