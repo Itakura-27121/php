@@ -2576,7 +2576,9 @@ function as_loadData_success(responseText, textStatus, jqXHR) {
             asInitialize_loadData_success();
             // 要素が存在する場合アラートを表示
             if ($("#shouldShowPbCompleteAlertFlg").length > 0) {
-                alert("登録は完了しましたが、このままでは公開されません。\n「商品情報承認一覧」で承認作業が必要です。");
+                setTimeout(function () {
+                    alert("登録は完了しましたが、このままでは公開されません。\n「商品情報承認一覧」で承認作業が必要です。");
+                }, 100);
             }
             break;
         case CODE_NO_RECORD:
