@@ -3021,8 +3021,12 @@ if (typeof (window.Aspit) === "undefined") {
                 xData["programid"] = PROGRAMID;
             }
             let xDefault;
-            if (vKeepSelected && $selectbox.children().length) {
-                xDefault = $selectbox.val();
+            if ($selectbox.children().length) {
+                if (vKeepSelected) {
+                    xDefault = $selectbox.val();
+                } else {
+                    xDefault = null;
+                }
             } else {
                 if (xData["defaultValue"]) {
                     xDefault = xData["defaultValue"];
