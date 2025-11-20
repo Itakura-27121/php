@@ -1300,7 +1300,8 @@ function asInitializeItem(vResetType) {
             } else if (vResetType === "recipe") {
                 aspit.closeLoadingWait();
             } else if (vResetType === "delivery") {
-                changeDeliveryBumon(false);
+                let xDeliveryBumonFlag = $("#deliveryBumonCode").val() !== "0";
+                changeDeliveryBumon(xDeliveryBumonFlag);
                 aspit.closeLoadingWait();
             }
         } else {
@@ -2643,14 +2644,19 @@ function asToggleDisplayByMasterSetting() {
     }
 
     var $nPriceRow2 = $(".n-price-cell-2");
+    let $settingFlag2 = $("#settingFlag2");
+    let $settingFlag3 = $("#settingFlag3");
     //N価関連の表示制御
     if (tradeSetting["nPriceUseKubun"] === "1" && $shokuchiKubun.val() === "0") {
         //<td>要素の中身が表示されていれば<td>要素を表示する
-        if (!$(".n-price-item-2").hasClass("display-none")) {
+        if ($(".n-price-item-2:visible").length > 0) {
+            $("#actionAddTanka1").addClass("visibility-hidden");
             $nPriceRow2.removeClass("display-none");
+            $settingFlag2.val("1");
         }
-        if (!$(".n-price-item-3").hasClass("display-none")) {
+        if ($(".n-price-item-3:visible").length > 0) {
             $(".n-price-cell-3").removeClass("display-none");
+            $settingFlag3.val("1");
         }
         //2価の列が非表示（非活性）のとき、単価追加ボタンの表示
         if ($nPriceRow2.find("input:disabled").length > 0 ||
@@ -2658,11 +2664,16 @@ function asToggleDisplayByMasterSetting() {
             $("#actionAddTanka1").removeClass("visibility-hidden");
         }
         $("#nPriceHeaderRow").removeClass("display-none");
+        asToggleValidateThroughClass();
     } else {
         $nPriceRow2.addClass("display-none");
         $(".n-price-cell-3").addClass("display-none");
         $("#actionAddTanka1").addClass("visibility-hidden");
         $("#nPriceHeaderRow").addClass("display-none");
+        $settingFlag2.val("0");
+        $settingFlag3.val("0");
+        asToggleValidateThroughClass();
+        $("#newPriceBeginDate_Y").trigger("change");
     }
     if ((registerRule["authorityUpdate"] === "2" && xShoriMode === "2") || xShoriMode === "1") {
         //更新（食材）かつ更新権限が無い または 承認の場合、単価追加・削除ボタンを非表示化
@@ -3082,8 +3093,12 @@ function asValidateInput(vObj, vEventType) {
                     (newTenpoTanka_TankaLayer - 0) > 0 || (newTenpoTanka2_TankaLayer - 0) > 0 || (newTenpoTanka3_TankaLayer - 0) > 0);
             } else {
                 //新単価
-                xIsSettingNewTanka = ((newHonbuTanka - 0) > 0 || (newHonbuTanka2 - 0) > 0 || (newHonbuTanka3 - 0) > 0 ||
-                    (newTenpoTanka - 0) > 0 || (newTenpoTanka2 - 0) > 0 || (newTenpoTanka3 - 0) > 0);
+                xIsSettingNewTanka = ((newHonbuTanka - 0) > 0 ||
+                    (!$("#newHonbuTanka2").hasClass("validate-through") && (newHonbuTanka2 - 0) > 0) ||
+                    (!$("#newHonbuTanka3").hasClass("validate-through") && (newHonbuTanka3 - 0) > 0) ||
+                    (newTenpoTanka - 0) > 0 ||
+                    (!$("#newTenpoTanka2").hasClass("validate-through") && (newTenpoTanka2 - 0) > 0) ||
+                    (!$("#newTenpoTanka3").hasClass("validate-through") && (newTenpoTanka3 - 0) > 0));
             }
             if (xIsSettingNewTanka) {
                 //新単価に入力がある場合のみ
