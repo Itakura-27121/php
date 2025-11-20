@@ -360,12 +360,14 @@ Aspit.prototype.showKigyoShokuzaiExistsCheckLayer = function (vLayerLevel, vSett
     var layerContainerSelector = "#layerLevel" + vLayerLevel + "Container";
     $(layerContainerSelector).empty();
 //引継値のセット
+    const $kigyoCode = $("#kigyoCodeLabel");
+    const $kigyoName = $("#kigyoNameLabel");
     var xMergeData = [
         {"name": "layerLevel", "value": vLayerLevel},
         {"name": "enableObject", "value": xEnableObject ? "1" : "0"},
         {"name": "fcmode", "value": FC_MODE},
-        {"name": "kigyoCode", "value": $("#kigyo").val()},
-        {"name": "kigyoName", "value": $("#kigyo option:selected").text()},
+        {"name": "kigyoCode", "value": $kigyoCode.length ? $kigyoCode.text() : "0"},
+        {"name": "kigyoName", "value": $kigyoName.length ? $kigyoName.text() : ""},
     ];
 //Ajax呼び出し
     aspit.load({
