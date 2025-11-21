@@ -2739,7 +2739,8 @@ function asInitialize_stepContainer() {
                     $step3.text("（３）公開設定");
                     $step4.text("（４）" + str + "完了");
                 } else if (xIsMaker && xIsPBModule && xExistShoninUseFlg) {
-                    $step3.text("（３）社内" + str + "完了");
+                    // 更新起動の場合も社内登録完了
+                    $step3.text("（３）社内登録完了");
                     _hideStep($step4);
                 } else {
                     $step3.text("（３）" + str + "完了");
