@@ -38,12 +38,13 @@ use Cake\Network\Exception\NotFoundException;
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 25.7.1  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑
  * @version  Rev 25.11.5  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
+ * @version  Rev 25.11.20 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 class Fmf240Controller extends BaseAspitSafetyController
 {
     //region 定数
     /** 画面Revision。 */
-    const REVISION = '25.11.5';
+    const REVISION = '25.11.20';
     /** 表示件数初期値。 */
     const PAGE_LIMIT_DEFAULT = 10;
     /** 検索結果上限値。 */
@@ -67,6 +68,10 @@ class Fmf240Controller extends BaseAspitSafetyController
         //画面Revisionの設定
         $this->revision = self::REVISION;
         $this->AspitAuth->disableSmartphone();
+        if ($this->isPopupRequest()) {
+            //「popup=1」が指定された場合、ポップアップ画面として扱う
+            $this->setIsPopup();
+        }
     }
 
     /**
@@ -78,11 +83,13 @@ class Fmf240Controller extends BaseAspitSafetyController
     {
         $this->logger->operation('検索条件画面初期表示');
         $this->logger->debug('Fmf240Controller->index：検索条件画面初期表示');
-        //URLのパラメータから'start_date'を取得する (なければnull)
+
+        //URLパラメータ取得
         $initialStartDate = $this->request->getQuery('start_date');
-        //URLのパラメータから'shonin_user'を取得する
         $initialShoninUser = $this->request->getQuery('shonin_user');
         $this->set('initialShoninUser', $initialShoninUser);
+        $queryParams = $this->request->getQuery();
+
         try {
             //・業務基盤コントローラーの初期表示用処理を呼ぶ
             //（業務基盤変数初期化・AspitFoodViewとaspit_foodレイアウトの指定）
@@ -96,6 +103,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $title1 = $subtitleDao->selectTitle(22009, 1);
             $mainTitleHistory = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
+            // AUTO_SEARCHは実装が良くないため、今後使わない。以降はAUTO_SEARCH_DEFAULTを使用すること
             $paramAutoSearch = filter_var($this->request->getQuery('auto_search'), FILTER_VALIDATE_BOOLEAN);
             $this->addJsNumberParameter('AUTO_SEARCH', $paramAutoSearch ? 1 : 0);
             //・変数初期化処理
@@ -147,6 +155,12 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsUrlParameter('URL_LOAD_LAYER_SHONIN_HISTORY', 'fmf240', 'loadLayerShoninHistory');
             $this->addJsUrlParameter('URL_LOAD_LAYER_POST_MAIL', 'fmf240', 'loadLayerPostMail');
             $this->addJsUrlParameter('URL_INSERT_MAIL', 'fmf240', 'insertMail');
+            // 自動検索時に使用
+            $this->addJsNumberParameter('AUTO_SEARCH_DEFAULT', filter_var($queryParams['autoSearchDefault'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+            $this->addJsStringParameter('NOT_SHONIN', $queryParams['notShonin'] ?? null);
+            $this->addJsStringParameter('RADIO_SHONIN_USER', $queryParams['radioShoninUser'] ?? null);
+            $this->addJsStringParameter('MAKER_PRIVATE_CODE', $queryParams['makerPrivateCode'] ?? null);
+            $this->addJsStringParameter('COMMON_SHONIN_CODE', $queryParams['commonShohinCode'] ?? null);
             //ユーザ区分の受け渡し
             if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
                 $this->addJsStringParameter('USER_TYPE', UserType::HONBU);
