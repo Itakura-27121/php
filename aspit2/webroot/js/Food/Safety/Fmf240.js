@@ -784,19 +784,19 @@ function asHideMainMessage() {
  */
 function asAutoSearchCriteria() {
     // 未承認（新規/更新）
-    if (NOT_SHONIN !== null) {
+    if (NOT_SHONIN) {
         $(searchForm.notShonin).val([NOT_SHONIN]);
     }
     // 承認担当
-    if (RADIO_SHONIN_USER !== null) {
+    if (RADIO_SHONIN_USER) {
         $(searchForm.radioShoninUser).val([RADIO_SHONIN_USER]);
     }
     // メーカープライベートコード
-    if (MAKER_PRIVATE_CODE !== null) {
+    if (MAKER_PRIVATE_CODE) {
         $(searchForm.makerPrivateCodeFrom).val(MAKER_PRIVATE_CODE);
     }
     // 共通商品コード
-    if (COMMON_SHONIN_CODE !== null) {
+    if (COMMON_SHONIN_CODE) {
         $(searchForm.commonShohinCodeFrom).val(COMMON_SHONIN_CODE);
     }
 }
