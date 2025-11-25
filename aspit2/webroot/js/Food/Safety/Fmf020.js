@@ -65,6 +65,7 @@
  * @version  Rev 25.2.27  V2A9-1156 食の安心情報サービス機能拡張の件 (s-1371) by 伊藤
  * @version  Rev 25.6.18  V2A9-1208 FDB連携項目の追加（s-1392） by 川村
  * @version  Rev 25.11.6  V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 中間
+ * @version  Rev 25.11.19 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 
 /**
@@ -75,6 +76,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} existShoninUseFlg
  * @property {Object} enableApprove
  * @property {Object} moduleKubun
  */
@@ -2699,6 +2701,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xIsMaker = $(requestForm.isMaker).val();
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
+    const xExistShoninUseFlg = $(requestForm.existShoninUseFlg).val();
     const xIsUpdate = $(inputForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
@@ -2736,6 +2739,10 @@ function asInitialize_stepContainer() {
                 if (xIsMaker && !xIsPBModule) {
                     $step3.text("（３）公開設定");
                     $step4.text("（４）" + str + "完了");
+                } else if (xIsMaker && xIsPBModule && xExistShoninUseFlg) {
+                    // 更新起動の場合も社内登録完了
+                    $step3.text("（３）社内登録完了");
+                    _hideStep($step4);
                 } else {
                     $step3.text("（３）" + str + "完了");
                     _hideStep($step4);

@@ -16,6 +16,11 @@
 /*global MIN_YEAR: false */
 /*global MAX_YEAR: false */
 /*global AUTO_SEARCH */
+/*global AUTO_SEARCH_DEFAULT */
+/*global NOT_SHONIN */
+/*global RADIO_SHONIN_USER */
+/*global MAKER_PRIVATE_CODE */
+/*global COMMON_SHOHIN_CODE */
 
 /**
  * 「承認情報承認一覧」画面用JavaScriptファイル
@@ -24,6 +29,7 @@
  * @version  Rev 24.5.20  V2A9-1037 Fullstar 、チャットBOT埋め込み対応の件(help-11479) by 阿部
  * @version  Rev 24.9.19  V2A9-1053 チャットボット、Fullstarの画面埋込共通化の改修（s-1332） by 白水
  * @version  Rev 25.7.1  V2A9-1090 食の安心情報サービス通知機能追加（s-1329） by 川﨑
+ * @version  Rev 25.11.20 V2A9-1265 食の安心PBメーカーの機能強化（s-1442） by 高柳
  */
 
 /**
@@ -88,7 +94,7 @@ function afOnloadOnce() { // jshint ignore:line
         return false;
     }
     // パラメータで渡された開始日（YYYYMMDD形式）を年・月・日に分けて自動設定
-    if (typeof initialStartDate !== "undefined" && initialStartDate.length === 8) {
+    if (typeof initialStartDate !== "undefined" && initialStartDate.length === 8 && AUTO_SEARCH) {
         const yyyy = initialStartDate.substring(0, 4);
         const mm = initialStartDate.substring(4, 6);
         const dd = initialStartDate.substring(6, 8);
@@ -99,7 +105,7 @@ function afOnloadOnce() { // jshint ignore:line
     }
     // パラメータで渡された承認担当（shonin_user）の値に応じてラジオボタンを選択
     $(window).on("load", function () {
-        if (typeof initialShoninUser !== "undefined") {
+        if (typeof initialShoninUser !== "undefined" && AUTO_SEARCH) {
             $("input[name='radioShoninUser']").prop("checked", false);
 
             switch (String(initialShoninUser)) {
@@ -449,6 +455,13 @@ function asInitialize(vResetFlg) {
         jQuery.when(dfd_com()).always(aspit.closeLoadingWait);
     } else {
         jQuery.when().always(aspit.closeLoadingWait);
+        if (AUTO_SEARCH_DEFAULT) {
+            if (!vResetFlg) {
+                // 画面初期表示時だけ遷移時の検索条件適応
+                asAutoSearchCriteria();
+            }
+            asOnClick_loadMeisai();
+        }
     }
 }
 
@@ -764,6 +777,28 @@ function asShowMainMessage(vMessage) {
 function asHideMainMessage() {
     $("#messageText").empty();
     $("#messageContainer").addClass("display-none");
+}
+
+/**
+ * 自動検索時の検索条件を設定。
+ */
+function asAutoSearchCriteria() {
+    // 未承認（新規/更新）
+    if (NOT_SHONIN) {
+        $(searchForm.notShonin).val([NOT_SHONIN]);
+    }
+    // 承認担当
+    if (RADIO_SHONIN_USER) {
+        $(searchForm.radioShoninUser).val([RADIO_SHONIN_USER]);
+    }
+    // メーカープライベートコード
+    if (MAKER_PRIVATE_CODE) {
+        $(searchForm.makerPrivateCodeFrom).val(MAKER_PRIVATE_CODE);
+    }
+    // 共通商品コード
+    if (COMMON_SHOHIN_CODE) {
+        $(searchForm.commonShohinCodeFrom).val(COMMON_SHOHIN_CODE);
+    }
 }
 
 //endregion
