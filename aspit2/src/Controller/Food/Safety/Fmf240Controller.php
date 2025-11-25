@@ -103,7 +103,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $title1 = $subtitleDao->selectTitle(22009, 1);
             $mainTitleHistory = $title1['ﾌﾟﾛｸﾞﾗﾑ名'];
             $subTitleHistory = $title1['ｻﾌﾞﾀｲﾄﾙ'];
-            // AUTO_SEARCHは実装が良くないため、今後使わない。以降はAUTO_SEARCH_DEFAULTを使用すること
+            // AUTO_SEARCHの使用は非推奨です。今後はAUTO_SEARCH_DEFAULTを使用してください。
             $paramAutoSearch = filter_var($this->request->getQuery('auto_search'), FILTER_VALIDATE_BOOLEAN);
             $this->addJsNumberParameter('AUTO_SEARCH', $paramAutoSearch ? 1 : 0);
             //・変数初期化処理
