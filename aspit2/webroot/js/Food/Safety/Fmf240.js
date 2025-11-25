@@ -20,7 +20,7 @@
 /*global NOT_SHONIN */
 /*global RADIO_SHONIN_USER */
 /*global MAKER_PRIVATE_CODE */
-/*global COMMON_SHONIN_CODE */
+/*global COMMON_SHOHIN_CODE */
 
 /**
  * 「承認情報承認一覧」画面用JavaScriptファイル
@@ -796,8 +796,8 @@ function asAutoSearchCriteria() {
         $(searchForm.makerPrivateCodeFrom).val(MAKER_PRIVATE_CODE);
     }
     // 共通商品コード
-    if (COMMON_SHONIN_CODE) {
-        $(searchForm.commonShohinCodeFrom).val(COMMON_SHONIN_CODE);
+    if (COMMON_SHOHIN_CODE) {
+        $(searchForm.commonShohinCodeFrom).val(COMMON_SHOHIN_CODE);
     }
 }
 

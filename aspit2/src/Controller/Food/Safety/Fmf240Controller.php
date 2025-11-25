@@ -160,7 +160,7 @@ class Fmf240Controller extends BaseAspitSafetyController
             $this->addJsStringParameter('NOT_SHONIN', $queryParams['notShonin'] ?? "");
             $this->addJsStringParameter('RADIO_SHONIN_USER', $queryParams['radioShoninUser'] ?? "");
             $this->addJsStringParameter('MAKER_PRIVATE_CODE', $queryParams['makerPrivateCode'] ?? "");
-            $this->addJsStringParameter('COMMON_SHONIN_CODE', $queryParams['commonShohinCode'] ?? "");
+            $this->addJsStringParameter('COMMON_SHOHIN_CODE', $queryParams['commonShohinCode'] ?? "");
             //ユーザ区分の受け渡し
             if ($this->getAspitSession()->workUserType() === UserType::TENPO) {
                 $this->addJsStringParameter('USER_TYPE', UserType::HONBU);

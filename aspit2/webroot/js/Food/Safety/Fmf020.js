@@ -76,6 +76,7 @@
  * @property {Object} mode
  * @property {Object} isMaker
  * @property {Object} isUpdate
+ * @property {Object} existShoninUseFlg
  * @property {Object} enableApprove
  * @property {Object} moduleKubun
  */
@@ -2700,7 +2701,7 @@ function asInitialize_stepContainer() {
     const $step4 = $("#step4");
     const xIsMaker = $(requestForm.isMaker).val();
     const xIsPBModule = ("" + $(requestForm.moduleKubun).val()) === "2";
-    const xExistShoninUseFlg = $("existShoninUseFlg");
+    const xExistShoninUseFlg = $(requestForm.existShoninUseFlg).val();
     const xIsUpdate = $(inputForm.isUpdate).val();
     const xViewType = $(inputForm.viewType).val();
     const xCurrentStep = $(inputForm.currentStep).val();
