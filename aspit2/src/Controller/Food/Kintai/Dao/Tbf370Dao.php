@@ -35,6 +35,7 @@ use App\Controller\Food\Api\Dao\SelectboxTenpoDao;
  * @version  Rev 24.2.20  V2A9-496 応援データを考慮した勤怠承認機能の改修（s-1227） by 横尾
  * @version  Rev 24.6.17  V2A9-1012 休暇申請承認時の勤怠データ更新仕様改修（s-1311） by 白水
  * @version  Rev 25.2.12  V2A9-1158 勤怠シフトアプリの申請機能強化_フェーズ２（s-1176） by 吉村
+ * @version  Rev 25.11.25 V2A9-1171 応援交通費の反映仕様改修（s-1387）by 藤原
  */
 class Tbf370Dao extends BaseKintaiDao
 {
@@ -1973,8 +1974,8 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
 ,[B_応援実績申請F].[部署CD] AS [応援先部署CD]
 ,応援先店舗.[業態CD] AS [応援先業態CD]
 ,応援先店舗.[FCｵｰﾅｰ企業CD] AS [応援先FCｵｰﾅｰ企業CD]
-,ISNULL([B_応援実績F].[応援交通費], 0) AS [応援交通費]
-,ISNULL([B_応援実績F].[交通費支払元], 0) AS [交通費支払元]
+,COALESCE([B_応援実績F].[応援交通費],従業員別応援先店舗.[応援交通費],0) AS [応援交通費]
+,COALESCE([B_応援実績F].[交通費支払元],従業員別応援先店舗.[交通費支払元],0) AS [交通費支払元]
 ,CASE WHEN [B_勤怠実績締集計F].[年月] IS NULL THEN 0 ELSE 1 END AS [勤怠締集計]
 ,CASE WHEN (CASE WHEN [M_社員].[社員区分] = 0 THEN 勤怠実績締F_企業.[締年月度] ELSE 勤怠実績締F_企業.[締年月度PA] END) IS NULL
  THEN 0
@@ -2080,6 +2081,10 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  ON [B_期間別有休残F].[企業CD] = [B_勤怠実績申請F].[企業CD]
  AND [B_期間別有休残F].[社員CD] = [B_勤怠実績申請F].[社員CD]
  AND [B_期間別有休残F].[終了日] = '9999/99/99'
+ LEFT JOIN (SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元) AS 従業員別応援先店舗
+ ON 従業員別応援先店舗.[企業CD] = [B_応援実績申請F].[企業CD]
+ AND 従業員別応援先店舗.[応援先店舗CD] = [B_応援実績申請F].[店舗CD]
+ AND 従業員別応援先店舗.[社員CD] = [B_応援実績申請F].[社員CD]
  WHERE [WB_勤怠実績ﾃﾞｰﾀ更新F].[作成日時] = :createDateTime
  AND [WB_勤怠実績ﾃﾞｰﾀ更新F].[AspitID] = :aspitId
  AND [B_勤怠実績申請F].[企業CD] = :kigyoCode
@@ -2087,6 +2092,7 @@ INSERT INTO [WB_勤怠実績ﾃﾞｰﾀ更新F] (
  AND [B_勤怠実績申請F].[社員CD] = :employeeCode
  AND [B_勤怠実績申請F].[申請日時] = :applyDateTime
 SQL;
+        $sql = str_replace('(SELECT 0 AS 企業CD, 0 AS 社員CD, 0 AS 応援先店舗CD, 0 AS 応援交通費, 0 AS 交通費支払元)', "( " . $this->getSelectedOuenTenpoSubQuery("prefix", "1") . " ) ", $sql);
 
         //プリペアドステートメント
         $aspitSession = $this->getAspitSession();
@@ -2100,6 +2106,7 @@ SQL;
         $stmt->bindStrValue('targetDate', $summary['年月日']);
         $stmt->bindIntValue('employeeCode', $summary['社員CD']);
         $stmt->bindStrValue('applyDateTime', $summary['申請日時']);
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, "prefix", $summary['企業CD'], $summary['年月日'], $summary['社員CD'], "1");
         //登録処理
         $stmt->executeSql();
     }
