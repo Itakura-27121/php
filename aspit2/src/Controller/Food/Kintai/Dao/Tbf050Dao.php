@@ -5158,10 +5158,11 @@ SQL;
      * 勤怠実績データ更新処理(更新 or 強制更新)。
      *
      * @param array $meisaiData 明細データ
+     * @param string $today     本日日付
      * @return int              更新データ件数
      * @throws AspitException   DBエラー発生時
      */
-    public function updateKintaiResult(array $meisaiData): int
+    public function updateKintaiResult(array $meisaiData, string $today): int
     {
         $count = 0;
         for ($i = 0; $i < $meisaiData['hidMeisaiCount']; $i++) {
@@ -5244,7 +5245,7 @@ SQL;
 
         // [B_自動打刻管理F2018]登録
         $this->logger->debug('Tbf050Dao->insertAutoDakokuData：[B_自動打刻管理F2018]登録');
-        $this->insertAutoDakokuData($meisaiData['hidCreateDateTime']);
+        $this->insertAutoDakokuData($meisaiData['hidCreateDateTime'], $today);
 
         return $count;
     }
@@ -6101,10 +6102,11 @@ SQL;
      * [B_自動打刻管理F2018]登録処理。
      *
      * @param string $createDateTime [B_自動打刻管理F2018].[更新日付]
+     * @param string $nengappi       年月日（これ以前の日付のみ登録）
      * @return int
      * @throws AspitException DBエラー発生時
      */
-    private function insertAutoDakokuData(string $createDateTime): int
+    private function insertAutoDakokuData(string $createDateTime, string $nengappi): int
     {
         $aspitSession = $this->getAspitSession();
         //SQL構築
@@ -6134,7 +6136,8 @@ INNER JOIN
  WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
  AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 1
- AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0) AS WB_TBL
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 <= :nengappi) AS WB_TBL
 ON M_社員.企業CD = WB_TBL.企業CD
 AND M_社員.社員CD = WB_TBL.社員CD
 LEFT JOIN B_自動打刻管理F2018
@@ -6155,6 +6158,7 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('nengappi', $nengappi);
 
         //INSERT実行
         $stmt->executeSql();
@@ -6181,7 +6185,8 @@ FROM
   WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId
   AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_2
   AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 1
-  AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0) AS WB_TBL
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
+  AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 <= :nengappi) AS WB_TBL
  ON M_社員.企業CD = WB_TBL.企業CD
  AND M_社員.社員CD = WB_TBL.社員CD
  INNER JOIN B_自動打刻管理F2018
@@ -6205,6 +6210,7 @@ SQL;
         $stmt->bindStrValue('aspitId', $this->getAspitID());
         $stmt->bindStrValue('createDateTime_1', $createDateTime);
         $stmt->bindStrValue('createDateTime_2', $createDateTime);
+        $stmt->bindStrValue('nengappi', $nengappi);
 
         //UPDATE実行
         $rowCount = $stmt->executeSql();
