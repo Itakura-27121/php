@@ -1,7 +1,9 @@
 <?php
+
 /**
  * Aspit
  */
+
 declare(strict_types=1);
 
 namespace App\Controller\Food\Kintai;
@@ -57,6 +59,7 @@ use Exception;
  * @version  Rev 24.8.8   V2A9-1102 勤怠共通tmpテーブル作成時リトライ処理見直し by 松本
  * @version  Rev 24.8.20  V2A9-856 iOS17・Android13対応（s-1248）by 高栁
  * @version  Rev 24.8.26  V2A9-1021 バッチ起動連携時のリトライ処理追加（s-1317） by 松本
+ * @version  Rev 25.11.26 V2A9-1171 応援交通費の反映仕様改修（s-1387） by 松本
  */
 class Tbf050Controller extends BaseAspitKintaiController
 {
@@ -105,9 +108,9 @@ class Tbf050Controller extends BaseAspitKintaiController
             $dao = new Tbf050Dao($this);
             $selectboxTenpoDao = new SelectboxTenpoDao($this);
             $requestData = $this->request->getData() + [
-                    'moveFrom'     => '', //遷移元プログラムID
-                    'criteriaJson' => '', //戻る遷移用の情報
-                ];
+                'moveFrom'     => '', //遷移元プログラムID
+                'criteriaJson' => '', //戻る遷移用の情報
+            ];
             $retryMaxCount = Configure::read('Aspit.inner.retry.kickExeKintai2Batch.maxCount');
 
             //[M_勤怠基本]データ取得
@@ -444,8 +447,14 @@ class Tbf050Controller extends BaseAspitKintaiController
                 } elseif ($meisaiFormData['searchCondition'] === $dao::SEARCH_EMPLOYEE) {
                     //従業員指定検索の対象者リストを取得
                     $this->logger->debug('Tbf050Controller->loadView02：従業員指定検索の対象者リストを取得');
-                    $employeeList = $dao->selectEmployeeListForEmployeeSearch($meisaiFormData['kigyoCode'], ($meisaiFormData['tenpoPkey'] === '0') ? '0' : substr($meisaiFormData['tenpoPkey'], 8, 4),
-                        $meisaiFormData['bushoPkey'], $meisaiFormData['employeeKubun'], $meisaiFormData['employeeCode'], $meisaiFormData['targetYm']);
+                    $employeeList = $dao->selectEmployeeListForEmployeeSearch(
+                        $meisaiFormData['kigyoCode'],
+                        ($meisaiFormData['tenpoPkey'] === '0') ? '0' : substr($meisaiFormData['tenpoPkey'], 8, 4),
+                        $meisaiFormData['bushoPkey'],
+                        $meisaiFormData['employeeKubun'],
+                        $meisaiFormData['employeeCode'],
+                        $meisaiFormData['targetYm']
+                    );
 
                     foreach ($employeeList as $key => $row) {
                         $employeeCode = $row['社員CD'];
@@ -782,9 +791,32 @@ class Tbf050Controller extends BaseAspitKintaiController
         }
 
         //View変数の初期化
-        $this->set(compact('kintaiResult', 'resultCode', 'meisaiFormData', 'workKubun', 'workKubunWithoutHalfDay', 'workKubunFc0', 'workKubunFc1', 'workKubunFcWithoutHalfDay0', 'workKubunFcWithoutHalfDay1', 'tankaNameForHeader', 'tankaName', 'countName', 'employeeInfo', 'kintaiSummary',
-            'fcmode', 'tankaNumber', 'countNumber', 'meisaiTenpoList', 'meisaiBushoList', 'selectedTenpoCode', 'selectedBushoCode', 'selectedEmployeeCode',
-            'pageNumber', 'totalPageNumber'));
+        $this->set(compact(
+            'kintaiResult',
+            'resultCode',
+            'meisaiFormData',
+            'workKubun',
+            'workKubunWithoutHalfDay',
+            'workKubunFc0',
+            'workKubunFc1',
+            'workKubunFcWithoutHalfDay0',
+            'workKubunFcWithoutHalfDay1',
+            'tankaNameForHeader',
+            'tankaName',
+            'countName',
+            'employeeInfo',
+            'kintaiSummary',
+            'fcmode',
+            'tankaNumber',
+            'countNumber',
+            'meisaiTenpoList',
+            'meisaiBushoList',
+            'selectedTenpoCode',
+            'selectedBushoCode',
+            'selectedEmployeeCode',
+            'pageNumber',
+            'totalPageNumber'
+        ));
 
         $this->logger->accessSuccess('勤怠入力');
     }
@@ -876,8 +908,8 @@ class Tbf050Controller extends BaseAspitKintaiController
         $defaultMonth = date_create('now')->format('n');
         $baseGetsudo = date_create('now')->format('Y/m');
         $searchFormData = $this->request->getData() + [
-                'kigyoCode' => $this->getWorkComCode()
-            ];
+            'kigyoCode' => $this->getWorkComCode()
+        ];
         $kigyoCode = $searchFormData['kigyoCode'];
         $dao = new Tbf050Dao($this);
 
@@ -921,10 +953,21 @@ class Tbf050Controller extends BaseAspitKintaiController
         $paidHolidayInfo = array();
 
         try {
+            //本日日付、3か月後の日付を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
+            if ($meisaiFormData['hidTenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['hidTenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
+            }
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+            $today = $dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+            $threeMonthsLater = date_create($today)->modify('+3 month')->format('Y/m/d');
+
             //勤怠実績データ更新処理(更新 or 強制更新)
             $this->logger->debug('Tbf050Controller->update1：勤怠実績データ更新処理(更新 or 強制更新)');
-            $count = $this->transaction(function () use ($dao, $meisaiFormData) {
-                return $dao->updateKintaiResult($meisaiFormData);
+            $count = $this->transaction(function () use ($dao, $meisaiFormData, $today) {
+                return $dao->updateKintaiResult($meisaiFormData, $today);
             }, $dao->getConnectionNo());
             if ($count > 0) {
                 //『他店応援ありで交通費加算区分＝０の場合の交通費クリア更新』
@@ -934,15 +977,6 @@ class Tbf050Controller extends BaseAspitKintaiController
 
             //強制更新時に入力制御と「年月日 > 3か月後」を除く全てのデータを更新対象にする
             if ($meisaiFormData['updateKbn'] === '1') {
-                //3か月後の日付を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
-                if ($meisaiFormData['hidTenpoPkey'] === "0") {
-                    $tenpoCode = $meisaiFormData['hidTenpoPkey'];
-                } else {
-                    $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
-                }
-                $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
-                $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
-                $threeMonthsLater = date_create($dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分')))->modify('+3 month')->format('Y/m/d');
                 //強制更新
                 $count += $dao->updateWorkForKintaiResultUpdateForAll($meisaiFormData['hidCreateDateTime'], $threeMonthsLater);
             }
@@ -1193,10 +1227,20 @@ class Tbf050Controller extends BaseAspitKintaiController
         try {
             $meisaiFormData['updateKbn'] = '0';
 
+            //本日日付を再取得（日付切替設定参照先の店舗CDは検索時と合わせること）
+            if ($meisaiFormData['hidTenpoPkey'] === "0") {
+                $tenpoCode = $meisaiFormData['hidTenpoPkey'];
+            } else {
+                $tenpoCode = ltrim(substr($meisaiFormData['hidTenpoPkey'], 8, 4), '0');
+            }
+            $tmpKintaiMaster = $dao->selectTmpKintaiMaster($meisaiFormData['hidKigyoCode'], ['0' => $tenpoCode]);
+            $kintaiMaster_tenpo = $this->getKintaiMaster_tenpo($tmpKintaiMaster, $tenpoCode);
+            $today = $dao->getTodayDate($meisaiFormData['hidCreateDateTime'], $kintaiMaster_tenpo->getByColName('日付切替時刻'), $kintaiMaster_tenpo->getByColName('日付切替区分'));
+
             //勤怠実績データ更新処理
             $this->logger->debug('Tbf050Controller->updateForPageMove：勤怠実績データ更新処理');
-            $this->transaction(function () use ($dao, $meisaiFormData) {
-                return $dao->updateKintaiResult($meisaiFormData);
+            $this->transaction(function () use ($dao, $meisaiFormData, $today) {
+                return $dao->updateKintaiResult($meisaiFormData, $today);
             }, $dao->getConnectionNo());
 
             $resultCode = 0;
@@ -1532,8 +1576,8 @@ class Tbf050Controller extends BaseAspitKintaiController
 
         //変数初期化処理
         $meisaiFormData = $this->request->getData() + [
-                'headerEmployeeCode' => ''
-            ];
+            'headerEmployeeCode' => ''
+        ];
         $dao = new Tbf050Dao($this);
 
         //店舗CDの設定
