@@ -1,7 +1,9 @@
 <?php
+
 /**
  * Aspit
  */
+
 declare(strict_types=1);
 
 namespace App\Controller\Food\Kintai\Dao;
@@ -5212,11 +5214,19 @@ SQL;
                         $count += $this->updateWorkForKintaiResultUpdateForAllCaseOfAbsence($array);
                     }
                 }
-
+                // 応援データの更新
                 if ($count > 0) {
-                    // [WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの更新)
-                    $this->logger->debug('Tbf050Dao->updateWorkForKintaiResultUpdateForOuen：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの更新)');
-                    $count += $this->updateWorkForKintaiResultUpdateForOuen($array);
+                    if ($meisaiData['updateKbn'] === "0") {
+                        // 更新処理
+                        // [WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの更新)
+                        $this->logger->debug('Tbf050Dao->updateWorkForKintaiResultUpdateForOuen：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの更新)');
+                        $count += $this->updateWorkForKintaiResultUpdateForOuen($array);
+                    } else {
+                        // 強制更新処理
+                        // [WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの強制更新)
+                        $this->logger->debug('Tbf050Dao->updateWorkForKintaiResultUpdateForOuenForAll：[WB_勤怠実績ﾃﾞｰﾀ更新F]更新(応援データの強制更新)');
+                        $count += $this->updateWorkForKintaiResultUpdateForOuenForAll($array);
+                    }
                 }
             }
         }
@@ -5838,6 +5848,143 @@ SQL;
         $sql .= '  END';
         $sql .= ' ,交通費支払元 =';
         $sql .= '  CASE WHEN B_応援実績F.交通費支払元変更フラグ = 1 OR WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 > 0 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 ELSE';
+        $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = 従業員別応援先店舗.交通費支払元 THEN ISNULL(従業員別応援先店舗.交通費支払元, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 END';
+        $sql .= '   ELSE';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = B_応援実績F.交通費支払元 THEN ISNULL(従業員別応援先店舗.交通費支払元, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 END';
+        $sql .= '   END';
+        $sql .= '  END';
+        $sql .= ' FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)';
+        $sql .= ' LEFT JOIN B_応援実績F WITH(NOLOCK)';
+        $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = B_応援実績F.企業CD';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = B_応援実績F.社員CD';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = B_応援実績F.年月日';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.出勤時間 = B_応援実績F.応援開始時間';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.退勤時間 = B_応援実績F.応援終了時間';
+        $sql .= ' LEFT JOIN (';
+        $sql .= $this->getSelectedOuenTenpoSubQuery('prefix', '1');
+        $sql .= ' ) AS 従業員別応援先店舗';
+        $sql .= ' ON WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 従業員別応援先店舗.企業CD';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援先店舗CD = 従業員別応援先店舗.応援先店舗CD';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 従業員別応援先店舗.社員CD';
+        $sql .= ' WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode_1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode_1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 1';
+        $sql .= ' AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援区分 = 1';
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $this->bindSelectedOuenTenpoSubQueryValue($stmt, 'prefix', $meisaiData['kigyoCode'], $meisaiData['nengappi'], $meisaiData['employeeCode'], '1');
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $meisaiData['createDateTime']);
+        $stmt->bindIntValue('kigyoCode_1', $meisaiData['kigyoCode']);
+        $stmt->bindIntValue('employeeCode_1', $meisaiData['employeeCode']);
+        $stmt->bindStrValue('nengappi_1', $meisaiData['nengappi']);
+
+        //UPDATE実行
+        $rowCount = $stmt->executeSql();
+        return $rowCount;
+    }
+    /**
+     * [WB_勤怠実績ﾃﾞｰﾀ更新F]更新処理(応援データの強制更新)。
+     * 
+     * ※強制でない更新との違いは、[応援交通費],[交通費支払元]について各変更フラグが0かつ[応援交通費]>0の場合にマスタ値をセットするかどうかのみ
+     *
+     * @param array $meisaiData 明細データ
+     *                          [
+     *                          'createDateTime =>'作成日時',
+     *                          'kigyoCode      =>'企業CD',
+     *                          'employeeCode   =>'社員CD',
+     *                          'nengappi       =>'年月日',
+     *                          ]
+     * @return int
+     * @throws AspitException DBエラー発生時
+     */
+    private function updateWorkForKintaiResultUpdateForOuenForAll(array $meisaiData): int
+    {
+        //SQL構築
+        $sql = <<<SQL
+UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET
+対象ﾌﾗｸﾞ = 1
+FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
+INNER JOIN
+(SELECT
+  WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID
+ ,WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時
+ ,WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD
+ ,WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD
+ ,WB_勤怠実績ﾃﾞｰﾀ更新F.年月日
+ FROM WB_勤怠実績ﾃﾞｰﾀ更新F WITH(NOLOCK)
+ WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_1
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = :createDateTime_1
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.対象ﾌﾗｸﾞ = 1
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 0
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode_1
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode_1
+ AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_1) AS 更新元
+ON WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = 更新元.AspitID
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時 = 更新元.作成日時
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = 更新元.企業CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = 更新元.社員CD
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = 更新元.年月日
+WHERE WB_勤怠実績ﾃﾞｰﾀ更新F.AspitID = :aspitId_2
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.作成日時  = :createDateTime_2
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.企業CD = :kigyoCode_2
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.社員CD = :employeeCode_2
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.年月日 = :nengappi_2
+AND WB_勤怠実績ﾃﾞｰﾀ更新F.応援ﾌﾗｸﾞ = 1
+SQL;
+
+        //プリペアドステートメント
+        $stmt = $this->prepare($sql);
+        $stmt->bindStrValue('aspitId_1', $this->getAspitID());
+        $stmt->bindStrValue('aspitId_2', $this->getAspitID());
+        $stmt->bindStrValue('createDateTime_1', $meisaiData['createDateTime']);
+        $stmt->bindStrValue('createDateTime_2', $meisaiData['createDateTime']);
+        $stmt->bindIntValue('kigyoCode_1', $meisaiData['kigyoCode']);
+        $stmt->bindIntValue('kigyoCode_2', $meisaiData['kigyoCode']);
+        $stmt->bindIntValue('employeeCode_1', $meisaiData['employeeCode']);
+        $stmt->bindIntValue('employeeCode_2', $meisaiData['employeeCode']);
+        $stmt->bindStrValue('nengappi_1', $meisaiData['nengappi']);
+        $stmt->bindStrValue('nengappi_2', $meisaiData['nengappi']);
+
+        //UPDATE実行
+        $stmt->executeSql();
+        $stmt = NULL;
+
+        //SQL構築
+        $sql = '';
+        $sql .= ' UPDATE WB_勤怠実績ﾃﾞｰﾀ更新F SET';
+        $sql .= '  応援交通費変更フラグ =';
+        $sql .= '  CASE WHEN B_応援実績F.応援交通費変更フラグ = 1 THEN 1 ELSE';
+        $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 = ISNULL(従業員別応援先店舗.応援交通費, 0) THEN 0 ELSE 1 END';
+        $sql .= '   ELSE';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 = B_応援実績F.応援交通費 THEN 0 ELSE 1 END';
+        $sql .= '   END';
+        $sql .= '  END';
+        $sql .= ' ,交通費支払元変更フラグ =';
+        $sql .= '  CASE WHEN B_応援実績F.交通費支払元変更フラグ = 1 THEN 1 ELSE';
+        $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = 従業員別応援先店舗.交通費支払元 THEN 0 ELSE 1 END';
+        $sql .= '   ELSE';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = B_応援実績F.交通費支払元 THEN 0 ELSE 1 END';
+        $sql .= '   END';
+        $sql .= '  END';
+        $sql .= ' ,応援交通費 =';
+        $sql .= '  CASE WHEN B_応援実績F.応援交通費変更フラグ = 1 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 ELSE';
+        $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 = ISNULL(従業員別応援先店舗.応援交通費, 0) THEN ISNULL(従業員別応援先店舗.応援交通費, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 END';
+        $sql .= '   ELSE';
+        $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 = B_応援実績F.応援交通費 THEN ISNULL(従業員別応援先店舗.応援交通費, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.応援交通費 END';
+        $sql .= '   END';
+        $sql .= '  END';
+        $sql .= ' ,交通費支払元 =';
+        $sql .= '  CASE WHEN B_応援実績F.交通費支払元変更フラグ = 1 THEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 ELSE';
         $sql .= '   CASE WHEN B_応援実績F.企業CD IS NULL THEN';
         $sql .= '    CASE WHEN WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 = 従業員別応援先店舗.交通費支払元 THEN ISNULL(従業員別応援先店舗.交通費支払元, 0) ELSE WB_勤怠実績ﾃﾞｰﾀ更新F.交通費支払元 END';
         $sql .= '   ELSE';
