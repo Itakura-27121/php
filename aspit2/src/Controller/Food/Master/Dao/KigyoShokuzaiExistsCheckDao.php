@@ -101,7 +101,7 @@ SQL;
         switch ($searchFormData['searchMethod']) {
             case '1':
                 //最終コード検索の場合、企業ごとの最終コードのみに絞り込む
-                $maxColumn = $searchFormData['shokuzaiCodeType'] === '0' ? "CAST([企業食材CD] AS NUMERIC)" : "[企業食材CD]";
+                $maxColumn = $searchFormData['shokuzaiCodeType'] === '0' ? "TRY_CAST([企業食材CD] AS NUMERIC)" : "[企業食材CD]";
                 $sql .= <<< WHERESQL
 WHERE EXISTS
      (SELECT MAX($maxColumn) AS [企業食材CD]
@@ -467,7 +467,7 @@ SQL;
         }
         if ($searchFormData['shokuzaiCodeType'] === '0') {
             //食材コードを数値として扱う場合
-            $sql .= ' AND IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+            $sql .= ' AND TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
         }
         $sql .= " AND ISNULL(" . $tableName . ".[企業食材CD], '') <> '' ";
         return compact('sql', 'paramList');
