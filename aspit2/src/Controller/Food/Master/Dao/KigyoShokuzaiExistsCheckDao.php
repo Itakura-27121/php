@@ -439,14 +439,14 @@ SQL;
                     //食材コードを数値として扱う場合
                     if ($searchFormData['shokuzaiCodeFrom'] !== '') {
                         $paramName = $prefix . 'shokuzaiCodeFrom';
-                        $sql .= ' AND CASE WHEN IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+                        $sql .= ' AND CASE WHEN TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
                         $sql .= '           AND ISNULL(' . $tableName . ".[企業食材CD], '') <> '' ";
                         $sql .= '     THEN CONVERT(NUMERIC, ' . $tableName . '.[企業食材CD]) ELSE 0 END >= :' . $paramName;
                         $paramList[$paramName] = ['type' => 'int', 'value' => $searchFormData['shokuzaiCodeFrom']];
                     }
                     if ($searchFormData['shokuzaiCodeTo'] !== '') {
                         $paramName = $prefix . 'shokuzaiCodeTo';
-                        $sql .= ' AND CASE WHEN IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+                        $sql .= ' AND CASE WHEN TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
                         $sql .= '           AND ISNULL(' . $tableName . ".[企業食材CD], '') <> '' ";
                         $sql .= '     THEN CONVERT(NUMERIC, ' . $tableName . '.[企業食材CD]) ELSE 0 END <= :' . $paramName;
                         $paramList[$paramName] = ['type' => 'int', 'value' => $searchFormData['shokuzaiCodeTo']];
