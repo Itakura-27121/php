@@ -142,7 +142,7 @@ $layerCloserClass = 'layer-closer-' . $requestData['layerLevel'];
                     <td class="cell-criteria-field">
                         <?= $this->AspitFood->radio('kigyoShokuzaiExistsCheck_shokuzaiCodeType',
                             [0 => '食材コードを数値として扱う', 1 => '食材コードを文字列として扱う'], ['value' => '0']); ?><br>
-                        ※【企業食材コードを数値として扱う】を選択の場合、数値変換できる企業食材CDのみ抽出対象となります
+                        ※【食材コードを数値として扱う】を選択の場合、数値変換できる企業食材CDのみ抽出対象となります
                     </td>
                 </tr>
                 <tr>
