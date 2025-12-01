@@ -101,13 +101,14 @@ SQL;
         switch ($searchFormData['searchMethod']) {
             case '1':
                 //最終コード検索の場合、企業ごとの最終コードのみに絞り込む
+                $maxColumn = $searchFormData['shokuzaiCodeType'] === '0' ? "TRY_CAST([企業食材CD] AS NUMERIC)" : "[企業食材CD]";
                 $sql .= <<< WHERESQL
 WHERE EXISTS
-     (SELECT MAX([企業食材CD]) AS [企業食材CD]
+     (SELECT MAX($maxColumn) AS [企業食材CD]
         FROM (SELECT 0 AS 企業CD ,'' AS 企業食材CD ,'' AS 企業食材名称 ,'' AS 規格 ,0 AS 大分類CD ,0 AS 中分類CD) AS WK_最大企業食材CD情報
        WHERE WK_最大企業食材CD情報.[企業CD] = WK_食材情報.[企業CD]
        GROUP BY 企業CD
-      HAVING MAX([企業食材CD]) = WK_食材情報.[企業食材CD])
+      HAVING MAX($maxColumn) = WK_食材情報.[企業食材CD])
 WHERESQL;
                 $whereData = $this->selectShokuzaiDataSubQuery($searchFormData, $this->selectRelatedKigyoCode($searchFormData), 2);
                 $search = "SELECT 0 AS 企業CD ,'' AS 企業食材CD ,'' AS 企業食材名称 ,'' AS 規格 ,0 AS 大分類CD ,0 AS 中分類CD";
@@ -438,14 +439,14 @@ SQL;
                     //食材コードを数値として扱う場合
                     if ($searchFormData['shokuzaiCodeFrom'] !== '') {
                         $paramName = $prefix . 'shokuzaiCodeFrom';
-                        $sql .= ' AND CASE WHEN IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+                        $sql .= ' AND CASE WHEN TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
                         $sql .= '           AND ISNULL(' . $tableName . ".[企業食材CD], '') <> '' ";
                         $sql .= '     THEN CONVERT(NUMERIC, ' . $tableName . '.[企業食材CD]) ELSE 0 END >= :' . $paramName;
                         $paramList[$paramName] = ['type' => 'int', 'value' => $searchFormData['shokuzaiCodeFrom']];
                     }
                     if ($searchFormData['shokuzaiCodeTo'] !== '') {
                         $paramName = $prefix . 'shokuzaiCodeTo';
-                        $sql .= ' AND CASE WHEN IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+                        $sql .= ' AND CASE WHEN TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
                         $sql .= '           AND ISNULL(' . $tableName . ".[企業食材CD], '') <> '' ";
                         $sql .= '     THEN CONVERT(NUMERIC, ' . $tableName . '.[企業食材CD]) ELSE 0 END <= :' . $paramName;
                         $paramList[$paramName] = ['type' => 'int', 'value' => $searchFormData['shokuzaiCodeTo']];
@@ -466,7 +467,7 @@ SQL;
         }
         if ($searchFormData['shokuzaiCodeType'] === '0') {
             //食材コードを数値として扱う場合
-            $sql .= ' AND IsNUMERIC(' . $tableName . '.[企業食材CD]) = 1 ';
+            $sql .= ' AND TRY_CAST( ' . $tableName . '.[企業食材CD] AS NUMERIC) IS NOT NULL ';
         }
         $sql .= " AND ISNULL(" . $tableName . ".[企業食材CD], '') <> '' ";
         return compact('sql', 'paramList');
